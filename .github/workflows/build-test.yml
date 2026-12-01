@@ -49,6 +49,8 @@ jobs:
 
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
       - name: Install Android toolchain and download dependencies
         run: bash scripts/setup-android-toolchain.sh

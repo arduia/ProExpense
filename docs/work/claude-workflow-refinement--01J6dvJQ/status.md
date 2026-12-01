@@ -4,9 +4,9 @@ base: refactor/v2-migration
 session: cse_01J6dvJQ2jHW1URbc2VSanQc
 session_url: https://claude.ai/code/session_01J6dvJQ2jHW1URbc2VSanQc
 continues: none
-state: done
+state: verifying
 created: 2026-12-01T17:26Z
-updated: 2026-12-01T18:03Z
+updated: 2026-12-01T18:12Z
 last_commit: e5d8fbd8
 ---
 
@@ -23,7 +23,7 @@ under `docs/work/` holding `status.md` (gate results, progress) and `implementat
 plan, decisions). Done: standard doc, templates, `scripts/work-tracker.sh`, `AGENTS.md` and
 `CLAUDE.md` rules, SessionStart hooks (Claude and Cursor). Pushed in `4a1fafb2`; PR #178 opened. CI `verify` failed on 4 Robolectric classes that use API 36
 (`UnsupportedOperationException` at `DefaultSdkProvider`); the base branch fails the same way, so it is not
-caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); CI `verify` is now green and PR #178 is `mergeable_state: clean`.
+caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); `verify` went green on `e5d8fbd8`. The next run (`f46b1e0e`, a docs-only commit) then failed: Maven Central returned HTTP 429 on one jar (`nativeruntime-dist-compat-1.0.18`). The Gradle cache was `cache-read-only: true`, so every run re-downloads all dependencies. Mitigation in flight: `cache-read-only: false`.
 
 ## Gate results
 
@@ -42,8 +42,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit | ⏭️ | No logic or unit-test surface |
 | 5 | Implemented | ✅ | All items in Planned work except commit/push |
 | 6 | Verified in-session | ✅ | `work-tracker.sh new/show/check` run; `new` refuses overwrite (exit 1); `check` fails on unfilled markers (exit 1); both hooks run and print the tracker; `bash -n` OK on both hooks; CI `verify` green on `e5d8fbd8` (run 46708256547) after the Java 21 change |
-| 7 | Pushed | ✅ | `origin/claude/workflow-refinement` @ `e5d8fbd8` (PR #178) |
-| 7.5 | Close-out reported | ✅ | Workflow status block in the final message |
+| 7 | Pushed | 🔄 | `f46b1e0e` pushed; cache change pending push |
+| 7.5 | Close-out reported | 🔄 | Re-report after the next CI result |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | Not a large change with a missed gate |
 
 ## Planned work
@@ -57,12 +57,15 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Commit and push `claude/workflow-refinement`
 - [x] Diagnose failing PR check: 4 classes fail with `UnsupportedOperationException` (API 36 sandbox)
 - [x] Switch `.github/workflows/build-test.yml` to Java 21
-- [x] Push and confirm CI `verify` is green (it is; no need to pin the tests)
+- [x] Push and confirm CI `verify` is green on `e5d8fbd8` (no need to pin the tests)
+- [x] Diagnose the second failure: HTTP 429 from Maven Central, diff vs the passing run is docs only
+- [x] Make the Gradle cache writable in `build-test.yml` (`cache-read-only: false`)
+- [ ] Push and confirm CI `verify` is green again; if it hits 429 again, rerun the failed job
 
 ## Blockers and open questions
 
-- none. (Local reproduction was impossible, Maven Central returned HTTP 429; CI confirmed the fix instead.)
+- Maven Central rate-limits the CI runner. The cache change lowers the risk but cannot remove it: a cold run still downloads everything.
 
 ## Next action
 
-None for this session. Merging PR #178 is the user's call.
+Push the cache change, read the CI result, and report. If `verify` fails again on a 429, rerun the failed job.
