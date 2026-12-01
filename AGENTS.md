@@ -163,10 +163,40 @@ When a task requires planning:
 
 This pattern ensures you have explicit control over which model handles each phase of work and can match model capability to task complexity.
 
+**Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
+to the session's `implementation.md` before implementation starts — see
+[Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
+lost when the container is reclaimed.
+
+### Session work tracker (mandatory)
+
+Every session keeps its working memory in its own folder, committed on the working branch:
+`docs/work/<branch-slug>--<session-id>/`. Full standard: [`docs/work/README.md`](docs/work/README.md).
+
+| File | Holds |
+|------|-------|
+| `status.md` | Session summary, **gate results** (one row per step of this workflow, with evidence), planned work, blockers, next action |
+| `implementation.md` | Scope, the approved plan, design decisions, files touched, story/test traceability, risks |
+
+Rules:
+
+- **Create it at the start** (Step 1) with `bash scripts/work-tracker.sh new`; never overwrite an
+  existing session folder. A session that continues a branch creates its own folder and links the
+  earlier one with `continues:`.
+- **Track every gate's result** in `status.md`: ✅ with evidence (command and outcome, SHA, story
+  ID), ⏭️ with a reason, ⚠️ flagged, or ❌ failed. A gate is ✅ only with evidence beside it.
+- **Update at every checkpoint**, in the same commit as the code it describes — a session that
+  ends mid-task must leave an accurate `status.md` on the pushed branch.
+- **The Step 7.5 Workflow status block is copied from the gate table**, not written from memory.
+- **Resume from it.** At session start, `bash scripts/work-tracker.sh show` prints the latest
+  `status.md` for the current branch (the SessionStart hooks run it). Read it before acting.
+- Session folders are kept after merge; cleanup is manual.
+
 ### Step 1 — Understand Intention & Scope
 
-**Gate:** Outcome is clear, change size (small/large) is known, enough context to act, and the
-working branch is settled.
+**Gate:** Outcome is clear, change size (small/large) is known, enough context to act, the
+working branch is settled, and the session work tracker exists (`docs/work/<branch-slug>--<session-id>/`
+with `status.md` and `implementation.md`).
 
 **Else:** Identify domain concepts and boundaries. Pin down outcome and size. Ask the user if unclear.
 
@@ -348,7 +378,8 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 
 **Gate:** Full change surface implemented following project patterns.
 
-**Else:** Edit in dependency order. Commit at logical checkpoints.
+**Else:** Edit in dependency order. Commit at logical checkpoints, updating the session's
+`status.md` (gate rows, planned-work checklist, next action) in the same commit.
 
 ### Step 6 — Verify In-Session
 
@@ -436,7 +467,11 @@ committed with the UI diff — not in a follow-up.
 
 **Else:** Do not end the session. Run missing verification or push, then report.
 
-Every task completion **must** include a **Workflow status** block in the final message:
+Before reporting, set `state: done` in the session's `status.md`, confirm every gate row has a
+result, run `bash scripts/work-tracker.sh check`, and push it with the work.
+
+Every task completion **must** include a **Workflow status** block in the final message, copied
+from the `status.md` gate table:
 
 ```markdown
 ## Workflow status
@@ -958,5 +993,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.agents/skills/` | Agent skills — Android (`install-android-skills.sh`) + project Compose workflow (`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) + `kotlin-lint-style` |
 | `.cursor/context/project_codebase.md` | Live codebase snapshot |
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
+| `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
+| `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

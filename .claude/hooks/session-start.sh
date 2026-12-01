@@ -33,3 +33,9 @@ if [ ! -f "${PROJECT_ROOT}/.agents/skills/android-cli/SKILL.md" ]; then
 fi
 
 echo "Android SDK ready at ${ENSURE_ANDROID_SDK_ROOT} (${ENSURE_ANDROID_SDK_STATUS}). Agent skills: ${skills_status}."
+
+# Resume from the latest session work tracker for this branch (docs/work/README.md).
+if [ -x "${PROJECT_ROOT}/scripts/work-tracker.sh" ]; then
+  echo
+  "${PROJECT_ROOT}/scripts/work-tracker.sh" show || true
+fi
