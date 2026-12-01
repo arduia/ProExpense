@@ -6,8 +6,8 @@ session_url: https://claude.ai/code/session_01J6dvJQ2jHW1URbc2VSanQc
 continues: none
 state: verifying
 created: 2026-12-01T17:26Z
-updated: 2026-12-01T18:12Z
-last_commit: e5d8fbd8
+updated: 2026-12-01T18:22Z
+last_commit: b3ad65b0
 ---
 
 # Status — claude/workflow-refinement
@@ -23,7 +23,7 @@ under `docs/work/` holding `status.md` (gate results, progress) and `implementat
 plan, decisions). Done: standard doc, templates, `scripts/work-tracker.sh`, `AGENTS.md` and
 `CLAUDE.md` rules, SessionStart hooks (Claude and Cursor). Pushed in `4a1fafb2`; PR #178 opened. CI `verify` failed on 4 Robolectric classes that use API 36
 (`UnsupportedOperationException` at `DefaultSdkProvider`); the base branch fails the same way, so it is not
-caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); `verify` went green on `e5d8fbd8`. The next run (`f46b1e0e`, a docs-only commit) then failed: Maven Central returned HTTP 429 on one jar (`nativeruntime-dist-compat-1.0.18`). The Gradle cache was `cache-read-only: true`, so every run re-downloads all dependencies. Mitigation in flight: `cache-read-only: false`.
+caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); `verify` went green on `e5d8fbd8`. The next run (`f46b1e0e`, a docs-only commit) then failed: Maven Central returned HTTP 429 on one jar (`nativeruntime-dist-compat-1.0.18`). The Gradle cache was `cache-read-only: true`, so every run re-downloads all dependencies. `cache-read-only: false` fixed that (0 HTTP 429 lines, Gradle cache saved). Run `b3ad65b0` then failed differently: 3 multi-SDK classes (`sdk = [24, 30, 36]`) hit `AssertionError` in Robolectric `MavenArtifactFetcher` (an `IOException` downloading SDK jars); the API 36-only class passed on Java 21. Cause of the `IOException` not yet seen; adding test-report upload to find out.
 
 ## Gate results
 
@@ -60,12 +60,14 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Push and confirm CI `verify` is green on `e5d8fbd8` (no need to pin the tests)
 - [x] Diagnose the second failure: HTTP 429 from Maven Central, diff vs the passing run is docs only
 - [x] Make the Gradle cache writable in `build-test.yml` (`cache-read-only: false`)
-- [ ] Push and confirm CI `verify` is green again; if it hits 429 again, rerun the failed job
+- [x] Push cache change; Gradle 429 gone, cache saved
+- [ ] Upload unit-test reports on CI failure to see the real `IOException`, then fix that
+- [ ] Confirm CI `verify` is green
 
 ## Blockers and open questions
 
-- Maven Central rate-limits the CI runner. The cache change lowers the risk but cannot remove it: a cold run still downloads everything.
+- Robolectric downloads SDK 24/30 jars itself at test time (outside Gradle) and that download fails intermittently. Its `IOException` message is unseen, so a 429 is likely but unproven. `e5d8fbd8` passed all tests, so the failure is intermittent, not deterministic.
 
 ## Next action
 
-Push the cache change, read the CI result, and report. If `verify` fails again on a 429, rerun the failed job.
+Read the uploaded `unit-test-reports` artifact from the next failure (or the green result) and act on the real error.

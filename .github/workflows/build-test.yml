@@ -67,3 +67,13 @@ jobs:
             app/build/outputs/roborazzi/
             **/build/outputs/roborazzi/
           if-no-files-found: ignore
+
+      - name: Upload unit test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            **/build/test-results/
+            **/build/reports/tests/
+          if-no-files-found: ignore
