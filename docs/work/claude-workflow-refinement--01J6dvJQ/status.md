@@ -4,10 +4,10 @@ base: refactor/v2-migration
 session: cse_01J6dvJQ2jHW1URbc2VSanQc
 session_url: https://claude.ai/code/session_01J6dvJQ2jHW1URbc2VSanQc
 continues: none
-state: verifying
+state: done
 created: 2026-12-01T17:26Z
-updated: 2026-12-01T18:22Z
-last_commit: b3ad65b0
+updated: 2026-12-01T18:31Z
+last_commit: 681b5a40
 ---
 
 # Status — claude/workflow-refinement
@@ -23,7 +23,7 @@ under `docs/work/` holding `status.md` (gate results, progress) and `implementat
 plan, decisions). Done: standard doc, templates, `scripts/work-tracker.sh`, `AGENTS.md` and
 `CLAUDE.md` rules, SessionStart hooks (Claude and Cursor). Pushed in `4a1fafb2`; PR #178 opened. CI `verify` failed on 4 Robolectric classes that use API 36
 (`UnsupportedOperationException` at `DefaultSdkProvider`); the base branch fails the same way, so it is not
-caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); `verify` went green on `e5d8fbd8`. The next run (`f46b1e0e`, a docs-only commit) then failed: Maven Central returned HTTP 429 on one jar (`nativeruntime-dist-compat-1.0.18`). The Gradle cache was `cache-read-only: true`, so every run re-downloads all dependencies. `cache-read-only: false` fixed that (0 HTTP 429 lines, Gradle cache saved). Run `b3ad65b0` then failed differently: 3 multi-SDK classes (`sdk = [24, 30, 36]`) hit `AssertionError` in Robolectric `MavenArtifactFetcher` (an `IOException` downloading SDK jars); the API 36-only class passed on Java 21. Cause of the `IOException` not yet seen; adding test-report upload to find out.
+caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); `verify` went green on `e5d8fbd8`. The next run (`f46b1e0e`, a docs-only commit) then failed: Maven Central returned HTTP 429 on one jar (`nativeruntime-dist-compat-1.0.18`). The Gradle cache was `cache-read-only: true`, so every run re-downloads all dependencies. `cache-read-only: false` fixed that (0 HTTP 429 lines, Gradle cache saved). Run `b3ad65b0` then failed differently: 3 multi-SDK classes (`sdk = [24, 30, 36]`) hit `AssertionError` in Robolectric `MavenArtifactFetcher` (an `IOException` downloading SDK jars); the API 36-only class passed on Java 21. The next run (`681b5a40`) passed all tests with no 429s, so that failure was intermittent. Test reports now upload on failure, so a recurrence shows the real `IOException` message.
 
 ## Gate results
 
@@ -41,9 +41,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ⏭️ | No Kotlin; the script was exercised directly (see step 6) |
 | 4.5 | PRD / user-story audit | ⏭️ | No logic or unit-test surface |
 | 5 | Implemented | ✅ | All items in Planned work except commit/push |
-| 6 | Verified in-session | ✅ | `work-tracker.sh new/show/check` run; `new` refuses overwrite (exit 1); `check` fails on unfilled markers (exit 1); both hooks run and print the tracker; `bash -n` OK on both hooks; CI `verify` green on `e5d8fbd8` (run 46708256547) after the Java 21 change |
-| 7 | Pushed | 🔄 | `f46b1e0e` pushed; cache change pending push |
-| 7.5 | Close-out reported | 🔄 | Re-report after the next CI result |
+| 6 | Verified in-session | ✅ | `work-tracker.sh new/show/check` run; `new` refuses overwrite (exit 1); `check` fails on unfilled markers (exit 1); both hooks run and print the tracker; `bash -n` OK on both hooks; CI `verify` green on `e5d8fbd8` (Java 21) and again on `681b5a40` (run 46713921000, 0 HTTP 429, Gradle cache restored) |
+| 7 | Pushed | ✅ | `origin/claude/workflow-refinement` @ `681b5a40` (PR #178); CI `verify` green on it |
+| 7.5 | Close-out reported | ✅ | Workflow status block in the final message |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | Not a large change with a missed gate |
 
 ## Planned work
@@ -61,13 +61,13 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Diagnose the second failure: HTTP 429 from Maven Central, diff vs the passing run is docs only
 - [x] Make the Gradle cache writable in `build-test.yml` (`cache-read-only: false`)
 - [x] Push cache change; Gradle 429 gone, cache saved
-- [ ] Upload unit-test reports on CI failure to see the real `IOException`, then fix that
-- [ ] Confirm CI `verify` is green
+- [x] Upload unit-test reports on CI failure (`681b5a40`)
+- [x] Confirm CI `verify` is green (`681b5a40`)
 
 ## Blockers and open questions
 
-- Robolectric downloads SDK 24/30 jars itself at test time (outside Gradle) and that download fails intermittently. Its `IOException` message is unseen, so a 429 is likely but unproven. `e5d8fbd8` passed all tests, so the failure is intermittent, not deterministic.
+- Intermittent risk remains: Robolectric downloads SDK jars itself, and Maven Central rate-limits CI. It passed once cached and once cold-ish; not proven gone. If it recurs, read the `unit-test-reports` artifact.
 
 ## Next action
 
-Read the uploaded `unit-test-reports` artifact from the next failure (or the green result) and act on the real error.
+None for this session. Merging PR #178 is the user's call.
