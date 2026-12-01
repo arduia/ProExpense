@@ -59,4 +59,4 @@ tracked in `status.md`; the rule added to `AGENTS.md`; session folders kept, del
 - The script's `check` is exercised for failure paths and the done-state path, but not in CI.
 - The Cursor hook's JSON output was validated, but not run inside Cursor itself.
 - The latest folder for a branch is chosen by `updated:`; the agent must bump it when editing.
-- The Java 21 fix is unconfirmed: it could not be reproduced locally (Maven Central 429). `refactor/v2-migration` fails the same check, so this is a pre-existing break.
+- Confirmed by CI, not locally: `verify` went red to green on `e5d8fbd8` with only the Java 21 change. `refactor/v2-migration` still fails the same way until this lands, since the base keeps Java 17.

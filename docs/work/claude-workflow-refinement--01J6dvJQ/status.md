@@ -4,10 +4,10 @@ base: refactor/v2-migration
 session: cse_01J6dvJQ2jHW1URbc2VSanQc
 session_url: https://claude.ai/code/session_01J6dvJQ2jHW1URbc2VSanQc
 continues: none
-state: verifying
+state: done
 created: 2026-12-01T17:26Z
-updated: 2026-12-01T17:52Z
-last_commit: 4a1fafb2
+updated: 2026-12-01T18:03Z
+last_commit: e5d8fbd8
 ---
 
 # Status — claude/workflow-refinement
@@ -23,7 +23,7 @@ under `docs/work/` holding `status.md` (gate results, progress) and `implementat
 plan, decisions). Done: standard doc, templates, `scripts/work-tracker.sh`, `AGENTS.md` and
 `CLAUDE.md` rules, SessionStart hooks (Claude and Cursor). Pushed in `4a1fafb2`; PR #178 opened. CI `verify` failed on 4 Robolectric classes that use API 36
 (`UnsupportedOperationException` at `DefaultSdkProvider`); the base branch fails the same way, so it is not
-caused by this PR. Fix in flight: unit-test workflow moved from Java 17 to 21. Unverified until CI reruns.
+caused by this PR. Fixed by moving the unit-test workflow from Java 17 to 21 (`e5d8fbd8`); CI `verify` is now green and PR #178 is `mergeable_state: clean`.
 
 ## Gate results
 
@@ -41,9 +41,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ⏭️ | No Kotlin; the script was exercised directly (see step 6) |
 | 4.5 | PRD / user-story audit | ⏭️ | No logic or unit-test surface |
 | 5 | Implemented | ✅ | All items in Planned work except commit/push |
-| 6 | Verified in-session | ✅ | `work-tracker.sh new/show/check` run; `new` refuses overwrite (exit 1); `check` fails on unfilled markers (exit 1); both hooks run and print the tracker; `bash -n` OK on both hooks |
-| 7 | Pushed | 🔄 | `4a1fafb2` pushed; CI fix commit pending push |
-| 7.5 | Close-out reported | 🔄 | Re-report after CI result |
+| 6 | Verified in-session | ✅ | `work-tracker.sh new/show/check` run; `new` refuses overwrite (exit 1); `check` fails on unfilled markers (exit 1); both hooks run and print the tracker; `bash -n` OK on both hooks; CI `verify` green on `e5d8fbd8` (run 46708256547) after the Java 21 change |
+| 7 | Pushed | ✅ | `origin/claude/workflow-refinement` @ `e5d8fbd8` (PR #178) |
+| 7.5 | Close-out reported | ✅ | Workflow status block in the final message |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | Not a large change with a missed gate |
 
 ## Planned work
@@ -57,14 +57,12 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Commit and push `claude/workflow-refinement`
 - [x] Diagnose failing PR check: 4 classes fail with `UnsupportedOperationException` (API 36 sandbox)
 - [x] Switch `.github/workflows/build-test.yml` to Java 21
-- [ ] Push and confirm CI `verify` is green; if not, pin the 4 tests to a supported SDK
+- [x] Push and confirm CI `verify` is green (it is; no need to pin the tests)
 
 ## Blockers and open questions
 
-- Local reproduction was impossible: Maven Central returned HTTP 429 twice, so no test ran locally.
-- Cause is a hypothesis (Java 17 vs API 36 sandbox). Counter-evidence: Robolectric 4.16.1 README says API 23–35.
+- none. (Local reproduction was impossible, Maven Central returned HTTP 429; CI confirmed the fix instead.)
 
 ## Next action
 
-Push the workflow change, read the CI result, and report. If `verify` still fails the same way, pin the four
-API 36 tests to a supported SDK instead.
+None for this session. Merging PR #178 is the user's call.
