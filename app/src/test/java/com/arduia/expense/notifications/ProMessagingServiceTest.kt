@@ -92,7 +92,8 @@ class ProMessagingServiceTest {
         assertEquals(NotificationCompat.CATEGORY_STATUS, notification.category)
         @Suppress("DEPRECATION")
         assertEquals(NotificationCompat.PRIORITY_HIGH, notification.priority)
-        assertTrue(notificationManager.notificationChannels.map { it.id }.containsAll(listOf("general", "reminders", "budget", "updates")))
+        val channelIds = notificationManager.notificationChannels.map { it.id }
+        assertTrue(channelIds.containsAll(listOf("general", "reminders", "budget", "updates")))
         val tapIntent = shadowOf(notification.contentIntent).savedIntent
         assertEquals(NotificationDestination.Journal, NotificationIntents.destinationFrom(tapIntent))
     }

@@ -19,6 +19,9 @@ class NotificationRouteTest {
 
     @Test
     fun `notifications destination opens the overlay above Home`() {
-        assertEquals(NotificationRoute(HomeNavTab.Home, showNotifications = true), notificationRoute(NotificationDestination.Notifications))
+        assertEquals(
+            NotificationRoute(HomeNavTab.Home, showNotifications = true),
+            notificationRoute(NotificationDestination.Notifications),
+        )
     }
 }
