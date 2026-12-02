@@ -492,7 +492,7 @@ and causes no regression — not merely that it compiles.
 |---|---|
 | **IN** | The implementation, the approved business requirement including its **Required verification**, the approved screen designs, and the impact analysis from the technical design |
 | **OUT** | `verification.md`, and a fix-and-re-verify trail for every finding |
-| **Gate** | None — automatic. Stage 6 cannot start until every in-scope item and every item of the Required verification is ✅. |
+| **Gate** | None — automatic. Stage 6 cannot start until every in-scope item and every item of the Required verification is ✅, or an escalated item has been explicitly waived by the requester. |
 
 #### Process
 
@@ -511,10 +511,21 @@ and causes no regression — not merely that it compiles.
    item: what failed, the evidence, and the requirement or case ID. After stage 4 fixes them,
    re-run this stage from step 1, so a fix that unmasks a later failure is caught. Log each
    round in `verification.md`. Repeat until everything is ✅. If a finding traces to the design or
-   the requirement rather than the code, loop back to that stage instead (§4). If the same finding
-   is still failing after **three rounds**, or a round makes no progress, stop and report it as a
-   hard blocker (§3).
-6. **Write `verification.md`** (§6).
+   the requirement rather than the code, loop back to that stage instead (§4).
+6. **Escalate, don't loop forever.** The **same failure** gets at most **5 fix rounds**. A failure
+   is "the same" when it is the same requirement, case or required-verification item failing for the
+   same underlying cause. On the fifth failed round the agent:
+   - marks the finding `🚧 escalated` in `verification.md`, with the 5 attempts, what each tried,
+     and the evidence;
+   - **stops working on that finding** and continues with everything that does not depend on it
+     (implementing and verifying the other items, finishing the other stages' work);
+   - **asks the requester for a suggestion** — a direction, a constraint change, or a decision to
+     waive it — presenting the attempts and the agent's best remaining hypotheses.
+
+   When the requester replies, the finding re-enters the loop with its counter reset, guided by the
+   suggestion. If nothing else can proceed because the escalated finding blocks the build or every
+   other item, the agent stops and waits for the suggestion.
+7. **Write `verification.md`** (§6).
 
 #### Requirements for the output
 
@@ -524,12 +535,15 @@ and causes no regression — not merely that it compiles.
 - The UI audit verdict and the design-conformance result are stated explicitly (clean, or
   findings fixed and re-verified).
 - Deviations from the technical design are listed with reasons.
-- Nothing is deferred as a follow-up, except items the requester explicitly accepts.
+- Nothing is deferred as a follow-up, except items the requester explicitly accepts or waives.
+- Any escalated finding (5 failed rounds) is listed with its attempts, and the requester has been
+  asked for a suggestion; it is never silently dropped or marked ✅.
 
 #### Bypass behaviour
 
-Not applicable — the stage is always automatic. A failure that cannot be fixed within the approved
-scope is a hard blocker (§3).
+Not applicable — the stage is always automatic. This includes `audit: none`: the 5-round limit and
+the request for a suggestion still apply, because a failure that cannot be fixed is the one case
+where the agent must ask.
 
 ### Stage 6 — Working feature (manual audit, then cleanup)
 
@@ -551,7 +565,7 @@ approval, and leave only the durable documents behind.
    in the tracking (§5). Write `audit-final.md`.
 2. **Manual audit (gate).** A human reviews the working feature; the agent never self-approves. Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, verification
-   evidence, deviations, and how to review the change. The requester approves the working feature
+   evidence, deviations, any escalated or waived items, and how to review the change. The requester approves the working feature
    or requests changes (loop-back to the affected stage, §4).
 3. **Cleanup (auto, after approval).** Delete the session tracking folder in a final commit and
    push. The Workflow status block is reported in the final message, copied from `status.md` before
@@ -636,6 +650,8 @@ Rules:
 - Every inferred decision is written to an **Assumptions & sources** section of that stage's
   artifact: what was assumed, and which source justified it.
 - The agent does not ask the requester about things it can find in the project.
+- A failure that survives 5 fix rounds (stage 5, step 6) does **not** stop the run: the agent keeps
+  working on everything else and asks the requester for a suggestion about that one failure.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
@@ -713,7 +729,8 @@ un-audited.
 |---------|---------|
 | Requirement matrix | Requirement / case → test or manual check → result |
 | Required verification | Each item from the requirement → how it was proven → result |
-| Rounds | Each 4 ⇄ 5 round: findings returned, fix commit, re-verification result |
+| Rounds | Each 4 ⇄ 5 round: findings returned, fix commit, re-verification result, and the count per failure (max 5) |
+| Escalations | Failures that hit 5 rounds: attempts, evidence, the suggestion requested, and the reply |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
 | UI audits | `compose-product-auditor` verdict; screenshot-vs-approved-design comparison result |
 | Deviations | Differences from the technical design and why |
@@ -730,7 +747,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| 1 Refinement | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · ❌ blocked | artifact path, approval ref |
+| 1 Refinement | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · 🚧 escalated (item awaiting the requester's suggestion) · ❌ blocked | artifact path, approval ref |
 | 2 Screen design | … | … | … |
 | 3 Technical design | … | … | … |
 | 4 Implementation | no | … | commit SHAs |
