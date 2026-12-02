@@ -1,0 +1,52 @@
+# Stage 6 — Working feature (manual audit, then cleanup)
+
+**Goal:** hand over a verified, pushed feature with durable documentation, get the requester's
+**manual audit**, and leave only the permanent documents behind.
+
+| | |
+|---|---|
+| **IN** | Green verification (stage 5) |
+| **OUT** | Pushed branch, finalised permanent documents, `audit-final.md`, and — after approval — the tracker deleted in a final commit |
+| **Gate** | **Manual audit** by the requester (final approval): a human reviews the working feature; never self-approve. Skipped only when the request explicitly says `audit: none` |
+| **Default gates attached** | Steps 7 (push), 7.5 (close-out), 8 (retrospective) |
+
+## Process
+
+1. **Prepare.** Run default Step 7: verify the full gate is green, then push (`git push -u origin
+   <branch>`; never open a PR unless asked). Finalise the permanent documents: requirement and
+   technical design status → `✅ Implemented`; requirements, cases, screen specs and the **technical
+   design** match what was actually built (fold in the deviations logged in `implementation.md` and
+   note the final option chosen); promote anything durable that lives only in the tracker. Write
+   `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md).
+2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
+   requirements delivered, what changed (modules, screens), the final screen images, verification
+   evidence, deviations, any escalated or waived items, and how to review the change. Approved →
+   cleanup. Changes requested → loop back to the affected stage.
+3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
+   `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
+   it (include the two pipeline lines from `default-workflow-fit.md`). Then delete the session
+   tracker folder in a final commit, push, and report the block in the final message. Append a
+   Step 8 retrospective entry only if the gate (large change and an unexpected failure) applies.
+
+If the manual audit is explicitly bypassed (`audit: none`), step 2 is skipped and cleanup runs right
+after verification is green.
+
+## Requirements for the output
+
+- The branch is pushed and local `HEAD` matches `origin/<branch>`.
+- Permanent documents are final; nothing durable exists only in the tracker.
+- `audit-final.md` lets the requester approve without opening other files.
+- After cleanup the tracker folder no longer exists and the working tree is clean.
+
+## What is kept and what is deleted
+
+| Kept (permanent) | Deleted at cleanup (temporary) |
+|------------------|-------------------------------|
+| Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
+| Screen specs and final screen images | `audit-stage-1/2/3.md`, `audit-final.md`, draft `design/` images |
+| Technical design (updated to as-built, `✅ Implemented`) | |
+| Code, tests, `@Preview`s, Roborazzi baselines | |
+
+Before deleting, check nothing durable lives only in the tracker: decisions future contributors need
+belong in the requirement, the technical design, code comments (only where non-obvious) or
+`docs/module_structure.md`.

@@ -1,0 +1,74 @@
+# TD-<SERVICE>-<n> — <Title>
+
+> **Service:** `feature:<service>` · **Requirements:** <REQ-IDs> · **Screens:** <ids or none>
+> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+
+## Scope
+
+<Requirement IDs and screens covered. Explicitly not covered: …>
+
+## Current state
+
+<As-is code relevant to the change, with file paths.>
+
+## Options
+
+| Criterion | Option A — <name> | Option B — <name> | Option C — <minimum / extend existing> |
+|-----------|-------------------|-------------------|-----------------------------------------|
+| Architecture fit | | | |
+| iOS compatibility | | | |
+| Product principles | | | |
+| Blast radius | | | |
+| Risk and reversibility | | | |
+| Testability | | | |
+| Effort and size | | | |
+
+**Recommended:** Option <X> — <reasoning, one or two sentences per deciding criterion>.
+**Rejected:** <option> — <one-line reason>.
+
+## Chosen design
+
+- **Module impact** (dependency order): <modules/files added, changed, removed>
+- **Contracts:** <repository interfaces, domain models, `Result<T>` usage, public API changes>
+- **Data:** <entities, schema changes, migration, defaults/backfill, amount ×100 and currency handling>
+- **Logic:** <where each business rule lives (`commonMain` vs platform); how limits and invariants are enforced>
+- **UI architecture:** <route vs content composables, ViewModel state and events, navigation, reused design-system components, preview fakes>
+- **Platform seams and iOS:** <`expect`/`actual`; impact on `iosArm64` / `iosSimulatorArm64`>
+- **Errors and edge handling:** <failure modes → how each surfaces>
+- **Security and privacy:** <data exposure, permissions, no new network calls unless required>
+
+## Impact analysis
+
+| Changed symbol / contract / resource | Callers and consumers found (search used) | Must not regress | Protected by |
+|--------------------------------------|-------------------------------------------|------------------|--------------|
+| | | | test / unchanged contract / migration |
+
+## Build plan
+
+| # | Step (dependency order) | Files | Verified by |
+|---|-------------------------|-------|-------------|
+| 1 | | | |
+
+## Test plan
+
+| Requirement / case / Required-verification item | Test type | Location |
+|--------------------------------------------------|-----------|----------|
+| | | |
+
+## Risks and mitigations
+
+- <risk> — <mitigation; rollback or compatibility note>
+
+## Assumptions & sources
+
+| Assumption | Source |
+|------------|--------|
+
+## Open questions
+
+| Question | Proposed default |
+|----------|------------------|
+
+## As-built notes *(filled at stage 6)*
+
+- Final option: <…> · Deviations folded in from `implementation.md`: <…>

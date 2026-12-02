@@ -1,0 +1,50 @@
+# Stage 4 — Implementation (auto)
+
+**Goal:** build exactly what the approved designs specify, test-first, in small verified steps.
+
+| | |
+|---|---|
+| **IN** | Approved technical design (or, if stage 3 was skipped, the approved requirement) and approved screen designs — on re-entry, the **findings** returned by stage 5 |
+| **OUT** | Working code on the branch: implementation, tests, `@Preview`s, Roborazzi baselines, and `implementation.md` (progress and deviations) |
+| **Gate** | none — automatic |
+| **Default gates attached** | Steps 2.25 (toolchain), 2.1 (spec skill, UI work), 4 (tests first), 5 (implement) |
+
+Stage 4 is carried out by the **default workflow**: its gate checks run here. Steps 1, 2, 2.5 and 3
+were checked in the earlier stages they belong to, if those stages ran.
+
+## Process
+
+1. **Prepare.** Make the toolchain ready (default Step 2.25: `bash scripts/setup-android-toolchain.sh`
+   when needed) and read `.agents/skills/kotlin-lint-style/SKILL.md` before touching any `.kt`
+   file. For UI work, read `.agents/skills/design-spec-to-compose/SKILL.md` in full and open the state
+   images (Step 2.1). Re-read the approved inputs and confirm the build plan. If stage 3 was
+   skipped there is no build plan and no Step 2/2.5/3 gate check: work from the requirement and the
+   caller search that justified the skip, and log the files touched in `implementation.md`.
+2. **Build in plan order** (contracts and domain → storage → repository → ViewModel → UI →
+   wiring). For each build-plan step: write the tests first, each traced to a requirement or case
+   ID; implement to make them pass, following project patterns; run the narrowest meaningful check;
+   commit at the checkpoint with a why-focused message, updating `status.md` in the same commit.
+3. **UI work.** The approved screen images are the target. Reuse design-system components and tokens
+   (no hardcoded styling; add a missing token first), add a `@Preview` for every distinct state of
+   every touched UI composable file, and pair each designed state with a Roborazzi screenshot test.
+4. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
+   reason; stage 6 folds it into the technical design. *Material* (a contract, data model,
+   behaviour, scope or screen design differing from the approved ones): stop and loop back to the
+   stage that owns it.
+5. **Hand to verification** when every build-plan step is done and the project compiles and its unit
+   tests pass locally.
+6. **Re-entry from verification.** For each returned finding: write a failing test that reproduces
+   it, fix, commit, hand back to stage 5. Only the findings are in scope; change nothing else.
+
+## Requirements for the output
+
+- Every build-plan step implemented; nothing outside the approved scope added.
+- Every requirement and case has a test (or a documented manual check where a test is infeasible),
+  named so it can be traced.
+- Every touched UI composable file has `@Preview`s; every designed state has a screenshot test and
+  recorded baseline.
+- Lint, formatting and detekt rules respected (`kotlin-lint-style`).
+- `implementation.md` lists steps done, commits, and every deviation with its reason.
+- No pull request opened.
+
+Not gated, including under `audit: none`. A hard blocker or a material deviation stops the run.
