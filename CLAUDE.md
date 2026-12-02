@@ -31,6 +31,10 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
+- **Session work tracker** — every session keeps `status.md` (gate results, progress) and
+  `implementation.md` (approved plan, decisions) in `docs/work/<branch-slug>--<session-id>/`,
+  committed on the branch. Start with `bash scripts/work-tracker.sh new`; resume with
+  `bash scripts/work-tracker.sh show`. See `docs/work/README.md`.
 
 ## Common commands
 
