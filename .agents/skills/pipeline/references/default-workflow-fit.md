@@ -1,0 +1,71 @@
+# How the pipeline and the default workflow fit together
+
+The pipeline decides *what is built and when it is approved*. The default 8-step workflow
+(`AGENTS.md`) decides *how the work is done*. **Both run in full.** The default workflow's gates are
+not omitted; each is attached to the pipeline stage where it runs and is checked there. A stage's
+artifact or command output is the evidence recorded in `status.md`.
+
+## Where each default gate runs
+
+| Default step | Runs in stage | If that stage is skipped |
+|--------------|---------------|--------------------------|
+| 1 Scope, branch, tracker | 1 Requirement refinement | stage 1 is never skipped |
+| 2.1 Spec skill (UI) — spec written in stage 2, skill read before building | 2 Screen design (read again in stage 4) | ⏭️ not checked |
+| 3 Plan — UX lens and `compose-product-auditor` planning pass | 2 Screen design | ⏭️ not checked |
+| 2 Explore the codebase | 3 Technical design | ⏭️ not checked |
+| 2.5 Confirm external APIs | 3 Technical design | ⏭️ not checked |
+| 3 Plan — the implementation plan | 3 Technical design | ⏭️ not checked |
+| 2.25 Toolchain, 4 Tests first, 5 Implement | 4 Implementation | never skipped |
+| 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. the UI change gate) | 5 Verification | never skipped |
+| 7 Push, 7.5 Close-out, 8 Retrospective | 6 Working feature | never skipped |
+
+Step 3 has two parts: the UI/UX part belongs to stage 2, the implementation plan to stage 3; each
+is skipped only with its own stage.
+
+A skipped stage's gates are marked `⏭️ pipeline stage skipped` in `status.md` and no check is run
+for them (the tracker rule: mark a gate that does not apply ⏭️ with a reason, never delete the row).
+The skip itself is allowed only under the skip rules in `SKILL.md`, including the caller search.
+
+## Substitutions inside a pipeline run
+
+Read the default workflow's wording with these substitutions:
+
+| Default workflow says | In a pipeline run, read |
+|-----------------------|-------------------------|
+| "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
+| Plan approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
+| After plan approval, pause to choose the model | The pause follows the **last audited gate before implementation**; none if every pre-implementation gate was bypassed; re-ask if that approval came in an earlier session |
+| Session tracker kept after merge | The tracker is **temporary** and deleted at stage 6 cleanup |
+| Step 6 "verify once before push" | Within the 4 ⇄ 5 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
+
+## Push, interim status, close-out
+
+- **Push:** documentation-only commits are pushed at every gate. Code follows default Step 7: after
+  Step 6 is green, never UI changes before screenshot verification passes. Stage 4 work is
+  committed locally during the 4 ⇄ 5 loop and pushed as soon as the first fully green verification
+  allows.
+- **Interim status:** a turn that ends at a gate or an escalation reports a short pipeline status
+  (stage table, pending decision). The full Workflow status block is reserved for the final
+  message.
+- **Close-out block:** default Step 7.5's block gains two lines, copied from `status.md` before it
+  is deleted:
+
+```markdown
+- Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4⇄S5 ✅ <n> round(s) · S6 ✅ manual audit approved
+- Required verification: ✅ <n>/<n> items proven (see requirement <REQ-ID>)
+```
+
+The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs.
+
+## Tracker
+
+The tracker keeps both layers: the six **stage rows** (outer, from `templates/stage-table.md`) and
+the default workflow's **step rows** (inner, from `docs/work/_templates/status.md`). Both tables
+live in `status.md`; skipped steps stay as `⏭️` rows with a reason.
+
+## Precedence
+
+The pipeline governs the order, documents, approvals and tracker lifecycle. `AGENTS.md` governs how
+code is built, verified, pushed and reported, and wins any conflict about those mechanics. The
+pipeline can add checks (Required verification, the manual audit) but never lowers a default gate
+that applies.

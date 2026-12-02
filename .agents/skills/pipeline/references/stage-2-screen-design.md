@@ -1,0 +1,87 @@
+# Stage 2 — Screen design
+
+**Goal:** turn the approved requirement into the screen design implementation will follow — creating
+the designs it needs and refining the existing ones it changes — so the UI is decided, reviewable
+and consistent with the design system before any code is written. Designs are made on a **Design
+canvas** (a Claude artifact, one live artboard per screen state) and then **fetched into the
+project** so the repo holds the durable record.
+
+| | |
+|---|---|
+| **IN** | The approved business requirement |
+| **OUT** | Design canvas (artboard per state/theme), the same screens fetched as images, screen specs in `design-system-spec/screens/`, any component/token additions; `audit-stage-2.md` when gated |
+| **Gate** | audit → approval unless bypassed. **Skippable** when the change has no UI/UX impact. |
+| **Default gates attached** | Step 2.1 (spec skill), Step 3 UI/UX part (UX lens, `compose-product-auditor` planning pass) |
+
+## Process
+
+1. **Applicability.** Confirm UI/UX impact (see the skip rules in `SKILL.md`). If none, record
+   `⏭️ skipped` with the reason and move on.
+2. **Map requirements to screens.** For each user-visible requirement and case, name the screen and
+   the state it produces. List screens to **create**, **update**, and **unchanged-but-affected**.
+   Include navigation in and out of the changed flow.
+3. **Collect the as-is design.** For each screen to update or affected: its spec in
+   `design-system-spec/screens/`, its state images, and the implemented Compose screen. Note where
+   spec and implementation disagree; the Blue Banking canvas and `design-system-spec/tokens.md`
+   win over older spec visuals.
+4. **Reuse before inventing.** Search `design-system-spec/components/`, `ui/design/` and the tokens.
+   A new component or token is proposed only when nothing fits, and is listed for the reviewer.
+5. **Design each state on the canvas.** Create or update the feature's Design canvas (phone
+   artboards 390×844, light and dark); reuse an earlier canvas for the same area when one exists.
+   One design per distinct state: default, empty/first-use, loading, error, validation,
+   success/confirmation. Apply the Product UX lens: anticipate the next action; minimize taps,
+   typing and waiting (auto-focus the primary input, most likely choice first).
+6. **Write or update the screen spec(s)** in the existing `design-system-spec/screens/` format:
+   states, behaviour, component composition, applied tokens, edge/error states; every behaviour
+   traced to a requirement or case ID.
+7. **Audit the design.** Run the `compose-product-auditor` skill in **planning mode**; fix what it
+   finds (cropped/fixed-width content, scroll rows without an edge affordance, inconsistent
+   affordances, stale state, accessibility and i18n risks) and record the verdict.
+8. **Fetch the screens into the project.** Export each relevant artboard as an image to
+   `docs/work/<session>/design/<screen>-<state>-<theme>.png` so the audit document can embed them.
+   (The export mechanism is not yet proven — prove it on one screen first; see the design doc's
+   open items.)
+9. **Self-review** against the Definition of ready.
+10. **Present or proceed.** Gated: write `audit-stage-2.md` and stop. Bypassed: continue, keeping the
+    same content in the screen spec's Assumptions & sources. Either way, once the designs are final,
+    promote the images (see After approval).
+
+## Requirements for the output
+
+Screen inventory (created/updated/unchanged-but-affected, with requirement IDs); navigation; the
+Design canvas link (an artboard per state per theme); state images named by screen, state and theme,
+each traceable to the case(s) it shows; screen specs + the screens index row; design-system delta
+(new/changed components and tokens with justification, or "none"); behaviour and content
+(interactions, validation rules and messages, empty states, copy, accessibility notes); a **coverage
+map** (every user-visible requirement and case → the state that shows it); Assumptions & sources;
+Open questions with proposed defaults.
+
+## Definition of ready
+
+- [ ] Every user-visible requirement and case maps to a designed state.
+- [ ] Every implied state exists, including empty, error and validation.
+- [ ] Existing components and tokens reused; each addition justified.
+- [ ] Updated screens still match the Blue Banking canvas and `tokens.md`; affected screens checked
+      for regressions.
+- [ ] Navigation in and out is defined.
+- [ ] Styling intent is expressed as tokens, nothing hardcoded.
+- [ ] The planning-mode `compose-product-auditor` pass ran; findings fixed or listed.
+- [ ] Specs and the screens index updated; assumptions sourced; open questions have defaults.
+
+## Audit document — `audit-stage-2.md`
+
+Use [`../templates/audit-stage-2.md`](../templates/audit-stage-2.md). It **embeds the relevant
+screen designs** (every relevant state image, both themes, captioned with the case it shows; the
+as-is image beside the new one for updated screens) and links the live canvas, so the requester can
+approve from the document alone. Sections: requirement → screens; change summary; the screen designs
+and navigation; canvas link; design-system delta; auditor verdict; assumptions and open questions;
+implementation notes for stage 3; decision requested. Changes can be requested in the document or
+as comments on the canvas.
+
+## After approval
+
+1. Re-fetch the artboards if the canvas changed during review.
+2. Promote the images into `design-system-spec/screenshots/screens/`; write or update the screen
+   specs and the screens index in `design-system-spec/screens/`; record the canvas link in the spec.
+3. Stage row ✅ with the canvas link and approval reference. If review changes a requirement, loop
+   back and reopen stage 1.
