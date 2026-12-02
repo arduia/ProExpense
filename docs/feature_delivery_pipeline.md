@@ -34,7 +34,7 @@ bypassed stage runs the same process without the pause.
 
 | # | Stage | IN | OUT (committed on the working branch) | Gate |
 |---|-------|----|----------------------------------------|------|
-| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
+| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `REQ-<SERVICE>-<n>` (location set by the pipeline skill) + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
 | 2 | **Screen design** | Approved business requirement | Design canvas + fetched screen images + screen specs in `design-system-spec/`; `audit-stage-2.md` when gated | audit → approval (skippable §2.1) |
 | 3 | **Technical design** | Business requirement + screen designs | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
 | 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto |
@@ -57,7 +57,7 @@ business behaviour and rules, no user-perspective narrative (no personas, no "As
 | | |
 |---|---|
 | **IN** | A raw requirement: a one-line command, a prompt, or a document (plus the audit configuration, §2) |
-| **OUT** | A **business requirement** document: `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` (new or updated) and the service's `index.md` entry |
+| **OUT** | A **business requirement** document: `REQ-<SERVICE>-<n>` (location set by the pipeline skill) (new or updated) and the service's `index.md` entry |
 | **Gate** | Audit → approval, unless bypassed (§2). The agent never skips this stage. |
 
 #### Process
@@ -73,7 +73,7 @@ business behaviour and rules, no user-perspective narrative (no personas, no "As
    |--------|---------------------|
    | `docs/project_philosophy.md`, `AGENTS.md` | Does this fit the beliefs, Decision Framework and "never violate" constraints? |
    | `docs/finance_tracker_product.md` | Which PRD use case and MVP/Phase 2 tier does it belong to? |
-   | `docs/requirements/` and `docs/technical_designs/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements and designs already describe this behaviour? |
+   | The requirement store, `docs/technical_designs/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements and designs already describe this behaviour? |
    | Neighbouring requirements | Overlaps, dependencies, behaviour that must not regress |
    | `design-system-spec/screens/` | Which screens and states are involved today? |
    | Codebase (`feature/*`, `core/*`, `app/`) | What does the app actually do now — flows, validations, limits, defaults? |
@@ -606,7 +606,7 @@ Gap-filling order when the request lacks information:
 
 1. `docs/project_philosophy.md` and `AGENTS.md`
 2. PRD (`docs/finance_tracker_product.md`)
-3. Existing requirements in `docs/requirements/`, technical designs in `docs/technical_designs/`, and legacy `docs/user_stories/` (same service first, then neighbouring services)
+3. Existing requirements in the requirement store, technical designs in `docs/technical_designs/`, and legacy `docs/user_stories/` (same service first, then neighbouring services)
 4. `design-system-spec/` and the Blue Banking canvas
 5. Existing code and patterns in the touched modules
 6. Prior session folders in `docs/work/` for the same feature area
@@ -652,7 +652,7 @@ Details of each document live in its stage section; this table is the index.
 
 | Stage | Artifact | Location | Fate at cleanup |
 |-------|----------|----------|-----------------|
-| 1 | Business requirement | `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` + `index.md` | **Kept** — status `✅ Implemented` |
+| 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the pipeline skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |
 | 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — records the Design canvas link |
 | 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
@@ -744,8 +744,8 @@ One row per stage, plus the existing 8-step rows beneath it:
   allow deletion after final approval.
 - **Decided:** `audit: all` is the default when a request does not specify one; the work tracker is
   temporary; business requirement, screen designs and technical design are permanent.
-- **Replaces user stories for this pipeline.** The pipeline writes business requirements to
-  `docs/requirements/` (`REQ-<SERVICE>-<n>`), not user stories. Existing `docs/user_stories/` stays
+- **Replaces user stories for this pipeline.** The pipeline writes business requirements
+  (`REQ-<SERVICE>-<n>`, in a location the pipeline skill will define), not user stories. Existing `docs/user_stories/` stays
   untouched and is read as legacy as-is reference. On adoption, decide whether to migrate it, and
   amend `AGENTS.md` Step 4.5 and the Testing Contract, which currently trace tests to user stories,
   to trace to requirements and cases instead.
