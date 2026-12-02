@@ -76,8 +76,8 @@ business behaviour and rules, no user-perspective narrative (no personas, no "As
    under *Requirements for the output* below. Set status `📝 Proposed`. Update the service's
    `index.md`.
 6. **Self-review** against the *Definition of ready* below. Fix gaps before presenting.
-7. **Present or proceed.** Gated: show the review package (below) and stop. Bypassed: continue to
-   the next stage, with the same package kept in the document's *Assumptions & sources* section.
+7. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
+   the next stage, with the same content kept in the document's *Assumptions & sources* section.
 
 #### Requirements for the output
 
@@ -121,10 +121,10 @@ If the request is **already fully covered** by existing requirements and cases, 
 traceability note instead of a new document: the request mapped to existing requirement and case
 IDs, with no change. It is still shown for approval when stage 1 is gated.
 
-#### Audit package (what the requester sees when stage 1 is gated)
+#### Audit document (what the requester sees when stage 1 is gated)
 
 When no bypass was given, the agent presents the request **in business requirement form** and
-stops. The package contains, in this order:
+stops, writing it to `docs/work/<session>/audit-stage-1.md`. The audit document contains, in this order:
 
 1. **Request → interpretation** — the original text and how the agent understood it, plus the
    classification.
@@ -132,7 +132,7 @@ stops. The package contains, in this order:
 3. **Change summary** — a table of added / changed / removed / unchanged-but-affected behaviour
    versus today.
 4. **The business requirement** — summary, scope, numbered requirements and cases (the full text
-   is in the committed document; the package shows it in readable form).
+   is in the committed document; the audit document shows it in readable form).
 5. **Assumptions & sources** and **open questions** with proposed defaults.
 6. **Impact and recommendations** — screens, modules, other requirements; whether stages 2 and 3
    are recommended or can be skipped, with reasons.
@@ -141,7 +141,7 @@ stops. The package contains, in this order:
 
 On approval, `status.md` records stage 1 as ✅ and the document's status becomes `✅ Approved`
 (set to `✅ Implemented` at stage 6); the pipeline moves to the next non-skipped stage. On changes
-requested, the agent revises the document, re-runs the self-review, and presents the package again.
+requested, the agent revises the document, re-runs the self-review, and presents the audit document again.
 
 #### Bypass behaviour
 
@@ -154,12 +154,13 @@ reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 **Goal:** turn the approved business requirement into the screen design that implementation will
 follow — by creating the designs the requirement needs and refining the existing ones it changes —
 so the UI is decided, reviewable and consistent with the design system before any code is written.
-The stage is tool-agnostic: it defines what must be produced, not which tool produces it.
+Designs are made on a **Design canvas** (Claude artifact, one live artboard per screen state) and
+then **fetched into the project** so the repo holds the durable record.
 
 | | |
 |---|---|
 | **IN** | The approved business requirement (stage 1) |
-| **OUT** | Relevant screen designs, new or updated: screen spec(s) in `design-system-spec/screens/`, a visual mockup for every state, and any component/token additions the screens need |
+| **OUT** | Relevant screen designs, new or updated: a Design canvas with an artboard per state, the same screens fetched into the project as images, screen spec(s) in `design-system-spec/screens/`, and any component/token additions the screens need |
 | **Gate** | Audit → approval, unless bypassed (§2). Skipped entirely when the requirement has no UI/UX impact (§2.1). |
 
 #### Process
@@ -178,7 +179,9 @@ The stage is tool-agnostic: it defines what must be produced, not which tool pro
 4. **Reuse before inventing.** Search the design system (`design-system-spec/components/`,
    `ui/design/`, tokens) for existing components, patterns and similar screens. A new component or
    token is proposed only when nothing fits, and is listed explicitly for the reviewer.
-5. **Design each state.** Produce one design per distinct state the requirement implies — typically
+5. **Design each state on the canvas.** Create or update the feature's Design canvas (phone
+   artboards, 390×844, light and dark). Reuse the canvas from an earlier session for the same area
+   when it exists, and revise its artboards instead of starting over. Produce one design per distinct state the requirement implies — typically
    default, empty/first-use, loading, error, validation, and success/confirmation — in light and
    dark themes at the standard artboard size. Apply the Product UX lens: anticipate the user's next
    action, minimize taps, typing and waiting (e.g. auto-focus the primary input; most likely choice
@@ -190,18 +193,24 @@ The stage is tool-agnostic: it defines what must be produced, not which tool pro
    Fix what it finds (cropped or fixed-width content, scrollable rows without an edge affordance,
    inconsistent affordances, stale state left visible, accessibility and i18n risks) and record its
    verdict.
-8. **Self-review** against the *Definition of ready* below.
-9. **Present or proceed.** Gated: show the audit package (below) and stop. Bypassed: continue to the
-   next stage, keeping the same package in the screen spec's *Assumptions & sources* section.
+8. **Fetch the screens into the project.** Export every relevant artboard as an image into the
+   session folder (`docs/work/<session>/design/<screen>-<state>-<theme>.png`) so the audit document
+   can embed them. The canvas stays the editable source; the images are the snapshot being reviewed.
+9. **Self-review** against the *Definition of ready* below.
+10. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
+    the next stage, keeping the same content in the screen spec's *Assumptions & sources* section.
+    Either way, once the designs are final (approved, or bypassed) the images are promoted into
+    `design-system-spec/screenshots/screens/` (see *After approval*).
 
 #### Requirements for the output
 
 - **Screen inventory** — screens created / updated / unchanged-but-affected, with the requirement
   IDs each one satisfies.
 - **Navigation** — entry points, transitions and exits for the changed flow.
-- **State designs** — a mockup per state per theme, saved under
-  `design-system-spec/screenshots/screens/` and named by state id. Each mockup is traceable to the
-  case(s) it demonstrates.
+- **Design canvas** — a link to the canvas, with one artboard per state per theme.
+- **State designs (images)** — every artboard fetched as an image, named by screen, state and
+  theme, each traceable to the case(s) it demonstrates. Draft in the session folder, final under
+  `design-system-spec/screenshots/screens/`.
 - **Screen spec(s)** — new or updated markdown in `design-system-spec/screens/`, plus the index
   row in `design-system-spec/screens/README.md`.
 - **Design-system delta** — new or changed components and tokens with justification; "none" if
@@ -227,29 +236,44 @@ The stage is tool-agnostic: it defines what must be produced, not which tool pro
 - [ ] Spec files and the screens index are updated; assumptions have sources; open questions have
       proposed defaults.
 
-#### Audit package (what the requester sees when stage 2 is gated)
+#### Audit document (what the requester sees when stage 2 is gated)
+
+When stage 2 is gated, the agent writes an **audit document** — `docs/work/<session>/audit-stage-2.md`
+— and presents it. It **embeds the relevant screen designs** so the requester can approve from the
+document alone, and links the live canvas for closer inspection. Contents, in this order:
 
 1. **Requirement → screens** — the approved requirement IDs and the screens each lands on.
-2. **Change summary** — screens created / updated / unchanged-but-affected, and a before → after
-   description for each updated screen.
-3. **The designs** — every state mockup (both themes), with the case it demonstrates and the
-   navigation flow.
-4. **Design-system delta** — new/changed components and tokens, or "none".
-5. **Auditor verdict** — the `compose-product-auditor` findings and what was done about them.
-6. **Assumptions & sources** and **open questions** with proposed defaults.
-7. **Implementation notes for stage 3** — anything the design forces technically (new reusable
+2. **Change summary** — screens created / updated / unchanged-but-affected, with a before → after
+   description for each updated screen (the as-is image next to the new one).
+3. **The screen designs** — every relevant state image (both themes), each captioned with the case
+   it demonstrates, plus the navigation flow. Only screens relevant to the change are included.
+4. **Canvas link** — the Design canvas, for the live, editable view.
+5. **Design-system delta** — new/changed components and tokens, or "none".
+6. **Auditor verdict** — the `compose-product-auditor` findings and what was done about them.
+7. **Assumptions & sources** and **open questions** with proposed defaults.
+8. **Implementation notes for stage 3** — anything the design forces technically (new reusable
    component, animation, adaptive layout, data the screen needs).
-8. **Decision requested** — *approve*, or *changes requested*.
+9. **Decision requested** — *approve*, or *changes requested*.
 
-On approval, `status.md` records stage 2 as ✅ and the screen specs become the reference for
-implementation. On changes requested, the agent revises the designs, re-runs the audit and
-self-review, and presents again. If review changes a requirement, the loop-back (§4) reopens
-stage 1.
+Changes can be requested on the document or as comments on the canvas.
+
+#### After approval
+
+1. Re-fetch the artboards if the canvas changed during review, so the images match the approved
+   design.
+2. Promote the images into `design-system-spec/screenshots/screens/` and write or update the screen
+   spec(s) and the screens index in `design-system-spec/screens/`.
+3. Record stage 2 as ✅ in `status.md` with the canvas link and the approval reference. The screen
+   specs and images are now the reference for implementation.
+
+On changes requested, the agent revises the canvas, re-fetches the images, re-runs the audit and
+self-review, and presents the updated document. If review changes a requirement, the loop-back (§4)
+reopens stage 1.
 
 #### Bypass behaviour
 
-With stage 2 un-audited, the agent runs the same steps without pausing and keeps the full package in
-the screen spec's *Assumptions & sources* section. A hard blocker (§3) still stops the run.
+With stage 2 un-audited, the agent runs the same steps without pausing, promotes the images and
+specs, and keeps the audit-document content in the screen spec's *Assumptions & sources* section. A hard blocker (§3) still stops the run.
 
 ### Stage 3 — Technical design
 - **Purpose: have the solution designed and reviewed before coding, so side effects are caught
@@ -415,6 +439,7 @@ process and is removed once the feature is approved.
 
 | Kept (permanent) | Deleted at cleanup (tracking) |
 |------------------|-------------------------------|
+| Screen designs: images in `design-system-spec/screenshots/screens/` and specs in `design-system-spec/screens/` (the Design canvas link is recorded in the spec) | `audit-stage-1.md`, `audit-stage-2.md`, `audit-stage-3.md` and the draft `design/` images |
 | Business requirements in `docs/requirements/` — status set to ✅ Implemented, requirements and cases final | `docs/work/<branch-slug>--<session-id>/status.md` |
 | Screen specs and mockup PNGs in `design-system-spec/` | `implementation.md` |
 | Code, tests, `@Preview`s, Roborazzi baselines | `technical-design.md` |
@@ -476,7 +501,11 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 - Where the pipeline is declared for agents (AGENTS.md section, slash command, skill).
 - Whether `work-tracker.sh` gains per-stage rows and the `⏸ awaiting approval` state.
-- Mockup tooling for stage 2 beyond the canvas render (e.g. Figma).
+- Stage 2 export: how artboards are fetched from the Design canvas as images is not yet verified
+  (the canvas serves `.dc.html` artboard files; rendering them to PNG needs a tested step). Prove
+  it on one screen before relying on it. Also decide whether to keep the canvas link or the
+  `.dc.html` sources in the repo as the editable master. If Figma is wanted later, it plugs in at
+  the same step.
 - Default audit configuration when none is given (this draft assumes `audit: all`).
 - Whether `technical-design.md` should be promoted to a permanent doc for large changes (this
   draft deletes it with the tracking, since the requirements and screen specs are the durable record).
