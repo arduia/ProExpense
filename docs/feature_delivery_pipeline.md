@@ -21,11 +21,11 @@ which the working tracking is deleted. Stages 2 and 3 are **skippable** when the
 
 | # | Stage | Input | Output (committed on the working branch) | Gate |
 |---|-------|-------|------------------------------------------|------|
-| 1 | **Requirement refinement** | Short description or document | `docs/user_stories/<service>/US-<SERVICE>-<n>.md` (from `TEMPLATE.md`) + the service's `user-stories.md` index entry | audit → approval |
-| 2 | **Screen design** | Approved stories | `design-system-spec/screens/<id>-<name>.md` + rendered mockup PNGs (canvas render, `scripts/canvas-render/`) | audit → approval |
-| 3 | **Technical design** | Stories + screen design | `technical-design.md` in the session folder (see §5) | audit → approval |
+| 1 | **Requirement refinement** | Short description or document | `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` (business requirement, §1 Stage 1) + the service's `index.md` entry | audit → approval |
+| 2 | **Screen design** | Approved business requirement | `design-system-spec/screens/<id>-<name>.md` + rendered mockup PNGs (canvas render, `scripts/canvas-render/`) | audit → approval |
+| 3 | **Technical design** | Business requirement + screen design | `technical-design.md` in the session folder (see §5) | audit → approval |
 | 4 | **Implementation** | Technical design + screen design | Code, `@Preview`s, tests, Roborazzi baselines | auto |
-| 5 | **Verification** | Implementation + stories | `verification.md` in the session folder (see §6) | auto |
+| 5 | **Verification** | Implementation + business requirement | `verification.md` in the session folder (see §6) | auto |
 | 6 | **Working feature** | Green verification | Pushed branch, durable docs updated, then tracking deleted (§5.1) | final approval → auto cleanup |
 
 Stages are strictly ordered. A stage never starts before the previous stage's artifact exists and,
@@ -33,140 +33,142 @@ if gated, is approved. A skipped stage (§2.1) counts as complete.
 
 ### Stage 1 — Requirement refinement
 
-**Goal:** turn a raw requirement or short command into a clear **product requirement** that is
+**Goal:** turn a raw requirement or short command into a clear **business requirement** that is
 aligned with the project's product docs and existing codebase, so every later stage works from one
-agreed definition of "what".
+agreed definition of "what". The document is written for agents to consume: plain statements of
+business behaviour and rules, no user-perspective narrative (no personas, no "As a… I want…").
 
 | | |
 |---|---|
 | **IN** | A raw requirement: a one-line command, a prompt, or a document (plus the audit configuration, §2) |
-| **OUT** | A **product requirement** in the project's story form: new or updated `docs/user_stories/<service>/US-<SERVICE>-<n>.md` and the service's `user-stories.md` index entry |
+| **OUT** | A **business requirement** document: `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` (new or updated) and the service's `index.md` entry |
 | **Gate** | Audit → approval, unless bypassed (§2). The agent never skips this stage. |
 
 #### Process
 
-1. **Intake.** Read the request in full. Extract: the intent, who it is for (persona or "any
-   user"), the goal and benefit, any constraints named (limits, platforms, deadlines), and the
-   audit configuration. Classify the request:
+1. **Intake.** Read the request in full. Extract: the business intent (what must be true of the
+   product afterwards and why), any constraints named (limits, platforms, deadlines), and the audit
+   configuration. Classify the request:
    - *new capability* · *change to existing behaviour* · *removal* · *behaviour bug* (the app
-     contradicts an existing story) · *non-behavioural* (refactor, build, docs).
+     contradicts an existing requirement) · *non-behavioural* (refactor, build, docs).
 2. **Align with the project (research).** Gather the as-is picture before writing anything:
 
    | Source | Question it answers |
    |--------|---------------------|
    | `docs/project_philosophy.md`, `AGENTS.md` | Does this fit the beliefs, Decision Framework and "never violate" constraints? |
    | `docs/finance_tracker_product.md` | Which PRD use case and MVP/Phase 2 tier does it belong to? |
-   | `docs/user_stories/README.md` + the service folder | Which service owns it? Which stories already describe this behaviour? |
-   | Neighbouring stories | Overlaps, dependencies, behaviour that must not regress |
+   | `docs/requirements/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements already describe this behaviour? |
+   | Neighbouring requirements | Overlaps, dependencies, behaviour that must not regress |
    | `design-system-spec/screens/` | Which screens and states are involved today? |
    | Codebase (`feature/*`, `core/*`, `app/`) | What does the app actually do now — flows, validations, limits, defaults? |
    | `docs/module_structure.md` | Which module boundaries does it touch? |
    | Prior `docs/work/` folders | Earlier decisions on the same area |
 
-   Record the result as a short **as-is summary** (what exists, with story IDs and file paths).
+   Record the result as a short **as-is summary** (what exists, with requirement IDs and file paths).
 3. **Gap analysis.** Compare request vs as-is and sort every point into **added**, **changed**,
-   **removed**, or **unchanged-but-affected**. Flag: conflicts with a story, the PRD or the
-   philosophy; overlap with an existing story; dependencies on other stories; and every
-   ambiguity.
+   **removed**, or **unchanged-but-affected**. Flag: conflicts with an existing requirement, the PRD
+   or the philosophy; overlap with another requirement; dependencies; and every ambiguity.
 4. **Resolve ambiguities.** Answer from the project first (order in §3). What cannot be found
    becomes an explicit **assumption** with its source. Only a hard blocker (§3) becomes a
    question to the requester.
-5. **Write the product requirement.** Extend an existing story when the behaviour belongs to it;
-   create a new `US-<SERVICE>-<n>` from `TEMPLATE.md` when it is a genuinely new use case. Fill the
-   sections under *Requirements for the output* below. Set the story status to `📝 Proposed`.
-   Update the service's `user-stories.md` index and, for a new story, the traceability table in
-   `docs/user_stories/README.md`.
+5. **Write the business requirement.** Extend an existing document when the behaviour belongs to
+   it; create a new `REQ-<SERVICE>-<n>` when it is a genuinely new capability. Fill the sections
+   under *Requirements for the output* below. Set status `📝 Proposed`. Update the service's
+   `index.md`.
 6. **Self-review** against the *Definition of ready* below. Fix gaps before presenting.
 7. **Present or proceed.** Gated: show the review package (below) and stop. Bypassed: continue to
-   stage 2, with the same package kept in the story's *Assumptions & sources* section.
+   the next stage, with the same package kept in the document's *Assumptions & sources* section.
 
 #### Requirements for the output
 
-The product requirement must contain:
+The business requirement document contains:
 
-- **Header** — ID, service, screen(s), priority (🔴 Must / 🟡 Should / 🔵 Phase 2), status, persona.
-- **Story** — As a / I want to / So that, in the user's words, not implementation terms.
-- **Scope** — explicit *in scope* and *out of scope*; out-of-scope items point to the story that owns
-  them or are labelled post-MVP. Nothing is silently added to MVP.
-- **Acceptance criteria** — numbered Given/When/Then scenarios that are concrete and testable
-  (real values, exact limits and messages), covering at least: the main success path, each
-  business-rule boundary (e.g. max amount 999,999,999.99, currency handling), the primary failure
-  mode, and empty/first-use states where relevant. One scenario per distinct outcome.
-- **Functional requirements** — checkbox list; each traces to one or more scenarios.
-- **Non-functional requirements** — only those that apply: offline behaviour, privacy/security,
+- **Header** — ID, service (`feature:*`), screen(s), priority (🔴 Must / 🟡 Should / 🔵 Phase 2),
+  status (`📝 Proposed` → `✅ Approved` → `✅ Implemented`).
+- **Summary** — what the product must do and why, in two to four sentences of business terms.
+- **Scope** — explicit *in scope* and *out of scope*; out-of-scope items point to the requirement
+  that owns them or are labelled post-MVP. Nothing is silently added to MVP.
+- **Current behaviour** — the as-is facts relevant to the change, with file or requirement
+  references. "None" for a new capability.
+- **Requirements** — numbered, atomic, testable statements (`R1`, `R2`, …) of the form "The
+  system shall …", with exact values (limits, formats, messages, defaults). Business rules and
+  invariants (e.g. max amount 999,999,999.99, amounts stored ×100, currency handling) are stated
+  as requirements, not prose.
+- **Cases** — a table of verification cases (`C1`, `C2`, …): condition → expected outcome, each
+  referencing the requirement(s) it checks. Must cover the main success path, every business-rule
+  boundary, the primary failure mode, and empty/first-use states where relevant.
+- **Non-functional constraints** — only those that apply: offline behaviour, privacy/security,
   performance (e.g. the 5-second logging goal), accessibility.
-- **Business rules** — the invariants the scenarios rely on.
-- **Impact** — screens, modules and other stories affected, plus a recommendation for the
+- **Impact** — screens, modules and other requirements affected, plus a recommendation for the
   stage 2 and stage 3 skip decisions (§2.1) with the reason.
 - **Assumptions & sources** — every inferred decision and the project source behind it.
 - **Open questions** — anything still unresolved, each with a proposed default.
 
 #### Definition of ready (self-review checklist)
 
-- [ ] Every behaviour in the request maps to a scenario or functional requirement, and nothing
-      extra was added without being marked as assumption.
-- [ ] No conflict with the philosophy, PRD constraints or an existing story — or the conflict is
-      called out for the reviewer.
-- [ ] The owning service and story IDs are correct; index and traceability tables are updated.
-- [ ] Each scenario is testable as written (a test could be derived 1-to-1, Step 4.5).
+- [ ] Every behaviour in the request maps to a requirement, and nothing extra was added without
+      being marked as an assumption.
+- [ ] No conflict with the philosophy, PRD constraints or an existing requirement — or the
+      conflict is called out for the reviewer.
+- [ ] The owning service and requirement IDs are correct; the index is updated.
+- [ ] Each requirement is atomic and testable as written, and each has at least one case.
 - [ ] As-is behaviour was verified in the codebase, not assumed from docs alone.
 - [ ] Scope boundaries and out-of-scope pointers are explicit.
 - [ ] Assumptions have sources; open questions have proposed defaults.
 - [ ] Stage 2 / stage 3 recommendations are stated.
 
-If the request is **already fully covered** by existing scenarios, the output is a traceability
-note instead of a new story: the request mapped to existing story and scenario IDs, with no
-change. It is still shown for approval when stage 1 is gated.
+If the request is **already fully covered** by existing requirements and cases, the output is a
+traceability note instead of a new document: the request mapped to existing requirement and case
+IDs, with no change. It is still shown for approval when stage 1 is gated.
 
 #### Audit package (what the requester sees when stage 1 is gated)
 
-When no bypass was given, the agent presents the request **in product requirement form** and
+When no bypass was given, the agent presents the request **in business requirement form** and
 stops. The package contains, in this order:
 
 1. **Request → interpretation** — the original text and how the agent understood it, plus the
    classification.
-2. **Where it lives** — owning service, existing stories it extends or relates to.
+2. **Where it lives** — owning service, existing requirements it extends or relates to.
 3. **Change summary** — a table of added / changed / removed / unchanged-but-affected behaviour
    versus today.
-4. **The product requirement** — the story, scope, and numbered scenarios (full text is in the
-   committed story file; the package shows it in readable form).
+4. **The business requirement** — summary, scope, numbered requirements and cases (the full text
+   is in the committed document; the package shows it in readable form).
 5. **Assumptions & sources** and **open questions** with proposed defaults.
-6. **Impact and recommendations** — screens, modules, other stories; whether stages 2 and 3 are
-   recommended or can be skipped, with reasons.
+6. **Impact and recommendations** — screens, modules, other requirements; whether stages 2 and 3
+   are recommended or can be skipped, with reasons.
 7. **Decision requested** — *approve*, or *changes requested* (the requester can answer open
    questions inline).
 
-On approval the story status becomes `✅ Approved` in `status.md` (the story file keeps
-`📝 Proposed` until stage 6 sets it to Implemented), and the pipeline moves to stage 2 (or the
-next non-skipped stage). On changes requested, the agent revises the story, re-runs the
-self-review, and presents the package again.
+On approval, `status.md` records stage 1 as ✅ and the document's status becomes `✅ Approved`
+(set to `✅ Implemented` at stage 6); the pipeline moves to the next non-skipped stage. On changes
+requested, the agent revises the document, re-runs the self-review, and presents the package again.
 
 #### Bypass behaviour
 
-With stage 1 un-audited, the agent runs the same seven steps without pausing. The story's
+With stage 1 un-audited, the agent runs the same seven steps without pausing. The document's
 *Assumptions & sources* section carries the full interpretation and inferences so the next gated
 reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 
 ### Stage 2 — Screen design
 - **Skipped when the change has no UI/UX impact** (§2.1).
-- Derive screens and states from the story scenarios (one state per distinct scenario outcome:
+- Derive screens and states from the requirements and cases (one state per distinct case outcome:
   default, empty, loading, error, validation).
 - Source of truth for visuals is the Blue Banking canvas and `design-system-spec/tokens.md`; reuse
   `ui/design/` components before inventing new ones.
 - Produce the screen spec markdown and rendered mockup PNGs for every state, saved under
   `design-system-spec/screenshots/screens/`.
 - Run the `compose-product-auditor` skill in planning mode and record its verdict.
-- Done when: every story scenario with UI has a mockup state, and tokens/components are named.
+- Done when: every requirement and case with UI has a mockup state, and tokens/components are named.
 
 ### Stage 3 — Technical design
 - **Purpose: have the solution designed and reviewed before coding, so side effects are caught
   early.** Skipped only for small, self-contained changes (§2.1).
-- Map the stories and screens onto the architecture: modules touched, `feature:*` repository
+- Map the requirements and screens onto the architecture: modules touched, `feature:*` repository
   contracts (KMP `commonMain`), `core:*` changes, platform seams (`expect`/`actual`), ViewModel and
   state shape, navigation.
 - Respect the dependency rules (`feature:*` never depends on another `feature:*`) and the iOS
   compatibility rules.
-- Specify data model/migrations, error handling (`Result<T>`), and the test plan (each scenario →
+- Specify data model/migrations, error handling (`Result<T>`), and the test plan (each requirement and case →
   test type and location).
 - Record risks and alternatives considered, with the chosen option.
 - Done when: an implementer could build it without further design decisions.
@@ -176,10 +178,10 @@ reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 - Existing mechanics apply: Steps 2.1, 4, 5 of the 8-step system, `kotlin-lint-style`, `@Preview` on
   every UI composable file, commit at logical checkpoints with `status.md` updated.
 - A deviation from the technical design is recorded in `implementation.md` with the reason; a
-  deviation that changes a contract or story re-opens that stage (see §4).
+  deviation that changes a contract or requirement re-opens that stage (see §4).
 
 ### Stage 5 — Verification (auto)
-- Verify against the **requirements**, not just the code: every story scenario has a passing test or
+- Verify against the **requirements**, not just the code: every requirement and case has a passing test or
   a documented manual check (Step 4.5 audit).
 - Run `./gradlew verifyAll`; for UI, `verifyRoborazziDevDebug`, the canvas render-and-compare
   (Step 3.1), and the `compose-product-auditor` post-implementation pass.
@@ -188,7 +190,7 @@ reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 
 ### Stage 6 — Working feature (final approval, then cleanup)
 1. **Prepare:** push the branch (never open a PR unless asked), promote durable knowledge (§5.1),
-   and write the final summary: stories delivered, what changed, verification evidence, deviations.
+   and write the final summary: requirements delivered, what changed, verification evidence, deviations.
 2. **Final approval (gate):** set the stage to `⏸ awaiting approval` and end the turn with the
    summary. The requester approves the working feature, or requests changes (loop-back to the
    affected stage, §4).
@@ -239,7 +241,7 @@ doubt, do the technical design, because its purpose is to prevent side effects.
 Rules:
 - A skipped stage produces no artifact and has **no gate**, even if the audit configuration lists
   it. The skip and its reason are recorded in `status.md` (state `⏭️ skipped`).
-- Stage 1 always runs, at minimum as the Step 4.5 check that the change is covered by a story.
+- Stage 1 always runs, at minimum as a check that the change is covered by an existing requirement.
 - If implementation shows the change was not small or did touch UI, the agent stops, runs the
   skipped stage, and applies the audit configuration to it (loop-back, §4) before continuing.
 - Stages 4–6 are never skipped.
@@ -257,7 +259,7 @@ Gap-filling order when the request lacks information:
 
 1. `docs/project_philosophy.md` and `AGENTS.md`
 2. PRD (`docs/finance_tracker_product.md`)
-3. Existing stories in `docs/user_stories/` (same service first, then neighbouring services)
+3. Existing requirements in `docs/requirements/` and legacy `docs/user_stories/` (same service first, then neighbouring services)
 4. `design-system-spec/` and the Blue Banking canvas
 5. Existing code and patterns in the touched modules
 6. Prior session folders in `docs/work/` for the same feature area
@@ -267,7 +269,7 @@ Rules:
   artifact: what was assumed, and which source justified it.
 - The agent does not ask the requester about things it can find in the project.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
-  conflicts with a "never violate" product constraint, contradicts an approved story, or has no
+  conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
   handling).
 - A reviewer at a later gate can send the work back to an earlier un-audited stage (§4).
@@ -284,7 +286,7 @@ Rules:
 4. Approval from the requester → row becomes ✅ with the approval reference; the next stage starts.
    Changes requested → revise, re-commit, present again.
 
-**Loop-back:** if a later stage finds that an earlier artifact is wrong or incomplete (a scenario
+**Loop-back:** if a later stage finds that an earlier artifact is wrong or incomplete (a case
 cannot be built as designed, a mockup state is missing), the agent updates the earlier artifact
 first, marks that stage `🔁 reopened`, and re-requests approval only if that stage is gated.
 
@@ -300,18 +302,18 @@ is closed and there is nothing to resume.
 
 | Section | Content |
 |---------|---------|
-| Scope | Stories and screens covered, with IDs |
+| Scope | Requirement IDs and screens covered |
 | Module impact | Modules/files added or changed, dependency order |
 | Contracts | Repository interfaces, domain models, `Result` usage |
 | Data | Storage model, migrations, amount/currency handling |
 | UI architecture | Route vs content composables, ViewModel state, navigation |
 | Platform seams | `expect`/`actual`, iOS impact |
-| Test plan | Scenario → test type → location |
+| Test plan | Requirement / case → test type → location |
 | Risks & alternatives | Options considered and why one was chosen |
 | Assumptions & sources | Inferred decisions and where they came from |
 
-**Stories and screen specs** follow `docs/user_stories/TEMPLATE.md` and the existing
-`design-system-spec/screens/` format; each also carries an Assumptions & sources section when the
+**Business requirements** follow the structure in Stage 1 (*Requirements for the output*); screen
+specs follow the existing `design-system-spec/screens/` format. Each also carries an Assumptions & sources section when the
 stage was un-audited.
 
 ### 5.1 Durable documents vs. tracking
@@ -322,14 +324,14 @@ process and is removed once the feature is approved.
 
 | Kept (permanent) | Deleted at cleanup (tracking) |
 |------------------|-------------------------------|
-| User stories in `docs/user_stories/` — status set to ✅ Implemented, scenarios final | `docs/work/<branch-slug>--<session-id>/status.md` |
+| Business requirements in `docs/requirements/` — status set to ✅ Implemented, requirements and cases final | `docs/work/<branch-slug>--<session-id>/status.md` |
 | Screen specs and mockup PNGs in `design-system-spec/` | `implementation.md` |
 | Code, tests, `@Preview`s, Roborazzi baselines | `technical-design.md` |
 | Final summary in the closing commit message / final message | `verification.md` |
 
-Before deleting, the agent checks that nothing durable lives only in the tracking: story
-scenarios and screen specs reflect what was actually built, and decisions future contributors
-need are in code comments (only where non-obvious), the story's Business Rules, or
+Before deleting, the agent checks that nothing durable lives only in the tracking: requirements,
+cases and screen specs reflect what was actually built, and decisions future contributors
+need are in code comments (only where non-obvious), the requirement's rules, or
 `docs/module_structure.md`.
 
 ---
@@ -340,13 +342,13 @@ need are in code comments (only where non-obvious), the story's Business Rules, 
 
 | Section | Content |
 |---------|---------|
-| Scenario matrix | Story scenario → test/manual check → result |
+| Requirement matrix | Requirement / case → test or manual check → result |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
 | UI audits | `compose-product-auditor` verdict; canvas render-and-compare result |
 | Deviations | Differences from the technical design and why |
 | Findings | Issues found, fix commit, re-verification evidence |
 
-The feature is "working" only when every in-scope scenario is ✅ with evidence. The report is
+The feature is "working" only when every in-scope requirement and case is ✅ with evidence. The report is
 deleted with the tracking at cleanup (§5.1); the evidence is summarised in the final message.
 
 ---
@@ -370,7 +372,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 | Pipeline stage | Existing steps it uses |
 |----------------|------------------------|
-| 1 Refinement | 1 (scope), 4.5 (story created/updated first) |
+| 1 Refinement | 1 (scope), 4.5 (requirement created/updated first) |
 | 2 Screen design | 2.1 (spec skill), 3 (UX lens, auditor planning pass), 3.1 (canvas render) |
 | 3 Technical design | 2 (explore), 2.5 (external APIs), 3 (plan) |
 | 4 Implementation | 2.25 (toolchain), 4 (tests first), 5 (implement) |
@@ -386,7 +388,12 @@ One row per stage, plus the existing 8-step rows beneath it:
 - Mockup tooling for stage 2 beyond the canvas render (e.g. Figma).
 - Default audit configuration when none is given (this draft assumes `audit: all`).
 - Whether `technical-design.md` should be promoted to a permanent doc for large changes (this
-  draft deletes it with the tracking, since the stories and screen specs are the durable record).
+  draft deletes it with the tracking, since the requirements and screen specs are the durable record).
 - Conflict to resolve on adoption: `AGENTS.md` (Step 7.5) and `docs/work/README.md` say session
   folders are kept after merge and require `state: done` pushed; both would need amending to
   allow deletion after final approval.
+- **Replaces user stories for this pipeline.** The pipeline writes business requirements to
+  `docs/requirements/` (`REQ-<SERVICE>-<n>`), not user stories. Existing `docs/user_stories/` stays
+  untouched and is read as legacy as-is reference. On adoption, decide whether to migrate it, and
+  amend `AGENTS.md` Step 4.5 and the Testing Contract, which currently trace tests to user stories,
+  to trace to requirements and cases instead.
