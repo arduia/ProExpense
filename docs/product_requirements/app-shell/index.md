@@ -4,4 +4,4 @@
 
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
-| [REQ-HOME-1](REQ-HOME-1.md) | Open the notification list from the Home bell | 🟡 Should | 📝 Proposed |
+| [REQ-HOME-1](REQ-HOME-1.md) | Open the notification list from the Home bell | 🟡 Should | ✅ Approved |

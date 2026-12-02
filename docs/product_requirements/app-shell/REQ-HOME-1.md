@@ -1,7 +1,7 @@
 # REQ-HOME-1 — Open the notification list from the Home bell
 
 > **Service:** `app` (Home) · **Screens:** 03 Home, new "Notifications" screen · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved  *(→ ✅ Implemented)*
 
 ## Summary
 

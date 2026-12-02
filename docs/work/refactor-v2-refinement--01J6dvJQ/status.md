@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJQK7mq3Whz8CJqhHEV
 session_url: https://claude.ai/code/session_01J6dvJQK7mq3Whz8CJqhHEV
 continues: none
-state: awaiting-approval
+state: in-progress
 created: 2026-12-02T05:10Z
 updated: 2026-12-02T05:10Z
 last_commit: none
@@ -22,14 +22,14 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| S1 Requirement refinement | yes | ⏸ awaiting approval | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
-| S2 Screen design | yes | ⬜ | |
+| S1 Requirement refinement | yes | ✅ approved by requester (chat, 2026-12-02) | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
+| S2 Screen design | yes | 🔄 | |
 | S3 Technical design | yes | ⬜ | |
 | S4 Implementation | no | ⬜ | |
 | S5 Verification | no | ⬜ | |
 | S6 Working feature | yes (manual audit) | ⬜ | |
 
-Next action: requester approves or revises REQ-HOME-1 (see the bold open question in `audit-stage-1.md`).
+Next action: stage 2 — design Notifications screen states, run planning-mode auditor, write spec, then audit-stage-2.md.
 
 ## Gate results
 
