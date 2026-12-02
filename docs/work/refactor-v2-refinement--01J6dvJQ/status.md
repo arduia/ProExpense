@@ -23,13 +23,13 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
 | S1 Requirement refinement | yes | ✅ approved by requester (chat, 2026-12-02) | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
-| S2 Screen design | yes | ⏸ awaiting approval | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` | |
-| S3 Technical design | yes | ⬜ | |
+| S2 Screen design | yes | ✅ approved by requester (chat, 2026-12-02) | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` | |
+| S3 Technical design | yes | ⏸ awaiting approval | `docs/technical_designs/app-shell/TD-HOME-1.md`, `audit-stage-3.md` | |
 | S4 Implementation | no | ⬜ | |
 | S5 Verification | no | ⬜ | |
 | S6 Working feature | yes (manual audit) | ⬜ | |
 
-Next action: requester approves or revises the stage 2 designs; then stage 3 (technical design).
+Next action: requester approves or revises TD-HOME-1 (stage 3); then stage 4 implementation, tests first.
 
 ## Gate results
 
@@ -38,10 +38,10 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | branch `refactor/v2-refinement`, tracker created |
-| 2 | Codebase explored | ⬜ | |
+| 2 | Codebase explored | ✅ | read HomeScreen/HomeShell/ExpenseApp, ProFlatHeader, DayHeader, EmptyState, PlatformDateFormatter, MoreThemeScreen; caller searches in TD-HOME-1 |
 | 2.1 | Compose spec skill (spec-driven UI) | 🔄 | spec written; skill re-read in stage 4 |
 | 2.25 | Toolchain ready | ⬜ | |
-| 2.5 | External APIs confirmed | ⬜ | |
+| 2.5 | External APIs confirmed | ✅ | no new dependency |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ UI part | `auditor-stage-2.md` (planning mode; stale `.claude` copy loaded, see audit §6) |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
