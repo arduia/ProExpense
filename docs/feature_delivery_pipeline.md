@@ -1,10 +1,12 @@
 # Feature Delivery Pipeline — Requirement → Working Feature
 
-> **Status: DRAFT proposal.** Not yet adopted. This document defines the automated pipeline that
-> will be packaged as the **`pipeline` skill**. The pipeline is **separate from the default
-> workflow**: it runs only when the skill is named (`/pipeline`); every other request follows the
-> 8-step workflow in `AGENTS.md`, which stays unchanged. How the two fit together is in §8.
-> Precedence: `AGENTS.md` > this document > other skills.
+> **Status: DRAFT proposal.** Not yet adopted. This document defines the **overall workflow** for
+> taking a requirement to a working feature, packaged as the **`pipeline` skill** (`/pipeline`).
+> It runs only when the skill is named; every other request follows the default 8-step workflow
+> in `AGENTS.md` on its own.
+> **Roles:** the pipeline decides *what is built and when it is approved* (requirement, design,
+> technical design, gates, manual audit, cleanup). The **default workflow is its engine**: it
+> decides *how the work is done* — build, test, verify, push, close-out (§8).
 
 An agent-driven pipeline that turns a short description or a document into a working, verified
 feature. It has six stages:
@@ -445,8 +447,12 @@ the technical design document, so a later reviewer can still see and challenge t
 
 #### Process
 
+Stage 4 is carried out by the **default workflow** (§8): its Steps 2.25, 2.1, 4 and 5 run here, with
+Steps 1, 2, 2.5 and 3 already satisfied by the approved pipeline artifacts.
+
 1. **Prepare.** Make sure the toolchain works (Step 2.25) and read the lint skill before touching
-   any `.kt` file. Re-read the approved inputs and confirm the build plan; if stage 3 was skipped,
+   any `.kt` file. For UI work, read the `design-spec-to-compose` skill in full and open the state
+   images (Step 2.1). Re-read the approved inputs and confirm the build plan; if stage 3 was skipped,
    write the short change list first (Step 3).
 2. **Build in plan order.** For each build-plan step, in dependency order (contracts and domain →
    storage → repository → ViewModel → UI → wiring):
@@ -496,20 +502,24 @@ and causes no regression — not merely that it compiles.
 
 #### Process
 
-1. **Run the build gate.** `./gradlew verifyAll` (build, unit tests, lint, screenshot tests, iOS
-   klib compile), or the narrower command for the change type when the full gate does not apply.
+1. **Run the build gate (default Step 6).** First pass: `./gradlew verifyAll` (build, unit tests,
+   lint, screenshot tests, iOS klib compile), or the narrower command for the change type when the
+   full gate does not apply. On later rounds, re-run only the checks that failed and the ones the
+   fix could affect; run the full gate once more when no finding remains, so the full gate runs
+   once before push, as the default workflow requires.
 2. **Requirement matrix and required verification.** For every requirement and case, find its test
    or manual check and record the result. Then tick off every item of the requirement's **Required
    verification**. A requirement with no check, or a required item not yet proven, is a finding.
-3. **Design conformance (UI changes).** Compare the recorded Roborazzi screenshots of every
-   designed state against the approved screen images, side by side. Check sibling sizes in repeated
+3. **Design conformance (UI changes).** Run the canvas render-and-compare (default Step 3.1) for
+   every screen that has a Blue Banking canvas counterpart, and compare the recorded Roborazzi
+   screenshots of every designed state against the approved screen images, side by side. Check sibling sizes in repeated
    components and edge affordances on scrollable rows. Run the `compose-product-auditor`
    post-implementation pass on the rendered screens.
 4. **Regression check.** Run the tests of every module and screen listed in the technical design's
    impact analysis, and confirm that the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 4 ⇄ 5 loop).** Send each finding to stage 4 as a fix
    item: what failed, the evidence, and the requirement or case ID. After stage 4 fixes them,
-   re-run this stage from step 1, so a fix that unmasks a later failure is caught. Log each
+   re-run the affected checks (step 1), so a fix that unmasks a later failure is caught. Log each
    round in `verification.md`. Repeat until everything is ✅. If a finding traces to the design or
    the requirement rather than the code, loop back to that stage instead (§4).
 6. **Escalate, don't loop forever.** The **same failure** gets at most **5 fix rounds**. A failure
@@ -567,9 +577,10 @@ approval, and leave only the durable documents behind.
    requirements delivered, what changed (modules, screens), the final screen images, verification
    evidence, deviations, any escalated or waived items, and how to review the change. The requester approves the working feature
    or requests changes (loop-back to the affected stage, §4).
-3. **Cleanup (auto, after approval).** Delete the session tracking folder in a final commit and
-   push. The Workflow status block is reported in the final message, copied from `status.md` before
-   deletion.
+3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
+   `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
+   it. Then delete the session tracking folder in a final commit and push, and report the block in
+   the final message.
 
 If the manual audit is explicitly bypassed (`audit: none`), step 2 is skipped and cleanup runs right after
 verification is green.
@@ -665,10 +676,12 @@ Rules:
 
 **At a gated stage (1, 2, 3 and the final approval):**
 1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-2.md`,
-   `audit-stage-3.md`, `audit-final.md`) and commit it with the stage's artifacts on the working
-   branch.
+   `audit-stage-3.md`, `audit-final.md`), commit it with the stage's artifacts on the working
+   branch, and **push** (documentation-only commits are always safe to push, and a reclaimed
+   container must not lose a pending approval).
 2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
-3. End the turn with a short summary that points to the audit document: what was produced, key
+3. End the turn with a short summary that points to the audit document (an interim **pipeline
+   status**: the stage table and the pending decision — not the full Workflow status block): what was produced, key
    decisions, assumptions, open questions, and the decision requested.
 4. Approval from the requester → row becomes ✅ with the approval reference; the next stage starts.
    Changes requested → revise, re-commit, present again.
@@ -756,47 +769,56 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 ---
 
-## 8. Alignment with the default workflow
+## 8. How the pipeline and the default workflow fit together
 
-The `pipeline` skill is **opt-in**. Without it, the 8-step workflow in `AGENTS.md` runs exactly as
-today. When the skill is named, the pipeline drives the work, and it **reuses the default
-workflow's mechanics** wherever possible instead of re-defining them.
+**The pipeline is the overall workflow; the default 8-step workflow is the engine that carries out
+its implementation.** The pipeline owns the sequence, the documents, the approvals and the tracker
+lifecycle. The default workflow owns the engineering mechanics: toolchain, tests-first, building,
+verifying, pushing and closing out. The default workflow is not weakened or bypassed by the
+pipeline; it is run inside it.
 
-### Stage → default-workflow steps
+### Who satisfies which default gate
 
-| Pipeline stage | Default steps it uses |
-|----------------|-----------------------|
-| 1 Refinement | 1 (scope, branch), 4.5 (requirement created/updated first) |
-| 2 Screen design | 2.1 (spec skill), 3 (UX lens, auditor planning pass) |
-| 3 Technical design | 2 (explore), 2.5 (external APIs), 3 (plan) |
-| 4 Implementation | 2.25 (toolchain), 4 (tests first), 5 (implement), `kotlin-lint-style` |
-| 5 Verification | 3.1 (render-and-compare against the approved screen images), 4.5 (audit), 6 (verify commands, UI change gate, auditor post-pass) |
-| 6 Working feature | 7 (push), 7.5 (close-out), 8 (retrospective if triggered) |
+The default workflow is *gate-first* ("if the gate already holds, mark ✅ and skip"). In a pipeline
+run, the pipeline's artifacts are the evidence that early gates already hold:
 
-### Reused unchanged
+| Default step | Satisfied by | Evidence in `status.md` |
+|--------------|--------------|--------------------------|
+| 1 Scope, branch, tracker | Stage 1 (requirement) and the branch/tracker set up at pipeline start | REQ ID, tracker path |
+| 2 Explore the codebase | Stage 3 (current-state mapping, impact analysis) | Technical design |
+| 2.5 External APIs | Stage 3 (options, dependencies) | Technical design |
+| 3 Plan (UX lens, UI/UX audit) | Stage 2 (UX lens, auditor planning pass) and stage 3 (the plan) | Approved screen designs, technical design |
+| 2.1 Spec skill | Spec created in stage 2; the skill itself is read in stage 4 | Screen spec, stage 4 log |
+| **2.25, 4, 5** Toolchain, tests first, implement | **Run by the default workflow in stage 4** | Commits, tests |
+| **3.1, 4.5, 6** Canvas compare, requirement audit, verify | **Run by the default workflow in stage 5** (§1, Stage 5) | `verification.md` |
+| **7, 7.5, 8** Push, close-out, retrospective | **Run by the default workflow in stage 6** | Push SHA, Workflow status block |
 
-- Branch rules: use the branch the user names, one working branch per session, never open a PR
-  unless asked, v2-migration base rule.
-- Toolchain setup, the lint skill and lint retrospective, TDD / backbone-first, the Testing
-  Contract (`@Preview`, Roborazzi, `@Category`, fakes at the repository boundary).
-- Step 6 verification commands and the UI change gate; Product Guards; push protocol and commit
-  message rules; the retrospective trigger (Step 8).
-- The Step 7.5 **Workflow status block** is still the closing report.
+If a stage is skipped (§2.1) or an input is missing, the default workflow runs the corresponding
+step itself, so no gate is ever left unproven.
 
-### What the pipeline changes (only inside a `pipeline` run)
+### Substitutions inside a `pipeline` run
 
-| Default workflow | In a `pipeline` run |
-|------------------|---------------------|
-| Step 1 session tracker is kept after merge | The tracker is **temporary** and deleted at stage 6 cleanup |
-| Step 4.5 traces tests to user stories | Traces to **business requirements, cases and Required verification** |
-| Plan Mode: plan approved, then pause to choose the model | The audited gates replace plan-mode approval. After the last gate before implementation is approved, the model-selection pause still applies; if every pre-implementation gate was bypassed there is no pause |
-| The plan is recorded in `implementation.md` | The approved **technical design** is the plan; `implementation.md` only logs progress and deviations |
-| Step 6 verification is a single pass before push | Verification **loops with implementation** until green, and must also prove the requirement's Required verification |
-| Step 7.5 close-out comes before ending | The close-out block is reported **after** the manual audit and cleanup |
+The default workflow's wording is read with these substitutions:
 
-### Close-out block in a `pipeline` run
+| Default workflow says | In a pipeline run, read |
+|-----------------------|-------------------------|
+| "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
+| The plan is approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
+| After plan approval, pause to choose the model | The pause follows the **last audited gate before implementation**; there is none if every pre-implementation gate was bypassed, and it is re-asked if that approval came in an earlier session |
+| Session tracker is kept after merge | The tracker is **temporary** and deleted at stage 6 cleanup |
+| Step 6 "verify once before push" | Within the 4 ⇄ 5 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
-The Step 7.5 block gains two lines, copied from `status.md` before it is deleted:
+### Push, interim status and close-out
+
+- **Push:** documentation-only commits are pushed at every gate. Code is pushed under the default
+  Step 7 rule — after Step 6 is green, and never UI changes before screenshot verification passes.
+  Stage 4 work is therefore committed locally during a long 4 ⇄ 5 loop; push it as soon as the
+  first fully green verification allows.
+- **Interim status:** a turn that ends at a gate or an escalation reports a short **pipeline
+  status** (stage table, pending decision). The full Workflow status block is reserved for the
+  final message, after the manual audit and cleanup.
+- **Close-out block:** the default Step 7.5 block gains two lines, copied from `status.md` before it
+  is deleted:
 
 ```markdown
 - Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4⇄S5 ✅ <n> round(s) · S6 ✅ manual audit approved
@@ -805,7 +827,15 @@ The Step 7.5 block gains two lines, copied from `status.md` before it is deleted
 
 ### Precedence
 
-`AGENTS.md` wins. A rule the table above does not list as changed is the default workflow's rule.
+The pipeline governs the **order, documents, approvals and tracker lifecycle**. `AGENTS.md` governs
+**how code is built, verified, pushed and reported**, and it wins any conflict about those
+mechanics. The pipeline can add checks (Required verification, the manual audit) but never lowers a
+default gate: a failing gate is fixed, not skipped.
+
+### Scope
+
+`/pipeline` is for features that warrant a requirement, design and review. Tiny edits, docs changes
+and one-line fixes use the default workflow directly.
 
 ---
 
@@ -824,8 +854,12 @@ The Step 7.5 block gains two lines, copied from `status.md` before it is deleted
   and checks for the extra tracking files, and a way to tell a closed feature from one never
   started. See the tracker review.
 - Conflict to resolve on adoption: `AGENTS.md` (Step 7.5) and `docs/work/README.md` say session
-  folders are kept after merge and require `state: done` pushed; both would need amending to
-  allow deletion after final approval.
+  folders are kept after merge and require `state: done` pushed. The pipeline sets `done`, runs
+  `check` and reports the block *before* deleting the folder in the cleanup commit, so the sequence
+  is respected, but both documents would need amending to allow the deletion.
+- Step 3.1 compares against the Blue Banking canvas source. If the new Design canvas becomes the
+  design source of truth, Step 3.1 and `scripts/canvas-render/` need updating to match; until then
+  stage 2 designs must conform to the Blue Banking canvas and tokens.
 - **Decided:** `audit: all` is the default when a request does not specify one; the work tracker is
   temporary; business requirement, screen designs and technical design are permanent.
 - **Replaces user stories for this pipeline.** The pipeline writes business requirements
