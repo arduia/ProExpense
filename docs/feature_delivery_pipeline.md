@@ -1,8 +1,8 @@
 # Feature Delivery Pipeline — Requirement → Working Feature
 
 > **Status: DRAFT proposal.** Not yet adopted. This document defines the automated pipeline that
-> will be packaged as the **`delivery` skill**. The pipeline is **separate from the default
-> workflow**: it runs only when the skill is named (`/delivery`); every other request follows the
+> will be packaged as the **`pipeline` skill**. The pipeline is **separate from the default
+> workflow**: it runs only when the skill is named (`/pipeline`); every other request follows the
 > 8-step workflow in `AGENTS.md`, which stays unchanged. How the two fit together is in §8.
 > Precedence: `AGENTS.md` > this document > other skills.
 
@@ -37,7 +37,7 @@ bypassed stage runs the same process without the pause.
 
 | # | Stage | IN | OUT (committed on the working branch) | Gate |
 |---|-------|----|----------------------------------------|------|
-| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `REQ-<SERVICE>-<n>` (location set by the `delivery` skill) + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
+| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `REQ-<SERVICE>-<n>` (location set by the `pipeline` skill) + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
 | 2 | **Screen design** | Approved business requirement | Design canvas + fetched screen images + screen specs in `design-system-spec/`; `audit-stage-2.md` when gated | audit → approval (skippable §2.1) |
 | 3 | **Technical design** | Business requirement + screen designs | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
 | 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto (loops with 5) |
@@ -60,7 +60,7 @@ business behaviour and rules, no user-perspective narrative (no personas, no "As
 | | |
 |---|---|
 | **IN** | A raw requirement: a one-line command, a prompt, or a document (plus the audit configuration, §2) |
-| **OUT** | A **business requirement** document: `REQ-<SERVICE>-<n>` (location set by the `delivery` skill) (new or updated) and the service's `index.md` entry |
+| **OUT** | A **business requirement** document: `REQ-<SERVICE>-<n>` (location set by the `pipeline` skill) (new or updated) and the service's `index.md` entry |
 | **Gate** | Audit → approval, unless bypassed (§2). The agent never skips this stage. |
 
 #### Process
@@ -677,7 +677,7 @@ Details of each document live in its stage section; this table is the index.
 
 | Stage | Artifact | Location | Fate at cleanup |
 |-------|----------|----------|-----------------|
-| 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `delivery` skill) + `index.md` | **Kept** — status `✅ Implemented` |
+| 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `pipeline` skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |
 | 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — records the Design canvas link |
 | 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
@@ -741,7 +741,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 ## 8. Alignment with the default workflow
 
-The `delivery` skill is **opt-in**. Without it, the 8-step workflow in `AGENTS.md` runs exactly as
+The `pipeline` skill is **opt-in**. Without it, the 8-step workflow in `AGENTS.md` runs exactly as
 today. When the skill is named, the pipeline drives the work, and it **reuses the default
 workflow's mechanics** wherever possible instead of re-defining them.
 
@@ -766,9 +766,9 @@ workflow's mechanics** wherever possible instead of re-defining them.
   message rules; the retrospective trigger (Step 8).
 - The Step 7.5 **Workflow status block** is still the closing report.
 
-### What the pipeline changes (only inside a `delivery` run)
+### What the pipeline changes (only inside a `pipeline` run)
 
-| Default workflow | In a `delivery` run |
+| Default workflow | In a `pipeline` run |
 |------------------|---------------------|
 | Step 1 session tracker is kept after merge | The tracker is **temporary** and deleted at stage 6 cleanup |
 | Step 4.5 traces tests to user stories | Traces to **business requirements, cases and Required verification** |
@@ -777,7 +777,7 @@ workflow's mechanics** wherever possible instead of re-defining them.
 | Step 6 verification is a single pass before push | Verification **loops with implementation** until green, and must also prove the requirement's Required verification |
 | Step 7.5 close-out comes before ending | The close-out block is reported **after** the manual audit and cleanup |
 
-### Close-out block in a `delivery` run
+### Close-out block in a `pipeline` run
 
 The Step 7.5 block gains two lines, copied from `status.md` before it is deleted:
 
@@ -812,7 +812,7 @@ The Step 7.5 block gains two lines, copied from `status.md` before it is deleted
 - **Decided:** `audit: all` is the default when a request does not specify one; the work tracker is
   temporary; business requirement, screen designs and technical design are permanent.
 - **Replaces user stories for this pipeline.** The pipeline writes business requirements
-  (`REQ-<SERVICE>-<n>`, in a location the `delivery` skill will define), not user stories. Existing `docs/user_stories/` stays
+  (`REQ-<SERVICE>-<n>`, in a location the `pipeline` skill will define), not user stories. Existing `docs/user_stories/` stays
   untouched and is read as legacy as-is reference. On adoption, decide whether to migrate it, and
   amend `AGENTS.md` Step 4.5 and the Testing Contract, which currently trace tests to user stories,
   to trace to requirements and cases instead.
