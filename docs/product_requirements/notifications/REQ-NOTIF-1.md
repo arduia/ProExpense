@@ -1,7 +1,7 @@
 # REQ-NOTIF-1 — Opt-in push notifications via Firebase (dummy config)
 
 > **Service:** `feature:notifications` · **Screens:** 13 More (new "Notifications" toggle row) · **Priority:** 🟡 Should
-> **Status:** ✅ Implemented  *(scope exception approved by the requester 2026-12-02; audits bypassed)*
+> **Status:** ✅ Implemented — R7/R8 superseded by REQ-NOTIF-2 R1/R9  *(scope exception approved by the requester 2026-12-02; audits bypassed)*
 
 ## Summary
 

@@ -1,7 +1,7 @@
 # TD-NOTIF-2 — Rich `PushNotification` model, per-category channels, tap routing
 
 > **Service:** `feature:notifications` · **Requirements:** REQ-NOTIF-2 (R1–R11, C1–C12) · **Screens:** none new
-> **Status:** ✅ Approved *(approvals bypassed by the requester)*
+> **Status:** ✅ Implemented *(approvals bypassed by the requester)*
 
 ## Scope
 
@@ -90,3 +90,12 @@ See REQ-NOTIF-2.
 ## As-built notes *(filled at stage 6)*
 
 - Final option: A.
+- `PushNotificationParser.parse` has one rejection point (`when` → `Rejected` or `build(...)`) to
+  satisfy detekt `ReturnCount`; wire-value lookups use block bodies so `ktlintFormat` and detekt
+  `MaxLineLength` agree (see `lint-retrospective.md`).
+- `ExpenseApp` closes Reports/Debt/Shared costs/Category manager before applying a destination;
+  Quick Log is left open so an in-progress draft is never discarded by a tap.
+- `MainActivity` ignores the launch extra on recreation (`savedInstanceState != null`) so rotation
+  or a language change does not replay a handled tap; `onNewIntent` handles taps while running.
+- App detekt baselines re-keyed for the `ExpenseApp`/`ThemedExpenseApp` signature change only.
+- Device check still outstanding: tap routing and channel settings on a real Android 13+ device.

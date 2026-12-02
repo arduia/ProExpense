@@ -1,7 +1,7 @@
 # REQ-NOTIF-2 — Rich notification model (category, priority, destination, expiry, grouping)
 
 > **Service:** `feature:notifications` · **Screens:** none new (system notifications; tap opens an existing tab/overlay) · **Priority:** 🟡 Should
-> **Status:** ✅ Approved  *(requester 2026-12-02: "refine this integration with better engineering… notification object with plenty of properties"; approvals bypassed)*
+> **Status:** ✅ Implemented  *(requester 2026-12-02: "refine this integration with better engineering… notification object with plenty of properties"; approvals bypassed)*
 
 ## Summary
 
