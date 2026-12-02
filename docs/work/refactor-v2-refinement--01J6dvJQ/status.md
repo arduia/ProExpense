@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJQK7mq3Whz8CJqhHEV
 session_url: https://claude.ai/code/session_01J6dvJQK7mq3Whz8CJqhHEV
 continues: none
-state: planning
+state: awaiting-approval
 created: 2026-12-02T05:10Z
 updated: 2026-12-02T05:10Z
 last_commit: none
@@ -17,7 +17,19 @@ last_commit: none
 
 ## Session summary
 
-{{FILL}} 3–6 lines: the goal, what is done, what is in flight, what comes next.
+Pipeline run — request: "make the notification list screen navigation from notification icon".
+Audit setting: `all` · Requirement: `REQ-HOME-1`
+
+| Stage | Gated? | State | Evidence |
+|-------|--------|-------|----------|
+| S1 Requirement refinement | yes | ⏸ awaiting approval | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
+| S2 Screen design | yes | ⬜ | |
+| S3 Technical design | yes | ⬜ | |
+| S4 Implementation | no | ⬜ | |
+| S5 Verification | no | ⬜ | |
+| S6 Working feature | yes (manual audit) | ⬜ | |
+
+Next action: requester approves or revises REQ-HOME-1 (see the bold open question in `audit-stage-1.md`).
 
 ## Gate results
 
@@ -25,7 +37,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
-| 1 | Scope & branch settled | ⬜ | |
+| 1 | Scope & branch settled | ✅ | branch `refactor/v2-refinement`, tracker created |
 | 2 | Codebase explored | ⬜ | |
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ⬜ | |
