@@ -6,7 +6,9 @@
 > in `AGENTS.md` on its own.
 > **Roles:** the pipeline decides *what is built and when it is approved* (requirement, design,
 > technical design, gates, manual audit, cleanup). The **default workflow is its engine**: it
-> decides *how the work is done* — build, test, verify, push, close-out (§8).
+> decides *how the work is done* — build, test, verify, push, close-out. **Both run in full:** the
+> default workflow's gates are not omitted in a pipeline run; each is attached to the stage where it
+> runs (§8). A skipped stage takes its attached default steps with it — they are not checked.
 
 An agent-driven pipeline that turns a short description or a document into a working, verified
 feature. It has six stages:
@@ -447,13 +449,15 @@ the technical design document, so a later reviewer can still see and challenge t
 
 #### Process
 
-Stage 4 is carried out by the **default workflow** (§8): its Steps 2.25, 2.1, 4 and 5 run here, with
-Steps 1, 2, 2.5 and 3 already satisfied by the approved pipeline artifacts.
+Stage 4 is carried out by the **default workflow** (§8): its Steps 2.25, 2.1 (UI work), 4 and 5 run
+here, with their gate checks. Steps 1, 2, 2.5 and 3 were checked in the earlier stages they belong
+to, if those stages ran.
 
 1. **Prepare.** Make sure the toolchain works (Step 2.25) and read the lint skill before touching
    any `.kt` file. For UI work, read the `design-spec-to-compose` skill in full and open the state
-   images (Step 2.1). Re-read the approved inputs and confirm the build plan; if stage 3 was skipped,
-   write the short change list first (Step 3).
+   images (Step 2.1). Re-read the approved inputs and confirm the build plan. If stage 3 was
+   skipped there is no build plan and no Step 2/2.5/3 gate check; work from the requirement and the
+   caller search that justified the skip (§2.1), and log the files touched in `implementation.md`.
 2. **Build in plan order.** For each build-plan step, in dependency order (contracts and domain →
    storage → repository → ViewModel → UI → wiring):
    - write the tests first, each traced to a requirement or case ID;
@@ -634,6 +638,8 @@ doubt, do the technical design, because its purpose is to prevent side effects.
 Rules:
 - A skipped stage produces no artifact and has **no gate**, even if the audit configuration lists
   it. The skip and its reason are recorded in `status.md` (state `⏭️ skipped`).
+- The default-workflow steps attached to a skipped stage (§8) are skipped with it: their rows in
+  `status.md` become `⏭️ pipeline stage skipped`, and **no gate check is run for them**.
 - Stage 1 always runs, at minimum as a check that the change is covered by an existing requirement.
 - If implementation shows the change was not small or did touch UI, the agent stops, runs the
   skipped stage, and applies the audit configuration to it (loop-back, §4) before continuing.
@@ -777,24 +783,31 @@ lifecycle. The default workflow owns the engineering mechanics: toolchain, tests
 verifying, pushing and closing out. The default workflow is not weakened or bypassed by the
 pipeline; it is run inside it.
 
-### Who satisfies which default gate
+### Where each default gate runs
 
-The default workflow is *gate-first* ("if the gate already holds, mark ✅ and skip"). In a pipeline
-run, the pipeline's artifacts are the evidence that early gates already hold:
+The default workflow keeps **all** its gates in a pipeline run. Each one is attached to the pipeline
+stage where it belongs, and is checked there — the stage's artifact or command output is the
+evidence recorded in `status.md`:
 
-| Default step | Satisfied by | Evidence in `status.md` |
-|--------------|--------------|--------------------------|
-| 1 Scope, branch, tracker | Stage 1 (requirement) and the branch/tracker set up at pipeline start | REQ ID, tracker path |
-| 2 Explore the codebase | Stage 3 (current-state mapping, impact analysis) | Technical design |
-| 2.5 External APIs | Stage 3 (options, dependencies) | Technical design |
-| 3 Plan (UX lens, UI/UX audit) | Stage 2 (UX lens, auditor planning pass) and stage 3 (the plan) | Approved screen designs, technical design |
-| 2.1 Spec skill | Spec created in stage 2; the skill itself is read in stage 4 | Screen spec, stage 4 log |
-| **2.25, 4, 5** Toolchain, tests first, implement | **Run by the default workflow in stage 4** | Commits, tests |
-| **3.1, 4.5, 6** Canvas compare, requirement audit, verify | **Run by the default workflow in stage 5** (§1, Stage 5) | `verification.md` |
-| **7, 7.5, 8** Push, close-out, retrospective | **Run by the default workflow in stage 6** | Push SHA, Workflow status block |
+| Default step | Runs in pipeline stage | If that stage is skipped |
+|--------------|------------------------|--------------------------|
+| 1 Scope, branch, tracker | 1 Requirement refinement | Stage 1 is never skipped |
+| 2.1 Spec skill (UI) — the spec is written in stage 2, the skill is read before building | 2 Screen design (read again in stage 4) | ⏭️ not checked (no UI impact) |
+| 3 Plan — UX lens and `compose-product-auditor` planning pass | 2 Screen design | ⏭️ not checked |
+| 2 Explore the codebase | 3 Technical design | ⏭️ not checked |
+| 2.5 Confirm external APIs | 3 Technical design | ⏭️ not checked |
+| 3 Plan — the implementation plan | 3 Technical design | ⏭️ not checked |
+| 2.25 Toolchain, 4 Tests first, 5 Implement | 4 Implementation | Stage 4 is never skipped |
+| 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. UI change gate) | 5 Verification | Stage 5 is never skipped |
+| 7 Push, 7.5 Close-out, 8 Retrospective | 6 Working feature | Stage 6 is never skipped |
 
-If a stage is skipped (§2.1) or an input is missing, the default workflow runs the corresponding
-step itself, so no gate is ever left unproven.
+Step 3 appears twice because it has two parts: the UI/UX part belongs to stage 2, the plan to
+stage 3. Each part is skipped only with its own stage.
+
+A skipped stage's gates are marked `⏭️ pipeline stage skipped` in `status.md` and no check is run for
+them, which matches the default tracker rule: mark a gate that does not apply ⏭️ with a reason, never
+delete the row. The skip itself is only allowed under §2.1 (including its caller search), so the
+checks that would have caught side effects have already been replaced by that search.
 
 ### Substitutions inside a `pipeline` run
 
@@ -830,7 +843,8 @@ The default workflow's wording is read with these substitutions:
 The pipeline governs the **order, documents, approvals and tracker lifecycle**. `AGENTS.md` governs
 **how code is built, verified, pushed and reported**, and it wins any conflict about those
 mechanics. The pipeline can add checks (Required verification, the manual audit) but never lowers a
-default gate: a failing gate is fixed, not skipped.
+default gate that applies: a failing gate is fixed, not skipped. A gate is only absent when its
+stage was legitimately skipped (§2.1).
 
 ### Scope
 
