@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.roborazzi)
+    // Reads app/google-services.json — committed with dummy values (REQ-NOTIF-1); replace locally for real FCM.
+    alias(libs.plugins.google.services)
 }
 
 kotlin {
@@ -104,6 +106,7 @@ dependencies {
     implementation(project(":feature:reports"))
     implementation(project(":feature:categories"))
     implementation(project(":feature:onboarding"))
+    implementation(project(":feature:notifications"))
 
     implementation(libs.coroutines.core)
     implementation(libs.androidx.core.ktx)
@@ -137,6 +140,8 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(platform(libs.firebase.bom))
+    testImplementation(libs.firebase.messaging)
 
     // Real-device/emulator instrumented tests — distinct from the Robolectric JVM tests above.
     // Exercised by Firebase Test Lab in CI (scripts/run-firebase-test-lab.sh); no adb/emulator is

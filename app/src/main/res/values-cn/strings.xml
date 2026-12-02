@@ -138,5 +138,6 @@
     <string name="notifications_empty_title">暂无通知</string>
     <string name="notifications_empty_body">需要你关注的内容会显示在这里。</string>
     <string name="notifications_back_to_home">返回首页</string>
+    <string name="notifications_permission_denied">请在系统设置中允许通知以开启此功能。</string>
 </resources>
 

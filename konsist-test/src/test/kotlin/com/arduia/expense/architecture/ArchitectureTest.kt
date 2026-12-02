@@ -25,6 +25,7 @@ class ArchitectureTest {
             "reports",
             "categories",
             "onboarding",
+            "notifications",
         )
 
     @Test

@@ -29,6 +29,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
+import com.arduia.expense.feature.notifications.NotificationSettingsStore
+import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.notifications.PushRegistration
 import org.koin.compose.KoinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +69,20 @@ class MoreBiometricGatingTest {
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single<SyncAccountRepository> { FakeSyncAccountRepository() }
+            single {
+                NotificationsController(
+                    store =
+                        object : NotificationSettingsStore {
+                            override fun isEnabled() = false
+
+                            override fun setEnabled(enabled: Boolean) = Unit
+                        },
+                    registration =
+                        object : PushRegistration {
+                            override suspend fun setActive(active: Boolean) = Unit
+                        },
+                )
+            }
         }
 
     private fun renderMoreFlow(pinConfigured: Boolean) {

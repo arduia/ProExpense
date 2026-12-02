@@ -1,5 +1,8 @@
 package com.arduia.expense.ui.more
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,6 +36,8 @@ import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.notifications.NotificationPermission
+import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -95,6 +100,7 @@ fun MoreFlow(
     val budgetRepository: BudgetRepository = koinInject()
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
     val syncAccountRepository: SyncAccountRepository = koinInject()
+    val notificationsController: NotificationsController = koinInject()
     val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
     val themeLightLabel = stringResource(R.string.theme_light)
     val themeDarkLabel = stringResource(R.string.theme_dark)
@@ -123,6 +129,20 @@ fun MoreFlow(
     var languageTag by remember { mutableStateOf(AppLanguage.DEFAULT.tag) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var syncRowValue by remember { mutableStateOf("Not connected") }
+    var notificationsOn by remember { mutableStateOf(notificationsController.isEnabled()) }
+
+    fun applyNotifications(on: Boolean) {
+        notificationsOn = on
+        scope.launch { notificationsController.setEnabled(on) }
+    }
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                applyNotifications(true)
+            } else {
+                toastMessage = context.getString(R.string.notifications_permission_denied)
+            }
+        }
 
     LaunchedEffect(pinConfigured) {
         if (pinConfigured != null) pinEnabled = pinConfigured
@@ -224,6 +244,7 @@ fun MoreFlow(
             themeMode,
             languageTag,
             syncRowValue,
+            notificationsOn,
             profileNameFallback,
             themeLightLabel,
             themeDarkLabel,
@@ -257,6 +278,7 @@ fun MoreFlow(
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
                                 "sync" -> setting.copy(value = syncRowValue)
+                                "notifications" -> setting.copy(toggleOn = notificationsOn)
                                 "version" -> setting.copy(value = appVersion)
                                 else -> setting
                             }
@@ -349,6 +371,12 @@ fun MoreFlow(
                                 scope.launch {
                                     if (on) pinAuthRepository.enrollBiometric() else pinAuthRepository.clearBiometric()
                                     biometricEnrolled = on
+                                }
+                            } else if (id == "notifications") {
+                                if (on && NotificationPermission.needsRuntimeRequest(context)) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    applyNotifications(on)
                                 }
                             } else if (id == "stayUnlocked") {
                                 scope.launch {

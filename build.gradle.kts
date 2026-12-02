@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.google.services) apply false
 }
 
 val verifyAll = tasks.register("verifyAll") {
@@ -29,6 +30,7 @@ val verifyAll = tasks.register("verifyAll") {
         ":feature:auth:testDebugUnitTest",
         ":feature:sharedcost:testDebugUnitTest",
         ":feature:sync:testDebugUnitTest",
+        ":feature:notifications:testDebugUnitTest",
         ":konsist-test:test",
     )
 }

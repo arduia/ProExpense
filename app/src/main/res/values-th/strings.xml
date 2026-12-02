@@ -46,4 +46,5 @@
     <string name="splash_footer_badge">ออฟไลน์ · ส่วนตัว · ไม่ต้องมีบัญชี</string>
     <string name="splash_version">v%1$s</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
+    <string name="notifications_permission_denied">อนุญาตการแจ้งเตือนในการตั้งค่าระบบเพื่อเปิดใช้งานนี้</string>
 </resources>
