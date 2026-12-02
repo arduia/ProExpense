@@ -276,17 +276,134 @@ With stage 2 un-audited, the agent runs the same steps without pausing, promotes
 specs, and keeps the audit-document content in the screen spec's *Assumptions & sources* section. A hard blocker (§3) still stops the run.
 
 ### Stage 3 — Technical design
-- **Purpose: have the solution designed and reviewed before coding, so side effects are caught
-  early.** Skipped only for small, self-contained changes (§2.1).
-- Map the requirements and screens onto the architecture: modules touched, `feature:*` repository
-  contracts (KMP `commonMain`), `core:*` changes, platform seams (`expect`/`actual`), ViewModel and
-  state shape, navigation.
-- Respect the dependency rules (`feature:*` never depends on another `feature:*`) and the iOS
-  compatibility rules.
-- Specify data model/migrations, error handling (`Result<T>`), and the test plan (each requirement and case →
-  test type and location).
-- Record risks and alternatives considered, with the chosen option.
-- Done when: an implementer could build it without further design decisions.
+
+**Goal:** turn the approved business requirement and screen designs into a technical solution that
+fits the codebase, compare it with realistic alternatives, and have it reviewed **before any code is
+written**, so side effects and costly rework are caught at design time.
+
+| | |
+|---|---|
+| **IN** | The approved business requirement (stage 1) and, when stage 2 ran, the approved screen designs |
+| **OUT** | `technical-design.md` (the design, with alternative options and a recommendation) and, when gated, the audit document `audit-stage-3.md` |
+| **Gate** | Audit → approval, unless bypassed (§2). Skipped for small, self-contained changes (§2.1). |
+
+#### Process
+
+1. **Decide applicability.** Apply §2.1: skip only if the change is small and self-contained and the
+   caller search shows no effect outside the touched module. Otherwise run the stage. If skipped,
+   record `⏭️ skipped` with the reason.
+2. **Digest the inputs.** List every requirement and case to be satisfied, and every screen state
+   to be built, with IDs. Extract what they force technically: data to store or show, validation,
+   limits (e.g. max amount 999,999,999.99, amounts ×100), currency handling, offline behaviour,
+   navigation, performance goals, platform behaviour.
+3. **Map the current code.** For each area involved, read the actual code, not the docs alone:
+   modules and packages, existing repository contracts, domain models, storage entities and
+   migrations, ViewModels, navigation, DI wiring, existing tests. Record the as-is structure with
+   file paths.
+4. **Impact and side-effect analysis.** For every symbol, contract, table, string resource, route
+   or design-system component that will change, search for all callers and consumers. List
+   everything affected outside the touched module, and the behaviour that must not regress. This
+   is the core output of the stage: it is what prevents surprises in implementation.
+5. **Generate options.** Produce at least two realistic solution options for the decisions that
+   matter (module placement, contract shape, data model, state management, sync/offline handling,
+   reuse vs new component). If only one approach is genuinely viable, say so and explain why the
+   obvious alternatives were rejected. Always include "extend what exists" and, where relevant,
+   "do the minimum" as candidates.
+6. **Evaluate and recommend.** Compare options against the same criteria and pick one:
+
+   | Criterion | Question |
+   |-----------|----------|
+   | Fit with architecture | Respects the dependency rules, KMP `commonMain` for business logic, no `feature:*` → `feature:*` dependency? |
+   | iOS compatibility | Business logic in `commonMain`, both iOS targets keep compiling, platform seams via `expect`/`actual`? |
+   | Product principles | Offline-first, privacy-first, simple, fast — and no scope beyond the requirement? |
+   | Blast radius | How many modules, callers and screens change? Any migration or irreversible step? |
+   | Risk and reversibility | Data loss, money/currency correctness, security; can it be rolled back? |
+   | Testability | Can each requirement and case be tested with fakes at the repository boundary? |
+   | Effort and size | Number of files and phases; can it ship incrementally? |
+
+   State the decision and the reasoning in a sentence or two per criterion that decided it.
+7. **Detail the chosen solution.** Write the design sections listed under *Requirements for the
+   output*, in enough detail that an implementer needs no further design decisions.
+8. **Plan the build.** Break the work into ordered, individually verifiable steps (dependency
+   order: contracts and domain → storage → repository → ViewModel → UI → wiring), and write the
+   test plan mapping every requirement and case to a test type and location.
+9. **Self-review** against the *Definition of ready* below.
+10. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
+    stage 4 using the recommended option, keeping the alternatives and reasoning in the technical
+    design's *Assumptions & sources* section.
+
+#### Requirements for the output
+
+`technical-design.md` contains:
+
+- **Scope** — requirement IDs and screens covered; what is explicitly not covered.
+- **Current state** — the as-is code relevant to the change, with file paths.
+- **Options** — each alternative with a description, pros and cons, and the criteria comparison;
+  the **recommended option** and why. Rejected options keep a one-line reason.
+- **Chosen design**
+  - *Module impact* — modules and files added, changed or removed, in dependency order.
+  - *Contracts* — repository interfaces, domain models, `Result<T>` usage, public API changes.
+  - *Data* — storage entities, schema changes and migrations, defaults and backfill, amount and
+    currency handling.
+  - *Logic* — where each business rule lives (`commonMain` vs platform) and how limits and
+    invariants are enforced.
+  - *UI architecture* — route vs content composables, ViewModel state and events, navigation,
+    which design-system components are reused, preview fakes needed.
+  - *Platform seams and iOS* — `expect`/`actual`, impact on `iosArm64`/`iosSimulatorArm64`.
+  - *Errors and edge handling* — failure modes and how each surfaces.
+  - *Security and privacy* — data exposure, permissions, no new network calls unless required.
+- **Impact analysis** — every caller or consumer affected, existing behaviour that must not
+  regress, and how each is protected (test, unchanged contract, migration).
+- **Build plan** — ordered steps, each with the files touched and how it is verified.
+- **Test plan** — requirement / case → test type → location, using fakes at the repository
+  boundary; screenshot tests for each designed UI state.
+- **Risks and mitigations** — including rollback or compatibility concerns.
+- **Assumptions & sources** — inferred decisions and where they came from.
+- **Open questions** — each with a proposed default.
+
+#### Definition of ready (self-review checklist)
+
+- [ ] Every requirement, case and designed screen state is covered by the design and the test plan.
+- [ ] At least two options were considered, or the reason there is only one is stated.
+- [ ] The recommendation is justified against the criteria, not just asserted.
+- [ ] The impact analysis is based on an actual search of callers and consumers, not on memory.
+- [ ] The design respects the dependency rules, iOS compatibility rules and Product Guards
+      (amount limit, privacy, no unnecessary network).
+- [ ] Data changes include migration and compatibility handling.
+- [ ] The build plan is in dependency order and each step is verifiable.
+- [ ] No scope beyond the approved requirement; extras are listed as out of scope.
+- [ ] Assumptions have sources; open questions have proposed defaults.
+
+#### Audit document (what the requester sees when stage 3 is gated)
+
+When no bypass was given, the agent writes `docs/work/<session>/audit-stage-3.md` and stops. Contents,
+in this order:
+
+1. **Requirement → solution** — the approved requirement IDs and screens, and the one-paragraph
+   summary of the solution.
+2. **Options and recommendation** — a comparison table of the alternatives against the criteria,
+   the recommended option, and why the others were rejected.
+3. **Chosen design** — module impact, contracts, data and migration, logic placement and UI
+   architecture, at a readable level (full detail lives in `technical-design.md`).
+4. **Impact and side effects** — what else changes or could regress, with evidence from the caller
+   search, and how each is protected.
+5. **Build plan** — the ordered steps and approximate size (files, phases).
+6. **Test plan** — how each requirement and case will be verified.
+7. **Risks, assumptions and open questions**, with proposed defaults.
+8. **Decision requested** — *approve the recommended option*, *approve a different option*, or
+   *changes requested*.
+
+On approval, `status.md` records stage 3 as ✅ with the chosen option and the approval reference, and
+implementation starts from the approved design. On changes requested, the agent revises the design
+(re-running the impact analysis if the choice changed) and presents again. If review changes the
+requirement or the screen design, the loop-back (§4) reopens that stage.
+
+#### Bypass behaviour
+
+With stage 3 un-audited, the agent runs the same steps without pausing and proceeds with the
+recommended option. The alternatives, the reasoning and the impact analysis stay in
+`technical-design.md`, so a later reviewer can still see and challenge the choice. A hard blocker
+(§3) still stops the run.
 
 ### Stage 4 — Implementation (auto)
 - Follow the technical design in dependency order; tests first for logic.
