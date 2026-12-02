@@ -6,7 +6,7 @@
 
 An agent-driven pipeline that turns a short description or a document into a working, verified
 feature. It has six stages. Stages 1–3 can each carry a human **audit → approval** gate; stages 4–6
-are always automatic.
+are always automatic. Stages 2 and 3 are **skippable** when the change does not need them (§2.1).
 
 ```
  request ──► 1 Refine ──► 2 Design ──► 3 Tech design ──► 4 Implement ──► 5 Verify ──► 6 Working feature
@@ -27,7 +27,7 @@ are always automatic.
 | 6 | **Working feature** | Green verification | Pushed branch, `status.md` closed, Workflow status block | auto |
 
 Stages are strictly ordered. A stage never starts before the previous stage's artifact exists and,
-if gated, is approved.
+if gated, is approved. A skipped stage (§2.1) counts as complete.
 
 ### Stage 1 — Requirement refinement
 - Locate the owning service via `docs/user_stories/README.md`; extend an existing story or create a
@@ -40,6 +40,7 @@ if gated, is approved.
   are either answered or recorded under Assumptions.
 
 ### Stage 2 — Screen design
+- **Skipped when the change has no UI/UX impact** (§2.1).
 - Derive screens and states from the story scenarios (one state per distinct scenario outcome:
   default, empty, loading, error, validation).
 - Source of truth for visuals is the Blue Banking canvas and `design-system-spec/tokens.md`; reuse
@@ -50,6 +51,8 @@ if gated, is approved.
 - Done when: every story scenario with UI has a mockup state, and tokens/components are named.
 
 ### Stage 3 — Technical design
+- **Purpose: have the solution designed and reviewed before coding, so side effects are caught
+  early.** Skipped only for small, self-contained changes (§2.1).
 - Map the stories and screens onto the architecture: modules touched, `feature:*` repository
   contracts (KMP `commonMain`), `core:*` changes, platform seams (`expect`/`actual`), ViewModel and
   state shape, navigation.
@@ -101,11 +104,34 @@ Rules:
 - The requester may change the configuration mid-run; the new setting applies to stages not yet
   started.
 
+### 2.1 Skipping stages 2 and 3
+
+The agent decides, from the request and a quick look at the code, whether each stage applies. The
+requester can override either way ("skip the design", "do a technical design").
+
+| Stage | Skip when | Do **not** skip when |
+|-------|-----------|----------------------|
+| 2 Screen design | No UI/UX impact: pure logic, data, build, config, docs, or a refactor with no visible change | The change touches a Compose screen, layout, navigation flow, state shown to the user, or a design-system component |
+| 3 Technical design | **Small and self-contained**: the whole change surface is obvious, stays inside one module, and has no side effects outside it | Any of: new or changed repository contract or public API with other callers; data model, storage or migration change; a new module, dependency or `expect`/`actual` seam; behaviour shared by several screens or features; money, currency or security handling |
+
+Side-effect check before skipping stage 3: search for callers/consumers of every symbol being
+changed. If anything outside the touched module depends on it, the change is not small. When in
+doubt, do the technical design, because its purpose is to prevent side effects.
+
+Rules:
+- A skipped stage produces no artifact and has **no gate**, even if the audit configuration lists
+  it. The skip and its reason are recorded in `status.md` (state `⏭️ skipped`).
+- Stage 1 always runs, at minimum as the Step 4.5 check that the change is covered by a story.
+- If implementation shows the change was not small or did touch UI, the agent stops, runs the
+  skipped stage, and applies the audit configuration to it (loop-back, §4) before continuing.
+- Stages 4–6 are never skipped.
+
 ---
 
 ## 3. Bypassed (un-audited) stages
 
 A stage without a gate **still runs and still produces its artifact**; only the pause is removed.
+(This is different from a *skipped* stage, which does not apply to the change at all — §2.1.)
 The goal is that, when the pipeline reaches a gated stage, everything upstream is complete and
 consistent.
 
@@ -193,7 +219,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| 1 Refinement | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · 🔁 reopened · ❌ blocked | artifact path, approval ref |
+| 1 Refinement | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · ❌ blocked | artifact path, approval ref |
 | 2 Screen design | … | … | … |
 | 3 Technical design | … | … | … |
 | 4 Implementation | no | … | commit SHAs |
