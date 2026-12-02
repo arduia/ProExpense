@@ -11,9 +11,8 @@ object NotificationChannels {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         NotificationCategory.entries.forEach { category ->
-            manager.createNotificationChannel(
-                NotificationChannel(category.channelId, context.getString(category.channelName()), category.importance()),
-            )
+            val name = context.getString(category.channelName())
+            manager.createNotificationChannel(NotificationChannel(category.channelId, name, category.importance()))
         }
     }
 

@@ -23,30 +23,44 @@ class PushNotificationParser(
         val data = payload.data
         val rawTitle = (payload.notificationTitle ?: data[KEY_TITLE]).cleaned()
         val body = (payload.notificationBody ?: data[KEY_BODY]).cleaned().take(MAX_BODY_LENGTH)
-        if (rawTitle.isEmpty() && body.isEmpty()) return ParseResult.Rejected(RejectReason.Empty)
-        val title = rawTitle.ifEmpty { fallbackTitle }.take(MAX_TITLE_LENGTH)
-
         val expiresAt = data[KEY_EXPIRES_AT]?.trim()?.toLongOrNull()?.takeIf { it > 0 }
-        if (expiresAt != null && expiresAt <= clock()) return ParseResult.Rejected(RejectReason.Expired)
+        val rejection =
+            when {
+                rawTitle.isEmpty() && body.isEmpty() -> RejectReason.Empty
+                expiresAt != null && expiresAt <= clock() -> RejectReason.Expired
+                else -> null
+            }
+        return if (rejection != null) {
+            ParseResult.Rejected(rejection)
+        } else {
+            val title = rawTitle.ifEmpty { fallbackTitle }.take(MAX_TITLE_LENGTH)
+            ParseResult.Parsed(build(payload, title, body, expiresAt))
+        }
+    }
 
+    private fun build(
+        payload: PushPayload,
+        title: String,
+        body: String,
+        expiresAt: Long?,
+    ): PushNotification {
+        val data = payload.data
         val sentAt = payload.sentAtMillis?.takeIf { it > 0 }
         val collapseKey = payload.collapseKey.cleaned().ifEmpty { null }
         val category = NotificationCategory.fromWire(data[KEY_CATEGORY])
-        return ParseResult.Parsed(
-            PushNotification(
-                id = payload.messageId.cleaned().ifEmpty { null } ?: collapseKey ?: "${sentAt ?: 0}:$title",
-                title = title,
-                body = body,
-                category = category,
-                priority = NotificationPriority.fromWire(data[KEY_PRIORITY]) ?: category.defaultPriority,
-                destination = NotificationDestination.fromWire(data[KEY_DESTINATION]),
-                sentAtMillis = sentAt,
-                expiresAtMillis = expiresAt,
-                groupKey = data[KEY_GROUP].cleaned().take(MAX_GROUP_LENGTH).ifEmpty { null },
-                collapseKey = collapseKey,
-                silent = data[KEY_SILENT]?.trim().equals("true", ignoreCase = true),
-                extras = extrasFrom(data),
-            ),
+        return PushNotification(
+            id = payload.messageId.cleaned().ifEmpty { null } ?: collapseKey ?: "${sentAt ?: 0}:$title",
+            title = title,
+            body = body,
+            category = category,
+            priority = NotificationPriority.fromWire(data[KEY_PRIORITY]) ?: category.defaultPriority,
+            destination = NotificationDestination.fromWire(data[KEY_DESTINATION]),
+            sentAtMillis = sentAt,
+            expiresAtMillis = expiresAt,
+            groupKey = data[KEY_GROUP].cleaned().take(MAX_GROUP_LENGTH).ifEmpty { null },
+            collapseKey = collapseKey,
+            silent = data[KEY_SILENT]?.trim().equals("true", ignoreCase = true),
+            extras = extrasFrom(data),
         )
     }
 
@@ -78,6 +92,15 @@ class PushNotificationParser(
         const val KEY_SILENT = "silent"
 
         val RESERVED_KEYS =
-            setOf(KEY_TITLE, KEY_BODY, KEY_CATEGORY, KEY_PRIORITY, KEY_DESTINATION, KEY_EXPIRES_AT, KEY_GROUP, KEY_SILENT)
+            setOf(
+                KEY_TITLE,
+                KEY_BODY,
+                KEY_CATEGORY,
+                KEY_PRIORITY,
+                KEY_DESTINATION,
+                KEY_EXPIRES_AT,
+                KEY_GROUP,
+                KEY_SILENT,
+            )
     }
 }

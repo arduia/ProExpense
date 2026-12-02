@@ -23,7 +23,8 @@ object NotificationPolicy {
             !enabled -> NotificationDecision.Drop(DropReason.Disabled)
             !permitted -> NotificationDecision.Drop(DropReason.NotPermitted)
             result is ParseResult.Parsed -> NotificationDecision.Show(result.notification)
-            result is ParseResult.Rejected && result.reason == RejectReason.Expired -> NotificationDecision.Drop(DropReason.Expired)
+            result is ParseResult.Rejected && result.reason == RejectReason.Expired ->
+                NotificationDecision.Drop(DropReason.Expired)
             else -> NotificationDecision.Drop(DropReason.Empty)
         }
 }
