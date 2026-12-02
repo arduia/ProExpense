@@ -14,6 +14,10 @@ feature. It has six stages:
 - Stage 6 ends with a **final approval** of the working feature, after which the working tracking
   is deleted.
 
+The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary**: it runs the process
+and is deleted at the end. Three things are **permanent** and kept for later reference: the
+**business requirement**, the **screen designs**, and the **technical design**.
+
 Every stage is defined the same way: **IN**, **OUT**, **gate**, **process**, **requirements for the
 output**, and **bypass behaviour**. A gated stage presents its result in an **audit document**; a
 bypassed stage runs the same process without the pause.
@@ -32,12 +36,12 @@ bypassed stage runs the same process without the pause.
 |---|-------|----|----------------------------------------|------|
 | 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
 | 2 | **Screen design** | Approved business requirement | Design canvas + fetched screen images + screen specs in `design-system-spec/`; `audit-stage-2.md` when gated | audit → approval (skippable §2.1) |
-| 3 | **Technical design** | Business requirement + screen designs | `technical-design.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
+| 3 | **Technical design** | Business requirement + screen designs | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
 | 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto |
 | 5 | **Verification** | Implementation + requirement + designs | `verification.md`; fixes for any finding | auto |
 | 6 | **Working feature** | Green verification | Pushed branch, durable docs finalised, `audit-final.md`, then tracking deleted (§5) | final approval → auto cleanup |
 
-All tracking files (`status.md`, `implementation.md`, `technical-design.md`, `verification.md`, the
+All temporary tracking files (`status.md`, `implementation.md`, `verification.md`, the
 `audit-*.md` documents) live in the session folder `docs/work/<branch-slug>--<session-id>/`.
 
 Stages are strictly ordered. A stage never starts before the previous stage's artifact exists and,
@@ -69,7 +73,7 @@ business behaviour and rules, no user-perspective narrative (no personas, no "As
    |--------|---------------------|
    | `docs/project_philosophy.md`, `AGENTS.md` | Does this fit the beliefs, Decision Framework and "never violate" constraints? |
    | `docs/finance_tracker_product.md` | Which PRD use case and MVP/Phase 2 tier does it belong to? |
-   | `docs/requirements/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements already describe this behaviour? |
+   | `docs/requirements/` and `docs/technical_designs/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements and designs already describe this behaviour? |
    | Neighbouring requirements | Overlaps, dependencies, behaviour that must not regress |
    | `design-system-spec/screens/` | Which screens and states are involved today? |
    | Codebase (`feature/*`, `core/*`, `app/`) | What does the app actually do now — flows, validations, limits, defaults? |
@@ -296,7 +300,7 @@ written**, so side effects and costly rework are caught at design time.
 | | |
 |---|---|
 | **IN** | The approved business requirement (stage 1) and, when stage 2 ran, the approved screen designs |
-| **OUT** | `technical-design.md` (the design, with alternative options and a recommendation) and, when gated, the audit document `audit-stage-3.md` |
+| **OUT** | A permanent **technical design** document `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (new or updated; the design with alternative options and a recommendation) and the service's `index.md` entry; when gated, the audit document `audit-stage-3.md` |
 | **Gate** | Audit → approval, unless bypassed (§2). Skipped for small, self-contained changes (§2.1). |
 
 #### Process
@@ -309,7 +313,7 @@ written**, so side effects and costly rework are caught at design time.
    limits (e.g. max amount 999,999,999.99, amounts ×100), currency handling, offline behaviour,
    navigation, performance goals, platform behaviour.
 3. **Map the current code.** For each area involved, read the actual code, not the docs alone:
-   modules and packages, existing repository contracts, domain models, storage entities and
+   existing technical designs for the same area in `docs/technical_designs/`, modules and packages, existing repository contracts, domain models, storage entities and
    migrations, ViewModels, navigation, DI wiring, existing tests. Record the as-is structure with
    file paths.
 4. **Impact and side-effect analysis.** For every symbol, contract, table, string resource, route
@@ -346,7 +350,7 @@ written**, so side effects and costly rework are caught at design time.
 
 #### Requirements for the output
 
-`technical-design.md` contains:
+The technical design document contains (in addition to a header with ID, service, the requirement IDs and screens it covers, and status `📝 Proposed` → `✅ Approved` → `✅ Implemented`):
 
 - **Scope** — requirement IDs and screens covered; what is explicitly not covered.
 - **Current state** — the as-is code relevant to the change, with file paths.
@@ -396,7 +400,7 @@ in this order:
 2. **Options and recommendation** — a comparison table of the alternatives against the criteria,
    the recommended option, and why the others were rejected.
 3. **Chosen design** — module impact, contracts, data and migration, logic placement and UI
-   architecture, at a readable level (full detail lives in `technical-design.md`).
+   architecture, at a readable level (full detail lives in the technical design document).
 4. **Impact and side effects** — what else changes or could regress, with evidence from the caller
    search, and how each is protected.
 5. **Build plan** — the ordered steps and approximate size (files, phases).
@@ -414,7 +418,7 @@ requirement or the screen design, the loop-back (§4) reopens that stage.
 
 With stage 3 un-audited, the agent runs the same steps without pausing and proceeds with the
 recommended option. The alternatives, the reasoning and the impact analysis stay in
-`technical-design.md`, so a later reviewer can still see and challenge the choice. A hard blocker
+the technical design document, so a later reviewer can still see and challenge the choice. A hard blocker
 (§3) still stops the run.
 
 ### Stage 4 — Implementation (auto)
@@ -442,7 +446,7 @@ recommended option. The alternatives, the reasoning and the impact analysis stay
    tokens (no hardcoded styling), add a `@Preview` for every distinct state of every touched UI
    composable file, and pair each designed state with a Roborazzi screenshot test.
 4. **Handle deviations.** A *minor* deviation (internal structure, naming) is logged in
-   `implementation.md` with the reason. A *material* deviation — a contract, data model, behaviour,
+   `implementation.md` with the reason; stage 6 folds it into the technical design. A *material* deviation — a contract, data model, behaviour,
    scope or screen design that differs from the approved ones — stops the stage and loops back
    (§4) to the stage that owns it.
 5. **Finish.** Stage 4 ends when every build-plan step is done and the project compiles and its
@@ -520,9 +524,10 @@ approval, and leave only the durable documents behind.
 #### Process
 
 1. **Prepare.** Push the branch (never open a PR unless asked). Finalise the durable documents:
-   requirement status → `✅ Implemented`; requirements, cases and screen specs match what was
-   actually built; promote anything durable that lives only in the tracking (§5). Write
-   `audit-final.md`.
+   requirement and technical design status → `✅ Implemented`; requirements, cases, screen specs
+   and the **technical design** match what was actually built (fold in the deviations logged in
+   `implementation.md`, and note the final option chosen); promote anything durable that lives only
+   in the tracking (§5). Write `audit-final.md`.
 2. **Final approval (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, verification
    evidence, deviations, and how to review the change. The requester approves the working feature
@@ -601,7 +606,7 @@ Gap-filling order when the request lacks information:
 
 1. `docs/project_philosophy.md` and `AGENTS.md`
 2. PRD (`docs/finance_tracker_product.md`)
-3. Existing requirements in `docs/requirements/` and legacy `docs/user_stories/` (same service first, then neighbouring services)
+3. Existing requirements in `docs/requirements/`, technical designs in `docs/technical_designs/`, and legacy `docs/user_stories/` (same service first, then neighbouring services)
 4. `design-system-spec/` and the Blue Banking canvas
 5. Existing code and patterns in the touched modules
 6. Prior session folders in `docs/work/` for the same feature area
@@ -652,7 +657,7 @@ Details of each document live in its stage section; this table is the index.
 | 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — records the Design canvas link |
 | 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
 | 2 | `audit-stage-2.md` | session folder | Deleted |
-| 3 | `technical-design.md` | session folder | Deleted (see open items) |
+| 3 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + `index.md` | **Kept** — updated to as-built at stage 6, status `✅ Implemented` |
 | 3 | `audit-stage-3.md` | session folder | Deleted |
 | 4 | Code, tests, `@Preview`s, Roborazzi baselines | the modules / `app/src/test/screenshots/` | **Kept** |
 | 4 | `implementation.md` | session folder | Deleted |
@@ -661,12 +666,14 @@ Details of each document live in its stage section; this table is the index.
 | all | `status.md` | session folder | Deleted — Workflow status block reported in the final message |
 
 The purpose of the pipeline is a documented, structured path from requirement to working feature.
-Only the kept documents describe the feature afterwards; the tracking exists to run the process
-and is removed once the feature is approved.
+The three permanent documents — **business requirement, screen designs, technical design** — are
+the reference for later work; each later change starts by reading them (stages 1–3 research).
+Everything else is temporary tracking, removed once the feature is approved.
 
 Before deleting, the agent checks that nothing durable lives only in the tracking: requirements,
-cases and screen specs reflect what was actually built, and decisions future contributors need are
-in code comments (only where non-obvious), the requirement's rules, or `docs/module_structure.md`.
+cases, screen specs and the technical design reflect what was actually built, and decisions future
+contributors need are in those documents, in code comments (only where non-obvious), or in
+`docs/module_structure.md`.
 
 Each kept or tracked document also carries an *Assumptions & sources* section when its stage was
 un-audited.
@@ -727,12 +734,16 @@ One row per stage, plus the existing 8-step rows beneath it:
   it on one screen before relying on it. Also decide whether to keep the canvas link or the
   `.dc.html` sources in the repo as the editable master. If Figma is wanted later, it plugs in at
   the same step.
-- Default audit configuration when none is given (this draft assumes `audit: all`).
-- Whether `technical-design.md` should be promoted to a permanent doc for large changes (this
-  draft deletes it with the tracking, since the requirements and screen specs are the durable record).
+- Work tracker alignment (not yet applied): the tracker (`scripts/work-tracker.sh`, templates,
+  `docs/work/README.md`) is session-scoped, tracks only `status.md` and `implementation.md`, and
+  checks the 8-step gate rows. It needs per-run folders, stage rows with the new states, scaffolding
+  and checks for the extra tracking files, and a way to tell a closed feature from one never
+  started. See the tracker review.
 - Conflict to resolve on adoption: `AGENTS.md` (Step 7.5) and `docs/work/README.md` say session
   folders are kept after merge and require `state: done` pushed; both would need amending to
   allow deletion after final approval.
+- **Decided:** `audit: all` is the default when a request does not specify one; the work tracker is
+  temporary; business requirement, screen designs and technical design are permanent.
 - **Replaces user stories for this pipeline.** The pipeline writes business requirements to
   `docs/requirements/` (`REQ-<SERVICE>-<n>`), not user stories. Existing `docs/user_stories/` stays
   untouched and is read as legacy as-is reference. On adoption, decide whether to migrate it, and
