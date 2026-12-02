@@ -38,7 +38,10 @@ enum class NotificationPriority(
     ;
 
     companion object {
-        fun fromWire(value: String?): NotificationPriority? = entries.firstOrNull { it.wire.equals(value?.trim(), ignoreCase = true) }
+        fun fromWire(value: String?): NotificationPriority? {
+            val key = value?.trim()
+            return entries.firstOrNull { it.wire.equals(key, ignoreCase = true) }
+        }
     }
 }
 
@@ -54,8 +57,10 @@ enum class NotificationCategory(
     ;
 
     companion object {
-        fun fromWire(value: String?): NotificationCategory =
-            entries.firstOrNull { it.wire.equals(value?.trim(), ignoreCase = true) } ?: General
+        fun fromWire(value: String?): NotificationCategory {
+            val key = value?.trim()
+            return entries.firstOrNull { it.wire.equals(key, ignoreCase = true) } ?: General
+        }
     }
 }
 
@@ -71,8 +76,10 @@ enum class NotificationDestination(
     ;
 
     companion object {
-        fun fromWireOrNull(value: String?): NotificationDestination? =
-            entries.firstOrNull { it.wire.equals(value?.trim(), ignoreCase = true) }
+        fun fromWireOrNull(value: String?): NotificationDestination? {
+            val key = value?.trim()
+            return entries.firstOrNull { it.wire.equals(key, ignoreCase = true) }
+        }
 
         fun fromWire(value: String?): NotificationDestination = fromWireOrNull(value) ?: Home
     }
