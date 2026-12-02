@@ -32,14 +32,120 @@ Stages are strictly ordered. A stage never starts before the previous stage's ar
 if gated, is approved. A skipped stage (§2.1) counts as complete.
 
 ### Stage 1 — Requirement refinement
-- Locate the owning service via `docs/user_stories/README.md`; extend an existing story or create a
-  new one from `TEMPLATE.md`.
-- Every story: ID, priority, persona, As/Want/So, in/out of scope, numbered **Given/When/Then**
-  scenarios, functional and non-functional requirements, business rules, assumptions, risks.
-- Check against `docs/project_philosophy.md` (Decision Framework) and the PRD's "never violate"
-  constraints. Out-of-MVP-scope work is labelled Phase 2, not silently added.
-- Done when: every behaviour in the request maps to a scenario or requirement, and open questions
-  are either answered or recorded under Assumptions.
+
+**Goal:** turn a raw requirement or short command into a clear **product requirement** that is
+aligned with the project's product docs and existing codebase, so every later stage works from one
+agreed definition of "what".
+
+| | |
+|---|---|
+| **IN** | A raw requirement: a one-line command, a prompt, or a document (plus the audit configuration, §2) |
+| **OUT** | A **product requirement** in the project's story form: new or updated `docs/user_stories/<service>/US-<SERVICE>-<n>.md` and the service's `user-stories.md` index entry |
+| **Gate** | Audit → approval, unless bypassed (§2). The agent never skips this stage. |
+
+#### Process
+
+1. **Intake.** Read the request in full. Extract: the intent, who it is for (persona or "any
+   user"), the goal and benefit, any constraints named (limits, platforms, deadlines), and the
+   audit configuration. Classify the request:
+   - *new capability* · *change to existing behaviour* · *removal* · *behaviour bug* (the app
+     contradicts an existing story) · *non-behavioural* (refactor, build, docs).
+2. **Align with the project (research).** Gather the as-is picture before writing anything:
+
+   | Source | Question it answers |
+   |--------|---------------------|
+   | `docs/project_philosophy.md`, `AGENTS.md` | Does this fit the beliefs, Decision Framework and "never violate" constraints? |
+   | `docs/finance_tracker_product.md` | Which PRD use case and MVP/Phase 2 tier does it belong to? |
+   | `docs/user_stories/README.md` + the service folder | Which service owns it? Which stories already describe this behaviour? |
+   | Neighbouring stories | Overlaps, dependencies, behaviour that must not regress |
+   | `design-system-spec/screens/` | Which screens and states are involved today? |
+   | Codebase (`feature/*`, `core/*`, `app/`) | What does the app actually do now — flows, validations, limits, defaults? |
+   | `docs/module_structure.md` | Which module boundaries does it touch? |
+   | Prior `docs/work/` folders | Earlier decisions on the same area |
+
+   Record the result as a short **as-is summary** (what exists, with story IDs and file paths).
+3. **Gap analysis.** Compare request vs as-is and sort every point into **added**, **changed**,
+   **removed**, or **unchanged-but-affected**. Flag: conflicts with a story, the PRD or the
+   philosophy; overlap with an existing story; dependencies on other stories; and every
+   ambiguity.
+4. **Resolve ambiguities.** Answer from the project first (order in §3). What cannot be found
+   becomes an explicit **assumption** with its source. Only a hard blocker (§3) becomes a
+   question to the requester.
+5. **Write the product requirement.** Extend an existing story when the behaviour belongs to it;
+   create a new `US-<SERVICE>-<n>` from `TEMPLATE.md` when it is a genuinely new use case. Fill the
+   sections under *Requirements for the output* below. Set the story status to `📝 Proposed`.
+   Update the service's `user-stories.md` index and, for a new story, the traceability table in
+   `docs/user_stories/README.md`.
+6. **Self-review** against the *Definition of ready* below. Fix gaps before presenting.
+7. **Present or proceed.** Gated: show the review package (below) and stop. Bypassed: continue to
+   stage 2, with the same package kept in the story's *Assumptions & sources* section.
+
+#### Requirements for the output
+
+The product requirement must contain:
+
+- **Header** — ID, service, screen(s), priority (🔴 Must / 🟡 Should / 🔵 Phase 2), status, persona.
+- **Story** — As a / I want to / So that, in the user's words, not implementation terms.
+- **Scope** — explicit *in scope* and *out of scope*; out-of-scope items point to the story that owns
+  them or are labelled post-MVP. Nothing is silently added to MVP.
+- **Acceptance criteria** — numbered Given/When/Then scenarios that are concrete and testable
+  (real values, exact limits and messages), covering at least: the main success path, each
+  business-rule boundary (e.g. max amount 999,999,999.99, currency handling), the primary failure
+  mode, and empty/first-use states where relevant. One scenario per distinct outcome.
+- **Functional requirements** — checkbox list; each traces to one or more scenarios.
+- **Non-functional requirements** — only those that apply: offline behaviour, privacy/security,
+  performance (e.g. the 5-second logging goal), accessibility.
+- **Business rules** — the invariants the scenarios rely on.
+- **Impact** — screens, modules and other stories affected, plus a recommendation for the
+  stage 2 and stage 3 skip decisions (§2.1) with the reason.
+- **Assumptions & sources** — every inferred decision and the project source behind it.
+- **Open questions** — anything still unresolved, each with a proposed default.
+
+#### Definition of ready (self-review checklist)
+
+- [ ] Every behaviour in the request maps to a scenario or functional requirement, and nothing
+      extra was added without being marked as assumption.
+- [ ] No conflict with the philosophy, PRD constraints or an existing story — or the conflict is
+      called out for the reviewer.
+- [ ] The owning service and story IDs are correct; index and traceability tables are updated.
+- [ ] Each scenario is testable as written (a test could be derived 1-to-1, Step 4.5).
+- [ ] As-is behaviour was verified in the codebase, not assumed from docs alone.
+- [ ] Scope boundaries and out-of-scope pointers are explicit.
+- [ ] Assumptions have sources; open questions have proposed defaults.
+- [ ] Stage 2 / stage 3 recommendations are stated.
+
+If the request is **already fully covered** by existing scenarios, the output is a traceability
+note instead of a new story: the request mapped to existing story and scenario IDs, with no
+change. It is still shown for approval when stage 1 is gated.
+
+#### Audit package (what the requester sees when stage 1 is gated)
+
+When no bypass was given, the agent presents the request **in product requirement form** and
+stops. The package contains, in this order:
+
+1. **Request → interpretation** — the original text and how the agent understood it, plus the
+   classification.
+2. **Where it lives** — owning service, existing stories it extends or relates to.
+3. **Change summary** — a table of added / changed / removed / unchanged-but-affected behaviour
+   versus today.
+4. **The product requirement** — the story, scope, and numbered scenarios (full text is in the
+   committed story file; the package shows it in readable form).
+5. **Assumptions & sources** and **open questions** with proposed defaults.
+6. **Impact and recommendations** — screens, modules, other stories; whether stages 2 and 3 are
+   recommended or can be skipped, with reasons.
+7. **Decision requested** — *approve*, or *changes requested* (the requester can answer open
+   questions inline).
+
+On approval the story status becomes `✅ Approved` in `status.md` (the story file keeps
+`📝 Proposed` until stage 6 sets it to Implemented), and the pipeline moves to stage 2 (or the
+next non-skipped stage). On changes requested, the agent revises the story, re-runs the
+self-review, and presents the package again.
+
+#### Bypass behaviour
+
+With stage 1 un-audited, the agent runs the same seven steps without pausing. The story's
+*Assumptions & sources* section carries the full interpretation and inferences so the next gated
+reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 
 ### Stage 2 — Screen design
 - **Skipped when the change has no UI/UX impact** (§2.1).
