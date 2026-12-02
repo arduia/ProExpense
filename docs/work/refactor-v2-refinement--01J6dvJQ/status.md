@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJQK7mq3Whz8CJqhHEV
 session_url: https://claude.ai/code/session_01J6dvJQK7mq3Whz8CJqhHEV
 continues: none
-state: in-progress
+state: awaiting-approval
 created: 2026-12-02T05:10Z
 updated: 2026-12-02T05:10Z
 last_commit: none
@@ -23,13 +23,13 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
 | S1 Requirement refinement | yes | ✅ approved by requester (chat, 2026-12-02) | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
-| S2 Screen design | yes | 🔄 | |
+| S2 Screen design | yes | ⏸ awaiting approval | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` | |
 | S3 Technical design | yes | ⬜ | |
 | S4 Implementation | no | ⬜ | |
 | S5 Verification | no | ⬜ | |
 | S6 Working feature | yes (manual audit) | ⬜ | |
 
-Next action: stage 2 — design Notifications screen states, run planning-mode auditor, write spec, then audit-stage-2.md.
+Next action: requester approves or revises the stage 2 designs; then stage 3 (technical design).
 
 ## Gate results
 
@@ -39,10 +39,10 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | branch `refactor/v2-refinement`, tracker created |
 | 2 | Codebase explored | ⬜ | |
-| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
+| 2.1 | Compose spec skill (spec-driven UI) | 🔄 | spec written; skill re-read in stage 4 |
 | 2.25 | Toolchain ready | ⬜ | |
 | 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ UI part | `auditor-stage-2.md` (planning mode; stale `.claude` copy loaded, see audit §6) |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
 | 4.5 | PRD / user-story audit | ⬜ | |
