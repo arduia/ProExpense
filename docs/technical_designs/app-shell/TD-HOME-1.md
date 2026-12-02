@@ -1,7 +1,7 @@
 # TD-HOME-1 — Notifications screen reached from the Home bell
 
 > **Service:** `app` (Home) · **Requirements:** REQ-HOME-1 (R1–R6, C1–C6) · **Screens:** 03 Home, 16 Notifications
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved  *(→ ✅ Implemented)*
 
 ## Scope
 

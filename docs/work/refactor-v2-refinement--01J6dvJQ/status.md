@@ -23,13 +23,13 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
 | S1 Requirement refinement | yes | ✅ approved by requester (chat, 2026-12-02) | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
-| S2 Screen design | yes | ✅ approved by requester (chat, 2026-12-02) | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` | |
-| S3 Technical design | yes | ⏸ awaiting approval | `docs/technical_designs/app-shell/TD-HOME-1.md`, `audit-stage-3.md` | |
+| S2 Screen design | yes | ✅ approved by requester (chat, 2026-12-02) | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` |
+| S3 Technical design | yes | ✅ approved by requester (chat, 2026-12-02): option A, both defaults | `docs/technical_designs/app-shell/TD-HOME-1.md`, `audit-stage-3.md` |
 | S4 Implementation | no | ⬜ | |
 | S5 Verification | no | ⬜ | |
 | S6 Working feature | yes (manual audit) | ⬜ | |
 
-Next action: requester approves or revises TD-HOME-1 (stage 3); then stage 4 implementation, tests first.
+Next action: model-selection pause, then stage 4 (tests first).
 
 ## Gate results
 
