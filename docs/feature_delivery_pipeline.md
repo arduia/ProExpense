@@ -5,9 +5,18 @@
 > Precedence, if adopted: `AGENTS.md` > this document > skills.
 
 An agent-driven pipeline that turns a short description or a document into a working, verified
-feature. It has six stages. Stages 1–3 can each carry a human **audit → approval** gate, stages 4–5
-are always automatic, and stage 6 ends with a **final approval** of the working feature, after
-which the working tracking is deleted. Stages 2 and 3 are **skippable** when the change does not need them (§2.1).
+feature. It has six stages:
+
+- Stages 1–3 (refinement, screen design, technical design) can each carry a human
+  **audit → approval** gate. Stages 2 and 3 are **skippable** when the change does not need them
+  (§2.1).
+- Stages 4–5 (implementation, verification) are always automatic.
+- Stage 6 ends with a **final approval** of the working feature, after which the working tracking
+  is deleted.
+
+Every stage is defined the same way: **IN**, **OUT**, **gate**, **process**, **requirements for the
+output**, and **bypass behaviour**. A gated stage presents its result in an **audit document**; a
+bypassed stage runs the same process without the pause.
 
 ```
  request ──► 1 Refine ──► 2 Design ──► 3 Tech design ──► 4 Implement ──► 5 Verify ──► 6 Working feature
@@ -19,14 +28,17 @@ which the working tracking is deleted. Stages 2 and 3 are **skippable** when the
 
 ## 1. Stages
 
-| # | Stage | Input | Output (committed on the working branch) | Gate |
-|---|-------|-------|------------------------------------------|------|
-| 1 | **Requirement refinement** | Short description or document | `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` (business requirement, §1 Stage 1) + the service's `index.md` entry | audit → approval |
-| 2 | **Screen design** | Approved business requirement | `design-system-spec/screens/<id>-<name>.md` + rendered mockup PNGs (canvas render, `scripts/canvas-render/`) | audit → approval |
-| 3 | **Technical design** | Business requirement + screen design | `technical-design.md` in the session folder (see §5) | audit → approval |
-| 4 | **Implementation** | Technical design + screen design | Code, `@Preview`s, tests, Roborazzi baselines | auto |
-| 5 | **Verification** | Implementation + business requirement | `verification.md` in the session folder (see §6) | auto |
-| 6 | **Working feature** | Green verification | Pushed branch, durable docs updated, then tracking deleted (§5.1) | final approval → auto cleanup |
+| # | Stage | IN | OUT (committed on the working branch) | Gate |
+|---|-------|----|----------------------------------------|------|
+| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
+| 2 | **Screen design** | Approved business requirement | Design canvas + fetched screen images + screen specs in `design-system-spec/`; `audit-stage-2.md` when gated | audit → approval (skippable §2.1) |
+| 3 | **Technical design** | Business requirement + screen designs | `technical-design.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
+| 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto |
+| 5 | **Verification** | Implementation + requirement + designs | `verification.md`; fixes for any finding | auto |
+| 6 | **Working feature** | Green verification | Pushed branch, durable docs finalised, `audit-final.md`, then tracking deleted (§5) | final approval → auto cleanup |
+
+All tracking files (`status.md`, `implementation.md`, `technical-design.md`, `verification.md`, the
+`audit-*.md` documents) live in the session folder `docs/work/<branch-slug>--<session-id>/`.
 
 Stages are strictly ordered. A stage never starts before the previous stage's artifact exists and,
 if gated, is approved. A skipped stage (§2.1) counts as complete.
@@ -406,43 +418,139 @@ recommended option. The alternatives, the reasoning and the impact analysis stay
 (§3) still stops the run.
 
 ### Stage 4 — Implementation (auto)
-- Follow the technical design in dependency order; tests first for logic.
-- Existing mechanics apply: Steps 2.1, 4, 5 of the 8-step system, `kotlin-lint-style`, `@Preview` on
-  every UI composable file, commit at logical checkpoints with `status.md` updated.
-- A deviation from the technical design is recorded in `implementation.md` with the reason; a
-  deviation that changes a contract or requirement re-opens that stage (see §4).
+
+**Goal:** build exactly what the approved designs specify, test-first, in small verified steps.
+
+| | |
+|---|---|
+| **IN** | The approved technical design (or, if stage 3 was skipped, the approved requirement plus the change list from the code) and the approved screen designs |
+| **OUT** | Working code on the branch: implementation, tests, `@Preview`s, Roborazzi baselines, and `implementation.md` (progress and deviations) |
+| **Gate** | None — automatic |
+
+#### Process
+
+1. **Prepare.** Make sure the toolchain works (Step 2.25) and read the lint skill before touching
+   any `.kt` file. Re-read the approved inputs and confirm the build plan; if stage 3 was skipped,
+   write the short change list first (Step 3).
+2. **Build in plan order.** For each build-plan step, in dependency order (contracts and domain →
+   storage → repository → ViewModel → UI → wiring):
+   - write the tests first, each traced to a requirement or case ID;
+   - implement to make them pass, following project patterns;
+   - run the narrowest meaningful check (compile or the module's tests);
+   - commit at the checkpoint with a why-focused message, updating `status.md` in the same commit.
+3. **UI work.** Use the approved screen images as the target. Reuse design-system components and
+   tokens (no hardcoded styling), add a `@Preview` for every distinct state of every touched UI
+   composable file, and pair each designed state with a Roborazzi screenshot test.
+4. **Handle deviations.** A *minor* deviation (internal structure, naming) is logged in
+   `implementation.md` with the reason. A *material* deviation — a contract, data model, behaviour,
+   scope or screen design that differs from the approved ones — stops the stage and loops back
+   (§4) to the stage that owns it.
+5. **Finish.** Stage 4 ends when every build-plan step is done and the project compiles and its
+   unit tests pass locally.
+
+#### Requirements for the output
+
+- Every build-plan step is implemented; nothing outside the approved scope was added.
+- Every requirement and case has a test (or a documented manual check where a test is not
+  feasible), named so it can be traced.
+- Every touched UI composable file has `@Preview`s; every designed state has a screenshot test and
+  recorded baseline.
+- Lint, formatting and detekt rules are respected (`kotlin-lint-style`).
+- `implementation.md` lists the steps done, commits, and every deviation with its reason.
+- No pull request is opened.
+
+#### Bypass behaviour
+
+Not applicable — the stage is always automatic. A hard blocker (§3) or a material deviation stops
+the run.
 
 ### Stage 5 — Verification (auto)
-- Verify against the **requirements**, not just the code: every requirement and case has a passing test or
-  a documented manual check (Step 4.5 audit).
-- Run `./gradlew verifyAll`; for UI, `verifyRoborazziDevDebug`, the canvas render-and-compare
-  (Step 3.1), and the `compose-product-auditor` post-implementation pass.
-- Findings are fixed and re-verified, not deferred.
-- Output is `verification.md` (§6).
+
+**Goal:** prove the implementation satisfies the **requirement**, matches the **approved design**,
+and causes no regression — not merely that it compiles.
+
+| | |
+|---|---|
+| **IN** | The implementation, the approved business requirement, the approved screen designs, and the impact analysis from the technical design |
+| **OUT** | `verification.md`, and a fix-and-re-verify trail for every finding |
+| **Gate** | None — automatic. Stage 6 cannot start until every in-scope item is ✅. |
+
+#### Process
+
+1. **Run the build gate.** `./gradlew verifyAll` (build, unit tests, lint, screenshot tests, iOS
+   klib compile), or the narrower command for the change type when the full gate does not apply.
+2. **Requirement matrix.** For every requirement and case, find its test or manual check and
+   record the result. A requirement with no check is a gap: add the test, then re-run.
+3. **Design conformance (UI changes).** Compare the recorded Roborazzi screenshots of every
+   designed state against the approved screen images, side by side. Check sibling sizes in repeated
+   components and edge affordances on scrollable rows. Run the `compose-product-auditor`
+   post-implementation pass on the rendered screens.
+4. **Regression check.** Run the tests of every module and screen listed in the technical design's
+   impact analysis, and confirm that the behaviour marked "must not regress" is still covered.
+5. **Fix and re-verify.** Fix each finding, then re-run the stage that exposed it until clean —
+   a fix that unmasks a later failure is fixed too. If a finding traces to the design or the
+   requirement rather than the code, loop back (§4).
+6. **Write `verification.md`** (§6).
+
+#### Requirements for the output
+
+- The requirement matrix has no unchecked requirement or case.
+- Every command run is listed with its outcome; the final `verifyAll` (or equivalent) is green.
+- The UI audit verdict and the design-conformance result are stated explicitly (clean, or
+  findings fixed and re-verified).
+- Deviations from the technical design are listed with reasons.
+- Nothing is deferred as a follow-up, except items the requester explicitly accepts.
+
+#### Bypass behaviour
+
+Not applicable — the stage is always automatic. A failure that cannot be fixed within the approved
+scope is a hard blocker (§3).
 
 ### Stage 6 — Working feature (final approval, then cleanup)
-1. **Prepare:** push the branch (never open a PR unless asked), promote durable knowledge (§5.1),
-   and write the final summary: requirements delivered, what changed, verification evidence, deviations.
-2. **Final approval (gate):** set the stage to `⏸ awaiting approval` and end the turn with the
-   summary. The requester approves the working feature, or requests changes (loop-back to the
-   affected stage, §4).
-3. **Cleanup (auto, after approval):** delete the session tracking folder in a final commit and
-   push (§5.1). The Workflow status block is reported in the final message, copied from
-   `status.md` before deletion.
 
-If final approval is bypassed (`audit: none`), step 2 is skipped and cleanup runs right after
+**Goal:** hand over a verified, pushed feature with durable documentation, get the requester's
+approval, and leave only the durable documents behind.
+
+| | |
+|---|---|
+| **IN** | Green verification (stage 5) |
+| **OUT** | Pushed branch, finalised durable documents (§5), `audit-final.md`, and — after approval — the tracking deleted in a final commit |
+| **Gate** | Final approval, unless bypassed (§2) |
+
+#### Process
+
+1. **Prepare.** Push the branch (never open a PR unless asked). Finalise the durable documents:
+   requirement status → `✅ Implemented`; requirements, cases and screen specs match what was
+   actually built; promote anything durable that lives only in the tracking (§5). Write
+   `audit-final.md`.
+2. **Final approval (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
+   requirements delivered, what changed (modules, screens), the final screen images, verification
+   evidence, deviations, and how to review the change. The requester approves the working feature
+   or requests changes (loop-back to the affected stage, §4).
+3. **Cleanup (auto, after approval).** Delete the session tracking folder in a final commit and
+   push. The Workflow status block is reported in the final message, copied from `status.md` before
+   deletion.
+
+If the final approval is bypassed (`audit: none`), step 2 is skipped and cleanup runs right after
 verification is green.
+
+#### Requirements for the output
+
+- The branch is pushed and local `HEAD` matches `origin/<branch>`.
+- Durable documents are final; nothing durable exists only in the tracking.
+- `audit-final.md` lets the requester approve without opening other files.
+- After cleanup, the session folder no longer exists and the working tree is clean.
 
 ---
 
 ## 2. Audit configuration
 
-Each request carries an **audit configuration** saying which of stages 1–3 are gated.
+Each request carries an **audit configuration** saying which gates apply: the audit of stages 1–3 and the final approval of stage 6.
 
 | Value in the request | Gated stages |
 |----------------------|--------------|
 | `audit: all` (default when unspecified) | 1, 2, 3 and the final approval |
-| `audit: refinement` / `design` / `technical-design` / `final` | only the named stage(s); comma-separate to combine |
+| `audit: refinement` / `design` / `technical-design` / `final` | only the named gate(s); comma-separate to combine |
 | `audit: none` — or wording such as "bypass all", "no review" | none; the pipeline runs end to end |
 
 Rules:
@@ -455,6 +563,8 @@ Rules:
   is part of stage 6 and follows the same configuration as stages 1–3.
 - The requester may change the configuration mid-run; the new setting applies to stages not yet
   started.
+- A gate is also one of the places a bypassed stage can be challenged later: the audit document of
+  a later gate reports assumptions made in earlier un-audited stages (§3).
 
 ### 2.1 Skipping stages 2 and 3
 
@@ -482,7 +592,7 @@ Rules:
 
 ## 3. Bypassed (un-audited) stages
 
-A stage without a gate **still runs and still produces its artifact**; only the pause is removed.
+A stage without a gate **still runs, follows the same process and still produces its artifact**; only the pause is removed.
 (This is different from a *skipped* stage, which does not apply to the change at all — §2.1.)
 The goal is that, when the pipeline reaches a gated stage, everything upstream is complete and
 consistent.
@@ -504,22 +614,25 @@ Rules:
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
   handling).
-- A reviewer at a later gate can send the work back to an earlier un-audited stage (§4).
+- Every later audit document lists the assumptions made in earlier un-audited stages, and a
+  reviewer at that gate can send the work back to one of them (§4).
 
 ---
 
 ## 4. Gate protocol and loop-back
 
-**At a gated stage:**
-1. Commit the artifact on the working branch.
-2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the artifact path.
-3. End the turn with a short review summary: what was produced, key decisions, assumptions, open
-   questions.
+**At a gated stage (1, 2, 3 and the final approval):**
+1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-2.md`,
+   `audit-stage-3.md`, `audit-final.md`) and commit it with the stage's artifacts on the working
+   branch.
+2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
+3. End the turn with a short summary that points to the audit document: what was produced, key
+   decisions, assumptions, open questions, and the decision requested.
 4. Approval from the requester → row becomes ✅ with the approval reference; the next stage starts.
    Changes requested → revise, re-commit, present again.
 
 **Loop-back:** if a later stage finds that an earlier artifact is wrong or incomplete (a case
-cannot be built as designed, a mockup state is missing), the agent updates the earlier artifact
+cannot be built as designed, a screen state is missing, a deviation changes a contract), the agent updates the earlier artifact
 first, marks that stage `🔁 reopened`, and re-requests approval only if that stage is gated.
 
 **Resume:** all state lives in `status.md`, so a new session continues from the first stage that is
@@ -528,44 +641,35 @@ is closed and there is nothing to resume.
 
 ---
 
-## 5. Stage artifacts
+## 5. Artifacts and what is kept
 
-**`technical-design.md`** (session folder) contains:
+Details of each document live in its stage section; this table is the index.
 
-| Section | Content |
-|---------|---------|
-| Scope | Requirement IDs and screens covered |
-| Module impact | Modules/files added or changed, dependency order |
-| Contracts | Repository interfaces, domain models, `Result` usage |
-| Data | Storage model, migrations, amount/currency handling |
-| UI architecture | Route vs content composables, ViewModel state, navigation |
-| Platform seams | `expect`/`actual`, iOS impact |
-| Test plan | Requirement / case → test type → location |
-| Risks & alternatives | Options considered and why one was chosen |
-| Assumptions & sources | Inferred decisions and where they came from |
-
-**Business requirements** follow the structure in Stage 1 (*Requirements for the output*); screen
-specs follow the existing `design-system-spec/screens/` format. Each also carries an Assumptions & sources section when the
-stage was un-audited.
-
-### 5.1 Durable documents vs. tracking
+| Stage | Artifact | Location | Fate at cleanup |
+|-------|----------|----------|-----------------|
+| 1 | Business requirement | `docs/requirements/<service>/REQ-<SERVICE>-<n>.md` + `index.md` | **Kept** — status `✅ Implemented` |
+| 1 | `audit-stage-1.md` | session folder | Deleted |
+| 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — records the Design canvas link |
+| 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
+| 2 | `audit-stage-2.md` | session folder | Deleted |
+| 3 | `technical-design.md` | session folder | Deleted (see open items) |
+| 3 | `audit-stage-3.md` | session folder | Deleted |
+| 4 | Code, tests, `@Preview`s, Roborazzi baselines | the modules / `app/src/test/screenshots/` | **Kept** |
+| 4 | `implementation.md` | session folder | Deleted |
+| 5 | `verification.md` | session folder (§6) | Deleted — evidence summarised in the final message |
+| 6 | `audit-final.md` | session folder | Deleted |
+| all | `status.md` | session folder | Deleted — Workflow status block reported in the final message |
 
 The purpose of the pipeline is a documented, structured path from requirement to working feature.
-Only the durable documents describe the feature afterwards; the tracking exists to run the
-process and is removed once the feature is approved.
-
-| Kept (permanent) | Deleted at cleanup (tracking) |
-|------------------|-------------------------------|
-| Screen designs: images in `design-system-spec/screenshots/screens/` and specs in `design-system-spec/screens/` (the Design canvas link is recorded in the spec) | `audit-stage-1.md`, `audit-stage-2.md`, `audit-stage-3.md` and the draft `design/` images |
-| Business requirements in `docs/requirements/` — status set to ✅ Implemented, requirements and cases final | `docs/work/<branch-slug>--<session-id>/status.md` |
-| Screen specs and mockup PNGs in `design-system-spec/` | `implementation.md` |
-| Code, tests, `@Preview`s, Roborazzi baselines | `technical-design.md` |
-| Final summary in the closing commit message / final message | `verification.md` |
+Only the kept documents describe the feature afterwards; the tracking exists to run the process
+and is removed once the feature is approved.
 
 Before deleting, the agent checks that nothing durable lives only in the tracking: requirements,
-cases and screen specs reflect what was actually built, and decisions future contributors
-need are in code comments (only where non-obvious), the requirement's rules, or
-`docs/module_structure.md`.
+cases and screen specs reflect what was actually built, and decisions future contributors need are
+in code comments (only where non-obvious), the requirement's rules, or `docs/module_structure.md`.
+
+Each kept or tracked document also carries an *Assumptions & sources* section when its stage was
+un-audited.
 
 ---
 
@@ -577,12 +681,12 @@ need are in code comments (only where non-obvious), the requirement's rules, or
 |---------|---------|
 | Requirement matrix | Requirement / case → test or manual check → result |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
-| UI audits | `compose-product-auditor` verdict; canvas render-and-compare result |
+| UI audits | `compose-product-auditor` verdict; screenshot-vs-approved-design comparison result |
 | Deviations | Differences from the technical design and why |
 | Findings | Issues found, fix commit, re-verification evidence |
 
 The feature is "working" only when every in-scope requirement and case is ✅ with evidence. The report is
-deleted with the tracking at cleanup (§5.1); the evidence is summarised in the final message.
+deleted with the tracking at cleanup (§5); the evidence is summarised in the final message.
 
 ---
 
@@ -597,7 +701,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 | 3 Technical design | … | … | … |
 | 4 Implementation | no | … | commit SHAs |
 | 5 Verification | no | … | `verification.md`, commands |
-| 6 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, approval ref, cleanup commit |
+| 6 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, `audit-final.md`, approval ref, cleanup commit |
 
 ---
 
@@ -606,10 +710,10 @@ One row per stage, plus the existing 8-step rows beneath it:
 | Pipeline stage | Existing steps it uses |
 |----------------|------------------------|
 | 1 Refinement | 1 (scope), 4.5 (requirement created/updated first) |
-| 2 Screen design | 2.1 (spec skill), 3 (UX lens, auditor planning pass), 3.1 (canvas render) |
+| 2 Screen design | 2.1 (spec skill), 3 (UX lens, auditor planning pass) |
 | 3 Technical design | 2 (explore), 2.5 (external APIs), 3 (plan) |
 | 4 Implementation | 2.25 (toolchain), 4 (tests first), 5 (implement) |
-| 5 Verification | 4.5 (audit), 6 (verify, UI gate, auditor post-pass) |
+| 5 Verification | 3.1 (render-and-compare, now against the approved screen images), 4.5 (audit), 6 (verify, UI gate, auditor post-pass) |
 | 6 Working feature | 7 (push), 7.5 (close-out), 8 (retrospective if triggered) |
 
 ---
