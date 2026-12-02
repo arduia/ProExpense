@@ -150,15 +150,106 @@ With stage 1 un-audited, the agent runs the same seven steps without pausing. Th
 reviewer can see and challenge them. A hard blocker (§3) still stops the run.
 
 ### Stage 2 — Screen design
-- **Skipped when the change has no UI/UX impact** (§2.1).
-- Derive screens and states from the requirements and cases (one state per distinct case outcome:
-  default, empty, loading, error, validation).
-- Source of truth for visuals is the Blue Banking canvas and `design-system-spec/tokens.md`; reuse
-  `ui/design/` components before inventing new ones.
-- Produce the screen spec markdown and rendered mockup PNGs for every state, saved under
-  `design-system-spec/screenshots/screens/`.
-- Run the `compose-product-auditor` skill in planning mode and record its verdict.
-- Done when: every requirement and case with UI has a mockup state, and tokens/components are named.
+
+**Goal:** turn the approved business requirement into the screen design that implementation will
+follow — by creating the designs the requirement needs and refining the existing ones it changes —
+so the UI is decided, reviewable and consistent with the design system before any code is written.
+The stage is tool-agnostic: it defines what must be produced, not which tool produces it.
+
+| | |
+|---|---|
+| **IN** | The approved business requirement (stage 1) |
+| **OUT** | Relevant screen designs, new or updated: screen spec(s) in `design-system-spec/screens/`, a visual mockup for every state, and any component/token additions the screens need |
+| **Gate** | Audit → approval, unless bypassed (§2). Skipped entirely when the requirement has no UI/UX impact (§2.1). |
+
+#### Process
+
+1. **Decide applicability.** From the requirement's *Impact* section and the code, confirm the
+   change has UI/UX impact (§2.1). If not, record `⏭️ skipped` with the reason and move on.
+2. **Map requirements to screens.** For each requirement and case that is user-visible, name the
+   screen it appears on and the state it produces. Result: a list of **screens to create**,
+   **screens to update**, and **screens unchanged-but-affected** (they must still work or may need a
+   visual regression check). Include navigation: where the user arrives from and where each action
+   leads.
+3. **Collect the as-is design.** For every screen to update or affected: read its spec in
+   `design-system-spec/screens/`, its current state mockups, and the implemented Compose screen.
+   Where the spec and the implementation disagree, note it; the Blue Banking canvas and
+   `design-system-spec/tokens.md` win over older spec visuals.
+4. **Reuse before inventing.** Search the design system (`design-system-spec/components/`,
+   `ui/design/`, tokens) for existing components, patterns and similar screens. A new component or
+   token is proposed only when nothing fits, and is listed explicitly for the reviewer.
+5. **Design each state.** Produce one design per distinct state the requirement implies — typically
+   default, empty/first-use, loading, error, validation, and success/confirmation — in light and
+   dark themes at the standard artboard size. Apply the Product UX lens: anticipate the user's next
+   action, minimize taps, typing and waiting (e.g. auto-focus the primary input; most likely choice
+   first).
+6. **Write or update the screen spec(s).** Follow the existing per-screen format: states, expected
+   behaviour, component composition, applied tokens, and edge/error states. Every behaviour is
+   traced to a requirement or case ID.
+7. **Audit the design.** Run the `compose-product-auditor` skill in planning mode on the design.
+   Fix what it finds (cropped or fixed-width content, scrollable rows without an edge affordance,
+   inconsistent affordances, stale state left visible, accessibility and i18n risks) and record its
+   verdict.
+8. **Self-review** against the *Definition of ready* below.
+9. **Present or proceed.** Gated: show the audit package (below) and stop. Bypassed: continue to the
+   next stage, keeping the same package in the screen spec's *Assumptions & sources* section.
+
+#### Requirements for the output
+
+- **Screen inventory** — screens created / updated / unchanged-but-affected, with the requirement
+  IDs each one satisfies.
+- **Navigation** — entry points, transitions and exits for the changed flow.
+- **State designs** — a mockup per state per theme, saved under
+  `design-system-spec/screenshots/screens/` and named by state id. Each mockup is traceable to the
+  case(s) it demonstrates.
+- **Screen spec(s)** — new or updated markdown in `design-system-spec/screens/`, plus the index
+  row in `design-system-spec/screens/README.md`.
+- **Design-system delta** — new or changed components and tokens with justification; "none" if
+  everything is reused.
+- **Behaviour and content** — interactions, validation rules and messages, empty states, copy, and
+  accessibility notes (touch targets, labels, contrast).
+- **Coverage map** — every user-visible requirement and case → the screen state that shows it;
+  no UI requirement is left without a state.
+- **Assumptions & sources** — design decisions inferred rather than stated, with the source
+  (existing screen, canvas, token doc).
+- **Open questions** — each with a proposed default.
+
+#### Definition of ready (self-review checklist)
+
+- [ ] Every user-visible requirement and case maps to a designed state (coverage map is complete).
+- [ ] Every state implied by the requirement exists, including empty, error and validation.
+- [ ] Existing components and tokens are reused; every addition is justified.
+- [ ] Updated screens still match the Blue Banking canvas and `tokens.md`; unchanged-but-affected
+      screens are checked for regressions.
+- [ ] Navigation in and out of the change is defined.
+- [ ] No hardcoded styling intent: colours, type, spacing and shapes are expressed as tokens.
+- [ ] The planning-mode `compose-product-auditor` pass ran and its findings are fixed or listed.
+- [ ] Spec files and the screens index are updated; assumptions have sources; open questions have
+      proposed defaults.
+
+#### Audit package (what the requester sees when stage 2 is gated)
+
+1. **Requirement → screens** — the approved requirement IDs and the screens each lands on.
+2. **Change summary** — screens created / updated / unchanged-but-affected, and a before → after
+   description for each updated screen.
+3. **The designs** — every state mockup (both themes), with the case it demonstrates and the
+   navigation flow.
+4. **Design-system delta** — new/changed components and tokens, or "none".
+5. **Auditor verdict** — the `compose-product-auditor` findings and what was done about them.
+6. **Assumptions & sources** and **open questions** with proposed defaults.
+7. **Implementation notes for stage 3** — anything the design forces technically (new reusable
+   component, animation, adaptive layout, data the screen needs).
+8. **Decision requested** — *approve*, or *changes requested*.
+
+On approval, `status.md` records stage 2 as ✅ and the screen specs become the reference for
+implementation. On changes requested, the agent revises the designs, re-runs the audit and
+self-review, and presents again. If review changes a requirement, the loop-back (§4) reopens
+stage 1.
+
+#### Bypass behaviour
+
+With stage 2 un-audited, the agent runs the same steps without pausing and keeps the full package in
+the screen spec's *Assumptions & sources* section. A hard blocker (§3) still stops the run.
 
 ### Stage 3 — Technical design
 - **Purpose: have the solution designed and reviewed before coding, so side effects are caught
