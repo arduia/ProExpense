@@ -20,6 +20,9 @@ import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.CurrencySettings
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.notifications.NotificationSettingsStore
+import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -29,9 +32,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
-import com.arduia.expense.feature.notifications.NotificationSettingsStore
-import com.arduia.expense.feature.notifications.NotificationsController
-import com.arduia.expense.feature.notifications.PushRegistration
 import org.koin.compose.KoinApplication
 import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
