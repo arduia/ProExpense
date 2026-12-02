@@ -44,6 +44,11 @@
 
 - Feature links: Debt Tracker, Shared Costs, Reports, Category List.
 - Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive Sync (opt-in, off by default), App version.
+- Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
+  Theme, **off by default**. Turning it on requests the Android 13+ notification permission when
+  needed; denied → toggle stays off and the toast "Allow notifications in system settings to turn
+  this on." appears. Off → push registration is removed. Reuses the existing Toggle row (same as
+  Biometric unlock); no new component or token.
 - Google Drive Sync: tapping the row opens Connect (if not connected) or the connected status
   screen (if connected). Connecting never happens implicitly — it always requires the explicit
   OAuth consent flow.
@@ -58,7 +63,7 @@
 |---|---|---|
 | Profile header row | Name + “all data local” | `custom Row` |
 | Settings list rows | Links + value/toggle/chevron | `ListItem / custom Row` |
-| Switch | PIN / biometric toggles | `Switch` |
+| Switch | PIN / biometric / notifications toggles | `Switch` |
 | Selectable list (Currency) | Single-select w/ check, staged pick + Save | `custom Surface` |
 | Export / Clear actions | ZIP export, destructive clear | `Button (filled / error)` |
 | Confirm dialog | Clear-data guard · currency-change guard | `AlertDialog` |

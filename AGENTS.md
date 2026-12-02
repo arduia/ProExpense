@@ -60,6 +60,11 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
   see `docs/user_stories/sync/`; nothing syncs until the user explicitly connects, so the app still
   ships fully offline-capable and MVP's "no cloud sync" default experience is unchanged for anyone
   who doesn't opt in
+- Push notifications (Firebase Cloud Messaging, opt-in) are in scope only as an off-by-default
+  feature (`feature:notifications`, REQ-NOTIF-1): FCM auto-init is disabled, no token is created and
+  no Firebase network call is made until the user turns Notifications on in More; Firebase Analytics,
+  Crashlytics and every other Firebase product stay out. The committed `google-services.json` holds
+  dummy values — replace it locally to deliver real messages
 - Data ownership — export/import supported; user owns their data
 - Max expense amount: 999,999,999.99
 
@@ -100,7 +105,8 @@ ProExpense/
 │   ├── sharedcost/              Shared Costs (MVP)
 │   ├── auth/                    PIN Auth (MVP)
 │   ├── importexport/            Import & Export (MVP)
-│   └── sync/                    Google Drive Cloud Sync (opt-in)
+│   ├── sync/                    Google Drive Cloud Sync (opt-in)
+│   └── notifications/           Push notifications via FCM (opt-in)
 └── iosApp/                      SwiftUI shell (future)
 ```
 
@@ -729,7 +735,8 @@ Rules:
 ### Product Guards
 
 - Max expense: 999,999,999.99
-- No cloud sync or online backup in MVP
+- No cloud sync or online backup in MVP (opt-in Drive sync excepted)
+- No push notifications unless the user opted in (REQ-NOTIF-1); no Firebase product other than Messaging
 - Privacy-first — no unnecessary network calls or data collection
 
 ---

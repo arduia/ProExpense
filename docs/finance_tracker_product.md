@@ -188,7 +188,7 @@ Ship the leanest possible version that delivers real value to core users — no 
 - Bank or third-party integrations
 - Social or sharing features
 - Advanced analytics or dashboards
-- Push notifications
+- Push notifications by default (opt-in FCM channel below is the exception)
 - Auto exchange rate fetching
 - Biometric auth, social login, or email/password (post-MVP)
 
@@ -200,6 +200,10 @@ connects:
 - **Google Drive Cloud Sync** — full two-way sync of records via a private, app-only Drive folder
   (`drive.appdata` scope). The user's Google Sign-In consent here only grants Drive-file access,
   not an app account/identity — see `docs/user_stories/sync/` and `feature:sync`.
+- **Push notifications (Firebase Cloud Messaging)** — off until the user turns Notifications on in
+  More; until then no FCM token exists and Firebase makes no network call. Incoming messages are
+  shown as system notifications only. Firebase Analytics/Crashlytics are not used — see
+  `docs/product_requirements/notifications/REQ-NOTIF-1.md` and `feature:notifications`.
 
 ### Target Personas for MVP
 | Persona | Served by MVP |

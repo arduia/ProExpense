@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJRB85k77VXFjvCZtRV
 session_url: https://claude.ai/code/session_01J6dvJRB85k77VXFjvCZtRV
 continues: none
-state: planning
+state: implementing
 created: 2026-12-02T13:35Z
 updated: 2026-12-02T13:35Z
 last_commit: none
@@ -17,8 +17,23 @@ last_commit: none
 
 ## Session summary
 
-Branch `claude/practical-cannon-qbkoxe` created from `origin/refactor/v2-migration` @ `34da146f`.
-No implementation task assigned yet; awaiting the user's next request.
+Pipeline run (`/pipeline`, audit: none — requester said "bypass all audit"): integrate Firebase with a
+dummy config and support push notifications. Hard blocker (push notifications/third-party out of MVP)
+raised and resolved by the requester 2026-12-02: opt-in exception like Drive sync; show incoming FCM
+messages. Docs S1–S3 written; implementation in progress (S4).
+
+## Pipeline stages
+
+Audit setting: `none` · Requirement: `REQ-NOTIF-1`
+
+| Stage | Gated? | State | Evidence |
+|-------|--------|-------|----------|
+| S1 Requirement refinement | no | ✅ | `docs/product_requirements/notifications/REQ-NOTIF-1.md`; blocker resolved by requester (AskUserQuestion) |
+| S2 Screen design | no | ✅ | One Toggle row on 13 More, reusing the existing Toggle component; spec `design-system-spec/screens/13-more.md` updated; no canvas artboard (no new component) |
+| S3 Technical design | no | ✅ | `docs/technical_designs/notifications/TD-NOTIF-1.md`, option A |
+| S4 Implementation | no | 🔄 | |
+| S5 Verification | no | ⬜ | |
+| S6 Working feature | no | ⬜ | |
 
 ## Gate results
 
@@ -26,11 +41,11 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
-| 1 | Scope & branch settled | ✅ | branch from `refactor/v2-migration` @ `34da146f`; task pending |
-| 2 | Codebase explored | ⬜ | |
+| 1 | Scope & branch settled | ✅ | branch from `refactor/v2-migration` @ `34da146f`; REQ-NOTIF-1 |
+| 2 | Codebase explored | ✅ | TD-NOTIF-1 Current state |
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ⬜ | |
-| 2.5 | External APIs confirmed | ⬜ | |
+| 2.5 | External APIs confirmed | ✅ | firebase-bom 35.2.0, google-services 4.6.0 (Google Maven metadata) |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
@@ -44,7 +59,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 ## Planned work
 
 - [x] Create session branch from `refactor/v2-migration`
-- [ ] Await task from user
+- [x] REQ-NOTIF-1, TD-NOTIF-1, scope exception in AGENTS/philosophy/PRD
+- [ ] `feature:notifications` + app wiring + tests
+- [ ] verifyAll, Roborazzi re-record, push
 
 ## Blockers and open questions
 
@@ -52,4 +69,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Wait for the user's task on this branch.
+Compile and test `feature:notifications`, then app.

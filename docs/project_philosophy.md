@@ -134,7 +134,7 @@ How the beliefs show up in the product:
 - Bank or third-party integrations
 - Social or sharing beyond shared-cost records
 - Advanced analytics dashboards
-- Push notifications
+- Push notifications by default (an opt-in, off-by-default FCM channel is sanctioned — REQ-NOTIF-1)
 - Auto exchange rate fetching
 - Biometric / social / email login
 
@@ -161,6 +161,8 @@ Use this when prioritizing work, reviewing PRs, or resolving ambiguity.
 - Scope that expands MVP without a tracked post-MVP label
 - Bank linking or user accounts "for convenience"; cloud sync that is on by default or required
   to use the app (opt-in Google Drive sync is the one sanctioned exception — see belief #4)
+- Push notifications that are on by default, or any Firebase product beyond opt-in Messaging
+  (REQ-NOTIF-1)
 - Dashboards or charts that compete with the logging path for attention
 - Hardcoded secrets, PII in logs, or bypassing PIN/storage encryption patterns
 
