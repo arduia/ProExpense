@@ -66,6 +66,7 @@ import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
@@ -132,6 +133,7 @@ fun ExpenseApp(
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
     var showPinSetup by rememberSaveable { mutableStateOf(false) }
     var showReports by rememberSaveable { mutableStateOf(false) }
+    var showNotifications by rememberSaveable { mutableStateOf(false) }
     var showCategoryManager by rememberSaveable { mutableStateOf(false) }
     var selectedTab by rememberSaveable { mutableStateOf(HomeNavTab.Home) }
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -506,6 +508,7 @@ fun ExpenseApp(
                                 onLogFirstExpense = { showQuickLog = true },
                                 onSeeAll = { onTabSelected(HomeNavTab.Journal) },
                                 onCustomizeQuickAccess = { showQuickAccessPicker = true },
+                                onNotificationsClick = { showNotifications = true },
                                 visibleTiles = quickAccessVisible,
                                 onRowClick = { row ->
                                     when (row.rowKind) {
@@ -687,6 +690,13 @@ fun ExpenseApp(
                         showQuickLog = true
                     },
                     homeCurrencySymbol = homeSymbol,
+                )
+            }
+
+            if (showNotifications) {
+                NotificationsScreen(
+                    items = emptyList(),
+                    onBack = { showNotifications = false },
                 )
             }
 

@@ -135,4 +135,7 @@
     <string name="splash_footer_badge">OFFLINE · PRIVAT · KEIN KONTO</string>
     <string name="splash_version">v%1$s</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
+    <string name="notifications_empty_title">Noch keine Benachrichtigungen</string>
+    <string name="notifications_empty_body">Alles, was deine Aufmerksamkeit braucht, erscheint hier.</string>
+    <string name="notifications_back_to_home">Zurück zur Startseite</string>
 </resources>
