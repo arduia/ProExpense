@@ -90,7 +90,7 @@ if gated, is approved. A skipped stage (§2.1) counts as complete.
    push (§5.1). The Workflow status block is reported in the final message, copied from
    `status.md` before deletion.
 
-If final approval is bypassed (`audit: none`), steps 2 is skipped and cleanup runs right after
+If final approval is bypassed (`audit: none`), step 2 is skipped and cleanup runs right after
 verification is green.
 
 ---
