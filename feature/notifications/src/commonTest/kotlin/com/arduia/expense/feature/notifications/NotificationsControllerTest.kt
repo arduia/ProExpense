@@ -9,12 +9,12 @@ import kotlin.test.assertTrue
 /** REQ-NOTIF-1 R3, R4, R6, R10, cases C7, C8, C10, C11. */
 class NotificationsControllerTest {
     private class FakeStore : NotificationSettingsStore {
-        var enabled = false
+        var stored = false
 
-        override fun isEnabled() = enabled
+        override fun isEnabled() = stored
 
         override fun setEnabled(enabled: Boolean) {
-            this.enabled = enabled
+            stored = enabled
         }
     }
 
@@ -43,17 +43,17 @@ class NotificationsControllerTest {
             val store = FakeStore()
             val registration = FakeRegistration()
             assertTrue(NotificationsController(store, registration).setEnabled(true))
-            assertTrue(store.enabled)
+            assertTrue(store.stored)
             assertEquals(listOf(true), registration.calls)
         }
 
     @Test
     fun `C10 disabling persists and deactivates registration`() =
         runTest {
-            val store = FakeStore().apply { enabled = true }
+            val store = FakeStore().apply { stored = true }
             val registration = FakeRegistration()
             NotificationsController(store, registration).setEnabled(false)
-            assertFalse(store.enabled)
+            assertFalse(store.stored)
             assertEquals(listOf(false), registration.calls)
         }
 
@@ -63,6 +63,6 @@ class NotificationsControllerTest {
             val store = FakeStore()
             val controller = NotificationsController(store, FakeRegistration(IllegalStateException("dummy config")))
             assertFalse(controller.setEnabled(true))
-            assertTrue(store.enabled)
+            assertTrue(store.stored)
         }
 }
