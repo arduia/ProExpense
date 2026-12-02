@@ -1,62 +1,71 @@
 package com.arduia.expense.feature.notifications
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import java.util.concurrent.atomic.AtomicInteger
 
-/** Shows a [NotificationDecision.Show] on the "General" channel; tapping it opens the app. */
+/** Maps a [PushNotification] onto a system notification — REQ-NOTIF-2 R9, R10. */
 class NotificationPoster(
     private val context: Context,
 ) {
-    fun post(decision: NotificationDecision.Show) {
+    fun post(notification: PushNotification) {
         val granted =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
         if (!granted) return
-        ensureChannel()
-        val notification =
-            NotificationCompat
-                .Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_stat_notification)
-                .setContentTitle(decision.title)
-                .setContentText(decision.body)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(decision.body))
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .setContentIntent(launchIntent())
-                .build()
-        NotificationManagerCompat.from(context).notify(nextId.incrementAndGet(), notification)
+        NotificationChannels.ensure(context)
+        NotificationManagerCompat.from(context).notify(notification.displayId, build(notification))
     }
 
-    private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val channel =
-            NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.notifications_channel_general),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            )
-        manager.createNotificationChannel(channel)
-    }
+    private fun build(notification: PushNotification) =
+        NotificationCompat
+            .Builder(context, notification.category.channelId)
+            .setSmallIcon(R.drawable.ic_stat_notification)
+            .setContentTitle(notification.title)
+            .setContentText(notification.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(notification.body))
+            .setPriority(notification.priority.compatPriority())
+            .setCategory(notification.category.compatCategory())
+            .setSilent(notification.silent)
+            .setAutoCancel(true)
+            .setContentIntent(contentIntent(notification))
+            .apply {
+                notification.sentAtMillis?.let { setWhen(it).setShowWhen(true) }
+                notification.groupKey?.let { setGroup(it) }
+                notification.expiresAtMillis?.let { expiresAt ->
+                    setTimeoutAfter((expiresAt - System.currentTimeMillis()).coerceAtLeast(1L))
+                }
+            }.build()
 
-    private fun launchIntent(): PendingIntent? {
-        val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+    private fun contentIntent(notification: PushNotification): PendingIntent? {
+        val intent =
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                putExtra(NotificationIntents.EXTRA_DESTINATION, notification.destination.wire)
+            } ?: return null
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        return PendingIntent.getActivity(context, 0, intent, flags)
+        return PendingIntent.getActivity(context, notification.displayId, intent, flags)
     }
 
-    companion object {
-        const val CHANNEL_ID = "general"
-        private val nextId = AtomicInteger(0)
-    }
+    private fun NotificationPriority.compatPriority(): Int =
+        when (this) {
+            NotificationPriority.Low -> NotificationCompat.PRIORITY_LOW
+            NotificationPriority.Default -> NotificationCompat.PRIORITY_DEFAULT
+            NotificationPriority.High -> NotificationCompat.PRIORITY_HIGH
+        }
+
+    private fun NotificationCategory.compatCategory(): String? =
+        when (this) {
+            NotificationCategory.General -> null
+            NotificationCategory.Reminder -> NotificationCompat.CATEGORY_REMINDER
+            NotificationCategory.Budget -> NotificationCompat.CATEGORY_STATUS
+            NotificationCategory.Update -> NotificationCompat.CATEGORY_RECOMMENDATION
+        }
 }

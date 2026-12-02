@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="notifications_channel_general">ทั่วไป</string>
+    <string name="notifications_channel_reminders">การเตือนความจำ</string>
+    <string name="notifications_channel_budget">การแจ้งเตือนงบประมาณ</string>
+    <string name="notifications_channel_updates">อัปเดต</string>
 </resources>
