@@ -25,11 +25,11 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 | S1 Requirement refinement | yes | ✅ approved by requester (chat, 2026-12-02) | `docs/product_requirements/app-shell/REQ-HOME-1.md`, `audit-stage-1.md` |
 | S2 Screen design | yes | ✅ approved by requester (chat, 2026-12-02) | canvas https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK, `audit-stage-2.md`, `design-system-spec/screens/16-notifications.md` |
 | S3 Technical design | yes | ✅ approved by requester (chat, 2026-12-02): option A, both defaults | `docs/technical_designs/app-shell/TD-HOME-1.md`, `audit-stage-3.md` |
-| S4 Implementation | no | ✅ round 1 | build steps 1–6 done; see `implementation.md` |
-| S5 Verification | no | 🔄 | |
-| S6 Working feature | yes (manual audit) | ⬜ | |
+| S4 Implementation | no | ✅ | `060e952d`, round-1 fixes `d8054bc7`, `91828a50`; see `implementation.md` |
+| S5 Verification | no | ✅ 1 round | `verification.md`; final `verifyAll` + `verifyRoborazziDevDebug` green on `91828a50` |
+| S6 Working feature | yes (manual audit) | 🔄 | pushed; PR opened at requester's request; manual audit pending |
 
-Next action: stage 5 verification.
+Next action: stage 6 manual audit by the requester.
 
 ## Gate results
 
@@ -43,11 +43,11 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 2.25 | Toolchain ready | ✅ already configured | `local.properties` sdk.dir present; `./gradlew --version` OK |
 | 2.5 | External APIs confirmed | ✅ | no new dependency |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ UI part | `auditor-stage-2.md` (planning mode; stale `.claude` copy loaded, see audit §6) |
-| 3.1 | Canvas render-and-compare | ⬜ | |
+| 3.1 | Canvas render-and-compare | ✅ | no `variant-blue` counterpart; Roborazzi vs approved artboards side by side, tiles measured 38×38 ×4 |
 | 4 | Tests written first | ✅ | 17 tests in 4 classes before code; `:app:testDevDebugUnitTest --tests notifications.*, home.*` green |
-| 4.5 | PRD / user-story audit | ⬜ | |
+| 4.5 | PRD / user-story audit (Requirement audit) | ✅ | every test traced to REQ-HOME-1 R1–R6/C1–C6 or US-AUTH-4 S4 (`verification.md`) |
 | 5 | Implemented | ✅ | TD-HOME-1 steps 1–6; deviations in `implementation.md` |
-| 6 | Verified in-session | ⬜ | |
+| 6 | Verified in-session | ✅ | `./gradlew verifyAll` + `:app:verifyRoborazziDevDebug` green on `91828a50`; auditor 1 high + 1 medium fixed, 1 nit accepted; device check ⚠️ (no device) |
 | 7 | Pushed | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
@@ -55,13 +55,13 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 ## Planned work
 
 - [x] S4 build steps 1–6
-- [ ] S5: verifyAll, canvas compare, post-implementation auditor, R6 check, device check
+- [x] S5: verifyAll, canvas compare, post-implementation auditor, R6 check (device check ⚠️ no device)
 - [ ] S6: push, manual audit, cleanup
 
 ## Blockers and open questions
 
-- none
+- Device check not possible in the cloud container — requester to try bell → Notifications → back on a device.
 
 ## Next action
 
-Stage 5 verification: `./gradlew verifyAll`.
+Requester manual audit (stage 6), then fold deviations into TD-HOME-1 and clean up the tracker.

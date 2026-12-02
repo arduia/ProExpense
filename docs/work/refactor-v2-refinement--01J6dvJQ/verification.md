@@ -19,7 +19,7 @@
 
 | Item (from REQ-HOME-1) | How proven | Result |
 |------------------------|------------|--------|
-| Unit/ViewModel tests for empty, populated, navigation | 21 tests in 5 classes (no ViewModel by approved design) | ✅ |
+| Unit/ViewModel tests for empty, populated, navigation | 21 tests in 5 classes (incl. 4 lock-gating tests) (no ViewModel by approved design) | ✅ |
 | Roborazzi per designed state | 4 baselines: empty/populated × light/dark | ✅ |
 | `@Preview` per state in the same file | 4 previews in `NotificationsScreen.kt` | ✅ |
 | `compose-product-auditor` pass | post-implementation run: 1 high + 1 medium fixed, 1 nit accepted (below) | ✅ |
@@ -34,7 +34,10 @@
 | same (after fixes) | ✅ green |
 | `./gradlew :app:recordRoborazziDevDebug --tests NotificationsScreenshotTest` | ✅ 4 baselines |
 | `./gradlew :app:detekt :app:detektDevDebug :shared:detektAndroidDebug :shared:detektMetadataCommonMain` | expected `FunctionNaming`/`UnusedPrivateMember`/re-keyed `HomeShell` only → baselines regenerated, diff reviewed |
-| `./gradlew verifyAll` (pass 1, on `060e952d`) | PENDING |
+| `./gradlew verifyAll` (pass 1, on `060e952d`) | ❌ `:app:compileDevDebugUnitTestKotlin` — race: round-1 test file added while the run was in progress (unresolved `isNotificationsOverlayVisible`); not a code defect |
+| `./gradlew :app:recordRoborazziDevDebug --tests NotificationsScreenshotTest` (round 1) | ✅ populated light/dark re-recorded (timestamp colour); empty unchanged |
+| `./gradlew verifyAll` (final, on `91828a50`) | ✅ BUILD SUCCESSFUL — 289 app unit tests, 0 failures; ktlint, detekt, lint, iOS klib compile included |
+| `./gradlew :app:verifyRoborazziDevDebug` (final, on `91828a50`) | ✅ BUILD SUCCESSFUL — screenshot comparison against committed baselines |
 
 ## UI audits
 
@@ -48,7 +51,7 @@
 
 | Round | Findings returned | Fix commit | Re-verification | Count per failure (max 5) |
 |-------|-------------------|------------|-----------------|---------------------------|
-| 1 | Overlay above PIN lock (US-AUTH-4 S4); timestamp contrast (R3/C6 a11y) | PENDING | PENDING | 1 / 1 |
+| 1 | Overlay above PIN lock (US-AUTH-4 S4); timestamp contrast (R3/C6 a11y) | `d8054bc7`, baselines `91828a50` | `NotificationsOverlayVisibilityTest` 4/4; contrast 4.61:1 / 5.35:1; final `verifyAll` + `verifyRoborazziDevDebug` green | 1 / 1 — closed |
 
 ## Escalations
 
