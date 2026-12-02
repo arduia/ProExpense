@@ -135,4 +135,7 @@
     <string name="splash_footer_badge">ОФЛАЙН · ПРИВАТНО · БЕЗ АККАУНТА</string>
     <string name="splash_version">v%1$s</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
+    <string name="notifications_empty_title">Уведомлений пока нет</string>
+    <string name="notifications_empty_body">Всё, что требует вашего внимания, появится здесь.</string>
+    <string name="notifications_back_to_home">Назад на главную</string>
 </resources>

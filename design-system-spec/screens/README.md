@@ -38,5 +38,6 @@ Per-screen specifications for the Finance Tracker MVP, built for a **Jetpack Com
 | 13 | [More / Settings](13-more.md) | Hub | 4 |
 | 14 | [PIN Setup](14-pin-setup.md) | Security | 4 |
 | 15 | [PIN Entry](15-pin-entry.md) | Security | 3 |
+| 16 | [Notifications](16-notifications.md) | Home · inbox | 2 (× light/dark) |
 
-_16 screens · 58 states & edge cases total._
+_17 screens · 60 states & edge cases total._

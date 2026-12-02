@@ -10,6 +10,9 @@
     <string name="customize">စိတ်ကြိုက်ပြင်ရန်</string>
     <string name="see_all">အားလုံးကြည့်ရန်</string>
     <string name="notifications">အကြောင်းကြားချက်များ</string>
+    <string name="notifications_empty_title">အကြောင်းကြားချက် မရှိသေးပါ</string>
+    <string name="notifications_empty_body">သင် သတိပြုရန် လိုအပ်သည့်အရာများ ဤနေရာတွင် ပေါ်လာပါမည်။</string>
+    <string name="notifications_back_to_home">ပင်မစာမျက်နှာသို့ ပြန်သွားရန်</string>
     <string name="home_pin_banner_title">PIN ဖြင့် သင့်မှတ်တမ်းများကို ကာကွယ်ပါ</string>
     <string name="home_pin_banner_body">သင်တစ်ဦးတည်းသာ Pro Expense ကို ဖွင့်နိုင်ရန် ဂဏန်း ၆ လုံးပါ PIN သတ်မှတ်ပါ။</string>
     <string name="dismiss">ပယ်ရန်</string>

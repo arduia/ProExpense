@@ -158,6 +158,9 @@
     <string name="customize">Customize</string>
     <string name="see_all">See all</string>
     <string name="notifications">Notifications</string>
+    <string name="notifications_empty_title">No notifications yet</string>
+    <string name="notifications_empty_body">Anything that needs your attention will show up here.</string>
+    <string name="notifications_back_to_home">Back to Home</string>
     <string name="home_pin_banner_title">Protect your records with a PIN</string>
     <string name="home_pin_banner_body">Set a 6-digit PIN so only you can open Pro Expense.</string>
     <string name="dismiss">Dismiss</string>

@@ -10,6 +10,9 @@
     <string name="customize">ปรับแต่ง</string>
     <string name="see_all">ดูทั้งหมด</string>
     <string name="notifications">การแจ้งเตือน</string>
+    <string name="notifications_empty_title">ยังไม่มีการแจ้งเตือน</string>
+    <string name="notifications_empty_body">สิ่งที่ต้องการความสนใจของคุณจะแสดงที่นี่</string>
+    <string name="notifications_back_to_home">กลับไปหน้าหลัก</string>
     <string name="home_pin_banner_title">ปกป้องบันทึกของคุณด้วย PIN</string>
     <string name="home_pin_banner_body">ตั้งรหัส PIN 6 หลักเพื่อให้เฉพาะคุณเปิด Pro Expense ได้</string>
     <string name="dismiss">ปิด</string>

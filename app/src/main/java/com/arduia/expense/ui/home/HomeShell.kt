@@ -35,6 +35,7 @@ fun HomeShell(
     onRowClick: (ProTransactionRowModel) -> Unit = {},
     onSeeAll: () -> Unit = {},
     onCustomizeQuickAccess: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
 ) {
     val colors = ProExpenseTheme.colors
@@ -62,6 +63,7 @@ fun HomeShell(
             onRowClick = onRowClick,
             onSeeAll = onSeeAll,
             onCustomizeQuickAccess = onCustomizeQuickAccess,
+            onNotificationsClick = onNotificationsClick,
             visibleTiles = visibleTiles,
         )
 
