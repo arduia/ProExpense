@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJQK7mq3Whz8CJqhHEV
 session_url: https://claude.ai/code/session_01J6dvJQK7mq3Whz8CJqhHEV
 continues: none
-state: in-progress
+state: awaiting-approval
 created: 2026-12-02T05:10Z
 updated: 2026-12-02T05:10Z
 last_commit: none
@@ -27,7 +27,7 @@ Audit setting: `all` · Requirement: `REQ-HOME-1`
 | S3 Technical design | yes | ✅ approved by requester (chat, 2026-12-02): option A, both defaults | `docs/technical_designs/app-shell/TD-HOME-1.md`, `audit-stage-3.md` |
 | S4 Implementation | no | ✅ | `060e952d`, round-1 fixes `d8054bc7`, `91828a50`; see `implementation.md` |
 | S5 Verification | no | ✅ 1 round | `verification.md`; final `verifyAll` + `verifyRoborazziDevDebug` green on `91828a50` |
-| S6 Working feature | yes (manual audit) | 🔄 | pushed; PR opened at requester's request; manual audit pending |
+| S6 Working feature | yes (manual audit) | ⏸ awaiting manual audit | pushed `04dda84e`; PR https://github.com/arduia/ProExpense/pull/180 (opened at requester's request, base `refactor/v2-migration`) |
 
 Next action: stage 6 manual audit by the requester.
 
@@ -48,7 +48,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit (Requirement audit) | ✅ | every test traced to REQ-HOME-1 R1–R6/C1–C6 or US-AUTH-4 S4 (`verification.md`) |
 | 5 | Implemented | ✅ | TD-HOME-1 steps 1–6; deviations in `implementation.md` |
 | 6 | Verified in-session | ✅ | `./gradlew verifyAll` + `:app:verifyRoborazziDevDebug` green on `91828a50`; auditor 1 high + 1 medium fixed, 1 nit accepted; device check ⚠️ (no device) |
-| 7 | Pushed | ⬜ | |
+| 7 | Pushed | ✅ | `origin/refactor/v2-refinement` @ `04dda84e`; PR #180 opened on request |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 
