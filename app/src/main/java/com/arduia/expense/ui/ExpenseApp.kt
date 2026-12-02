@@ -67,6 +67,7 @@ import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.notifications.NotificationsScreen
+import com.arduia.expense.ui.notifications.isNotificationsOverlayVisible
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
@@ -693,7 +694,8 @@ fun ExpenseApp(
                 )
             }
 
-            if (showNotifications) {
+            // The flag is kept while locked, so the user lands back on Notifications after unlocking.
+            if (isNotificationsOverlayVisible(showNotifications, pinConfigured, unlocked)) {
                 NotificationsScreen(
                     items = emptyList(),
                     onBack = { showNotifications = false },

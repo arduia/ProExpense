@@ -241,7 +241,7 @@ private fun NotificationRow(
         Text(
             text = PlatformDateFormatter.timeLabel(item.epochMillis),
             style = typography.monoFigure,
-            color = colors.muted,
+            color = colors.onSurfaceMuted,
         )
     }
 }

@@ -28,3 +28,10 @@ fun groupNotificationsByDay(
                 items = dayItems,
             )
         }
+
+/** Overlays draw above the PIN lock, so the screen stays hidden while the app is locked (US-AUTH-4). */
+fun isNotificationsOverlayVisible(
+    requested: Boolean,
+    pinConfigured: Boolean?,
+    unlocked: Boolean,
+): Boolean = requested && !(pinConfigured == true && !unlocked)
