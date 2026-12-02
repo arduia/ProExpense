@@ -4,4 +4,4 @@
 
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
-| [REQ-NOTIF-1](REQ-NOTIF-1.md) | Opt-in push notifications via Firebase (dummy config) | 🟡 Should | ✅ Approved |
+| [REQ-NOTIF-1](REQ-NOTIF-1.md) | Opt-in push notifications via Firebase (dummy config) | 🟡 Should | ✅ Implemented |

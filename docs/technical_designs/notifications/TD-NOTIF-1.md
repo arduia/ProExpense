@@ -1,7 +1,7 @@
 # TD-NOTIF-1 — FCM opt-in notifications in `feature:notifications`
 
 > **Service:** `feature:notifications` · **Requirements:** REQ-NOTIF-1 (R1–R10, C1–C12) · **Screens:** 13 More
-> **Status:** ✅ Approved *(audit bypassed by the requester)*
+> **Status:** ✅ Implemented *(audits bypassed by the requester)*
 
 ## Scope
 
@@ -109,4 +109,15 @@ See REQ-NOTIF-1. Firebase versions: Google Maven metadata (firebase-bom 35.2.0, 
 
 ## As-built notes *(filled at stage 6)*
 
-- Final option: A · Deviations: see below once implemented.
+- Final option: A.
+- `FirebasePushRegistration` does **not** await `deleteToken()`: the `Task` → coroutine bridge
+  (`suspendCancellableCoroutine`) crashed detekt 1.23.8's analyzer, and nothing depends on the
+  deletion completing. Registration errors therefore surface only from `isAutoInitEnabled`.
+- FCM displays *notification*-payload messages itself while the app is in the background (no
+  `onMessageReceived` call), using the manifest default channel `general` and `ic_stat_notification`.
+  R9 still holds: with the toggle off the token is deleted and auto-init is off, so nothing arrives,
+  and the OS blocks display without permission. Data-payload messages always go through the policy.
+- The More row sits after Theme (scroll position below the fold on a Pixel 9 Pro artboard).
+- R4/R5 (runtime permission dialog) are covered by code review only — no device in this
+  environment; verify on an Android 13+ device.
+- `verifyAll` now also runs `:feature:notifications:testDebugUnitTest`; Konsist lists the module.

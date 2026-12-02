@@ -33,3 +33,4 @@
   `detekt` version before retrying this; if the project upgrades detekt, re-verify against the
   new version's `default-detekt-config.yml` (extract from the `detekt-core-<version>.jar`) before
   editing `config/detekt/detekt.yml` — `validation: true` will hard-fail on any unrecognized key.
+| detekt analyzer crash (`Analyzing <file> led to an exception` … `DescriptorUtilKt.findPackage`) | detekt 1.23.8 type-resolution crashed on a file bridging a Play Services `Task` into a coroutine with `suspendCancellableCoroutine { task.addOnCompleteListener { … } }` (`feature:notifications` `FirebasePushRegistration`). No rule ID is reported. | Simplify the construct the analyzer chokes on (here: fire-and-forget the `Task`, nothing awaited its result), re-run that module's `detekt*` tasks. | Don't baseline it or exclude the file — a crash isn't a finding, and it hides every rule for that file. |

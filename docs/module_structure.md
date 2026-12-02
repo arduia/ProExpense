@@ -20,6 +20,7 @@ feature/
 ├── auth/                    PIN Auth (MVP)
 ├── importexport/            Secure Import & Export (MVP)
 ├── sync/                    Google Drive Cloud Sync (opt-in, MVP)
+├── notifications/           Push notifications via FCM (opt-in, REQ-NOTIF-1)
 ├── debt/                    Debt & Lending Tracker (Phase 2 UI)
 ├── eventbudget/             Event Budget (Phase 2 UI)
 ├── reports/                 Spending reports (Phase 2 UI)
@@ -51,6 +52,7 @@ iosApp/                      SwiftUI shell (future)
 | Auth Setup (PIN) | `:feature:auth` | `PinAuthRepository` |
 | Secure Import & Export | `:feature:importexport` | `ImportExportRepository`, `ExportFormat` |
 | Google Drive Cloud Sync (opt-in) | `:feature:sync` | `SyncStateRepository`, `SyncAccountRepository`, `DriveRemoteDataSource` |
+| Push notifications (opt-in) | `:feature:notifications` | `NotificationsController`, `NotificationSettingsStore`, `PushRegistration`, `IncomingMessagePolicy` |
 | Local Storage / Offline | `:core:storage` | `LocalDataStore` |
 
 ## Shared Domain Models (`core:domain`)
