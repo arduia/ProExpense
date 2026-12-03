@@ -1,0 +1,72 @@
+{
+  "title": "Add a mandatory PR review workbook, published as a Claude artifact (AGENTS.md Step 7.2)",
+  "summary": "Every PR now gets a review workbook: one row per changed, added, deleted or renamed file with a summary of the change, and the files a reviewer must check closely flagged critical, highlighted in red and listed first. The file list comes from git (base...HEAD) and the build fails if any changed file has no summary, so the sheet cannot silently miss a file. The agent writes the per-file summaries in a committed JSON notes file; the script generates the .xlsx and a review page into build/ (gitignored), and the agent publishes both as a private Claude artifact titled 'PR review — <branch>' with a download button. The workbook is not committed and the artifact link is never committed (public repo).",
+  "files": {
+    ".gitignore": {
+      "summary": "Stops committing generated review workbooks.",
+      "changes": [
+        "Ignores docs/pr-reviews/*.xlsx — the workbook is published as a Claude artifact instead."
+      ]
+    },
+    "AGENTS.md": {
+      "summary": "Adds Step 7.2: a mandatory PR review workbook, published as a Claude artifact.",
+      "changes": [
+        "New Step 7.2: applies to every review-ready push and every PR, including docs-only branches.",
+        "Defines the notes format: a short one-line summary plus a 'changes' bullet list per file.",
+        "Lists what must be marked critical (money, security/privacy, data model, navigation, shared tokens, build, lint baselines, deleted files, unverified items).",
+        "Publishing: find the branch's artifact by title, create it with downloads declared, or replace-republish.",
+        "Requires the agent to give the artifact link in the Claude session on every publish; never commit the URL.",
+        "Adds the sheet to the Step 7.5 close-out line and rules, the branch Rules, Pull requests and Key File Locations."
+      ],
+      "critical": true,
+      "review": "This changes the workflow every agent follows. Check: it applies to every review-ready push (not only agent-opened PRs); docs/config branches are not exempt; the list of what must be marked critical; and the artifact handling — private by default, shared by its owner, URL only in the PR body. Also confirm the 'share the link in the session' rule (step 6) and the close-out line format."
+    },
+    "CLAUDE.md": {
+      "summary": "Points Claude Code at the new review-workbook step.",
+      "changes": [
+        "One orientation bullet naming Step 7.2, the script, the notes file and the artifact."
+      ]
+    },
+    "docs/pr-reviews/README.md": {
+      "summary": "Documents the review-sheet folder and how to build and publish.",
+      "changes": [
+        "Explains the committed notes vs the generated workbook and page (build/ → artifact).",
+        "Shows the build commands and the failure rules, including the summary/changes format.",
+        "States that the agent shares the link in the session and never commits it."
+      ]
+    },
+    "docs/work/_templates/status.md": {
+      "summary": "Tracks the new gate in new sessions.",
+      "changes": [
+        "Adds the 7.2 'PR review sheet built' row to the gate table template."
+      ]
+    },
+    "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
+      "summary": "Session tracker updates for this branch.",
+      "changes": [
+        "Records PR #180 as merged.",
+        "Adds the 7.2 row with the published artifact and PR #182."
+      ]
+    },
+    "scripts/pr-review-sheet.py": {
+      "summary": "New generator for the review workbook and its artifact page.",
+      "changes": [
+        "Takes the file list from git diff --name-status/--numstat for base...HEAD, like a PR.",
+        "Matches each file to a notes entry (exact path or glob) and fails on any gap, stale key, over-long summary, missing bullets or critical file without a review note.",
+        "Writes the .xlsx: Summary sheet with critical points first; Files sheet with change, module, +/- lines, summary + bullets, critical flag, review focus; critical rows red.",
+        "Writes index.html: the same review, a 'critical only' filter, and Download .xlsx via the artifact downloads capability (workbook embedded as base64).",
+        "--template prints a notes skeleton for the current diff."
+      ],
+      "critical": true,
+      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), the notes file excluded from its own list, and that a stale notes key, an over-long summary, missing bullets or a critical file without a review note fails the build. In index.html, all review text is set with textContent and the embedded JSON escapes '<', so file names or summaries cannot inject markup. Needs openpyxl (not a Gradle dependency)."
+    },
+    "scripts/work-tracker.sh": {
+      "summary": "Requires the new 7.2 gate row in status.md.",
+      "changes": [
+        "Adds 7.2 to the gate list that 'work-tracker.sh check' validates."
+      ],
+      "critical": true,
+      "review": "Older session folders under docs/work/ have no 7.2 row, so 'check' now fails for them if run; current and new sessions are fine (template updated). Decide whether that is acceptable or older folders should be exempt."
+    }
+  }
+}
