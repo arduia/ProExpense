@@ -70,3 +70,7 @@ Decision: `Tasks.await` instead of a `suspendCancellableCoroutine` bridge, which
 
 Out of our control: the real permission dialog, the settings round trip and real FCM delivery need an
 Android 13+ device and a real Firebase project.
+
+Post-implementation audit fixes: `NotificationPermission.openSystemSettings` falls back to app details and
+never throws (Medium); the R5 message on a blocked return (Low); `NotificationsController` serializes
+`setEnabled` with a `Mutex` (Low, REQ-NOTIF-1 R14, C19 checked to fail without it).

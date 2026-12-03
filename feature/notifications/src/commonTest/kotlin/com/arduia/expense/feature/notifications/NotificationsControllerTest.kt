@@ -1,12 +1,15 @@
 package com.arduia.expense.feature.notifications
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** REQ-NOTIF-1 R3, R4, R6, R10, cases C7, C8, C10, C11. */
+/** REQ-NOTIF-1 R3, R4, R6, R10, R14, cases C7, C8, C10, C11, C19. */
 class NotificationsControllerTest {
     private class FakeStore : NotificationSettingsStore {
         var stored = false
@@ -64,5 +67,30 @@ class NotificationsControllerTest {
             val controller = NotificationsController(store, FakeRegistration(IllegalStateException("dummy config")))
             assertFalse(controller.setEnabled(true))
             assertTrue(store.stored)
+        }
+
+    private class SlowOffRegistration : PushRegistration {
+        val events = mutableListOf<String>()
+        val deletionDone = CompletableDeferred<Unit>()
+
+        override suspend fun setActive(active: Boolean) {
+            events += "start:$active"
+            if (!active) deletionDone.await()
+            events += "end:$active"
+        }
+    }
+
+    @Test
+    fun `C19 a quick off then on waits for the slow deletion before re-enabling`() =
+        runTest {
+            val registration = SlowOffRegistration()
+            val controller = NotificationsController(FakeStore(), registration)
+            launch { controller.setEnabled(false) }
+            launch { controller.setEnabled(true) }
+            runCurrent()
+            assertEquals(listOf("start:false"), registration.events)
+            registration.deletionDone.complete(Unit)
+            runCurrent()
+            assertEquals(listOf("start:false", "end:false", "start:true", "end:true"), registration.events)
         }
 }

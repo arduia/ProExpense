@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.notifications
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.cancellation.CancellationException
 
 /** Persisted opt-in flag; must be readable without DI because pushes can arrive before Koin starts. */
@@ -21,11 +23,15 @@ class NotificationsController(
 ) {
     fun isEnabled(): Boolean = store.isEnabled()
 
+    // Serialized so a slow token deletion from an "off" can't land after a later "on" re-registered.
+    private val mutex = Mutex()
+
     /** Returns false when registration failed; the stored choice is kept either way (R10). */
-    suspend fun setEnabled(enabled: Boolean): Boolean {
-        store.setEnabled(enabled)
-        val outcome = runCatching { registration.setActive(enabled) }
-        (outcome.exceptionOrNull() as? CancellationException)?.let { throw it }
-        return outcome.isSuccess
-    }
+    suspend fun setEnabled(enabled: Boolean): Boolean =
+        mutex.withLock {
+            store.setEnabled(enabled)
+            val outcome = runCatching { registration.setActive(enabled) }
+            (outcome.exceptionOrNull() as? CancellationException)?.let { throw it }
+            outcome.isSuccess
+        }
 }

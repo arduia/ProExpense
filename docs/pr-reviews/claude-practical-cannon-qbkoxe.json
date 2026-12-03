@@ -59,13 +59,15 @@
       "changes": [
         "Contracts NotificationSettingsStore and PushRegistration. setEnabled persists the choice, then activates/deactivates registration; a failure keeps the stored choice and returns false; cancellation rethrown.",
         "Contracts NotificationSettingsStore and PushRegistration. setEnabled persists the choice, then activates/deactivates registration; a failure keeps the stored choice and returns false; cancellation rethrown.",
+        "setEnabled calls are serialized with a Mutex so a slow token deletion can't land after a later 'on' (REQ-NOTIF-1 R14).",
         "Traces to REQ-NOTIF-1 R3, R6, R10.",
         "Verified by NotificationsControllerTest (4)."
       ],
       "verdict": "ok",
       "judgment": [
         "Persists the choice before touching FCM, so a registration failure can't lose the user's setting.",
-        "Rethrows CancellationException instead of swallowing it inside runCatching."
+        "Rethrows CancellationException instead of swallowing it inside runCatching.",
+        "The Mutex closes the quick off→on race; C19 fails without it (checked)."
       ]
     },
     "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsModule.kt": {
@@ -103,10 +105,11 @@
       ]
     },
     "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/NotificationsControllerTest.kt": {
-      "summary": "4 tests: off on first use; enable persists + activates; disable persists + deactivates; registration failure keeps setting on.",
+      "summary": "5 tests: first use, enable, disable, registration failure, and serialized quick off→on.",
       "changes": [
         "4 tests: off on first use; enable persists + activates; disable persists + deactivates; registration failure keeps setting on.",
-        "Traces to REQ-NOTIF-1 C7, C8, C10, C11."
+        "Traces to REQ-NOTIF-1 C7, C8, C10, C11.",
+        "C19: a quick off then on waits for the slow deletion before re-enabling (REQ-NOTIF-1 R14)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -208,12 +211,14 @@
         "needsRuntimeRequest (API 33+ without grant) and isGranted (grant + app-level switch).",
         "needsSystemSettings: blocked with no dialog to ask (REQ-NOTIF-1 R12).",
         "appNotificationSettingsIntent: the app's notification settings (API 26+), else app details.",
-        "Verified by NotificationPermissionTest (5) on API 30 and 33."
+        "openSystemSettings: tries the notification settings screen, then app details; returns false if neither exists instead of crashing.",
+        "Verified by NotificationPermissionTest (6) on API 30 and 33."
       ],
       "verdict": "ok",
       "judgment": [
         "Covered on API 30 and 33 for granted, denied and app-switch-off cases.",
-        "The permission dialog itself still needs a device check."
+        "The permission dialog itself still needs a device check.",
+        "The app-details fallback can't be triggered under Robolectric; it is a plain try/catch on ActivityNotFoundException."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/FirebasePushRegistration.kt": {
@@ -454,6 +459,7 @@
         "Toggle shows on only while the setting is on and notifications are permitted; re-read on every ON_RESUME (REQ-NOTIF-1 R11).",
         "Tap on: runtime request on Android 13+ without grant; system notification settings when blocked with no dialog; else enable (R4, R12).",
         "After the settings detour the setting turns on if notifications are now allowed (saveable pending flag).",
+        "Returning from settings still blocked, or no settings screen available → the R5 message, toggle off (no crash).",
         "Tracks the stored choice locally so a resume right after a permission result can't read a not-yet-persisted value.",
         "Denied → toast, toggle stays off (R5)."
       ],
@@ -462,7 +468,8 @@
       "verdict": "ok",
       "judgment": [
         "Closes the stale-toggle concern: a revoked permission now shows as off when the user returns.",
-        "Decisions live in NotificationToggle and are unit-tested; the composable only wires them. The dialog and settings round trip still need a device check."
+        "Decisions live in NotificationToggle and are unit-tested; the composable only wires them. The dialog and settings round trip still need a device check.",
+        "Post-implementation audit: 1 Medium (settings crash on OEMs without the screen) + 2 Low (silent blocked return, quick-toggle race), all fixed."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {
@@ -846,7 +853,7 @@
     "app/src/test/java/com/arduia/expense/notifications/NotificationPlatformTest.kt": {
       "summary": "Robolectric and JVM tests for permission rules, launch routing and token registration.",
       "changes": [
-        "NotificationPermissionTest (5): API 30 and 33 grant, denial and app-switch cases, and the settings intent (REQ-NOTIF-1 C15, C16).",
+        "NotificationPermissionTest (6): API 30 and 33 grant, denial and app-switch cases, the settings intent, and opening it (REQ-NOTIF-1 C15, C16).",
         "NotificationLaunchTest (2): fresh launch routes, recreation doesn't (C17).",
         "FirebasePushRegistrationTest (4): on, off, no Firebase app, failed deletion reported with the setting kept off (C8, C10, C13)."
       ],

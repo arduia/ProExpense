@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.notifications
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -30,4 +31,19 @@ object NotificationPermission {
         } else {
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
         }
+
+    /** Some OEM builds lack the notification-settings screen; falls back to app details. False if neither opens. */
+    fun openSystemSettings(context: Context): Boolean {
+        val appDetails =
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        val newTask = if (context is android.app.Activity) 0 else Intent.FLAG_ACTIVITY_NEW_TASK
+        return listOf(appNotificationSettingsIntent(context), appDetails).any { intent ->
+            try {
+                context.startActivity(intent.addFlags(newTask))
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            }
+        }
+    }
 }

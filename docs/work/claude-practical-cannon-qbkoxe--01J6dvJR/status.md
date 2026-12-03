@@ -37,9 +37,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | Round 1: no UI. Round 2: `compose-product-auditor` planning pass on the More toggle: 1 Medium (settings-detour return) + 1 Low (lifecycle-aware resume), both built in |
 | 3.1 | Canvas render-and-compare | ⏭️ | No layout or visual change |
 | 4 | Tests written first | ✅ | Round 1: `ProMessagingServiceTest` C13/C14/R12. Round 2: `NotificationToggleTest` (6), `NotificationPermissionTest` (5), `NotificationLaunchTest` (2), `FirebasePushRegistrationTest` (4), `NotificationRouteTest` +2 |
-| 4.5 | PRD / user-story audit | ✅ | Stories updated first: REQ-NOTIF-2 R12, C13–C15, R10 wording; REQ-NOTIF-1 R1, R6 wording, R11–R13, C13–C18. Every new test names its case |
+| 4.5 | PRD / user-story audit | ✅ | Stories updated first: REQ-NOTIF-2 R12, C13–C15, R10 wording; REQ-NOTIF-1 R1, R6, R12 wording, R11–R14, C13–C19. Every new test names its case |
 | 5 | Implemented | ✅ | Round 1: service override + manifest flag. Round 2: FcmClient seam, NotificationToggle, permission helpers, launchDestination, applyNotificationRoute, MoreFlow wiring, CI config guard |
-| 6 | Verified in-session | 🔄 | Round 1 ✅ `verifyAll`. Round 2: first `verifyAll` failed on detekt MaxLineLength (MoreFlow:409, wrapped); re-running |
+| 6 | Verified in-session | 🔄 | Round 2 `verifyAll` runs: detekt MaxLineLength (wrapped), detekt InjectDispatcher (injected, retrospective row added), then green; post-audit fixes added, final run in progress |
 | 7 | Pushed | ✅ | `origin/claude/practical-cannon-qbkoxe` (fix commit 7f50a02f + this tracker update) |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | `PR review — #181 claude/practical-cannon-qbkoxe` republished from this HEAD |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the session reply |
@@ -49,7 +49,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 - [x] Round 1: ProMessagingService background payloads
 - [x] Round 2: stories, code, tests for the other six concerns
-- [ ] Round 2: verifyAll, post-implementation UI audit, push, republish report
+- [x] Round 2: post-implementation UI audit (1 Medium + 2 Low, fixed: settings fallback, blocked-return message, serialized toggle)
+- [ ] Round 2: final verifyAll, push, republish report
 
 ## Blockers and open questions
 

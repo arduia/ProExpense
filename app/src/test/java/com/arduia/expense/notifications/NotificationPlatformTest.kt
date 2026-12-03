@@ -80,6 +80,13 @@ class NotificationPermissionTest {
         assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, intent.action)
         assertEquals(context.packageName, intent.getStringExtra(Settings.EXTRA_APP_PACKAGE))
     }
+
+    @Test
+    @Config(sdk = [30])
+    fun `C15 opening system settings starts the app notification settings screen`() {
+        assertTrue(NotificationPermission.openSystemSettings(context))
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(context).nextStartedActivity.action)
+    }
 }
 
 /** REQ-NOTIF-1 R13 (C17): a tap is routed once, never replayed by a recreate. */

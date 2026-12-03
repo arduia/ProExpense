@@ -162,6 +162,7 @@ fun MoreFlow(
             applyNotifications(true)
         } else {
             notificationsOn = shownNotifications()
+            if (notificationsPendingEnable) toastMessage = context.getString(R.string.notifications_permission_denied)
         }
         notificationsPendingEnable = false
     }
@@ -405,9 +406,10 @@ fun MoreFlow(
                                     NotificationToggleAction.RequestPermission ->
                                         notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                     NotificationToggleAction.OpenSystemSettings -> {
-                                        notificationsPendingEnable = true
-                                        val settings = NotificationPermission.appNotificationSettingsIntent(context)
-                                        context.startActivity(settings)
+                                        notificationsPendingEnable = NotificationPermission.openSystemSettings(context)
+                                        if (!notificationsPendingEnable) {
+                                            toastMessage = context.getString(R.string.notifications_permission_denied)
+                                        }
                                     }
                                     NotificationToggleAction.Enable -> applyNotifications(true)
                                     NotificationToggleAction.Disable -> applyNotifications(false)

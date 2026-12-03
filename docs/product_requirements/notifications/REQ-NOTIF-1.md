@@ -50,7 +50,8 @@ file locally to deliver real messages.
 | R9 | A message arriving while the setting is off, or without notification permission, shall be dropped silently. |
 | R10 | A registration failure (e.g. the dummy config rejecting token creation) shall not crash the app or revert the toggle. |
 | R11 | The toggle shall show on only while the setting is on **and** notifications are permitted, re-checked whenever More returns to the foreground (e.g. after the user changes system settings). |
-| R12 | Turning the toggle on when notifications are blocked for the app and no runtime request is possible (below Android 13, or app notifications switched off) shall open the app's system notification settings; if notifications are allowed on return, the setting turns on as in R4. |
+| R12 | Turning the toggle on when notifications are blocked for the app and no runtime request is possible (below Android 13, or app notifications switched off) shall open the app's system notification settings; if notifications are allowed on return, the setting turns on as in R4; if they are still blocked, or no settings screen can open, the R5 message is shown and the setting stays off. |
+| R14 | Toggle changes shall apply one at a time, in order: a later change never starts registration before an earlier one (including its token deletion) has finished. |
 | R13 | A notification tap shall be routed once: a fresh launch or a new intent carrying a destination routes to it; recreating the activity (rotation, language change) shall not route again. |
 
 ## Cases
@@ -74,6 +75,7 @@ file locally to deliver real messages.
 | C15 | Below Android 13, app notifications blocked, toggle on | App notification settings open; allowed on return → setting on | R12 |
 | C16 | Android 13+, permission granted / not granted; below 13, app switch on / off | Runtime request needed only on 13+ without grant; permitted only when granted and the app switch is on | R4, R9, R11 |
 | C17 | Activity launched with destination; then recreated | Routed on launch; not again on recreate | R13 |
+| C19 | Toggle off then on quickly, deletion slow | The off's deletion finishes before the on re-enables auto-init | R14 |
 | C18 | Committed `app/google-services.json` replaced by a non-dummy file | CI check fails | R1 |
 
 ## Non-functional constraints
