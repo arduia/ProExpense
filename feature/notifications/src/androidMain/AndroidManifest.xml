@@ -8,6 +8,10 @@
         <meta-data
             android:name="firebase_messaging_auto_init_enabled"
             android:value="false" />
+        <!-- REQ-NOTIF-2 R12: Play services must not display messages on the app's behalf. -->
+        <meta-data
+            android:name="firebase_messaging_notification_delegation_enabled"
+            android:value="false" />
         <meta-data
             android:name="firebase_analytics_collection_deactivated"
             android:value="true" />

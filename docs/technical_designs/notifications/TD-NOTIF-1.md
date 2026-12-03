@@ -113,10 +113,11 @@ See REQ-NOTIF-1. Firebase versions: Google Maven metadata (firebase-bom 35.2.0, 
 - `FirebasePushRegistration` does **not** await `deleteToken()`: the `Task` → coroutine bridge
   (`suspendCancellableCoroutine`) crashed detekt 1.23.8's analyzer, and nothing depends on the
   deletion completing. Registration errors therefore surface only from `isAutoInitEnabled`.
-- FCM displays *notification*-payload messages itself while the app is in the background (no
-  `onMessageReceived` call), using the manifest default channel `general` and `ic_stat_notification`.
-  R9 still holds: with the toggle off the token is deleted and auto-init is off, so nothing arrives,
-  and the OS blocks display without permission. Data-payload messages always go through the policy.
+- ~~FCM displays *notification*-payload messages itself while the app is in the background.~~
+  Fixed by REQ-NOTIF-2 R12: `ProMessagingService.handleIntent` routes notification-payload messages
+  through the same parser → policy → poster path as data messages (the SDK's auto-display never
+  runs), and the manifest sets `firebase_messaging_notification_delegation_enabled=false` so Google
+  Play services cannot display them as proxy notifications either.
 - The More row sits after Theme (scroll position below the fold on a Pixel 9 Pro artboard).
 - R4/R5 (runtime permission dialog) are covered by code review only — no device in this
   environment; verify on an Android 13+ device.

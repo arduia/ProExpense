@@ -4,6 +4,8 @@ import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,6 +15,7 @@ import com.arduia.expense.feature.notifications.ProMessagingService
 import com.arduia.expense.feature.notifications.SharedPrefsNotificationSettingsStore
 import com.google.firebase.messaging.RemoteMessage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -21,7 +24,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** REQ-NOTIF-1 R7/R9 + REQ-NOTIF-2 R9/R10 through the real FCM entry point. */
+/** REQ-NOTIF-1 R7/R9 + REQ-NOTIF-2 R9/R10/R12 through the real FCM entry point. */
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
 class ProMessagingServiceTest {
@@ -39,6 +42,19 @@ class ProMessagingServiceTest {
         val builder = RemoteMessage.Builder("test@fcm.googleapis.com").setMessageId("m1")
         data.forEach { (key, value) -> builder.addData(key, value) }
         service.onMessageReceived(builder.build())
+    }
+
+    // What FCM hands the service for a notification-payload message (the SDK would auto-display it).
+    private fun deliverNotificationPayload(vararg data: Pair<String, String>) {
+        val service = Robolectric.buildService(ProMessagingService::class.java).create().get()
+        val intent =
+            Intent("com.google.android.c2dm.intent.RECEIVE")
+                .putExtra("google.message_id", "n1")
+                .putExtra("gcm.n.e", "1")
+                .putExtra("gcm.notification.title", "Budget")
+                .putExtra("gcm.notification.body", "80% used")
+        data.forEach { (key, value) -> intent.putExtra(key, value) }
+        service.handleIntent(intent)
     }
 
     private fun posted(): List<Notification> = shadowOf(notificationManager).allNotifications
@@ -96,5 +112,33 @@ class ProMessagingServiceTest {
         assertTrue(channelIds.containsAll(listOf("general", "reminders", "budget", "updates")))
         val tapIntent = shadowOf(notification.contentIntent).savedIntent
         assertEquals(NotificationDestination.Journal, NotificationIntents.destinationFrom(tapIntent))
+    }
+
+    @Test
+    fun `C13 background notification payload goes through the app's own channels and routing`() {
+        SharedPrefsNotificationSettingsStore(context).setEnabled(true)
+        deliverNotificationPayload("category" to "budget", "destination" to "journal")
+        val notification = posted().single()
+        assertEquals("budget", notification.channelId)
+        assertEquals("Budget", shadowOf(notification).contentTitle)
+        assertEquals("80% used", shadowOf(notification).contentText)
+        val tapIntent = shadowOf(notification.contentIntent).savedIntent
+        assertEquals(NotificationDestination.Journal, NotificationIntents.destinationFrom(tapIntent))
+    }
+
+    @Test
+    fun `C14 background notification payload is not shown when notifications are off`() {
+        SharedPrefsNotificationSettingsStore(context).setEnabled(false)
+        deliverNotificationPayload("category" to "budget")
+        assertTrue(posted().isEmpty())
+    }
+
+    @Test
+    fun `R12 Play services notification delegation is disabled`() {
+        val metaData =
+            context.packageManager
+                .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA)
+                .metaData
+        assertFalse(metaData.getBoolean("firebase_messaging_notification_delegation_enabled", true))
     }
 }

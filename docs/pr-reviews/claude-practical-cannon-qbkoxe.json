@@ -114,9 +114,10 @@
       ]
     },
     "feature/notifications/src/androidMain/AndroidManifest.xml": {
-      "summary": "Declares the notification permission, FCM service and privacy defaults (auto-init off, Analytics off).",
+      "summary": "Declares the notification permission, FCM service and privacy defaults (auto-init, delegation and Analytics off).",
       "changes": [
         "POST_NOTIFICATIONS permission; firebase_messaging_auto_init_enabled=false; firebase_analytics_collection_deactivated=true; default FCM channel + icon; non-exported ProMessagingService.",
+        "firebase_messaging_notification_delegation_enabled=false so Play services never displays messages on the app's behalf (REQ-NOTIF-2 R12).",
         "POST_NOTIFICATIONS permission; firebase_messaging_auto_init_enabled=false; firebase_analytics_collection_deactivated=true; default FCM channel + icon; non-exported ProMessagingService.",
         "Traces to REQ-NOTIF-1 R2.",
         "Verified by verifyAll (lint)."
@@ -126,22 +127,27 @@
       "verdict": "ok",
       "judgment": [
         "Auto-init off and Analytics deactivated: no FCM token or Firebase network call before opt-in.",
-        "Service is not exported, so only FCM can deliver to it."
+        "Service is not exported, so only FCM can deliver to it.",
+        "Delegation is on by default in firebase-messaging; turning it off closes the second way a message could be shown without the app's policy."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/ProMessagingService.kt": {
       "summary": "FCM entry point.",
       "changes": [
-        "Runs without Koin (FCM can start the process in background). payload → parser → policy (opt-in from SharedPreferences + permission) → poster. onNewToken is a no-op (no backend).",
-        "Traces to REQ-NOTIF-1 R7, R9; REQ-NOTIF-2.",
-        "Verified by ProMessagingServiceTest (5)."
+        "FCM entry point; runs without Koin because FCM can start the process in the background.",
+        "Every message goes payload → parser → policy (opt-in from SharedPreferences + permission) → poster.",
+        "Overrides handleIntent so notification-payload messages never reach the SDK's auto-display, which skipped the policy and channels (REQ-NOTIF-2 R12).",
+        "onNewToken is a no-op (no backend).",
+        "Traces to REQ-NOTIF-1 R7, R9; REQ-NOTIF-2 R1–R12.",
+        "Verified by ProMessagingServiceTest (8)."
       ],
       "critical": true,
-      "review": "New background entry point into the app process.",
-      "verdict": "concern",
+      "review": "Check the handleIntent override: only receive intents carrying a notification message bypass super; everything else (tokens, deleted messages, data messages) still goes through the SDK.",
+      "verdict": "ok",
       "judgment": [
-        "Notification-payload messages are shown by the system itself while the app is backgrounded, so the parser, opt-in policy and channels are bypassed for them. Senders must use data-only messages; this is documented but not enforced.",
-        "Reads opt-in from SharedPreferences directly (no Koin), which is correct for a cold background start."
+        "Background notification-payload messages now take the same path as data messages, so opt-in, expiry, caps, channels and the destination whitelist apply to every message.",
+        "Skipping super for those messages drops the SDK's duplicate-id check and delivery metrics; a duplicate only re-posts under the same notification id, and Analytics is off.",
+        "C13 fails with the override disabled, so the fix is guarded; real background delivery is still not device-tested (dummy config)."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/RemoteMessageMapping.kt": {
@@ -584,15 +590,17 @@
       ]
     },
     "app/src/test/java/com/arduia/expense/notifications/ProMessagingServiceTest.kt": {
-      "summary": "5 Robolectric tests running real payloads through the FCM service to the posted notification.",
+      "summary": "8 Robolectric tests running real payloads, including background notification payloads, through the FCM service.",
       "changes": [
-        "5 tests through the real FCM service: shown; dropped when off; blank dropped; expired dropped; rich mapping (channel, group, category, priority, tap destination).",
-        "5 tests through the real FCM service: shown; dropped when off; blank dropped; expired dropped; rich mapping (channel, group, category, priority, tap destination).",
-        "Traces to REQ-NOTIF-1 C1/C2/C5, REQ-NOTIF-2 C11."
+        "Data messages: shown, dropped when off, blank dropped, expired dropped, rich mapping (channel, group, category, priority, tap destination).",
+        "Notification-payload intents through handleIntent: shown on the app's own channel with routing (C13), dropped when off (C14).",
+        "Checks that notification delegation is disabled in the merged manifest (R12).",
+        "Traces to REQ-NOTIF-1 C1/C2/C5 and REQ-NOTIF-2 C11, C13, C14, R12."
       ],
       "verdict": "ok",
       "judgment": [
-        "Drives the real service end to end under Robolectric and asserts the posted notification, not mocks."
+        "Drives the real service end to end under Robolectric and asserts the posted notification, not mocks.",
+        "C14 also passes without the fix under Robolectric (the SDK's display path posts nothing there); C13 is what guards the regression."
       ]
     },
     "app/src/test/java/com/arduia/expense/notifications/NotificationRouteTest.kt": {
@@ -724,7 +732,8 @@
     "docs/product_requirements/notifications/REQ-NOTIF-2.md": {
       "summary": "Rich notification model: R1–R11, C1–C12.",
       "changes": [
-        "Rich notification model: R1–R11, C1–C12."
+        "Rich notification model: R1–R11, C1–C12.",
+        "Adds R12 (every message goes through the app's own path; no SDK or Play-services display) and cases C13/C14."
       ]
     },
     "docs/product_requirements/notifications/index.md": {
@@ -736,7 +745,8 @@
     "docs/technical_designs/notifications/TD-NOTIF-1.md": {
       "summary": "Module/option analysis for opt-in FCM; as-built notes.",
       "changes": [
-        "Module/option analysis for opt-in FCM; as-built notes."
+        "Module/option analysis for opt-in FCM; as-built notes.",
+        "Replaces the background-display caveat with the as-built fix (handleIntent override, delegation off)."
       ]
     },
     "docs/technical_designs/notifications/TD-NOTIF-2.md": {
@@ -785,6 +795,13 @@
       ],
       "impact": [
         "Changes what every future Claude Code session on this repo may do without asking."
+      ]
+    },
+    "docs/work/claude-practical-cannon-qbkoxe--01J6dvJR/*.md": {
+      "summary": "Session work tracker for the ProMessagingService fix.",
+      "changes": [
+        "status.md: gate results with evidence.",
+        "implementation.md: plan, decisions, traceability and risks."
       ]
     }
   },

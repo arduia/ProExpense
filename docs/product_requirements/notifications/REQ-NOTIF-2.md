@@ -46,6 +46,7 @@ activity at whatever screen it was on (`feature/notifications/...`).
 | R9 | A shown notification shall post on its category's channel ("General", "Reminders", "Budget alerts", "Updates") with the mapped priority, sent time as its timestamp, its group, silent when `silent`, auto-cancel, and a timeout at `expiresAt` when present. |
 | R10 | Tapping the notification shall open the app on its destination tab (Home, Journal, Budget, More) or the Notifications overlay; the PIN lock (if on) still applies first. |
 | R11 | REQ-NOTIF-1 R2–R6, R9, R10 (opt-in, permission, drop when off/not permitted, failures safe) continue to hold. |
+| R12 | Every incoming message — including a *notification*-payload message received while the app is in the background — shall go through R1–R11 in the app. Neither the Firebase SDK nor Google Play services shall display a message on the app's behalf (no auto-display, no notification delegation). |
 
 ## Cases
 
@@ -63,6 +64,8 @@ activity at whatever screen it was on (`feature/notifications/...`).
 | C10 | Setting off / not permitted | Dropped | R11 |
 | C11 | Posted budget/high/silent/grouped message | Channel `budget`, high priority, group set, silent, `when` = sentAt | R9 |
 | C12 | Tap with destination journal | App opens on Journal | R10 |
+| C13 | Notification-payload message with `category=budget`, `destination=journal`, app in background, setting on | Shown on channel `budget` with its own title/body; tap opens Journal | R12, R9, R10 |
+| C14 | Same notification-payload message with the setting off | Nothing shown | R12, R11 |
 
 ## Non-functional constraints
 
