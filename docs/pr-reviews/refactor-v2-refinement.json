@@ -1,22 +1,22 @@
 {
-  "title": "Add a mandatory PR review workbook (AGENTS.md Step 7.2)",
-  "summary": "Every PR branch now carries docs/pr-reviews/<branch-slug>.xlsx: one row per changed, added, deleted or renamed file with a summary of the change, and the files a reviewer must check closely flagged critical, highlighted in red and listed first. The file list comes from git (base...HEAD), and the build fails if any changed file has no summary, so the sheet cannot silently miss a file. The agent writes the per-file summaries in a JSON notes file beside it; the workbook is generated, never hand-edited.",
+  "title": "Add a mandatory PR review workbook, published as a Claude artifact (AGENTS.md Step 7.2)",
+  "summary": "Every PR now gets a review workbook: one row per changed, added, deleted or renamed file with a summary of the change, and the files a reviewer must check closely flagged critical, highlighted in red and listed first. The file list comes from git (base...HEAD) and the build fails if any changed file has no summary, so the sheet cannot silently miss a file. The agent writes the per-file summaries in a committed JSON notes file; the script generates the .xlsx and a review page into build/ (gitignored), and the agent publishes both as a private Claude artifact titled 'PR review — <branch>' with a download button. The workbook is not committed and the artifact link is never committed (public repo).",
   "files": {
     "AGENTS.md": {
-      "summary": "Adds Step 7.2 (PR review sheet, mandatory for every PR): when it applies, how to fill the notes, which kinds of files must be marked critical, how to build it, and what to put in the PR body. Adds the sheet to the Step 7.5 close-out block and rules, the branch Rules list, the Pull requests section and Key File Locations.",
+      "summary": "Adds Step 7.2 (PR review sheet, mandatory for every PR): when it applies, how to fill the notes, which kinds of files must be marked critical, how to build it, how to publish it as the branch's private Claude artifact (find by title, create + declare downloads, or replace-republish), and the rule not to commit the artifact URL. Adds the sheet to the Step 7.5 close-out block and rules, the branch Rules list, the Pull requests section and Key File Locations.",
       "critical": true,
-      "review": "This changes the workflow every agent follows. Check the rule wording: it applies to every review-ready push (not only agent-opened PRs) because the team opens PRs by hand; docs/config branches are not exempt; the list of what must be marked critical is the one you want."
+      "review": "This changes the workflow every agent follows. Check: it applies to every review-ready push (not only agent-opened PRs); docs/config branches are not exempt; the list of what must be marked critical; and the artifact handling — private by default, shared by its owner, URL only in the PR body."
     },
     "CLAUDE.md": {
-      "summary": "One orientation bullet pointing Claude Code at Step 7.2 and the script."
+      "summary": "One orientation bullet pointing Claude Code at Step 7.2, the script and the artifact."
     },
     "docs/pr-reviews/README.md": {
-      "summary": "New folder README: what the .json notes and .xlsx workbook are, how to build or refresh them, the failure rules, and that sheets are kept after merge as the review record."
+      "summary": "New folder README: what the committed notes are, what the generated workbook and review page are and where they go (build/ → artifact), how to build and publish, the failure rules, and why the link is never committed."
     },
     "scripts/pr-review-sheet.py": {
-      "summary": "New generator. Reads git diff --name-status/--numstat for base...HEAD (merge-base, like a PR), matches each file to a notes entry (exact path or glob), validates coverage, and writes a Summary sheet (PR facts, critical points first) and a Files sheet (change type, module, +/- lines, summary, critical flag, review focus; critical rows red; filter; frozen header; landscape, one page wide when printed). --template prints a notes skeleton for the current diff.",
+      "summary": "New generator. Reads git diff --name-status/--numstat for base...HEAD (merge-base, like a PR), matches each file to a notes entry (exact path or glob), validates coverage, and writes into build/pr-reviews/<branch-slug>/: the .xlsx (Summary sheet with critical points first; Files sheet with change type, module, +/- lines, summary, critical flag, review focus; critical rows red; filter; frozen header; landscape, one page wide when printed) and index.html for the artifact (same review, 'critical only' filter, Download .xlsx via the artifact downloads capability). --template prints a notes skeleton.",
       "critical": true,
-      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), that the sheet and its notes are excluded from their own list, and that a stale notes key or a critical file without a review note fails the build. Needs openpyxl (not a Gradle dependency)."
+      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), the notes file excluded from its own list, and that a stale notes key or a critical file without a review note fails the build. In index.html, all review text is set with textContent and the embedded JSON escapes '<', so file names or summaries cannot inject markup. Needs openpyxl (not a Gradle dependency)."
     },
     "scripts/work-tracker.sh": {
       "summary": "Adds gate 7.2 to the gate list that 'work-tracker.sh check' requires in status.md.",
@@ -28,6 +28,9 @@
     },
     "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
       "summary": "Session tracker: records PR #180 as merged and adds the 7.2 row for this branch."
+    },
+    ".gitignore": {
+      "summary": "Ignores docs/pr-reviews/*.xlsx: the workbook is published as an artifact, not committed."
     }
   }
 }

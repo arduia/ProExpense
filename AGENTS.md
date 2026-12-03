@@ -463,13 +463,15 @@ committed with the UI diff — not in a follow-up.
 
 ### Step 7.2 — PR review sheet (mandatory for every PR)
 
-**Gate:** The branch carries an up-to-date review workbook, `docs/pr-reviews/<branch-slug>.xlsx`,
-built from its notes file `docs/pr-reviews/<branch-slug>.json`, covering **every** file the PR
-changes (added, modified, deleted, renamed) against its base, and pushed with the work.
+**Gate:** The PR's review workbook is published as a **private Claude artifact** titled
+`PR review — <branch>`, built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
+covering **every** file the PR changes (added, modified, deleted, renamed) against its base, and
+current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx`
+is gitignored); only the notes are.
 
 Applies whenever a branch is review-ready — every push that completes a task, and before any PR is
-opened or updated (by the agent on request, or manually by the team). The team opens most PRs by
-hand, so the sheet must already be on the branch. Docs-only and config-only branches are not exempt.
+opened or updated (by the agent on request, or manually by the team). Docs-only and config-only
+branches are not exempt.
 
 **Else:**
 
@@ -489,18 +491,26 @@ hand, so the sheet must already be on the branch. Docs-only and config-only bran
      baseline or lint suppressions; deleted files; anything the session flagged as a risk,
      deviation or unverified item (e.g. a device check that could not run).
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
-   to `refactor/v2-migration`). The script takes the file list from `git diff <base>...HEAD`, so
-   nothing is missed. It **fails** if any changed file has no summary, if a notes key matches no
-   changed file, or if a critical file has no review focus — fix the notes, don't edit the sheet
-   by hand.
-4. Commit the `.json` and `.xlsx` together with a why-focused message, and push. When the agent
-   opens or updates the PR, link the sheet in the PR body and copy its "Review these first" list
-   into a **Critical review points** section.
+   to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
+   work first. The script **fails** if any changed file has no summary, if a notes key matches no
+   changed file, or if a critical file has no review focus — fix the notes, never the outputs. It
+   writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
+   a page showing the same review (critical points first, full file table with critical rows in
+   red, a "critical only" filter) with a **Download .xlsx** button.
+4. Publish that folder with the claude-artifacts tools:
+   - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
+   - **None yet:** `publish_files` with no slug, `title` = `PR review — <branch>`, `icon` =
+     `checklist`, files `index.html` and `<branch-slug>.xlsx` (as their own names); then
+     `declare_capabilities` with `{"downloads": true}` so the download button works.
+   - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, the same two
+     files, `mode: "replace"`.
+   - The artifact is private to its owner; sharing it with reviewers is the owner's choice on
+     claude.ai (these tools cannot share). **Never commit the artifact URL** — the repo is public.
+5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
+   the PR, link the artifact in the PR body and copy its "Review these first" list into a
+   **Critical review points** section.
 
-The workbook has a **Summary** sheet (PR title, branch, base, head, counts, the summary paragraph,
-and the critical points listed first) and a **Files** sheet (one row per file: change type, module,
-lines added/removed, summary, critical flag, review focus) with critical rows highlighted in red,
-a filter and a frozen header. Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
+Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
 
 ### Step 7.5 — Session close-out (mandatory before ending)
 
@@ -522,7 +532,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ `docs/pr-reviews/<branch-slug>.xlsx` — `<n>` files, `<k>` critical | ❌ not built (reason)
+- PR review sheet: ✅ artifact `PR review — <branch>` — `<n>` files, `<k>` critical | ❌ not published (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -533,7 +543,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
-- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff and the `.json` + `.xlsx` are in that push (Step 7.2).
+- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, its output is published to the branch's artifact, and the notes `.json` is in that push (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
@@ -842,7 +852,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review sheet:** `docs/pr-reviews/<branch-slug>.xlsx` listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
+- **Every PR has a review sheet:** a private Claude artifact `PR review — <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine
@@ -853,7 +863,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review sheet first:** before opening or updating a PR, (re)build `docs/pr-reviews/<branch-slug>.xlsx` (Step 7.2), push it, and link it in the PR body with a **Critical review points** section. For PRs the team opens manually, the sheet is already on the branch from Step 7.2.
+- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2), push the notes, and link the artifact in the PR body with a **Critical review points** section. For PRs the team opens manually, the artifact is already current from Step 7.2.
 
 #### v2 migration base branch (mandatory until migration completes)
 
@@ -1041,7 +1051,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
-| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook (Step 7.2) from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary |
-| `docs/pr-reviews/` | One `<branch-slug>.json` (notes) + `<branch-slug>.xlsx` (review workbook) per PR branch — see `docs/pr-reviews/README.md` |
+| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary |
+| `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

@@ -11,3 +11,6 @@
 /android-sdk/
 /.idea/
 **/build/outputs/roborazzi/
+
+# PR review workbooks are published as Claude artifacts (AGENTS.md Step 7.2); only the notes JSON is committed.
+docs/pr-reviews/*.xlsx
