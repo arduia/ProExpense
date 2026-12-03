@@ -278,13 +278,14 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .critical-list li { background: var(--red); border-left: 0; border-radius: 8px; padding: 10px 12px; }
   .critical-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
   .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; min-width: 1000px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1200px; }
   th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { position: sticky; top: 0; background: var(--navy); color: #fff; font-weight: 600; }
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.critical td { background: var(--red); }
   tr.critical .path, tr.critical .flag, tr.critical .focus { color: var(--redink); font-weight: 700; }
-  td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 280px; overflow-wrap: anywhere; }
+  td.focus { min-width: 240px; }
   td.num { text-align: right; white-space: nowrap; }
   .old { display: block; color: var(--muted); font-weight: 400; }
 </style>
