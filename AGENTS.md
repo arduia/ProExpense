@@ -510,6 +510,11 @@ branches are not exempt.
 5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
    the PR, link the artifact in the PR body and copy its "Review these first" list into a
    **Critical review points** section.
+6. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
+   republished, the agent's reply in the session gives the artifact URL for review, with the
+   counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
+   look the artifact up. The Step 7.5 close-out line carries the same URL. (The URL still never
+   goes into a committed file.)
 
 Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
 
@@ -533,7 +538,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ artifact `PR review — <branch>` — `<n>` files, `<k>` critical | ❌ not published (reason)
+- PR review sheet: ✅ [`PR review — <branch>`](<artifact URL>) — `<n>` files, `<k>` critical | ❌ not published (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -544,7 +549,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
-- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, its output is published to the branch's artifact, and the notes `.json` is in that push (Step 7.2).
+- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, its output is published to the branch's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).

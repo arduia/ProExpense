@@ -21,8 +21,9 @@ python3 scripts/pr-review-sheet.py --base <other-base> --pr <PR URL>            
 
 Then publish `build/pr-reviews/<branch-slug>/index.html` to the branch's artifact with the claude-artifacts
 tools — new artifact with `downloads` declared the first time, a `replace` republish afterwards
-(exact steps in AGENTS.md Step 7.2). The artifact is private to its owner, who shares it with
-reviewers on claude.ai. The artifact link goes in the PR body, never in a committed file: this
+(exact steps in AGENTS.md Step 7.2). The agent gives the artifact link in the Claude session every time
+it publishes, so the review can be opened straight from the conversation. The artifact is private to
+its owner, who shares it with reviewers on claude.ai. The artifact link goes in the PR body, never in a committed file: this
 repository is public.
 
 The build fails if a changed file has no summary, a notes key matches no changed file, or a
