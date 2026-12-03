@@ -56,6 +56,12 @@
       "judgment": [
         "Covers validation, cell rendering, the page section and the workbook section; 29 tests pass."
       ]
+    },
+    "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
+      "summary": "Session tracker: records this round's report and auto-resolved concern.",
+      "changes": [
+        "Row 7.2 notes #183 merged, the report built after the work, and 1 concern auto-resolved."
+      ]
     }
   }
 }
