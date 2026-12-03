@@ -158,6 +158,26 @@ class LightReviewTest(unittest.TestCase):
         self.assertIn("not reviewed (docs/comments) 1", prs.verdict_counts(rows))
 
 
+class ResolvedTest(unittest.TestCase):
+    """Concerns the agent fixed itself (AGENTS.md Step 7.2, auto-resolve)."""
+
+    def test_resolved_is_optional_but_must_be_points(self):
+        _, ok = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed X by Y."])}), FILES)
+        _, bad = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=[""])}), FILES)
+        self.assertEqual(ok, [])
+        self.assertTrue(any("'resolved' for AGENTS.md" in p for p in bad))
+
+    def test_resolved_points_show_in_the_judgment_cell(self):
+        cell = prs.judgment_cell(entry(resolved=["Fixed X by Y."]), "ok")
+        self.assertIn("Resolved by agent:", cell)
+        self.assertIn("Fixed X by Y.", cell)
+
+    def test_resolved_alone_does_not_count_as_an_open_concern(self):
+        mapping, _ = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed."])}), FILES)
+        rows = prs.review_rows(FILES, mapping)
+        self.assertNotIn("AGENTS.md", [r["path"] for r in rows if r["verdict"] in prs.RAISED])
+
+
 class ReviewRowsTest(unittest.TestCase):
     def test_order_is_blocker_then_critical_then_concern_then_rest(self):
         mapping, _ = prs.validate_notes(

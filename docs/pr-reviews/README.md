@@ -1,6 +1,7 @@
 # PR review sheets
 
-Every PR gets a review workbook (AGENTS.md **Step 7.2**), published as a **private Claude artifact**
+Every PR gets a review workbook (AGENTS.md **Step 7.2**), built once all changes are complete and
+before the PR is opened, published as a **private Claude artifact**
 — one per PR, titled `PR review — #<n> <branch>` (`PR review — <branch> (no PR yet)` before the PR
 exists), so a merged PR keeps its own review. Only the notes are committed here.
 
@@ -39,7 +40,7 @@ Requires `openpyxl`.
 
 The GitHub PR description is short notes on the changes: what the PR does and why in a sentence or
 two, a few bullets naming the main changes, and the verification result in one line (AGENTS.md
-Step 7.2, item 5). It never includes the review report link, the Claude session link or any other
+Step 7.2, item 6). It never includes the review report link, the Claude session link or any other
 claude.ai link — those are for internal use in the Claude session.
 
 ## Review in project context
@@ -54,3 +55,10 @@ where a specific effect is suspected, and writes an `impact` point only when the
 `python3 -m unittest discover -s scripts/tests` — validation, rename parsing, row ordering, artifact
 titles, markup safety of the page and the workbook layout. CI runs them in the `review-tooling` job
 of `.github/workflows/build-test.yml`.
+
+## Auto-resolving concerns
+
+After building the report, the agent fixes the `concern`/`blocker` points that are under its control
+— inside the PR's scope, no new decision needed, verifiable in-session, not a security/privacy/money
+change — re-verifies, records each fix in the file's `resolved` list (shown as "Resolved by agent"),
+and rebuilds the report. At most two rounds; everything else stays open for the user.

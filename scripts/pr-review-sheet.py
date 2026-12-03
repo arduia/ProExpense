@@ -40,7 +40,8 @@ short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characte
 non-empty "changes" list of bullet points (what changed in that file), plus the agent's own code-review
 judgment: "verdict" ("ok", "concern" or "blocker") and a non-empty "judgment" list of points (why it
 looks good, or the concerns raised). "critical" and "review" are optional; every critical file must say
-what the human reviewer should check. Docs files (DOC_PATTERNS) and code changes that only touch
+what the human reviewer should check. Optional "resolved" lists the concerns the agent fixed itself
+(AGENTS.md Step 7.2, auto-resolve); they are shown under "Resolved by agent". Docs files (DOC_PATTERNS) and code changes that only touch
 comments ("light": true) need no verdict or judgment — they are shown as not reviewed in detail. Optional "impact" lists — per file and at the top level — say
 how the change affects the rest of the project (other modules, callers, shared workflows, agents,
 product rules); leave them out when there is no such effect, and nothing is shown. The build fails when a changed
@@ -176,8 +177,9 @@ def validate_notes(notes, files):
                 problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
             if not is_point_list(entry.get("judgment")):
                 problems.append(f"'judgment' for {path} must be a non-empty list of review points")
-        if entry.get("impact") is not None and not is_point_list(entry.get("impact")):
-            problems.append(f"'impact' for {path} must be a list of non-empty points (or left out)")
+        for optional in ("impact", "resolved"):
+            if entry.get(optional) is not None and not is_point_list(entry.get(optional)):
+                problems.append(f"'{optional}' for {path} must be a list of non-empty points (or left out)")
         if entry.get("critical") and not str(entry.get("review", "")).strip():
             problems.append(f"critical file without a review focus: {path}")
     if notes.get("impact") is not None and not is_point_list(notes.get("impact")):
@@ -292,6 +294,8 @@ def judgment_cell(entry, verdict):
         text += "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
     if entry.get("impact"):
         text += "\nProject impact:\n" + "\n".join(f"• {i.strip()}" for i in entry["impact"])
+    if entry.get("resolved"):
+        text += "\nResolved by agent:\n" + "\n".join(f"• {i.strip()}" for i in entry["resolved"])
     return text
 
 
@@ -343,6 +347,7 @@ def build_workbook(meta, files, mapping, out_path):
         ("Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))),
         ("Critical files", str(len(critical))),
         ("Reviewer verdicts", verdict_counts(rows_in_order)),
+        ("Resolved by agent", str(sum(len(r["entry"].get("resolved") or []) for r in rows_in_order))),
         ("Summary", meta["summary"]),
     ]
     for i, (label, value) in enumerate(facts, start=3):
@@ -387,6 +392,15 @@ def build_workbook(meta, files, mapping, out_path):
         amber_fill,
         lambda r: "\n".join(f"• {j}" for j in r["entry"]["judgment"]),
     )
+    resolved_rows = [r for r in rows_in_order if r["entry"].get("resolved")]
+    if resolved_rows:
+        ws.cell(row=row, column=1, value="Resolved by agent").font = Font(bold=True, size=13, color=HEADER_FILL)
+        row += 1
+        for r in resolved_rows:
+            cell = ws.cell(row=row, column=2, value=r["path"] + "\n" + "\n".join(f"• {p}" for p in r["entry"]["resolved"]))
+            cell.alignment = wrap
+            row += 1
+        row += 1
     ws.cell(row=row, column=1, value="Legend").font = Font(bold=True)
     legend = ws.cell(row=row, column=2, value="Red rows on the Files sheet are critical — they are listed first.")
     legend.fill = red_fill
@@ -489,6 +503,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .concern-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
   .concern-list ul { margin: 4px 0 0; padding-left: 18px; }
   .impact-list { margin: 0; padding-left: 20px; }
+  .resolved-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .resolved-list > li { background: #e8f5e9; border-radius: 8px; padding: 10px 12px; }
+  .resolved-list .path { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .resolved-list ul { margin: 4px 0 0; padding-left: 18px; }
   .impact-list li { margin: 4px 0; }
   td.judgment .impact-label { margin-top: 6px; font-weight: 600; color: var(--navy); }
   td.judgment.flagged .impact-label { color: var(--redink); }
@@ -522,6 +540,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <ul class="critical-list" id="critical"></ul>
   <h2>Reviewer concerns</h2>
   <ul class="concern-list" id="concerns"></ul>
+  <section id="resolved-section" hidden>
+    <h2>Resolved by agent</h2>
+    <ul class="resolved-list" id="resolved"></ul>
+  </section>
   <div class="bar">
     <h2 id="files-heading">Files</h2>
     <button id="toggle" type="button" class="secondary" aria-pressed="false">Show critical only</button>
@@ -577,6 +599,19 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     li.appendChild(ul);
     concerns.appendChild(li);
   });
+  var resolvedFiles = data.files.filter(function (f) { return f.resolved && f.resolved.length; });
+  if (resolvedFiles.length) {
+    var resolvedList = document.getElementById("resolved");
+    resolvedFiles.forEach(function (f) {
+      var li = el("li");
+      li.appendChild(el("div", f.path, "path"));
+      var ul = el("ul");
+      f.resolved.forEach(function (p) { ul.appendChild(el("li", p)); });
+      li.appendChild(ul);
+      resolvedList.appendChild(li);
+    });
+    document.getElementById("resolved-section").hidden = false;
+  }
   var rows = document.getElementById("rows");
   data.files.forEach(function (f) {
     var tr = el("tr");
@@ -602,6 +637,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       var il = el("ul");
       f.impact.forEach(function (i) { il.appendChild(el("li", i)); });
       judgment.appendChild(il);
+    }
+    if (f.resolved && f.resolved.length) {
+      judgment.appendChild(el("div", "Resolved by agent", "impact-label"));
+      var rl = el("ul");
+      f.resolved.forEach(function (p) { rl.appendChild(el("li", p)); });
+      judgment.appendChild(rl);
     }
     tr.appendChild(judgment);
     tr.appendChild(el("td", f.review || "", "focus"));
@@ -671,6 +712,7 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 ["Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))],
                 ["Critical files", str(flagged)],
                 ["Reviewer verdicts", verdict_counts(review_rows(files, mapping))],
+                ["Resolved by agent", str(sum(len(mapping[p].get("resolved") or []) for _, p, _, _, _ in files))],
                 ["Summary", meta["summary"]],
             ],
         },
@@ -689,6 +731,7 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 "verdictLabel": verdict_label(r["verdict"]),
                 "judgment": [j.strip() for j in r["entry"].get("judgment", [])],
                 "impact": [i.strip() for i in r["entry"].get("impact", [])],
+                "resolved": [i.strip() for i in r["entry"].get("resolved", [])],
                 "critical": r["critical"],
                 "review": r["entry"].get("review", ""),
             }
@@ -752,8 +795,9 @@ def main():
     write_page(meta, files, mapping, out_dir / "index.html", out_path)
     flagged = sum(1 for e in mapping.values() if e.get("critical"))
     raised = sum(1 for e in mapping.values() if e.get("verdict") in RAISED)
+    fixed = sum(len(e.get("resolved") or []) for e in mapping.values())
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
-    print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} concern(s)")
+    print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} open concern(s), {fixed} auto-resolved")
     print(f"  artifact title: {artifact_title(branch, meta['pr'])}")
 
 
