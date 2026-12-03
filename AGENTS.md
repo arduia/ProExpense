@@ -486,6 +486,12 @@ branches are not exempt.
        characters, saying what the change is (not a restatement of the path).
      - `changes` — a **list of bullet points**, one per concrete change in that file (what was
        added, changed or removed, and why where it isn't obvious). At least one bullet.
+     - `verdict` + `judgment` — the agent's own **code-review judgment** of that file, written as
+       a reviewer, not as its author: `verdict` is `ok`, `concern` or `blocker`; `judgment` is a
+       list of points — why it looks right, or each concern raised (correctness, edge cases,
+       missing tests, risk, consistency with the codebase, maintainability, security/privacy).
+       At least one point, even for `ok`. Raise concerns honestly — a sheet with every file `ok`
+       must mean the agent actually found nothing, not that it skipped the review.
 
      ```json
      "app/.../ExpenseApp.kt": {
@@ -494,7 +500,14 @@ branches are not exempt.
          "Adds a saveable showNotifications flag.",
          "Renders NotificationsScreen above Home while the flag is set.",
          "Hides it while the app is PIN-locked."
-       ]
+       ],
+       "verdict": "concern",
+       "judgment": [
+         "Gate is correct, but Reports/Debt overlays still draw above the PIN lock.",
+         "The wiring itself has no test; only a host that mirrors it."
+       ],
+       "critical": true,
+       "review": "Check the lock condition and that back still returns to Home."
      }
      ```
    - `"critical": true` plus a `review` note on every file a reviewer must look at closely, saying
@@ -507,12 +520,20 @@ branches are not exempt.
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
    to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
    work first. The script **fails** if any changed file has no summary, a summary is longer than one
-   short line, a file has no `changes` bullets, a notes key matches no changed file, or a critical
-   file has no review focus — fix the notes, never the outputs. It
+   short line, a file has no `changes` bullets, a file has no `verdict`/`judgment`, a notes key
+   matches no changed file, or a critical file has no review focus — fix the notes, never the
+   outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
-   a page showing the same review (critical points first, full file table with critical rows in
-   red, a "critical only" filter) with a **Download .xlsx** button. In both, each file's "Summary
-   of change" shows the short description first, then its bullet points. The workbook is embedded in the
+   a page showing the same review with a **Download .xlsx** button. Both are built so a reviewer
+   can review the whole PR in one place:
+   - **Summary:** PR facts, verdict counts, "Review these first" (critical files and what to
+     check), then "Reviewer concerns" (every `concern`/`blocker` with its points).
+   - **Files table**, columns in reading order: `#`, Path, Summary of change (description, then
+     bullets), Reviewer judgment (verdict, then points), Review focus, then the bookkeeping
+     columns Change, Module, `+`, `−`. There is no "critical" column: critical rows are
+     **highlighted red** and **sorted to the top** (blockers first, then critical files, then
+     concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page
+     adds a "critical only" filter. The workbook is embedded in the
    page, because artifacts do not serve `.xlsx` files.
 4. Publish that folder with the claude-artifacts tools:
    - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
@@ -524,8 +545,14 @@ branches are not exempt.
    - The artifact is private to its owner; sharing it with reviewers is the owner's choice on
      claude.ai (these tools cannot share). **Never commit the artifact URL** — the repo is public.
 5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
-   the PR, link the artifact in the PR body and copy its "Review these first" list into a
-   **Critical review points** section.
+   the PR, keep the **GitHub PR description short** — the review report carries the detail, and
+   the reviewer should not have to read the same thing twice. The description holds only:
+   - two or three sentences on what the PR does and why;
+   - the **review report link** with its counts (`<n>` files, `<k>` critical, `<c>` concerns);
+   - the critical files as one bullet each (path + a few words), no longer than the report's
+     "Review these first" list;
+   - a one-line verification result, and anything a reviewer must do by hand (e.g. a device check).
+   No per-file change lists, no long "what changed" sections — those live in the report.
 6. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
    republished, the agent's reply in the session gives the artifact URL for review, with the
    counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
@@ -554,7 +581,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ [`PR review — <branch>`](<artifact URL>) — `<n>` files, `<k>` critical | ❌ not published (reason)
+- PR review sheet: ✅ [`PR review — <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` concern(s) | ❌ not published (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -885,7 +912,8 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2), push the notes, and link the artifact in the PR body with a **Critical review points** section. For PRs the team opens manually, the artifact is already current from Step 7.2.
+- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2) and push the notes. For PRs the team opens manually, the artifact is already current from Step 7.2.
+- **Short PR description:** the report is where the review happens — the GitHub description is a short pointer to it (what/why in two or three sentences, the report link with counts, the critical files one line each, verification in one line). See Step 7.2, item 5.
 
 #### v2 migration base branch (mandatory until migration completes)
 

@@ -21,20 +21,26 @@ file the agent writes, docs/pr-reviews/<branch-slug>.json:
             "Renders NotificationsScreen above Home while the flag is set.",
             "Hides it while the app is PIN-locked."
           ],
+          "verdict": "concern",
+          "judgment": ["Other overlays still draw above the PIN lock; only this one is gated."],
           "critical": true,
           "review": "Overlay is hidden while PIN-locked; check the lock condition."
         },
         "app/src/test/screenshots/*.png": {
           "summary": "Recorded Roborazzi baselines.",
-          "changes": ["Empty and populated states, light and dark."]
+          "changes": ["Empty and populated states, light and dark."],
+          "verdict": "ok",
+          "judgment": ["Baselines match the approved designs."]
         }
       }
     }
 
 Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). Each entry has a
 short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characters) and a
-non-empty "changes" list of bullet points (what changed in that file). "critical" and "review" are
-optional; every critical file must say what to review. The build fails when a changed
+non-empty "changes" list of bullet points (what changed in that file), plus the agent's own code-review
+judgment: "verdict" ("ok", "concern" or "blocker") and a non-empty "judgment" list of points (why it
+looks good, or the concerns raised). "critical" and "review" are optional; every critical file must say
+what the human reviewer should check. The build fails when a changed
 file has no summary, or when a notes key matches no changed file — so the sheet always covers
 exactly the PR's diff.
 
@@ -56,12 +62,14 @@ from pathlib import Path
 
 DEFAULT_BASE = "refactor/v2-migration"
 SUMMARY_MAX_CHARS = 140
+VERDICTS = {"ok": "✅ Looks good", "concern": "⚠️ Concern", "blocker": "❌ Blocker"}
 ROOT = Path(__file__).resolve().parent.parent
 NOTES_DIR = ROOT / "docs" / "pr-reviews"
 BUILD_DIR = ROOT / "build" / "pr-reviews"
 STATUS_NAMES = {"A": "Added", "M": "Modified", "D": "Deleted", "R": "Renamed", "C": "Copied", "T": "Type changed"}
 
 RED_FILL = "FDE2E1"
+AMBER_FILL = "FFF1D6"
 RED_FONT = "9B1C1C"
 HEADER_FILL = "01579B"
 ALT_FILL = "F5F7FA"
@@ -144,10 +152,42 @@ def write_template(files, title):
         "title": title,
         "summary": "",
         "files": {
-            path: {"summary": "", "changes": [""], "critical": False, "review": ""} for _, path, _, _, _ in files
+            path: {"summary": "", "changes": [""], "verdict": "ok", "judgment": [""], "critical": False, "review": ""}
+            for _, path, _, _, _ in files
         },
     }
     print(json.dumps(skeleton, indent=2, ensure_ascii=False))
+
+
+def review_rows(files, mapping):
+    """Rows in review order: blockers, critical files, concerns, then the rest (path order within)."""
+    rows = [
+        {
+            "status": status,
+            "path": path,
+            "old": old,
+            "added": added,
+            "deleted": deleted,
+            "module": module_of(path),
+            "entry": mapping[path],
+            "critical": bool(mapping[path].get("critical")),
+            "verdict": mapping[path]["verdict"],
+        }
+        for status, path, old, added, deleted in files
+    ]
+    rows.sort(key=lambda r: (r["verdict"] != "blocker", not r["critical"], r["verdict"] != "concern", r["path"]))
+    return rows
+
+
+def verdict_counts(rows):
+    counts = {v: 0 for v in VERDICTS}
+    for r in rows:
+        counts[r["verdict"]] += 1
+    return ", ".join(f"{VERDICTS[v]} {n}" for v, n in counts.items())
+
+
+def judgment_cell(entry):
+    return VERDICTS[entry["verdict"]] + "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
 
 
 def summary_cell(entry):
@@ -171,7 +211,10 @@ def build_workbook(meta, files, mapping, out_path):
     red_fill = PatternFill("solid", fgColor=RED_FILL)
     alt_fill = PatternFill("solid", fgColor=ALT_FILL)
 
-    critical = [(path, mapping[path]) for _, path, _, _, _ in files if mapping[path].get("critical")]
+    amber_fill = PatternFill("solid", fgColor=AMBER_FILL)
+    rows_in_order = review_rows(files, mapping)
+    critical = [r for r in rows_in_order if r["critical"]]
+    flagged = [r for r in rows_in_order if r["verdict"] != "ok"]
     counts = {}
     for status, *_ in files:
         counts[status] = counts.get(status, 0) + 1
@@ -186,7 +229,7 @@ def build_workbook(meta, files, mapping, out_path):
     ws["A1"] = meta["title"]
     ws["A1"].font = Font(bold=True, size=16, color=HEADER_FILL)
     ws.merge_cells("A1:B1")
-    rows = [
+    facts = [
         ("Branch", meta["branch"]),
         ("Base", meta["base"]),
         ("Head", meta["head"]),
@@ -194,36 +237,53 @@ def build_workbook(meta, files, mapping, out_path):
         ("Generated", meta["generated"]),
         ("Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))),
         ("Critical files", str(len(critical))),
+        ("Reviewer verdicts", verdict_counts(rows_in_order)),
         ("Summary", meta["summary"]),
     ]
-    for i, (label, value) in enumerate(rows, start=3):
+    for i, (label, value) in enumerate(facts, start=3):
         label_cell = ws.cell(row=i, column=1, value=label)
         label_cell.font = Font(bold=True)
         label_cell.alignment = Alignment(vertical="top")
         cell = ws.cell(row=i, column=2, value=value)
         cell.alignment = wrap
-    row = len(rows) + 4
-    ws.cell(row=row, column=1, value="Review these first").font = Font(bold=True, size=13, color=RED_FONT)
-    row += 1
-    if not critical:
-        ws.cell(row=row, column=2, value="No file flagged critical.")
-    for path, entry in critical:
-        label = ws.cell(row=row, column=1, value="⚠ critical")
-        label.font = Font(bold=True, color=RED_FONT)
-        label.fill = red_fill
-        label.alignment = Alignment(vertical="top")
-        cell = ws.cell(row=row, column=2, value=f"{path}\n{entry['review']}")
-        cell.alignment = wrap
-        cell.fill = red_fill
-        row += 1
-    ws.cell(row=row + 1, column=1, value="Legend").font = Font(bold=True)
-    legend = ws.cell(row=row + 1, column=2, value="Red rows on the Files sheet are critical review points.")
-    legend.fill = red_fill
+    row = len(facts) + 4
 
-    # Sheet 2 — Files
+    def section(title, items, empty, fill, text_of):
+        nonlocal row
+        ws.cell(row=row, column=1, value=title).font = Font(bold=True, size=13, color=RED_FONT)
+        row += 1
+        if not items:
+            ws.cell(row=row, column=2, value=empty)
+            row += 1
+        for r in items:
+            label = ws.cell(row=row, column=1, value=VERDICTS[r["verdict"]] if fill is amber_fill else "critical")
+            label.font = Font(bold=True, color=RED_FONT)
+            label.fill = fill
+            label.alignment = Alignment(vertical="top")
+            cell = ws.cell(row=row, column=2, value=f"{r['path']}\n{text_of(r)}")
+            cell.alignment = wrap
+            cell.fill = fill
+            row += 1
+        row += 1
+
+    section("Review these first", critical, "No file flagged critical.", red_fill, lambda r: r["entry"]["review"])
+    section(
+        "Reviewer concerns",
+        flagged,
+        "No concerns raised.",
+        amber_fill,
+        lambda r: "\n".join(f"• {j}" for j in r["entry"]["judgment"]),
+    )
+    ws.cell(row=row, column=1, value="Legend").font = Font(bold=True)
+    legend = ws.cell(row=row, column=2, value="Red rows on the Files sheet are critical — they are listed first.")
+    legend.fill = red_fill
+    legend2 = ws.cell(row=row + 1, column=2, value="Amber judgment cells carry a reviewer concern or blocker.")
+    legend2.fill = amber_fill
+
+    # Sheet 2 — Files (what to look at first on the left; bookkeeping columns last)
     fs = wb.create_sheet("Files")
-    headers = ["#", "Path", "Change", "Module", "+ lines", "− lines", "Summary of change", "Critical", "Review focus"]
-    widths = [5, 70, 12, 18, 9, 9, 70, 10, 60]
+    headers = ["#", "Path", "Summary of change", "Reviewer judgment", "Review focus", "Change", "Module", "+", "−"]
+    widths = [5, 48, 64, 52, 48, 11, 14, 7, 7]
     for col, (name, width) in enumerate(zip(headers, widths), start=1):
         cell = fs.cell(row=1, column=col, value=name)
         cell.font = header_font
@@ -231,31 +291,33 @@ def build_workbook(meta, files, mapping, out_path):
         cell.alignment = Alignment(vertical="center", wrap_text=True)
         cell.border = border
         fs.column_dimensions[get_column_letter(col)].width = width
-    for i, (status, path, old, added, deleted) in enumerate(files, start=1):
-        entry = mapping[path]
-        is_critical = bool(entry.get("critical"))
-        shown_path = f"{path}\n(from {old})" if old else path
+    for i, r in enumerate(rows_in_order, start=1):
+        entry = r["entry"]
+        shown_path = f"{r['path']}\n(from {r['old']})" if r["old"] else r["path"]
         values = [
             i,
             shown_path,
-            status,
-            module_of(path),
-            added,
-            deleted,
             summary_cell(entry),
-            "YES" if is_critical else "",
+            judgment_cell(entry),
             entry.get("review", ""),
+            r["status"],
+            r["module"],
+            r["added"],
+            r["deleted"],
         ]
         for col, value in enumerate(values, start=1):
             cell = fs.cell(row=i + 1, column=col, value=value)
             cell.alignment = wrap
             cell.border = border
-            if is_critical:
+            if r["critical"]:
                 cell.fill = red_fill
-                if col in (2, 8, 9):
+                if col in (2, 5):
                     cell.font = Font(bold=True, color=RED_FONT)
             elif i % 2 == 0:
                 cell.fill = alt_fill
+            if col == 4 and r["verdict"] != "ok":
+                cell.fill = amber_fill
+                cell.font = Font(bold=r["verdict"] == "blocker", color=RED_FONT)
     fs.freeze_panes = "C2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{len(files) + 1}"
 
@@ -278,7 +340,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
-  :root { --navy:#01579B; --ink:#212121; --muted:#5f6368; --line:#d0d7de; --red:#fde2e1; --redink:#9b1c1c; --alt:#f5f7fa; }
+  :root { --navy:#01579B; --ink:#212121; --muted:#5f6368; --line:#d0d7de; --red:#fde2e1; --amber:#fff1d6; --redink:#9b1c1c; --alt:#f5f7fa; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
   main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
@@ -302,7 +364,17 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   th { position: sticky; top: 0; background: var(--navy); color: #fff; font-weight: 600; }
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.critical td { background: var(--red); }
-  tr.critical .path, tr.critical .flag, tr.critical .focus { color: var(--redink); font-weight: 700; }
+  tr.critical .path, tr.critical .focus { color: var(--redink); font-weight: 700; }
+  td.judgment { min-width: 260px; }
+  td.judgment .verdict { font-weight: 700; }
+  td.judgment ul { margin: 4px 0 0; padding-left: 18px; }
+  td.judgment.flagged { background: var(--amber) !important; color: var(--redink); }
+  .concern-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .concern-list li { background: var(--amber); border-radius: 8px; padding: 10px 12px; }
+  .concern-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .concern-list ul { margin: 4px 0 0; padding-left: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
   td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 280px; overflow-wrap: anywhere; }
   td.focus { min-width: 240px; }
   td.num { text-align: right; white-space: nowrap; }
@@ -325,13 +397,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <dl class="meta" id="meta"></dl>
   <h2>Review these first</h2>
   <ul class="critical-list" id="critical"></ul>
+  <h2>Reviewer concerns</h2>
+  <ul class="concern-list" id="concerns"></ul>
   <div class="bar">
     <h2 id="files-heading">Files</h2>
     <button id="toggle" type="button" class="secondary" aria-pressed="false">Show critical only</button>
   </div>
+  <p class="legend"><span><span class="swatch" style="background: var(--red)"></span>Critical file — listed first</span><span><span class="swatch" style="background: var(--amber)"></span>Reviewer concern or blocker</span></p>
   <div class="table-box">
     <table>
-      <thead><tr><th>#</th><th>Path</th><th>Change</th><th>Module</th><th>+</th><th>&minus;</th><th>Summary of change</th><th>Critical</th><th>Review focus</th></tr></thead>
+      <thead><tr><th>#</th><th>Path</th><th>Summary of change</th><th>Reviewer judgment</th><th>Review focus</th><th>Change</th><th>Module</th><th>+</th><th>&minus;</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -363,6 +438,17 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     li.appendChild(el("div", f.review));
     critical.appendChild(li);
   });
+  var concerns = document.getElementById("concerns");
+  var raised = data.files.filter(function (f) { return f.verdict !== "ok"; });
+  if (!raised.length) concerns.appendChild(el("li", "No concerns raised."));
+  raised.forEach(function (f) {
+    var li = el("li");
+    li.appendChild(el("div", f.verdictLabel + " — " + f.path, "path"));
+    var ul = el("ul");
+    f.judgment.forEach(function (j) { ul.appendChild(el("li", j)); });
+    li.appendChild(ul);
+    concerns.appendChild(li);
+  });
   var rows = document.getElementById("rows");
   data.files.forEach(function (f) {
     var tr = el("tr");
@@ -371,18 +457,23 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     var path = el("td", f.path, "path");
     if (f.old) path.appendChild(el("span", "from " + f.old, "old"));
     tr.appendChild(path);
-    tr.appendChild(el("td", f.status));
-    tr.appendChild(el("td", f.module));
-    tr.appendChild(el("td", f.added, "num"));
-    tr.appendChild(el("td", f.deleted, "num"));
     var summary = el("td", null, "summary-cell");
     summary.appendChild(el("div", f.summary, "lead"));
     var list = el("ul");
     f.changes.forEach(function (c) { list.appendChild(el("li", c)); });
     summary.appendChild(list);
     tr.appendChild(summary);
-    tr.appendChild(el("td", f.critical ? "YES" : "", "flag"));
+    var judgment = el("td", null, f.verdict === "ok" ? "judgment" : "judgment flagged");
+    judgment.appendChild(el("div", f.verdictLabel, "verdict"));
+    var jl = el("ul");
+    f.judgment.forEach(function (j) { jl.appendChild(el("li", j)); });
+    judgment.appendChild(jl);
+    tr.appendChild(judgment);
     tr.appendChild(el("td", f.review || "", "focus"));
+    tr.appendChild(el("td", f.status));
+    tr.appendChild(el("td", f.module));
+    tr.appendChild(el("td", f.added, "num"));
+    tr.appendChild(el("td", f.deleted, "num"));
     rows.appendChild(tr);
   });
   document.getElementById("files-heading").textContent = "Files (" + data.files.length + ")";
@@ -443,24 +534,28 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 ["Generated", meta["generated"]],
                 ["Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))],
                 ["Critical files", str(flagged)],
+                ["Reviewer verdicts", verdict_counts(review_rows(files, mapping))],
                 ["Summary", meta["summary"]],
             ],
         },
         "files": [
             {
                 "index": i,
-                "path": path,
-                "old": old,
-                "status": status,
-                "module": module_of(path),
-                "added": added,
-                "deleted": deleted,
-                "summary": mapping[path]["summary"].strip(),
-                "changes": [c.strip() for c in mapping[path]["changes"]],
-                "critical": bool(mapping[path].get("critical")),
-                "review": mapping[path].get("review", ""),
+                "path": r["path"],
+                "old": r["old"],
+                "status": r["status"],
+                "module": r["module"],
+                "added": r["added"],
+                "deleted": r["deleted"],
+                "summary": r["entry"]["summary"].strip(),
+                "changes": [c.strip() for c in r["entry"]["changes"]],
+                "verdict": r["verdict"],
+                "verdictLabel": VERDICTS[r["verdict"]],
+                "judgment": [j.strip() for j in r["entry"]["judgment"]],
+                "critical": r["critical"],
+                "review": r["entry"].get("review", ""),
             }
-            for i, (status, path, old, added, deleted) in enumerate(files, start=1)
+            for i, r in enumerate(review_rows(files, mapping), start=1)
         ],
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
@@ -523,6 +618,12 @@ def main():
         changes = entry.get("changes")
         if not isinstance(changes, list) or not changes or not all(str(c).strip() for c in changes):
             problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
+        verdict = entry.get("verdict")
+        if verdict not in VERDICTS:
+            problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
+        judgment = entry.get("judgment")
+        if not isinstance(judgment, list) or not judgment or not all(str(j).strip() for j in judgment):
+            problems.append(f"'judgment' for {path} must be a non-empty list of review points")
         if entry.get("critical") and not str(entry.get("review", "")).strip():
             problems.append(f"critical file without a review focus: {path}")
     if problems:
@@ -540,8 +641,9 @@ def main():
     build_workbook(meta, files, mapping, out_path)
     write_page(meta, files, mapping, out_dir / "index.html", out_path)
     flagged = sum(1 for e in mapping.values() if e.get("critical"))
+    raised = sum(1 for e in mapping.values() if e.get("verdict") != "ok")
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
-    print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical")
+    print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} concern(s)")
     print(f"  artifact title: PR review — {branch}")
 
 

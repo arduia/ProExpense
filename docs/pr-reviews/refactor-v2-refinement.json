@@ -1,44 +1,67 @@
 {
-  "title": "Add a mandatory PR review workbook, published as a Claude artifact (AGENTS.md Step 7.2)",
-  "summary": "Every PR now gets a review workbook: one row per changed, added, deleted or renamed file with a summary of the change, and the files a reviewer must check closely flagged critical, highlighted in red and listed first. The file list comes from git (base...HEAD) and the build fails if any changed file has no summary, so the sheet cannot silently miss a file. The agent writes the per-file summaries in a committed JSON notes file; the script generates the .xlsx and a review page into build/ (gitignored), and the agent publishes both as a private Claude artifact titled 'PR review — <branch>' with a download button. The workbook is not committed and the artifact link is never committed (public repo).",
+  "title": "Require a PR review report, published as a Claude artifact (AGENTS.md Step 7.2)",
+  "summary": "Every PR now gets a review report that lets a reviewer review the whole change in one place: one row per changed file with a short description and bullet points of the change, the agent's own code-review judgment (verdict and concerns), and what the human must check. Critical files are highlighted red and sorted to the top. The file list comes from git and the build fails if any file lacks a summary, bullets or a judgment. The report (.xlsx plus a page) is published as a private Claude artifact, its link is shared in the Claude session, and the GitHub PR description is kept short because the detail lives in the report.",
   "files": {
     ".gitignore": {
       "summary": "Stops committing generated review workbooks.",
       "changes": [
         "Ignores docs/pr-reviews/*.xlsx — the workbook is published as a Claude artifact instead."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Pattern covers only top-level .xlsx files in docs/pr-reviews/, which is where the script writes notes — no wider effect."
       ]
     },
     "AGENTS.md": {
-      "summary": "Adds Step 7.2: a mandatory PR review workbook, published as a Claude artifact.",
+      "summary": "Adds Step 7.2: a mandatory PR review report, published as a Claude artifact.",
       "changes": [
         "New Step 7.2: applies to every review-ready push and every PR, including docs-only branches.",
-        "Defines the notes format: a short one-line summary plus a 'changes' bullet list per file.",
+        "Defines the notes format: one-line summary, 'changes' bullets, and the agent's code-review 'verdict' + 'judgment' per file.",
+        "Defines the report layout: critical rows red and sorted first, judgment column, bookkeeping columns last, no 'critical' column.",
         "Lists what must be marked critical (money, security/privacy, data model, navigation, shared tokens, build, lint baselines, deleted files, unverified items).",
-        "Publishing: find the branch's artifact by title, create it with downloads declared, or replace-republish.",
-        "Requires the agent to give the artifact link in the Claude session on every publish; never commit the URL.",
-        "Adds the sheet to the Step 7.5 close-out line and rules, the branch Rules, Pull requests and Key File Locations."
+        "Publishing: find the branch's artifact by title, create it with downloads declared, or replace-republish; share the link in the Claude session; never commit it.",
+        "GitHub PR descriptions stay short: what/why, report link with counts, critical files one line each, verification in one line.",
+        "Close-out line now carries the artifact link and concern count."
       ],
       "critical": true,
-      "review": "This changes the workflow every agent follows. Check: it applies to every review-ready push (not only agent-opened PRs); docs/config branches are not exempt; the list of what must be marked critical; and the artifact handling — private by default, shared by its owner, URL only in the PR body. Also confirm the 'share the link in the session' rule (step 6) and the close-out line format."
+      "review": "This changes the workflow every agent follows. Check: it applies to every review-ready push (not only agent-opened PRs); docs/config branches are not exempt; the list of what must be marked critical; and the artifact handling — private by default, shared by its owner, URL only in the PR body. Also confirm the 'share the link in the session' rule (step 6) and the close-out line format.",
+      "verdict": "concern",
+      "judgment": [
+        "Step 7.2 applies to every review-ready push, docs-only included — adds a fixed cost to small changes; worth confirming that's wanted.",
+        "The artifact is private to its owner: a PR link to it is dead for teammates until the owner shares it, and nothing in the process reminds them to.",
+        "The new 'never commit artifact URLs' rule is already broken on the base branch (the Notifications design canvas link in spec 16 and the session tracker) — the rule and the pipeline skill's 'record the canvas link in the spec' step disagree."
+      ]
     },
     "CLAUDE.md": {
       "summary": "Points Claude Code at the new review-workbook step.",
       "changes": [
         "One orientation bullet naming Step 7.2, the script, the notes file and the artifact."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Pointer only; matches AGENTS.md Step 7.2 wording."
       ]
     },
     "docs/pr-reviews/README.md": {
       "summary": "Documents the review-sheet folder and how to build and publish.",
       "changes": [
         "Explains the committed notes vs the generated workbook and page (build/ → artifact).",
-        "Shows the build commands and the failure rules, including the summary/changes format.",
-        "States that the agent shares the link in the session and never commits it."
+        "Describes the notes fields, including verdict/judgment, and the report layout.",
+        "Shows the build commands and failure rules; states that the link is shared in the session and the PR description stays short."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Consistent with AGENTS.md: notes committed, outputs in build/, link shared in session, short PR description."
       ]
     },
     "docs/work/_templates/status.md": {
       "summary": "Tracks the new gate in new sessions.",
       "changes": [
         "Adds the 7.2 'PR review sheet built' row to the gate table template."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "New 7.2 row matches the gate list in work-tracker.sh, so new sessions pass 'check'."
       ]
     },
     "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
@@ -46,19 +69,32 @@
       "changes": [
         "Records PR #180 as merged.",
         "Adds the 7.2 row with the published artifact and PR #182."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "Session tracker only, but the file still contains the private design canvas URL (S2 row), contrary to the new no-committed-URL rule — same in audit-stage-2.md and spec 16 on the base branch.",
+        "Row 7.2 is labelled with the old '.xlsx' wording although the sheet is no longer committed."
       ]
     },
     "scripts/pr-review-sheet.py": {
       "summary": "New generator for the review workbook and its artifact page.",
       "changes": [
         "Takes the file list from git diff --name-status/--numstat for base...HEAD, like a PR.",
-        "Matches each file to a notes entry (exact path or glob) and fails on any gap, stale key, over-long summary, missing bullets or critical file without a review note.",
-        "Writes the .xlsx: Summary sheet with critical points first; Files sheet with change, module, +/- lines, summary + bullets, critical flag, review focus; critical rows red.",
-        "Writes index.html: the same review, a 'critical only' filter, and Download .xlsx via the artifact downloads capability (workbook embedded as base64).",
+        "Validates the notes: every file needs a one-line summary, 'changes' bullets, a verdict and judgment points; critical files need a review focus; stale keys fail.",
+        "Orders rows for review: blockers, critical files, concerns, then the rest.",
+        "Writes the .xlsx: Summary (facts, verdict counts, 'Review these first', 'Reviewer concerns') and Files (path, summary + bullets, judgment, review focus, then change/module/lines); critical rows red, concerns amber.",
+        "Writes index.html with the same review, a 'critical only' filter and Download .xlsx (workbook embedded as base64).",
         "--template prints a notes skeleton for the current diff."
       ],
       "critical": true,
-      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), the notes file excluded from its own list, and that a stale notes key, an over-long summary, missing bullets or a critical file without a review note fails the build. In index.html, all review text is set with textContent and the embedded JSON escapes '<', so file names or summaries cannot inject markup. Needs openpyxl (not a Gradle dependency)."
+      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), the notes file excluded from its own list, and that a stale notes key, an over-long summary, missing bullets or a critical file without a review note fails the build. In index.html, all review text is set with textContent and the embedded JSON escapes '<', so file names or summaries cannot inject markup. Needs openpyxl (not a Gradle dependency).",
+      "verdict": "concern",
+      "judgment": [
+        "~600 lines with no automated tests and not run in CI; the coverage and validation rules were only checked by hand in this session.",
+        "The report's correctness rests on the agent's notes: the script guarantees every file has a summary and judgment, not that they are accurate.",
+        "Embeds the workbook as base64 in the page — fine for this size, but a PR with hundreds of files makes a large page.",
+        "Output is safe against markup in file names and notes (textContent only, '<' escaped in the embedded JSON)."
+      ]
     },
     "scripts/work-tracker.sh": {
       "summary": "Requires the new 7.2 gate row in status.md.",
@@ -66,7 +102,11 @@
         "Adds 7.2 to the gate list that 'work-tracker.sh check' validates."
       ],
       "critical": true,
-      "review": "Older session folders under docs/work/ have no 7.2 row, so 'check' now fails for them if run; current and new sessions are fine (template updated). Decide whether that is acceptable or older folders should be exempt."
+      "review": "Older session folders under docs/work/ have no 7.2 row, so 'check' now fails for them if run; current and new sessions are fine (template updated). Decide whether that is acceptable or older folders should be exempt.",
+      "verdict": "concern",
+      "judgment": [
+        "Adding gate 7.2 makes 'check' fail on every existing session folder under docs/work/ that has no 7.2 row; no migration or exemption is provided."
+      ]
     }
   }
 }
