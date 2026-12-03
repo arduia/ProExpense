@@ -67,9 +67,10 @@ import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
+import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.notifications.isNotificationsOverlayVisible
-import com.arduia.expense.ui.notifications.notificationRoute
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
@@ -374,13 +375,23 @@ fun ExpenseApp(
     // A tapped push (REQ-NOTIF-2 R10) — applied beneath the PIN gate, so locking still comes first.
     LaunchedEffect(pendingDestination) {
         val destination = pendingDestination ?: return@LaunchedEffect
-        val route = notificationRoute(destination)
-        showReports = false
-        showDebt = false
-        showSharedCosts = false
-        showCategoryManager = false
-        onTabSelected(route.tab)
-        showNotifications = route.showNotifications
+        applyNotificationRoute(
+            destination,
+            object : NotificationRouteHost {
+                override fun closeOverlays() {
+                    showReports = false
+                    showDebt = false
+                    showSharedCosts = false
+                    showCategoryManager = false
+                }
+
+                override fun selectTab(tab: HomeNavTab) = onTabSelected(tab)
+
+                override fun setNotificationsVisible(visible: Boolean) {
+                    showNotifications = visible
+                }
+            },
+        )
         onDestinationHandled()
     }
 

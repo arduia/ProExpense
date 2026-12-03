@@ -43,8 +43,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // A recreate (rotation/locale) must not replay an already-handled tap.
-        if (savedInstanceState == null) pendingDestination = NotificationIntents.destinationFrom(intent)
+        pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = savedInstanceState != null)
         (application as ExpenseApplication).ensureStarted()
         enableEdgeToEdge()
         // Every screen shows financial data (amounts, PIN entry) — block screenshots/screen

@@ -3,11 +3,13 @@ package com.arduia.expense.notifications
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.notifications.NotificationRoute
+import com.arduia.expense.ui.notifications.NotificationRouteHost
+import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.notifications.notificationRoute
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** REQ-NOTIF-2 R10, case C12. */
+/** REQ-NOTIF-2 R10, cases C12 and C15. */
 class NotificationRouteTest {
     @Test
     fun `C12 each destination maps to its tab`() {
@@ -23,5 +25,35 @@ class NotificationRouteTest {
             NotificationRoute(HomeNavTab.Home, showNotifications = true),
             notificationRoute(NotificationDestination.Notifications),
         )
+    }
+
+    private class RecordingHost : NotificationRouteHost {
+        val calls = mutableListOf<String>()
+
+        override fun closeOverlays() {
+            calls += "close"
+        }
+
+        override fun selectTab(tab: HomeNavTab) {
+            calls += "tab:$tab"
+        }
+
+        override fun setNotificationsVisible(visible: Boolean) {
+            calls += "notifications:$visible"
+        }
+    }
+
+    @Test
+    fun `C15 notifications tap closes overlays, selects Home and shows the Notifications overlay`() {
+        val host = RecordingHost()
+        applyNotificationRoute(NotificationDestination.Notifications, host)
+        assertEquals(listOf("close", "tab:Home", "notifications:true"), host.calls)
+    }
+
+    @Test
+    fun `tab destination closes overlays and hides the Notifications overlay`() {
+        val host = RecordingHost()
+        applyNotificationRoute(NotificationDestination.Journal, host)
+        assertEquals(listOf("close", "tab:Journal", "notifications:false"), host.calls)
     }
 }

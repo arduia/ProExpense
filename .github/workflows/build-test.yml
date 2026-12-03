@@ -42,6 +42,9 @@ jobs:
       - name: Test scripts/pr-review-sheet.py
         run: python -m unittest discover -s scripts/tests -v
 
+      - name: Only the dummy Firebase config is committed
+        run: bash scripts/check-dummy-firebase-config.sh
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45

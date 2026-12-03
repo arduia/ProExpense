@@ -192,39 +192,45 @@
       "summary": "Destination extra key; destinationFrom(intent) accepts whitelisted values only.",
       "changes": [
         "Destination extra key; destinationFrom(intent) accepts whitelisted values only.",
+        "launchDestination(intent, isRecreation): routes a fresh launch once, never a recreate (REQ-NOTIF-1 R13).",
         "Traces to REQ-NOTIF-2 R10.",
         "Verified by ProMessagingServiceTest."
       ],
       "verdict": "ok",
       "judgment": [
-        "Reads the extra through the whitelist only; an unknown value yields null, not a crash."
+        "Reads the extra through the whitelist only; an unknown value yields null, not a crash.",
+        "Launch handling is a pure function tested by NotificationLaunchTest (C17)."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/NotificationPermission.kt": {
-      "summary": "needsRuntimeRequest (API 33+ without grant); isGranted (runtime grant + app-level switch).",
+      "summary": "Decides whether notifications are permitted, need a runtime request, or need system settings.",
       "changes": [
-        "needsRuntimeRequest (API 33+ without grant); isGranted (runtime grant + app-level switch).",
-        "Traces to REQ-NOTIF-1 R4, R9.",
-        "Verified by manual (device)."
+        "needsRuntimeRequest (API 33+ without grant) and isGranted (grant + app-level switch).",
+        "needsSystemSettings: blocked with no dialog to ask (REQ-NOTIF-1 R12).",
+        "appNotificationSettingsIntent: the app's notification settings (API 26+), else app details.",
+        "Verified by NotificationPermissionTest (5) on API 30 and 33."
       ],
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "Logic is right for API 33+ and below, but has no unit test; it was only exercised indirectly and never on a real Android 13+ device."
+        "Covered on API 30 and 33 for granted, denied and app-switch-off cases.",
+        "The permission dialog itself still needs a device check."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/FirebasePushRegistration.kt": {
-      "summary": "Toggles FirebaseMessaging.isAutoInitEnabled; deleteToken() when turned off; no-op when no FirebaseApp exists.",
+      "summary": "Toggles FCM auto-init and awaits token deletion when turned off, behind an FcmClient seam.",
       "changes": [
-        "Toggles FirebaseMessaging.isAutoInitEnabled; deleteToken() when turned off; no-op when no FirebaseApp exists.",
-        "Traces to REQ-NOTIF-1 R4, R6.",
-        "Verified by manual (device)."
+        "FcmClient interface (isAvailable, setAutoInitEnabled, deleteTokenBlocking) with a FirebaseFcmClient implementation.",
+        "Turning off awaits deleteToken (Tasks.await on Dispatchers.IO), so a failure surfaces as a registration failure (REQ-NOTIF-1 R6, R10).",
+        "No FCM call at all when no FirebaseApp exists.",
+        "Verified by FirebasePushRegistrationTest (4)."
       ],
       "critical": true,
-      "review": "Turning the setting off deletes the FCM token.",
-      "verdict": "concern",
+      "review": "Check that turning off waits for deleteToken off the main thread, and that a failure keeps the setting off.",
+      "verdict": "ok",
       "judgment": [
-        "deleteToken() is fire-and-forget: if it fails (offline), the old token stays valid until FCM rotates it, though auto-init stays off.",
-        "No unit test; relies on manual device verification that has not been done."
+        "Deletion failures are now reported instead of lost; the stored setting stays off, and the service drops every message while off, so a surviving token delivers nothing visible.",
+        "Tasks.await on IO avoids the coroutine bridge that crashed detekt's analyzer.",
+        "The on/off rules are unit-tested through a fake FcmClient; the thin Firebase wrapper itself still needs a device."
       ]
     },
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/SharedPrefsNotificationSettingsStore.kt": {
@@ -242,7 +248,7 @@
     "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsPlatformModule.kt": {
       "summary": "Binds the settings store and push registration to Android implementations.",
       "changes": [
-        "Binds the settings store and push registration to Android implementations."
+        "Binds the settings store and FirebasePushRegistration(FirebaseFcmClient) to Android implementations."
       ],
       "verdict": "ok",
       "judgment": [
@@ -354,7 +360,8 @@
       "changes": [
         "Firebase Messaging on the test classpath.",
         "Traces to REQ-NOTIF-1 R1.",
-        "Verified by verifyAll."
+        "Verified by verifyAll.",
+        "Comment points real Firebase configs to gitignored app/src/<variant>/."
       ],
       "critical": true,
       "review": "New third-party Gradle plugin on the app module.",
@@ -369,13 +376,14 @@
       "changes": [
         "Dummy Firebase config for com.arduia.expense and com.arduia.expense.dev.",
         "Traces to REQ-NOTIF-1 R1.",
-        "Verified by assembleDevDebug / ProductionDebug."
+        "Verified by assembleDevDebug / ProductionDebug.",
+        "Real configs go in app/src/<variant>/google-services.json (gitignored); scripts/check-dummy-firebase-config.sh guards this file in CI."
       ],
       "critical": true,
       "review": "Placeholder values committed; real config must stay out of the public repo.",
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "Dummy values build fine, but a developer replacing it locally for real delivery could commit real keys to this public repo; no .gitignore or check guards against that."
+        "Dummy values only; real configs now go in gitignored app/src/<variant>/, and CI fails if the root file stops being the dummy or a variant config is committed."
       ],
       "impact": [
         "Every Android build now needs this file; contributors' builds fail if it is deleted."
@@ -395,63 +403,66 @@
     "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {
       "summary": "Forwards a notification tap destination from the launch or new intent to ExpenseApp.",
       "changes": [
-        "Holds pendingDestination from the launch intent (skipped on recreation so a handled tap is not replayed) and from onNewIntent; passes it via ThemedExpenseApp to ExpenseApp.",
+        "Takes pendingDestination from NotificationIntents.launchDestination, which skips recreation so a handled tap is not replayed; onNewIntent routes new taps.",
         "Holds pendingDestination from the launch intent (skipped on recreation so a handled tap is not replayed) and from onNewIntent; passes it via ThemedExpenseApp to ExpenseApp.",
         "Traces to REQ-NOTIF-2 R10.",
         "Verified by manual (device)."
       ],
       "critical": true,
       "review": "App entry point now reacts to notification taps.",
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "Skips the launch intent on recreation, so a handled tap isn't replayed after rotation.",
-        "Tap routing (cold start and onNewIntent) is not covered by an automated test and was not checked on a device."
+        "Launch handling is a tested pure function (C17); the activity only stores its result.",
+        "An end-to-end tap through a real launch still needs a device (onboarding and the PIN gate are in the way under Robolectric)."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "summary": "New params pendingDestination / onDestinationHandled.",
       "changes": [
-        "LaunchedEffect closes Reports/Debt/Shared costs/Category overlays (Quick Log kept open to protect drafts), selects the tab, sets the Notifications overlay, then clears the destination.",
-        "Traces to REQ-NOTIF-2 R10.",
-        "Verified by NotificationRouteTest + manual."
+        "New params pendingDestination / onDestinationHandled.",
+        "The LaunchedEffect hands the destination to applyNotificationRoute with a host that closes Reports/Debt/Shared costs/Category overlays, selects the tab and sets the Notifications overlay.",
+        "Quick Log is deliberately left open so an unsaved entry is never lost (REQ-NOTIF-2 R10).",
+        "Traces to REQ-NOTIF-2 R10."
       ],
       "critical": true,
       "review": "Root composable signature changed; PIN gate still applies first.",
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "The destination is applied beneath the PIN gate, so locking still comes first.",
-        "If Quick Log is open it stays on top (by design, to protect a draft), so the tapped destination is hidden until it's closed.",
-        "The LaunchedEffect wiring itself is untested; only the pure notificationRoute mapping has tests."
+        "The routing order is now unit-tested through applyNotificationRoute (C15); the effect only adapts ExpenseApp's state to it.",
+        "Quick Log staying on top is a documented requirement (R10), not a defect.",
+        "The PIN gate still applies first, since the destination only changes state beneath it."
       ],
       "impact": [
         "Two new defaulted parameters on the root composable; every caller and preview still compiles unchanged."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/notifications/NotificationRoute.kt": {
-      "summary": "Pure mapping destination → (tab, showNotifications); notifications opens the overlay above Home.",
+      "summary": "Maps a destination to a tab or overlay, and applies it to the shell through a small host interface.",
       "changes": [
-        "Pure mapping destination → (tab, showNotifications); notifications opens the overlay above Home.",
-        "Traces to REQ-NOTIF-2 R10.",
-        "Verified by NotificationRouteTest (2)."
+        "notificationRoute: destination → (tab, showNotifications).",
+        "NotificationRouteHost + applyNotificationRoute: close overlays, select tab, set the Notifications overlay.",
+        "Verified by NotificationRouteTest (4)."
       ],
       "verdict": "ok",
       "judgment": [
-        "Pure function, fully covered by NotificationRouteTest."
+        "Pure functions, fully covered by NotificationRouteTest (C12, C15)."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
-      "summary": "Notifications toggle: on → request POST_NOTIFICATIONS when needed; granted → controller.setEnabled(true); denied → toast, toggle stays off.",
+      "summary": "Notifications toggle: shows the effective state, re-checks on resume, and routes each tap through NotificationToggle.",
       "changes": [
-        "Off → disable immediately.",
-        "Traces to REQ-NOTIF-1 R3–R6.",
-        "Verified by Roborazzi + manual (device)."
+        "Toggle shows on only while the setting is on and notifications are permitted; re-read on every ON_RESUME (REQ-NOTIF-1 R11).",
+        "Tap on: runtime request on Android 13+ without grant; system notification settings when blocked with no dialog; else enable (R4, R12).",
+        "After the settings detour the setting turns on if notifications are now allowed (saveable pending flag).",
+        "Tracks the stored choice locally so a resume right after a permission result can't read a not-yet-persisted value.",
+        "Denied → toast, toggle stays off (R5)."
       ],
       "critical": true,
-      "review": "New runtime permission request (Android 13+), only on user action.",
-      "verdict": "concern",
+      "review": "Check the ON_RESUME effect and the settings-detour flag: the toggle must never show on while nothing can be delivered.",
+      "verdict": "ok",
       "judgment": [
-        "The toggle reads only the stored opt-in: if the user later revokes the permission in system settings, it still shows on while every push is dropped.",
-        "Permission denial leaves the toggle off with a toast; this matches REQ-NOTIF-1 R5."
+        "Closes the stale-toggle concern: a revoked permission now shows as off when the user returns.",
+        "Decisions live in NotificationToggle and are unit-tested; the composable only wires them. The dialog and settings round trip still need a device check."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {
@@ -604,10 +615,10 @@
       ]
     },
     "app/src/test/java/com/arduia/expense/notifications/NotificationRouteTest.kt": {
-      "summary": "2 tests: each destination → tab; notifications → overlay above Home.",
+      "summary": "4 tests: destination → tab, and the order applyNotificationRoute changes shell state in.",
       "changes": [
-        "2 tests: each destination → tab; notifications → overlay above Home.",
-        "Traces to REQ-NOTIF-2 C12."
+        "C12: each destination maps to its tab; notifications opens the overlay above Home.",
+        "C15: overlays close, then tab, then Notifications overlay shown or hidden."
       ],
       "verdict": "ok",
       "judgment": [
@@ -700,7 +711,8 @@
       "summary": "Opt-in push-notification exception in product constraints; module map; product guards.",
       "changes": [
         "Opt-in push-notification exception in product constraints; module map; product guards.",
-        "Traces to REQ-NOTIF-1."
+        "Traces to REQ-NOTIF-1.",
+        "Real Firebase configs go in gitignored app/src/<variant>/; CI fails if one is committed."
       ],
       "critical": true,
       "review": "Changes a \"never violate\" MVP constraint — needs team agreement."
@@ -726,14 +738,16 @@
     "docs/product_requirements/notifications/REQ-NOTIF-1.md": {
       "summary": "Opt-in FCM with dummy config: R1–R10, C1–C12 (R7/R8 superseded by REQ-NOTIF-2).",
       "changes": [
-        "Opt-in FCM with dummy config: R1–R10, C1–C12 (R7/R8 superseded by REQ-NOTIF-2)."
+        "Opt-in FCM with dummy config: R1–R10, C1–C12 (R7/R8 superseded by REQ-NOTIF-2).",
+        "Adds R11–R13 and C13–C18 (effective toggle state, settings detour, one-time tap routing, awaited token deletion, config guard)."
       ]
     },
     "docs/product_requirements/notifications/REQ-NOTIF-2.md": {
       "summary": "Rich notification model: R1–R11, C1–C12.",
       "changes": [
         "Rich notification model: R1–R11, C1–C12.",
-        "Adds R12 (every message goes through the app's own path; no SDK or Play-services display) and cases C13/C14."
+        "Adds R12 (every message goes through the app's own path; no SDK or Play-services display) and cases C13/C14.",
+        "R10 states overlays close but Quick Log stays open; adds C15."
       ]
     },
     "docs/product_requirements/notifications/index.md": {
@@ -746,7 +760,8 @@
       "summary": "Module/option analysis for opt-in FCM; as-built notes.",
       "changes": [
         "Module/option analysis for opt-in FCM; as-built notes.",
-        "Replaces the background-display caveat with the as-built fix (handleIntent override, delegation off)."
+        "Replaces the background-display caveat with the as-built fix (handleIntent override, delegation off).",
+        "As-built notes: awaited deletion behind FcmClient, effective toggle state, variant configs + CI guard."
       ]
     },
     "docs/technical_designs/notifications/TD-NOTIF-2.md": {
@@ -802,6 +817,78 @@
       "changes": [
         "status.md: gate results with evidence.",
         "implementation.md: plan, decisions, traceability and risks."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/NotificationToggle.kt": {
+      "summary": "Pure rules for the More toggle: what it shows, what a tap does, and enabling after a settings detour.",
+      "changes": [
+        "shown = stored && permitted (REQ-NOTIF-1 R11).",
+        "onToggle → Disable / RequestPermission / OpenSystemSettings / Enable (R4, R12).",
+        "enableOnReturn after the settings detour (R12).",
+        "Verified by NotificationToggleTest (6)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Keeps the decisions out of the composable and in commonMain, so they are tested and iOS-compilable."
+      ]
+    },
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/NotificationToggleTest.kt": {
+      "summary": "6 tests for the More toggle rules.",
+      "changes": [
+        "Shown state, each tap action, and the settings-detour return (REQ-NOTIF-1 C8, C14, C15)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One test per rule; pure, no Android."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/notifications/NotificationPlatformTest.kt": {
+      "summary": "Robolectric and JVM tests for permission rules, launch routing and token registration.",
+      "changes": [
+        "NotificationPermissionTest (5): API 30 and 33 grant, denial and app-switch cases, and the settings intent (REQ-NOTIF-1 C15, C16).",
+        "NotificationLaunchTest (2): fresh launch routes, recreation doesn't (C17).",
+        "FirebasePushRegistrationTest (4): on, off, no Firebase app, failed deletion reported with the setting kept off (C8, C10, C13)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Uses fakes at the FcmClient and settings-store boundaries; no Firebase network calls.",
+        "Robolectric SDK 30 and 33 are both already cached by the build."
+      ]
+    },
+    "scripts/check-dummy-firebase-config.sh": {
+      "summary": "CI guard that fails if a real Firebase config is committed.",
+      "changes": [
+        "Fails unless app/google-services.json has the dummy project id and DUMMY api keys.",
+        "Fails if any app/src/*/google-services.json is tracked.",
+        "Checked both ways locally: passes on the dummy, fails on a changed project id."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Catches it in the PR's CI; it can't stop a push, so keys pushed by mistake must still be rotated."
+      ],
+      "critical": true,
+      "review": "New CI check: confirm the dummy markers (project id proexpense-dummy, DUMMY api keys) match the committed file."
+    },
+    ".github/workflows/build-test.yml": {
+      "summary": "Runs the dummy Firebase config check in the review-tooling job.",
+      "changes": [
+        "New step: bash scripts/check-dummy-firebase-config.sh (no Android toolchain needed)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fast job, runs on every PR and push."
+      ],
+      "critical": true,
+      "review": "CI change: the check runs in review-tooling, which needs no SDK."
+    },
+    ".gitignore": {
+      "summary": "Ignores per-variant Firebase configs.",
+      "changes": [
+        "app/src/*/google-services.json and app/src/*/*/google-services.json are never committed (REQ-NOTIF-1 R1)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Matches the google-services plugin's variant lookup folders."
       ]
     }
   },

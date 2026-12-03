@@ -110,15 +110,21 @@ See REQ-NOTIF-1. Firebase versions: Google Maven metadata (firebase-bom 35.2.0, 
 ## As-built notes *(filled at stage 6)*
 
 - Final option: A.
-- `FirebasePushRegistration` does **not** await `deleteToken()`: the `Task` → coroutine bridge
-  (`suspendCancellableCoroutine`) crashed detekt 1.23.8's analyzer, and nothing depends on the
-  deletion completing. Registration errors therefore surface only from `isAutoInitEnabled`.
+- ~~`FirebasePushRegistration` does not await `deleteToken()`.~~ It now does (REQ-NOTIF-1 R6): FCM
+  calls sit behind an `FcmClient` seam and `deleteToken()` is awaited with `Tasks.await` on
+  `Dispatchers.IO` (no `suspendCancellableCoroutine` bridge, which crashed detekt 1.23.8), so a failed
+  deletion is reported as a registration failure (R10) and is unit-tested with a fake client.
+- The More toggle shows the effective state (setting on **and** permitted), re-read on every resume,
+  and opens the app's notification settings when notifications are blocked with no dialog to ask
+  (R11, R12; rules in `NotificationToggle`, commonMain).
+- A real Firebase config goes in gitignored `app/src/<variant>/google-services.json`;
+  `scripts/check-dummy-firebase-config.sh` (CI `review-tooling` job) fails if a real one is committed (R1).
 - ~~FCM displays *notification*-payload messages itself while the app is in the background.~~
   Fixed by REQ-NOTIF-2 R12: `ProMessagingService.handleIntent` routes notification-payload messages
   through the same parser → policy → poster path as data messages (the SDK's auto-display never
   runs), and the manifest sets `firebase_messaging_notification_delegation_enabled=false` so Google
   Play services cannot display them as proxy notifications either.
 - The More row sits after Theme (scroll position below the fold on a Pixel 9 Pro artboard).
-- R4/R5 (runtime permission dialog) are covered by code review only — no device in this
-  environment; verify on an Android 13+ device.
+- R4/R5 (the runtime permission dialog itself) and the settings detour still need an Android 13+
+  device check; the permission rules (C16) and toggle decisions are unit-tested.
 - `verifyAll` now also runs `:feature:notifications:testDebugUnitTest`; Konsist lists the module.

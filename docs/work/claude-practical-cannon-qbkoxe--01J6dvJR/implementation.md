@@ -52,3 +52,21 @@ Write `n/a` for changes with no logic or unit-test surface (docs, config, build 
 
 - Real background delivery and Play-services proxy behaviour are not device-tested (dummy config, no device).
 - C14 also passes without the fix under Robolectric (the SDK's display path posts nothing there); C13 is the regression guard.
+
+## Round 2 — remaining PR #181 review concerns
+
+Approved by the user: 2026-12-03, "let's fix other concerns if we have the control".
+
+| Concern | Fix | Test |
+|---------|-----|------|
+| `FirebasePushRegistration`: fire-and-forget deletion, untested | `FcmClient` seam; `Tasks.await(deleteToken())` on `Dispatchers.IO` | `FirebasePushRegistrationTest` (C8, C10, C13) |
+| `NotificationPermission` untested | Added `needsSystemSettings`, settings intent | `NotificationPermissionTest` API 30/33 (C15, C16) |
+| `MainActivity` routing untested | `NotificationIntents.launchDestination` | `NotificationLaunchTest` (C17) |
+| `ExpenseApp` effect untested; Quick Log on top | `applyNotificationRoute` + host; Quick Log kept by requirement (REQ-NOTIF-2 R10) | `NotificationRouteTest` (C15) |
+| `MoreFlow` stale toggle | `NotificationToggle` rules; ON_RESUME re-check; settings detour with saveable pending flag; local stored mirror against a persist race | `NotificationToggleTest` (C8, C14, C15) |
+| `google-services.json` could leak real keys | gitignore `app/src/*/google-services.json`; `scripts/check-dummy-firebase-config.sh` in CI | Script run both ways locally (C18) |
+
+Decision: `Tasks.await` instead of a `suspendCancellableCoroutine` bridge, which crashed detekt 1.23.8 earlier.
+
+Out of our control: the real permission dialog, the settings round trip and real FCM delivery need an
+Android 13+ device and a real Firebase project.

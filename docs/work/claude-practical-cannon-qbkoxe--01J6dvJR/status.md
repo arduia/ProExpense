@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJRB85k77VXFjvCZtRV
 session_url: none (no claude.ai links in committed files, AGENTS.md Step 7.2)
 continues: none
-state: done
+state: verifying
 created: 2026-12-03T18:12Z
 updated: 2026-12-03T18:12Z
 last_commit: 7f50a02f
@@ -17,10 +17,11 @@ last_commit: 7f50a02f
 
 ## Session summary
 
-Fix the PR #181 review concern on `ProMessagingService`: notification-payload messages received in the
-background were displayed by the Firebase SDK (or Play services proxy) and skipped the opt-in policy,
-parser and channels. Now `handleIntent` routes them through the app's own path and notification
-delegation is off in the manifest. REQ-NOTIF-2 gained R12/C13/C14 first. Next: verifyAll, push, republish the review report.
+Round 2 (user: "let's fix other concerns if we have the control"): fixed the remaining PR #181 review
+concerns: awaited FCM token deletion behind an `FcmClient` seam, permission rules tested on API 30/33,
+one-time tap routing extracted and tested, ExpenseApp routing extracted and tested, More toggle shows
+the effective state and opens system settings when blocked, and a CI guard keeps real Firebase configs
+out of the repo. Round 1 fixed `ProMessagingService` (background notification payloads).
 
 ## Gate results
 
@@ -30,15 +31,15 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | Small change; user named the ProMessagingService concern; branch `claude/practical-cannon-qbkoxe` (PR #181) |
 | 2 | Codebase explored | ✅ | Read the service, manifest, test; inspected firebase-messaging 26.0.2 classes (`handleIntent` open, `NotificationParams.isNotification` public, delegation defaults to on) |
-| 2.1 | Compose spec skill (spec-driven UI) | ⏭️ | No UI change |
+| 2.1 | Compose spec skill (spec-driven UI) | ⏭️ | No new or restyled screen; the More toggle row is unchanged visually |
 | 2.25 | Toolchain ready | ✅ | SDK at `android-sdk/` (already configured) |
 | 2.5 | External APIs confirmed | ✅ | No new dependency; APIs checked with `javap` on the resolved firebase-messaging 26.0.2 |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | Plan in implementation.md; no UI impact, so no auditor pass |
-| 3.1 | Canvas render-and-compare | ⏭️ | No UI change |
-| 4 | Tests written first | ✅ | `ProMessagingServiceTest` C13, C14, R12 meta-data; C13 fails with the override disabled (checked) |
-| 4.5 | PRD / user-story audit | ✅ | REQ-NOTIF-2 updated first (R12, C13, C14); each new test traces to one of them |
-| 5 | Implemented | ✅ | `ProMessagingService.handleIntent`, manifest delegation flag, TD-NOTIF-1 as-built note |
-| 6 | Verified in-session | ✅ | `./gradlew verifyAll` exit 0 on 7f50a02f's tree; `ProMessagingServiceTest` 8/8 |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | Round 1: no UI. Round 2: `compose-product-auditor` planning pass on the More toggle: 1 Medium (settings-detour return) + 1 Low (lifecycle-aware resume), both built in |
+| 3.1 | Canvas render-and-compare | ⏭️ | No layout or visual change |
+| 4 | Tests written first | ✅ | Round 1: `ProMessagingServiceTest` C13/C14/R12. Round 2: `NotificationToggleTest` (6), `NotificationPermissionTest` (5), `NotificationLaunchTest` (2), `FirebasePushRegistrationTest` (4), `NotificationRouteTest` +2 |
+| 4.5 | PRD / user-story audit | ✅ | Stories updated first: REQ-NOTIF-2 R12, C13–C15, R10 wording; REQ-NOTIF-1 R1, R6 wording, R11–R13, C13–C18. Every new test names its case |
+| 5 | Implemented | ✅ | Round 1: service override + manifest flag. Round 2: FcmClient seam, NotificationToggle, permission helpers, launchDestination, applyNotificationRoute, MoreFlow wiring, CI config guard |
+| 6 | Verified in-session | 🔄 | Round 1 ✅ `verifyAll`. Round 2: first `verifyAll` failed on detekt MaxLineLength (MoreFlow:409, wrapped); re-running |
 | 7 | Pushed | ✅ | `origin/claude/practical-cannon-qbkoxe` (fix commit 7f50a02f + this tracker update) |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | `PR review — #181 claude/practical-cannon-qbkoxe` republished from this HEAD |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the session reply |
@@ -46,9 +47,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Planned work
 
-- [x] REQ-NOTIF-2 R12/C13/C14
-- [x] Service override + manifest flag + tests
-- [x] verifyAll, push, republish review report
+- [x] Round 1: ProMessagingService background payloads
+- [x] Round 2: stories, code, tests for the other six concerns
+- [ ] Round 2: verifyAll, post-implementation UI audit, push, republish report
 
 ## Blockers and open questions
 
@@ -56,4 +57,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-None — done. Remaining PR #181 concerns (permission tests, token deletion, More toggle, google-services.json guard) are open.
+Finish verifyAll, run the post-implementation UI audit, push, republish the PR #181 report.

@@ -63,8 +63,9 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
 - Push notifications (Firebase Cloud Messaging, opt-in) are in scope only as an off-by-default
   feature (`feature:notifications`, REQ-NOTIF-1): FCM auto-init is disabled, no token is created and
   no Firebase network call is made until the user turns Notifications on in More; Firebase Analytics,
-  Crashlytics and every other Firebase product stay out. The committed `google-services.json` holds
-  dummy values — replace it locally to deliver real messages
+  Crashlytics and every other Firebase product stay out. The committed `app/google-services.json` holds
+  dummy values — to deliver real messages put a real config in `app/src/<variant>/google-services.json`
+  (gitignored; CI's `check-dummy-firebase-config.sh` fails if a real config is committed)
 - Data ownership — export/import supported; user owns their data
 - Max expense amount: 999,999,999.99
 

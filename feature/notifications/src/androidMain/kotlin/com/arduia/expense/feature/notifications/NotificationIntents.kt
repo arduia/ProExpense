@@ -8,4 +8,10 @@ object NotificationIntents {
 
     fun destinationFrom(intent: Intent?): NotificationDestination? =
         NotificationDestination.fromWireOrNull(intent?.getStringExtra(EXTRA_DESTINATION))
+
+    /** A recreated activity already routed its launch intent, so it must not route it again (REQ-NOTIF-1 R13). */
+    fun launchDestination(
+        intent: Intent?,
+        isRecreation: Boolean,
+    ): NotificationDestination? = if (isRecreation) null else destinationFrom(intent)
 }

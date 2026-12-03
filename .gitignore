@@ -18,3 +18,7 @@ docs/pr-reviews/*.xlsx
 # Python bytecode (scripts/ tests)
 __pycache__/
 *.pyc
+
+# Real Firebase configs (REQ-NOTIF-1 R1) go per variant and are never committed; app/google-services.json stays the dummy.
+app/src/*/google-services.json
+app/src/*/*/google-services.json

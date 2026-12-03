@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.roborazzi)
-    // Reads app/google-services.json — committed with dummy values (REQ-NOTIF-1); replace locally for real FCM.
+    // Reads app/google-services.json (committed dummy, REQ-NOTIF-1 R1); a real one goes in gitignored app/src/<variant>/.
     alias(libs.plugins.google.services)
 }
 

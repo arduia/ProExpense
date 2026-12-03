@@ -39,16 +39,19 @@ file locally to deliver real messages.
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The app shall build with the Firebase Messaging SDK and the committed dummy `google-services.json` for both `dev` (`com.arduia.expense.dev`) and `production` (`com.arduia.expense`) flavors. |
+| R1 | The app shall build with the Firebase Messaging SDK and the committed dummy `google-services.json` for both `dev` (`com.arduia.expense.dev`) and `production` (`com.arduia.expense`) flavors. A real config goes in a variant folder (`app/src/<variant>/google-services.json`), which git ignores; CI shall fail if the committed root file is not the dummy. |
 | R2 | The system shall keep FCM auto-init disabled and make no FCM registration while Notifications is off; Firebase Analytics collection shall be deactivated. |
 | R3 | The More → Settings list shall show a "Notifications" toggle row, off on first use, whose state persists across restarts. |
 | R4 | Turning the toggle on shall, on Android 13+ without the permission, request `POST_NOTIFICATIONS`; granted (or not needed below Android 13) → the setting turns on and FCM auto-init is enabled. |
 | R5 | If the permission is denied, the setting shall stay off and the app shall show "Allow notifications in system settings to turn this on." |
-| R6 | Turning the toggle off shall persist off, disable FCM auto-init and delete the FCM token. |
+| R6 | Turning the toggle off shall persist off, disable FCM auto-init and delete the FCM token, waiting for the deletion so a failure is reported as a registration failure (R10). |
 | R7 | When a message arrives while the setting is on and notifications are permitted, the system shall show a notification on the "General" channel with the message title and body (notification payload first, else data keys `title`/`body`). |
 | R8 | A blank title shall fall back to the app name; a message with a blank body and blank title shall not be shown; title and body are trimmed and capped at 100 and 500 characters. |
 | R9 | A message arriving while the setting is off, or without notification permission, shall be dropped silently. |
 | R10 | A registration failure (e.g. the dummy config rejecting token creation) shall not crash the app or revert the toggle. |
+| R11 | The toggle shall show on only while the setting is on **and** notifications are permitted, re-checked whenever More returns to the foreground (e.g. after the user changes system settings). |
+| R12 | Turning the toggle on when notifications are blocked for the app and no runtime request is possible (below Android 13, or app notifications switched off) shall open the app's system notification settings; if notifications are allowed on return, the setting turns on as in R4. |
+| R13 | A notification tap shall be routed once: a fresh launch or a new intent carrying a destination routes to it; recreating the activity (rotation, language change) shall not route again. |
 
 ## Cases
 
@@ -66,6 +69,12 @@ file locally to deliver real messages.
 | C10 | Toggle off | Setting off; auto-init off; token deleted | R6 |
 | C11 | Registration throws | Setting stays on; no crash | R10 |
 | C12 | Build both flavors | Builds succeed with the dummy config | R1 |
+| C13 | Token deletion fails while turning off | Setting stays off; failure reported; no crash | R6, R10 |
+| C14 | Setting on, permission revoked in system settings, user returns to More | Toggle shows off | R11 |
+| C15 | Below Android 13, app notifications blocked, toggle on | App notification settings open; allowed on return → setting on | R12 |
+| C16 | Android 13+, permission granted / not granted; below 13, app switch on / off | Runtime request needed only on 13+ without grant; permitted only when granted and the app switch is on | R4, R9, R11 |
+| C17 | Activity launched with destination; then recreated | Routed on launch; not again on recreate | R13 |
+| C18 | Committed `app/google-services.json` replaced by a non-dummy file | CI check fails | R1 |
 
 ## Non-functional constraints
 
