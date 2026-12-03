@@ -17,7 +17,7 @@ artifact or command output is the evidence recorded in `status.md`.
 | 3 Plan — the implementation plan | 3 Technical design | ⏭️ not checked |
 | 2.25 Toolchain, 4 Tests first, 5 Implement | 4 Implementation | never skipped |
 | 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. the UI change gate) | 5 Verification | never skipped |
-| 7 Push, 7.5 Close-out, 8 Retrospective | 6 Working feature | never skipped |
+| 7 Push, 7.2 PR review report, 7.5 Close-out, 8 Retrospective | 6 Working feature | never skipped |
 
 Step 3 has two parts: the UI/UX part belongs to stage 2, the implementation plan to stage 3; each
 is skipped only with its own stage.
@@ -55,7 +55,12 @@ Read the default workflow's wording with these substitutions:
 - Required verification: ✅ <n>/<n> items proven (see requirement <REQ-ID>)
 ```
 
-The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs.
+The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The default block's
+**PR review sheet** line (Step 7.2) stays as is: the review report is built and published in stage
+6, after the push and before the manual audit, so the requester can audit from it.
+
+- **Notes file:** `docs/pr-reviews/<branch-slug>.json` is a permanent, committed record and is
+  **not** deleted with the tracker at stage 6 cleanup.
 
 ## Tracker
 

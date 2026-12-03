@@ -1,72 +1,178 @@
 {
-  "title": "Add a mandatory PR review workbook, published as a Claude artifact (AGENTS.md Step 7.2)",
-  "summary": "Every PR now gets a review workbook: one row per changed, added, deleted or renamed file with a summary of the change, and the files a reviewer must check closely flagged critical, highlighted in red and listed first. The file list comes from git (base...HEAD) and the build fails if any changed file has no summary, so the sheet cannot silently miss a file. The agent writes the per-file summaries in a committed JSON notes file; the script generates the .xlsx and a review page into build/ (gitignored), and the agent publishes both as a private Claude artifact titled 'PR review — <branch>' with a download button. The workbook is not committed and the artifact link is never committed (public repo).",
+  "title": "Review report: reviewer judgments, project impact, per-PR artifacts, tests in CI",
+  "summary": "Follow-up to #182. The PR review report becomes the single place to review a PR: each file shows a one-line description with bullets, the agent's code-review verdict and concerns, and its project-wide impact where it has one; critical rows are red and sorted first. This round also addresses the report's own concerns: one artifact per PR (a merged PR keeps its review), a reminder to share the private artifact, a fallback for agents without artifact tools, automated tests run in CI, no claude.ai links in committed files, and tracker gates that no longer break older session folders. GitHub PR descriptions are short notes on the changes with no Claude links; the report and session stay internal to the Claude session.",
+  "impact": [
+    "Changes the workflow every agent follows: Step 7.2 asks for a per-file code review with project impact on every review-ready push — except docs and comment-only changes, which only need a summary; Cursor agents build the report but leave publishing to a Claude Code session.",
+    "Adds a second job (review-tooling) to the Build and Test workflow, which runs on every push and PR to refactor/v2-migration.",
+    "The pipeline skill now builds the report in stage 6, keeps the notes file at cleanup, and records design canvases by title only."
+  ],
   "files": {
     ".gitignore": {
-      "summary": "Stops committing generated review workbooks.",
+      "summary": "Ignores Python bytecode from the new script tests.",
       "changes": [
-        "Ignores docs/pr-reviews/*.xlsx — the workbook is published as a Claude artifact instead."
+        "Adds __pycache__/ and *.pyc."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Prevents the cache files that slipped into a commit during this round."
       ]
     },
-    "AGENTS.md": {
-      "summary": "Adds Step 7.2: a mandatory PR review workbook, published as a Claude artifact.",
+    ".github/workflows/build-test.yml": {
+      "summary": "Runs the review-report tests in CI as a separate fast job.",
       "changes": [
-        "New Step 7.2: applies to every review-ready push and every PR, including docs-only branches.",
-        "Defines the notes format: a short one-line summary plus a 'changes' bullet list per file.",
-        "Lists what must be marked critical (money, security/privacy, data model, navigation, shared tokens, build, lint baselines, deleted files, unverified items).",
-        "Publishing: find the branch's artifact by title, create it with downloads declared, or replace-republish.",
-        "Requires the agent to give the artifact link in the Claude session on every publish; never commit the URL.",
-        "Adds the sheet to the Step 7.5 close-out line and rules, the branch Rules, Pull requests and Key File Locations."
+        "New review-tooling job: Python 3.12, installs openpyxl, runs python -m unittest discover -s scripts/tests."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Independent of the Android verify job, so it adds about a minute and doesn't slow the main build.",
+        "Unpinned openpyxl install; acceptable for a test-only dependency."
+      ],
+      "impact": [
+        "Every push and PR to refactor/v2-migration (and cursor/** branches) now also runs this job."
       ],
       "critical": true,
-      "review": "This changes the workflow every agent follows. Check: it applies to every review-ready push (not only agent-opened PRs); docs/config branches are not exempt; the list of what must be marked critical; and the artifact handling — private by default, shared by its owner, URL only in the PR body. Also confirm the 'share the link in the session' rule (step 6) and the close-out line format."
+      "review": "Check the new job's triggers match the existing workflow and that you accept a pip install in CI."
+    },
+    "AGENTS.md": {
+      "summary": "Extends Step 7.2: reviewer judgment, project impact, per-PR artifacts, sharing and fallbacks.",
+      "changes": [
+        "Notes gain 'verdict'/'judgment' per file and optional 'impact' per file and per PR; new 'Review in project context' guidance.",
+        "Report layout: critical rows red and sorted first, judgment column, bookkeeping columns last, no 'Critical' column.",
+        "One artifact per PR: '(no PR yet)' title before the PR, renamed to '#<n> <branch>' when it opens; merged PRs keep theirs.",
+        "PR descriptions are short notes on the changes and carry no Claude links (no review report, session, artifact or canvas link); the report link is given only in the Claude session, with a reminder to share the private artifact.",
+        "No claude.ai links in any committed file; test command for the script.",
+        "Fallback for agents without artifact tools: build locally, report '⚠️ built, not published'.",
+        "Docs and comment-only changes skip the detailed review: summary + bullets only, shown as 'Not reviewed (docs/comments)'; config, build and CI are still reviewed."
+      ],
+      "impact": [
+        "Applies to every agent session (Claude Code and Cursor) and every PR from now on."
+      ],
+      "critical": true,
+      "review": "Check the per-PR artifact naming flow, the Cursor fallback, the no-Claude-links rule for committed files and PR descriptions, and the docs/comments review skip."
     },
     "CLAUDE.md": {
-      "summary": "Points Claude Code at the new review-workbook step.",
+      "summary": "Updates the review-sheet pointer to per-PR artifacts.",
       "changes": [
-        "One orientation bullet naming Step 7.2, the script, the notes file and the artifact."
+        "Names the artifact 'PR review — #<n> <branch>'."
+      ]
+    },
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {
+      "summary": "Adds Step 7.2 to the pipeline's gate map.",
+      "changes": [
+        "Stage 6 row now lists 7.2 between push and close-out.",
+        "Notes that the report line stays in the close-out block and that the notes file survives stage 6 cleanup."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {
+      "summary": "Records the design canvas by title, never by link.",
+      "changes": [
+        "Output requirements, audit document and after-approval steps name the canvas by title; the link is given in the session."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-6-working-feature.md": {
+      "summary": "Builds and publishes the PR review report in stage 6.",
+      "changes": [
+        "Default gates attached now include 7.2.",
+        "Prepare step builds and publishes the report and shares its link before the manual audit."
+      ]
+    },
+    ".agents/skills/pipeline/templates/audit-stage-2.md": {
+      "summary": "Template asks for the canvas title instead of its link.",
+      "changes": [
+        "Header and 'Canvas' section say the link is given in the session."
+      ]
+    },
+    ".agents/skills/pipeline/templates/stage-table.md": {
+      "summary": "S2 evidence column records the canvas title, not a link.",
+      "changes": [
+        "'canvas link' → 'canvas title (no link)'."
+      ]
+    },
+    "docs/feature_delivery_pipeline.md": {
+      "summary": "Design doc: canvas link not committed; open item resolved.",
+      "changes": [
+        "Stage 2 after-approval and the artifacts table name the canvas by title.",
+        "The open item 'keep the canvas link or the .dc.html sources' is half-decided: no link; the sources question stays open."
+      ]
+    },
+    "design-system-spec/screens/16-notifications.md": {
+      "summary": "Removes the committed design canvas link from the Notifications spec.",
+      "changes": [
+        "Names the canvas by title instead of linking it."
       ]
     },
     "docs/pr-reviews/README.md": {
-      "summary": "Documents the review-sheet folder and how to build and publish.",
+      "summary": "Documents per-PR artifacts, sharing, the Cursor fallback and the tests.",
       "changes": [
-        "Explains the committed notes vs the generated workbook and page (build/ → artifact).",
-        "Shows the build commands and the failure rules, including the summary/changes format.",
-        "States that the agent shares the link in the session and never commits it."
+        "Artifact naming per PR.",
+        "Sharing reminder and agents without artifact tools.",
+        "New Tests section.",
+        "Notes that docs and comment-only changes need no verdict/judgment.",
+        "The PR description is short notes on the changes, with no report, session or other claude.ai link."
       ]
     },
     "docs/work/_templates/status.md": {
-      "summary": "Tracks the new gate in new sessions.",
+      "summary": "Gate 7.2 row uses the per-PR artifact title.",
       "changes": [
-        "Adds the 7.2 'PR review sheet built' row to the gate table template."
+        "Row label now 'PR review — #<n> <branch>'."
+      ]
+    },
+    "docs/work/refactor-v2-refinement--01J6dvJQ/audit-stage-2.md": {
+      "summary": "Removes the committed canvas link from the stage 2 audit.",
+      "changes": [
+        "Header and canvas section name the canvas by title."
       ]
     },
     "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
-      "summary": "Session tracker updates for this branch.",
+      "summary": "Session tracker: canvas by title, 7.2 row relabelled.",
       "changes": [
-        "Records PR #180 as merged.",
-        "Adds the 7.2 row with the published artifact and PR #182."
+        "S2 row names the canvas instead of linking it.",
+        "Row 7.2 label and evidence updated."
       ]
     },
     "scripts/pr-review-sheet.py": {
-      "summary": "New generator for the review workbook and its artifact page.",
+      "summary": "Adds judgment, project impact, review-first ordering and per-PR artifact titles; validation made testable.",
       "changes": [
-        "Takes the file list from git diff --name-status/--numstat for base...HEAD, like a PR.",
-        "Matches each file to a notes entry (exact path or glob) and fails on any gap, stale key, over-long summary, missing bullets or critical file without a review note.",
-        "Writes the .xlsx: Summary sheet with critical points first; Files sheet with change, module, +/- lines, summary + bullets, critical flag, review focus; critical rows red.",
-        "Writes index.html: the same review, a 'critical only' filter, and Download .xlsx via the artifact downloads capability (workbook embedded as base64).",
-        "--template prints a notes skeleton for the current diff."
+        "Validates 'verdict'/'judgment' and optional 'impact' (per file and per PR) in a testable validate_notes().",
+        "Sorts rows: blockers, critical files, concerns, then the rest.",
+        "Workbook and page: judgment column with project impact, 'Project impact' and 'Reviewer concerns' sections, critical rows red, concern cells amber, no 'Critical' column.",
+        "Prints the per-PR artifact title from --pr; rename parsing extracted to numstat_path().",
+        "Docs files (*.md, *.txt, docs/**, …) and code entries marked 'light' need no verdict/judgment; they show 'Not reviewed (docs/comments)', sort last and are counted separately."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Now covered by 24 unit tests, run in CI; mutation check confirmed the ordering and markup-escape tests fail when the code is broken.",
+        "Report accuracy still depends on the agent's notes; the script enforces presence, not quality."
       ],
       "critical": true,
-      "review": "Check the coverage guarantees: rename parsing in numstat ('{old => new}' forms), the notes file excluded from its own list, and that a stale notes key, an over-long summary, missing bullets or a critical file without a review note fails the build. In index.html, all review text is set with textContent and the embedded JSON escapes '<', so file names or summaries cannot inject markup. Needs openpyxl (not a Gradle dependency)."
+      "review": "Check validate_notes() (including the docs/light skip), the row ordering, and that the page and workbook show the same columns."
+    },
+    "scripts/tests/test_pr_review_sheet.py": {
+      "summary": "New unit tests for the review-report generator.",
+      "changes": [
+        "Rename parsing, notes validation (all failure modes), row ordering, artifact titles.",
+        "Markup safety of the embedded JSON; workbook columns and highlighting (skipped without openpyxl).",
+        "Docs/comment-only skip: docs pass without a verdict, code doesn't, 'light' code does, a half-filled review is still checked, skipped rows sort last."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Tests the pure functions directly; no git or network needed.",
+        "Workbook test skips quietly without openpyxl — CI installs it, so it always runs there."
+      ]
     },
     "scripts/work-tracker.sh": {
-      "summary": "Requires the new 7.2 gate row in status.md.",
+      "summary": "Requires gate 7.2 only in session folders created on or after it was introduced.",
       "changes": [
-        "Adds 7.2 to the gate list that 'work-tracker.sh check' validates."
+        "New GATE_SINCE map (7.2 → 2026-12-03); older folders may lack the row."
       ],
-      "critical": true,
-      "review": "Older session folders under docs/work/ have no 7.2 row, so 'check' now fails for them if run; current and new sessions are fine (template updated). Decide whether that is acceptable or older folders should be exempt."
+      "verdict": "ok",
+      "judgment": [
+        "Older folders now pass 'check'; a new folder without the 7.2 row still fails (both verified).",
+        "Relies on the folder's 'created:' header; a folder without one is treated as new."
+      ],
+      "impact": [
+        "Pattern for future gates: add the gate and its introduction date instead of breaking existing folders."
+      ]
     }
   }
 }

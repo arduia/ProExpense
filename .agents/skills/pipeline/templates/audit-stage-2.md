@@ -1,6 +1,6 @@
 # Audit — Stage 2: Screen design
 
-> Run: <branch> · Requirement: <REQ-ID> · Canvas: <Design canvas link>
+> Run: <branch> · Requirement: <REQ-ID> · Canvas: <Design canvas title — link given in the session, never committed>
 
 ## 1. Requirement → screens
 
@@ -26,7 +26,7 @@
 
 ## 4. Canvas
 
-<Link to the live Design canvas. Comments there count as change requests.>
+<Title of the live Design canvas; its link is in the agent's message at this gate. Comments there count as change requests.>
 
 ## 5. Design-system delta
 

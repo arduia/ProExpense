@@ -3,7 +3,7 @@
 **Flow:** Home → Notifications (REQ-HOME-1) · **Entry:** Home header bell · **Exit:** back → Home
 **Purpose:** A local, read-only list of in-app notifications. Nothing produces notifications in the MVP, so real users see the empty state; the populated state is defined so a future producer needs no redesign.
 
-> Design canvas: https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK (artboards: empty/populated × light/dark).
+> Design canvas: "Pro Expense — Notifications screen (REQ-HOME-1)" (artboards: empty/populated × light/dark; link held by its owner, not committed — public repo).
 
 ---
 
