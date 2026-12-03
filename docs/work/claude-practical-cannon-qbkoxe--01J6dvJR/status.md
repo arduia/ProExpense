@@ -4,10 +4,10 @@ base: refactor/v2-migration
 session: cse_01J6dvJRB85k77VXFjvCZtRV
 session_url: none (no claude.ai links in committed files, AGENTS.md Step 7.2)
 continues: none
-state: verifying
+state: done
 created: 2026-12-03T18:12Z
 updated: 2026-12-03T18:12Z
-last_commit: none
+last_commit: 7f50a02f
 ---
 
 # Status — claude/practical-cannon-qbkoxe
@@ -38,17 +38,17 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ✅ | `ProMessagingServiceTest` C13, C14, R12 meta-data; C13 fails with the override disabled (checked) |
 | 4.5 | PRD / user-story audit | ✅ | REQ-NOTIF-2 updated first (R12, C13, C14); each new test traces to one of them |
 | 5 | Implemented | ✅ | `ProMessagingService.handleIntent`, manifest delegation flag, TD-NOTIF-1 as-built note |
-| 6 | Verified in-session | 🔄 | `./gradlew verifyAll` running |
-| 7 | Pushed | ⬜ | |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
-| 7.5 | Close-out reported | ⬜ | |
+| 6 | Verified in-session | ✅ | `./gradlew verifyAll` exit 0 on 7f50a02f's tree; `ProMessagingServiceTest` 8/8 |
+| 7 | Pushed | ✅ | `origin/claude/practical-cannon-qbkoxe` (fix commit 7f50a02f + this tracker update) |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | `PR review — #181 claude/practical-cannon-qbkoxe` republished from this HEAD |
+| 7.5 | Close-out reported | ✅ | Workflow status block in the session reply |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | Small change |
 
 ## Planned work
 
 - [x] REQ-NOTIF-2 R12/C13/C14
 - [x] Service override + manifest flag + tests
-- [ ] verifyAll, push, republish review report
+- [x] verifyAll, push, republish review report
 
 ## Blockers and open questions
 
@@ -56,4 +56,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Wait for verifyAll, then push and republish the PR #181 review report.
+None — done. Remaining PR #181 concerns (permission tests, token deletion, More toggle, google-services.json guard) are open.
