@@ -1,6 +1,6 @@
 {
   "title": "Review report: reviewer judgments, project impact, per-PR artifacts, tests in CI",
-  "summary": "Follow-up to #182. The PR review report becomes the single place to review a PR: each file shows a one-line description with bullets, the agent's code-review verdict and concerns, and its project-wide impact where it has one; critical rows are red and sorted first. This round also addresses the report's own concerns: one artifact per PR (a merged PR keeps its review), a reminder to share the private artifact, a fallback for agents without artifact tools, automated tests run in CI, no claude.ai links in committed files, and tracker gates that no longer break older session folders. GitHub PR descriptions stay short.",
+  "summary": "Follow-up to #182. The PR review report becomes the single place to review a PR: each file shows a one-line description with bullets, the agent's code-review verdict and concerns, and its project-wide impact where it has one; critical rows are red and sorted first. This round also addresses the report's own concerns: one artifact per PR (a merged PR keeps its review), a reminder to share the private artifact, a fallback for agents without artifact tools, automated tests run in CI, no claude.ai links in committed files, and tracker gates that no longer break older session folders. GitHub PR descriptions are short notes on the changes with no Claude links; the report and session stay internal to the Claude session.",
   "impact": [
     "Changes the workflow every agent follows: Step 7.2 asks for a per-file code review with project impact on every review-ready push — except docs and comment-only changes, which only need a summary; Cursor agents build the report but leave publishing to a Claude Code session.",
     "Adds a second job (review-tooling) to the Build and Test workflow, which runs on every push and PR to refactor/v2-migration.",
@@ -39,16 +39,16 @@
         "Notes gain 'verdict'/'judgment' per file and optional 'impact' per file and per PR; new 'Review in project context' guidance.",
         "Report layout: critical rows red and sorted first, judgment column, bookkeeping columns last, no 'Critical' column.",
         "One artifact per PR: '(no PR yet)' title before the PR, renamed to '#<n> <branch>' when it opens; merged PRs keep theirs.",
-        "Reminder to share the private artifact with reviewers; PR body marks the link 'private until shared'.",
+        "PR descriptions are short notes on the changes and carry no Claude links (no review report, session, artifact or canvas link); the report link is given only in the Claude session, with a reminder to share the private artifact.",
+        "No claude.ai links in any committed file; test command for the script.",
         "Fallback for agents without artifact tools: build locally, report '⚠️ built, not published'.",
-        "No claude.ai links in any committed file; short GitHub PR descriptions; test command for the script.",
         "Docs and comment-only changes skip the detailed review: summary + bullets only, shown as 'Not reviewed (docs/comments)'; config, build and CI are still reviewed."
       ],
       "impact": [
         "Applies to every agent session (Claude Code and Cursor) and every PR from now on."
       ],
       "critical": true,
-      "review": "Check the per-PR artifact naming flow (no PR yet → renamed on open), the Cursor fallback, the no-committed-links rule, and the docs/comments review skip."
+      "review": "Check the per-PR artifact naming flow, the Cursor fallback, the no-Claude-links rule for committed files and PR descriptions, and the docs/comments review skip."
     },
     "CLAUDE.md": {
       "summary": "Updates the review-sheet pointer to per-PR artifacts.",
@@ -107,7 +107,8 @@
         "Artifact naming per PR.",
         "Sharing reminder and agents without artifact tools.",
         "New Tests section.",
-        "Notes that docs and comment-only changes need no verdict/judgment."
+        "Notes that docs and comment-only changes need no verdict/judgment.",
+        "The PR description is short notes on the changes, with no report, session or other claude.ai link."
       ]
     },
     "docs/work/_templates/status.md": {

@@ -26,8 +26,8 @@ tools — new artifact with `downloads` declared the first time, a `replace` rep
 it publishes, so the review can be opened straight from the conversation. The artifact is private to
 its owner, who shares it with reviewers on claude.ai — the agent reminds them when it hands over
 the link. Agents without the artifact tools (e.g. Cursor) build the report and leave publishing to a
-Claude Code session. The artifact link goes in the PR body, never in a committed file: this
-repository is public.
+Claude Code session. The artifact link is given only in the Claude session — never in the PR description or a
+committed file.
 
 The build fails if a changed file has no summary, a summary is longer than one short line
 (140 characters), a file has no `changes` bullets, a code/config file has no `verdict`/`judgment`, a notes key matches no changed file, or a
@@ -37,9 +37,10 @@ Requires `openpyxl`.
 
 ## The PR description stays short
 
-The report is where the review happens. The GitHub PR description only points to it: what the PR
-does and why in two or three sentences, the report link with its counts, the critical files one
-line each, and the verification result in one line (AGENTS.md Step 7.2, item 5).
+The GitHub PR description is short notes on the changes: what the PR does and why in a sentence or
+two, a few bullets naming the main changes, and the verification result in one line (AGENTS.md
+Step 7.2, item 5). It never includes the review report link, the Claude session link or any other
+claude.ai link — those are for internal use in the Claude session.
 
 ## Review in project context
 
