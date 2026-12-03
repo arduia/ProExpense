@@ -356,30 +356,31 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   button[hidden] { display: none; }
   #status { color: var(--muted); font-size: 13px; }
   .critical-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .critical-list li { background: var(--red); border-left: 0; border-radius: 8px; padding: 10px 12px; }
+  .critical-list > li { background: var(--red); border-left: 0; border-radius: 8px; padding: 10px 12px; }
   .critical-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
   .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; min-width: 1200px; }
+  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
   th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { position: sticky; top: 0; background: var(--navy); color: #fff; font-weight: 600; }
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.critical td { background: var(--red); }
   tr.critical .path, tr.critical .focus { color: var(--redink); font-weight: 700; }
-  td.judgment { min-width: 260px; }
+  td.judgment { min-width: 240px; }
   td.judgment .verdict { font-weight: 700; }
   td.judgment ul { margin: 4px 0 0; padding-left: 18px; }
   td.judgment.flagged { background: var(--amber) !important; color: var(--redink); }
   .concern-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .concern-list li { background: var(--amber); border-radius: 8px; padding: 10px 12px; }
+  .concern-list > li { background: var(--amber); border-radius: 8px; padding: 10px 12px; }
+  .concern-list ul li { margin: 2px 0; }
   .concern-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
   .concern-list ul { margin: 4px 0 0; padding-left: 18px; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-  td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 280px; overflow-wrap: anywhere; }
-  td.focus { min-width: 240px; }
+  td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 180px; max-width: 240px; overflow-wrap: anywhere; }
+  td.focus { min-width: 200px; }
   td.num { text-align: right; white-space: nowrap; }
   .old { display: block; color: var(--muted); font-weight: 400; }
-  td.summary-cell { min-width: 320px; }
+  td.summary-cell { min-width: 300px; }
   td.summary-cell .lead { font-weight: 600; }
   td.summary-cell ul { margin: 4px 0 0; padding-left: 18px; }
   td.summary-cell li { margin: 2px 0; }
