@@ -527,6 +527,15 @@
       "changes": [
         "Two rows: detekt analyzer crash on a Task→coroutine bridge; ktlint/detekt line-wrap conflict."
       ]
+    },
+    ".claude/settings.json": {
+      "summary": "Auto-approves the artifact tools used to publish the PR review sheet in every cloud session.",
+      "changes": [
+        "Adds permissions.allow for list_artifacts, get_artifact, publish_files and declare_capabilities (AGENTS.md Step 7.2).",
+        "Hooks are unchanged."
+      ],
+      "critical": true,
+      "review": "Agent permission change: confirm only these four artifact tools are allowed (no delete or sharing tools)."
     }
   }
 }
