@@ -37,7 +37,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 5 | Implemented | ⬜ | |
 | 6 | Verified in-session | ⬜ | |
 | 7 | Pushed | ⬜ | |
-| 7.2 | PR review report published (artifact `PR review — <branch>`) | ⬜ | |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 

@@ -463,8 +463,9 @@ committed with the UI diff — not in a follow-up.
 
 ### Step 7.2 — PR review sheet (mandatory for every PR)
 
-**Gate:** The PR's review workbook is published as a **private Claude artifact** titled
-`PR review — <branch>`, built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
+**Gate:** The PR's review workbook is published as a **private Claude artifact** — one artifact
+per PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
+before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
 covering **every** file the PR changes (added, modified, deleted, renamed) against its base, and
 current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx`
 is gitignored); only the notes are.
@@ -557,15 +558,26 @@ branches are not exempt.
      concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page
      adds a "critical only" filter. The workbook is embedded in the
    page, because artifacts do not serve `.xlsx` files.
-4. Publish that folder with the claude-artifacts tools:
-   - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
-   - **None yet:** `publish_files` with no slug, `title` = `PR review — <branch>`, `icon` =
-     `checklist`, one file: `index.html`; then `declare_capabilities` with `{"downloads": {}}`
-     so the download button works.
-   - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, `index.html`
-     again, `mode: "replace"`.
-   - The artifact is private to its owner; sharing it with reviewers is the owner's choice on
-     claude.ai (these tools cannot share). **Never commit the artifact URL** — the repo is public.
+4. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
+   its own review when the branch carries on into the next PR. The script prints the title to use
+   (`artifact title: …`; pass `--pr <URL>` once the PR exists):
+   - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
+     `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, one file:
+     `index.html`; then `declare_capabilities` with `{"downloads": {}}` so the download button
+     works. Found → republish it (below).
+   - **PR open:** look for `PR review — #<n> <branch>`. Found → republish it. Not found but a
+     `(no PR yet)` artifact exists → republish that one with `title` = `PR review — #<n> <branch>`
+     (this renames it to the PR). Neither → create it as above.
+   - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`,
+     `index.html`, `mode: "replace"`.
+   - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
+   - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
+     still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
+     whose `index.html` opens in any browser and holds the workbook) and that it must be published
+     from a Claude Code session, and report the gate as `⚠️ built, not published (no artifact
+     tools)`. Do not substitute another upload service.
+   - **No claude.ai links in committed files** — not the report's, not a design canvas's, not any
+     artifact's; the repository is public. Committed documents name an artifact by its title.
 5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
    the PR, keep the **GitHub PR description short** — the review report carries the detail, and
    the reviewer should not have to read the same thing twice. The description holds only:
@@ -579,9 +591,13 @@ branches are not exempt.
    republished, the agent's reply in the session gives the artifact URL for review, with the
    counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
    look the artifact up. The Step 7.5 close-out line carries the same URL. (The URL still never
-   goes into a committed file.)
+   goes into a committed file.) The artifact is **private** to its owner and these tools cannot
+   share it, so the same reply reminds the owner, in one line, to share it with the PR's reviewers
+   on claude.ai (Share) before they open the PR; the PR body marks the link "private until shared".
 
-Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
+Requires `openpyxl` (`python3 -m pip install openpyxl` if missing). When changing
+`scripts/pr-review-sheet.py`, run its tests: `python3 -m unittest discover -s scripts/tests` (CI runs
+them in the `review-tooling` job of `build-test.yml`).
 
 ### Step 7.5 — Session close-out (mandatory before ending)
 
@@ -603,7 +619,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ [`PR review — <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` concern(s) | ❌ not published (reason)
+- PR review sheet: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` concern(s) | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -923,7 +939,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review sheet:** a private Claude artifact `PR review — <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
+- **Every PR has a review sheet:** a private Claude artifact `PR review — #<n> <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine
@@ -1123,7 +1139,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
-| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary |
+| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

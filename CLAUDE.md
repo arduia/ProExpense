@@ -30,7 +30,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
 - **PR review sheet** — every PR gets a review workbook (every changed file with a summary,
-  critical review points highlighted) published as a private Claude artifact `PR review — <branch>`
+  critical review points highlighted) published as a private Claude artifact per PR (`PR review — #<n> <branch>`)
   (AGENTS.md Step 7.2). Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
   `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working

@@ -100,6 +100,62 @@ def resolve_base(base):
     die(f"base '{base}' not found locally; run: git fetch origin {base}")
 
 
+def numstat_path(path):
+    """New path from git's numstat rename forms: "dir/{old => new}/file" or "old => new"."""
+    if "=>" in path:
+        path = re.sub(r"\{[^{}]*? => ([^{}]*?)\}", r"\1", path)
+        path = path.split(" => ")[-1].replace("//", "/")
+    return path
+
+
+def artifact_title(branch, pr_url=None):
+    """One artifact per PR: "#<n> <branch>" once the PR exists, "(no PR yet)" before."""
+    match = re.search(r"/pull/(\d+)", pr_url or "")
+    if match:
+        return f"PR review — #{match.group(1)} {branch}"
+    return f"PR review — {branch} (no PR yet)"
+
+
+def is_point_list(value):
+    return isinstance(value, list) and bool(value) and all(str(v).strip() for v in value)
+
+
+def validate_notes(notes, files):
+    """Return (mapping, problems): mapping is path -> notes entry; problems is a sorted list of messages."""
+    problems = []
+    for key in ("title", "summary", "files"):
+        if not notes.get(key):
+            problems.append(f"notes file needs a non-empty '{key}'")
+    if problems:
+        return {}, problems
+    mapping, missing, unused = match_notes(files, notes["files"])
+    if missing:
+        problems.append("changed files with no summary:\n    " + "\n    ".join(missing))
+    if unused:
+        problems.append("notes keys that match no changed file (stale?):\n    " + "\n    ".join(unused))
+    for path, entry in mapping.items():
+        summary = str(entry.get("summary", "")).strip()
+        if not summary:
+            problems.append(f"empty summary for {path}")
+        elif "\n" in summary or len(summary) > SUMMARY_MAX_CHARS:
+            problems.append(
+                f"summary for {path} must be one short line (≤ {SUMMARY_MAX_CHARS} chars); put details in 'changes'"
+            )
+        if not is_point_list(entry.get("changes")):
+            problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
+        if entry.get("verdict") not in VERDICTS:
+            problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
+        if not is_point_list(entry.get("judgment")):
+            problems.append(f"'judgment' for {path} must be a non-empty list of review points")
+        if entry.get("impact") is not None and not is_point_list(entry.get("impact")):
+            problems.append(f"'impact' for {path} must be a list of non-empty points (or left out)")
+        if entry.get("critical") and not str(entry.get("review", "")).strip():
+            problems.append(f"critical file without a review focus: {path}")
+    if notes.get("impact") is not None and not is_point_list(notes.get("impact")):
+        problems.append("top-level 'impact' must be a list of non-empty points (or left out)")
+    return mapping, sorted(set(problems))
+
+
 def changed_files(base_ref, head, exclude):
     """[(status, path, old_path, added, deleted)] for base...head (merge-base diff, like a PR)."""
     rows = {}
@@ -113,9 +169,7 @@ def changed_files(base_ref, head, exclude):
         rows[path] = [STATUS_NAMES.get(code, code), path, old, "", ""]
     for line in git("diff", "--numstat", "-M", f"{base_ref}...{head}").splitlines():
         added, deleted, path = line.split("\t", 2)
-        if "=>" in path:  # rename: "dir/{old => new}/file" or "old => new"
-            path = re.sub(r"\{[^{}]*? => ([^{}]*?)\}", r"\1", path)
-            path = path.split(" => ")[-1].replace("//", "/")
+        path = numstat_path(path)
         if path in rows:
             rows[path][3] = "binary" if added == "-" else int(added)
             rows[path][4] = "binary" if deleted == "-" else int(deleted)
@@ -632,43 +686,9 @@ def main():
     if not notes_path.exists():
         die(f"notes file missing: {notes_path}\n  start one with: python3 scripts/pr-review-sheet.py --template > {notes_path}")
     notes = json.loads(notes_path.read_text(encoding="utf-8"))
-    for key in ("title", "summary", "files"):
-        if not notes.get(key):
-            die(f"notes file needs a non-empty '{key}'")
-
-    mapping, missing, unused = match_notes(files, notes["files"])
-    problems = []
-    if missing:
-        problems.append("changed files with no summary:\n    " + "\n    ".join(missing))
-    if unused:
-        problems.append("notes keys that match no changed file (stale?):\n    " + "\n    ".join(unused))
-    for path, entry in mapping.items():
-        summary = str(entry.get("summary", "")).strip()
-        if not summary:
-            problems.append(f"empty summary for {path}")
-        elif "\n" in summary or len(summary) > SUMMARY_MAX_CHARS:
-            problems.append(
-                f"summary for {path} must be one short line (≤ {SUMMARY_MAX_CHARS} chars); put details in 'changes'"
-            )
-        changes = entry.get("changes")
-        if not isinstance(changes, list) or not changes or not all(str(c).strip() for c in changes):
-            problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
-        verdict = entry.get("verdict")
-        if verdict not in VERDICTS:
-            problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
-        judgment = entry.get("judgment")
-        if not isinstance(judgment, list) or not judgment or not all(str(j).strip() for j in judgment):
-            problems.append(f"'judgment' for {path} must be a non-empty list of review points")
-        impact = entry.get("impact")
-        if impact is not None and (not isinstance(impact, list) or not all(str(i).strip() for i in impact)):
-            problems.append(f"'impact' for {path} must be a list of non-empty points (or left out)")
-        if entry.get("critical") and not str(entry.get("review", "")).strip():
-            problems.append(f"critical file without a review focus: {path}")
-    top_impact = notes.get("impact")
-    if top_impact is not None and (not isinstance(top_impact, list) or not all(str(i).strip() for i in top_impact)):
-        problems.append("top-level 'impact' must be a list of non-empty points (or left out)")
+    mapping, problems = validate_notes(notes, files)
     if problems:
-        die("\n  ".join(["notes do not cover the diff exactly:", *sorted(set(problems))]))
+        die("\n  ".join(["notes do not cover the diff exactly:", *problems]))
 
     meta = {
         "title": notes["title"],
@@ -686,7 +706,7 @@ def main():
     raised = sum(1 for e in mapping.values() if e.get("verdict") != "ok")
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
     print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} concern(s)")
-    print(f"  artifact title: PR review — {branch}")
+    print(f"  artifact title: {artifact_title(branch, meta['pr'])}")
 
 
 if __name__ == "__main__":

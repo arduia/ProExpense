@@ -8,7 +8,7 @@
 | **IN** | Green verification (stage 5) |
 | **OUT** | Pushed branch, finalised permanent documents, `audit-final.md`, and — after approval — the tracker deleted in a final commit |
 | **Gate** | **Manual audit** by the requester (final approval): a human reviews the working feature; never self-approve. Skipped only when the request explicitly says `audit: none` |
-| **Default gates attached** | Steps 7 (push), 7.5 (close-out), 8 (retrospective) |
+| **Default gates attached** | Steps 7 (push), 7.2 (PR review report), 7.5 (close-out), 8 (retrospective) |
 
 ## Process
 
@@ -16,7 +16,8 @@
    <branch>`; never open a PR unless asked). Finalise the permanent documents: requirement and
    technical design status → `✅ Implemented`; requirements, cases, screen specs and the **technical
    design** match what was actually built (fold in the deviations logged in `implementation.md` and
-   note the final option chosen); promote anything durable that lives only in the tracker. Write
+   note the final option chosen); promote anything durable that lives only in the tracker. Build and
+   publish the **PR review report** (default Step 7.2) and give its link in the session. Write
    `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md).
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, verification
