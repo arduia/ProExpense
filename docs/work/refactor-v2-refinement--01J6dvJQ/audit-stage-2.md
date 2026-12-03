@@ -1,6 +1,6 @@
 # Audit — Stage 2: Screen design
 
-> Run: refactor/v2-refinement · Requirement: REQ-HOME-1 · Canvas: https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK
+> Run: refactor/v2-refinement · Requirement: REQ-HOME-1 · Canvas: "Pro Expense — Notifications screen (REQ-HOME-1)"
 
 ## 1. Requirement → screens
 
@@ -39,7 +39,7 @@ Populated shows two day groups, a short row, a title that truncates at two lines
 
 ## 4. Canvas
 
-https://claude.ai/artifact/A3Lvo3eobauDstcZv6ZmqK — four artboards (390×844). Comments there count as change requests.
+"Pro Expense — Notifications screen (REQ-HOME-1)" (link shared in the session) — four artboards (390×844). Comments there count as change requests.
 
 ## 5. Design-system delta
 

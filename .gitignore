@@ -14,3 +14,7 @@
 
 # PR review workbooks are published as Claude artifacts (AGENTS.md Step 7.2); only the notes JSON is committed.
 docs/pr-reviews/*.xlsx
+
+# Python bytecode (scripts/ tests)
+__pycache__/
+*.pyc

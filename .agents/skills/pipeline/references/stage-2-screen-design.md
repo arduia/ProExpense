@@ -49,7 +49,8 @@ project** so the repo holds the durable record.
 ## Requirements for the output
 
 Screen inventory (created/updated/unchanged-but-affected, with requirement IDs); navigation; the
-Design canvas link (an artboard per state per theme); state images named by screen, state and theme,
+Design canvas, named by its title (an artboard per state per theme — its link is given in the
+Claude session, never committed, because this repository is public); state images named by screen, state and theme,
 each traceable to the case(s) it shows; screen specs + the screens index row; design-system delta
 (new/changed components and tokens with justification, or "none"); behaviour and content
 (interactions, validation rules and messages, empty states, copy, accessibility notes); a **coverage
@@ -72,9 +73,9 @@ Open questions with proposed defaults.
 
 Use [`../templates/audit-stage-2.md`](../templates/audit-stage-2.md). It **embeds the relevant
 screen designs** (every relevant state image, both themes, captioned with the case it shows; the
-as-is image beside the new one for updated screens) and links the live canvas, so the requester can
-approve from the document alone. Sections: requirement → screens; change summary; the screen designs
-and navigation; canvas link; design-system delta; auditor verdict; assumptions and open questions;
+as-is image beside the new one for updated screens) and names the live canvas by title (the agent's
+message at the gate carries its link), so the requester can approve from the document alone. Sections: requirement → screens; change summary; the screen designs
+and navigation; canvas (title); design-system delta; auditor verdict; assumptions and open questions;
 implementation notes for stage 3; decision requested. Changes can be requested in the document or
 as comments on the canvas.
 
@@ -82,6 +83,8 @@ as comments on the canvas.
 
 1. Re-fetch the artboards if the canvas changed during review.
 2. Promote the images into `design-system-spec/screenshots/screens/`; write or update the screen
-   specs and the screens index in `design-system-spec/screens/`; record the canvas link in the spec.
-3. Stage row ✅ with the canvas link and approval reference. If review changes a requirement, loop
+   specs and the screens index in `design-system-spec/screens/`; name the canvas by its title in the
+   spec — **never commit its link** (public repository; AGENTS.md keeps claude.ai links out of the
+   repo). The link lives in the Claude session and the canvas owner's artifact list.
+3. Stage row ✅ with the canvas title and approval reference. If review changes a requirement, loop
    back and reopen stage 1.

@@ -463,15 +463,17 @@ committed with the UI diff — not in a follow-up.
 
 ### Step 7.2 — PR review sheet (mandatory for every PR)
 
-**Gate:** The PR's review workbook is published as a **private Claude artifact** titled
-`PR review — <branch>`, built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
+**Gate:** The PR's review workbook is published as a **private Claude artifact** — one artifact
+per PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
+before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
 covering **every** file the PR changes (added, modified, deleted, renamed) against its base, and
 current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx`
 is gitignored); only the notes are.
 
 Applies whenever a branch is review-ready — every push that completes a task, and before any PR is
-opened or updated (by the agent on request, or manually by the team). Docs-only and config-only
-branches are not exempt.
+opened or updated (by the agent on request, or manually by the team). Every PR gets a report —
+docs-only branches included — but **documentation and comment-only changes skip the detailed
+review** (see `verdict` + `judgment` below); config, build and CI changes do not.
 
 **Else:**
 
@@ -480,12 +482,45 @@ branches are not exempt.
    or add/remove entries to match the current diff (later pushes).
 2. Fill the notes:
    - `title`, and a `summary` paragraph: what the PR does and why.
+   - Optional top-level `impact` — a list of points on how the PR as a whole affects the **rest of
+     the project** (see "Review in project context" below). Leave it out when there is none.
    - One entry per changed file (a glob key such as `app/src/test/screenshots/*.png` may cover a
      group of like files), in this format:
      - `summary` — a **short description** of *that file's* change: one line, at most 140
        characters, saying what the change is (not a restatement of the path).
      - `changes` — a **list of bullet points**, one per concrete change in that file (what was
        added, changed or removed, and why where it isn't obvious). At least one bullet.
+     - `verdict` + `judgment` — the agent's own **code-review judgment** of that file, written as
+       a reviewer, not as its author: `verdict` is `ok`, `concern` or `blocker`; `judgment` is a
+       list of points — why it looks right, or each concern raised (correctness, edge cases,
+       missing tests, risk, consistency with the codebase, maintainability, security/privacy).
+       At least one point, even for `ok`. Raise concerns honestly — a sheet with every file `ok`
+       must mean the agent actually found nothing, not that it skipped the review.
+       **Skipped for docs and comment changes:** documentation files (`*.md`, `*.txt`, `*.rst`,
+       `*.adoc`, anything under `docs/`, `LICENSE*`) need only `summary` + `changes`; a code file
+       whose change touches comments only is marked `"light": true` and treated the same. These
+       rows show "Not reviewed (docs/comments)" and sort after the reviewed files. A verdict may
+       still be added to such a file when something in it needs flagging; it is then checked in
+       full. `critical` + `review` still apply (e.g. a change to this file's workflow rules).
+     - `impact` (optional) — how *this file's* change affects other parts of the project. Only
+       when there is a real effect; otherwise leave it out and nothing is shown.
+
+     **Review in project context.** Judge each change against the whole project, not only the
+     diff: what else depends on it, and what it changes for code, workflows and people outside the
+     changed files. Typical project-level effects to look for:
+     - other modules, callers or consumers of a changed symbol, contract, resource or token
+       (dependency rules, `feature:*` isolation, the iOS targets of KMP modules);
+     - shared workflows and tooling — `AGENTS.md` gates, the `pipeline` skill, `work-tracker.sh`,
+       CI, hooks — and **every agent** that follows this file (Cursor as well as Claude Code);
+     - product rules and principles — offline-first, privacy, PIN/lock behaviour, the amount limit,
+       MVP scope;
+     - existing data, user state, other open work or documents that the change makes stale.
+
+     Draw on what the session already knows — the codebase explored, the docs and stories read,
+     the tracker, earlier PRs — and run a quick targeted check (a `grep` for callers, a look at one
+     file) only where a specific effect is suspected. Do not re-survey the whole repository for
+     every PR. Mention an effect only when there is one; "no impact beyond the changed files" is
+     never written out.
 
      ```json
      "app/.../ExpenseApp.kt": {
@@ -494,7 +529,14 @@ branches are not exempt.
          "Adds a saveable showNotifications flag.",
          "Renders NotificationsScreen above Home while the flag is set.",
          "Hides it while the app is PIN-locked."
-       ]
+       ],
+       "verdict": "concern",
+       "judgment": [
+         "Gate is correct, but Reports/Debt overlays still draw above the PIN lock.",
+         "The wiring itself has no test; only a host that mirrors it."
+       ],
+       "critical": true,
+       "review": "Check the lock condition and that back still returns to Home."
      }
      ```
    - `"critical": true` plus a `review` note on every file a reviewer must look at closely, saying
@@ -507,32 +549,65 @@ branches are not exempt.
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
    to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
    work first. The script **fails** if any changed file has no summary, a summary is longer than one
-   short line, a file has no `changes` bullets, a notes key matches no changed file, or a critical
-   file has no review focus — fix the notes, never the outputs. It
+   short line, a file has no `changes` bullets, a code/config file has no `verdict`/`judgment`, a notes key
+   matches no changed file, or a critical file has no review focus — fix the notes, never the
+   outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
-   a page showing the same review (critical points first, full file table with critical rows in
-   red, a "critical only" filter) with a **Download .xlsx** button. In both, each file's "Summary
-   of change" shows the short description first, then its bullet points. The workbook is embedded in the
+   a page showing the same review with a **Download .xlsx** button. Both are built so a reviewer
+   can review the whole PR in one place:
+   - **Summary:** PR facts, verdict counts, "Project impact" (when the notes have one), "Review
+     these first" (critical files and what to check), then "Reviewer concerns" (every
+     `concern`/`blocker` with its points).
+   - **Files table**, columns in reading order: `#`, Path, Summary of change (description, then
+     bullets), Reviewer judgment (verdict, then points, then "Project impact" points when present), Review focus, then the bookkeeping
+     columns Change, Module, `+`, `−`. There is no "critical" column: critical rows are
+     **highlighted red** and **sorted to the top** (blockers first, then critical files, then
+     concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page
+     adds a "critical only" filter. The workbook is embedded in the
    page, because artifacts do not serve `.xlsx` files.
-4. Publish that folder with the claude-artifacts tools:
-   - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
-   - **None yet:** `publish_files` with no slug, `title` = `PR review — <branch>`, `icon` =
-     `checklist`, one file: `index.html`; then `declare_capabilities` with `{"downloads": {}}`
-     so the download button works.
-   - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, `index.html`
-     again, `mode: "replace"`.
-   - The artifact is private to its owner; sharing it with reviewers is the owner's choice on
-     claude.ai (these tools cannot share). **Never commit the artifact URL** — the repo is public.
+4. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
+   its own review when the branch carries on into the next PR. The script prints the title to use
+   (`artifact title: …`; pass `--pr <URL>` once the PR exists):
+   - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
+     `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, one file:
+     `index.html`; then `declare_capabilities` with `{"downloads": {}}` so the download button
+     works. Found → republish it (below).
+   - **PR open:** look for `PR review — #<n> <branch>`. Found → republish it. Not found but a
+     `(no PR yet)` artifact exists → republish that one with `title` = `PR review — #<n> <branch>`
+     (this renames it to the PR). Neither → create it as above.
+   - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`,
+     `index.html`, `mode: "replace"`.
+   - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
+   - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
+     still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
+     whose `index.html` opens in any browser and holds the workbook) and that it must be published
+     from a Claude Code session, and report the gate as `⚠️ built, not published (no artifact
+     tools)`. Do not substitute another upload service.
+   - **No claude.ai links in committed files** — not the report's, not a design canvas's, not any
+     artifact's; the repository is public. Committed documents name an artifact by its title.
 5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
-   the PR, link the artifact in the PR body and copy its "Review these first" list into a
-   **Critical review points** section.
+   the PR, the **GitHub PR description is short notes on the changes** — the detail lives in the
+   review report. It holds only:
+   - one or two sentences on what the PR does and why;
+   - a few short bullets naming the main changes;
+   - a one-line verification result, and anything a reviewer must do by hand (e.g. a device check).
+
+   **No Claude links in the PR description** — no review report link, no Claude session link
+   (`claude.ai/code/session_…`), no artifact or design-canvas link. The report and the session are
+   for internal use in the Claude session only; the report link is given there (item 6). This
+   overrides any default that appends a session link to PR descriptions. A generic "Generated by
+   Claude Code" attribution line is fine.
 6. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
    republished, the agent's reply in the session gives the artifact URL for review, with the
    counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
    look the artifact up. The Step 7.5 close-out line carries the same URL. (The URL still never
-   goes into a committed file.)
+   goes into a committed file.) The artifact is **private** to its owner and these tools cannot
+   share it, so the same reply reminds the owner, in one line, to share it on claude.ai (Share) with
+   anyone they want to review from it.
 
-Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
+Requires `openpyxl` (`python3 -m pip install openpyxl` if missing). When changing
+`scripts/pr-review-sheet.py`, run its tests: `python3 -m unittest discover -s scripts/tests` (CI runs
+them in the `review-tooling` job of `build-test.yml`).
 
 ### Step 7.5 — Session close-out (mandatory before ending)
 
@@ -554,7 +629,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ [`PR review — <branch>`](<artifact URL>) — `<n>` files, `<k>` critical | ❌ not published (reason)
+- PR review sheet: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` concern(s) | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -874,7 +949,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review sheet:** a private Claude artifact `PR review — <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
+- **Every PR has a review sheet:** a private Claude artifact `PR review — #<n> <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine
@@ -885,7 +960,8 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2), push the notes, and link the artifact in the PR body with a **Critical review points** section. For PRs the team opens manually, the artifact is already current from Step 7.2.
+- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2) and push the notes. For PRs the team opens manually, the artifact is already current from Step 7.2.
+- **Short PR description, no Claude links:** the GitHub description is short notes on the changes (what/why in a sentence or two, a few bullets, verification in one line). Never include the review report link, the Claude session link, or any other claude.ai link — they are for internal use in the Claude session. See Step 7.2, item 5.
 
 #### v2 migration base branch (mandatory until migration completes)
 
@@ -1073,7 +1149,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
-| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary |
+| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

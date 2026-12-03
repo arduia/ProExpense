@@ -16,6 +16,9 @@ TEMPLATES="${WORK_DIR}/_templates"
 DEFAULT_BASE="refactor/v2-migration"
 
 GATES=("1" "2" "2.1" "2.25" "2.5" "3" "3.1" "4" "4.5" "5" "6" "7" "7.2" "7.5" "8")
+# Gates added after the tracker standard first shipped, with the date they were introduced. A session
+# folder created before that date may lack the row; it is only required in folders created on/after it.
+declare -A GATE_SINCE=(["7.2"]="2026-12-03")
 
 die() { echo "work-tracker: $*" >&2; exit 1; }
 
@@ -138,8 +141,15 @@ cmd_check() {
   local status="${folder}/status.md" gate state
   if [ -f "${status}" ]; then
     state="$(header_value "${status}" state)"
+    local created_day
+    created_day="$(header_value "${status}" created)"
+    created_day="${created_day%%T*}"
     for gate in "${GATES[@]}"; do
       if ! grep -qE "^\| ${gate//./\\.} \|" "${status}"; then
+        local since="${GATE_SINCE[${gate}]:-}"
+        if [ -n "${since}" ] && [ -n "${created_day}" ] && [[ "${created_day}" < "${since}" ]]; then
+          continue
+        fi
         echo "FAIL status.md: gate row ${gate} missing"; failed=1
       elif [ "${state}" = "done" ] && grep -E "^\| ${gate//./\\.} \|" "${status}" | grep -q '⬜'; then
         echo "FAIL status.md: state is done but gate ${gate} is still ⬜"; failed=1

@@ -294,7 +294,8 @@ Changes can be requested on the document or as comments on the canvas.
    design.
 2. Promote the images into `design-system-spec/screenshots/screens/` and write or update the screen
    spec(s) and the screens index in `design-system-spec/screens/`.
-3. Record stage 2 as ✅ in `status.md` with the canvas link and the approval reference. The screen
+3. Record stage 2 as ✅ in `status.md` with the canvas title and the approval reference (the link is
+   shared in the Claude session, never committed — this repository is public). The screen
    specs and images are now the reference for implementation.
 
 On changes requested, the agent revises the canvas, re-fetches the images, re-runs the audit and
@@ -714,7 +715,7 @@ Details of each document live in its stage section; this table is the index.
 |-------|----------|----------|-----------------|
 | 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `pipeline` skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |
-| 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — records the Design canvas link |
+| 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — names the Design canvas (title only; no link in the public repo) |
 | 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
 | 2 | `audit-stage-2.md` | session folder | Deleted |
 | 3 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + `index.md` | **Kept** — updated to as-built at stage 6, status `✅ Implemented` |
@@ -859,8 +860,9 @@ and one-line fixes use the default workflow directly.
 - Whether `work-tracker.sh` gains per-stage rows and the `⏸ awaiting approval` state.
 - Stage 2 export: how artboards are fetched from the Design canvas as images is not yet verified
   (the canvas serves `.dc.html` artboard files; rendering them to PNG needs a tested step). Prove
-  it on one screen before relying on it. Also decide whether to keep the canvas link or the
-  `.dc.html` sources in the repo as the editable master. If Figma is wanted later, it plugs in at
+  it on one screen before relying on it. Decided: the canvas link is **not** committed (public
+  repository; links are shared in the Claude session) — keeping the `.dc.html` sources in the repo
+  as the editable master is still open. If Figma is wanted later, it plugs in at
   the same step.
 - Work tracker alignment (not yet applied): the tracker (`scripts/work-tracker.sh`, templates,
   `docs/work/README.md`) is session-scoped, tracks only `status.md` and `implementation.md`, and
