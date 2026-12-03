@@ -15,7 +15,7 @@ WORK_DIR="${ROOT}/docs/work"
 TEMPLATES="${WORK_DIR}/_templates"
 DEFAULT_BASE="refactor/v2-migration"
 
-GATES=("1" "2" "2.1" "2.25" "2.5" "3" "3.1" "4" "4.5" "5" "6" "7" "7.5" "8")
+GATES=("1" "2" "2.1" "2.25" "2.5" "3" "3.1" "4" "4.5" "5" "6" "7" "7.2" "7.5" "8")
 
 die() { echo "work-tracker: $*" >&2; exit 1; }
 

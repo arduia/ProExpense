@@ -461,6 +461,47 @@ committed with the UI diff — not in a follow-up.
 
 **Do not open pull requests.** Push the branch only. PRs are created manually by the team — never call PR-management tools or open draft/ready PRs unless the user explicitly asks in that session.
 
+### Step 7.2 — PR review sheet (mandatory for every PR)
+
+**Gate:** The branch carries an up-to-date review workbook, `docs/pr-reviews/<branch-slug>.xlsx`,
+built from its notes file `docs/pr-reviews/<branch-slug>.json`, covering **every** file the PR
+changes (added, modified, deleted, renamed) against its base, and pushed with the work.
+
+Applies whenever a branch is review-ready — every push that completes a task, and before any PR is
+opened or updated (by the agent on request, or manually by the team). The team opens most PRs by
+hand, so the sheet must already be on the branch. Docs-only and config-only branches are not exempt.
+
+**Else:**
+
+1. Start or refresh the notes from the real diff:
+   `python3 scripts/pr-review-sheet.py --template > docs/pr-reviews/<branch-slug>.json` (first time),
+   or add/remove entries to match the current diff (later pushes).
+2. Fill the notes:
+   - `title`, and a `summary` paragraph: what the PR does and why.
+   - One entry per changed file (a glob key such as `app/src/test/screenshots/*.png` may cover a
+     group of like files) with a `summary` of *that file's* change — what changed and why, not a
+     restatement of the path.
+   - `"critical": true` plus a `review` note on every file a reviewer must look at closely, saying
+     **what** to check. Mark critical at least: behaviour that guards money, data integrity,
+     security or privacy (PIN, lock, export, sync); data model, storage, migration or repository
+     contract changes; navigation/back-stack and lifecycle changes; shared design-system or
+     `ui/theme` token changes used beyond this PR; build, dependency, Gradle or CI changes; detekt
+     baseline or lint suppressions; deleted files; anything the session flagged as a risk,
+     deviation or unverified item (e.g. a device check that could not run).
+3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
+   to `refactor/v2-migration`). The script takes the file list from `git diff <base>...HEAD`, so
+   nothing is missed. It **fails** if any changed file has no summary, if a notes key matches no
+   changed file, or if a critical file has no review focus — fix the notes, don't edit the sheet
+   by hand.
+4. Commit the `.json` and `.xlsx` together with a why-focused message, and push. When the agent
+   opens or updates the PR, link the sheet in the PR body and copy its "Review these first" list
+   into a **Critical review points** section.
+
+The workbook has a **Summary** sheet (PR title, branch, base, head, counts, the summary paragraph,
+and the critical points listed first) and a **Files** sheet (one row per file: change type, module,
+lines added/removed, summary, critical flag, review focus) with critical rows highlighted in red,
+a filter and a frozen header. Requires `openpyxl` (`python3 -m pip install openpyxl` if missing).
+
 ### Step 7.5 — Session close-out (mandatory before ending)
 
 **Gate:** Agent has explicitly reported Step 6 status and push status in the final response.
@@ -481,6 +522,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
+- PR review sheet: ✅ `docs/pr-reviews/<branch-slug>.xlsx` — `<n>` files, `<k>` critical | ❌ not built (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -491,6 +533,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
+- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff and the `.json` + `.xlsx` are in that push (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
@@ -799,6 +842,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
+- **Every PR has a review sheet:** `docs/pr-reviews/<branch-slug>.xlsx` listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine
@@ -809,6 +853,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
+- **Review sheet first:** before opening or updating a PR, (re)build `docs/pr-reviews/<branch-slug>.xlsx` (Step 7.2), push it, and link it in the PR body with a **Critical review points** section. For PRs the team opens manually, the sheet is already on the branch from Step 7.2.
 
 #### v2 migration base branch (mandatory until migration completes)
 
@@ -996,5 +1041,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
+| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook (Step 7.2) from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary |
+| `docs/pr-reviews/` | One `<branch-slug>.json` (notes) + `<branch-slug>.xlsx` (review workbook) per PR branch — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

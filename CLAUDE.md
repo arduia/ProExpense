@@ -29,6 +29,9 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **iOS compatibility** — every KMP module must declare `iosArm64()` + `iosSimulatorArm64()`;
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
+- **PR review sheet** — every PR branch carries `docs/pr-reviews/<branch-slug>.xlsx`: every changed
+  file with a summary, critical review points highlighted (AGENTS.md Step 7.2). Build it with
+  `python3 scripts/pr-review-sheet.py` from the notes JSON beside it.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

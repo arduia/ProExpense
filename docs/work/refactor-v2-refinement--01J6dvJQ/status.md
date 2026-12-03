@@ -48,7 +48,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit (Requirement audit) | ✅ | every test traced to REQ-HOME-1 R1–R6/C1–C6 or US-AUTH-4 S4 (`verification.md`) |
 | 5 | Implemented | ✅ | TD-HOME-1 steps 1–6; deviations in `implementation.md` |
 | 6 | Verified in-session | ✅ | `./gradlew verifyAll` + `:app:verifyRoborazziDevDebug` green on `91828a50`; auditor 1 high + 1 medium fixed, 1 nit accepted; device check ⚠️ (no device) |
-| 7 | Pushed | ✅ | `origin/refactor/v2-refinement` @ `04dda84e`; PR #180 opened on request |
+| 7 | Pushed | ✅ | `origin/refactor/v2-refinement` @ `04dda84e`; PR #180 opened on request, merged 2026-12-02 |
+| 7.2 | PR review sheet built (`docs/pr-reviews/<branch-slug>.xlsx`) | 🔄 | process added this session; sheet for this branch's new diff |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 
