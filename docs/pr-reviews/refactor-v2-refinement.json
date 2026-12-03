@@ -57,7 +57,7 @@
     "docs/work/_templates/status.md": {
       "summary": "Tracks the new gate in new sessions.",
       "changes": [
-        "Adds the 7.2 'PR review sheet built' row to the gate table template."
+        "Adds the 7.2 'PR review report published' row to the gate table template."
       ],
       "verdict": "ok",
       "judgment": [
@@ -68,12 +68,11 @@
       "summary": "Session tracker updates for this branch.",
       "changes": [
         "Records PR #180 as merged.",
-        "Adds the 7.2 row with the published artifact and PR #182."
+        "Relabels row 7.2 as 'PR review report published' and records PR #182 and the report counts."
       ],
       "verdict": "concern",
       "judgment": [
-        "Session tracker only, but the file still contains the private design canvas URL (S2 row), contrary to the new no-committed-URL rule — same in audit-stage-2.md and spec 16 on the base branch.",
-        "Row 7.2 is labelled with the old '.xlsx' wording although the sheet is no longer committed."
+        "Session tracker only, but the file still contains the private design canvas URL (S2 row), contrary to the new no-committed-URL rule — same in audit-stage-2.md and spec 16 on the base branch."
       ]
     },
     "scripts/pr-review-sheet.py": {
