@@ -173,7 +173,9 @@ def build_workbook(meta, files, mapping, out_path):
         ("Summary", meta["summary"]),
     ]
     for i, (label, value) in enumerate(rows, start=3):
-        ws.cell(row=i, column=1, value=label).font = Font(bold=True)
+        label_cell = ws.cell(row=i, column=1, value=label)
+        label_cell.font = Font(bold=True)
+        label_cell.alignment = Alignment(vertical="top")
         cell = ws.cell(row=i, column=2, value=value)
         cell.alignment = wrap
     row = len(rows) + 4
@@ -185,6 +187,7 @@ def build_workbook(meta, files, mapping, out_path):
         label = ws.cell(row=row, column=1, value="⚠ critical")
         label.font = Font(bold=True, color=RED_FONT)
         label.fill = red_fill
+        label.alignment = Alignment(vertical="top")
         cell = ws.cell(row=row, column=2, value=f"{path}\n{entry['review']}")
         cell.alignment = wrap
         cell.fill = red_fill
@@ -231,6 +234,14 @@ def build_workbook(meta, files, mapping, out_path):
                 cell.fill = alt_fill
     fs.freeze_panes = "C2"
     fs.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{len(files) + 1}"
+
+    # Printed or exported to PDF, each sheet fits one page wide in landscape.
+    for sheet in (ws, fs):
+        sheet.page_setup.orientation = "landscape"
+        sheet.page_setup.fitToWidth = 1
+        sheet.page_setup.fitToHeight = 0
+        sheet.sheet_properties.pageSetUpPr.fitToPage = True
+    fs.print_title_rows = "1:1"
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)
