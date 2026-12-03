@@ -40,7 +40,9 @@ short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characte
 non-empty "changes" list of bullet points (what changed in that file), plus the agent's own code-review
 judgment: "verdict" ("ok", "concern" or "blocker") and a non-empty "judgment" list of points (why it
 looks good, or the concerns raised). "critical" and "review" are optional; every critical file must say
-what the human reviewer should check. The build fails when a changed
+what the human reviewer should check. Optional "impact" lists — per file and at the top level — say
+how the change affects the rest of the project (other modules, callers, shared workflows, agents,
+product rules); leave them out when there is no such effect, and nothing is shown. The build fails when a changed
 file has no summary, or when a notes key matches no changed file — so the sheet always covers
 exactly the PR's diff.
 
@@ -187,7 +189,10 @@ def verdict_counts(rows):
 
 
 def judgment_cell(entry):
-    return VERDICTS[entry["verdict"]] + "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
+    text = VERDICTS[entry["verdict"]] + "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
+    if entry.get("impact"):
+        text += "\nProject impact:\n" + "\n".join(f"• {i.strip()}" for i in entry["impact"])
+    return text
 
 
 def summary_cell(entry):
@@ -266,6 +271,14 @@ def build_workbook(meta, files, mapping, out_path):
             row += 1
         row += 1
 
+    if meta.get("impact"):
+        ws.cell(row=row, column=1, value="Project impact").font = Font(bold=True, size=13, color=HEADER_FILL)
+        row += 1
+        for point in meta["impact"]:
+            cell = ws.cell(row=row, column=2, value=f"• {point}")
+            cell.alignment = wrap
+            row += 1
+        row += 1
     section("Review these first", critical, "No file flagged critical.", red_fill, lambda r: r["entry"]["review"])
     section(
         "Reviewer concerns",
@@ -374,6 +387,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .concern-list ul li { margin: 2px 0; }
   .concern-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
   .concern-list ul { margin: 4px 0 0; padding-left: 18px; }
+  .impact-list { margin: 0; padding-left: 20px; }
+  .impact-list li { margin: 4px 0; }
+  td.judgment .impact-label { margin-top: 6px; font-weight: 600; color: var(--navy); }
+  td.judgment.flagged .impact-label { color: var(--redink); }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
   td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 180px; max-width: 240px; overflow-wrap: anywhere; }
@@ -396,6 +413,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <button id="download" type="button" hidden>Download .xlsx</button>
   </div>
   <dl class="meta" id="meta"></dl>
+  <section id="impact-section" hidden>
+    <h2>Project impact</h2>
+    <ul class="impact-list" id="impact"></ul>
+  </section>
   <h2>Review these first</h2>
   <ul class="critical-list" id="critical"></ul>
   <h2>Reviewer concerns</h2>
@@ -430,6 +451,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     if (pair[0] === "Summary") dd.className = "summary";
     meta.appendChild(dd);
   });
+  if (data.meta.impact && data.meta.impact.length) {
+    var impact = document.getElementById("impact");
+    data.meta.impact.forEach(function (point) { impact.appendChild(el("li", point)); });
+    document.getElementById("impact-section").hidden = false;
+  }
   var critical = document.getElementById("critical");
   var flagged = data.files.filter(function (f) { return f.critical; });
   if (!flagged.length) critical.appendChild(el("li", "No file flagged critical."));
@@ -469,6 +495,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     var jl = el("ul");
     f.judgment.forEach(function (j) { jl.appendChild(el("li", j)); });
     judgment.appendChild(jl);
+    if (f.impact && f.impact.length) {
+      judgment.appendChild(el("div", "Project impact", "impact-label"));
+      var il = el("ul");
+      f.impact.forEach(function (i) { il.appendChild(el("li", i)); });
+      judgment.appendChild(il);
+    }
     tr.appendChild(judgment);
     tr.appendChild(el("td", f.review || "", "focus"));
     tr.appendChild(el("td", f.status));
@@ -526,6 +558,7 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
         "meta": {
             "title": meta["title"],
             "xlsx": xlsx_name,
+            "impact": meta.get("impact", []),
             "xlsxBase64": base64.b64encode(xlsx_path.read_bytes()).decode("ascii"),
             "facts": [
                 ["Branch", meta["branch"]],
@@ -553,6 +586,7 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 "verdict": r["verdict"],
                 "verdictLabel": VERDICTS[r["verdict"]],
                 "judgment": [j.strip() for j in r["entry"]["judgment"]],
+                "impact": [i.strip() for i in r["entry"].get("impact", [])],
                 "critical": r["critical"],
                 "review": r["entry"].get("review", ""),
             }
@@ -625,14 +659,21 @@ def main():
         judgment = entry.get("judgment")
         if not isinstance(judgment, list) or not judgment or not all(str(j).strip() for j in judgment):
             problems.append(f"'judgment' for {path} must be a non-empty list of review points")
+        impact = entry.get("impact")
+        if impact is not None and (not isinstance(impact, list) or not all(str(i).strip() for i in impact)):
+            problems.append(f"'impact' for {path} must be a list of non-empty points (or left out)")
         if entry.get("critical") and not str(entry.get("review", "")).strip():
             problems.append(f"critical file without a review focus: {path}")
+    top_impact = notes.get("impact")
+    if top_impact is not None and (not isinstance(top_impact, list) or not all(str(i).strip() for i in top_impact)):
+        problems.append("top-level 'impact' must be a list of non-empty points (or left out)")
     if problems:
         die("\n  ".join(["notes do not cover the diff exactly:", *sorted(set(problems))]))
 
     meta = {
         "title": notes["title"],
         "summary": notes["summary"],
+        "impact": [str(i).strip() for i in (notes.get("impact") or [])],
         "branch": branch,
         "base": base_ref,
         "head": git("rev-parse", "--short", args.head).strip(),

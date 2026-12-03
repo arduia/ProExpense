@@ -480,6 +480,8 @@ branches are not exempt.
    or add/remove entries to match the current diff (later pushes).
 2. Fill the notes:
    - `title`, and a `summary` paragraph: what the PR does and why.
+   - Optional top-level `impact` — a list of points on how the PR as a whole affects the **rest of
+     the project** (see "Review in project context" below). Leave it out when there is none.
    - One entry per changed file (a glob key such as `app/src/test/screenshots/*.png` may cover a
      group of like files), in this format:
      - `summary` — a **short description** of *that file's* change: one line, at most 140
@@ -492,6 +494,25 @@ branches are not exempt.
        missing tests, risk, consistency with the codebase, maintainability, security/privacy).
        At least one point, even for `ok`. Raise concerns honestly — a sheet with every file `ok`
        must mean the agent actually found nothing, not that it skipped the review.
+     - `impact` (optional) — how *this file's* change affects other parts of the project. Only
+       when there is a real effect; otherwise leave it out and nothing is shown.
+
+     **Review in project context.** Judge each change against the whole project, not only the
+     diff: what else depends on it, and what it changes for code, workflows and people outside the
+     changed files. Typical project-level effects to look for:
+     - other modules, callers or consumers of a changed symbol, contract, resource or token
+       (dependency rules, `feature:*` isolation, the iOS targets of KMP modules);
+     - shared workflows and tooling — `AGENTS.md` gates, the `pipeline` skill, `work-tracker.sh`,
+       CI, hooks — and **every agent** that follows this file (Cursor as well as Claude Code);
+     - product rules and principles — offline-first, privacy, PIN/lock behaviour, the amount limit,
+       MVP scope;
+     - existing data, user state, other open work or documents that the change makes stale.
+
+     Draw on what the session already knows — the codebase explored, the docs and stories read,
+     the tracker, earlier PRs — and run a quick targeted check (a `grep` for callers, a look at one
+     file) only where a specific effect is suspected. Do not re-survey the whole repository for
+     every PR. Mention an effect only when there is one; "no impact beyond the changed files" is
+     never written out.
 
      ```json
      "app/.../ExpenseApp.kt": {
@@ -526,10 +547,11 @@ branches are not exempt.
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
    a page showing the same review with a **Download .xlsx** button. Both are built so a reviewer
    can review the whole PR in one place:
-   - **Summary:** PR facts, verdict counts, "Review these first" (critical files and what to
-     check), then "Reviewer concerns" (every `concern`/`blocker` with its points).
+   - **Summary:** PR facts, verdict counts, "Project impact" (when the notes have one), "Review
+     these first" (critical files and what to check), then "Reviewer concerns" (every
+     `concern`/`blocker` with its points).
    - **Files table**, columns in reading order: `#`, Path, Summary of change (description, then
-     bullets), Reviewer judgment (verdict, then points), Review focus, then the bookkeeping
+     bullets), Reviewer judgment (verdict, then points, then "Project impact" points when present), Review focus, then the bookkeeping
      columns Change, Module, `+`, `−`. There is no "critical" column: critical rows are
      **highlighted red** and **sorted to the top** (blockers first, then critical files, then
      concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page

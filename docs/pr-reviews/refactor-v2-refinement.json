@@ -1,11 +1,12 @@
 {
   "title": "Add reviewer judgments to the PR review report and keep PR descriptions short",
-  "summary": "Follow-up to #182. The review report becomes the single place to review a PR: each file now carries the agent's own code-review judgment (verdict plus concerns) next to its description and bullets, critical files are highlighted red and sorted to the top instead of having a 'Critical' column, and the bookkeeping columns (change, module, lines) move to the end. AGENTS.md now keeps GitHub PR descriptions short, since the detail lives in the report.",
+  "summary": "Follow-up to #182. The review report becomes the single place to review a PR: each file carries the agent's own code-review judgment (verdict, concerns and, where it applies, how the change affects the rest of the project) next to its description and bullets. Critical files are highlighted red and sorted to the top instead of having a 'Critical' column, and the bookkeeping columns (change, module, lines) move to the end. AGENTS.md keeps GitHub PR descriptions short, since the detail lives in the report.",
   "files": {
     "AGENTS.md": {
       "summary": "Adds reviewer judgments to Step 7.2 and keeps GitHub PR descriptions short.",
       "changes": [
         "Notes format gains 'verdict' (ok / concern / blocker) and 'judgment' points, written as a reviewer, at least one point per file.",
+        "Reviewer judgments must consider the whole project ('Review in project context'), using what the session already knows; optional 'impact' points per file and per PR, shown only when there is an effect.",
         "Report layout: Summary adds verdict counts and 'Reviewer concerns'; the Files table reads path → summary → judgment → review focus → change/module/lines.",
         "No 'critical' column: critical rows are highlighted red and sorted to the top; concern/blocker judgments are amber.",
         "New rule: the GitHub PR description stays short (what/why, report link with counts, critical files one line each, verification in one line).",
@@ -18,14 +19,19 @@
         "The 'never commit artifact URLs' rule is still broken on the base branch (design canvas link in spec 16 and the session tracker)."
       ],
       "critical": true,
-      "review": "Check the new notes fields, the report column order and row ordering, and that the short-PR-description rule is what you want."
+      "review": "Check the new notes fields, the report column order and row ordering, and that the short-PR-description rule is what you want.",
+      "impact": [
+        "Changes the instructions every agent session follows (Claude Code and Cursor); Cursor can't run the publish step.",
+        "The pipeline skill's gate map and close-out block don't mention Step 7.2 yet."
+      ]
     },
     "docs/pr-reviews/README.md": {
       "summary": "Documents the judgment fields, the new report layout and the short PR description.",
       "changes": [
         "Notes fields now include verdict/judgment.",
         "Files sheet description matches the new column order and highlighting.",
-        "New section: the PR description stays short."
+        "New section: the PR description stays short.",
+        "New section: review in project context."
       ],
       "verdict": "ok",
       "judgment": [
@@ -40,6 +46,9 @@
       "verdict": "ok",
       "judgment": [
         "Gate id 7.2 unchanged, so work-tracker.sh 'check' still finds it."
+      ],
+      "impact": [
+        "Every new session's tracker gets the renamed 7.2 row; existing folders keep the old label, which 'check' still accepts (it matches the gate id)."
       ]
     },
     "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
@@ -53,9 +62,10 @@
       ]
     },
     "scripts/pr-review-sheet.py": {
-      "summary": "Adds the reviewer-judgment column and review-first row ordering to both outputs.",
+      "summary": "Adds reviewer judgment, project impact and review-first row ordering to both outputs.",
       "changes": [
         "Validates the new 'verdict' and 'judgment' fields; reports concern counts.",
+        "Supports optional 'impact' points per file (shown under 'Project impact' in the judgment cell) and for the whole PR (a 'Project impact' section on the Summary).",
         "Sorts rows: blockers, critical files, concerns, then the rest.",
         "Workbook: Summary adds verdict counts, 'Reviewer concerns' and a legend; Files columns are path, summary, judgment, review focus, then change, module, +, −; critical rows red, concern cells amber; no 'Critical' column.",
         "Page: same columns, a 'Reviewer concerns' section, a legend, tighter column widths, compact nested bullets."
@@ -69,5 +79,10 @@
       "critical": true,
       "review": "Check the row ordering key, the verdict validation, and that the page and workbook show the same columns in the same order."
     }
-  }
+  },
+  "impact": [
+    "AGENTS.md is shared by every agent, but Step 7.2 publishes with the claude-artifacts tools, which Cursor agents don't have (no artifact/MCP setup under .cursor/) — a Cursor-run PR can build the report but can't publish or link it.",
+    "The pipeline skill's gate map (.agents/skills/pipeline/references/default-workflow-fit.md) has no row for Step 7.2, so a /pipeline run doesn't say which stage builds the report; its close-out block also lacks the new review-sheet line.",
+    "Every review-ready push now needs openpyxl and an artifact publish, a cost that also lands on docs-only and tooling changes."
+  ]
 }

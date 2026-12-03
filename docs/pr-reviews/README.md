@@ -5,7 +5,7 @@ titled `PR review — <branch>`. Only the notes are committed here.
 
 | File | Where | What it is |
 |------|-------|------------|
-| `<branch-slug>.json` | committed, here | Notes the agent writes: PR title and summary, and one entry per changed file (or glob) with a short one-line `summary`, a `changes` list of bullet points, the agent's code-review `verdict` (`ok` / `concern` / `blocker`) and `judgment` points, and `critical` + `review` for the files a human reviewer must check closely. Text, so it diffs and reviews like code. |
+| `<branch-slug>.json` | committed, here | Notes the agent writes: PR title and summary, and one entry per changed file (or glob) with a short one-line `summary`, a `changes` list of bullet points, the agent's code-review `verdict` (`ok` / `concern` / `blocker`) and `judgment` points, optional `impact` points on how the change affects the rest of the project (also allowed once for the whole PR), and `critical` + `review` for the files a human reviewer must check closely. Text, so it diffs and reviews like code. |
 | `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Generated from the notes and the real `git diff <base>...HEAD`. **Summary** sheet: PR facts and the critical points first. **Files** sheet: one row per changed file — path, summary of change, reviewer judgment, review focus, then change type, module and lines added/removed. Critical rows are red and sorted to the top; concern/blocker judgments are amber. |
 | `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The artifact page: the same review in the browser (critical points first, full file table, "critical only" filter) and a **Download .xlsx** button. The workbook is embedded in the page, because artifacts do not serve `.xlsx` files — `index.html` is the only file published. |
 
@@ -37,3 +37,10 @@ Requires `openpyxl`.
 The report is where the review happens. The GitHub PR description only points to it: what the PR
 does and why in two or three sentences, the report link with its counts, the critical files one
 line each, and the verification result in one line (AGENTS.md Step 7.2, item 5).
+
+## Review in project context
+
+Judgments look past the diff: what the change does to other modules, callers, shared workflows
+(AGENTS.md gates, the pipeline skill, the tracker, CI, every agent that follows AGENTS.md) and
+product rules. The agent uses what it already knows from the session and project docs, checks only
+where a specific effect is suspected, and writes an `impact` point only when there is a real effect.
