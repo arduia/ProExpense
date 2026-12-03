@@ -496,14 +496,15 @@ branches are not exempt.
    changed file, or if a critical file has no review focus — fix the notes, never the outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
    a page showing the same review (critical points first, full file table with critical rows in
-   red, a "critical only" filter) with a **Download .xlsx** button.
+   red, a "critical only" filter) with a **Download .xlsx** button. The workbook is embedded in the
+   page, because artifacts do not serve `.xlsx` files.
 4. Publish that folder with the claude-artifacts tools:
    - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
    - **None yet:** `publish_files` with no slug, `title` = `PR review — <branch>`, `icon` =
-     `checklist`, files `index.html` and `<branch-slug>.xlsx` (as their own names); then
-     `declare_capabilities` with `{"downloads": true}` so the download button works.
-   - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, the same two
-     files, `mode: "replace"`.
+     `checklist`, one file: `index.html`; then `declare_capabilities` with `{"downloads": true}`
+     so the download button works.
+   - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, `index.html`
+     again, `mode: "replace"`.
    - The artifact is private to its owner; sharing it with reviewers is the owner's choice on
      claude.ai (these tools cannot share). **Never commit the artifact URL** — the repo is public.
 5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates

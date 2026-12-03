@@ -3,8 +3,8 @@
 PR review sheet — build the review workbook and its artifact page for every PR (AGENTS.md Step 7.2).
 
 Outputs go to build/pr-reviews/<branch-slug>/ (gitignored): <branch-slug>.xlsx and index.html, a
-page that shows the same review and offers the workbook for download. The agent publishes that
-folder as a private Claude artifact; only the notes file below is committed.
+page that shows the same review and carries the workbook for its Download button. The agent
+publishes index.html as a private Claude artifact; only the notes file below is committed.
 
 The file list comes from git, never from memory: every file changed between the PR base and HEAD
 (added, modified, deleted, renamed) gets one row. Summaries and critical flags come from a notes
@@ -35,6 +35,7 @@ Usage:
 """
 
 import argparse
+import base64
 import fnmatch
 import json
 import re
@@ -375,12 +376,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       button.hidden = false;
       button.addEventListener("click", function () {
         status.textContent = "";
-        fetch("./" + data.meta.xlsx).then(function (res) {
-          if (!res.ok) throw { message: "The workbook file is missing from this page." };
-          return res.blob();
-        }).then(function (blob) {
-          return downloads.save({ filename: data.meta.xlsx, data: blob });
-        }).then(function () {
+        var binary = atob(data.meta.xlsxBase64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        downloads.save({ filename: data.meta.xlsx, data: bytes }).then(function () {
           status.textContent = "Workbook saved.";
         }, function (err) {
           if (err && err.code === "declined") return;
@@ -397,7 +396,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 """
 
 
-def write_page(meta, files, mapping, page_path, xlsx_name):
+def write_page(meta, files, mapping, page_path, xlsx_path):
+    # Artifacts don't serve .xlsx files, so the workbook travels inside the page for its download button.
+    xlsx_name = xlsx_path.name
     counts = {}
     for status, *_ in files:
         counts[status] = counts.get(status, 0) + 1
@@ -406,6 +407,7 @@ def write_page(meta, files, mapping, page_path, xlsx_name):
         "meta": {
             "title": meta["title"],
             "xlsx": xlsx_name,
+            "xlsxBase64": base64.b64encode(xlsx_path.read_bytes()).decode("ascii"),
             "facts": [
                 ["Branch", meta["branch"]],
                 ["Base", meta["base"]],
@@ -496,7 +498,7 @@ def main():
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
     build_workbook(meta, files, mapping, out_path)
-    write_page(meta, files, mapping, out_dir / "index.html", out_path.name)
+    write_page(meta, files, mapping, out_dir / "index.html", out_path)
     flagged = sum(1 for e in mapping.values() if e.get("critical"))
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
     print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical")
