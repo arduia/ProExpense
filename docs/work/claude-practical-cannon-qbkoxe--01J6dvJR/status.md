@@ -4,10 +4,10 @@ base: refactor/v2-migration
 session: cse_01J6dvJRB85k77VXFjvCZtRV
 session_url: none (no claude.ai links in committed files, AGENTS.md Step 7.2)
 continues: none
-state: verifying
+state: done
 created: 2026-12-03T18:12Z
 updated: 2026-12-03T18:12Z
-last_commit: 7f50a02f
+last_commit: 000c4721
 ---
 
 # Status — claude/practical-cannon-qbkoxe
@@ -39,8 +39,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ✅ | Round 1: `ProMessagingServiceTest` C13/C14/R12. Round 2: `NotificationToggleTest` (6), `NotificationPermissionTest` (5), `NotificationLaunchTest` (2), `FirebasePushRegistrationTest` (4), `NotificationRouteTest` +2 |
 | 4.5 | PRD / user-story audit | ✅ | Stories updated first: REQ-NOTIF-2 R12, C13–C15, R10 wording; REQ-NOTIF-1 R1, R6, R12 wording, R11–R14, C13–C19. Every new test names its case |
 | 5 | Implemented | ✅ | Round 1: service override + manifest flag. Round 2: FcmClient seam, NotificationToggle, permission helpers, launchDestination, applyNotificationRoute, MoreFlow wiring, CI config guard |
-| 6 | Verified in-session | 🔄 | Round 2 `verifyAll` runs: detekt MaxLineLength (wrapped), detekt InjectDispatcher (injected, retrospective row added), then green; post-audit fixes added, final run in progress |
-| 7 | Pushed | ✅ | `origin/claude/practical-cannon-qbkoxe` (fix commit 7f50a02f + this tracker update) |
+| 6 | Verified in-session | ✅ | `./gradlew verifyAll` exit 0 on 000c4721 (after MaxLineLength + InjectDispatcher fixes); notifications tests 6+5+4+4+6+2+8+16+4 green; C13 and C19 checked to fail without their fixes |
+| 7 | Pushed | ✅ | `origin/claude/practical-cannon-qbkoxe`: round 1 @ 582716ea, round 2 code @ 000c4721 + this tracker update |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | `PR review — #181 claude/practical-cannon-qbkoxe` republished from this HEAD |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the session reply |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | Small change |
@@ -50,7 +50,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Round 1: ProMessagingService background payloads
 - [x] Round 2: stories, code, tests for the other six concerns
 - [x] Round 2: post-implementation UI audit (1 Medium + 2 Low, fixed: settings fallback, blocked-return message, serialized toggle)
-- [ ] Round 2: final verifyAll, push, republish report
+- [x] Round 2: final verifyAll, push, republish report
 
 ## Blockers and open questions
 
@@ -58,4 +58,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Finish verifyAll, run the post-implementation UI audit, push, republish the PR #181 report.
+None. Still needs a device: the permission dialog, the settings round trip and real FCM delivery (dummy config).
