@@ -471,8 +471,9 @@ current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/
 is gitignored); only the notes are.
 
 Applies whenever a branch is review-ready — every push that completes a task, and before any PR is
-opened or updated (by the agent on request, or manually by the team). Docs-only and config-only
-branches are not exempt.
+opened or updated (by the agent on request, or manually by the team). Every PR gets a report —
+docs-only branches included — but **documentation and comment-only changes skip the detailed
+review** (see `verdict` + `judgment` below); config, build and CI changes do not.
 
 **Else:**
 
@@ -495,6 +496,12 @@ branches are not exempt.
        missing tests, risk, consistency with the codebase, maintainability, security/privacy).
        At least one point, even for `ok`. Raise concerns honestly — a sheet with every file `ok`
        must mean the agent actually found nothing, not that it skipped the review.
+       **Skipped for docs and comment changes:** documentation files (`*.md`, `*.txt`, `*.rst`,
+       `*.adoc`, anything under `docs/`, `LICENSE*`) need only `summary` + `changes`; a code file
+       whose change touches comments only is marked `"light": true` and treated the same. These
+       rows show "Not reviewed (docs/comments)" and sort after the reviewed files. A verdict may
+       still be added to such a file when something in it needs flagging; it is then checked in
+       full. `critical` + `review` still apply (e.g. a change to this file's workflow rules).
      - `impact` (optional) — how *this file's* change affects other parts of the project. Only
        when there is a real effect; otherwise leave it out and nothing is shown.
 
@@ -542,7 +549,7 @@ branches are not exempt.
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
    to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
    work first. The script **fails** if any changed file has no summary, a summary is longer than one
-   short line, a file has no `changes` bullets, a file has no `verdict`/`judgment`, a notes key
+   short line, a file has no `changes` bullets, a code/config file has no `verdict`/`judgment`, a notes key
    matches no changed file, or a critical file has no review focus — fix the notes, never the
    outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,

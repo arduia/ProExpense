@@ -121,6 +121,43 @@ class ValidateNotesTest(unittest.TestCase):
         self.assertTrue(any("'title'" in p for p in problems))
 
 
+class LightReviewTest(unittest.TestCase):
+    """Docs and comment-only changes need a summary but no detailed review."""
+
+    def _docs_only(self, path, **extra):
+        e = {"summary": "Short description.", "changes": ["One change."]}
+        e.update(extra)
+        return notes(**{path: e})
+
+    def test_docs_file_without_verdict_passes_and_is_marked_not_reviewed(self):
+        mapping, problems = prs.validate_notes(self._docs_only("AGENTS.md"), FILES)
+        self.assertEqual(problems, [])
+        self.assertEqual(prs.effective_verdict("AGENTS.md", mapping["AGENTS.md"]), prs.SKIPPED)
+
+    def test_code_file_without_verdict_still_fails(self):
+        _, problems = prs.validate_notes(self._docs_only("app/src/main/A.kt"), FILES)
+        self.assertTrue(any("'verdict' for app/src/main/A.kt" in p for p in problems))
+
+    def test_comment_only_code_change_can_be_marked_light(self):
+        _, problems = prs.validate_notes(self._docs_only("app/src/main/A.kt", light=True), FILES)
+        self.assertEqual(problems, [])
+
+    def test_docs_file_may_still_carry_a_review(self):
+        mapping, problems = prs.validate_notes(notes(**{"AGENTS.md": entry(verdict="concern")}), FILES)
+        self.assertEqual(problems, [])
+        self.assertEqual(prs.effective_verdict("AGENTS.md", mapping["AGENTS.md"]), "concern")
+
+    def test_a_half_filled_review_on_docs_is_still_checked(self):
+        _, problems = prs.validate_notes(self._docs_only("AGENTS.md", verdict="ok"), FILES)
+        self.assertTrue(any("'judgment' for AGENTS.md" in p for p in problems))
+
+    def test_not_reviewed_rows_sort_after_reviewed_ones_and_are_counted(self):
+        mapping, _ = prs.validate_notes(self._docs_only("AGENTS.md"), FILES)
+        rows = prs.review_rows(FILES, mapping)
+        self.assertEqual(rows[-1]["path"], "AGENTS.md")
+        self.assertIn("not reviewed (docs/comments) 1", prs.verdict_counts(rows))
+
+
 class ReviewRowsTest(unittest.TestCase):
     def test_order_is_blocker_then_critical_then_concern_then_rest(self):
         mapping, _ = prs.validate_notes(

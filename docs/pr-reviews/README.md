@@ -6,7 +6,7 @@ exists), so a merged PR keeps its own review. Only the notes are committed here.
 
 | File | Where | What it is |
 |------|-------|------------|
-| `<branch-slug>.json` | committed, here | Notes the agent writes: PR title and summary, and one entry per changed file (or glob) with a short one-line `summary`, a `changes` list of bullet points, the agent's code-review `verdict` (`ok` / `concern` / `blocker`) and `judgment` points, optional `impact` points on how the change affects the rest of the project (also allowed once for the whole PR), and `critical` + `review` for the files a human reviewer must check closely. Text, so it diffs and reviews like code. |
+| `<branch-slug>.json` | committed, here | Notes the agent writes: PR title and summary, and one entry per changed file (or glob) with a short one-line `summary`, a `changes` list of bullet points, the agent's code-review `verdict` (`ok` / `concern` / `blocker`) and `judgment` points (not needed for docs files or comment-only changes, which show "Not reviewed"), optional `impact` points on how the change affects the rest of the project (also allowed once for the whole PR), and `critical` + `review` for the files a human reviewer must check closely. Text, so it diffs and reviews like code. |
 | `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Generated from the notes and the real `git diff <base>...HEAD`. **Summary** sheet: PR facts and the critical points first. **Files** sheet: one row per changed file — path, summary of change, reviewer judgment, review focus, then change type, module and lines added/removed. Critical rows are red and sorted to the top; concern/blocker judgments are amber. |
 | `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The artifact page: the same review in the browser (critical points first, full file table, "critical only" filter) and a **Download .xlsx** button. The workbook is embedded in the page, because artifacts do not serve `.xlsx` files — `index.html` is the only file published. |
 
@@ -30,7 +30,7 @@ Claude Code session. The artifact link goes in the PR body, never in a committed
 repository is public.
 
 The build fails if a changed file has no summary, a summary is longer than one short line
-(140 characters), a file has no `changes` bullets or no `verdict`/`judgment`, a notes key matches no changed file, or a
+(140 characters), a file has no `changes` bullets, a code/config file has no `verdict`/`judgment`, a notes key matches no changed file, or a
 critical file has no review focus — so the sheet always covers exactly the PR's diff. The notes
 file is excluded from its own file list. Edit the notes and rebuild; never edit the outputs.
 Requires `openpyxl`.

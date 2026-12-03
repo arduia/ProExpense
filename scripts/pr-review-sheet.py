@@ -40,7 +40,8 @@ short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characte
 non-empty "changes" list of bullet points (what changed in that file), plus the agent's own code-review
 judgment: "verdict" ("ok", "concern" or "blocker") and a non-empty "judgment" list of points (why it
 looks good, or the concerns raised). "critical" and "review" are optional; every critical file must say
-what the human reviewer should check. Optional "impact" lists — per file and at the top level — say
+what the human reviewer should check. Docs files (DOC_PATTERNS) and code changes that only touch
+comments ("light": true) need no verdict or judgment — they are shown as not reviewed in detail. Optional "impact" lists — per file and at the top level — say
 how the change affects the rest of the project (other modules, callers, shared workflows, agents,
 product rules); leave them out when there is no such effect, and nothing is shown. The build fails when a changed
 file has no summary, or when a notes key matches no changed file — so the sheet always covers
@@ -65,6 +66,30 @@ from pathlib import Path
 DEFAULT_BASE = "refactor/v2-migration"
 SUMMARY_MAX_CHARS = 140
 VERDICTS = {"ok": "✅ Looks good", "concern": "⚠️ Concern", "blocker": "❌ Blocker"}
+SKIPPED = "skipped"
+SKIPPED_LABEL = "— Not reviewed (docs/comments)"
+RAISED = ("concern", "blocker")
+# Documentation needs a summary but no detailed code review (AGENTS.md Step 7.2).
+DOC_PATTERNS = ("*.md", "*.markdown", "*.txt", "*.rst", "*.adoc", "docs/*", "LICENSE*")
+
+
+def is_doc_path(path):
+    return any(fnmatch.fnmatch(path, pattern) for pattern in DOC_PATTERNS)
+
+
+def is_light(path, entry):
+    """Docs files, or code files whose change only touches comments ("light": true)."""
+    return bool(entry.get("light")) or is_doc_path(path)
+
+
+def effective_verdict(path, entry):
+    if entry.get("verdict") in VERDICTS:
+        return entry["verdict"]
+    return SKIPPED if is_light(path, entry) else entry.get("verdict")
+
+
+def verdict_label(verdict):
+    return SKIPPED_LABEL if verdict == SKIPPED else VERDICTS[verdict]
 ROOT = Path(__file__).resolve().parent.parent
 NOTES_DIR = ROOT / "docs" / "pr-reviews"
 BUILD_DIR = ROOT / "build" / "pr-reviews"
@@ -143,10 +168,14 @@ def validate_notes(notes, files):
             )
         if not is_point_list(entry.get("changes")):
             problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
-        if entry.get("verdict") not in VERDICTS:
-            problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
-        if not is_point_list(entry.get("judgment")):
-            problems.append(f"'judgment' for {path} must be a non-empty list of review points")
+        light = is_light(path, entry)
+        if light and entry.get("verdict") is None and entry.get("judgment") is None:
+            pass  # docs or comment-only change: summary and bullets are enough
+        else:
+            if entry.get("verdict") not in VERDICTS:
+                problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
+            if not is_point_list(entry.get("judgment")):
+                problems.append(f"'judgment' for {path} must be a non-empty list of review points")
         if entry.get("impact") is not None and not is_point_list(entry.get("impact")):
             problems.append(f"'impact' for {path} must be a list of non-empty points (or left out)")
         if entry.get("critical") and not str(entry.get("review", "")).strip():
@@ -208,7 +237,11 @@ def write_template(files, title):
         "title": title,
         "summary": "",
         "files": {
-            path: {"summary": "", "changes": [""], "verdict": "ok", "judgment": [""], "critical": False, "review": ""}
+            path: (
+                {"summary": "", "changes": [""]}
+                if is_doc_path(path)
+                else {"summary": "", "changes": [""], "verdict": "ok", "judgment": [""], "critical": False, "review": ""}
+            )
             for _, path, _, _, _ in files
         },
     }
@@ -227,23 +260,36 @@ def review_rows(files, mapping):
             "module": module_of(path),
             "entry": mapping[path],
             "critical": bool(mapping[path].get("critical")),
-            "verdict": mapping[path]["verdict"],
+            "verdict": effective_verdict(path, mapping[path]),
         }
         for status, path, old, added, deleted in files
     ]
-    rows.sort(key=lambda r: (r["verdict"] != "blocker", not r["critical"], r["verdict"] != "concern", r["path"]))
+    rows.sort(
+        key=lambda r: (
+            r["verdict"] != "blocker",
+            not r["critical"],
+            r["verdict"] != "concern",
+            r["verdict"] == SKIPPED,
+            r["path"],
+        )
+    )
     return rows
 
 
 def verdict_counts(rows):
-    counts = {v: 0 for v in VERDICTS}
+    counts = {v: 0 for v in [*VERDICTS, SKIPPED]}
     for r in rows:
         counts[r["verdict"]] += 1
-    return ", ".join(f"{VERDICTS[v]} {n}" for v, n in counts.items())
+    text = ", ".join(f"{VERDICTS[v]} {counts[v]}" for v in VERDICTS)
+    if counts[SKIPPED]:
+        text += f", not reviewed (docs/comments) {counts[SKIPPED]}"
+    return text
 
 
-def judgment_cell(entry):
-    text = VERDICTS[entry["verdict"]] + "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
+def judgment_cell(entry, verdict):
+    text = verdict_label(verdict)
+    if entry.get("judgment"):
+        text += "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
     if entry.get("impact"):
         text += "\nProject impact:\n" + "\n".join(f"• {i.strip()}" for i in entry["impact"])
     return text
@@ -273,7 +319,7 @@ def build_workbook(meta, files, mapping, out_path):
     amber_fill = PatternFill("solid", fgColor=AMBER_FILL)
     rows_in_order = review_rows(files, mapping)
     critical = [r for r in rows_in_order if r["critical"]]
-    flagged = [r for r in rows_in_order if r["verdict"] != "ok"]
+    flagged = [r for r in rows_in_order if r["verdict"] in RAISED]
     counts = {}
     for status, *_ in files:
         counts[status] = counts.get(status, 0) + 1
@@ -315,7 +361,7 @@ def build_workbook(meta, files, mapping, out_path):
             ws.cell(row=row, column=2, value=empty)
             row += 1
         for r in items:
-            label = ws.cell(row=row, column=1, value=VERDICTS[r["verdict"]] if fill is amber_fill else "critical")
+            label = ws.cell(row=row, column=1, value=verdict_label(r["verdict"]) if fill is amber_fill else "critical")
             label.font = Font(bold=True, color=RED_FONT)
             label.fill = fill
             label.alignment = Alignment(vertical="top")
@@ -365,7 +411,7 @@ def build_workbook(meta, files, mapping, out_path):
             i,
             shown_path,
             summary_cell(entry),
-            judgment_cell(entry),
+            judgment_cell(entry, r["verdict"]),
             entry.get("review", ""),
             r["status"],
             r["module"],
@@ -382,7 +428,7 @@ def build_workbook(meta, files, mapping, out_path):
                     cell.font = Font(bold=True, color=RED_FONT)
             elif i % 2 == 0:
                 cell.fill = alt_fill
-            if col == 4 and r["verdict"] != "ok":
+            if col == 4 and r["verdict"] in RAISED:
                 cell.fill = amber_fill
                 cell.font = Font(bold=r["verdict"] == "blocker", color=RED_FONT)
     fs.freeze_panes = "C2"
@@ -436,6 +482,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   td.judgment .verdict { font-weight: 700; }
   td.judgment ul { margin: 4px 0 0; padding-left: 18px; }
   td.judgment.flagged { background: var(--amber) !important; color: var(--redink); }
+  td.judgment.skipped .verdict { font-weight: 400; color: var(--muted); }
   .concern-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
   .concern-list > li { background: var(--amber); border-radius: 8px; padding: 10px 12px; }
   .concern-list ul li { margin: 2px 0; }
@@ -520,7 +567,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     critical.appendChild(li);
   });
   var concerns = document.getElementById("concerns");
-  var raised = data.files.filter(function (f) { return f.verdict !== "ok"; });
+  var raised = data.files.filter(function (f) { return f.verdict === "concern" || f.verdict === "blocker"; });
   if (!raised.length) concerns.appendChild(el("li", "No concerns raised."));
   raised.forEach(function (f) {
     var li = el("li");
@@ -544,7 +591,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     f.changes.forEach(function (c) { list.appendChild(el("li", c)); });
     summary.appendChild(list);
     tr.appendChild(summary);
-    var judgment = el("td", null, f.verdict === "ok" ? "judgment" : "judgment flagged");
+    var flagged = f.verdict === "concern" || f.verdict === "blocker";
+    var judgment = el("td", null, flagged ? "judgment flagged" : (f.verdict === "skipped" ? "judgment skipped" : "judgment"));
     judgment.appendChild(el("div", f.verdictLabel, "verdict"));
     var jl = el("ul");
     f.judgment.forEach(function (j) { jl.appendChild(el("li", j)); });
@@ -638,8 +686,8 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 "summary": r["entry"]["summary"].strip(),
                 "changes": [c.strip() for c in r["entry"]["changes"]],
                 "verdict": r["verdict"],
-                "verdictLabel": VERDICTS[r["verdict"]],
-                "judgment": [j.strip() for j in r["entry"]["judgment"]],
+                "verdictLabel": verdict_label(r["verdict"]),
+                "judgment": [j.strip() for j in r["entry"].get("judgment", [])],
                 "impact": [i.strip() for i in r["entry"].get("impact", [])],
                 "critical": r["critical"],
                 "review": r["entry"].get("review", ""),
@@ -703,7 +751,7 @@ def main():
     build_workbook(meta, files, mapping, out_path)
     write_page(meta, files, mapping, out_dir / "index.html", out_path)
     flagged = sum(1 for e in mapping.values() if e.get("critical"))
-    raised = sum(1 for e in mapping.values() if e.get("verdict") != "ok")
+    raised = sum(1 for e in mapping.values() if e.get("verdict") in RAISED)
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
     print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} concern(s)")
     print(f"  artifact title: {artifact_title(branch, meta['pr'])}")
