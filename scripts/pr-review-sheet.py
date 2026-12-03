@@ -484,7 +484,11 @@ def main():
     out_dir = Path(args.out_dir) if args.out_dir else BUILD_DIR / slug
     out_path = out_dir / f"{slug}.xlsx"
     # The notes describe the PR; they are not part of the change being reviewed.
-    exclude = {str(notes_path.resolve().relative_to(ROOT))} if notes_path.resolve().is_relative_to(ROOT) else set()
+    exclude = {
+        str(p.resolve().relative_to(ROOT))
+        for p in (NOTES_DIR / f"{slug}.json", notes_path)
+        if p.resolve().is_relative_to(ROOT)
+    }
 
     base_ref = resolve_base(args.base)
     files = changed_files(base_ref, args.head, exclude)
