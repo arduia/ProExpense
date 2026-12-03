@@ -220,7 +220,7 @@
       "summary": "Toggles FCM auto-init and awaits token deletion when turned off, behind an FcmClient seam.",
       "changes": [
         "FcmClient interface (isAvailable, setAutoInitEnabled, deleteTokenBlocking) with a FirebaseFcmClient implementation.",
-        "Turning off awaits deleteToken (Tasks.await on Dispatchers.IO), so a failure surfaces as a registration failure (REQ-NOTIF-1 R6, R10).",
+        "Turning off awaits deleteToken (Tasks.await on an injected IO dispatcher), so a failure surfaces as a registration failure (REQ-NOTIF-1 R6, R10).",
         "No FCM call at all when no FirebaseApp exists.",
         "Verified by FirebasePushRegistrationTest (4)."
       ],
@@ -790,9 +790,10 @@
       ]
     },
     ".agents/skills/kotlin-lint-style/lint-retrospective.md": {
-      "summary": "Two rows: detekt analyzer crash on a Task→coroutine bridge; ktlint/detekt line-wrap conflict.",
+      "summary": "Three rows: detekt analyzer crash, ktlint/detekt line-wrap conflict, and InjectDispatcher.",
       "changes": [
-        "Two rows: detekt analyzer crash on a Task→coroutine bridge; ktlint/detekt line-wrap conflict."
+        "Two rows: detekt analyzer crash on a Task→coroutine bridge; ktlint/detekt line-wrap conflict.",
+        "InjectDispatcher: take the dispatcher as a defaulted constructor parameter instead of Dispatchers.IO inline."
       ]
     },
     ".claude/settings.json": {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.google.android.gms.tasks.Tasks
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -34,10 +35,11 @@ class FirebaseFcmClient(
 /** Toggles FCM auto-init; turning off also deletes the token so the device stops receiving (R6). */
 class FirebasePushRegistration(
     private val client: FcmClient,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : PushRegistration {
     override suspend fun setActive(active: Boolean) {
         if (!client.isAvailable()) return
         client.setAutoInitEnabled(active)
-        if (!active) withContext(Dispatchers.IO) { client.deleteTokenBlocking() }
+        if (!active) withContext(ioDispatcher) { client.deleteTokenBlocking() }
     }
 }
