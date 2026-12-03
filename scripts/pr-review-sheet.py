@@ -15,16 +15,26 @@ file the agent writes, docs/pr-reviews/<branch-slug>.json:
       "summary": "One paragraph on what the PR does and why.",
       "files": {
         "app/src/main/.../ExpenseApp.kt": {
-          "summary": "Adds the showNotifications overlay flag and renders the screen.",
+          "summary": "Shows the Notifications overlay from Home.",
+          "changes": [
+            "Adds a saveable showNotifications flag.",
+            "Renders NotificationsScreen above Home while the flag is set.",
+            "Hides it while the app is PIN-locked."
+          ],
           "critical": true,
           "review": "Overlay is hidden while PIN-locked; check the lock condition."
         },
-        "app/src/test/screenshots/*.png": {"summary": "Recorded Roborazzi baselines."}
+        "app/src/test/screenshots/*.png": {
+          "summary": "Recorded Roborazzi baselines.",
+          "changes": ["Empty and populated states, light and dark."]
+        }
       }
     }
 
-Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). "critical" and
-"review" are optional; every critical file must say what to review. The build fails when a changed
+Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). Each entry has a
+short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characters) and a
+non-empty "changes" list of bullet points (what changed in that file). "critical" and "review" are
+optional; every critical file must say what to review. The build fails when a changed
 file has no summary, or when a notes key matches no changed file — so the sheet always covers
 exactly the PR's diff.
 
@@ -45,6 +55,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_BASE = "refactor/v2-migration"
+SUMMARY_MAX_CHARS = 140
 ROOT = Path(__file__).resolve().parent.parent
 NOTES_DIR = ROOT / "docs" / "pr-reviews"
 BUILD_DIR = ROOT / "build" / "pr-reviews"
@@ -132,9 +143,16 @@ def write_template(files, title):
     skeleton = {
         "title": title,
         "summary": "",
-        "files": {path: {"summary": "", "critical": False, "review": ""} for _, path, _, _, _ in files},
+        "files": {
+            path: {"summary": "", "changes": [""], "critical": False, "review": ""} for _, path, _, _, _ in files
+        },
     }
     print(json.dumps(skeleton, indent=2, ensure_ascii=False))
+
+
+def summary_cell(entry):
+    """Short description, then one bullet per change."""
+    return entry["summary"].strip() + "\n" + "\n".join(f"• {c.strip()}" for c in entry["changes"])
 
 
 def build_workbook(meta, files, mapping, out_path):
@@ -224,7 +242,7 @@ def build_workbook(meta, files, mapping, out_path):
             module_of(path),
             added,
             deleted,
-            entry["summary"],
+            summary_cell(entry),
             "YES" if is_critical else "",
             entry.get("review", ""),
         ]
@@ -289,6 +307,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   td.focus { min-width: 240px; }
   td.num { text-align: right; white-space: nowrap; }
   .old { display: block; color: var(--muted); font-weight: 400; }
+  td.summary-cell { min-width: 320px; }
+  td.summary-cell .lead { font-weight: 600; }
+  td.summary-cell ul { margin: 4px 0 0; padding-left: 18px; }
+  td.summary-cell li { margin: 2px 0; }
 </style>
 </head>
 <body>
@@ -353,7 +375,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     tr.appendChild(el("td", f.module));
     tr.appendChild(el("td", f.added, "num"));
     tr.appendChild(el("td", f.deleted, "num"));
-    tr.appendChild(el("td", f.summary));
+    var summary = el("td", null, "summary-cell");
+    summary.appendChild(el("div", f.summary, "lead"));
+    var list = el("ul");
+    f.changes.forEach(function (c) { list.appendChild(el("li", c)); });
+    summary.appendChild(list);
+    tr.appendChild(summary);
     tr.appendChild(el("td", f.critical ? "YES" : "", "flag"));
     tr.appendChild(el("td", f.review || "", "focus"));
     rows.appendChild(tr);
@@ -428,7 +455,8 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 "module": module_of(path),
                 "added": added,
                 "deleted": deleted,
-                "summary": mapping[path]["summary"],
+                "summary": mapping[path]["summary"].strip(),
+                "changes": [c.strip() for c in mapping[path]["changes"]],
                 "critical": bool(mapping[path].get("critical")),
                 "review": mapping[path].get("review", ""),
             }
@@ -481,8 +509,16 @@ def main():
     if unused:
         problems.append("notes keys that match no changed file (stale?):\n    " + "\n    ".join(unused))
     for path, entry in mapping.items():
-        if not str(entry.get("summary", "")).strip():
+        summary = str(entry.get("summary", "")).strip()
+        if not summary:
             problems.append(f"empty summary for {path}")
+        elif "\n" in summary or len(summary) > SUMMARY_MAX_CHARS:
+            problems.append(
+                f"summary for {path} must be one short line (≤ {SUMMARY_MAX_CHARS} chars); put details in 'changes'"
+            )
+        changes = entry.get("changes")
+        if not isinstance(changes, list) or not changes or not all(str(c).strip() for c in changes):
+            problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
         if entry.get("critical") and not str(entry.get("review", "")).strip():
             problems.append(f"critical file without a review focus: {path}")
     if problems:

@@ -481,8 +481,22 @@ branches are not exempt.
 2. Fill the notes:
    - `title`, and a `summary` paragraph: what the PR does and why.
    - One entry per changed file (a glob key such as `app/src/test/screenshots/*.png` may cover a
-     group of like files) with a `summary` of *that file's* change — what changed and why, not a
-     restatement of the path.
+     group of like files), in this format:
+     - `summary` — a **short description** of *that file's* change: one line, at most 140
+       characters, saying what the change is (not a restatement of the path).
+     - `changes` — a **list of bullet points**, one per concrete change in that file (what was
+       added, changed or removed, and why where it isn't obvious). At least one bullet.
+
+     ```json
+     "app/.../ExpenseApp.kt": {
+       "summary": "Shows the Notifications overlay from Home.",
+       "changes": [
+         "Adds a saveable showNotifications flag.",
+         "Renders NotificationsScreen above Home while the flag is set.",
+         "Hides it while the app is PIN-locked."
+       ]
+     }
+     ```
    - `"critical": true` plus a `review` note on every file a reviewer must look at closely, saying
      **what** to check. Mark critical at least: behaviour that guards money, data integrity,
      security or privacy (PIN, lock, export, sync); data model, storage, migration or repository
@@ -492,11 +506,13 @@ branches are not exempt.
      deviation or unverified item (e.g. a device check that could not run).
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
    to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
-   work first. The script **fails** if any changed file has no summary, if a notes key matches no
-   changed file, or if a critical file has no review focus — fix the notes, never the outputs. It
+   work first. The script **fails** if any changed file has no summary, a summary is longer than one
+   short line, a file has no `changes` bullets, a notes key matches no changed file, or a critical
+   file has no review focus — fix the notes, never the outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
    a page showing the same review (critical points first, full file table with critical rows in
-   red, a "critical only" filter) with a **Download .xlsx** button. The workbook is embedded in the
+   red, a "critical only" filter) with a **Download .xlsx** button. In both, each file's "Summary
+   of change" shows the short description first, then its bullet points. The workbook is embedded in the
    page, because artifacts do not serve `.xlsx` files.
 4. Publish that folder with the claude-artifacts tools:
    - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
