@@ -501,7 +501,7 @@ branches are not exempt.
 4. Publish that folder with the claude-artifacts tools:
    - Find the branch's artifact: `list_artifacts` with `query` = `PR review — <branch>`.
    - **None yet:** `publish_files` with no slug, `title` = `PR review — <branch>`, `icon` =
-     `checklist`, one file: `index.html`; then `declare_capabilities` with `{"downloads": true}`
+     `checklist`, one file: `index.html`; then `declare_capabilities` with `{"downloads": {}}`
      so the download button works.
    - **Exists:** `publish_files` with its `slug`, `base_version` from `get_artifact`, `index.html`
      again, `mode: "replace"`.
