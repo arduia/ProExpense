@@ -49,7 +49,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 5 | Implemented | ✅ | TD-HOME-1 steps 1–6; deviations in `implementation.md` |
 | 6 | Verified in-session | ✅ | `./gradlew verifyAll` + `:app:verifyRoborazziDevDebug` green on `91828a50`; auditor 1 high + 1 medium fixed, 1 nit accepted; device check ⚠️ (no device) |
 | 7 | Pushed | ✅ | `origin/refactor/v2-refinement` @ `04dda84e`; PR #180 opened on request, merged 2026-12-02 |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | report refreshed with reviewer judgments — 8 files, 3 critical, 4 concerns; notes `docs/pr-reviews/refactor-v2-refinement.json`; PR #182 (review-report process) opened on request |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | report concerns addressed (per-PR artifacts, CI tests, no committed links, tracker gate dates); notes `docs/pr-reviews/refactor-v2-refinement.json`; #180 and #182 merged |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 
