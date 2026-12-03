@@ -172,6 +172,32 @@ class ResolvedTest(unittest.TestCase):
         self.assertIn("Resolved by agent:", cell)
         self.assertIn("Fixed X by Y.", cell)
 
+    def test_page_carries_resolved_points_for_its_section(self):
+        mapping = {"a.kt": entry(resolved=["Fixed X by Y."])}
+        with tempfile.TemporaryDirectory() as tmp:
+            xlsx = Path(tmp) / "r.xlsx"
+            xlsx.write_bytes(b"x")
+            page = Path(tmp) / "index.html"
+            prs.write_page(PageTest()._meta(), [("Added", "a.kt", None, 1, 0)], mapping, page, xlsx)
+            html = page.read_text(encoding="utf-8")
+        data = json.loads(re.search(r'<script id="review-data" type="application/json">(.*?)</script>', html, re.S).group(1))
+        self.assertEqual(data["files"][0]["resolved"], ["Fixed X by Y."])
+        self.assertIn(["Resolved by agent", "1"], data["meta"]["facts"])
+        self.assertIn('id="resolved-section"', html)
+
+    @unittest.skipUnless(HAS_OPENPYXL, "openpyxl not installed")
+    def test_workbook_summary_lists_resolved_points(self):
+        from openpyxl import load_workbook
+
+        mapping, _ = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed X by Y."])}), FILES)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "r.xlsx"
+            prs.build_workbook(PageTest()._meta(), FILES, mapping, out)
+            summary = load_workbook(out)["Summary"]
+        values = [c.value for row in summary.iter_rows() for c in row if c.value]
+        self.assertIn("Resolved by agent", values)
+        self.assertTrue(any(isinstance(v, str) and "AGENTS.md" in v and "Fixed X by Y." in v for v in values))
+
     def test_resolved_alone_does_not_count_as_an_open_concern(self):
         mapping, _ = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed."])}), FILES)
         rows = prs.review_rows(FILES, mapping)
