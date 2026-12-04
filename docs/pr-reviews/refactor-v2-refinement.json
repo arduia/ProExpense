@@ -4,7 +4,8 @@
   "impact": [
     "Pipeline stage 2 gets heavier: each screen now needs stress-variant artboards, annotations and a design report before review.",
     "Implementation follows the annotated behaviours and edge cases as binding and tests them (AGENTS.md Step 2.1, design-spec-to-compose); designed stress variants get Roborazzi tests.",
-    "The skill draws on the Design canvas (claude-artifacts tools), which Cursor agents don't have — the same limit stage 2 already had."
+    "The skill draws on the Design canvas (claude-artifacts tools), which Cursor agents don't have — the same limit stage 2 already had.",
+    "CI gains a canvas-export job that installs Chromium on every push and PR."
   ],
   "files": {
     ".agents/skills/README.md": {
@@ -19,7 +20,8 @@
         "Inputs in any form; outputs refined images with stress variants, annotated images, a design report and product-concern annotations.",
         "Ten-step process: take in, gather context, inventory, align, stress-test, audit, resolve concerns under control (max two rounds), annotate product concerns, export, report.",
         "Annotations cover only what a mockup can't show (behaviour, edge cases, state changes, failures, rules, privacy) and only on the components that have them; layout and tokens stay in the spec's own sections.",
-        "Stress matrix (compact, expanded, landscape, font 200%, long content, RTL) and a quality bar checked before hand-over."
+        "Stress matrix (compact, expanded, landscape, font 200%, long content, RTL) and a quality bar checked before hand-over.",
+        "Stress-test step explains that artboards are fixed-size: a width, orientation or font scale is only checked if an artboard is drawn for it."
       ],
       "critical": true,
       "review": "Check the annotation scope (product concerns only, components that need it), the stress matrix and the quality bar, and the 'under control' rule for design concerns."
@@ -116,25 +118,68 @@
     "scripts/canvas-render/README.md": {
       "summary": "Documents the artboard export script.",
       "changes": [
-        "New 'Exporting Design canvas artboards' section."
+        "New 'Exporting Design canvas artboards' section.",
+        "Documents the fixed-size behaviour and the tests."
       ]
     },
     "scripts/canvas-render/export-artboards.js": {
       "summary": "New script: export static Design canvas artboards to PNG.",
       "changes": [
         "Flattens each .dc.html (helmet + x-dc body) to HTML and screenshots it at the size in its data-props $preview (parsed as JSON), 2x, after fonts load.",
-        "Fails per file on template features it can't render ({{ }}, sc-if, sc-for, dc-import); --size and --scale overrides."
+        "Fails per file on template features it can't render ({{ }}, sc-if, sc-for, dc-import); --size and --scale overrides.",
+        "Exports flatten/parseArgs/exportArtboards for tests; runs the CLI only when executed directly.",
+        "Header documents that artboards are fixed-size and don't reflow."
       ],
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "Open: no automated test — adding one needs Playwright/Chromium in CI, a new CI dependency, so it's for you to decide. Proposed default: keep the manual check (export the Notifications canvas) until the first real stage-2 run.",
-        "Fixed-size artboards don't reflow under --size; the skill has each stress variant authored at its own size, so that's by design."
+        "Covered by 7 tests (parsing, guard, arguments, one real PNG export) in CI; a mutation check (swapping width and height) fails 3 of them.",
+        "Fixed-size artboards are by design (your decision); the limit is documented in the script, its README and the skill."
       ],
       "critical": true,
       "review": "Check the flattening (helmet → head, body only) and the static-artboard guard.",
       "resolved": [
-        "The artboard size was read with a regex that only matched 'width' before 'height' in $preview → now parsed from data-props as JSON; an artboard with the keys swapped exports at its real 360×640, and the existing artboards still export at 390×844."
+        "The artboard size was read with a regex that only matched 'width' before 'height' in $preview → parsed from data-props as JSON; an artboard with the keys swapped exports at its real 360×640.",
+        "No automated test → added node:test tests (incl. one real export) and a canvas-export CI job, as you decided.",
+        "Fixed-size artboards don't reflow under --size → kept by your decision, and the effect (crop / blank space; a width is only seen if an artboard is drawn for it) is documented where the agent reads it: the skill's stress-test step, the script header and the README."
       ]
+    },
+    "scripts/canvas-render/test/export-artboards.test.js": {
+      "summary": "New tests for the artboard exporter.",
+      "changes": [
+        "flatten: helmet → head, $preview in any key order, entity decoding, missing/invalid size, template-feature guard.",
+        "parseArgs: flags before or after the paths.",
+        "One real export of the fixture to PNG, checking the 2x size (skipped without Playwright)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "7 tests pass locally; the real export test runs in CI where Playwright and Chromium are installed."
+      ]
+    },
+    "scripts/canvas-render/test/fixtures/Static.dc.html": {
+      "summary": "Static artboard fixture for the export test.",
+      "changes": [
+        "200×120 artboard, $preview keys in height-first order, entities in data-props."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Small and static; exercises the key-order and entity paths."
+      ]
+    },
+    ".github/workflows/build-test.yml": {
+      "summary": "New canvas-export CI job runs the exporter's tests.",
+      "changes": [
+        "Node 22, installs scripts/canvas-render's pinned dependencies and Chromium, runs node --test test/*.test.js."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Separate job, so it doesn't slow the Android verify job; it adds about 1–2 minutes for the Chromium download.",
+        "Uses the Playwright version pinned in scripts/canvas-render/package.json (1.56.1), older than the 1.63 used locally; the APIs used are stable across both."
+      ],
+      "impact": [
+        "Every push and PR to refactor/v2-migration (and cursor/** branches) now also runs this job."
+      ],
+      "critical": true,
+      "review": "Check you accept a Chromium download in CI and the pinned Playwright version."
     }
   }
 }
