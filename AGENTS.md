@@ -226,7 +226,10 @@ with `status.md` and `implementation.md`).
 **in full** and is following it for the rest of the session.
 
 **Else:** Open the screen markdown and every listed state PNG under
-`design-system-spec/screenshots/screens/`, then read the skill file before Step 3.
+`design-system-spec/screenshots/screens/`, then read the skill file before Step 3. When the spec has
+a `## Annotations` section (written by `design-spec-refinement`), its rules for size, content, font
+scale, width and orientation are **binding** for the implementation. When the design arrives raw
+(a mockup, an image, a description), run `design-spec-refinement` first.
 Do not implement spec-backed UI from memory or general Compose knowledge alone.
 If no entry exists in `design-system-spec/screens/`, add or extend the spec before implementing.
 
@@ -827,6 +830,7 @@ For every new or materially changed Compose screen, follow this order. Full skil
 
 | Step | When | Skill | Path |
 |------|------|-------|------|
+| **0 — Refine** | A raw design arrives (spec draft, mockup image, canvas, sketch, description) — always in pipeline stage 2, after the first design is drawn from the requirement | Design spec refinement → annotated design spec (refined images incl. stress variants, design report, per-component annotations) | [`.agents/skills/design-spec-refinement/SKILL.md`](.agents/skills/design-spec-refinement/SKILL.md) |
 | **1 — Build** | New or materially changed Compose screen | Design spec → Compose | [`.agents/skills/design-spec-to-compose/SKILL.md`](.agents/skills/design-spec-to-compose/SKILL.md) |
 | **2 — Polish** | Affordances, animations, navigation transitions feel abrupt or static | Motion, navigation & interaction polish | [`.agents/skills/compose-motion-polish/SKILL.md`](.agents/skills/compose-motion-polish/SKILL.md) |
 | **3 — Audit** | Twice: (a) planning (8-step Step 3), advisory, whenever the change has UI/UX impact; (b) visual verification (8-step Step 6 / G5), after Roborazzi is green and before push. Also on request. | Compose product auditor | [`.agents/skills/compose-product-auditor/SKILL.md`](.agents/skills/compose-product-auditor/SKILL.md) |
@@ -1122,6 +1126,7 @@ docs take precedence** when they conflict with a skill.
 | **`compose-motion-polish`** | **Step 2 — Touch targets, ripple/press feedback, motion tokens, navigation transitions** |
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
+| **`design-spec-refinement`** | **Raw design → annotated design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, per-component annotations; resolves concerns under control. Mandatory in pipeline stage 2** |
 | `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement → screen design → technical design → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
@@ -1160,6 +1165,8 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `design-system-spec/` | **Authoritative screen specs** (markdown + PNGs + component specs + tokens) |
 | Claude Design project **"Pro Expense - Finance Tracker"** | Hi-Fi mockup canvas mirroring `design-system-spec/` — find it via the design-sync tool's project listing (matched by name, scoped to the maintainer's account); no link is committed here since this repo is public |
 | Claude Design project **"Pro Expense - Finance Tracker"** (canvas variant) | A second, same-named Claude Design project — regular canvas type, not the design-system project above, so it does **not** appear in the design-sync tool's project listing; only reachable via a maintainer-shared link. Holds `Hi-Fi Variant - Blue Banking.html` (`variant-blue-*.jsx` sources) — **the adopted visual system**: `design-system-spec/tokens.md` is derived from it, and where a screen spec's visuals conflict with this canvas, the canvas wins (see `design-system-spec/screens/README.md`); no link is committed here since this repo is public |
+| `.agents/skills/design-spec-refinement/` | Step 0 — Raw design → annotated design spec (pipeline stage 2); templates for annotations and the design report |
+| `scripts/canvas-render/export-artboards.js` | Exports static Design canvas artboards (`.dc.html`) to PNG — used by `design-spec-refinement` and pipeline stage 2 |
 | `.agents/skills/design-spec-to-compose/` | Step 1 — Design spec → Compose workflow |
 | `.agents/skills/compose-motion-polish/` | Step 2 — Motion, navigation transitions, interaction affordances |
 | `.agents/skills/compose-product-auditor/` | Step 3, twice — planning advisory pass + pre-push visual-verification Compose product/UX auditor |

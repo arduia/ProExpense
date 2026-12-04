@@ -28,11 +28,31 @@
 
 <Title of the live Design canvas; its link is in the agent's message at this gate. Comments there count as change requests.>
 
+## 4a. Stress variants
+
+| Variant | Image | Result |
+|---------|-------|--------|
+| compact 360×640 | ![](design/<screen>-<state>-compact.png) | <holds / what changed> |
+| expanded 800×1280 | | |
+| landscape 844×390 | | |
+| font 200% | | |
+| long content | | |
+| RTL (if relevant) | | |
+
+## 4b. Refinement — changes from the raw design and concerns
+
+| # | Change or concern | Why / source | Resolution (✅ resolved and re-rendered · ❓ open, see §7) |
+|---|-------------------|--------------|------------------------------------------------------------|
+
+## 4c. Annotations
+
+<Summary table: component → maps to → key rules. Full annotations are in the screen spec's `## Annotations` section; the full design report is `design/design-report.md`.>
+
 ## 5. Design-system delta
 
 <New or changed components and tokens with justification, or "none".>
 
-## 6. Auditor verdict (`compose-product-auditor`, planning mode)
+## 6. Auditor verdict (`compose-product-auditor`, planning mode, run inside `design-spec-refinement`)
 
 <Findings and what was done about each, or "clean".>
 

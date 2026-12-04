@@ -58,6 +58,14 @@ they must share it in code — read the dp from tokens, read *what lines up* fro
 
 ### Step 0 — Scope the screen
 
+If the input is a **raw design** (mockup image, canvas, sketch, description, or a spec without a
+`## Annotations` section for a new screen), run the
+[`design-spec-refinement`](../design-spec-refinement/SKILL.md) skill first and build from its
+annotated spec. When `## Annotations` exists, treat it as **binding**: size, content, font-scale,
+width/orientation, state and accessibility rules are implemented as written, and each designed
+stress variant (`*-compact`, `*-expanded`, `*-landscape`, `*-font200`, `*-long`) gets a
+Roborazzi test where the screen's layout can change.
+
 From the screen markdown, list:
 
 - **States** — every `###` under `## States` and `## Edge cases` (each maps to a preview + screenshot)

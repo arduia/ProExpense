@@ -81,3 +81,15 @@ usually means a missing dependency file or a stale `variant-blue-app.jsx` render
 strip).
 
 Then compare directly against the matching Roborazzi PNG in `app/src/test/screenshots/`.
+
+## Exporting Design canvas artboards
+
+`export-artboards.js` renders static Design canvas artboards (`.dc.html`, as used in pipeline stage
+2 and by the `design-spec-refinement` skill) to PNG at each artboard's declared `$preview` size, 2x:
+
+```bash
+node scripts/canvas-render/export-artboards.js <dir-with-.dc.html> <out-dir> [--scale 2] [--size 390x844]
+```
+
+Artboards must be static (no `{{holes}}`, `<sc-if>`, `<sc-for>` or `<dc-import>`); the script fails
+on any that aren't. Uses the pre-installed Playwright and Chromium.

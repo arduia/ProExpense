@@ -9,9 +9,10 @@ project** so the repo holds the durable record.
 | | |
 |---|---|
 | **IN** | The approved business requirement |
-| **OUT** | Design canvas (artboard per state/theme), the same screens fetched as images, screen specs in `design-system-spec/screens/`, any component/token additions; `audit-stage-2.md` when gated |
+| **OUT** | The **annotated design spec**: refined Design canvas (artboard per state/theme plus stress variants), the same screens fetched as images, screen specs in `design-system-spec/screens/` with a `## Annotations` section for every component, the design report, any component/token additions; `audit-stage-2.md` when gated |
 | **Gate** | audit → approval unless bypassed. **Skippable** when the change has no UI/UX impact. |
-| **Default gates attached** | Step 2.1 (spec skill), Step 3 UI/UX part (UX lens, `compose-product-auditor` planning pass) |
+| **Default gates attached** | Step 2.1 (spec skill), Step 3 UI/UX part (UX lens, `compose-product-auditor` planning pass — run inside the `design-spec-refinement` skill) |
+| **Skill** | [`design-spec-refinement`](../../design-spec-refinement/SKILL.md) — mandatory, steps 7–9 below |
 
 ## Process
 
@@ -34,14 +35,18 @@ project** so the repo holds the durable record.
 6. **Write or update the screen spec(s)** in the existing `design-system-spec/screens/` format:
    states, behaviour, component composition, applied tokens, edge/error states; every behaviour
    traced to a requirement or case ID.
-7. **Audit the design.** Run the `compose-product-auditor` skill in **planning mode**; fix what it
-   finds (cropped/fixed-width content, scroll rows without an edge affordance, inconsistent
-   affordances, stale state, accessibility and i18n risks) and record the verdict.
-8. **Fetch the screens into the project.** Export each relevant artboard as an image to
-   `docs/work/<session>/design/<screen>-<state>-<theme>.png` so the audit document can embed them.
-   (The export mechanism is not yet proven — prove it on one screen first; see the design doc's
-   open items.)
-9. **Self-review** against the Definition of ready.
+7. **Refine and annotate — invoke the `design-spec-refinement` skill** (mandatory) on the canvas and
+   draft spec(s) from steps 5–6, with the requirement as context. Follow it in full: align the
+   design with the project context and existing implementations, stress-test it (compact,
+   expanded, landscape, 200% font, long content, RTL), run the `compose-product-auditor` planning
+   pass, **resolve the concerns under control** in the design (re-rendering each fix; at most two
+   rounds), annotate every component in the spec's `## Annotations` section, and write the design
+   report. Concerns that need the requester stay open as questions with proposed defaults.
+8. **Fetch the screens into the project.** Export every state and stress artboard with
+   `node scripts/canvas-render/export-artboards.js <artboard-dir> docs/work/<session>/design/`
+   (named `<screen>-<state>-<theme>.png` and `<screen>-<state>-<variant>.png`) so the audit
+   document can embed them; the design report goes to `docs/work/<session>/design/design-report.md`.
+9. **Self-review** against the Definition of ready and the skill's quality bar.
 10. **Present or proceed.** Gated: write `audit-stage-2.md` and stop. Bypassed: continue, keeping the
     same content in the screen spec's Assumptions & sources. Either way, once the designs are final,
     promote the images (see After approval).
@@ -54,8 +59,10 @@ Claude session, never committed, because this repository is public); state image
 each traceable to the case(s) it shows; screen specs + the screens index row; design-system delta
 (new/changed components and tokens with justification, or "none"); behaviour and content
 (interactions, validation rules and messages, empty states, copy, accessibility notes); a **coverage
-map** (every user-visible requirement and case → the state that shows it); Assumptions & sources;
-Open questions with proposed defaults.
+map** (every user-visible requirement and case → the state that shows it); **stress variants** and
+their results; **annotations** for every UI component (`## Annotations` in the spec, from the skill's
+template); the **design report** (changes from the raw design, component inventory, concerns
+resolved and open); Assumptions & sources; Open questions with proposed defaults.
 
 ## Definition of ready
 
@@ -66,7 +73,11 @@ Open questions with proposed defaults.
       for regressions.
 - [ ] Navigation in and out is defined.
 - [ ] Styling intent is expressed as tokens, nothing hardcoded.
-- [ ] The planning-mode `compose-product-auditor` pass ran; findings fixed or listed.
+- [ ] The `design-spec-refinement` skill ran in full: stress variants drawn and checked, the
+      planning-mode `compose-product-auditor` pass ran, concerns under control resolved and
+      re-rendered, the rest listed as open questions with defaults.
+- [ ] Every UI component has a specific annotation (size, content, font scale, width and
+      orientation, states, accessibility) in the spec's `## Annotations` section.
 - [ ] Specs and the screens index updated; assumptions sourced; open questions have defaults.
 
 ## Audit document — `audit-stage-2.md`
@@ -82,7 +93,7 @@ as comments on the canvas.
 ## After approval
 
 1. Re-fetch the artboards if the canvas changed during review.
-2. Promote the images into `design-system-spec/screenshots/screens/`; write or update the screen
+2. Promote the images (states and stress variants) into `design-system-spec/screenshots/screens/`; write or update the screen
    specs and the screens index in `design-system-spec/screens/`; name the canvas by its title in the
    spec — **never commit its link** (public repository; AGENTS.md keeps claude.ai links out of the
    repo). The link lives in the Claude session and the canvas owner's artifact list.

@@ -57,7 +57,7 @@ bash scripts/setup-android-toolchain.sh    # one-time toolchain setup (fresh env
 ## Skills
 
 Project Compose workflow skills live under `.agents/skills/`
-(`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
+(`design-spec-refinement`, `design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
 official Android skills. `kotlin-lint-style` is cross-cutting — read it before/while editing
 any `.kt` file to avoid ktlint/detekt failures. AGENTS.md and the product docs take
 precedence when a skill conflicts.
