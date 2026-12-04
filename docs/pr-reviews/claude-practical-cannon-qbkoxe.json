@@ -1134,6 +1134,10 @@
       "summary": "Refined spec images for the More Notifications row (light, dark, annotated ①–④).",
       "changes": [
         "Copies of the Roborazzi renders; annotated crop with markers."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Spec images match the recorded baselines; annotated markers line up with the Notifications row."
       ]
     }
   },
