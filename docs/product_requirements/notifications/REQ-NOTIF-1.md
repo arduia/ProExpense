@@ -41,7 +41,7 @@ file locally to deliver real messages.
 |----|-------------|
 | R1 | The app shall build with the Firebase Messaging SDK and the committed dummy `google-services.json` for both `dev` (`com.arduia.expense.dev`) and `production` (`com.arduia.expense`) flavors. A real config goes in a variant folder (`app/src/<variant>/google-services.json`), which git ignores; CI shall fail if the committed root file is not the dummy. |
 | R2 | The system shall keep FCM auto-init disabled and make no FCM registration while Notifications is off; Firebase Analytics collection shall be deactivated. |
-| R3 | The More → Settings list shall show a "Notifications" toggle row, off on first use, whose state persists across restarts. |
+| R3 | The More → Settings list shall show a "Notifications" toggle row, off on first use, whose state persists across restarts. The whole row is the toggle's touch target, and the row matches its neighbours' height. |
 | R4 | Turning the toggle on shall, on Android 13+ without the permission, request `POST_NOTIFICATIONS`; granted (or not needed below Android 13) → the setting turns on and FCM auto-init is enabled. |
 | R5 | If the permission is denied, the setting shall stay off and the app shall show "Allow notifications in system settings to turn this on." |
 | R6 | Turning the toggle off shall persist off, disable FCM auto-init and delete the FCM token, waiting for the deletion so a failure is reported as a registration failure (R10). |
@@ -77,6 +77,7 @@ file locally to deliver real messages.
 | C17 | Activity launched with destination; then recreated | Routed on launch; not again on recreate | R13 |
 | C19 | Toggle off then on quickly, deletion slow | The off's deletion finishes before the on re-enables auto-init | R14 |
 | C18 | Committed `app/google-services.json` replaced by a non-dummy file | CI check fails | R1 |
+| C20 | Tap the "Notifications" label, not the switch | Toggle flips; the row is as tall as the Theme row above it | R3 |
 
 ## Non-functional constraints
 

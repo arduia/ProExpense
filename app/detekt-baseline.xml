@@ -120,7 +120,6 @@
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("currency", ProIconGlyph.Budget, "Currency", value = "USD", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("language", ProIconGlyph.Note, "Language", value = "English", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("pin", ProIconGlyph.Eye, "PIN authentication", value = "Off", kind = MoreSettingKind.Nav)</ID>
-    <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("version", ProIconGlyph.Bell, "App version", value = "2.0.0", kind = MoreSettingKind.Value)</ID>
     <ID>ReturnCount:QuickAccessPrefs.kt$QuickAccessPrefs$fun load(context: Context): List&lt;QuickAccessTileType&gt;</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MoreFlow.kt$e: Exception</ID>

@@ -70,6 +70,12 @@ val previewMoreHub =
                     value = "Not connected",
                     kind = MoreSettingKind.Nav,
                 ),
-                MoreSettingRowUi("version", ProIconGlyph.Bell, "App version", value = "2.0.0", kind = MoreSettingKind.Value),
+                MoreSettingRowUi(
+                    "version",
+                    ProIconGlyph.Note,
+                    "App version",
+                    value = "2.0.0",
+                    kind = MoreSettingKind.Value,
+                ),
             ),
     )

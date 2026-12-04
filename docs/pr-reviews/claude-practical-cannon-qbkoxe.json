@@ -477,7 +477,8 @@
       "changes": [
         "Adds the \"notifications\" Toggle row (Bell icon) after Theme.",
         "Traces to REQ-NOTIF-1 R3.",
-        "Verified by MoreScreenshotTest."
+        "Verified by MoreScreenshotTest.",
+        "App version icon Bell → Note so the bell means only Notifications (also the runtime list; MoreFlow builds from this fixture)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -555,7 +556,8 @@
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
         "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
-        "Verified by detekt."
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
       ],
       "critical": true,
       "review": "Baseline edits — reviewed: only re-keyed IDs, nothing newly suppressed.",
@@ -569,7 +571,8 @@
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
         "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
-        "Verified by detekt."
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -581,7 +584,8 @@
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
         "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
-        "Verified by detekt."
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -593,7 +597,8 @@
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
         "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
-        "Verified by detekt."
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -605,7 +610,8 @@
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
         "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
-        "Verified by detekt."
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -652,7 +658,8 @@
       "changes": [
         "Re-recorded More hub (light) with the Notifications row.",
         "Traces to REQ-NOTIF-1 R3.",
-        "Verified by verifyRoborazziDevDebug."
+        "Verified by verifyRoborazziDevDebug.",
+        "Re-recorded: toggle row matches neighbours' height; App version icon."
       ],
       "verdict": "ok",
       "judgment": [
@@ -664,7 +671,8 @@
       "changes": [
         "Re-recorded More hub (dark) with the Notifications row.",
         "Traces to REQ-NOTIF-1 R3.",
-        "Verified by verifyRoborazziDevDebug."
+        "Verified by verifyRoborazziDevDebug.",
+        "Re-recorded: toggle row matches neighbours' height; App version icon."
       ],
       "verdict": "ok",
       "judgment": [
@@ -748,10 +756,10 @@
       "review": "PRD amended for the exception."
     },
     "docs/product_requirements/notifications/REQ-NOTIF-1.md": {
-      "summary": "Opt-in FCM with dummy config: R1–R10, C1–C12 (R7/R8 superseded by REQ-NOTIF-2).",
+      "summary": "R3 adds whole-row target and equal height; new case C20.",
       "changes": [
-        "Opt-in FCM with dummy config: R1–R10, C1–C12 (R7/R8 superseded by REQ-NOTIF-2).",
-        "Adds R11–R13 and C13–C18 (effective toggle state, settings detour, one-time tap routing, awaited token deletion, config guard)."
+        "R3 wording.",
+        "C20: tap the label flips the toggle; row as tall as Theme."
       ]
     },
     "docs/product_requirements/notifications/REQ-NOTIF-2.md": {
@@ -795,10 +803,10 @@
       ]
     },
     "design-system-spec/screens/13-more.md": {
-      "summary": "Documents the Notifications toggle row, permission request and denial toast.",
+      "summary": "Refined Notifications row section, behaviour notes and ## Annotations ①–④.",
       "changes": [
-        "Documents the Notifications toggle row, permission request and denial toast.",
-        "Traces to REQ-NOTIF-1 R3–R5."
+        "Row images and annotations (R4–R6, R11, R12, R14).",
+        "Row-tap, label wrap/stack and nav-label cap behaviour."
       ]
     },
     ".agents/skills/kotlin-lint-style/lint-retrospective.md": {
@@ -975,7 +983,8 @@
       "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
       "changes": [
         "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
-        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption)."
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption).",
+        "Baselines the HomeBottomNav 200% preview (preview exemption)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -988,7 +997,8 @@
       "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
       "changes": [
         "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
-        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption)."
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption).",
+        "Baselines the HomeBottomNav 200% preview (preview exemption)."
       ],
       "verdict": "ok",
       "judgment": [
@@ -1038,6 +1048,93 @@
       ],
       "critical": true,
       "review": "Shared token: check the name and value."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {
+      "summary": "Settings rows: toggle rows tappable as a whole; labels wrap; values stack under labels at large text.",
+      "changes": [
+        "Toggle rows use row-level toggleable (Role.Switch); Switch has no own handler, removing its 48dp floor.",
+        "Label maxLines 1 → 2.",
+        "At fontScale ≥ 1.5 the value text moves under the label."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Row height now equals Nav rows (60dp), tested; the row is a ≥48dp target with ripple.",
+        "Also applies to Biometric/Stay-unlocked toggles: same behaviour, standard Android pattern; edge_more_hub_pin_on re-recorded.",
+        "Disabled toggle rows keep the explain-on-tap path (isRowClickable wins)."
+      ],
+      "impact": [
+        "Every More toggle row (incl. PIN-related ones) changes its touch area from the switch to the whole row."
+      ],
+      "critical": true,
+      "review": "Check the disabled Biometric row still explains on tap, and the PIN-related toggles behave the same."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/HomeBottomNav.kt": {
+      "summary": "Bottom-nav labels stop growing at 130% font scale and stay on one line; 200% preview.",
+      "changes": [
+        "Wraps the nav in a LocalDensity with fontScale capped at NAV_MAX_FONT_SCALE (1.3).",
+        "Tab labels maxLines = 1 with ellipsis.",
+        "New '200% text' preview."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixes labels clipping under the fixed 72dp bar at 200%; at 100% output is unchanged (no baseline moved).",
+        "TalkBack still reads full labels via contentDescription."
+      ],
+      "impact": [
+        "Shared by every bottom-nav tab screen (Home, Budget, Journal, More)."
+      ],
+      "critical": true,
+      "review": "Product call: capped label size vs a taller bar for large-text users."
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreSettingRowConsistencyTest.kt": {
+      "summary": "Layout tests: toggle row height = nav row height; label tap flips switch; value stacks at 200%.",
+      "changes": [
+        "toggleRow_matchesNavRowHeight (C20).",
+        "tappingRowLabel_flipsSwitch (C20).",
+        "largeText_stacksValueUnderLabel."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Height and tap tests fail without the row fix (checked)."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreNotificationsRowScreenshotTest.kt": {
+      "summary": "Tall-artboard baselines showing the Notifications row: off/on/dark/200%/360dp.",
+      "changes": [
+        "Five captures on a 1500dp-high artboard so the below-the-fold row is visible."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fills the gap where no baseline showed the new row."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.*.png": {
+      "summary": "New baselines for the Notifications row and its stress variants.",
+      "changes": [
+        "off, on, on_dark, font200, compact."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Checked by eye: equal row heights, values stacked at 200%, nav labels inside the bar."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {
+      "summary": "Re-recorded: Biometric and Stay-unlocked toggle rows now match neighbours' height.",
+      "changes": [
+        "Toggle rows 73dp → 60dp."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only toggle-row heights moved."
+      ],
+      "critical": true,
+      "review": "PIN-related rows: confirm only the height changed."
+    },
+    "design-system-spec/screenshots/screens/more-hub-notifications-*.png": {
+      "summary": "Refined spec images for the More Notifications row (light, dark, annotated ①–④).",
+      "changes": [
+        "Copies of the Roborazzi renders; annotated crop with markers."
+      ]
     }
   },
   "impact": [

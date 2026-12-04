@@ -129,6 +129,7 @@
     <ID>FunctionNaming:HomeBottomNav.kt$@Composable fun HomeBottomNav( selectedTab: HomeNavTab, onTabSelected: (HomeNavTab) -&gt; Unit, onAddClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Composable private fun HomeAddFab( onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Composable private fun HomeNavSlot( item: HomeNavItem, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
     <ID>FunctionNaming:Icons.kt$@Composable fun ProIcon( glyph: ProIconGlyph, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, size: Dp = ProExpenseTheme.dimensions.iconNav, )</ID>
@@ -588,6 +589,7 @@
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProGradientHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 220, showBackground = true, ) @Composable private fun ProGradientHeaderPreview()</ID>
     <ID>UnusedPrivateMember:GradientHeader.kt$@Preview( name = "ProSheetSurface", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 300, showBackground = true, ) @Composable private fun ProSheetSurfacePreview()</ID>
     <ID>UnusedPrivateMember:HeroGreeting.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HeroGreetingPreview()</ID>
+    <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
     <ID>UnusedPrivateMember:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>

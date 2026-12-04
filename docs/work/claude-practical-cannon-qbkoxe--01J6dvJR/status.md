@@ -17,6 +17,12 @@ last_commit: 000c4721
 
 ## Session summary
 
+Round 5 (user: "review the remaining screen with the new skill and apply the fix" + two follow-ups):
+design-spec-refinement on the More Notifications row: fixed toggle-row height (row-level toggleable,
+C20), duplicate bell (App version → Note), settings labels truncating at large text (wrap + stacked
+value), bottom-nav labels clipping at 200% (scale capped at 1.3). Annotations ①–④ in spec 13; design
+report in `design/design-report.md`. Auditor planning + post passes clean. verifyAll exit 0.
+
 Round 4 (user: "check against the design, it has rounded button"): the spec-16 design draws a 40dp circle
 back button; added `ProFlatHeader(roundBackButton = true)` + `backButtonRound` token, used on Notifications only
 (default tile unchanged for the other screens). verifyAll exit 0.
@@ -60,6 +66,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Round 2: stories, code, tests for the other six concerns
 - [x] Round 2: post-implementation UI audit (1 Medium + 2 Low, fixed: settings fallback, blocked-return message, serialized toggle)
 - [x] Round 2: final verifyAll, push, republish report
+- [x] Round 5: More row refinement + large-text fixes, verifyAll, push, republish report
 - [x] Round 4: round 40dp back button on Notifications (user feedback), verifyAll, push, republish report
 - [x] Round 3: merge v2-migration, spec-16 audit + fixes, compose-product-auditor post pass (clean), verifyAll, push, republish report
 
