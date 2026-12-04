@@ -138,7 +138,7 @@
     <ID>FunctionNaming:ListRows.kt$@Composable fun ReportsCategoryRow( categoryId: String, categoryLabel: String, amount: String, progress: Float, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ListRows.kt$@Composable fun SharedPersonRow( name: String, amount: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:Lists.kt$@Composable fun DayGroup( title: String, total: String, transactions: List&lt;ProTransactionRowModel&gt;, modifier: Modifier = Modifier, freshRowId: String? = null, onRowClick: ((ProTransactionRowModel) -&gt; Unit)? = null, cardWrapped: Boolean = true, )</ID>
-    <ID>FunctionNaming:Lists.kt$@Composable fun DayHeader( title: String, total: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:Lists.kt$@Composable fun DayHeader( title: String, total: String, modifier: Modifier = Modifier, // Inset matches rows drawn inside the same column; zero aligns with a card edge instead. horizontalInset: Dp = ProExpenseTheme.dimensions.rowPaddingH, )</ID>
     <ID>FunctionNaming:Lists.kt$@Composable fun TransactionRow( categoryId: String, note: String, meta: String, amount: String, modifier: Modifier = Modifier, isIncome: Boolean = false, tag: String? = null, showDivider: Boolean = true, fresh: Boolean = false, rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE, emphasizeOwedAsIncome: Boolean = false, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupCardPreview()</ID>
     <ID>FunctionNaming:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupFlatPreview()</ID>

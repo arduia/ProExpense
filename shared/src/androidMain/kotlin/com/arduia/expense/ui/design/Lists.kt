@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -202,6 +203,8 @@ fun DayHeader(
     title: String,
     total: String,
     modifier: Modifier = Modifier,
+    // Inset matches rows drawn inside the same column; zero aligns with a card edge instead.
+    horizontalInset: Dp = ProExpenseTheme.dimensions.rowPaddingH,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -212,8 +215,8 @@ fun DayHeader(
             modifier
                 .fillMaxWidth()
                 .padding(
-                    start = dimens.rowPaddingH,
-                    end = dimens.rowPaddingH,
+                    start = horizontalInset,
+                    end = horizontalInset,
                     top = dimens.space12,
                     bottom = dimens.space6,
                 ),

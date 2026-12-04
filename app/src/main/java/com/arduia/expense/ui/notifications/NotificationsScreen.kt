@@ -163,7 +163,7 @@ private fun NotificationsList(
     ) {
         items(groups, key = { it.key }) { group ->
             Column {
-                DayHeader(title = group.label, total = "")
+                DayHeader(title = group.label, total = "", horizontalInset = 0.dp)
                 ProCard(padding = 0.dp) {
                     Column {
                         group.items.forEachIndexed { index, item ->
@@ -231,7 +231,7 @@ private fun NotificationRow(
             item.body?.let { body ->
                 Text(
                     text = body,
-                    style = typography.caption,
+                    style = typography.bodyCompact,
                     color = colors.onSurfaceMuted,
                     maxLines = BODY_MAX_LINES,
                     overflow = TextOverflow.Ellipsis,
@@ -294,6 +294,20 @@ private fun NotificationsPopulatedPreview() {
 @Composable
 private fun NotificationsPopulatedDarkPreview() {
     ProExpenseTheme(darkTheme = true) {
+        NotificationsScreen(items = previewNotifications, onBack = {}, nowEpochMillis = PREVIEW_NOTIFICATIONS_NOW)
+    }
+}
+
+@Preview(
+    name = "Notifications — populated (200% text)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+    fontScale = 2f,
+)
+@Composable
+private fun NotificationsPopulatedLargeTextPreview() {
+    ProExpenseTheme {
         NotificationsScreen(items = previewNotifications, onBack = {}, nowEpochMillis = PREVIEW_NOTIFICATIONS_NOW)
     }
 }

@@ -554,6 +554,7 @@
       "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
         "Verified by detekt."
       ],
       "critical": true,
@@ -567,6 +568,7 @@
       "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
         "Verified by detekt."
       ],
       "verdict": "ok",
@@ -578,6 +580,7 @@
       "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
         "Verified by detekt."
       ],
       "verdict": "ok",
@@ -589,6 +592,7 @@
       "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
         "Verified by detekt."
       ],
       "verdict": "ok",
@@ -600,6 +604,7 @@
       "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
       "changes": [
         "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
         "Verified by detekt."
       ],
       "verdict": "ok",
@@ -897,6 +902,108 @@
       "verdict": "ok",
       "judgment": [
         "Matches the google-services plugin's variant lookup folders."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationsScreen.kt": {
+      "summary": "Spec-16 audit fixes: day labels flush with the card edge, 12.5sp row body, 200% text preview.",
+      "changes": [
+        "Passes horizontalInset = 0.dp to DayHeader so 'Today'/'Yesterday' align with the card edge, as in the spec PNG (was 8dp in).",
+        "Row body uses the new bodyCompact token (Manrope 12.5) instead of caption (11.5), per the spec's type list.",
+        "Adds a 'populated (200% text)' preview for the spec's font-scale edge case."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Each change is one line and visible in the re-recorded baselines; no behaviour or wiring change.",
+        "At 200% the mono timestamp takes ~30% of the row width; text ellipsizes without clipping. Whether it should stack under the title is a design question, left open."
+      ],
+      "critical": false
+    },
+    "app/src/test/java/com/arduia/expense/ui/notifications/NotificationsScreenshotTest.kt": {
+      "summary": "Adds a 200% font-scale baseline for the populated Notifications screen.",
+      "changes": [
+        "New notifications_populated_font_scale_200 test overriding LocalDensity fontScale = 2."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers the spec-16 edge case 'text scales to 200% without clipping'; already tagged ScreenshotTests at class level."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.*.png": {
+      "summary": "Re-recorded populated baselines and added the 200% text baseline.",
+      "changes": [
+        "populated light/dark: day labels now align with the card, row body 12.5sp.",
+        "New notifications_populated_font_scale_200.png."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Checked by eye against notifications-populated-*.png; empty baselines unchanged (pixel-identical)."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {
+      "summary": "DayHeader gains a horizontalInset parameter (default unchanged).",
+      "changes": [
+        "New horizontalInset: Dp = rowPaddingH parameter replaces the hardcoded start/end padding."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "The default keeps Journal and DayGroup pixel-identical; verifyAll's Roborazzi run confirms no other baseline moved."
+      ],
+      "impact": [
+        "Shared design-system component used by History (JournalListScreen) and DayGroup; their output is unchanged."
+      ],
+      "critical": true,
+      "review": "Confirm the default equals the old padding, so existing callers are unaffected."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {
+      "summary": "Adds the bodyCompact type token (Manrope 12.5/1.4, regular).",
+      "changes": [
+        "New ProTypography.bodyCompact field and its default value."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Additive; only NotificationsScreen uses it. Follows AGENTS.md 'missing token? add it first' instead of an inline fontSize."
+      ],
+      "impact": [
+        "New shared token available to every screen; recorded in design-system-spec/tokens.md."
+      ],
+      "critical": true,
+      "review": "Check the token name and size fit the type scale (between body 14 and caption 11.5)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "summary": "Re-keyed the existing DayHeader FunctionNaming entry after its signature changed.",
+      "changes": [
+        "One ID replaced; no new finding."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
+      ],
+      "critical": true,
+      "review": "Confirm it is a 1-for-1 swap of the DayHeader entry."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "summary": "Re-keyed the existing DayHeader FunctionNaming entry after its signature changed.",
+      "changes": [
+        "One ID replaced; no new finding."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
+      ],
+      "critical": true,
+      "review": "Confirm it is a 1-for-1 swap of the DayHeader entry."
+    },
+    "design-system-spec/screens/16-notifications.md": {
+      "summary": "Records the audit decisions: bodyCompact, flush day headers, and that the shared header governs.",
+      "changes": [
+        "Tokens line names bodyCompact and DayHeader(horizontalInset = 0.dp).",
+        "Assumption row: ProFlatHeader (Blue Banking VBHeader flat) wins over the PNGs' 40dp circle, uppercase eyebrow and 17sp title."
+      ]
+    },
+    "design-system-spec/tokens.md": {
+      "summary": "Adds the 'Body compact' row (Manrope 12.5/1.4) to the type table.",
+      "changes": [
+        "One new typography row."
       ]
     }
   },
