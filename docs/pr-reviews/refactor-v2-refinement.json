@@ -168,18 +168,23 @@
     ".github/workflows/build-test.yml": {
       "summary": "New canvas-export CI job runs the exporter's tests.",
       "changes": [
-        "Node 22, installs scripts/canvas-render's pinned dependencies and Chromium, runs node --test test/*.test.js."
+        "Node 22, installs scripts/canvas-render's pinned dependencies and Chromium, runs node --test test/*.test.js.",
+        "Runs on ubuntu-24.04, not ubuntu-latest: Playwright 1.56.1 can't install Chromium on Ubuntu 26.04."
       ],
       "verdict": "ok",
       "judgment": [
         "Separate job, so it doesn't slow the Android verify job; it adds about 1–2 minutes for the Chromium download.",
-        "Uses the Playwright version pinned in scripts/canvas-render/package.json (1.56.1), older than the 1.63 used locally; the APIs used are stable across both."
+        "Uses the Playwright version pinned in scripts/canvas-render/package.json (1.56.1), older than the 1.63 used locally; the APIs used are stable across both.",
+        "The runner pin will need lifting when Playwright is bumped to a version that supports Ubuntu 26.04."
       ],
       "impact": [
         "Every push and PR to refactor/v2-migration (and cursor/** branches) now also runs this job."
       ],
       "critical": true,
-      "review": "Check you accept a Chromium download in CI and the pinned Playwright version."
+      "review": "Check you accept a Chromium download in CI, the pinned Playwright version and the ubuntu-24.04 runner pin.",
+      "resolved": [
+        "CI failed on #185: ubuntu-latest moved to 26.04, where Playwright 1.56.1 has no Chromium. Pinned the job to ubuntu-24.04."
+      ]
     }
   }
 }
