@@ -220,12 +220,17 @@ then **fetched into the project** so the repo holds the durable record.
 6. **Write or update the screen spec(s).** Follow the existing per-screen format: states, expected
    behaviour, component composition, applied tokens, and edge/error states. Every behaviour is
    traced to a requirement or case ID.
-7. **Audit the design.** Run the `compose-product-auditor` skill in planning mode on the design.
-   Fix what it finds (cropped or fixed-width content, scrollable rows without an edge affordance,
-   inconsistent affordances, stale state left visible, accessibility and i18n risks) and record its
-   verdict.
-8. **Fetch the screens into the project.** Export every relevant artboard as an image into the
-   session folder (`docs/work/<session>/design/<screen>-<state>-<theme>.png`) so the audit document
+7. **Refine and annotate with the `design-spec-refinement` skill** (mandatory). It turns the first
+   design into the **final design spec**: aligns it with the project context and the
+   existing implementation, stress-tests it (compact and expanded widths, landscape, 200% font, long
+   content, RTL), runs the `compose-product-auditor` planning pass, resolves the concerns under its
+   control in the design (each re-rendered; at most two rounds), annotates the components whose
+   behaviour and edge cases the design can't show (spec's `## Annotations` section, numbered
+   markers on annotated images), and writes a design report. Concerns that need the requester
+   stay open as questions with proposed defaults.
+8. **Fetch the screens into the project.** Export every state and stress artboard with
+   `scripts/canvas-render/export-artboards.js` into the session folder
+   (`docs/work/<session>/design/<screen>-<state>-<theme|variant>.png`) so the audit document
    can embed them. The canvas stays the editable source; the images are the snapshot being reviewed.
 9. **Self-review** against the *Definition of ready* below.
 10. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
@@ -263,7 +268,9 @@ then **fetched into the project** so the repo holds the durable record.
       screens are checked for regressions.
 - [ ] Navigation in and out of the change is defined.
 - [ ] No hardcoded styling intent: colours, type, spacing and shapes are expressed as tokens.
-- [ ] The planning-mode `compose-product-auditor` pass ran and its findings are fixed or listed.
+- [ ] The `design-spec-refinement` skill ran in full (stress variants, auditor pass, concerns under
+      control resolved, the rest listed) and every behaviour or edge case the design can't show is
+      annotated.
 - [ ] Spec files and the screens index are updated; assumptions have sources; open questions have
       proposed defaults.
 
@@ -858,9 +865,8 @@ and one-line fixes use the default workflow directly.
 
 - Where the pipeline is declared for agents (AGENTS.md section, slash command, skill).
 - Whether `work-tracker.sh` gains per-stage rows and the `⏸ awaiting approval` state.
-- Stage 2 export: how artboards are fetched from the Design canvas as images is not yet verified
-  (the canvas serves `.dc.html` artboard files; rendering them to PNG needs a tested step). Prove
-  it on one screen before relying on it. Decided: the canvas link is **not** committed (public
+- Stage 2 export: settled — static `.dc.html` artboards are exported to PNG with
+  `scripts/canvas-render/export-artboards.js` (verified on the Notifications canvas). Decided: the canvas link is **not** committed (public
   repository; links are shared in the Claude session) — keeping the `.dc.html` sources in the repo
   as the editable master is still open. If Figma is wanted later, it plugs in at
   the same step.

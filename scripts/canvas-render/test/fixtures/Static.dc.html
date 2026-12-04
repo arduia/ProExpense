@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Static fixture</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:200px;height:120px;background:#039BE5;color:#fff;font:16px sans-serif">Fixture &amp; test</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"note":{"editor":"text","default":"it&#39;s"},"$preview":{"height":120,"width":200}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

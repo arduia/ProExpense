@@ -25,6 +25,7 @@ Compose implementation workflow — run in order for new UI; linked from `AGENTS
 
 | Step | Skill | Path |
 |------|-------|------|
+| 0 — Refine | `design-spec-refinement` | `.agents/skills/design-spec-refinement/SKILL.md` |
 | 1 — Build | `design-spec-to-compose` | `.agents/skills/design-spec-to-compose/SKILL.md` |
 | 2 — Polish | `compose-motion-polish` | `.agents/skills/compose-motion-polish/SKILL.md` |
 | 3 — Audit | `compose-product-auditor` | `.agents/skills/compose-product-auditor/SKILL.md` |

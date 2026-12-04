@@ -1,177 +1,189 @@
 {
-  "title": "Review report: reviewer judgments, project impact, per-PR artifacts, tests in CI",
-  "summary": "Follow-up to #182. The PR review report becomes the single place to review a PR: each file shows a one-line description with bullets, the agent's code-review verdict and concerns, and its project-wide impact where it has one; critical rows are red and sorted first. This round also addresses the report's own concerns: one artifact per PR (a merged PR keeps its review), a reminder to share the private artifact, a fallback for agents without artifact tools, automated tests run in CI, no claude.ai links in committed files, and tracker gates that no longer break older session folders. GitHub PR descriptions are short notes on the changes with no Claude links; the report and session stay internal to the Claude session.",
+  "title": "Add a design-spec-refinement skill to pipeline stage 2",
+  "summary": "Adds a design-spec-refinement skill and makes it a mandatory step of pipeline stage 2, right after the first screen design is drawn from the requirement. It turns a raw design (spec draft, mockup image, canvas, sketch or description) into a final design spec that fits the project: it aligns the design with tokens, components and neighbouring screens, stress-tests it (compact and expanded widths, landscape, 200% font, long content, RTL), runs the planning auditor, resolves the concerns under control, and annotates the product concerns the mockup can't show — behaviour, edge cases, state changes, failures, rules, privacy — only on the components that have them, with numbered markers on annotated images. A design report goes to the user for final review. A new export script turns canvas artboards into PNGs, which settles the stage-2 export open item.",
   "impact": [
-    "Changes the workflow every agent follows: Step 7.2 asks for a per-file code review with project impact on every review-ready push — except docs and comment-only changes, which only need a summary; Cursor agents build the report but leave publishing to a Claude Code session.",
-    "Adds a second job (review-tooling) to the Build and Test workflow, which runs on every push and PR to refactor/v2-migration.",
-    "The pipeline skill now builds the report in stage 6, keeps the notes file at cleanup, and records design canvases by title only."
+    "Pipeline stage 2 gets heavier: each screen now needs stress-variant artboards, annotations and a design report before review.",
+    "Implementation follows the annotated behaviours and edge cases as binding and tests them (AGENTS.md Step 2.1, design-spec-to-compose); designed stress variants get Roborazzi tests.",
+    "The skill draws on the Design canvas (claude-artifacts tools), which Cursor agents don't have — the same limit stage 2 already had.",
+    "CI gains a canvas-export job that installs Chromium on every push and PR."
   ],
   "files": {
-    ".gitignore": {
-      "summary": "Ignores Python bytecode from the new script tests.",
+    ".agents/skills/README.md": {
+      "summary": "Lists the new skill as step 0 of the Compose workflow.",
       "changes": [
-        "Adds __pycache__/ and *.pyc."
+        "Adds a '0 — Refine' row."
+      ]
+    },
+    ".agents/skills/design-spec-refinement/SKILL.md": {
+      "summary": "New skill: raw design → annotated design spec.",
+      "changes": [
+        "Inputs in any form; outputs refined images with stress variants, annotated images, a design report and product-concern annotations.",
+        "Ten-step process: take in, gather context, inventory, align, stress-test, audit, resolve concerns under control (max two rounds), annotate product concerns, export, report.",
+        "Annotations cover only what a mockup can't show (behaviour, edge cases, state changes, failures, rules, privacy) and only on the components that have them; layout and tokens stay in the spec's own sections.",
+        "Stress matrix (compact, expanded, landscape, font 200%, long content, RTL) and a quality bar checked before hand-over.",
+        "Stress-test step explains that artboards are fixed-size: a width, orientation or font scale is only checked if an artboard is drawn for it."
+      ],
+      "critical": true,
+      "review": "Check the annotation scope (product concerns only, components that need it), the stress matrix and the quality bar, and the 'under control' rule for design concerns."
+    },
+    ".agents/skills/design-spec-refinement/templates/annotations.md": {
+      "summary": "Annotation template for product concerns the design can't show.",
+      "changes": [
+        "Concern types: behaviour, edge cases, state changes, failures, rules, privacy.",
+        "Numbered to match markers on the annotated image; 'When … → …' lines; requirement trace; open question if undecided.",
+        "Only components with a concern; a worked example."
+      ]
+    },
+    ".agents/skills/design-spec-refinement/templates/design-report.md": {
+      "summary": "Design report template.",
+      "changes": [
+        "Final design, stress variants, changes from the raw design, component inventory, annotated images with the annotation table, concerns, open questions, quality bar."
+      ]
+    },
+    ".agents/skills/design-spec-to-compose/SKILL.md": {
+      "summary": "Build skill: run the refinement first for raw designs; annotations are binding.",
+      "changes": [
+        "Step 0 sends raw designs through design-spec-refinement.",
+        "Annotated behaviours and edge cases are implemented as written and each gets a test; designed stress variants get Roborazzi tests."
+      ]
+    },
+    ".agents/skills/pipeline/SKILL.md": {
+      "summary": "Stage table names the refinement step in stage 2.",
+      "changes": [
+        "Stage 2 row: design → refined and annotated → fetched."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {
+      "summary": "Stage 2 invokes design-spec-refinement and outputs an annotated design spec.",
+      "changes": [
+        "OUT is now the final design spec with product-concern annotations; the skill is mandatory at step 7 (it runs the planning auditor).",
+        "Step 8 exports states, stress variants and annotated images with export-artboards.js.",
+        "Output requirements and Definition of ready add stress variants, product-concern annotations and the design report."
+      ],
+      "critical": true,
+      "review": "Check that step 7 replacing the stand-alone audit keeps every check stage 2 had, and that the Definition of ready is what you want to approve against."
+    },
+    ".agents/skills/pipeline/templates/audit-stage-2.md": {
+      "summary": "Stage 2 audit template gains stress variants, refinement and annotation sections.",
+      "changes": [
+        "New sections 4a stress variants, 4b changes and concerns, 4c annotated image with the product-concern table."
+      ]
+    },
+    ".claude/skills/design-spec-refinement": {
+      "summary": "Makes the skill available to Claude Code.",
+      "changes": [
+        "Symlink to .agents/skills/design-spec-refinement, like the pipeline skill's."
       ],
       "verdict": "ok",
       "judgment": [
-        "Prevents the cache files that slipped into a commit during this round."
+        "Same pattern as .claude/skills/pipeline; the skill appeared in the session's skill list after it was added."
+      ]
+    },
+    "AGENTS.md": {
+      "summary": "Registers the skill in the workflow; annotations become binding at Step 2.1.",
+      "changes": [
+        "Compose skills workflow gains step '0 — Refine'.",
+        "Step 2.1: annotated behaviours and edge cases are binding and tested; raw designs go through the refinement first.",
+        "Skills table and Key File Locations list the skill and the export script."
+      ],
+      "critical": true,
+      "review": "Check Step 2.1's rule: the annotated behaviours and edge cases are binding and must be tested, inside or outside the pipeline."
+    },
+    "CLAUDE.md": {
+      "summary": "Lists the new skill among the project Compose skills.",
+      "changes": [
+        "Adds design-spec-refinement to the skills list."
+      ]
+    },
+    "design-system-spec/screens/README.md": {
+      "summary": "Documents the Annotations section and stress-variant images.",
+      "changes": [
+        "Documents the Annotations section (product concerns only, numbered markers) and the stress-variant and annotated image names."
+      ]
+    },
+    "docs/feature_delivery_pipeline.md": {
+      "summary": "Pipeline design doc: stage 2 uses the refinement skill; export open item settled.",
+      "changes": [
+        "Step 7 is the refinement skill with product-concern annotations; step 8 uses the export script.",
+        "Definition of ready updated.",
+        "Export open item marked settled."
+      ]
+    },
+    "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
+      "summary": "Session tracker note for this round.",
+      "changes": [
+        "Row 7.5 notes the refinement round."
+      ]
+    },
+    "scripts/canvas-render/README.md": {
+      "summary": "Documents the artboard export script.",
+      "changes": [
+        "New 'Exporting Design canvas artboards' section.",
+        "Documents the fixed-size behaviour and the tests."
+      ]
+    },
+    "scripts/canvas-render/export-artboards.js": {
+      "summary": "New script: export static Design canvas artboards to PNG.",
+      "changes": [
+        "Flattens each .dc.html (helmet + x-dc body) to HTML and screenshots it at the size in its data-props $preview (parsed as JSON), 2x, after fonts load.",
+        "Fails per file on template features it can't render ({{ }}, sc-if, sc-for, dc-import); --size and --scale overrides.",
+        "Exports flatten/parseArgs/exportArtboards for tests; runs the CLI only when executed directly.",
+        "Header documents that artboards are fixed-size and don't reflow."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covered by 7 tests (parsing, guard, arguments, one real PNG export) in CI; a mutation check (swapping width and height) fails 3 of them.",
+        "Fixed-size artboards are by design (your decision); the limit is documented in the script, its README and the skill."
+      ],
+      "critical": true,
+      "review": "Check the flattening (helmet → head, body only) and the static-artboard guard.",
+      "resolved": [
+        "The artboard size was read with a regex that only matched 'width' before 'height' in $preview → parsed from data-props as JSON; an artboard with the keys swapped exports at its real 360×640.",
+        "No automated test → added node:test tests (incl. one real export) and a canvas-export CI job, as you decided.",
+        "Fixed-size artboards don't reflow under --size → kept by your decision, and the effect (crop / blank space; a width is only seen if an artboard is drawn for it) is documented where the agent reads it: the skill's stress-test step, the script header and the README."
+      ]
+    },
+    "scripts/canvas-render/test/export-artboards.test.js": {
+      "summary": "New tests for the artboard exporter.",
+      "changes": [
+        "flatten: helmet → head, $preview in any key order, entity decoding, missing/invalid size, template-feature guard.",
+        "parseArgs: flags before or after the paths.",
+        "One real export of the fixture to PNG, checking the 2x size (skipped without Playwright)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "7 tests pass locally; the real export test runs in CI where Playwright and Chromium are installed."
+      ]
+    },
+    "scripts/canvas-render/test/fixtures/Static.dc.html": {
+      "summary": "Static artboard fixture for the export test.",
+      "changes": [
+        "200×120 artboard, $preview keys in height-first order, entities in data-props."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Small and static; exercises the key-order and entity paths."
       ]
     },
     ".github/workflows/build-test.yml": {
-      "summary": "Runs the review-report tests in CI as a separate fast job.",
+      "summary": "New canvas-export CI job runs the exporter's tests.",
       "changes": [
-        "New review-tooling job: Python 3.12, installs openpyxl, runs python -m unittest discover -s scripts/tests."
+        "Node 22, installs scripts/canvas-render's pinned dependencies and Chromium, runs node --test test/*.test.js.",
+        "Runs on ubuntu-24.04, not ubuntu-latest: Playwright 1.56.1 can't install Chromium on Ubuntu 26.04."
       ],
       "verdict": "ok",
       "judgment": [
-        "Independent of the Android verify job, so it adds about a minute and doesn't slow the main build.",
-        "Unpinned openpyxl install; acceptable for a test-only dependency."
+        "Separate job, so it doesn't slow the Android verify job; it adds about 1–2 minutes for the Chromium download.",
+        "Uses the Playwright version pinned in scripts/canvas-render/package.json (1.56.1), older than the 1.63 used locally; the APIs used are stable across both.",
+        "The runner pin will need lifting when Playwright is bumped to a version that supports Ubuntu 26.04."
       ],
       "impact": [
         "Every push and PR to refactor/v2-migration (and cursor/** branches) now also runs this job."
       ],
       "critical": true,
-      "review": "Check the new job's triggers match the existing workflow and that you accept a pip install in CI."
-    },
-    "AGENTS.md": {
-      "summary": "Extends Step 7.2: reviewer judgment, project impact, per-PR artifacts, sharing and fallbacks.",
-      "changes": [
-        "Notes gain 'verdict'/'judgment' per file and optional 'impact' per file and per PR; new 'Review in project context' guidance.",
-        "Report layout: critical rows red and sorted first, judgment column, bookkeeping columns last, no 'Critical' column.",
-        "One artifact per PR: '(no PR yet)' title before the PR, renamed to '#<n> <branch>' when it opens; merged PRs keep theirs.",
-        "PR descriptions are short notes on the changes and carry no Claude links (no review report, session, artifact or canvas link); the report link is given only in the Claude session, with a reminder to share the private artifact.",
-        "No claude.ai links in any committed file; test command for the script.",
-        "Fallback for agents without artifact tools: build locally, report '⚠️ built, not published'.",
-        "Docs and comment-only changes skip the detailed review: summary + bullets only, shown as 'Not reviewed (docs/comments)'; config, build and CI are still reviewed."
-      ],
-      "impact": [
-        "Applies to every agent session (Claude Code and Cursor) and every PR from now on."
-      ],
-      "critical": true,
-      "review": "Check the per-PR artifact naming flow, the Cursor fallback, the no-Claude-links rule for committed files and PR descriptions, and the docs/comments review skip."
-    },
-    "CLAUDE.md": {
-      "summary": "Updates the review-sheet pointer to per-PR artifacts.",
-      "changes": [
-        "Names the artifact 'PR review — #<n> <branch>'."
-      ]
-    },
-    ".agents/skills/pipeline/references/default-workflow-fit.md": {
-      "summary": "Adds Step 7.2 to the pipeline's gate map.",
-      "changes": [
-        "Stage 6 row now lists 7.2 between push and close-out.",
-        "Notes that the report line stays in the close-out block and that the notes file survives stage 6 cleanup."
-      ]
-    },
-    ".agents/skills/pipeline/references/stage-2-screen-design.md": {
-      "summary": "Records the design canvas by title, never by link.",
-      "changes": [
-        "Output requirements, audit document and after-approval steps name the canvas by title; the link is given in the session."
-      ]
-    },
-    ".agents/skills/pipeline/references/stage-6-working-feature.md": {
-      "summary": "Builds and publishes the PR review report in stage 6.",
-      "changes": [
-        "Default gates attached now include 7.2.",
-        "Prepare step builds and publishes the report and shares its link before the manual audit."
-      ]
-    },
-    ".agents/skills/pipeline/templates/audit-stage-2.md": {
-      "summary": "Template asks for the canvas title instead of its link.",
-      "changes": [
-        "Header and 'Canvas' section say the link is given in the session."
-      ]
-    },
-    ".agents/skills/pipeline/templates/stage-table.md": {
-      "summary": "S2 evidence column records the canvas title, not a link.",
-      "changes": [
-        "'canvas link' → 'canvas title (no link)'."
-      ]
-    },
-    "docs/feature_delivery_pipeline.md": {
-      "summary": "Design doc: canvas link not committed; open item resolved.",
-      "changes": [
-        "Stage 2 after-approval and the artifacts table name the canvas by title.",
-        "The open item 'keep the canvas link or the .dc.html sources' is half-decided: no link; the sources question stays open."
-      ]
-    },
-    "design-system-spec/screens/16-notifications.md": {
-      "summary": "Removes the committed design canvas link from the Notifications spec.",
-      "changes": [
-        "Names the canvas by title instead of linking it."
-      ]
-    },
-    "docs/pr-reviews/README.md": {
-      "summary": "Documents per-PR artifacts, sharing, the Cursor fallback and the tests.",
-      "changes": [
-        "Artifact naming per PR.",
-        "Sharing reminder and agents without artifact tools.",
-        "New Tests section.",
-        "Notes that docs and comment-only changes need no verdict/judgment.",
-        "The PR description is short notes on the changes, with no report, session or other claude.ai link."
-      ]
-    },
-    "docs/work/_templates/status.md": {
-      "summary": "Gate 7.2 row uses the per-PR artifact title.",
-      "changes": [
-        "Row label now 'PR review — #<n> <branch>'."
-      ]
-    },
-    "docs/work/refactor-v2-refinement--01J6dvJQ/audit-stage-2.md": {
-      "summary": "Removes the committed canvas link from the stage 2 audit.",
-      "changes": [
-        "Header and canvas section name the canvas by title."
-      ]
-    },
-    "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
-      "summary": "Session tracker: canvas by title, 7.2 row relabelled.",
-      "changes": [
-        "S2 row names the canvas instead of linking it.",
-        "Row 7.2 label and evidence updated."
-      ]
-    },
-    "scripts/pr-review-sheet.py": {
-      "summary": "Adds judgment, project impact, review-first ordering and per-PR artifact titles; validation made testable.",
-      "changes": [
-        "Validates 'verdict'/'judgment' and optional 'impact' (per file and per PR) in a testable validate_notes().",
-        "Sorts rows: blockers, critical files, concerns, then the rest.",
-        "Workbook and page: judgment column with project impact, 'Project impact' and 'Reviewer concerns' sections, critical rows red, concern cells amber, no 'Critical' column.",
-        "Prints the per-PR artifact title from --pr; rename parsing extracted to numstat_path().",
-        "Docs files (*.md, *.txt, docs/**, …) and code entries marked 'light' need no verdict/judgment; they show 'Not reviewed (docs/comments)', sort last and are counted separately."
-      ],
-      "verdict": "ok",
-      "judgment": [
-        "Now covered by 24 unit tests, run in CI; mutation check confirmed the ordering and markup-escape tests fail when the code is broken.",
-        "Report accuracy still depends on the agent's notes; the script enforces presence, not quality."
-      ],
-      "critical": true,
-      "review": "Check validate_notes() (including the docs/light skip), the row ordering, and that the page and workbook show the same columns."
-    },
-    "scripts/tests/test_pr_review_sheet.py": {
-      "summary": "New unit tests for the review-report generator.",
-      "changes": [
-        "Rename parsing, notes validation (all failure modes), row ordering, artifact titles.",
-        "Markup safety of the embedded JSON; workbook columns and highlighting (skipped without openpyxl).",
-        "Docs/comment-only skip: docs pass without a verdict, code doesn't, 'light' code does, a half-filled review is still checked, skipped rows sort last."
-      ],
-      "verdict": "ok",
-      "judgment": [
-        "Tests the pure functions directly; no git or network needed.",
-        "Workbook test skips quietly without openpyxl — CI installs it, so it always runs there."
-      ]
-    },
-    "scripts/work-tracker.sh": {
-      "summary": "Requires gate 7.2 only in session folders created on or after it was introduced.",
-      "changes": [
-        "New GATE_SINCE map (7.2 → 2026-12-03); older folders may lack the row."
-      ],
-      "verdict": "ok",
-      "judgment": [
-        "Older folders now pass 'check'; a new folder without the 7.2 row still fails (both verified).",
-        "Relies on the folder's 'created:' header; a folder without one is treated as new."
-      ],
-      "impact": [
-        "Pattern for future gates: add the gate and its introduction date instead of breaking existing folders."
+      "review": "Check you accept a Chromium download in CI, the pinned Playwright version and the ubuntu-24.04 runner pin.",
+      "resolved": [
+        "CI failed on #185: ubuntu-latest moved to 26.04, where Playwright 1.56.1 has no Chromium. Pinned the job to ubuntu-24.04."
       ]
     }
   }

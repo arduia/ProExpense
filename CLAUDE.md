@@ -31,7 +31,8 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
 - **PR review sheet** — every PR gets a review workbook (every changed file with a summary,
   critical review points highlighted) published as a private Claude artifact per PR (`PR review — #<n> <branch>`)
-  (AGENTS.md Step 7.2). Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
+  (AGENTS.md Step 7.2), built once all changes are complete and before the PR; the agent
+  auto-resolves the concerns under its control first. Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
   `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
@@ -56,7 +57,7 @@ bash scripts/setup-android-toolchain.sh    # one-time toolchain setup (fresh env
 ## Skills
 
 Project Compose workflow skills live under `.agents/skills/`
-(`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
+(`design-spec-refinement`, `design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
 official Android skills. `kotlin-lint-style` is cross-cutting — read it before/while editing
 any `.kt` file to avoid ktlint/detekt failures. AGENTS.md and the product docs take
 precedence when a skill conflicts.
