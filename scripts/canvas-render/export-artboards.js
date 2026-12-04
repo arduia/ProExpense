@@ -28,7 +28,13 @@ function flatten(source) {
   if (/\{\{|<sc-if|<sc-for|<dc-import/.test(content)) {
     throw new Error("uses template features ({{ }}, sc-if, sc-for, dc-import); export needs a static artboard");
   }
-  const preview = (source.match(/"\$preview"\s*:\s*\{\s*"width"\s*:\s*(\d+)\s*,\s*"height"\s*:\s*(\d+)/) || []).slice(1).map(Number);
+  let preview = [];
+  const props = source.match(/data-props='([^']*)'/);
+  if (props) {
+    const decoded = props[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    const size = (JSON.parse(decoded) || {}).$preview;
+    if (size && Number(size.width) > 0 && Number(size.height) > 0) preview = [Number(size.width), Number(size.height)];
+  }
   return { html: `<!doctype html><html><head><meta charset="utf-8">${helmet}</head><body>${content}</body></html>`, preview };
 }
 

@@ -119,16 +119,19 @@
     "scripts/canvas-render/export-artboards.js": {
       "summary": "New script: export static Design canvas artboards to PNG.",
       "changes": [
-        "Flattens each .dc.html (helmet + x-dc body) to HTML and screenshots it at its $preview size, 2x, after fonts load.",
+        "Flattens each .dc.html (helmet + x-dc body) to HTML and screenshots it at the size in its data-props $preview (parsed as JSON), 2x, after fonts load.",
         "Fails per file on template features it can't render ({{ }}, sc-if, sc-for, dc-import); --size and --scale overrides."
       ],
       "verdict": "concern",
       "judgment": [
-        "The artboard size is read with a regex that only matches when 'width' comes before 'height' in $preview; other key orders silently fall back to 390x844.",
-        "No automated test; verified by hand on the Notifications canvas (4 artboards, default and forced size)."
+        "Open: no automated test — adding one needs Playwright/Chromium in CI, a new CI dependency, so it's for you to decide. Proposed default: keep the manual check (export the Notifications canvas) until the first real stage-2 run.",
+        "Fixed-size artboards don't reflow under --size; the skill has each stress variant authored at its own size, so that's by design."
       ],
       "critical": true,
-      "review": "Check the flattening (helmet → head, body only) and the static-artboard guard."
+      "review": "Check the flattening (helmet → head, body only) and the static-artboard guard.",
+      "resolved": [
+        "The artboard size was read with a regex that only matched 'width' before 'height' in $preview → now parsed from data-props as JSON; an artboard with the keys swapped exports at its real 360×640, and the existing artboards still export at 390×844."
+      ]
     }
   }
 }
