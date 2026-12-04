@@ -55,4 +55,4 @@ Long title/body truncate with an ellipsis (shown in Populated). A single-item li
 | Sample row copy is placeholder data for previews and tests, not product copy | REQ-HOME-1 |
 | Empty-state line makes no promise of a specific feature | auditor finding 2 |
 | Canvas is built from `tokens.md` (no design-system artifact exists in the account) | `design-system-spec/tokens.md` |
-| The header is the shared `ProFlatHeader` (Blue Banking `VBHeader flat`: 36dp tile back button with a 48dp target, mixed-case eyebrow, 22sp title). The PNGs' 40dp circle, uppercase eyebrow and 17sp title predate it; the Blue Banking canvas wins | `design-system-spec/screens/README.md`, design-spec-to-compose audit |
+| The header is the shared `ProFlatHeader` with `roundBackButton = true`: a 40dp circle back button (48dp target) as drawn here. Eyebrow case and title size follow the shared header (mixed-case eyebrow, 22sp title), not the PNGs' uppercase eyebrow and 17sp title | `design-system-spec/screens/README.md`, design-spec-to-compose audit |

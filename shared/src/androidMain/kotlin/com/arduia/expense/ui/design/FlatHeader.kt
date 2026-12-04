@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -40,11 +41,14 @@ fun ProFlatHeader(
     // announce that destination — see SharedCostsSummaryScreen — since the icon alone can't.
     backContentDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // Spec 16 (Notifications) draws a 40dp circle instead of the default rounded tile.
+    roundBackButton: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
+    val backShape = if (roundBackButton) CircleShape else ProExpenseTheme.shapes.tile
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -64,10 +68,10 @@ fun ProFlatHeader(
                     modifier =
                         Modifier
                             .minimumInteractiveComponentSize()
-                            .size(dimens.buttonSmallHeight)
-                            .clip(ProExpenseTheme.shapes.tile)
+                            .size(if (roundBackButton) dimens.backButtonRound else dimens.buttonSmallHeight)
+                            .clip(backShape)
                             .background(colors.surface)
-                            .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tile)
+                            .border(BorderStroke(1.dp, colors.line), backShape)
                             .proRippleClickable(onClick = onBack, role = Role.Button),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -119,6 +123,23 @@ private fun ProFlatHeaderDarkPreview() {
             title = "Debt",
             eyebrow = "Loans & IOUs",
             onBack = {},
+        )
+    }
+}
+
+@Preview(
+    name = "ProFlatHeader — round back button",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProFlatHeaderRoundBackPreview() {
+    ProExpenseTheme {
+        ProFlatHeader(
+            title = "Notifications",
+            eyebrow = "Home",
+            onBack = {},
+            roundBackButton = true,
         )
     }
 }

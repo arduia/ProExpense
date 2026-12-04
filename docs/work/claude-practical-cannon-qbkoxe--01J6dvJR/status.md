@@ -17,6 +17,10 @@ last_commit: 000c4721
 
 ## Session summary
 
+Round 4 (user: "check against the design, it has rounded button"): the spec-16 design draws a 40dp circle
+back button; added `ProFlatHeader(roundBackButton = true)` + `backButtonRound` token, used on Notifications only
+(default tile unchanged for the other screens). verifyAll exit 0.
+
 Round 3 (user: "pull v2 migration ... run the design-spec-to-compose audit for the new screen of notification"):
 merged refactor/v2-migration (deff4e13), audited spec 16 Notifications against its 4 state PNGs and fixed 3 gaps:
 day labels inset 8dp from the card edge, row body 11.5 instead of 12.5, no 200%-text coverage. Header drift
@@ -56,6 +60,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Round 2: stories, code, tests for the other six concerns
 - [x] Round 2: post-implementation UI audit (1 Medium + 2 Low, fixed: settings fallback, blocked-return message, serialized toggle)
 - [x] Round 2: final verifyAll, push, republish report
+- [x] Round 4: round 40dp back button on Notifications (user feedback), verifyAll, push, republish report
 - [x] Round 3: merge v2-migration, spec-16 audit + fixes, compose-product-auditor post pass (clean), verifyAll, push, republish report
 
 ## Blockers and open questions

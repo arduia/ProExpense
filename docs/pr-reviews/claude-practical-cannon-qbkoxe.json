@@ -905,8 +905,9 @@
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/notifications/NotificationsScreen.kt": {
-      "summary": "Spec-16 audit fixes: day labels flush with the card edge, 12.5sp row body, 200% text preview.",
+      "summary": "Spec-16 fixes: round 40dp back button, day labels flush with the card, 12.5sp row body, 200% text preview.",
       "changes": [
+        "Sets roundBackButton = true on ProFlatHeader so the back button is the 40dp circle the spec draws (user-flagged).",
         "Passes horizontalInset = 0.dp to DayHeader so 'Today'/'Yesterday' align with the card edge, as in the spec PNG (was 8dp in).",
         "Row body uses the new bodyCompact token (Manrope 12.5) instead of caption (11.5), per the spec's type list.",
         "Adds a 'populated (200% text)' preview for the spec's font-scale edge case."
@@ -929,8 +930,9 @@
       ]
     },
     "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.*.png": {
-      "summary": "Re-recorded populated baselines and added the 200% text baseline.",
+      "summary": "Re-recorded Notifications baselines (round back button, card-aligned day labels) and added 200% text.",
       "changes": [
+        "All five baselines: back button is now a 40dp circle.",
         "populated light/dark: day labels now align with the card, row body 12.5sp.",
         "New notifications_populated_font_scale_200.png."
       ],
@@ -970,34 +972,36 @@
       "review": "Check the token name and size fit the type scale (between body 14 and caption 11.5)."
     },
     "shared/detekt-baseline-AndroidDebug.xml": {
-      "summary": "Re-keyed the existing DayHeader FunctionNaming entry after its signature changed.",
+      "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
       "changes": [
-        "One ID replaced; no new finding."
+        "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption)."
       ],
       "verdict": "ok",
       "judgment": [
         "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
       ],
       "critical": true,
-      "review": "Confirm it is a 1-for-1 swap of the DayHeader entry."
+      "review": "Confirm the swaps are 1-for-1 and the only additions are the preview's."
     },
     "shared/detekt-baseline-AndroidRelease.xml": {
-      "summary": "Re-keyed the existing DayHeader FunctionNaming entry after its signature changed.",
+      "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
       "changes": [
-        "One ID replaced; no new finding."
+        "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption)."
       ],
       "verdict": "ok",
       "judgment": [
         "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
       ],
       "critical": true,
-      "review": "Confirm it is a 1-for-1 swap of the DayHeader entry."
+      "review": "Confirm the swaps are 1-for-1 and the only additions are the preview's."
     },
     "design-system-spec/screens/16-notifications.md": {
       "summary": "Records the audit decisions: bodyCompact, flush day headers, and that the shared header governs.",
       "changes": [
         "Tokens line names bodyCompact and DayHeader(horizontalInset = 0.dp).",
-        "Assumption row: ProFlatHeader (Blue Banking VBHeader flat) wins over the PNGs' 40dp circle, uppercase eyebrow and 17sp title."
+        "Assumption row: the header uses ProFlatHeader with roundBackButton = true (40dp circle as drawn); eyebrow case and title size follow the shared header."
       ]
     },
     "design-system-spec/tokens.md": {
@@ -1005,6 +1009,35 @@
       "changes": [
         "One new typography row."
       ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "summary": "ProFlatHeader gains a roundBackButton option (40dp circle); default tile unchanged.",
+      "changes": [
+        "New roundBackButton: Boolean = false parameter switches the back button to CircleShape at backButtonRound size.",
+        "New 'round back button' preview."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Default path is byte-for-byte the old shape and size; verifyAll's Roborazzi run shows no other screen moved.",
+        "The 48dp touch target and ripple are unchanged for both shapes."
+      ],
+      "impact": [
+        "Shared header used by ~25 pushed screens; only Notifications opts in. If the Blue Banking canvas also uses a circle, flipping the default would align every screen."
+      ],
+      "critical": true,
+      "review": "Confirm the default stays the rounded tile and whether other screens should also go round."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "summary": "Adds the backButtonRound dimension token (40dp).",
+      "changes": [
+        "New ProDimensions field and value for the round back button."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Additive token; replaces what would otherwise be an inline 40.dp."
+      ],
+      "critical": true,
+      "review": "Shared token: check the name and value."
     }
   },
   "impact": [
