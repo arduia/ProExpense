@@ -42,6 +42,32 @@ jobs:
       - name: Test scripts/pr-review-sheet.py
         run: python -m unittest discover -s scripts/tests -v
 
+  # Design canvas artboard export (scripts/canvas-render/export-artboards.js), used by the
+  # design-spec-refinement skill and pipeline stage 2.
+  canvas-export:
+    # Pinned: Playwright 1.56.1 (package.json) cannot install Chromium on ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install canvas-render dependencies and Chromium
+        working-directory: scripts/canvas-render
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Test export-artboards.js
+        working-directory: scripts/canvas-render
+        run: node --test test/*.test.js
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45

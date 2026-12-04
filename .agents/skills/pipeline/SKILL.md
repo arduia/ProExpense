@@ -69,7 +69,7 @@ Which gates apply: the audit of stages 1–3 and the **manual audit** (final app
 | # | Stage | IN → OUT | Reference |
 |---|-------|----------|-----------|
 | 1 | Requirement refinement | raw requirement → business requirement | [stage-1-requirement.md](references/stage-1-requirement.md) |
-| 2 | Screen design | requirement → screen designs on a Design canvas, fetched into the project | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
+| 2 | Screen design | requirement → screen designs on a Design canvas → refined and annotated with the `design-spec-refinement` skill → fetched into the project | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
 | 3 | Technical design | requirement + designs → technical design with options | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
 | 4 | Implementation | designs → working code (default workflow) | [stage-4-implementation.md](references/stage-4-implementation.md) |
 | 5 | Verification | implementation → proven against requirement | [stage-5-verification.md](references/stage-5-verification.md) |
