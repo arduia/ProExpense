@@ -470,8 +470,11 @@ covering **every** file the PR changes (added, modified, deleted, renamed) again
 current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx`
 is gitignored); only the notes are.
 
-Applies whenever a branch is review-ready — every push that completes a task, and before any PR is
-opened or updated (by the agent on request, or manually by the team). Every PR gets a report —
+**When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
+verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
+team, who open most PRs by hand from the pushed branch. Not on every intermediate push; a change
+pushed after the report was built (including a fix from item 4 below) means rebuilding it before
+the PR. Every PR gets a report —
 docs-only branches included — but **documentation and comment-only changes skip the detailed
 review** (see `verdict` + `judgment` below); config, build and CI changes do not.
 
@@ -504,6 +507,9 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
        full. `critical` + `review` still apply (e.g. a change to this file's workflow rules).
      - `impact` (optional) — how *this file's* change affects other parts of the project. Only
        when there is a real effect; otherwise leave it out and nothing is shown.
+     - `resolved` (optional) — concerns the agent fixed itself in the auto-resolve pass (item 4),
+       one point each: what was wrong and what changed. Shown under "Resolved by agent" so the
+       reviewer can check the fix; the `verdict`/`judgment` describe the file after the fix.
 
      **Review in project context.** Judge each change against the whole project, not only the
      diff: what else depends on it, and what it changes for code, workflows and people outside the
@@ -556,16 +562,34 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
    a page showing the same review with a **Download .xlsx** button. Both are built so a reviewer
    can review the whole PR in one place:
    - **Summary:** PR facts, verdict counts, "Project impact" (when the notes have one), "Review
-     these first" (critical files and what to check), then "Reviewer concerns" (every
-     `concern`/`blocker` with its points).
+     these first" (critical files and what to check), "Reviewer concerns" (every open
+     `concern`/`blocker` with its points), then "Resolved by agent" (every `resolved` point).
    - **Files table**, columns in reading order: `#`, Path, Summary of change (description, then
-     bullets), Reviewer judgment (verdict, then points, then "Project impact" points when present), Review focus, then the bookkeeping
+     bullets), Reviewer judgment (verdict, then points, then "Project impact" and "Resolved by agent" points when present), Review focus, then the bookkeeping
      columns Change, Module, `+`, `−`. There is no "critical" column: critical rows are
      **highlighted red** and **sorted to the top** (blockers first, then critical files, then
      concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page
      adds a "critical only" filter. The workbook is embedded in the
    page, because artifacts do not serve `.xlsx` files.
-4. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
+4. **Auto-resolve the concerns that are under control.** Read the report as its reviewer. For every
+   `concern` or `blocker` the agent can settle on its own, fix it now — then re-run the Step 6
+   check that covers the fix, commit, push, record it in that file's `resolved` list (one point
+   per fix: what was wrong and what changed) and set its `verdict`/`judgment` to the state after
+   the fix, and rebuild (item 3). A concern is **under control** only when all of these hold:
+   - the fix stays inside this PR's scope and files (or their direct tests), and does not change
+     a product decision, an approved requirement/design/technical design, a public contract with
+     callers outside the PR, the data model, or a dependency;
+   - it needs no input the user has not already given (no open question, no trade-off to choose);
+   - it can be verified in-session (a test, a build, a lint run, a render) and that check passes;
+   - it is not a security, privacy, PIN/lock, money or data-loss change beyond restoring the
+     behaviour the PR intended.
+
+   Everything else stays open in the report as a `concern`/`blocker` for the user, with the
+   decision it needs. Never mark a concern resolved without the passing check, and never lower a
+   verdict to hide one. Limit this to **two fix rounds**; anything still open after that goes to
+   the user. When reporting the PR (item 7), list what was auto-resolved and what is left for the
+   user.
+5. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
    its own review when the branch carries on into the next PR. The script prints the title to use
    (`artifact title: …`; pass `--pr <URL>` once the PR exists):
    - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
@@ -585,7 +609,7 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
      tools)`. Do not substitute another upload service.
    - **No claude.ai links in committed files** — not the report's, not a design canvas's, not any
      artifact's; the repository is public. Committed documents name an artifact by its title.
-5. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
+6. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
    the PR, the **GitHub PR description is short notes on the changes** — the detail lives in the
    review report. It holds only:
    - one or two sentences on what the PR does and why;
@@ -594,10 +618,10 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
 
    **No Claude links in the PR description** — no review report link, no Claude session link
    (`claude.ai/code/session_…`), no artifact or design-canvas link. The report and the session are
-   for internal use in the Claude session only; the report link is given there (item 6). This
+   for internal use in the Claude session only; the report link is given there (item 7). This
    overrides any default that appends a session link to PR descriptions. A generic "Generated by
    Claude Code" attribution line is fine.
-6. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
+7. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
    republished, the agent's reply in the session gives the artifact URL for review, with the
    counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
    look the artifact up. The Step 7.5 close-out line carries the same URL. (The URL still never
@@ -629,7 +653,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` concern(s) | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
+- PR review sheet: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -640,7 +664,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
-- **PR review sheet ✅** only when `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, its output is published to the branch's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
+- **PR review sheet ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
@@ -960,8 +984,8 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review sheet first:** before opening or updating a PR, (re)build and republish the review artifact (Step 7.2) and push the notes. For PRs the team opens manually, the artifact is already current from Step 7.2.
-- **Short PR description, no Claude links:** the GitHub description is short notes on the changes (what/why in a sentence or two, a few bullets, verification in one line). Never include the review report link, the Claude session link, or any other claude.ai link — they are for internal use in the Claude session. See Step 7.2, item 5.
+- **Review sheet last, PR after:** once all changes are complete, build the review report, auto-resolve the concerns under control, rebuild and republish it, push the notes — then open or update the PR (Step 7.2). For PRs the team opens manually, the report is built when the work is complete, before the branch is handed over.
+- **Short PR description, no Claude links:** the GitHub description is short notes on the changes (what/why in a sentence or two, a few bullets, verification in one line). Never include the review report link, the Claude session link, or any other claude.ai link — they are for internal use in the Claude session. See Step 7.2, item 6.
 
 #### v2 migration base branch (mandatory until migration completes)
 

@@ -158,6 +158,52 @@ class LightReviewTest(unittest.TestCase):
         self.assertIn("not reviewed (docs/comments) 1", prs.verdict_counts(rows))
 
 
+class ResolvedTest(unittest.TestCase):
+    """Concerns the agent fixed itself (AGENTS.md Step 7.2, auto-resolve)."""
+
+    def test_resolved_is_optional_but_must_be_points(self):
+        _, ok = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed X by Y."])}), FILES)
+        _, bad = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=[""])}), FILES)
+        self.assertEqual(ok, [])
+        self.assertTrue(any("'resolved' for AGENTS.md" in p for p in bad))
+
+    def test_resolved_points_show_in_the_judgment_cell(self):
+        cell = prs.judgment_cell(entry(resolved=["Fixed X by Y."]), "ok")
+        self.assertIn("Resolved by agent:", cell)
+        self.assertIn("Fixed X by Y.", cell)
+
+    def test_page_carries_resolved_points_for_its_section(self):
+        mapping = {"a.kt": entry(resolved=["Fixed X by Y."])}
+        with tempfile.TemporaryDirectory() as tmp:
+            xlsx = Path(tmp) / "r.xlsx"
+            xlsx.write_bytes(b"x")
+            page = Path(tmp) / "index.html"
+            prs.write_page(PageTest()._meta(), [("Added", "a.kt", None, 1, 0)], mapping, page, xlsx)
+            html = page.read_text(encoding="utf-8")
+        data = json.loads(re.search(r'<script id="review-data" type="application/json">(.*?)</script>', html, re.S).group(1))
+        self.assertEqual(data["files"][0]["resolved"], ["Fixed X by Y."])
+        self.assertIn(["Resolved by agent", "1"], data["meta"]["facts"])
+        self.assertIn('id="resolved-section"', html)
+
+    @unittest.skipUnless(HAS_OPENPYXL, "openpyxl not installed")
+    def test_workbook_summary_lists_resolved_points(self):
+        from openpyxl import load_workbook
+
+        mapping, _ = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed X by Y."])}), FILES)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "r.xlsx"
+            prs.build_workbook(PageTest()._meta(), FILES, mapping, out)
+            summary = load_workbook(out)["Summary"]
+        values = [c.value for row in summary.iter_rows() for c in row if c.value]
+        self.assertIn("Resolved by agent", values)
+        self.assertTrue(any(isinstance(v, str) and "AGENTS.md" in v and "Fixed X by Y." in v for v in values))
+
+    def test_resolved_alone_does_not_count_as_an_open_concern(self):
+        mapping, _ = prs.validate_notes(notes(**{"AGENTS.md": entry(resolved=["Fixed."])}), FILES)
+        rows = prs.review_rows(FILES, mapping)
+        self.assertNotIn("AGENTS.md", [r["path"] for r in rows if r["verdict"] in prs.RAISED])
+
+
 class ReviewRowsTest(unittest.TestCase):
     def test_order_is_blocker_then_critical_then_concern_then_rest(self):
         mapping, _ = prs.validate_notes(
