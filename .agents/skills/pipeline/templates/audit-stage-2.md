@@ -44,9 +44,14 @@
 | # | Change or concern | Why / source | Resolution (✅ resolved and re-rendered · ❓ open, see §7) |
 |---|-------------------|--------------|------------------------------------------------------------|
 
-## 4c. Annotations
+## 4c. Annotations — product concerns the design can't show
 
-<Summary table: component → maps to → key rules. Full annotations are in the screen spec's `## Annotations` section; the full design report is `design/design-report.md`.>
+![annotated](design/<screen>-<state>-annotated.png)
+
+| # | Component | Concern | What happens | Requirement |
+|---|-----------|---------|--------------|-------------|
+
+<Only components with a concern are listed. Full text in the screen spec's `## Annotations` section; the full design report is `design/design-report.md`.>
 
 ## 5. Design-system delta
 

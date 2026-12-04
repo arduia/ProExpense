@@ -221,11 +221,12 @@ then **fetched into the project** so the repo holds the durable record.
    behaviour, component composition, applied tokens, and edge/error states. Every behaviour is
    traced to a requirement or case ID.
 7. **Refine and annotate with the `design-spec-refinement` skill** (mandatory). It turns the first
-   design into the final **annotated design spec**: aligns it with the project context and the
+   design into the **final design spec**: aligns it with the project context and the
    existing implementation, stress-tests it (compact and expanded widths, landscape, 200% font, long
    content, RTL), runs the `compose-product-auditor` planning pass, resolves the concerns under its
-   control in the design (each re-rendered; at most two rounds), annotates every UI component in the
-   spec's `## Annotations` section, and writes a design report. Concerns that need the requester
+   control in the design (each re-rendered; at most two rounds), annotates the components whose
+   behaviour and edge cases the design can't show (spec's `## Annotations` section, numbered
+   markers on annotated images), and writes a design report. Concerns that need the requester
    stay open as questions with proposed defaults.
 8. **Fetch the screens into the project.** Export every state and stress artboard with
    `scripts/canvas-render/export-artboards.js` into the session folder
@@ -268,7 +269,8 @@ then **fetched into the project** so the repo holds the durable record.
 - [ ] Navigation in and out of the change is defined.
 - [ ] No hardcoded styling intent: colours, type, spacing and shapes are expressed as tokens.
 - [ ] The `design-spec-refinement` skill ran in full (stress variants, auditor pass, concerns under
-      control resolved, the rest listed) and every UI component is annotated.
+      control resolved, the rest listed) and every behaviour or edge case the design can't show is
+      annotated.
 - [ ] Spec files and the screens index are updated; assumptions have sources; open questions have
       proposed defaults.
 

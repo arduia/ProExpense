@@ -9,7 +9,7 @@ project** so the repo holds the durable record.
 | | |
 |---|---|
 | **IN** | The approved business requirement |
-| **OUT** | The **annotated design spec**: refined Design canvas (artboard per state/theme plus stress variants), the same screens fetched as images, screen specs in `design-system-spec/screens/` with a `## Annotations` section for every component, the design report, any component/token additions; `audit-stage-2.md` when gated |
+| **OUT** | The **final design spec**: refined Design canvas (artboard per state/theme plus stress variants), the same screens fetched as images, screen specs in `design-system-spec/screens/` whose `## Annotations` section covers the product concerns the design can't show (numbered markers on annotated images), the design report, any component/token additions; `audit-stage-2.md` when gated |
 | **Gate** | audit → approval unless bypassed. **Skippable** when the change has no UI/UX impact. |
 | **Default gates attached** | Step 2.1 (spec skill), Step 3 UI/UX part (UX lens, `compose-product-auditor` planning pass — run inside the `design-spec-refinement` skill) |
 | **Skill** | [`design-spec-refinement`](../../design-spec-refinement/SKILL.md) — mandatory, steps 7–9 below |
@@ -40,11 +40,13 @@ project** so the repo holds the durable record.
    design with the project context and existing implementations, stress-test it (compact,
    expanded, landscape, 200% font, long content, RTL), run the `compose-product-auditor` planning
    pass, **resolve the concerns under control** in the design (re-rendering each fix; at most two
-   rounds), annotate every component in the spec's `## Annotations` section, and write the design
-   report. Concerns that need the requester stay open as questions with proposed defaults.
+   rounds), annotate the components whose behaviour, edge cases, state changes, failures or rules
+   the design can't show (spec's `## Annotations` section, numbered markers on annotated images),
+   and write the design report. Concerns that need the requester stay open as questions with proposed defaults.
 8. **Fetch the screens into the project.** Export every state and stress artboard with
    `node scripts/canvas-render/export-artboards.js <artboard-dir> docs/work/<session>/design/`
-   (named `<screen>-<state>-<theme>.png` and `<screen>-<state>-<variant>.png`) so the audit
+   (named `<screen>-<state>-<theme>.png`, `<screen>-<state>-<variant>.png` and
+   `<screen>-<state>-annotated.png`) so the audit
    document can embed them; the design report goes to `docs/work/<session>/design/design-report.md`.
 9. **Self-review** against the Definition of ready and the skill's quality bar.
 10. **Present or proceed.** Gated: write `audit-stage-2.md` and stop. Bypassed: continue, keeping the
@@ -60,8 +62,9 @@ each traceable to the case(s) it shows; screen specs + the screens index row; de
 (new/changed components and tokens with justification, or "none"); behaviour and content
 (interactions, validation rules and messages, empty states, copy, accessibility notes); a **coverage
 map** (every user-visible requirement and case → the state that shows it); **stress variants** and
-their results; **annotations** for every UI component (`## Annotations` in the spec, from the skill's
-template); the **design report** (changes from the raw design, component inventory, concerns
+their results; **annotations** for the product concerns the design can't show — behaviour, edge
+cases, state changes, failures, rules, privacy — on the components that have them (`## Annotations`
+in the spec, numbered markers on annotated images, from the skill's template); the **design report** (changes from the raw design, component inventory, concerns
 resolved and open); Assumptions & sources; Open questions with proposed defaults.
 
 ## Definition of ready
@@ -76,8 +79,8 @@ resolved and open); Assumptions & sources; Open questions with proposed defaults
 - [ ] The `design-spec-refinement` skill ran in full: stress variants drawn and checked, the
       planning-mode `compose-product-auditor` pass ran, concerns under control resolved and
       re-rendered, the rest listed as open questions with defaults.
-- [ ] Every UI component has a specific annotation (size, content, font scale, width and
-      orientation, states, accessibility) in the spec's `## Annotations` section.
+- [ ] Every behaviour and edge case the design can't show is annotated on its component (marker on
+      the annotated image, `When … → …`, traced to a requirement or an open question).
 - [ ] Specs and the screens index updated; assumptions sourced; open questions have defaults.
 
 ## Audit document — `audit-stage-2.md`

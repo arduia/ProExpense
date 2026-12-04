@@ -19,9 +19,10 @@ Per-screen specifications for the Finance Tracker MVP, built for a **Jetpack Com
 ---
 
 **Annotations.** Screens refined with the `design-spec-refinement` skill (`.agents/skills/`) carry a
-`## Annotations` section: one block per UI component with its tokens and its rules for size,
-content, font scale, width/orientation, states, accessibility and RTL. Implementations follow them
-as written. Their stress-variant images (`<screen>-<state>-compact|expanded|landscape|font200|long|rtl.png`)
+`## Annotations` section for the product concerns the design can't show — behaviour, edge cases,
+state changes, failures, rules, privacy — only on the components that have them, each numbered to
+match a marker on `<screen>-<state>-annotated.png`. Implementations follow them as written and test
+them. Their stress-variant images (`<screen>-<state>-compact|expanded|landscape|font200|long|rtl.png`)
 sit beside the state images in `../screenshots/screens/`.
 
 ## Screens

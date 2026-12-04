@@ -35,8 +35,20 @@ user must decide.>
 
 ## 5. Component inventory
 
-| Component | Maps to (`ui/design`, tokens) | New? (why) | Annotation |
-|-----------|-------------------------------|------------|------------|
+| Component | Maps to (`ui/design`, tokens) | New? (why) |
+|-----------|-------------------------------|------------|
+
+## 5a. Annotations — product concerns the design can't show
+
+*Annotated images: each number is a marker on the component it concerns. Full text in the screen
+spec's `## Annotations` section. Components with no concern are not listed.*
+
+| State | Annotated image |
+|-------|-----------------|
+| <state> | ![](<screen>-<state>-annotated.png) |
+
+| # | Component | Concern (behaviour / edge case / state / failure / rule / privacy) | What happens | Requirement |
+|---|-----------|--------------------------------------------------------------------|--------------|-------------|
 
 ## 6. Concerns
 
@@ -56,5 +68,5 @@ user must decide.>
 - [ ] Consistent with neighbouring screens
 - [ ] Touch targets ≥ 48dp, contrast ≥ AA, no colour-only state, labelled icon controls
 - [ ] No stress variant crops, overlaps or hides an action; overflow has an edge affordance
-- [ ] Every component annotated with specific rules
+- [ ] Every behaviour/edge case the design can't show is annotated with a marker; nothing annotated that the design already shows
 - [ ] Every change explained; every open question has a default

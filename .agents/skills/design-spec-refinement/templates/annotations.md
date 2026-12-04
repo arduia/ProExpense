@@ -1,25 +1,49 @@
-# Annotations template — paste into the screen spec under `## Annotations`
+# Annotations template — product concerns the design can't show
 
-One block per UI component in the design, in reading order (top to bottom, start to end). Use
-tokens by name (`ProExpenseTheme.dimensions.space14`, `typography.sectionHead`, `colors.primary`),
-not raw values; give a raw value only where no token exists, and list it as a token proposal in the
-design report.
+Paste into the screen spec under `## Annotations`. Annotations are **not** a second design spec:
+layout, tokens, sizes and styling already live in the spec's other sections and in the images.
+An annotation covers what a mockup or UI spec **cannot express** — how the product behaves:
 
-### <n>. <Component name> — `<ui/design component or "new">`
+- **Behaviour:** what a tap, swipe or long-press actually does; where it navigates; what is saved,
+  undone or confirmed; what happens on back.
+- **Edge cases:** no data, first use, one item, very many items, the maximum value
+  (`999,999,999.99`), zero/negative amounts, duplicate names, past or future dates, mixed
+  currencies.
+- **State changes:** what updates live, what resets, what survives leaving the screen, process
+  death or app lock.
+- **Failure:** storage error, invalid input, a conflict (e.g. a deleted record still open), sync
+  off/failed — what the user sees and can do.
+- **Rules:** limits, validation, defaults, ordering, rounding and currency handling the picture
+  can't carry.
+- **Privacy and trust:** what is shown before unlock, in the app switcher, in notifications or
+  exports.
 
-| Aspect | Rule |
-|--------|------|
-| **Purpose** | What it is for, which requirement/case it serves (`R…`, `C…`). |
-| **Tokens** | Colours, type style, shape, spacing, elevation — by token name. |
-| **Size** | Width: fill / wrap / fixed (value) · Height: wrap / fixed / min–max · Min touch target 48dp for interactive parts. |
-| **Content** | Max lines, truncation (ellipsis where), wrapping, number/date/currency format, placeholder; behaviour with empty, very short and longest realistic content. |
-| **Font scale** | What happens at 130% and 200%: text wraps / container grows / scrolls; what must never clip. |
-| **Width & orientation** | Compact (≤ 360dp), regular (361–599dp), expanded (≥ 600dp) and landscape: stretch, cap width (value), reflow, or move (e.g. side by side). |
-| **States** | Default, pressed, disabled, focused, selected, loading, error — only those that exist; how each looks. |
-| **Interaction** | Tap/long-press/swipe targets and results, keyboard/IME, navigation, motion (token), reduced motion. |
-| **Accessibility** | Label / content description, role, merge or traversal order, announcements. |
-| **RTL** | Mirrored or not (icons that indicate direction mirror; numbers and brand marks don't). |
-| **Notes** | Anything an implementer would otherwise have to guess. |
+**Annotate only the components that have such a concern.** A component whose look already says
+everything needs no annotation. If no component on a screen has a concern, write "No product
+concerns beyond the design." and stop.
 
-Leave out a row only when it truly does not apply (e.g. no RTL concern for a centred icon); never
-write "TBD" — unresolved points go to the design report's open questions with a proposed default.
+Each annotation has a **number** that appears as a marker on the refined state image
+(`<screen>-<state>-annotated.png`) next to the component it concerns, so the design and its notes are
+read together.
+
+## Format
+
+### ① <Component> — <the concern in a few words>
+
+- **Concern:** behaviour · edge case · state · failure · rule · privacy (pick what applies)
+- **Requirement:** `R…` / `C…` (or "new — see open question" when the requirement doesn't cover it)
+- **What happens:** the exact behaviour, as one or more `When … → …` lines.
+- **Not shown in the design because:** one line (e.g. "happens after the tap", "data-dependent").
+- **Open question** *(only if undecided)*: the question and the proposed default.
+
+## Example
+
+### ① Bell icon — opening Notifications while locked
+
+- **Concern:** state · privacy
+- **Requirement:** R2, US-AUTH-4 S4
+- **What happens:**
+  - When the app relocks in the background with Notifications open → the lock screen shows; after
+    unlock the user is back on Notifications.
+  - When the bell is tapped twice quickly → one Notifications screen, one back press returns Home.
+- **Not shown in the design because:** happens across app lifecycle and repeated input.

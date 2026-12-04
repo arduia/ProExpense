@@ -1,13 +1,15 @@
 ---
 name: design-spec-refinement
-description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into an annotated design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and per-component annotations covering screen sizes, content length, font scale and orientation. Runs in pipeline stage 2 after the first screen design is created from the requirement and before the stage-2 review; also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
+description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into a final design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and annotations on the components whose product behaviour and edge cases the mockup and UI spec can't express. Runs in pipeline stage 2 after the first screen design is created from the requirement and before the stage-2 review; also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
 ---
 
 # Design spec refinement
 
-Turns a **raw design** into an **annotated design spec** that an implementer can build without
-guessing, on any screen size, with any content, at any font scale and in either orientation —
-and that matches how the rest of Pro Expense already looks and behaves.
+Turns a **raw design** into a **final design spec** that matches how the rest of Pro Expense already
+looks and behaves and holds up on any screen size, with any content, at any font scale and in
+either orientation — plus **annotations** for the product concerns a mockup can't show: behaviour,
+edge cases, state changes, failures and rules. The design specification itself (layout, tokens,
+sizes) stays in the spec's usual sections; annotations carry only what a picture can't.
 
 **Precedence:** `AGENTS.md` > `docs/project_philosophy.md` > `docs/finance_tracker_product.md` >
 the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs with
@@ -17,7 +19,7 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 | | |
 |---|---|
 | **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage-2 canvas and draft spec(s) plus the approved requirement. |
-| **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **final design report** (`design-report.md`); (3) **annotations** for every UI component, written into the screen spec; (4) the refined canvas. All of it meets the quality bar below. |
+| **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **annotated images** — the state images with numbered markers on the components that carry a product concern; (3) **final design report** (`design-report.md`); (4) **annotations** in the screen spec's `## Annotations` section, one per marker; (5) the refined canvas and updated spec sections. All of it meets the quality bar below. |
 | **Ends with** | The final design spec presented to the user for review — in the pipeline, the stage-2 gate (`audit-stage-2.md`). Never self-approve. |
 
 ## When it runs
@@ -62,15 +64,21 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    Step 7.2's auto-resolve: in scope, no new decision, checkable — here by re-rendering — and not a
    security, privacy, PIN/lock or money change). Re-render to confirm each fix. Everything else
    becomes an **open question with a proposed default** in the report. At most two rounds.
-8. **Annotate every component** in the screen spec, under a `## Annotations` section, using
-   [`templates/annotations.md`](templates/annotations.md). Annotations are written for the
-   implementer: exact tokens, size rules, content rules and behaviour at each width, font scale and
-   orientation — enough that nothing is decided at build time.
+8. **Annotate the product concerns.** Go through the components and ask, for each: *is there
+   behaviour, an edge case, a state change, a failure, a rule or a privacy point here that the
+   mockup and the UI spec can't show?* Only where the answer is yes, write an annotation in the
+   spec's `## Annotations` section using [`templates/annotations.md`](templates/annotations.md):
+   concern type, the requirement it comes from, what happens (`When … → …`), and why the design
+   can't show it. Number each one and add the number as a marker next to that component on an
+   **annotated** copy of the state artboard. Components whose look says everything get no
+   annotation; don't restate layout, tokens or sizes — fix those in the spec's own sections. A
+   concern the requirement doesn't settle becomes an open question with a proposed default.
 9. **Export the refined images.** Export every state and stress artboard with
    `node scripts/canvas-render/export-artboards.js <artboard-dir> <out-dir>` (static artboards;
    each renders at its declared `$preview` size, 2x). Name them `<screen>-<state>-<theme>.png` and
    `<screen>-<state>-<variant>.png` (variants: `compact`, `expanded`, `landscape`, `font200`,
-   `long`, `rtl`).
+   `long`, `rtl`), plus `<screen>-<state>-annotated.png` for each state that carries annotation
+   markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
     and hand over for the user's final review. In the pipeline this content goes into
     `audit-stage-2.md`; the report file lives in the session folder (`design/design-report.md`).
@@ -78,7 +86,8 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 ## Stress matrix
 
 Every screen is checked against these; draw an artboard for each that can change the layout, and
-note in the annotations how the design behaves for the rest.
+write how the design behaves for the rest in the spec's behaviour and edge-state sections. Stress
+findings are design fixes; they become annotations only when they raise a product concern.
 
 | Variant | Size / setting | What to look for |
 |---------|----------------|------------------|
@@ -100,13 +109,16 @@ note in the annotations how the design behaves for the rest.
 - Touch targets ≥ 48dp, text contrast ≥ 4.5:1 (3:1 for large text), state never shown by colour
   alone, every icon-only control has a label.
 - No stress variant crops, overlaps or hides an action; scrollable overflow has an edge affordance.
-- Every component has an annotation; every annotation is specific (values and rules, not "should
-  look good").
+- Every behaviour, edge case, state change, failure, rule or privacy point the design can't show is
+  annotated on its component, with a numbered marker on the annotated image; each annotation says
+  exactly what happens (`When … → …`) and traces to a requirement or an open question. Nothing is
+  annotated that the design already shows.
 - The report lists every change from the raw design with its reason, and every open question has a
   proposed default.
 
 ## Hand-over
 
-Present the refined images (light + dark per state, then the stress variants), the report summary,
-the annotation table and the open questions. The user's approval makes the annotated spec the
-implementation target; `design-spec-to-compose` reads the `## Annotations` section as binding.
+Present the refined images (light + dark per state, then the stress variants), the annotated images
+with their annotations, the report summary and the open questions. The user's approval makes the
+spec the implementation target; `design-spec-to-compose` implements the `## Annotations` behaviours
+as binding and tests them.
