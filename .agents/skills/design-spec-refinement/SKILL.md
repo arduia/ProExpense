@@ -54,7 +54,11 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    different from neighbouring screens; anything against the product principles (extra taps,
    clutter, data the app does not have). Record every change and why.
 5. **Stress-test.** Draw the stress variants (matrix below) on the canvas, each artboard at its own
-   size, and look for what breaks: cropping, overflow, truncation that hides meaning, collisions,
+   size, and look for what breaks. Artboards are **fixed-size**: an artboard shows its layout at one
+   width only and does not reflow, and exporting it at another size just crops it or adds blank
+   space. So a width, orientation or font scale is only checked if an artboard is drawn for it —
+   a variant you skip is a layout nobody has seen, and its behaviour must at least be written into
+   the spec's behaviour section. Look for: cropping, overflow, truncation that hides meaning, collisions,
    touch targets under 48dp, contrast under WCAG AA, controls pushed off-screen, scrolling with no
    edge affordance, layouts that only work at one width.
 6. **Audit.** Run the `compose-product-auditor` skill in **planning mode** on the design and the

@@ -10,14 +10,29 @@
  *
  * Only static artboards are supported: the <x-dc> body is rendered as plain HTML, so {{holes}},
  * <sc-if>, <sc-for> and <dc-import> must not be used in exported artboards.
+ *
+ * Artboards are fixed-size by design: each renders at its own $preview size and does not reflow.
+ * --size only changes the viewport (a smaller one crops, a larger one adds blank space), so a
+ * layout at another width is only seen if an artboard is drawn at that width — the stress variants
+ * of the design-spec-refinement skill exist for that reason.
+ *
+ * Tests: node --test scripts/canvas-render/test/*.test.js
  */
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
 
-function arg(name, fallback) {
-  const i = process.argv.indexOf(`--${name}`);
-  return i > 0 ? process.argv[i + 1] : fallback;
+function parseArgs(argv) {
+  const flags = {};
+  const positional = [];
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i].startsWith("--")) {
+      flags[argv[i].slice(2)] = argv[i + 1];
+      i += 1;
+    } else {
+      positional.push(argv[i]);
+    }
+  }
+  return { inDir: positional[0], outDir: positional[1], scale: Number(flags.scale || "2"), size: flags.size || null };
 }
 
 function flatten(source) {
@@ -38,20 +53,13 @@ function flatten(source) {
   return { html: `<!doctype html><html><head><meta charset="utf-8">${helmet}</head><body>${content}</body></html>`, preview };
 }
 
-(async () => {
-  const [inDir, outDir] = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !all[i - 1]?.startsWith("--"));
-  if (!inDir || !outDir) {
-    console.error("usage: export-artboards.js <dir-with-.dc.html> <out-dir> [--scale 2] [--size WxH]");
-    process.exit(2);
-  }
-  const scale = Number(arg("scale", "2"));
-  const forced = arg("size", null);
+async function exportArtboards({ inDir, outDir, scale = 2, size = null, log = console.log }) {
+  const { chromium } = require("playwright");
   fs.mkdirSync(outDir, { recursive: true });
   const files = fs.readdirSync(inDir).filter((f) => f.endsWith(".dc.html")).sort();
-  if (!files.length) {
-    console.error(`no .dc.html files in ${inDir}`);
-    process.exit(1);
-  }
+  if (!files.length) throw new Error(`no .dc.html files in ${inDir}`);
+  const forced = size;
+  const results = [];
   const browser = await chromium.launch();
   let failed = 0;
   for (const file of files) {
@@ -64,12 +72,30 @@ function flatten(source) {
       const out = path.join(outDir, file.replace(/\.dc\.html$/, ".png"));
       await page.screenshot({ path: out });
       await page.close();
-      console.log(`exported ${out} (${width}x${height} @${scale}x)`);
+      results.push({ file, out, width, height });
+      log(`exported ${out} (${width}x${height} @${scale}x)`);
     } catch (e) {
       failed += 1;
-      console.error(`FAILED ${file}: ${e.message}`);
+      results.push({ file, error: e.message });
+      log(`FAILED ${file}: ${e.message}`);
     }
   }
   await browser.close();
-  process.exit(failed ? 1 : 0);
-})();
+  return { results, failed };
+}
+
+module.exports = { flatten, parseArgs, exportArtboards };
+
+if (require.main === module) {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.inDir || !args.outDir) {
+    console.error("usage: export-artboards.js <dir-with-.dc.html> <out-dir> [--scale 2] [--size WxH]");
+    process.exit(2);
+  }
+  exportArtboards(args)
+    .then(({ failed }) => process.exit(failed ? 1 : 0))
+    .catch((e) => {
+      console.error(e.message);
+      process.exit(1);
+    });
+}
