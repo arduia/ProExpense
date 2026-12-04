@@ -1,9 +1,9 @@
 {
   "title": "Add a design-spec-refinement skill to pipeline stage 2",
-  "summary": "Adds a design-spec-refinement skill and makes it a mandatory step of pipeline stage 2, right after the first screen design is drawn from the requirement. It turns a raw design (spec draft, mockup image, canvas, sketch or description) into an annotated design spec that fits the project: it aligns the design with tokens, components and neighbouring screens, stress-tests it (compact and expanded widths, landscape, 200% font, long content, RTL), runs the planning auditor, resolves the concerns under control, annotates every UI component, and writes a design report for the user's final review. A new export script turns canvas artboards into PNGs, which settles the stage-2 export open item.",
+  "summary": "Adds a design-spec-refinement skill and makes it a mandatory step of pipeline stage 2, right after the first screen design is drawn from the requirement. It turns a raw design (spec draft, mockup image, canvas, sketch or description) into a final design spec that fits the project: it aligns the design with tokens, components and neighbouring screens, stress-tests it (compact and expanded widths, landscape, 200% font, long content, RTL), runs the planning auditor, resolves the concerns under control, and annotates the product concerns the mockup can't show — behaviour, edge cases, state changes, failures, rules, privacy — only on the components that have them, with numbered markers on annotated images. A design report goes to the user for final review. A new export script turns canvas artboards into PNGs, which settles the stage-2 export open item.",
   "impact": [
     "Pipeline stage 2 gets heavier: each screen now needs stress-variant artboards, annotations and a design report before review.",
-    "Implementation follows the annotations as binding (AGENTS.md Step 2.1, design-spec-to-compose), and designed stress variants get Roborazzi tests — more screenshot tests per screen.",
+    "Implementation follows the annotated behaviours and edge cases as binding and tests them (AGENTS.md Step 2.1, design-spec-to-compose); designed stress variants get Roborazzi tests.",
     "The skill draws on the Design canvas (claude-artifacts tools), which Cursor agents don't have — the same limit stage 2 already had."
   ],
   "files": {
@@ -16,30 +16,33 @@
     ".agents/skills/design-spec-refinement/SKILL.md": {
       "summary": "New skill: raw design → annotated design spec.",
       "changes": [
-        "Inputs in any form; outputs refined images with stress variants, a design report and per-component annotations.",
-        "Ten-step process: take in, gather context, inventory, align, stress-test, audit, resolve concerns under control (max two rounds), annotate, export, report.",
+        "Inputs in any form; outputs refined images with stress variants, annotated images, a design report and product-concern annotations.",
+        "Ten-step process: take in, gather context, inventory, align, stress-test, audit, resolve concerns under control (max two rounds), annotate product concerns, export, report.",
+        "Annotations cover only what a mockup can't show (behaviour, edge cases, state changes, failures, rules, privacy) and only on the components that have them; layout and tokens stay in the spec's own sections.",
         "Stress matrix (compact, expanded, landscape, font 200%, long content, RTL) and a quality bar checked before hand-over."
       ],
       "critical": true,
-      "review": "Check the stress matrix and the quality bar match what you want every designed screen to meet, and that the 'under control' rule for design concerns is right."
+      "review": "Check the annotation scope (product concerns only, components that need it), the stress matrix and the quality bar, and the 'under control' rule for design concerns."
     },
     ".agents/skills/design-spec-refinement/templates/annotations.md": {
-      "summary": "Per-component annotation template.",
+      "summary": "Annotation template for product concerns the design can't show.",
       "changes": [
-        "Purpose, tokens, size, content, font scale, width and orientation, states, interaction, accessibility, RTL, notes."
+        "Concern types: behaviour, edge cases, state changes, failures, rules, privacy.",
+        "Numbered to match markers on the annotated image; 'When … → …' lines; requirement trace; open question if undecided.",
+        "Only components with a concern; a worked example."
       ]
     },
     ".agents/skills/design-spec-refinement/templates/design-report.md": {
       "summary": "Design report template.",
       "changes": [
-        "Final design, stress variants, changes from the raw design, component inventory, concerns, open questions, quality bar."
+        "Final design, stress variants, changes from the raw design, component inventory, annotated images with the annotation table, concerns, open questions, quality bar."
       ]
     },
     ".agents/skills/design-spec-to-compose/SKILL.md": {
       "summary": "Build skill: run the refinement first for raw designs; annotations are binding.",
       "changes": [
         "Step 0 sends raw designs through design-spec-refinement.",
-        "Annotations are implemented as written; designed stress variants get Roborazzi tests."
+        "Annotated behaviours and edge cases are implemented as written and each gets a test; designed stress variants get Roborazzi tests."
       ]
     },
     ".agents/skills/pipeline/SKILL.md": {
@@ -51,9 +54,9 @@
     ".agents/skills/pipeline/references/stage-2-screen-design.md": {
       "summary": "Stage 2 invokes design-spec-refinement and outputs an annotated design spec.",
       "changes": [
-        "OUT is now the annotated design spec; the skill is mandatory at step 7 (it runs the planning auditor).",
-        "Step 8 exports states and stress variants with export-artboards.js.",
-        "Output requirements and Definition of ready add stress variants, annotations and the design report."
+        "OUT is now the final design spec with product-concern annotations; the skill is mandatory at step 7 (it runs the planning auditor).",
+        "Step 8 exports states, stress variants and annotated images with export-artboards.js.",
+        "Output requirements and Definition of ready add stress variants, product-concern annotations and the design report."
       ],
       "critical": true,
       "review": "Check that step 7 replacing the stand-alone audit keeps every check stage 2 had, and that the Definition of ready is what you want to approve against."
@@ -61,7 +64,7 @@
     ".agents/skills/pipeline/templates/audit-stage-2.md": {
       "summary": "Stage 2 audit template gains stress variants, refinement and annotation sections.",
       "changes": [
-        "New sections 4a stress variants, 4b changes and concerns, 4c annotations."
+        "New sections 4a stress variants, 4b changes and concerns, 4c annotated image with the product-concern table."
       ]
     },
     ".claude/skills/design-spec-refinement": {
@@ -78,11 +81,11 @@
       "summary": "Registers the skill in the workflow; annotations become binding at Step 2.1.",
       "changes": [
         "Compose skills workflow gains step '0 — Refine'.",
-        "Step 2.1: annotations are binding; raw designs go through the refinement first.",
+        "Step 2.1: annotated behaviours and edge cases are binding and tested; raw designs go through the refinement first.",
         "Skills table and Key File Locations list the skill and the export script."
       ],
       "critical": true,
-      "review": "Check Step 2.1's new rule: annotations are binding for every implementation, inside or outside the pipeline."
+      "review": "Check Step 2.1's rule: the annotated behaviours and edge cases are binding and must be tested, inside or outside the pipeline."
     },
     "CLAUDE.md": {
       "summary": "Lists the new skill among the project Compose skills.",
@@ -93,13 +96,13 @@
     "design-system-spec/screens/README.md": {
       "summary": "Documents the Annotations section and stress-variant images.",
       "changes": [
-        "New 'Annotations' paragraph and image naming."
+        "Documents the Annotations section (product concerns only, numbered markers) and the stress-variant and annotated image names."
       ]
     },
     "docs/feature_delivery_pipeline.md": {
       "summary": "Pipeline design doc: stage 2 uses the refinement skill; export open item settled.",
       "changes": [
-        "Step 7 is the refinement skill; step 8 uses the export script.",
+        "Step 7 is the refinement skill with product-concern annotations; step 8 uses the export script.",
         "Definition of ready updated.",
         "Export open item marked settled."
       ]
