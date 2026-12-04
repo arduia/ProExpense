@@ -1,67 +1,134 @@
 {
-  "title": "Build the review report once the work is complete, and auto-resolve concerns under control",
-  "summary": "Changes when the PR review report is built and what happens to its findings. The report is now built once, after all changes are complete and before the PR is opened. The agent then fixes the concerns that are under its control (inside the PR's scope, no new decision, verifiable in-session, not a security/privacy/money change), re-verifies, records each fix as 'Resolved by agent', and rebuilds; anything else stays open for the user. At most two fix rounds.",
+  "title": "Add a design-spec-refinement skill to pipeline stage 2",
+  "summary": "Adds a design-spec-refinement skill and makes it a mandatory step of pipeline stage 2, right after the first screen design is drawn from the requirement. It turns a raw design (spec draft, mockup image, canvas, sketch or description) into an annotated design spec that fits the project: it aligns the design with tokens, components and neighbouring screens, stress-tests it (compact and expanded widths, landscape, 200% font, long content, RTL), runs the planning auditor, resolves the concerns under control, annotates every UI component, and writes a design report for the user's final review. A new export script turns canvas artboards into PNGs, which settles the stage-2 export open item.",
   "impact": [
-    "Changes Step 7.2 of the default workflow for every agent: the report moves to the end of the work, and agents may now push fixes after reading their own report, before the PR is opened."
+    "Pipeline stage 2 gets heavier: each screen now needs stress-variant artboards, annotations and a design report before review.",
+    "Implementation follows the annotations as binding (AGENTS.md Step 2.1, design-spec-to-compose), and designed stress variants get Roborazzi tests — more screenshot tests per screen.",
+    "The skill draws on the Design canvas (claude-artifacts tools), which Cursor agents don't have — the same limit stage 2 already had."
   ],
   "files": {
-    "AGENTS.md": {
-      "summary": "Step 7.2: report built after the work is complete; new auto-resolve step for concerns under control.",
+    ".agents/skills/README.md": {
+      "summary": "Lists the new skill as step 0 of the Compose workflow.",
       "changes": [
-        "'When': once all changes are complete and before the PR is opened or updated, not on every push.",
-        "New item 4: auto-resolve concerns under control, with the four conditions, a passing check per fix, and a two-round limit.",
-        "Notes gain an optional 'resolved' list; the report shows 'Resolved by agent'.",
-        "Close-out line counts open and auto-resolved concerns; the PR rule says report last, PR after."
+        "Adds a '0 — Refine' row."
+      ]
+    },
+    ".agents/skills/design-spec-refinement/SKILL.md": {
+      "summary": "New skill: raw design → annotated design spec.",
+      "changes": [
+        "Inputs in any form; outputs refined images with stress variants, a design report and per-component annotations.",
+        "Ten-step process: take in, gather context, inventory, align, stress-test, audit, resolve concerns under control (max two rounds), annotate, export, report.",
+        "Stress matrix (compact, expanded, landscape, font 200%, long content, RTL) and a quality bar checked before hand-over."
       ],
       "critical": true,
-      "review": "Check the four 'under control' conditions and the two-round limit; they decide what the agent may fix without asking."
+      "review": "Check the stress matrix and the quality bar match what you want every designed screen to meet, and that the 'under control' rule for design concerns is right."
+    },
+    ".agents/skills/design-spec-refinement/templates/annotations.md": {
+      "summary": "Per-component annotation template.",
+      "changes": [
+        "Purpose, tokens, size, content, font scale, width and orientation, states, interaction, accessibility, RTL, notes."
+      ]
+    },
+    ".agents/skills/design-spec-refinement/templates/design-report.md": {
+      "summary": "Design report template.",
+      "changes": [
+        "Final design, stress variants, changes from the raw design, component inventory, concerns, open questions, quality bar."
+      ]
+    },
+    ".agents/skills/design-spec-to-compose/SKILL.md": {
+      "summary": "Build skill: run the refinement first for raw designs; annotations are binding.",
+      "changes": [
+        "Step 0 sends raw designs through design-spec-refinement.",
+        "Annotations are implemented as written; designed stress variants get Roborazzi tests."
+      ]
+    },
+    ".agents/skills/pipeline/SKILL.md": {
+      "summary": "Stage table names the refinement step in stage 2.",
+      "changes": [
+        "Stage 2 row: design → refined and annotated → fetched."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {
+      "summary": "Stage 2 invokes design-spec-refinement and outputs an annotated design spec.",
+      "changes": [
+        "OUT is now the annotated design spec; the skill is mandatory at step 7 (it runs the planning auditor).",
+        "Step 8 exports states and stress variants with export-artboards.js.",
+        "Output requirements and Definition of ready add stress variants, annotations and the design report."
+      ],
+      "critical": true,
+      "review": "Check that step 7 replacing the stand-alone audit keeps every check stage 2 had, and that the Definition of ready is what you want to approve against."
+    },
+    ".agents/skills/pipeline/templates/audit-stage-2.md": {
+      "summary": "Stage 2 audit template gains stress variants, refinement and annotation sections.",
+      "changes": [
+        "New sections 4a stress variants, 4b changes and concerns, 4c annotations."
+      ]
+    },
+    ".claude/skills/design-spec-refinement": {
+      "summary": "Makes the skill available to Claude Code.",
+      "changes": [
+        "Symlink to .agents/skills/design-spec-refinement, like the pipeline skill's."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same pattern as .claude/skills/pipeline; the skill appeared in the session's skill list after it was added."
+      ]
+    },
+    "AGENTS.md": {
+      "summary": "Registers the skill in the workflow; annotations become binding at Step 2.1.",
+      "changes": [
+        "Compose skills workflow gains step '0 — Refine'.",
+        "Step 2.1: annotations are binding; raw designs go through the refinement first.",
+        "Skills table and Key File Locations list the skill and the export script."
+      ],
+      "critical": true,
+      "review": "Check Step 2.1's new rule: annotations are binding for every implementation, inside or outside the pipeline."
     },
     "CLAUDE.md": {
-      "summary": "Orientation bullet: report at the end of the work, concerns auto-resolved first.",
+      "summary": "Lists the new skill among the project Compose skills.",
       "changes": [
-        "Notes the timing and the auto-resolve pass."
+        "Adds design-spec-refinement to the skills list."
       ]
     },
-    "docs/pr-reviews/README.md": {
-      "summary": "Documents the report timing and the auto-resolve pass.",
+    "design-system-spec/screens/README.md": {
+      "summary": "Documents the Annotations section and stress-variant images.",
       "changes": [
-        "Report is built once all changes are complete and before the PR.",
-        "New section: auto-resolving concerns.",
-        "Item reference updated to Step 7.2 item 6."
+        "New 'Annotations' paragraph and image naming."
       ]
     },
-    "scripts/pr-review-sheet.py": {
-      "summary": "Adds the optional 'resolved' list and a 'Resolved by agent' section to both outputs.",
+    "docs/feature_delivery_pipeline.md": {
+      "summary": "Pipeline design doc: stage 2 uses the refinement skill; export open item settled.",
       "changes": [
-        "Validates 'resolved' like 'impact' (optional list of points).",
-        "Judgment cell lists 'Resolved by agent' points; Summary and page add a 'Resolved by agent' section and count.",
-        "The run summary prints open concerns and auto-resolved counts."
-      ],
-      "verdict": "ok",
-      "judgment": [
-        "Every new output path is now tested: validation, the judgment cell, the page data and section, and the workbook Summary section (29 tests).",
-        "The script can't confirm a 'resolved' fix really happened; that rests on the agent running the check, as Step 7.2 requires."
-      ],
-      "resolved": [
-        "The 'Resolved by agent' sections in the workbook Summary and on the page had no test → added two tests; a mutation check (removing both sections) makes them fail, and all 29 pass."
-      ]
-    },
-    "scripts/tests/test_pr_review_sheet.py": {
-      "summary": "Tests for the 'resolved' field.",
-      "changes": [
-        "Validation, judgment-cell rendering, and that a resolved point is not an open concern.",
-        "Page data and section, and the workbook Summary section, for 'Resolved by agent' (added in the auto-resolve pass)."
-      ],
-      "verdict": "ok",
-      "judgment": [
-        "Covers validation, cell rendering, the page section and the workbook section; 29 tests pass."
+        "Step 7 is the refinement skill; step 8 uses the export script.",
+        "Definition of ready updated.",
+        "Export open item marked settled."
       ]
     },
     "docs/work/refactor-v2-refinement--01J6dvJQ/status.md": {
-      "summary": "Session tracker: records this round's report and auto-resolved concern.",
+      "summary": "Session tracker note for this round.",
       "changes": [
-        "Row 7.2 notes #183 merged, the report built after the work, and 1 concern auto-resolved."
+        "Row 7.5 notes the refinement round."
       ]
+    },
+    "scripts/canvas-render/README.md": {
+      "summary": "Documents the artboard export script.",
+      "changes": [
+        "New 'Exporting Design canvas artboards' section."
+      ]
+    },
+    "scripts/canvas-render/export-artboards.js": {
+      "summary": "New script: export static Design canvas artboards to PNG.",
+      "changes": [
+        "Flattens each .dc.html (helmet + x-dc body) to HTML and screenshots it at its $preview size, 2x, after fonts load.",
+        "Fails per file on template features it can't render ({{ }}, sc-if, sc-for, dc-import); --size and --scale overrides."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "The artboard size is read with a regex that only matches when 'width' comes before 'height' in $preview; other key orders silently fall back to 390x844.",
+        "No automated test; verified by hand on the Notifications canvas (4 artboards, default and forced size)."
+      ],
+      "critical": true,
+      "review": "Check the flattening (helmet → head, body only) and the static-artboard guard."
     }
   }
 }
