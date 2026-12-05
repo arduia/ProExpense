@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -184,7 +186,11 @@ fun SearchField(
                         contentDescription = "Clear",
                         tint = colors.muted,
                         size = dimens.iconClear,
-                        modifier = Modifier.proIconClickable(onClick = { onValueChange("") }),
+                        // Not proIconClickable: its 48dp floor would stretch the 40dp field (AGENTS.md G5).
+                        modifier =
+                            Modifier
+                                .clip(CircleShape)
+                                .proCircularRippleClickable(onClick = { onValueChange("") }, role = Role.Button),
                     )
                 }
             }
