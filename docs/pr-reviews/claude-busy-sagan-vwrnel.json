@@ -1,0 +1,144 @@
+{
+  "title": "Use the central agw plugin for workflow, skills and review tooling",
+  "summary": "Removes the generic agent setup from this repo (pipeline and design-spec-refinement skills, /code-review, work-tracker, pr-review-sheet, pipeline-review and their tests, the pipeline/tracker/review-notes standards) and consumes it from the private AgenticWorkflows repo through the `agw` Claude Code plugin. AGENTS.md and CLAUDE.md keep only project configuration and stack rules; hooks, stack skills, session history and review notes stay.",
+  "security": {
+    "access-control": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "ok",
+      "note": "settings.json now names a marketplace and plugin; no secrets added."
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "risk",
+      "severity": "low",
+      "note": "The plugin's hooks and tools run on every contributor machine, fetched from arduia/AgenticWorkflows (private, same owner). The marketplace entry is unpinned, so any push to that repo reaches this one."
+    }
+  },
+  "tests": {
+    "none": "Config, docs and CI only. The tooling's 52 unit tests moved to AgenticWorkflows; verified there. Nothing in this repo's Gradle build changed."
+  },
+  "files": {
+    ".agents/skills/README.md": {},
+    ".agents/skills/design-spec-refinement/SKILL.md": {},
+    ".agents/skills/design-spec-refinement/templates/annotations.md": {},
+    ".agents/skills/design-spec-refinement/templates/design-report.md": {},
+    ".agents/skills/design-spec-to-compose/SKILL.md": {},
+    ".agents/skills/pipeline/SKILL.md": {},
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    ".agents/skills/pipeline/references/stage-1-requirement.md": {},
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-4-design-detail.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {},
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-1.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    ".agents/skills/pipeline/templates/requirement.md": {},
+    ".agents/skills/pipeline/templates/stage-table.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {},
+    ".agents/skills/pipeline/templates/verification.md": {},
+    ".claude/commands/code-review.md": {},
+    ".claude/hooks/session-start.sh": {
+      "critical": true,
+      "review": "Android SDK bootstrap must be unchanged; only the tracker block was removed."
+    },
+    ".claude/settings.json": {
+      "critical": true,
+      "review": "Check the marketplace source and that existing permissions are unchanged.",
+      "concerns": [
+        "Unpinned plugin source: consider a `ref`/`sha` once AgenticWorkflows has a release."
+      ]
+    },
+    ".claude/skills/design-spec-refinement": {},
+    ".claude/skills/pipeline": {},
+    ".cursor/commands/code-review.md": {},
+    ".cursor/hooks/session-start.sh": {
+      "critical": true,
+      "review": "Only the tracker context was removed.",
+      "concerns": [
+        "Cursor no longer prints the session tracker (plugins are Claude-only)."
+      ]
+    },
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "Confirm the renamed job `repo-checks` is not a required status check and the Firebase check still runs.",
+      "concerns": [
+        "Renaming `review-tooling` \u2192 `repo-checks` can break a branch-protection rule that requires the old name."
+      ]
+    },
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check that every stack gate (2.1, 2.25, 3.1, 4.5, 6) survived and the v2 base-branch rule is intact.",
+      "concerns": [
+        "Generic Steps 1, 5, 7.2, 7.5 now live only in the plugin: sessions without it installed have no tracker or report instructions."
+      ]
+    },
+    "CLAUDE.md": {
+      "critical": true,
+      "review": "Install instructions for the plugin."
+    },
+    "design-system-spec/screens/README.md": {},
+    "docs/feature_delivery_pipeline.md": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "docs/pr-reviews/README.md": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "docs/pr-reviews/workflow-new-refinement.json": {
+      "critical": true,
+      "review": "Only the checklist key `pin-lock` \u2192 `access-control`, to match the plugin's script."
+    },
+    "docs/work/README.md": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "docs/work/_templates/implementation.md": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "docs/work/_templates/status.md": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "scripts/pipeline-review.py": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "scripts/pr-review-sheet.py": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "scripts/tests/test_pipeline_review.py": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "scripts/tests/test_pr_review_sheet.py": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    },
+    "scripts/work-tracker.sh": {
+      "critical": true,
+      "review": "Deleted: now maintained centrally in AgenticWorkflows."
+    }
+  }
+}
