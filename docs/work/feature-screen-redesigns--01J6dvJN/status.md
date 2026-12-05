@@ -63,3 +63,4 @@ Refine the next screen with the user on the canvas; implement Home once the pace
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
 - [x] Journal search cut-off fixed (taller band, spacing) and republished
 - [x] Splash screen design refined and marked stable (1 board, page "Splash (stable)"; navy, tagline directly under the title, short accent line at the bottom); swapped into All screens and All screens (dark)
+- [ ] Splash: 6 alternatives (AA1 to AA6) of the stable layout added below it, waiting for a pick; stable stays on All screens until then
