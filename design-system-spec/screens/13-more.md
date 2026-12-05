@@ -249,9 +249,14 @@ Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.pn
 | More · Language | ![](../screenshots/screens/v2/More-Language-light.png) | ![](../screenshots/screens/v2/More-Language-dark.png) | — |
 | More · Theme | ![](../screenshots/screens/v2/More-Theme-light.png) | ![](../screenshots/screens/v2/More-Theme-dark.png) | — |
 | More · Google Drive Sync | ![](../screenshots/screens/v2/More-Sync-light.png) | ![](../screenshots/screens/v2/More-Sync-dark.png) | ![](../screenshots/screens/v2/More-Sync-annotated.png) |
+| More · Sync · Syncing | ![](../screenshots/screens/v2/More-Sync-Syncing-light.png) | ![](../screenshots/screens/v2/More-Sync-Syncing-dark.png) | ![](../screenshots/screens/v2/More-Sync-Syncing-annotated.png) |
+| More · Sync · Failed | ![](../screenshots/screens/v2/More-Sync-Failed-light.png) | ![](../screenshots/screens/v2/More-Sync-Failed-dark.png) | ![](../screenshots/screens/v2/More-Sync-Failed-annotated.png) |
 | More · Import picked | ![](../screenshots/screens/v2/More-Import-light.png) | ![](../screenshots/screens/v2/More-Import-dark.png) | ![](../screenshots/screens/v2/More-Import-annotated.png) |
+| More · Import · Progress | ![](../screenshots/screens/v2/More-Import-Progress-light.png) | ![](../screenshots/screens/v2/More-Import-Progress-dark.png) | ![](../screenshots/screens/v2/More-Import-Progress-annotated.png) |
+| More · Import · Error | ![](../screenshots/screens/v2/More-Import-Error-light.png) | ![](../screenshots/screens/v2/More-Import-Error-dark.png) | ![](../screenshots/screens/v2/More-Import-Error-annotated.png) |
 | More · Clear data | ![](../screenshots/screens/v2/More-Clear-light.png) | ![](../screenshots/screens/v2/More-Clear-dark.png) | ![](../screenshots/screens/v2/More-Clear-annotated.png) |
 | Data export | ![](../screenshots/screens/v2/Data-Export-light.png) | ![](../screenshots/screens/v2/Data-Export-dark.png) | ![](../screenshots/screens/v2/Data-Export-annotated.png) |
+| Data · Export · Error | ![](../screenshots/screens/v2/Data-Export-Error-light.png) | ![](../screenshots/screens/v2/Data-Export-Error-dark.png) | ![](../screenshots/screens/v2/Data-Export-Error-annotated.png) |
 
 ### Scrolling and stress behaviour
 
@@ -350,5 +355,54 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - An empty password exports an unencrypted file; with a password the zip is encrypted; the password is never stored or logged.
   - The file goes to the system share sheet only — nothing is uploaded.
 - **Not shown in the design because:** Privacy rules.
+
+#### ⑨ Syncing state
+
+- **State:** More · Sync · Syncing
+- **Concern:** state
+- **Requirement:** REQ-MORE-1 A1
+- **What happens:**
+  - While syncing, the main button is disabled and shows Syncing…; the screen can be left; sync continues in the background and the result is shown next time.
+  - Progress is indeterminate when the size is unknown; never blocks logging.
+- **Not shown in the design because:** Transient and background behaviour.
+
+#### ⑩ Sync failed
+
+- **State:** More · Sync · Failed
+- **Concern:** state · recovery
+- **Requirement:** REQ-MORE-1 A2
+- **What happens:**
+  - Failure shows what happened in plain words and that local records are safe; Try again retries; Disconnect stays available.
+  - Failure never deletes or overwrites local records; the last successful sync time stays visible.
+- **Not shown in the design because:** Error paths are not part of the populated mock.
+
+#### ⑪ Import progress
+
+- **State:** More · Import · Progress
+- **Concern:** behaviour
+- **Requirement:** REQ-IE-1 A1
+- **What happens:**
+  - Import runs in one step: all rows apply or none do; Cancel stops without changing existing records.
+  - Leaving the screen asks to confirm; the progress shows processed of total rows.
+- **Not shown in the design because:** Atomicity and cancel semantics are not visible.
+
+#### ⑫ Import error
+
+- **State:** More · Import · Error
+- **Concern:** state · recovery
+- **Requirement:** REQ-IE-1 A2
+- **What happens:**
+  - The first invalid row and reason are shown; nothing is imported.
+  - Choose another file restarts the picker; the error never includes the full file path or content.
+- **Not shown in the design because:** Error content and the atomic rule are not visible.
+
+#### ⑬ Export error
+
+- **State:** Data · Export · Error
+- **Concern:** state · recovery
+- **Requirement:** REQ-IE-1 A3
+- **What happens:**
+  - Typical causes (no space, file write blocked) are named; Try again re-runs the same export; no partial file is left behind.
+- **Not shown in the design because:** Error paths are not part of the populated mock.
 
 <!-- v2-redesign:end -->

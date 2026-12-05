@@ -65,3 +65,4 @@ Refine the next screen with the user on the canvas; implement Home once the pace
 - [x] Splash screen design refined and marked stable (1 board, page "Splash (stable)"; navy, tagline directly under the title, wider accent line at the bottom (72px)); swapped into All screens and All screens (dark)
 - [x] Product requirements drafted for all screens: 12 REQ docs under docs/product_requirements (status Draft, open questions with defaults) — awaiting user review
 - [x] Design specification first pass: v2 sections + 69 annotations in 16 screen specs, 197 images (light/dark/annotated), design report; dark contrast fixed; stress artboards NOT drawn, token-level contrast findings open
+- [x] Design review round 2: Q1–Q7 applied (contrast, 12sp text, 48dp targets, naming, minor-unit decimals), 13 missing-state boards added (All screens rows 13–14), specs/annotations/tokens/REQ docs updated, canvas republished

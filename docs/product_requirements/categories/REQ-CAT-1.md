@@ -38,6 +38,12 @@ in Add Expense.
 | C5 | Delete a category with 12 entries | Entries become Uncategorized | R6 |
 | C6 | Tap a default category | No edit sheet | R1 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | Deleting a custom category asks for confirmation naming the number of records using it; confirming moves them to Uncategorized and deletes no record. Built-in categories have no delete action. |
+
 ## Open questions
 
 - **Q1 Changing type.** Proposed: allowed only with no entries.

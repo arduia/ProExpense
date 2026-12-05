@@ -29,7 +29,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Split a bill collects Total bill (> 0, ≤ 999,999,999.99, 2 decimals), a title (optional, ≤ 40) and People (stepper 2–10 including "You"); **Review** is disabled until the total is valid. The keypad stays visible after the amount is entered (US-SHC-1 S3). |
+| R1 | Split a bill collects Total bill (> 0, ≤ 999,999,999.99, currency minor units), a title (optional, ≤ 40) and People (stepper 2–10 including "You"); **Review** is disabled until the total is valid. The keypad stays visible after the amount is entered (US-SHC-1 S3). |
 | R2 | Equal split: per person = total ÷ people, rounded down to cents; the remainder cents are added to the first person(s) so the shares sum exactly to the total. The summary shows "$total total · split N ways · equal" and a Sum line that must equal the total. |
 | R3 | Each row shows a number, a name (default placeholders; "You" is always one person) and the share. Tapping a row opens **Edit person** with name, amount and "Equal share would be $X". |
 | R4 | Editing a share switches the split to **custom**; the other shares do not change automatically; **Done** is disabled while the shares do not sum to the total and shows the difference ("$5.00 left to assign" / "$5.00 over"). |
@@ -54,6 +54,12 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 | C7 | Duplicate | New split with the same people and amounts | R9 |
 | C8 | Delete split | Confirmation; split removed; linked expense kept *(Q2)* | R9 |
 | C9 | People stepper at bounds | Stays within 2–10 | R1 |
+
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | With no saved splits, Shared Costs history shows **No splits yet** with one action, **New split**. |
 
 ## Open questions
 

@@ -23,3 +23,16 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 
 Status: 📝 Draft until the user approves each; then ✅ Approved and the design specification
 (`design-system-spec/screens/`, with annotations) is refined from it.
+
+
+## Decisions resolved in design review round 2
+
+| ID | Decision |
+|---|---|
+| Q1 | Brand blue: fills with white text use `#0277BD`; blue text on light backgrounds uses `#0269A4`; `#039BE5` stays for non-text accents only. |
+| Q2 | Muted text `#616161`; status colours: success `#2E7D32`, danger `#C62828`, warning text `#8A5A00` (all ≥ 4.5:1 on their surface). |
+| Q3 | Minimum text size is 12sp everywhere; larger is preferred for body and amounts. |
+| Q4 | Every tap target is at least 48×48dp. |
+| Q5 | The missing states are drawn and specified (see each REQ's "Added states"). |
+| Q6 | Naming: the Home tile, the tab and the screen are **Events**; the Journal range control is **Date range**. |
+| Q7 | Amount decimals follow the currency's minor unit; the decimal key is hidden for 0-decimal currencies. |

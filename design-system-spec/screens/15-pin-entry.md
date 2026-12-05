@@ -167,6 +167,8 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | PIN · incorrect | ![](../screenshots/screens/v2/PIN-Wrong-light.png) | ![](../screenshots/screens/v2/PIN-Wrong-dark.png) | — |
 | PIN · locked 30s | ![](../screenshots/screens/v2/PIN-Locked-light.png) | ![](../screenshots/screens/v2/PIN-Locked-dark.png) | ![](../screenshots/screens/v2/PIN-Locked-annotated.png) |
 | PIN · Forgot | ![](../screenshots/screens/v2/PIN-Forgot-light.png) | ![](../screenshots/screens/v2/PIN-Forgot-dark.png) | ![](../screenshots/screens/v2/PIN-Forgot-annotated.png) |
+| PIN · Verify | ![](../screenshots/screens/v2/PIN-Verify-light.png) | ![](../screenshots/screens/v2/PIN-Verify-dark.png) | ![](../screenshots/screens/v2/PIN-Verify-annotated.png) |
+| PIN · ResetApp | ![](../screenshots/screens/v2/PIN-ResetApp-light.png) | ![](../screenshots/screens/v2/PIN-ResetApp-dark.png) | ![](../screenshots/screens/v2/PIN-ResetApp-annotated.png) |
 
 ### Scrolling and stress behaviour
 
@@ -214,5 +216,25 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - If the answer is forgotten → last-resort reset app (wipes data) — screen not yet designed.
 - **Not shown in the design because:** Branches after the tap.
 - **Open question:** Q2.
+
+#### ④ Verify before change or disable
+
+- **State:** PIN · Verify
+- **Concern:** security
+- **Requirement:** REQ-AUTH-1 A1
+- **What happens:**
+  - Changing or turning off the PIN always requires the current PIN first; wrong tries count toward the same lockout as unlock.
+  - Continue enables only when all digits are entered; the PIN is never shown or logged.
+- **Not shown in the design because:** Security gate for settings changes.
+
+#### ⑤ Reset the app (last resort)
+
+- **State:** PIN · ResetApp
+- **Concern:** security · data
+- **Requirement:** REQ-AUTH-1 A2
+- **What happens:**
+  - Available only after recovery fails; erases all local data and settings and returns to first launch.
+  - Needs a second explicit confirmation; recommends export or sync first.
+- **Not shown in the design because:** Destructive consequences and gating are not visible.
 
 <!-- v2-redesign:end -->

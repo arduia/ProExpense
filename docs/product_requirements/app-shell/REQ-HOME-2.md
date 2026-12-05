@@ -49,7 +49,7 @@ existing spending-only header (US-HOME-1 S1).
 | R7 | Under the caption a pace line compares the selected day's total with the safe pace: **over** ("$X over your $Y/day safe pace", amber), **on pace** (total ≤ safe pace: "Right on your $Y/day safe pace", green). With no budget or no safe pace the pace line is hidden. |
 | R8 | For a day over pace, a "why" affordance shall expand a callout naming the day's biggest entry — "{note or category} {amount} is {n}% of today" — and re-sort that day's list biggest-first with a "Biggest first" label. Collapsing restores time order. |
 | R9 | The entries list below shall show the selected day's entries (note or category, category, time, signed amount), most recent first; an empty selected day shows "Nothing logged" with an add action *(wording as Journal empty day, REQ-HIS-1 R11)*. |
-| R10 | Every amount on Home shall use two decimals (or whole units only where R1/R2 say so) in the home currency, and a day's total shall equal the sum of its listed entries. |
+| R10 | Every amount on Home shall use the home currency's minor units (or whole units only where R1/R2 say so) in the home currency, and a day's total shall equal the sum of its listed entries. |
 | R11 | Quick-access tiles shall keep their destinations: Goals, Reports, Debt list, Split → New Split; Goals opens Events (budget tracker). |
 | R12 | Editing, adding or deleting an entry from any screen shall update the ring, week chart, pace line and list without a manual refresh. |
 
@@ -69,10 +69,17 @@ existing spending-only header (US-HOME-1 S1).
 | C10 | Delete an entry from Journal, return to Home | Totals, chart and pace update | R12 |
 | C11 | Spent exactly equals budget | 100% ring, "Over budget" not shown; safe to spend $0 | R1, R3 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | With no monthly budget set, Home shows only the month's spend and a **Set a monthly budget** card; no ring, safe-per-day or pace line appears. The card carries no badge or notification and can be ignored. |
+| A2 | **Monthly budget** takes one amount in the home currency (minor units, ≤ 999,999,999.99); Save is disabled at 0; clearing the amount and saving removes the budget and returns Home to A1. |
+
 ## Open questions
 
 - **Q1 Safe-per-day formula.** Proposed: (budget − spent) ÷ days after today. Alternative: include today and re-spread. Does an over-pace *today* lower tomorrow's safe amount? Proposed default: yes, it is recomputed live from "left ÷ days remaining".
 - **Q2 Week chart source.** The canvas shows "This week $80.90", equal to the month total (placeholder). Proposed: the chart's header total is the **week's** spend; the ring card keeps the month.
 - **Q3 Week start.** Canvas shows Monday-first. Proposed: follow the device locale, default Monday.
-- **Q4 "Goals" tile naming.** The tile opens Events; label differs from the Events screen. Proposed: keep "Goals" on Home, rename later if Events is renamed.
+- **Q4 "Goals" tile naming.** *Resolved:* the tile and the screen are both named **Events**.
 - **Q5 Placeholder numbers** ($130 budget, $80.90 spent, $8/day, 6 days) are not product values.

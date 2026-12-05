@@ -65,6 +65,13 @@ on the device unless sync is turned on. Each preference and tool opens a focused
 | C11 | Clear data → Delete all data | Everything removed; app returns to first-run routing | R13 |
 | C12 | Back from Reports | Returns to More at the same scroll position | R6, R14 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | While Google Drive sync runs the main action is disabled and reads **Syncing…**; the user can leave the screen and logging is never blocked. |
+| A2 | A failed sync says what happened in plain words, that records on this phone are safe, keeps **Last synced** visible, and offers **Try again** and **Disconnect**; it never alters local records. |
+
 ## Open questions
 
 - **Q1 Notifications copy.** The design reads "Reminders and alerts" but US-DEBT-2 and REQ-NOTIF-1 allow no local reminders in MVP. Proposed default: "Messages from Pro Expense".

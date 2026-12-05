@@ -181,6 +181,8 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | Home · why over | ![](../screenshots/screens/v2/Home-B3a2b-WhyOver-light.png) | ![](../screenshots/screens/v2/Home-B3a2b-WhyOver-dark.png) | ![](../screenshots/screens/v2/Home-B3a2b-WhyOver-annotated.png) |
 | Home · over budget | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-light.png) | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-dark.png) | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-annotated.png) |
 | Home · fresh user | ![](../screenshots/screens/v2/Home-Empty-light.png) | ![](../screenshots/screens/v2/Home-Empty-dark.png) | — |
+| Home · NoBudget | ![](../screenshots/screens/v2/Home-NoBudget-light.png) | ![](../screenshots/screens/v2/Home-NoBudget-dark.png) | ![](../screenshots/screens/v2/Home-NoBudget-annotated.png) |
+| Budget · Monthly | ![](../screenshots/screens/v2/Budget-Monthly-light.png) | ![](../screenshots/screens/v2/Budget-Monthly-dark.png) | ![](../screenshots/screens/v2/Budget-Monthly-annotated.png) |
 
 ### Scrolling and stress behaviour
 
@@ -252,5 +254,26 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - When spent > budget → ring is full in the danger colour, "Over budget" + the overspend amount; safe pace hidden.
   - When spent == budget → 100% and safe to spend $0, not over budget.
 - **Not shown in the design because:** Boundary between the two ring states.
+
+#### ⑥ Home without a budget
+
+- **State:** Home · NoBudget
+- **Concern:** state · rule
+- **Requirement:** REQ-HOME-2 A1
+- **What happens:**
+  - When no monthly budget is set → Home shows spent-this-month only; no ring, no safe-per-day, no pace line.
+  - Set budget opens Monthly budget; saving returns to Home with the ring and pace.
+  - The card is not a nag: it never shows a badge or notification.
+- **Not shown in the design because:** Budget is optional; the absence of a budget is a normal state, not an error.
+
+#### ⑦ Monthly budget amount
+
+- **State:** Budget · Monthly
+- **Concern:** rule
+- **Requirement:** REQ-HOME-2 A2, Q7
+- **What happens:**
+  - Amount follows the home currency's minor units (no decimal key for 0-decimal currencies); max 999,999,999.99.
+  - Save is disabled at 0; removing the budget is done by clearing it and saving, which returns Home to the no-budget state.
+- **Not shown in the design because:** Currency rules and the remove path are not visible.
 
 <!-- v2-redesign:end -->

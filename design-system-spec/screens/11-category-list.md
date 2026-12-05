@@ -170,6 +170,7 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | Categories | ![](../screenshots/screens/v2/Categories-light.png) | ![](../screenshots/screens/v2/Categories-dark.png) | ![](../screenshots/screens/v2/Categories-annotated.png) |
 | Category · Edit | ![](../screenshots/screens/v2/Cat-Edit-light.png) | ![](../screenshots/screens/v2/Cat-Edit-dark.png) | ![](../screenshots/screens/v2/Cat-Edit-annotated.png) |
 | Category · Duplicate name | ![](../screenshots/screens/v2/Cat-Duplicate-light.png) | ![](../screenshots/screens/v2/Cat-Duplicate-dark.png) | ![](../screenshots/screens/v2/Cat-Duplicate-annotated.png) |
+| Cat · DeleteConfirm | ![](../screenshots/screens/v2/Cat-DeleteConfirm-light.png) | ![](../screenshots/screens/v2/Cat-DeleteConfirm-dark.png) | ![](../screenshots/screens/v2/Cat-DeleteConfirm-annotated.png) |
 
 ### Scrolling and stress behaviour
 
@@ -225,5 +226,16 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - The type can change only while the category has no entries; otherwise the toggle is disabled with an explanation.
 - **Not shown in the design because:** Conditional rule.
 - **Open question:** Q1.
+
+#### ⑤ Delete category confirmation
+
+- **State:** Cat · DeleteConfirm
+- **Concern:** behaviour · data
+- **Requirement:** REQ-CAT-1 A1
+- **What happens:**
+  - Deleting a category moves its records to Uncategorized; no record is deleted. The count in the dialog is live.
+  - Destructive action is red and second in reading order; Keep it is the default focus.
+  - Built-in categories cannot be deleted; the action is absent for them.
+- **Not shown in the design because:** Consequences for existing records are not drawn.
 
 <!-- v2-redesign:end -->

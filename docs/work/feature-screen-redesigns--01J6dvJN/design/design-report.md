@@ -90,38 +90,27 @@ Full text and annotated images: each screen spec's `### Annotations`. Open quest
 
 | Concern | Source | Resolution |
 |---|---|---|
-| White text on brand blue `#039BE5` is 3.08:1 (buttons, selected chips, tabs on ~100 boards); `#039BE5` text on white also 3.08:1 | audit scan | ❓ open — needs a token decision (Q1) |
-| Muted grey `#757575` on paper `#F5F5F5` 4.23:1; placeholder `#9E9E9E` 2.68:1 | audit scan | ❓ open (Q2) |
-| Status text: success `#4CAF50` 2.78:1, danger `#E53935` 4.23:1, amber `#B97D13` 3.50:1; white on destructive `#EF5350` 3.49:1 | audit scan | ❓ open (Q2) |
-| Text under 11sp: mono labels 10–10.5px, bottom-nav labels 10–10.5, "Locked" 9px (117 distinct strings) | audit scan | ❓ open (Q3) |
-| Tap targets under 48dp: back 38–42, bell 42, dots 38, Skip 24–25 wide, Next 36, Add record 36–40, Edit 25–35, New split 36 high, "Details" 41×24 | audit scan | ✅ spec rule: visible size stays, hit area padded to 48dp (annotated on Skip); ❓ confirm approach (Q4) |
-| Dark mode text on tinted fills (Profile hero, ghost ring, disabled keypad) 2.9–3.9:1 | audit scan | ❓ open — decorative/disabled except Profile hero |
-| Missing states: Monthly budget screen, Reports week view and month selector, Home without a budget, Import/Export/Sync error and progress states, category delete confirm, PIN change/disable and last-resort reset, empty Shared history | audit (state completeness) | ❓ open — new boards needed (Q5) |
-| Naming: bottom nav "Budget" vs Events; Home "Goals" vs Events; Journal date-range board titled "Log" | audit (consistency) | ❓ open (Q6) |
-| Two decimals everywhere vs currencies without decimals (JPY) | audit (boundary) | ❓ open (Q7) |
-| PIN length 4 vs 6 on the boards | audit | ❓ open — REQ-AUTH-1 Q1 |
-| Week strip day cells / week chart columns hit-size at 360dp | audit | ✅ written: ≥ 48dp, chart scrolls horizontally only if needed |
-| Add Amount: keypad + category chips + Save/Next on short heights | audit | ✅ written: keypad pinned, keys min 48dp, amount scales down |
+| White on brand blue `#039BE5` 3.08:1; blue text 3.08:1 | audit scan | ✅ Q1 — fills `#0277BD`, text `#0269A4`; applied to all boards, rescan clean |
+| Muted `#757575`/placeholder `#9E9E9E`; success, danger, amber text; white on destructive | audit scan | ✅ Q2 — `#616161`, `#2E7D32`, `#C62828`, `#8A5A00`; destructive fill `#C62828` |
+| Text under 11sp | audit scan | ✅ Q3 (larger than proposed) — 12sp minimum everywhere |
+| Tap targets under 48dp | audit scan | ✅ Q4 — 48×48dp minimum on every board, rescan 0 under 48 |
+| Dark-mode text on tinted fills | audit scan | ⚠️ 9 low-contrast items remain, all decorative or disabled (Add-Zero, disabled buttons, ghost ring, Profile hero subtitle) — to be re-checked at implementation |
+| Missing states | audit | ✅ Q5 — 13 boards drawn: Home no budget, Monthly budget, Reports week + month selector, empty Shared history, category delete confirm, import error/progress, sync syncing/failed, export error, PIN verify, PIN reset app |
+| Naming | audit | ✅ Q6 — Events everywhere; Journal range titled Date range |
+| Decimals vs 0-decimal currencies | audit | ✅ Q7 — minor units of the currency; REQ docs updated |
+| PIN length 4 vs 6 | audit | ❓ open — REQ-AUTH-1 Q1 |
+| Stress variants (compact, 200% font, landscape, long text) | audit | ❓ not drawn — behaviour written per screen; proven by Roborazzi tests at implementation |
 
 ## 7. Open questions for the user
 
-| Question | Proposed default |
-|---|---|
-| Q1 Brand blue contrast | Keep `#039BE5` for fills, icons and large text; use `#0277BD` for filled buttons with white text and for blue text on light surfaces (4.8:1 / 4.9:1) |
-| Q2 Muted and status colours | Muted `#616161`, placeholder `#757575`; success `#2E7D32`, danger `#C62828`, amber `#8A5A00`, destructive fill `#C62828` |
-| Q3 Minimum text size | 11sp floor; mono labels 11sp, bottom-nav labels 11sp, "Locked" becomes an icon with label |
-| Q4 Small tap targets | Keep visual size, add transparent padding to 48dp |
-| Q5 Missing states | Draw them next (priority: Reports week view, Monthly budget, Import/Sync errors) |
-| Q6 Naming | Bottom nav "Events"; Home tile "Events"; Journal range screen titled "Date range" |
-| Q7 Decimals | Follow the currency's minor units (0 for JPY, 2 default) |
-| Q8–Q… | The open questions in each REQ document and annotation (Home safe-per-day, Events detail layout, split save semantics, notifications copy, PIN length) |
+Q1–Q7 are resolved (see `docs/product_requirements/README.md`, "Decisions resolved"). Still open, each with a default: PIN length 4 vs 6, notifications copy, split save semantics, Events detail layout (D1 vs D2), Home safe-per-day formula.
 
 ## 8. Quality bar
 
 - [x] Every requirement maps to a designed state — gaps listed in §6 (missing states)
-- [ ] Tokens and components only — brand-blue and status colours fail contrast (Q1, Q2)
+- [x] Tokens and components only — contrast fixed (Q1, Q2)
 - [x] Consistent with neighbouring screens (naming exceptions in §6)
-- [ ] Touch targets ≥ 48dp, contrast ≥ AA, labelled icon controls — open (Q1–Q4)
+- [x] Touch targets ≥ 48dp, contrast ≥ AA (9 decorative/disabled exceptions), 12sp text
 - [ ] No stress variant crops, overlaps or hides an action — **stress artboards not drawn**
 - [x] Every behaviour/edge case the design can't show is annotated with a marker
 - [x] Every change explained; every open question has a default

@@ -214,6 +214,7 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | Split summary | ![](../screenshots/screens/v2/Shared-Summary-light.png) | ![](../screenshots/screens/v2/Shared-Summary-dark.png) | ![](../screenshots/screens/v2/Shared-Summary-annotated.png) |
 | Split · Edit person | ![](../screenshots/screens/v2/Shared-EditPerson-light.png) | ![](../screenshots/screens/v2/Shared-EditPerson-dark.png) | ![](../screenshots/screens/v2/Shared-EditPerson-annotated.png) |
 | Shared costs · history | ![](../screenshots/screens/v2/Shared-History-light.png) | ![](../screenshots/screens/v2/Shared-History-dark.png) | — |
+| Shared · History · Empty | ![](../screenshots/screens/v2/Shared-History-Empty-light.png) | ![](../screenshots/screens/v2/Shared-History-Empty-dark.png) | ![](../screenshots/screens/v2/Shared-History-Empty-annotated.png) |
 | Split · Actions sheet | ![](../screenshots/screens/v2/Shared-Actions-light.png) | ![](../screenshots/screens/v2/Shared-Actions-dark.png) | ![](../screenshots/screens/v2/Shared-Actions-annotated.png) |
 
 ### Scrolling and stress behaviour
@@ -282,5 +283,14 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - Delete split asks for confirmation and keeps already-saved Journal entries.
 - **Not shown in the design because:** One-time effect and its aftermath.
 - **Open question:** Q1, Q2.
+
+#### ⑥ No splits yet
+
+- **State:** Shared · History · Empty
+- **Concern:** state
+- **Requirement:** REQ-SHC-1 A1
+- **What happens:**
+  - Empty history shows one guiding action: New split. History never shows the empty state while a saved split exists.
+- **Not shown in the design because:** Empty states are not part of the populated mock.
 
 <!-- v2-redesign:end -->

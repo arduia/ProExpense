@@ -30,6 +30,13 @@ percentages and a ranked list. With no data it explains how to get started.
 | C3 | Month with nothing, others have data | Empty with link to last month | R6 |
 | C4 | Only uncategorized entries | Single "Uncategorized" 100% | R5 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | Reports offers **Week** and **Month** in one control; Week follows the locale's first weekday; a week crossing two months is one range. |
+| A2 | The month selector lists the current month and months with data, newest first, marks the selection, and dismisses without changing it on Back or swipe-down. |
+
 ## Open questions
 
 - **Q1 Week view and daily average** are in US-REP-4 but not drawn on the canvas; a design is needed.

@@ -25,6 +25,14 @@
 | C3 | Pick backup with 42 records | "42 records found" | R5 |
 | C4 | A row with a negative amount | Import blocked with the row listed | R6 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | Import shows progress (processed of total rows) and a **Cancel import** action; it is all-or-nothing, so cancelling or failing leaves existing records unchanged. |
+| A2 | An import error names the first invalid row and reason and offers **Choose another file**; it never shows the file's path or full content. |
+| A3 | An export error names the cause when known (e.g. no free space), offers **Try again**, and leaves no partial file. |
+
 ## Open questions
 
 - **Q1 Partial imports.** Proposed: all-or-nothing.

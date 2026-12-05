@@ -98,6 +98,31 @@ Exposed as `ProColors.heroGradientStops`; draw with `Brush.linearGradient`. Deco
 
 ---
 
+### Accessibility pass (design review round 2 — supersedes the values above where they differ)
+
+Contrast-checked (WCAG AA 4.5:1 for text, 3:1 for large text and UI shapes). Use these for text and
+filled controls; keep the original values for decoration only (rings, bars, illustrations).
+
+| Use | Token / hex | Replaces |
+|---|---|---|
+| Fill behind white text (primary buttons, selected chips, FAB) | `primaryFill` `#0277BD` | `primary` `#039BE5` as a fill with white text |
+| Blue text and links on light surfaces | `primaryText` `#0269A4` | `primary` / `#0277BD` as text |
+| Muted / secondary-quiet text, placeholder | `mutedText` `#616161` | `#6B6B6B`, `#757575`, `#9E9E9E` as text |
+| Success text and fills | `success` `#2E7D32` | `#4CAF50` |
+| Success tint text | `#1B5E20` on `#E8F5E9` | `#2E7D32` on `#81C784` |
+| Danger text and destructive fills | `danger` `#C62828` | `#EF5350`, `#E53935` |
+| Warning / gold text | `warningText` `#8A5A00` | `#B97D13` as text |
+| Tag text | `#B35400` | `#EF6C00`, `#F2A02D` as text |
+| Disabled primary fill | `#B3E5FC` with `#0269A4` text only if it is a label; icon-only disabled stays ≥ 3:1 | `#81D4FA` |
+
+Dark palette equivalents: `primaryText` `#4FC3F7`, `mutedText` `#9AABBE`, success `#5CC86A`,
+warning `#F2B33D`, danger text `#FF8A80`; filled controls keep `#0277BD` / `#2E7D32` / `#C62828`
+with white text.
+
+**Minimum text size 12sp** (no 10–11sp labels); **tap targets ≥ 48×48dp** (icon buttons, chips,
+text actions) — extend the touch area, not the visual, where the visual is smaller.
+
+
 ## 2. Typography
 
 Three UI families with **Prompt** for display titles and amounts (the Blue Banking display face —

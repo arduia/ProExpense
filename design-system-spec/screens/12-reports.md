@@ -158,6 +158,8 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | State | Light | Dark | Annotated |
 |---|---|---|---|
 | Reports | ![](../screenshots/screens/v2/Reports-light.png) | ![](../screenshots/screens/v2/Reports-dark.png) | ![](../screenshots/screens/v2/Reports-annotated.png) |
+| Reports · Week | ![](../screenshots/screens/v2/Reports-Week-light.png) | ![](../screenshots/screens/v2/Reports-Week-dark.png) | ![](../screenshots/screens/v2/Reports-Week-annotated.png) |
+| Reports · MonthPicker | ![](../screenshots/screens/v2/Reports-MonthPicker-light.png) | ![](../screenshots/screens/v2/Reports-MonthPicker-dark.png) | ![](../screenshots/screens/v2/Reports-MonthPicker-annotated.png) |
 | Reports · empty | ![](../screenshots/screens/v2/Reports-Empty-light.png) | ![](../screenshots/screens/v2/Reports-Empty-dark.png) | ![](../screenshots/screens/v2/Reports-Empty-annotated.png) |
 
 ### Scrolling and stress behaviour
@@ -205,5 +207,26 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **What happens:**
   - When other months have data → the message names the month and offers the previous month instead of the first-expense CTA.
 - **Not shown in the design because:** Data-dependent variant.
+
+#### ④ Week view
+
+- **State:** Reports · Week
+- **Concern:** state
+- **Requirement:** REQ-REP-1 A1
+- **What happens:**
+  - Week and Month are one segmented control; the selected range is remembered for the session.
+  - Week starts on the user's locale week start; a week crossing two months is one range.
+  - The empty week shows the same empty state as Reports-Empty.
+- **Not shown in the design because:** Range logic and locale are invisible in a still image.
+
+#### ⑤ Month selector
+
+- **State:** Reports · MonthPicker
+- **Concern:** behaviour
+- **Requirement:** REQ-REP-1 A2
+- **What happens:**
+  - Only months with data (and the current month) are listed, newest first; the list scrolls and the current selection has a check mark.
+  - Choosing a month closes the sheet and updates totals without a reload flicker; swipe-down and Back dismiss without changing the selection.
+- **Not shown in the design because:** A sheet's dismissal and data rules are not visible.
 
 <!-- v2-redesign:end -->

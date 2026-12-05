@@ -37,6 +37,13 @@ a keypad with clear error states and a temporary lockout; a forgotten PIN is rec
 | C7 | Background then foreground | Lock screen | R8 |
 | C8 | Disable PIN | Current PIN requested first | R9 |
 
+## Added states (design review round 2)
+
+| ID | Requirement |
+|---|---|
+| A1 | Changing or turning off the PIN first asks for the current PIN; wrong attempts count toward the same lockout as unlock. |
+| A2 | **Reset the app** is offered only after recovery fails, erases all local data and settings after a second explicit confirmation, and returns to first launch. |
+
 ## Open questions
 
 - **Q1 PIN length.** PIN Setup says "6-digit", PIN Mismatch says "4-digit". Proposed: 6 digits everywhere; fix the mismatch board copy.
