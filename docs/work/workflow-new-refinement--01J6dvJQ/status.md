@@ -4,9 +4,9 @@ base: refactor/v2-migration
 session: cse_01J6dvJQnpeYjPB5V7JLY3f3
 session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
-state: in-progress
+state: done
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T19:10Z
+updated: 2026-12-05T19:40Z
 last_commit: none
 ---
 
@@ -20,7 +20,7 @@ last_commit: none
 Rework the PR review report (Step 7.2): drop per-file summaries/judgments, keep concerns + the
 auto-resolve loop, add a security checklist and highlights, and split it into two tabs in one
 artifact — Test cases (per scenario) and Code changes. Script, tests and workflow docs are done;
-next: build and publish this branch's own report as the first real use.
+this branch's own report is built and published as the first real use.
 
 ## Gate results
 
@@ -39,18 +39,18 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit | ⏭️ | Tooling change; tests trace to the rules in docs/pr-reviews/README.md, no app story |
 | 5 | Implemented | ✅ | Script, AGENTS.md, CLAUDE.md, README, pipeline reference |
 | 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface) |
-| 7 | Pushed | ⬜ | |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
-| 7.5 | Close-out reported | ⬜ | |
-| 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
+| 7 | Pushed | ✅ | `origin/workflow-new-refinement` (see git log) |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | Built: 8 files, 0 security highlights, 2 critical, 1 open concern (by-design, left for user), 0 auto-resolved; tests 7/7 pass; page checked in Chromium; published as `PR review — workflow-new-refinement (no PR yet)` |
+| 7.5 | Close-out reported | ✅ | Workflow status block in the final reply |
+| 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | No gate missed |
 
 ## Planned work
 
 - [x] Tests for notes v2
 - [x] Rewrite scripts/pr-review-sheet.py
 - [x] AGENTS.md / CLAUDE.md / README / pipeline reference
-- [ ] Notes for this branch, build, render-check, publish artifact
-- [ ] Close-out
+- [x] Notes for this branch, build, render-check, publish artifact
+- [x] Close-out
 
 ## Blockers and open questions
 
@@ -58,4 +58,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Write docs/pr-reviews/workflow-new-refinement.json, build, check the page in Chromium, publish.
+User review of the report and the open concern on self-reported scenario outcomes.

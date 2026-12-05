@@ -1,0 +1,90 @@
+{
+  "title": "PR review report: test cases per scenario + code changes led by security highlights",
+  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds two reports as tabs (and sheets in the .xlsx): Test cases — one row per user-story scenario with its tests and outcome — and Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file. The auto-resolve feedback loop stays.",
+  "impact": [
+    "Every agent following AGENTS.md (Claude Code and Cursor) must write notes in the new format from the next PR on; a branch mid-flight with a first-format notes file must convert it before its next build.",
+    "Notes files of earlier, merged PRs stay in the first format as history; the new script rejects them, which is fine because merged PRs are never republished."
+  ],
+  "security": {
+    "pin-lock": {"status": "untouched"},
+    "data-export": {"status": "untouched"},
+    "storage": {"status": "untouched"},
+    "network": {"status": "untouched"},
+    "permissions": {"status": "untouched"},
+    "secrets-config": {"status": "untouched"},
+    "personal-data-logs": {"status": "untouched"},
+    "dependencies": {"status": "untouched"}
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "pr-reviews README / files",
+        "scenario": "Notes cover exactly the PR's diff",
+        "summary": "A missing file, a stale key or an old-format per-file field fails the build; an empty entry is accepted; an exact path wins over a glob.",
+        "tests": ["CoverageTest.test_missing_file_fails", "CoverageTest.test_stale_key_fails", "CoverageTest.test_v1_fields_are_rejected_with_a_hint", "CoverageTest.test_empty_entry_means_nothing_to_raise", "CoverageTest.test_exact_path_wins_over_glob"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / security",
+        "scenario": "Every security check is answered",
+        "summary": "A missing or unknown check, an unknown status, or a touched check without a note fails; untouched checks need no note.",
+        "tests": ["SecurityChecklistTest.test_every_check_must_be_answered", "SecurityChecklistTest.test_unknown_check_fails", "SecurityChecklistTest.test_status_must_be_known", "SecurityChecklistTest.test_touched_checks_need_a_note", "SecurityChecklistTest.test_untouched_needs_no_note"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / files.*.security",
+        "scenario": "Security highlights lead the code report",
+        "summary": "Per-file points need a known severity; checklist risks and file points merge most-severe first; high-severity files sort right after blockers.",
+        "tests": ["FileEntryTest.test_security_points_need_a_known_severity", "OrderingTest.test_highlights_merge_checklist_risks_and_file_points_by_severity", "OrderingTest.test_order_is_blocker_then_high_security_then_critical_then_raised_then_rest"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / tests",
+        "scenario": "Test cases report, one row per scenario",
+        "summary": "Scenarios or a 'none' reason are required (not both); each scenario needs its fields, a known status and tests unless 'gap'; failing, gap and not-run rows come first.",
+        "tests": ["TestScenariosTest.test_scenarios_or_a_reason_is_required", "TestScenariosTest.test_scenarios_and_none_are_exclusive", "TestScenariosTest.test_scenario_fields_are_required", "TestScenariosTest.test_status_must_be_known", "TestScenariosTest.test_tests_required_unless_gap", "TestScenariosTest.test_attention_first_order", "TestScenariosTest.test_counts"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / feedback loop",
+        "scenario": "Concerns for the fix and what the agent resolved",
+        "summary": "Concern, resolved and impact lists must hold real points; a blocker needs its concerns; resolved points alone are not open concerns; a critical file needs a review focus.",
+        "tests": ["FileEntryTest.test_lists_must_hold_non_empty_points", "FileEntryTest.test_blocker_needs_concerns", "FileEntryTest.test_critical_needs_review_focus", "OrderingTest.test_resolved_alone_is_not_an_open_concern"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / outputs",
+        "scenario": "One artifact, two tabs, matching workbook sheets",
+        "summary": "The workbook has Summary, Test cases and Code changes sheets; the page has both tabs and carries scenarios, files, concerns and resolved points; notes markup cannot break out of the data block.",
+        "tests": ["OutputTest.test_workbook_has_summary_tests_and_code_sheets", "OutputTest.test_test_sheet_has_one_row_per_scenario", "OutputTest.test_code_sheet_lists_every_file_and_highlights_security", "OutputTest.test_page_has_two_tabs_and_carries_the_data", "OutputTest.test_markup_in_notes_cannot_break_out_of_the_data_block", "TemplateTest.test_template_lists_every_file_and_check_but_does_not_validate_until_filled"],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / page",
+        "scenario": "Tabs switch by click and arrow keys",
+        "summary": "Rendered in headless Chromium: both tabs switch panels, aria-selected follows, and the raised-only filter hides quiet rows.",
+        "tests": ["scratch Playwright check of build/pr-reviews/workflow-new-refinement/index.html (not committed)"],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Step 7.2 rewritten (two reports, security checklist, notes fields, auto-resolve wording) and the Step 7.5 close-out line renamed with new counts — check the rules read as intended for every agent.",
+      "impact": ["Changes the gate every agent runs before a PR; the close-out line format changes too."]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    "docs/pr-reviews/README.md": {},
+    "docs/work/workflow-new-refinement--01J6dvJQ/*.md": {},
+    "scripts/pr-review-sheet.py": {
+      "concerns": [
+        "Scenario outcomes are self-reported in the notes (by decision: no JUnit XML parsing), so a 'pass' is only as good as the agent's in-session run; the report cannot detect a stale or invented outcome."
+      ],
+      "critical": true,
+      "review": "Validation rules match docs/pr-reviews/README.md; page renders untrusted notes text only through textContent and the JSON block escapes '<'."
+    },
+    "scripts/tests/test_pr_review_sheet.py": {}
+  }
+}
