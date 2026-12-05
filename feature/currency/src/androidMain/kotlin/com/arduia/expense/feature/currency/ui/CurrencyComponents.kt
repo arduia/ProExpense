@@ -61,7 +61,7 @@ fun CurrencyCard(
             Text(
                 text = item.symbol,
                 style = typography.bodySemiBold.centeredGlyph(),
-                color = if (selected) colors.primary else colors.onSurfaceVariant,
+                color = if (selected) colors.primaryText else colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }

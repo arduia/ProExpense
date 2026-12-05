@@ -1,31 +1,50 @@
 package com.arduia.expense.ui.more
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
-import com.arduia.expense.ui.design.ProGradientHeader
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProTintHeader
+import com.arduia.expense.ui.design.proCardShadow
+import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proHeaderTint
+import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreHubUiState
 import com.arduia.expense.ui.preview.MoreProfileUi
+import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -49,36 +68,46 @@ fun MoreHubScreen(
             modifier
                 .fillMaxSize()
                 .background(colors.paper)
+                .proHeaderTint()
                 .navigationBarsPadding(),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            // canvas's VBHeader pb={26} override for More (vs the 20 default) — extra room below
-            // the profile card before the sheet starts.
-            ProGradientHeader(bottomPadding = dimens.space26) {
-                MoreHeaderContent(profile = state.profile)
+            ProTintHeader(
+                title = stringResource(R.string.more_title),
+                eyebrow = stringResource(R.string.more_eyebrow),
+            ) {
+                MoreAvatar(profile = state.profile)
             }
 
+            val switches = state.settings.filter { it.kind == MoreSettingKind.Toggle }
+            val preferences = state.settings.filterNot { it.kind == MoreSettingKind.Toggle }
             Column(
                 modifier =
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .offset(y = -MoreSheetOverlap)
-                        .clip(ProExpenseTheme.shapes.sheet)
-                        .background(colors.paper)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = dimens.screenPadding)
-                        .padding(top = dimens.space16, bottom = dimens.navShellBottomInset),
+                        .padding(top = dimens.space8, bottom = dimens.navShellBottomInset),
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
-                MoreSection(label = stringResource(R.string.more_features)) {
-                    MoreGroupCard(items = state.features) { feature ->
-                        MoreFeatureRow(feature = feature, onClick = { onFeatureClick(feature.id) })
+                MorePrivacyNote()
+                if (switches.isNotEmpty()) {
+                    MoreGroupCard(items = switches) { setting ->
+                        MoreSettingRow(
+                            setting = setting,
+                            onClick = { onSettingClick(setting.id) },
+                            onToggle = { on -> onSettingToggle(setting.id, on) },
+                        )
                     }
                 }
 
+                MoreSection(label = stringResource(R.string.more_tools)) {
+                    MoreToolGrid(tools = state.features, onClick = onFeatureClick)
+                }
+
                 MoreSection(label = stringResource(R.string.more_settings)) {
-                    MoreGroupCard(items = state.settings) { setting ->
+                    MoreGroupCard(items = preferences) { setting ->
                         MoreSettingRow(
                             setting = setting,
                             onClick = { onSettingClick(setting.id) },
@@ -98,38 +127,110 @@ fun MoreHubScreen(
     }
 }
 
-private val MoreSheetOverlap = 14.dp
-
+/** Initial in a white circle (canvas More-C1); the name is read out for TalkBack. */
 @Composable
-private fun MoreHeaderContent(
-    profile: MoreProfileUi,
-    modifier: Modifier = Modifier,
-) {
+private fun MoreAvatar(profile: MoreProfileUi) {
+    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-
-    Column(modifier = modifier) {
-        // space2, not space8 — matches the canvas VBHeader's marginTop:2 between eyebrow and
-        // title (Home's HeroGreeting already got this right; Journal/More/Budget didn't).
-        Column(verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
-            Text(
-                text = stringResource(R.string.more_eyebrow),
-                style = typography.eyebrow,
-                color = Color.White.copy(alpha = 0.7f),
-            )
-            Text(
-                text = stringResource(R.string.more_title),
-                style = typography.profileScreenTitle,
-                color = Color.White,
-            )
-        }
-        MoreProfileCard(
-            profile = profile,
-            glass = true,
-            modifier = Modifier.padding(top = dimens.space18),
+    Box(
+        modifier =
+            Modifier
+                .padding(dimens.space2)
+                .size(dimens.space44)
+                .border(BorderStroke(1.dp, colors.line), CircleShape)
+                .background(colors.surface, CircleShape)
+                .semantics { contentDescription = profile.name },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = profile.initial,
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.primaryText,
         )
     }
 }
+
+@Composable
+private fun MorePrivacyNote() {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProIcon(glyph = ProIconGlyph.Lock, contentDescription = null, tint = colors.primaryText, size = dimens.space14)
+        Text(
+            text = stringResource(R.string.more_privacy_note),
+            style = ProExpenseTheme.typography.caption,
+            color = colors.onSurfaceMuted,
+        )
+    }
+}
+
+/** Three-across tool tiles (canvas More-C1 "Tools"). */
+@Composable
+private fun MoreToolGrid(
+    tools: List<MoreFeatureRowUi>,
+    onClick: (String) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.card
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
+        // Large text gets two columns so tool names wrap between words, not inside them.
+        val largeText = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+        val perRow = if (largeText) TOOLS_PER_ROW_LARGE_TEXT else TOOLS_PER_ROW
+        tools.chunked(perRow).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+            ) {
+                row.forEach { tool ->
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .proCardShadow(shape)
+                                .background(colors.surface, shape)
+                                .border(BorderStroke(1.dp, colors.line), shape)
+                                .clip(shape)
+                                .proClickable(onClick = { onClick(tool.id) }, shape = shape, role = Role.Button)
+                                .padding(vertical = dimens.space12, horizontal = dimens.space6),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+                    ) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(dimens.quickAccessIconSize)
+                                    .background(colors.primaryTint, ProExpenseTheme.shapes.tile),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            ProIcon(
+                                glyph = tool.icon,
+                                contentDescription = null,
+                                tint = colors.primaryText,
+                                size = dimens.iconInline,
+                            )
+                        }
+                        Text(
+                            text = tool.label,
+                            style = ProExpenseTheme.typography.captionMedium,
+                            color = colors.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+private const val TOOLS_PER_ROW = 3
+private const val TOOLS_PER_ROW_LARGE_TEXT = 2
+private const val LARGE_FONT_SCALE = 1.5f
 
 @Composable
 private fun MoreSection(

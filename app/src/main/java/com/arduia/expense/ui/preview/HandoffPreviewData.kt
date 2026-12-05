@@ -31,11 +31,63 @@ data class HomeUiState(
     val budgetSummary: HomeBudgetSummaryState? = null,
     val activeEvent: HomeActiveEventState? = null,
     val sparklinePoints: List<Float> = emptyList(),
+    val pace: HomePaceState? = null,
+    val week: HomeWeekState? = null,
+    val budgetLoaded: Boolean = true,
     val isLoading: Boolean = false,
 ) {
     val isEmpty: Boolean get() = dayGroups.isEmpty() && showEmptyHint && !isLoading
     val greetingPrefixRes: String get() = if (isEmpty) "welcome" else "hi"
 }
+
+/** Budget ring card (REQ-HOME-2 R1–R3); null on [HomeUiState] when no monthly budget is set. */
+data class HomePaceState(
+    val percentUsed: Int,
+    val ringFraction: Float,
+    val isOverBudget: Boolean,
+    val safePerDayCents: Long?,
+    val safePerDayLabel: String?,
+    val overLabel: String,
+    val leftLabel: String,
+    val spentLabel: String,
+    val budgetLabel: String,
+    val daysToGo: Int,
+)
+
+data class HomeDayPaceState(
+    val isOver: Boolean,
+    val overLabel: String?,
+    val safeLabel: String,
+    val barFraction: Float,
+)
+
+/** The day's biggest expense and its share of the day (REQ-HOME-2 R8). */
+data class HomeWhyState(
+    val name: String,
+    val amountLabel: String,
+    val percent: Int,
+    val isToday: Boolean,
+)
+
+data class HomeWeekDay(
+    val letter: String,
+    val caption: String,
+    val totalCents: Long,
+    val totalLabel: String,
+    val barFraction: Float,
+    val isToday: Boolean,
+    val isFuture: Boolean,
+    val entries: List<HomeTransactionItem>,
+    val biggestFirst: List<HomeTransactionItem>,
+    val pace: HomeDayPaceState?,
+    val why: HomeWhyState?,
+)
+
+data class HomeWeekState(
+    val days: List<HomeWeekDay>,
+    val weekTotalLabel: String,
+    val todayIndex: Int,
+)
 
 data class HomeBudgetSummaryState(
     val spentLabel: String,
@@ -54,6 +106,127 @@ data class HomeActiveEventState(
     val progress: Float,
     val isOverBudget: Boolean,
 )
+
+val previewHomePace =
+    HomePaceState(
+        percentUsed = 62,
+        ringFraction = 0.62f,
+        isOverBudget = false,
+        safePerDayCents = 800,
+        safePerDayLabel = "$8",
+        overLabel = "$0",
+        leftLabel = "$49.10",
+        spentLabel = "$80.90",
+        budgetLabel = "$130",
+        daysToGo = 6,
+    )
+
+val previewHomeOverBudgetPace =
+    previewHomePace.copy(
+        percentUsed = 108,
+        ringFraction = 1f,
+        isOverBudget = true,
+        safePerDayCents = null,
+        safePerDayLabel = null,
+        overLabel = "$5.90",
+        leftLabel = "$0",
+        budgetLabel = "$75",
+    )
+
+private val previewWednesdayEntries =
+    listOf(
+        HomeTransactionItem("w1", "food", "Groceries", "Food · 5:30 PM", "$42.00"),
+        HomeTransactionItem("w2", "food", "Lunch with M.", "Food · 12:30 PM", "$12.40"),
+        HomeTransactionItem("w3", "transport", "Transport", "9:15 AM", "$3.50"),
+        HomeTransactionItem("w4", "coffee", "Coffee", "8:05 AM", "$5.00"),
+    )
+
+private fun previewDay(
+    letter: String,
+    caption: String,
+    cents: Long,
+    fraction: Float,
+    isToday: Boolean = false,
+    isFuture: Boolean = false,
+    entries: List<HomeTransactionItem> = emptyList(),
+    biggestFirst: List<HomeTransactionItem> = entries,
+    pace: HomeDayPaceState? = null,
+    why: HomeWhyState? = null,
+) = HomeWeekDay(
+    letter = letter,
+    caption = caption,
+    totalCents = cents,
+    totalLabel = "$" + "%d.%02d".format(cents / 100, cents % 100).removeSuffix(".00"),
+    barFraction = fraction,
+    isToday = isToday,
+    isFuture = isFuture,
+    entries = entries,
+    biggestFirst = biggestFirst,
+    pace = pace,
+    why = why,
+)
+
+val previewHomeWeek =
+    HomeWeekState(
+        days =
+            listOf(
+                previewDay(
+                    "M",
+                    "Mon · May 23",
+                    1_000,
+                    0.16f,
+                    entries =
+                        listOf(
+                            HomeTransactionItem(
+                                id = "m1",
+                                categoryId = "food",
+                                note = "Breakfast",
+                                meta = "Food · 8:40 AM",
+                                amount = "$10",
+                            ),
+                        ),
+                    pace = HomeDayPaceState(isOver = true, overLabel = "$2", safeLabel = "$8", barFraction = 1f),
+                ),
+                previewDay(
+                    "T",
+                    "Tue · May 24",
+                    800,
+                    0.13f,
+                    entries =
+                        listOf(
+                            HomeTransactionItem(
+                                id = "t1",
+                                categoryId = "transport",
+                                note = "Bus pass",
+                                meta = "Transport · 7:50 AM",
+                                amount = "$8",
+                            ),
+                        ),
+                    pace = HomeDayPaceState(isOver = false, overLabel = null, safeLabel = "$8", barFraction = 1f),
+                ),
+                previewDay(
+                    "W",
+                    "Wed · May 25",
+                    6_290,
+                    1f,
+                    isToday = true,
+                    entries = previewWednesdayEntries,
+                    biggestFirst = previewWednesdayEntries.sortedByDescending { it.amount.drop(1).toDouble() },
+                    pace = HomeDayPaceState(isOver = true, overLabel = "$54.90", safeLabel = "$8", barFraction = 1f),
+                    why = HomeWhyState(name = "Groceries", amountLabel = "$42.00", percent = 67, isToday = true),
+                ),
+                previewDay("T", "Thu · May 26", 0, 0f, isFuture = true),
+                previewDay("F", "Fri · May 27", 0, 0f, isFuture = true),
+                previewDay("S", "Sat · May 28", 0, 0f, isFuture = true),
+                previewDay("S", "Sun · May 29", 0, 0f, isFuture = true),
+            ),
+        weekTotalLabel = "$80.90",
+        todayIndex = 2,
+    )
+
+// No budget: the week chart still shows, without a pace line or "why" (REQ-HOME-2 R7).
+val previewHomeWeekNoBudget =
+    previewHomeWeek.copy(days = previewHomeWeek.days.map { it.copy(pace = null, why = null) })
 
 val previewHomeEmpty =
     HomeUiState(
@@ -83,6 +256,7 @@ val previewHomeCasual =
         monthDelta = "-12% from last month",
         showEmptyHint = false,
         sparklinePoints = listOf(1200f, 800f, 1600f, 900f, 2200f, 1400f, 8090f),
+        week = previewHomeWeekNoBudget,
         dayGroups =
             listOf(
                 HomeDayGroup(
@@ -132,6 +306,44 @@ val previewHomeCasual =
     )
 
 /** Expense + Split + Debt-lent + Debt-owed rows side by side — distinct icon/tint per kind. */
+private val previewMixedKindsToday =
+    listOf(
+        HomeTransactionItem(
+            id = "r1",
+            categoryId = "food",
+            note = "Lunch with M.",
+            meta = "Food · 12:30 PM",
+            amount = "$12.40",
+        ),
+        HomeTransactionItem(
+            id = "sc1",
+            categoryId = "shopping",
+            note = "Split · Dinner",
+            meta = "Shared split · 07:20 PM",
+            amount = "$49.00",
+            rowKind = ProRowKind.SPLIT,
+            linkedId = "sc1",
+        ),
+        HomeTransactionItem(
+            id = "d1",
+            categoryId = "",
+            note = "Lent to John",
+            meta = "Lent · 03:10 PM",
+            amount = "$50.00",
+            rowKind = ProRowKind.DEBT_LENT,
+            linkedId = "d1",
+        ),
+        HomeTransactionItem(
+            id = "d2",
+            categoryId = "",
+            note = "Owe Priya",
+            meta = "Owe · 09:00 AM",
+            amount = "$25.00",
+            rowKind = ProRowKind.DEBT_OWED,
+            linkedId = "d2",
+        ),
+    )
+
 val previewHomeMixedKinds =
     HomeUiState(
         greetingName = "Maya",
@@ -146,43 +358,24 @@ val previewHomeMixedKinds =
                     dayTitle = "Today · May 25",
                     dayTotal = "$61.40",
                     transactions =
-                        listOf(
-                            HomeTransactionItem(
-                                id = "r1",
-                                categoryId = "food",
-                                note = "Lunch with M.",
-                                meta = "Food · 12:30 PM",
-                                amount = "$12.40",
-                            ),
-                            HomeTransactionItem(
-                                id = "sc1",
-                                categoryId = "shopping",
-                                note = "Split · Dinner",
-                                meta = "Shared split · 07:20 PM",
-                                amount = "$49.00",
-                                rowKind = ProRowKind.SPLIT,
-                                linkedId = "sc1",
-                            ),
-                            HomeTransactionItem(
-                                id = "d1",
-                                categoryId = "",
-                                note = "Lent to John",
-                                meta = "Lent · 03:10 PM",
-                                amount = "$50.00",
-                                rowKind = ProRowKind.DEBT_LENT,
-                                linkedId = "d1",
-                            ),
-                            HomeTransactionItem(
-                                id = "d2",
-                                categoryId = "",
-                                note = "Owe Priya",
-                                meta = "Owe · 09:00 AM",
-                                amount = "$25.00",
-                                rowKind = ProRowKind.DEBT_OWED,
-                                linkedId = "d2",
-                            ),
-                        ),
+                    previewMixedKindsToday,
                 ),
+            ),
+        week =
+            previewHomeWeek.copy(
+                days =
+                    previewHomeWeek.days.mapIndexed { index, day ->
+                        if (index == previewHomeWeek.todayIndex) {
+                            day.copy(
+                                entries = previewMixedKindsToday,
+                                biggestFirst = previewMixedKindsToday,
+                                pace = null,
+                                why = null,
+                            )
+                        } else {
+                            day
+                        }
+                    },
             ),
     )
 
@@ -195,6 +388,8 @@ val previewHomeBudget =
         monthDelta = "-8% from last month",
         showEmptyHint = false,
         sparklinePoints = previewHomeCasual.sparklinePoints,
+        pace = previewHomePace,
+        week = previewHomeWeek,
         budgetSummary =
             HomeBudgetSummaryState(
                 spentLabel = "$420.00",
@@ -215,6 +410,8 @@ val previewHomeEvent =
         monthDelta = "+5% from last month",
         showEmptyHint = false,
         sparklinePoints = previewHomeCasual.sparklinePoints,
+        pace = previewHomeOverBudgetPace,
+        week = previewHomeWeekNoBudget,
         activeEvent =
             HomeActiveEventState(
                 eventId = "event_bali",

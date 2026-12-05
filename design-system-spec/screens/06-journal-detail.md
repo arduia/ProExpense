@@ -144,3 +144,63 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Journal detail | ![](../screenshots/screens/v2/Journal-Detail-light.png) | ![](../screenshots/screens/v2/Journal-Detail-dark.png) | ![](../screenshots/screens/v2/Journal-Detail-annotated.png) |
+| Entry actions sheet | ![](../screenshots/screens/v2/Journal-Actions-light.png) | ![](../screenshots/screens/v2/Journal-Actions-dark.png) | ![](../screenshots/screens/v2/Journal-Actions-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Detail content scrolls; Edit/Delete pinned at the bottom. |
+| Compact 360×640 | Amount block shrinks; note area scrolls; actions stay visible. |
+| Font 200% | Rows stack label above value; actions full-width. |
+| Long content / localisation | Note up to 200 chars wraps fully (no ellipsis); event name ellipsises in the Linked card. |
+| Expanded / landscape | Centred column max 560dp; landscape: amount left, details right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Linked event
+
+- **State:** Journal detail
+- **Concern:** edge case · failure
+- **Requirement:** REQ-HIS-1 R14
+- **What happens:**
+  - When the card is tapped → the event detail opens; back returns here.
+  - When the linked event was deleted → the card is not shown; the entry keeps its other data.
+- **Not shown in the design because:** Depends on other records.
+
+#### ② Delete confirmation
+
+- **State:** Journal detail
+- **Concern:** behaviour · failure
+- **Requirement:** REQ-HIS-1 R14, R16
+- **What happens:**
+  - When Delete is tapped → a confirm dialog names the entry and amount; confirming deletes, returns to the list with an Undo toast, and event/Home totals update.
+  - If storage fails → the entry stays and an error toast with Retry appears.
+- **Not shown in the design because:** Confirmation, undo and failure happen after the tap.
+
+#### ③ Actions sheet
+
+- **State:** Entry actions sheet
+- **Concern:** behaviour
+- **Requirement:** REQ-HIS-1 R14
+- **What happens:**
+  - Edit opens Add pre-filled and saves in place; Delete follows the same confirm as the detail screen.
+- **Not shown in the design because:** The sheet only lists the actions.
+
+<!-- v2-redesign:end -->

@@ -129,7 +129,7 @@ fun SpentTodayCard(
                     text = eyebrow.uppercase(),
                     style =
                         typography.eyebrow.copy(
-                            fontSize = 10.5.sp,
+                            fontSize = 12.sp,
                             letterSpacing = 0.08.em,
                             fontWeight = FontWeight.SemiBold,
                         ),
@@ -171,7 +171,7 @@ private fun SparklinePlaceholder(modifier: Modifier = Modifier) {
             }
         drawPath(
             path = path,
-            color = colors.primary,
+            color = colors.primaryText,
             style =
                 androidx.compose.ui.graphics.drawscope.Stroke(
                     width = 1.6.dp.toPx(),

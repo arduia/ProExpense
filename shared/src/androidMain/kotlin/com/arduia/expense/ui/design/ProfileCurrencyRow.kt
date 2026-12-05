@@ -61,7 +61,7 @@ fun ProfileCurrencyRow(
             Text(
                 text = currencySymbol(code),
                 style = typography.bodySemiBold,
-                color = if (selected) colors.primary else colors.muted,
+                color = if (selected) colors.primaryText else colors.muted,
             )
         }
         Column(modifier = Modifier.weight(1f)) {

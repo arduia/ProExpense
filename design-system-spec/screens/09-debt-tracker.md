@@ -174,3 +174,95 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Debt | ![](../screenshots/screens/v2/Debt-Tracker-light.png) | ![](../screenshots/screens/v2/Debt-Tracker-dark.png) | ![](../screenshots/screens/v2/Debt-Tracker-annotated.png) |
+| Debt · New record | ![](../screenshots/screens/v2/Debt-Add-light.png) | ![](../screenshots/screens/v2/Debt-Add-dark.png) | ![](../screenshots/screens/v2/Debt-Add-annotated.png) |
+| Debt · Detail (lent) | ![](../screenshots/screens/v2/Debt-Detail-light.png) | ![](../screenshots/screens/v2/Debt-Detail-dark.png) | ![](../screenshots/screens/v2/Debt-Detail-annotated.png) |
+| Debt · I Owe | ![](../screenshots/screens/v2/Debt-Owe-light.png) | ![](../screenshots/screens/v2/Debt-Owe-dark.png) | — |
+| Debt · Duplicate person | ![](../screenshots/screens/v2/Debt-Conflict-light.png) | ![](../screenshots/screens/v2/Debt-Conflict-dark.png) | ![](../screenshots/screens/v2/Debt-Conflict-annotated.png) |
+| Debt · All settled | ![](../screenshots/screens/v2/Debt-Settled-light.png) | ![](../screenshots/screens/v2/Debt-Settled-dark.png) | — |
+| Debt · Settled detail | ![](../screenshots/screens/v2/Debt-SettledDetail-light.png) | ![](../screenshots/screens/v2/Debt-SettledDetail-dark.png) | ![](../screenshots/screens/v2/Debt-SettledDetail-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | List scrolls under a pinned toggle + headline collapse; Add form scrolls, **Save record** pinned. |
+| Compact 360×640 | Headline collapses to one line on scroll; form fields stack. |
+| Font 200% | Toggle labels stay one line (I Lent / I Owe); rows wrap note under the name. |
+| Long content / localisation | Person name ellipsises at 20 chars on rows, wraps on detail (max 30); amounts up to 999,999,999.99 on their own line. |
+| Expanded / landscape | Tablet: list left, detail right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Headline total
+
+- **State:** Debt
+- **Concern:** rule
+- **Requirement:** REQ-DEBT-1 R1
+- **What happens:**
+  - Sums only active records of the chosen direction in the home currency (foreign records converted with their saved rate); settled records are excluded.
+- **Not shown in the design because:** Aggregation rule.
+
+#### ② Due dates
+
+- **State:** Debt
+- **Concern:** rule · privacy
+- **Requirement:** REQ-DEBT-1 R2
+- **What happens:**
+  - A past due date turns warning-coloured with text "overdue"; no notification or reminder is ever sent (US-DEBT-2).
+- **Not shown in the design because:** No reminders is a deliberate non-behaviour.
+
+#### ③ Also record as expense
+
+- **State:** Debt · New record
+- **Concern:** behaviour
+- **Requirement:** REQ-DEBT-1 R5
+- **What happens:**
+  - When on and saved → one expense (I Lent) or income (I Owe) of the same amount and date is created and linked; the detail shows it as a reference.
+  - Editing the record's amount or date updates the linked entry.
+- **Not shown in the design because:** Creates a second record behind the scenes.
+- **Open question:** Q1/Q2.
+
+#### ④ Duplicate person
+
+- **State:** Debt · Duplicate person
+- **Concern:** rule
+- **Requirement:** REQ-DEBT-1 R6
+- **What happens:**
+  - Matching is case-insensitive on the trimmed name against active records in the opposite direction; Continue saves, Cancel returns to the form with data kept.
+- **Not shown in the design because:** Matching rule and what Cancel keeps.
+
+#### ⑤ Settle
+
+- **State:** Debt · Detail (lent)
+- **Concern:** behaviour
+- **Requirement:** REQ-DEBT-1 R8
+- **What happens:**
+  - When tapped → the record moves to Settled with today's date; linked expenses are untouched; an Undo toast is shown for 5 s.
+- **Not shown in the design because:** Result after the tap.
+
+#### ⑥ Reopen
+
+- **State:** Debt · Settled detail
+- **Concern:** behaviour
+- **Requirement:** REQ-DEBT-1 R8
+- **What happens:**
+  - When tapped → the record returns to Active and the settled date is cleared.
+- **Not shown in the design because:** Result after the tap.
+
+<!-- v2-redesign:end -->

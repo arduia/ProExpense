@@ -60,4 +60,26 @@ class AmountInputTest {
         assertEquals("$22.50", AmountInput.formatMoneySigned(2250, "$"))
         assertEquals("$0", AmountInput.formatMoneySigned(0, "$"))
     }
+
+    // US-LOG-2 Scenario 4: a 0-decimal currency ignores the decimal point.
+    @Test
+    fun applyKey_zeroDecimalCurrency_ignoresDecimalPoint() {
+        assertEquals("12", AmountInput.applyKey("12", ".", maxFractionDigits = 0))
+        assertEquals("125", AmountInput.applyKey("12", "5", maxFractionDigits = 0))
+    }
+
+    // US-LOG-2 Scenario 3/4: a 2-decimal currency stops at the second decimal.
+    @Test
+    fun applyKey_twoDecimalCurrency_ignoresThirdDecimal() {
+        assertEquals("12.34", AmountInput.applyKey("12.34", "5", maxFractionDigits = 2))
+    }
+
+    // US-LOG-2 Scenario 4: switching to a currency with fewer decimals drops the extra digits.
+    @Test
+    fun clampFraction_dropsDecimalsBeyondTheCurrencyMinorUnit() {
+        assertEquals("12", AmountInput.clampFraction("12.50", 0))
+        assertEquals("12", AmountInput.clampFraction("12.", 0))
+        assertEquals("12.50", AmountInput.clampFraction("12.50", 2))
+        assertEquals("7", AmountInput.clampFraction("7", 0))
+    }
 }

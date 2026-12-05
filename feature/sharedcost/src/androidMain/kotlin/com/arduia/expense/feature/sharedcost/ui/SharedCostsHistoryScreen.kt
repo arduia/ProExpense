@@ -170,7 +170,7 @@ private fun SwipeToDeleteRow(
                     Modifier
                         .fillMaxSize()
                         .clip(ProExpenseTheme.shapes.card)
-                        .background(colors.danger)
+                        .background(colors.dangerFill)
                         .padding(horizontal = dimens.space20),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,

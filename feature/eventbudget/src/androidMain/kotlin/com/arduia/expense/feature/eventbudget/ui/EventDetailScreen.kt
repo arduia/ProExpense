@@ -44,6 +44,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -66,6 +67,7 @@ fun EventDetailScreen(
             modifier
                 .fillMaxSize()
                 .background(colors.paper)
+                .proHeaderTint()
                 .statusBarsPadding()
                 .navigationBarsPadding(),
     ) {
@@ -147,7 +149,7 @@ fun EventDetailScreen(
                                         text = stringResource(R.string.event_add_tagged),
                                         onClick = onAddTagged,
                                         style = typography.bodyMedium,
-                                        color = colors.primary,
+                                        color = colors.primaryText,
                                         leading = {
                                             ProIcon(
                                                 glyph = ProIconGlyph.Plus,

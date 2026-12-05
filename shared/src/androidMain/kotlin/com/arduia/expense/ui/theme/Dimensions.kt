@@ -87,6 +87,7 @@ data class ProDimens(
     val quickAccessIconSize: Dp,
     val quickAccessIconGlyph: Dp,
     val keypadKeyRadius: Dp,
+    val keypadKeyHeight: Dp,
     val rowPaddingH: Dp,
     val rowPaddingV: Dp,
     val screenPadding: Dp,
@@ -129,8 +130,8 @@ val ProDefaultDimens =
         space44 = 44.dp,
         buttonFilledHeight = 52.dp,
         buttonOutlinedHeight = 48.dp,
-        buttonSmallHeight = 36.dp,
-        backButtonRound = 40.dp,
+        buttonSmallHeight = 48.dp,
+        backButtonRound = 48.dp,
         buttonSm =
             ProButtonSize(
                 height = 36.dp,
@@ -189,6 +190,7 @@ val ProDefaultDimens =
         quickAccessIconSize = 36.dp,
         quickAccessIconGlyph = 18.dp,
         keypadKeyRadius = 12.dp,
+        keypadKeyHeight = 64.dp,
         rowPaddingH = 8.dp,
         rowPaddingV = 12.dp,
         screenPadding = 22.dp,

@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlin.math.roundToInt
 
 data class EventBudgetCardState(
     val id: String = "",
@@ -36,7 +37,76 @@ data class EventBudgetCardState(
     val dailyAverageLabel: String? = null,
     /** Rounded percent over 100 (US-EVT-3): 0 normal, 1-10 warning (amber), >10 danger (red, bold). */
     val overBudgetPercent: Int = 0,
-)
+    /** "$1,240 left" or "$45 over" — the ring card's bottom line. Falls back to [spentLabel]. */
+    val remainingLabel: String? = null,
+    val isClosed: Boolean = false,
+) {
+    /** Whole percent of the budget spent, past 100 when over (ring label). */
+    val spentPercent: Int
+        get() = if (overBudgetPercent > 0) FULL_PERCENT + overBudgetPercent else (progress * FULL_PERCENT).roundToInt()
+}
+
+/** Grid tile with a percent ring (canvas Event-L2-RingGrid). */
+@Composable
+fun EventRingCard(
+    state: EventBudgetCardState,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    val ringColor =
+        when {
+            state.isClosed -> colors.onSurfaceMuted
+            state.overBudgetPercent > 10 -> colors.danger
+            state.overBudgetPercent > 0 -> colors.warning
+            else -> colors.primary
+        }
+    val trackColor =
+        when {
+            state.isClosed -> colors.paperAlt
+            state.isOverBudget -> colors.dangerTint
+            else -> colors.primaryTint
+        }
+    Column(
+        modifier =
+            modifier
+                .proCardShadow(shape)
+                .background(colors.surface, shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .padding(dimens.space14),
+        verticalArrangement = Arrangement.spacedBy(dimens.space4),
+    ) {
+        ProPercentRing(
+            fraction = state.progress,
+            label = "${state.spentPercent}%",
+            ringColor = ringColor,
+            trackColor = trackColor,
+            labelColor = if (state.isOverBudget && !state.isClosed) colors.danger else colors.onSurface,
+            labelStyle = typography.captionMedium,
+            size = EventRingSize,
+            modifier = Modifier.padding(bottom = dimens.space8),
+        )
+        Text(
+            text = state.title,
+            style = typography.bodySemiBold,
+            color = colors.onSurface,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        )
+        Text(text = state.dateRange, style = typography.caption, color = colors.onSurfaceMuted)
+        Text(
+            text = state.remainingLabel ?: state.spentLabel,
+            style = typography.body,
+            color = if (state.isOverBudget) colors.danger else colors.onSurface,
+            modifier = Modifier.padding(top = dimens.space4),
+        )
+    }
+}
+
+private val EventRingSize = 56.dp
+private const val FULL_PERCENT = 100
 
 @Composable
 fun EventBudgetCard(

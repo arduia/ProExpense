@@ -93,10 +93,27 @@ the gap was purely in the orchestration/UI layer, which only ever built monthly 
 * It is total ÷ days elapsed so far in that week (inclusive of today); a fully elapsed week uses
   total ÷ 7.
 
+### Scenario 4 — Day-by-day bars for the week
+
+**Given**
+
+* Week is selected and the week has expenses.
+
+**When**
+
+* Reports shows the week.
+
+**Then**
+
+* A card shows the week's range, its total, and one bar per day from the first to the last day of
+  the week, each bar's height proportional to that day's expense total (the tallest day fills the
+  chart; a day with no expenses has no bar). Income is not counted.
+
 ---
 
 ## Functional Requirements
 
+* [ ] Each report period carries one expense total per day of the period (index 0 = first day), used for the week bar chart.
 * [ ] A Month/Week segmented toggle is shown above the period pill whenever Reports has data.
 * [ ] Selecting Week rebuilds the period list as locale-aware calendar weeks instead of months.
 * [ ] Period pill label, swipe navigation, and chevrons work identically for both granularities.

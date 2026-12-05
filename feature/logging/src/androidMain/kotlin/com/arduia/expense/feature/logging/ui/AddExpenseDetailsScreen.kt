@@ -22,7 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.domain.Amount
 import com.arduia.expense.feature.logging.R
+import com.arduia.expense.feature.logging.homeCurrencyCents
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.logging.ui.preview.hasValidExchangeRate
 import com.arduia.expense.feature.logging.ui.preview.isForeignCurrency
@@ -84,9 +86,9 @@ fun AddExpenseDetailsScreen(
     val rate = state.exchangeRateRaw.trim().toDoubleOrNull()
     val convertedLabel =
         if (state.isForeignCurrency() && rate != null && rate > 0.0) {
-            val rawAmount = state.rawAmount.toDoubleOrNull() ?: 0.0
-            val convertedCents = Math.round(rawAmount * rate * 100)
-            AmountInput.formatMoney(convertedCents, currencySymbol(state.homeCurrencyCode))
+            val amountCents = Amount.parseOrNull(state.rawAmount)?.valueInCents ?: 0L
+            homeCurrencyCents(amountCents, rate, state.homeCurrencyCode)
+                ?.let { AmountInput.formatMoney(it, currencySymbol(state.homeCurrencyCode)) }
         } else {
             null
         }

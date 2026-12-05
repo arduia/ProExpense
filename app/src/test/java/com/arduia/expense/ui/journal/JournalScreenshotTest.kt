@@ -22,6 +22,8 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalLoading
 import com.arduia.expense.feature.history.ui.preview.previewJournalMixedKinds
 import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchEmpty
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeekEmptyDay
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
@@ -77,6 +79,24 @@ class JournalScreenshotTest {
                 selectedTab = HomeNavTab.Journal,
                 onTabSelected = {},
                 onAddClick = {},
+                week = previewJournalWeek,
+            )
+        }
+
+    @Test
+    fun journal_empty_day() =
+        capture {
+            JournalListScreen(
+                state = previewJournalList.copy(days = emptyList()),
+                onQueryChange = {},
+                onFilterSelected = {},
+                onRowClick = {},
+                onRowLongPress = {},
+                selectedTab = HomeNavTab.Journal,
+                onTabSelected = {},
+                onAddClick = {},
+                dateRangeLabel = "May 22 – May 22",
+                week = previewJournalWeekEmptyDay,
             )
         }
 
@@ -92,6 +112,7 @@ class JournalScreenshotTest {
                 selectedTab = HomeNavTab.Journal,
                 onTabSelected = {},
                 onAddClick = {},
+                week = previewJournalWeek,
             )
         }
 

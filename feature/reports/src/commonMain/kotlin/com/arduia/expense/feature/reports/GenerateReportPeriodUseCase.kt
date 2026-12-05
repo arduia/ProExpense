@@ -25,6 +25,8 @@ data class ReportPeriodResult(
     val empty: Boolean,
     /** True only when every expense in the period is Uncategorized (US-REP-3 Scenario 3). */
     val allUncategorized: Boolean = false,
+    /** Expense total per day of the period, index 0 = the first day (US-REP-4 Scenario 4). */
+    val dailyCents: List<Long> = emptyList(),
 )
 
 /** Computes spend totals and top-5 category breakdown for a date range, given raw epoch bounds. */
@@ -50,6 +52,7 @@ class GenerateReportPeriodUseCase {
                 daysInPeriod = daysInPeriod,
                 categories = emptyList(),
                 empty = true,
+                dailyCents = List(daysInPeriod.coerceAtLeast(0)) { 0L },
             )
         }
 
@@ -92,6 +95,44 @@ class GenerateReportPeriodUseCase {
             categories = categories,
             empty = false,
             allUncategorized = inPeriod.all { it.categoryId.value == UNCATEGORIZED_CATEGORY_ID },
+            dailyCents = expenseTotalsPerDay(inPeriod, periodStartEpochMillis, daysInPeriod),
         )
     }
+}
+
+private const val DAY_MILLIS = 86_400_000L
+
+/**
+ * Expense total per day for [days] days from [periodStartEpochMillis] (US-REP-4 Scenario 4).
+ * Income and records outside the span are ignored.
+ */
+fun expenseTotalsPerDay(
+    records: List<FinanceRecord>,
+    periodStartEpochMillis: Long,
+    days: Int,
+): List<Long> =
+    expenseTotalsPerDay(
+        records = records,
+        dayStartsEpochMillis = List(days.coerceAtLeast(0)) { periodStartEpochMillis + it * DAY_MILLIS },
+        endEpochMillis = periodStartEpochMillis + days.coerceAtLeast(0) * DAY_MILLIS,
+    )
+
+/**
+ * Expense totals per day where each day starts at the matching [dayStartsEpochMillis] entry (ascending
+ * local midnights, so a 23h or 25h DST day keeps its own records) and the last day ends at [endEpochMillis].
+ */
+fun expenseTotalsPerDay(
+    records: List<FinanceRecord>,
+    dayStartsEpochMillis: List<Long>,
+    endEpochMillis: Long,
+): List<Long> {
+    val totals = LongArray(dayStartsEpochMillis.size)
+    val start = dayStartsEpochMillis.firstOrNull() ?: return emptyList()
+    records
+        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in start until endEpochMillis }
+        .forEach { record ->
+            val index = dayStartsEpochMillis.indexOfLast { it <= record.recordedAtEpochMillis }
+            totals[index] += record.homeCurrencyMoney.amount.valueInCents
+        }
+    return totals.toList()
 }

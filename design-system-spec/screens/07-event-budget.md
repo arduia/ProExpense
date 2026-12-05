@@ -166,3 +166,78 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Events · ring grid | ![](../screenshots/screens/v2/Event-L2-RingGrid-light.png) | ![](../screenshots/screens/v2/Event-L2-RingGrid-dark.png) | ![](../screenshots/screens/v2/Event-L2-RingGrid-annotated.png) |
+| New event · sheet | ![](../screenshots/screens/v2/Event-C1-Sheet-light.png) | ![](../screenshots/screens/v2/Event-C1-Sheet-dark.png) | ![](../screenshots/screens/v2/Event-C1-Sheet-annotated.png) |
+| New event · form | ![](../screenshots/screens/v2/Event-C2-Form-light.png) | ![](../screenshots/screens/v2/Event-C2-Form-dark.png) | — |
+| Event · Create with errors | ![](../screenshots/screens/v2/Event-Errors-light.png) | ![](../screenshots/screens/v2/Event-Errors-dark.png) | — |
+| Events · empty, templates | ![](../screenshots/screens/v2/Event-E1-Templates-light.png) | ![](../screenshots/screens/v2/Event-E1-Templates-dark.png) | ![](../screenshots/screens/v2/Event-E1-Templates-annotated.png) |
+| Events · empty, ghost ring | ![](../screenshots/screens/v2/Event-E2-GhostRing-light.png) | ![](../screenshots/screens/v2/Event-E2-GhostRing-dark.png) | — |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Grid scrolls vertically; segmented filter pinned under the header; the create sheet scrolls and keeps **Create event** pinned. |
+| Compact 360×640 | Grid stays 2 columns (each ≥ 150dp); the create sheet becomes full-height. |
+| Font 200% | Grid drops to 1 column below 150dp card width; ring percent stays inside the ring. |
+| Long content / localisation | Event name 2 lines then ellipsis on cards; dates abbreviate; amounts above 99,999 abbreviate (99.9K) only inside the ring card, full on detail. |
+| Expanded / landscape | Grid adapts to 3–5 columns by width. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Ring cards
+
+- **State:** Events · ring grid
+- **Concern:** state · edge case
+- **Requirement:** REQ-EVT-1 R1, R2
+- **What happens:**
+  - Ring fills to 100%; above 100% it shows the over state with the real percent (111%) and "$N over".
+  - A card with no budget used shows an empty ring (0%); a closed event shows "Closed".
+  - Cards are in start-date order, active first; each card exposes "Bali Trip, 38 percent spent, $1,240 left".
+- **Not shown in the design because:** Ordering, over state and speech.
+
+#### ② Active / Past / All
+
+- **State:** Events · ring grid
+- **Concern:** rule
+- **Requirement:** REQ-EVT-1 R2
+- **What happens:**
+  - Default is Active; Past = closed or ended; All = both; the choice is remembered per session only.
+- **Not shown in the design because:** Definition of Past is a rule.
+
+#### ③ Create validation
+
+- **State:** New event · sheet
+- **Concern:** rule · failure
+- **Requirement:** REQ-EVT-1 R7, R8
+- **What happens:**
+  - When the name is empty/duplicate (case-insensitive) or the budget is 0 → Create is disabled and the inline message shows; the first invalid field takes focus on tap.
+  - The ≈ $/day line = budget ÷ days, rounded to whole units; hidden while the budget is empty.
+- **Not shown in the design because:** Validation is behaviour.
+
+#### ④ Templates
+
+- **State:** Events · empty, templates
+- **Concern:** behaviour
+- **Requirement:** REQ-EVT-1 R9
+- **What happens:**
+  - Trip/Wedding/Party pre-fill the name and length (7/3/1 days) and open the full form; Custom opens it blank. No template creates an event until Create is tapped.
+- **Not shown in the design because:** What the templates fill is not drawn.
+- **Open question:** Q3: sheet vs full form.
+
+<!-- v2-redesign:end -->

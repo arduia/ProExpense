@@ -9,7 +9,9 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -49,10 +51,12 @@ fun ProTextAction(
 ) {
     val dimens = ProExpenseTheme.dimensions
     Row(
-        // Clip + ripple sit outermost so the ripple covers the label + its padding. No 48dp
-        // minimum-size box — that ballooned the ripple far past short labels like "Skip"/"Back".
+        // 48dp tall and wide (design review Q4): the hit area grows, the ripple stays a rounded pill
+        // hugging the label, never stretched across the row.
         modifier =
             modifier
+                .heightIn(min = dimens.touchTargetMin)
+                .widthIn(min = dimens.touchTargetMin)
                 .proClickable(
                     onClick = onClick,
                     shape = ProExpenseTheme.shapes.searchField,

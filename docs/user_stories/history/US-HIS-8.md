@@ -86,6 +86,37 @@ chips keeps the affordance consistent with how filtering already works on this s
 
 * The range is removed and the full list (subject to any other active filters) returns.
 
+### Scenario 4 — Picking one day from the week strip
+
+**Given**
+
+* The Journal shows a week strip (Monday to Sunday) under its header, opening on the current week.
+
+**When**
+
+* I tap a day in the strip.
+
+**Then**
+
+* That day is highlighted and the list narrows to that single day (the same inclusive range as
+  picking it twice in the date picker); tapping the highlighted day again clears it.
+* A day with nothing logged shows "Nothing logged on <day>" with a button to add an entry.
+
+### Scenario 5 — Moving between weeks
+
+**Given**
+
+* The week strip is visible.
+
+**When**
+
+* I tap the previous or next arrow.
+
+**Then**
+
+* The strip shows the week before or after; the next arrow is disabled on the current week, since
+  future days hold no records.
+
 ---
 
 ## Functional Requirements
@@ -94,6 +125,8 @@ chips keeps the affordance consistent with how filtering already works on this s
 * [ ] Applying a range filters the day-grouped list to that inclusive range.
 * [ ] An active range renders as a labeled chip with an inline clear action, replacing the icon.
 * [ ] The date filter combines with category filter and search (AND semantics).
+* [ ] The week strip runs Monday to Sunday; tapping a day sets a single-day range (start = end), tapping it again clears it.
+* [ ] The strip's next-week arrow is disabled on the current week.
 
 ---
 

@@ -105,6 +105,7 @@ amount faithfully — the conversion only feeds the separate home-currency total
 * [ ] Manual exchange-rate field appears on Details only when currency ≠ home currency.
 * [ ] Save is blocked (redirected to Details) until a positive rate is entered for foreign currency.
 * [ ] `FinanceRecord.homeCurrencyMoney` reflects the converted amount, not a copy of the original.
+* [ ] The converted amount is rounded half-up to the home currency's minor unit (whole units for JPY/KRW/VND, cents otherwise) — REQ-LOG-1 R10.
 * [ ] Day/month/event/report totals sum `homeCurrencyMoney`, never the original per-record amount.
 * [ ] Editing a foreign-currency record restores its original currency + rate.
 * [ ] Export/import preserves both the original and home-currency amount + currency code.

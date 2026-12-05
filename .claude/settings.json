@@ -4,6 +4,11 @@
       "mcp__claude-artifacts__list_artifacts",
       "mcp__claude-artifacts__get_artifact",
       "mcp__claude-artifacts__publish_files",
+      "mcp__claude-artifacts__publish_version",
+      "mcp__claude-artifacts__edit_version",
+      "mcp__claude-artifacts__upload_asset",
+      "mcp__claude-artifacts__copy_file",
+      "mcp__claude-artifacts__copy_asset",
       "mcp__claude-artifacts__declare_capabilities"
     ]
   },

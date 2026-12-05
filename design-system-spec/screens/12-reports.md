@@ -146,3 +146,87 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Reports | ![](../screenshots/screens/v2/Reports-light.png) | ![](../screenshots/screens/v2/Reports-dark.png) | ![](../screenshots/screens/v2/Reports-annotated.png) |
+| Reports · Week | ![](../screenshots/screens/v2/Reports-Week-light.png) | ![](../screenshots/screens/v2/Reports-Week-dark.png) | ![](../screenshots/screens/v2/Reports-Week-annotated.png) |
+| Reports · MonthPicker | ![](../screenshots/screens/v2/Reports-MonthPicker-light.png) | ![](../screenshots/screens/v2/Reports-MonthPicker-dark.png) | ![](../screenshots/screens/v2/Reports-MonthPicker-annotated.png) |
+| Reports · empty | ![](../screenshots/screens/v2/Reports-Empty-light.png) | ![](../screenshots/screens/v2/Reports-Empty-dark.png) | ![](../screenshots/screens/v2/Reports-Empty-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Screen scrolls; period selector pinned under the header. |
+| Compact 360×640 | Donut shrinks to 160dp; legend below. |
+| Font 200% | Legend rows stack amount under name. |
+| Long content / localisation | Category names ellipsise at 16 chars; totals up to 999,999,999.99 shrink; more than 6 categories group into Other. |
+| Expanded / landscape | Donut left, ranked list right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Period
+
+- **State:** Reports
+- **Concern:** edge case
+- **Requirement:** REQ-REP-1 R3, R4
+- **What happens:**
+  - Previous/next change month; future months are not offered; the Week switch and daily average exist in US-REP-2/4 but are not drawn yet (open question).
+- **Not shown in the design because:** A control is missing in the mockup.
+- **Open question:** Q1: week view design.
+
+#### ② Percentages
+
+- **State:** Reports
+- **Concern:** rule
+- **Requirement:** REQ-REP-1 R2, R7
+- **What happens:**
+  - Percentages are whole numbers that add to 100 (largest remainder); categories under 3% group into Other when more than 6 exist.
+  - Tapping a row opens the Journal filtered by that category and month.
+- **Not shown in the design because:** Rounding and navigation.
+- **Open question:** Q2.
+
+#### ③ Empty month
+
+- **State:** Reports · empty
+- **Concern:** state
+- **Requirement:** REQ-REP-1 R6
+- **What happens:**
+  - When other months have data → the message names the month and offers the previous month instead of the first-expense CTA.
+- **Not shown in the design because:** Data-dependent variant.
+
+#### ④ Week view
+
+- **State:** Reports · Week
+- **Concern:** state
+- **Requirement:** REQ-REP-1 A1
+- **What happens:**
+  - Week and Month are one segmented control; the selected range is remembered for the session.
+  - Week starts on the user's locale week start; a week crossing two months is one range.
+  - The empty week shows the same empty state as Reports-Empty.
+- **Not shown in the design because:** Range logic and locale are invisible in a still image.
+
+#### ⑤ Month selector
+
+- **State:** Reports · MonthPicker
+- **Concern:** behaviour
+- **Requirement:** REQ-REP-1 A2
+- **What happens:**
+  - Only months with data (and the current month) are listed, newest first; the list scrolls and the current selection has a check mark.
+  - Choosing a month closes the sheet and updates totals without a reload flicker; swipe-down and Back dismiss without changing the selection.
+- **Not shown in the design because:** A sheet's dismissal and data rules are not visible.
+
+<!-- v2-redesign:end -->

@@ -159,3 +159,65 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| PIN setup | ![](../screenshots/screens/v2/PIN-Setup-light.png) | ![](../screenshots/screens/v2/PIN-Setup-dark.png) | ![](../screenshots/screens/v2/PIN-Setup-annotated.png) |
+| PIN · Mismatch | ![](../screenshots/screens/v2/PIN-Mismatch-light.png) | ![](../screenshots/screens/v2/PIN-Mismatch-dark.png) | ![](../screenshots/screens/v2/PIN-Mismatch-annotated.png) |
+| PIN · Security question | ![](../screenshots/screens/v2/PIN-Recovery-light.png) | ![](../screenshots/screens/v2/PIN-Recovery-dark.png) | ![](../screenshots/screens/v2/PIN-Recovery-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Setup form scrolls; keypad (when shown) pinned. |
+| Compact 360×640 | Keypad keys shrink to 48dp; fields stack. |
+| Font 200% | Labels wrap; Save PIN pinned. |
+| Long content / localisation | Security questions wrap to 2 lines; answer max 60 chars. |
+| Expanded / landscape | Centred column max 400dp. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① PIN entry
+
+- **State:** PIN setup
+- **Concern:** privacy · rule
+- **Requirement:** REQ-AUTH-1 R1, R2, R4
+- **What happens:**
+  - Digits only; reveal toggles default to hidden; the PIN is hashed with a salt and never leaves the device, logs or exports.
+  - The screen is excluded from the app-switcher snapshot (FLAG_SECURE).
+- **Not shown in the design because:** Security properties.
+- **Open question:** Q1: PIN length 4 vs 6.
+
+#### ② Mismatch
+
+- **State:** PIN · Mismatch
+- **Concern:** failure
+- **Requirement:** REQ-AUTH-1 R2
+- **What happens:**
+  - When the confirmation differs → this message shows, the confirmation clears, focus stays there; the board's copy says 4-digit — must read 6-digit.
+- **Not shown in the design because:** Error trigger and the copy conflict.
+- **Open question:** Q1.
+
+#### ③ Required recovery
+
+- **State:** PIN · Security question
+- **Concern:** rule
+- **Requirement:** REQ-AUTH-1 R3
+- **What happens:**
+  - Enable PIN stays disabled until a question and a non-blank answer exist; the answer is trimmed, case-insensitive, hashed.
+- **Not shown in the design because:** Conditional enable.
+
+<!-- v2-redesign:end -->

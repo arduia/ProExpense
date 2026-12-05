@@ -139,4 +139,46 @@ class GenerateReportPeriodUseCaseTest {
 
         assertEquals(0L, result.dailyAvgCents)
     }
+
+    // US-REP-4 Scenario 4: one expense total per day of the week; income ignored; empty days are 0.
+    @Test
+    fun invoke_bucketsExpensesPerDayOfThePeriod() {
+        val day = 86_400_000L
+        val records =
+            listOf(
+                record("r1", "food", 1000, recordedAtEpochMillis = 10),
+                record("r2", "food", 500, recordedAtEpochMillis = day + 5),
+                record("r3", "food", 700, recordedAtEpochMillis = day + 9),
+                record("r4", "food", 9000, recordedAtEpochMillis = day + 20, type = RecordType.INCOME),
+                record("r5", "bills", 300, recordedAtEpochMillis = 6 * day + 1),
+            )
+
+        val result = useCase(records, periodStartEpochMillis = 0, periodEndEpochMillis = 7 * day, daysInPeriod = 7)
+
+        assertEquals(listOf(1000L, 1200L, 0L, 0L, 0L, 0L, 300L), result.dailyCents)
+    }
+
+    @Test
+    fun invoke_emptyPeriod_hasAZeroForEveryDay() {
+        val result = useCase(emptyList(), periodStartEpochMillis = 0, periodEndEpochMillis = 100, daysInPeriod = 7)
+
+        assertEquals(List(7) { 0L }, result.dailyCents)
+    }
+
+    // US-REP-4 Scenario 4: days follow local midnights, so a 23h DST day keeps its late records.
+    @Test
+    fun expenseTotalsPerDay_shortDstDay_keepsLateRecordOnThatDay() {
+        val hour = 3_600_000L
+        val dayStarts = listOf(0L, 23 * hour, 47 * hour)
+        val records =
+            listOf(
+                record("r1", "food", 400, recordedAtEpochMillis = 22 * hour + 30),
+                record("r2", "food", 600, recordedAtEpochMillis = 23 * hour + 30),
+                record("r3", "food", 200, recordedAtEpochMillis = 70 * hour),
+            )
+
+        val totals = expenseTotalsPerDay(records, dayStarts, endEpochMillis = 71 * hour)
+
+        assertEquals(listOf(400L, 600L, 200L), totals)
+    }
 }

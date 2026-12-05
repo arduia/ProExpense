@@ -16,6 +16,7 @@ import com.arduia.expense.feature.logging.ui.QuickLogFlow
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountForeignCurrency
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountManyCategories
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountTyped
+import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountZeroDecimalCurrency
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountZeroValidation
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetails
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsForeignCurrency
@@ -116,6 +117,22 @@ class AddExpenseScreenshotTest {
         capture {
             AddExpenseAmountScreen(
                 state = previewExpenseAmountForeignCurrency,
+                onClose = {},
+                onKey = {},
+                onBackspace = {},
+                onCategorySelected = {},
+                onSave = {},
+                onNext = {},
+            )
+        }
+    }
+
+    // US-LOG-2 Scenario 4: a 0-decimal currency (JPY) hides the decimal key.
+    @Test
+    fun add_amount_zero_decimal_currency() {
+        capture {
+            AddExpenseAmountScreen(
+                state = previewExpenseAmountZeroDecimalCurrency,
                 onClose = {},
                 onKey = {},
                 onBackspace = {},

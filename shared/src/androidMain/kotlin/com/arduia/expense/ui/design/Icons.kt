@@ -28,6 +28,7 @@ enum class ProIconGlyph(
     Search(R.drawable.ic_search),
     Bell(R.drawable.ic_bell),
     Check(R.drawable.ic_check),
+    Warning(R.drawable.ic_warning),
     Sparkle(R.drawable.ic_sparkle),
     At(R.drawable.ic_at),
     Calendar(R.drawable.ic_calendar),

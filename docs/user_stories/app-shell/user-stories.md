@@ -12,6 +12,7 @@
 | [US-HOME-2](US-HOME-2.md) | Glance at recent activity | 🔴 Must |
 | [US-HOME-3](US-HOME-3.md) | Get started when empty | 🔴 Must |
 | [US-HOME-4](US-HOME-4.md) | Reach features quickly | 🟡 Should |
+| [US-HOME-5](US-HOME-5.md) | See how much I can safely spend today | 🟡 Should |
 | [US-MORE-1](US-MORE-1.md) | Navigate settings and features | 🔴 Must |
 | [US-MORE-2](US-MORE-2.md) | Set a monthly budget | 🟡 Should |
 | [US-MORE-3](US-MORE-3.md) | Adjust appearance and language | 🔵 Phase 2 |

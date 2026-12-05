@@ -154,3 +154,53 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Onboarding · Welcome | ![](../screenshots/screens/v2/Onboarding-Welcome-light.png) | ![](../screenshots/screens/v2/Onboarding-Welcome-dark.png) | ![](../screenshots/screens/v2/Onboarding-Welcome-annotated.png) |
+| Onboarding · Quick Log | ![](../screenshots/screens/v2/Onboarding-QuickLog-light.png) | ![](../screenshots/screens/v2/Onboarding-QuickLog-dark.png) | — |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Slides are full-width pages of a pager (pad the content, not the pager); Skip pinned top-right, Back/Next pinned at the bottom. |
+| Compact 360×640 | Slide text may scroll inside its page; navigation row stays pinned. |
+| Font 200% | Slide title and body wrap; body area scrolls; navigation row never wraps off-screen (labels ≤ 2 lines). |
+| Long content / localisation | Titles up to 2 lines, body up to 4 lines before scrolling. |
+| Expanded / landscape | Pager content max width 560dp centred; landscape shows illustration left, text right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Skip leads to setup
+
+- **State:** Onboarding · Welcome
+- **Concern:** behaviour
+- **Requirement:** REQ-ONB-1 R4
+- **What happens:**
+  - When Skip is tapped on any slide → Profile Setup opens; the intro is marked seen and never shown again.
+  - Skip's touch target is 48dp tall and at least 48dp wide even though the label is short.
+- **Not shown in the design because:** Destination and the target size are not visible.
+
+#### ② Get started on the last slide
+
+- **State:** Onboarding · Welcome
+- **Concern:** behaviour
+- **Requirement:** REQ-ONB-1 R4, R9
+- **What happens:**
+  - When Get started is tapped → Profile Setup; Back from Profile Setup returns to the last slide once, never to the splash.
+- **Not shown in the design because:** Back-stack behaviour is invisible.
+
+<!-- v2-redesign:end -->

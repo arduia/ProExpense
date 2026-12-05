@@ -152,3 +152,89 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| PIN entry | ![](../screenshots/screens/v2/PIN-Entry-light.png) | ![](../screenshots/screens/v2/PIN-Entry-dark.png) | ![](../screenshots/screens/v2/PIN-Entry-annotated.png) |
+| PIN · incorrect | ![](../screenshots/screens/v2/PIN-Wrong-light.png) | ![](../screenshots/screens/v2/PIN-Wrong-dark.png) | — |
+| PIN · locked 30s | ![](../screenshots/screens/v2/PIN-Locked-light.png) | ![](../screenshots/screens/v2/PIN-Locked-dark.png) | ![](../screenshots/screens/v2/PIN-Locked-annotated.png) |
+| PIN · Forgot | ![](../screenshots/screens/v2/PIN-Forgot-light.png) | ![](../screenshots/screens/v2/PIN-Forgot-dark.png) | ![](../screenshots/screens/v2/PIN-Forgot-annotated.png) |
+| PIN · Verify | ![](../screenshots/screens/v2/PIN-Verify-light.png) | ![](../screenshots/screens/v2/PIN-Verify-dark.png) | ![](../screenshots/screens/v2/PIN-Verify-annotated.png) |
+| PIN · ResetApp | ![](../screenshots/screens/v2/PIN-ResetApp-light.png) | ![](../screenshots/screens/v2/PIN-ResetApp-dark.png) | ![](../screenshots/screens/v2/PIN-ResetApp-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Not scrollable except in landscape; keypad pinned bottom. |
+| Compact 360×640 | Keypad keys 48dp min; title and dots stay visible. |
+| Font 200% | Messages wrap; keys keep size. |
+| Long content / localisation | Lockout message up to 3 lines. |
+| Expanded / landscape | Landscape: dots left, keypad right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Lock screen
+
+- **State:** PIN entry
+- **Concern:** privacy · state
+- **Requirement:** REQ-AUTH-1 R5, R8, R10
+- **What happens:**
+  - While locked → no financial data, notification content or event names are visible anywhere, and the app-switcher snapshot is blank.
+  - The app locks when sent to the background (unless stay-unlocked is on) and unlocks into the screen the user left.
+- **Not shown in the design because:** Security properties.
+
+#### ② Lockout
+
+- **State:** PIN · locked 30s
+- **Concern:** state · rule
+- **Requirement:** REQ-AUTH-1 R6
+- **What happens:**
+  - After 5 wrong PINs → keypad disabled 30 s with a live countdown; the lockout end time is persisted so killing the app does not reset it.
+  - The countdown is announced every 10 s, not every second.
+- **Not shown in the design because:** Time-based persistence.
+
+#### ③ Recovery
+
+- **State:** PIN · Forgot
+- **Concern:** behaviour · failure
+- **Requirement:** REQ-AUTH-1 R7, Q2
+- **What happens:**
+  - Correct answer → set a new PIN; 5 wrong answers lock recovery 30 s; the old PIN stops working after the reset.
+  - If the answer is forgotten → last-resort reset app (wipes data) — screen not yet designed.
+- **Not shown in the design because:** Branches after the tap.
+- **Open question:** Q2.
+
+#### ④ Verify before change or disable
+
+- **State:** PIN · Verify
+- **Concern:** security
+- **Requirement:** REQ-AUTH-1 A1
+- **What happens:**
+  - Changing or turning off the PIN always requires the current PIN first; wrong tries count toward the same lockout as unlock.
+  - Continue enables only when all digits are entered; the PIN is never shown or logged.
+- **Not shown in the design because:** Security gate for settings changes.
+
+#### ⑤ Reset the app (last resort)
+
+- **State:** PIN · ResetApp
+- **Concern:** security · data
+- **Requirement:** REQ-AUTH-1 A2
+- **What happens:**
+  - Available only after recovery fails; erases all local data and settings and returns to first launch.
+  - Needs a second explicit confirmation; recommends export or sync first.
+- **Not shown in the design because:** Destructive consequences and gating are not visible.
+
+<!-- v2-redesign:end -->

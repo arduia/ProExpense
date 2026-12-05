@@ -38,4 +38,12 @@
     <string name="journal_filtered_empty_title">No expenses match this filter</string>
     <string name="journal_filtered_empty_body">Try a different date range or category, or clear the filter.</string>
     <string name="journal_filtered_empty_action">Clear filter</string>
+    <string name="journal_week_previous">Previous week</string>
+    <string name="journal_week_next">Next week</string>
+    <string name="journal_search_open">Search</string>
+    <string name="journal_search_title">Search</string>
+    <string name="journal_search_cancel">Cancel</string>
+    <string name="journal_empty_day_title">Nothing logged on %1$s</string>
+    <string name="journal_empty_day_body">Forgot something? Add it and set its date.</string>
+    <string name="journal_empty_day_action">Add entry</string>
 </resources>

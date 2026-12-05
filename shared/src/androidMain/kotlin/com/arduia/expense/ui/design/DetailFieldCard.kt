@@ -265,7 +265,7 @@ fun DetailAmountSummaryCard(
                     tint = colors.primary,
                     size = dimens.iconInline,
                 )
-                Text(text = "Edit", style = typography.bodyMedium, color = colors.primary)
+                Text(text = "Edit", style = typography.bodyMedium, color = colors.primaryText)
             }
         }
         Text(

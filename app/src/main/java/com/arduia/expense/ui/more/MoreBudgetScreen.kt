@@ -27,6 +27,7 @@ import com.arduia.expense.R
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Money
+import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountDisplay
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.NumericKeypad
@@ -45,6 +46,7 @@ fun MoreBudgetScreen(
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val fractionDigits = CurrencyCatalog.fractionDigitsFor(homeCurrency.code)
     var budgetEnabled by remember { mutableStateOf(currentAmount != null) }
     var rawAmount by remember {
         mutableStateOf(currentAmount?.filter { it.isDigit() || it == '.' } ?: "")
@@ -63,7 +65,7 @@ fun MoreBudgetScreen(
                 .padding(horizontal = dimens.screenPadding),
     ) {
         ProFlatHeader(
-            title = "Monthly Budget",
+            title = stringResource(R.string.more_monthly_budget),
             onBack = onBack,
             modifier = Modifier.padding(vertical = dimens.space14),
         )
@@ -96,19 +98,20 @@ fun MoreBudgetScreen(
 
             NumericKeypad(
                 actionsEnabled = true,
-                onKey = { key -> rawAmount = AmountInput.applyKey(rawAmount, key) },
+                onKey = { key -> rawAmount = AmountInput.applyKey(rawAmount, key, fractionDigits) },
                 onBackspace = { rawAmount = AmountInput.applyBackspace(rawAmount) },
                 // showSaveAction = false renders only the "Next"-slot button, so the real save
                 // logic goes there — leaving it on onSave left a second, dead "Next" button visible.
                 onSave = {},
                 onNext = {
                     if (canProceed) {
-                        val cents = (AmountInput.numericValue(rawAmount) ?: 0.0) * 100
-                        onSave(Money(Amount(cents.toLong()), homeCurrency))
+                        // parseOrNull rounds to the cent; a double × 100 truncated 0.29 to 0.28.
+                        Amount.parseOrNull(rawAmount)?.let { onSave(Money(it, homeCurrency)) }
                     }
                 },
-                nextLabel = "Save",
+                nextLabel = stringResource(R.string.more_budget_save),
                 showSaveAction = false,
+                showDecimalKey = fractionDigits > 0,
                 modifier =
                     Modifier
                         .fillMaxWidth()

@@ -51,4 +51,12 @@
 <string name="event_spent_label">သုံးပြီး</string>
 <string name="event_budget_label">ဘတ်ဂျက်</string>
 <string name="event_budget_of">%1$s အနက်</string>
+    <string name="event_card_left">%1$s ကျန်</string>
+    <string name="event_card_over">%1$s ကျော်</string>
+    <string name="event_card_closed">%1$s · ပိတ်ပြီး</string>
+    <string name="events_filter_active">လက်ရှိ</string>
+    <string name="events_filter_past">ပြီးခဲ့သော</string>
+    <string name="events_filter_all">အားလုံး</string>
+    <string name="events_new_event">ပွဲအသစ်</string>
+    <string name="event_ring_final">နောက်ဆုံး</string>
 </resources>
