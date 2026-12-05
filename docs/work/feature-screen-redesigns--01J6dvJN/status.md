@@ -58,4 +58,6 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 ## Next action
 
 Refine the next screen with the user on the canvas; implement Home once the pace-calculation decisions are made.
-\n- [x] More screen design refined and marked stable (1 board, page "More (stable)")\n- [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
+
+- [x] More screen design refined and marked stable (1 board, page "More (stable)")
+- [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
