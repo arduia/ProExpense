@@ -17,7 +17,7 @@ Redesign the app's screens one at a time against the design canvas, refining eac
 | Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
 | Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results", "search recent", "search no results" |
 | Events | STABLE, ready for implementation (2026-12-05) | Page "Events (stable)": ring grid list, hero ring detail, daily bars detail, create (quick sheet and full form), empty (templates and ghost ring), over budget (ring and bars), closed (recap and bars) |
-| More | REOPENED (2026-12-05), new alternatives on page "More alternatives" | Previously stable: 3 switches (PIN lock, Drive sync, Notifications; all Off by default), 6 tool tiles (Reports, Debt tracker, Shared costs, Events, Categories, Import and export), 4 preferences (Currency, Monthly budget, Language, Theme) |
+| More | STABLE, ready for implementation (2026-12-05) | Page "More (stable)": 3 switches (PIN lock, Drive sync, Notifications; all Off by default), 6 tool tiles (Reports, Debt tracker, Shared costs, Events, Categories, Import and export), 4 preferences (Currency, Monthly budget, Language, Theme) |
 
 Home design, as approved:
 - Header band (tint) with greeting and notifications bell.
