@@ -1,6 +1,6 @@
 ---
 name: pipeline
-description: Run the requirement-to-working-feature pipeline — requirement refinement, screen design, technical design, implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
+description: Run the requirement-to-working-feature pipeline — requirement refinement with a design sample (approved together), design refinement, technical design, implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
 disable-model-invocation: true
 ---
 
@@ -17,8 +17,8 @@ Design reference (rationale, full detail): [`docs/feature_delivery_pipeline.md`]
 governs stage order, documents, approvals and the tracker lifecycle.
 
 ```
-request ► 1 Refine ► 2 Design ► 3 Tech design ► 4 Implement ⇄ 5 Verify ► 6 Working feature
-           [audit]    [audit]     [audit]          auto        auto        [manual audit] ► cleanup
+request ► 1 Requirement + design sample ► 2 Design refinement ► 3 Tech design ► 4 Implement ⇄ 5 Verify ► 6 Working feature
+           [audit: both together]            [on deviation]         [audit]          auto        auto        [manual audit] ► cleanup
 ```
 
 ## When to use
@@ -31,7 +31,7 @@ fixes, tiny edits or docs changes — run the default workflow directly.
 | Item | Location | Fate |
 |------|----------|------|
 | Business requirement | `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
-| Screen designs | specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
+| Screen designs | the feature's Design canvas (named by title, never linked in the repo); specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
 | Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`) | **Temporary** — deleted at cleanup |
 
@@ -51,11 +51,13 @@ different folder. Templates for every document are in [`templates/`](templates/)
 ## Audit configuration
 
 Which gates apply: the audit of stages 1–3 and the **manual audit** (final approval) of stage 6.
+Stage 1's gate approves the **requirement and the design sample together**.
 
 | In the request | Gates |
 |----------------|-------|
-| nothing specified, or `audit: all` | 1, 2, 3 and the manual audit |
-| `audit: refinement` / `design` / `technical-design` / `final` (comma-separated) | only those |
+| nothing specified | 1 (requirement + design), 3 and the manual audit; 2 pauses only on a deviation from the approved sample |
+| `audit: all` | 1, 2, 3 and the manual audit |
+| `audit: refinement` (alias `requirement`) / `design` / `technical-design` / `final` (comma-separated) | only those (2 still pauses on a deviation when 1 is gated) |
 | `audit: none`, or "bypass all" / "no review" | none |
 
 - Read it from the prompt or a header block in the requirement document; the prompt wins.
@@ -68,8 +70,8 @@ Which gates apply: the audit of stages 1–3 and the **manual audit** (final app
 
 | # | Stage | IN → OUT | Reference |
 |---|-------|----------|-----------|
-| 1 | Requirement refinement | raw requirement → business requirement | [stage-1-requirement.md](references/stage-1-requirement.md) |
-| 2 | Screen design | requirement → screen designs on a Design canvas → refined and annotated with the `design-spec-refinement` skill → fetched into the project | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
+| 1 | Requirement & design sample | change request (summary or document) → refined business requirement (full `REQ-`, or summary + amendment for a small change) **and** a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change — approved together | [stage-1-requirement.md](references/stage-1-requirement.md) |
+| 2 | Design refinement | approved option → every state, both themes, stress variants, annotations (`design-spec-refinement` skill), specs → fetched into the project | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
 | 3 | Technical design | requirement + designs → technical design with options | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
 | 4 | Implementation | designs → working code (default workflow) | [stage-4-implementation.md](references/stage-4-implementation.md) |
 | 5 | Verification | implementation → proven against requirement | [stage-5-verification.md](references/stage-5-verification.md) |
@@ -80,20 +82,20 @@ How the default workflow's gates attach to each stage, and the substitutions tha
 [default-workflow-fit.md](references/default-workflow-fit.md). Read it before stage 1 and again
 before stage 4.
 
-## Skipping stages 2 and 3
+## Skipping the design and stage 3
 
 Decide per request; the requester can override either way.
 
 | Stage | Skip when | Never skip when |
 |-------|-----------|-----------------|
-| 2 Screen design | no UI/UX impact (logic, data, build, config, docs, invisible refactor) | the change touches a Compose screen, layout, navigation, user-visible state or a design-system component |
+| Stage 1 design sample + stage 2 (together) | no UI/UX impact (logic, data, build, config, docs, invisible refactor) | the change touches a Compose screen, layout, navigation, user-visible state or a design-system component |
 | 3 Technical design | **small and self-contained**: obvious change surface, one module, no side effects outside it | any of: new or changed repository contract or public API with other callers; data model, storage or migration change; new module, dependency or `expect`/`actual` seam; behaviour shared across screens or features; money, currency or security handling |
 
 Before skipping stage 3, search for callers and consumers of every symbol being changed; if anything
 outside the touched module depends on it, it is not small. When in doubt, do the technical design.
 A skipped stage has no artifact and no gate (even if listed in `audit:`), is recorded `⏭️ skipped`
 with the reason, and its attached default-workflow gates are `⏭️ pipeline stage skipped` — **not
-checked**. Stages 1, 4, 5 and 6 are never skipped. If implementation shows the change was not small
+checked**. Stages 1, 4, 5 and 6 are never skipped (stage 1 without UI/UX impact is requirement-only). If implementation shows the change was not small
 or did touch UI, stop, run the skipped stage, and apply the audit configuration to it.
 
 ## Gates and bypass

@@ -6,6 +6,10 @@
 
 <Approved requirement IDs and screens, and a one-paragraph summary of the solution.>
 
+**Design refinement (stage 2, when it ran through without a pause):** <approved option; states,
+themes and stress variants added; concerns resolved; "no deviation from the approved sample" — so it
+can still be challenged here. Write "stage 2 paused and approved" or "no UI/UX impact" otherwise.>
+
 ## 2. Options and recommendation
 
 | Criterion | Option A | Option B | Option C |

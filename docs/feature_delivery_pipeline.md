@@ -13,9 +13,11 @@
 An agent-driven pipeline that turns a short description or a document into a working, verified
 feature. It has six stages:
 
-- Stages 1–3 (refinement, screen design, technical design) can each carry a human
-  **audit → approval** gate. Stages 2 and 3 are **skippable** when the change does not need them
-  (§2.1).
+- Stages 1–3 (requirement & design sample, design refinement, technical design) can each carry a
+  human **audit → approval** gate. Stage 1 approves the requirement and a design sample with
+  alternative options **together**; stage 2 refines the chosen option and pauses only on a
+  deviation (or when asked). The design and stage 3 are **skippable** when the change does not need
+  them (§2.1).
 - Stages 4–5 (implementation, verification) are always automatic and **loop**: verification
   findings go back to implementation, and the pair repeats until verification is green.
 - Stage 6 is a **manual audit** of the working feature; once approved, the working tracking is
@@ -30,8 +32,8 @@ output**, and **bypass behaviour**. A gated stage presents its result in an **au
 bypassed stage runs the same process without the pause.
 
 ```
- request ──► 1 Refine ──► 2 Design ──► 3 Tech design ──► 4 Implement ──► 5 Verify ──► 6 Working feature
-              [audit]      [audit]       [audit]            auto  ⇄  auto       [manual audit]
+ request ──► 1 Requirement + design sample ──► 2 Design refinement ──► 3 Tech design ──► 4 Implement ──► 5 Verify ──► 6 Working feature
+              [audit: both together]             [on deviation]           [audit]            auto  ⇄  auto       [manual audit]
                                                               (findings → fix → re-verify)    └► cleanup
 ```
 
@@ -41,8 +43,8 @@ bypassed stage runs the same process without the pause.
 
 | # | Stage | IN | OUT (committed on the working branch) | Gate |
 |---|-------|----|----------------------------------------|------|
-| 1 | **Requirement refinement** | Raw requirement (prompt or document) | Business requirement `REQ-<SERVICE>-<n>` (location set by the `pipeline` skill) + service `index.md`; `audit-stage-1.md` when gated | audit → approval |
-| 2 | **Screen design** | Approved business requirement | Design canvas + fetched screen images + screen specs in `design-system-spec/`; `audit-stage-2.md` when gated | audit → approval (skippable §2.1) |
+| 1 | **Requirement & design sample** | Change request (summary or document) | Business requirement `REQ-<SERVICE>-<n>` (or summary + amendment for a small change) + service `index.md`; design sample of every screen to implement on a Design canvas, with alternative options; `audit-stage-1.md` when gated | audit → approval of both, option picked |
+| 2 | **Design refinement** | Approved requirement + approved option | Every state, both themes, stress variants, annotations; fetched images + screen specs in `design-system-spec/`; `audit-stage-2.md` when paused | pauses on deviation or `audit: design`/`all` (skippable §2.1) |
 | 3 | **Technical design** | Business requirement + screen designs | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, impact); `audit-stage-3.md` when gated | audit → approval (skippable §2.1) |
 | 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto (loops with 5) |
 | 5 | **Verification** | Implementation + requirement + designs | `verification.md`; findings returned to stage 4 until green | auto (loops with 4) |
@@ -54,265 +56,80 @@ All temporary tracking files (`status.md`, `implementation.md`, `verification.md
 Stages are strictly ordered. A stage never starts before the previous stage's artifact exists and,
 if gated, is approved. A skipped stage (§2.1) counts as complete.
 
-### Stage 1 — Requirement refinement
+### Stage 1 — Requirement & design sample
 
-**Goal:** turn a raw requirement or short command into a clear **business requirement** that is
-aligned with the project's product docs and existing codebase, so every later stage works from one
-agreed definition of "what". The document is written for agents to consume: plain statements of
-business behaviour and rules, no user-perspective narrative (no personas, no "As a… I want…").
+**Goal:** turn a requirement change request — a short summary or a document — into a clear
+**business requirement** aligned with the project, **and** a refined **design sample** of every
+screen it will produce, so the requester approves *what* is built and *how it looks* **together**
+in one gate. The requirement is written for agents: plain statements of business behaviour and
+rules, no personas and no "As a… I want…".
 
-| | |
-|---|---|
-| **IN** | A raw requirement: a one-line command, a prompt, or a document (plus the audit configuration, §2) |
-| **OUT** | A **business requirement** document: `REQ-<SERVICE>-<n>` (location set by the `pipeline` skill) (new or updated) and the service's `index.md` entry |
-| **Gate** | Audit → approval, unless bypassed (§2). The agent never skips this stage. |
-
-#### Process
-
-1. **Intake.** Read the request in full. Extract: the business intent (what must be true of the
-   product afterwards and why), any constraints named (limits, platforms, deadlines), and the audit
-   configuration. Classify the request:
-   - *new capability* · *change to existing behaviour* · *removal* · *behaviour bug* (the app
-     contradicts an existing requirement) · *non-behavioural* (refactor, build, docs).
-2. **Align with the project (research).** Gather the as-is picture before writing anything:
-
-   | Source | Question it answers |
-   |--------|---------------------|
-   | `docs/project_philosophy.md`, `AGENTS.md` | Does this fit the beliefs, Decision Framework and "never violate" constraints? |
-   | `docs/finance_tracker_product.md` | Which PRD use case and MVP/Phase 2 tier does it belong to? |
-   | The requirement store, `docs/technical_designs/` (and legacy `docs/user_stories/`) | Which service owns it? Which requirements and designs already describe this behaviour? |
-   | Neighbouring requirements | Overlaps, dependencies, behaviour that must not regress |
-   | `design-system-spec/screens/` | Which screens and states are involved today? |
-   | Codebase (`feature/*`, `core/*`, `app/`) | What does the app actually do now — flows, validations, limits, defaults? |
-   | `docs/module_structure.md` | Which module boundaries does it touch? |
-   | Prior `docs/work/` folders | Earlier decisions on the same area |
-
-   Record the result as a short **as-is summary** (what exists, with requirement IDs and file paths).
-3. **Gap analysis.** Compare request vs as-is and sort every point into **added**, **changed**,
-   **removed**, or **unchanged-but-affected**. Flag: conflicts with an existing requirement, the PRD
-   or the philosophy; overlap with another requirement; dependencies; and every ambiguity.
-4. **Resolve ambiguities.** Answer from the project first (order in §3). What cannot be found
-   becomes an explicit **assumption** with its source. Only a hard blocker (§3) becomes a
-   question to the requester.
-5. **Write the business requirement.** Extend an existing document when the behaviour belongs to
-   it; create a new `REQ-<SERVICE>-<n>` when it is a genuinely new capability. Fill the sections
-   under *Requirements for the output* below. Set status `📝 Proposed`. Update the service's
-   `index.md`.
-6. **Self-review** against the *Definition of ready* below. Fix gaps before presenting.
-7. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
-   the next stage, with the same content kept in the document's *Assumptions & sources* section.
-
-#### Requirements for the output
-
-The business requirement document contains:
-
-- **Header** — ID, service (`feature:*`), screen(s), priority (🔴 Must / 🟡 Should / 🔵 Phase 2),
-  status (`📝 Proposed` → `✅ Approved` → `✅ Implemented`).
-- **Summary** — what the product must do and why, in two to four sentences of business terms.
-- **Scope** — explicit *in scope* and *out of scope*; out-of-scope items point to the requirement
-  that owns them or are labelled post-MVP. Nothing is silently added to MVP.
-- **Current behaviour** — the as-is facts relevant to the change, with file or requirement
-  references. "None" for a new capability.
-- **Requirements** — numbered, atomic, testable statements (`R1`, `R2`, …) of the form "The
-  system shall …", with exact values (limits, formats, messages, defaults). Business rules and
-  invariants (e.g. max amount 999,999,999.99, amounts stored ×100, currency handling) are stated
-  as requirements, not prose.
-- **Cases** — a table of verification cases (`C1`, `C2`, …): condition → expected outcome, each
-  referencing the requirement(s) it checks. Must cover the main success path, every business-rule
-  boundary, the primary failure mode, and empty/first-use states where relevant.
-- **Non-functional constraints** — only those that apply: offline behaviour, privacy/security,
-  performance (e.g. the 5-second logging goal), accessibility.
-- **Required verification** — a short list, one line per item, of what must be verified before the
-  requirement counts as done (e.g. unit tests for the rules, a screenshot test per designed state,
-  iOS compile, a device check for a specific flow, a manual check where no test is possible). It is
-  **mandatory** and is the minimum that stage 5 must prove: later stages may add checks, never
-  remove one. If the request names none, it defaults from the change type (the Step 6 table in
-  `AGENTS.md`: logic → unit tests; UI → Roborazzi and the UI audit; KMP/`commonMain` → iOS compile).
-- **Impact** — screens, modules and other requirements affected, plus a recommendation for the
-  stage 2 and stage 3 skip decisions (§2.1) with the reason.
-- **Assumptions & sources** — every inferred decision and the project source behind it.
-- **Open questions** — anything still unresolved, each with a proposed default.
-
-#### Definition of ready (self-review checklist)
-
-- [ ] Every behaviour in the request maps to a requirement, and nothing extra was added without
-      being marked as an assumption.
-- [ ] No conflict with the philosophy, PRD constraints or an existing requirement — or the
-      conflict is called out for the reviewer.
-- [ ] The owning service and requirement IDs are correct; the index is updated.
-- [ ] Each requirement is atomic and testable as written, and each has at least one case.
-- [ ] **Required verification** is stated (explicitly, or defaulted from the change type).
-- [ ] As-is behaviour was verified in the codebase, not assumed from docs alone.
-- [ ] Scope boundaries and out-of-scope pointers are explicit.
-- [ ] Assumptions have sources; open questions have proposed defaults.
-- [ ] Stage 2 / stage 3 recommendations are stated.
-
-If the request is **already fully covered** by existing requirements and cases, the output is a
-traceability note instead of a new document: the request mapped to existing requirement and case
-IDs, with no change. It is still shown for approval when stage 1 is gated.
-
-#### Audit document (what the requester sees when stage 1 is gated)
-
-When no bypass was given, the agent presents the request **in business requirement form** and
-stops, writing it to `docs/work/<session>/audit-stage-1.md`. The audit document contains, in this order:
-
-1. **Request → interpretation** — the original text and how the agent understood it, plus the
-   classification.
-2. **Where it lives** — owning service, existing requirements it extends or relates to.
-3. **Change summary** — a table of added / changed / removed / unchanged-but-affected behaviour
-   versus today.
-4. **The business requirement** — summary, scope, numbered requirements, cases and the required
-   verification (the full text
-   is in the committed document; the audit document shows it in readable form).
-5. **Assumptions & sources** and **open questions** with proposed defaults.
-6. **Impact and recommendations** — screens, modules, other requirements; whether stages 2 and 3
-   are recommended or can be skipped, with reasons.
-7. **Decision requested** — *approve*, or *changes requested* (the requester can answer open
-   questions inline).
-
-On approval, `status.md` records stage 1 as ✅ and the document's status becomes `✅ Approved`
-(set to `✅ Implemented` at stage 6); the pipeline moves to the next non-skipped stage. On changes
-requested, the agent revises the document, re-runs the self-review, and presents the audit document again.
-
-#### Bypass behaviour
-
-With stage 1 un-audited, the agent runs the same seven steps without pausing. The document's
-*Assumptions & sources* section carries the full interpretation and inferences so the next gated
-reviewer can see and challenge them. A hard blocker (§3) still stops the run.
-
-### Stage 2 — Screen design
-
-**Goal:** turn the approved business requirement into the screen design that implementation will
-follow — by creating the designs the requirement needs and refining the existing ones it changes —
-so the UI is decided, reviewable and consistent with the design system before any code is written.
-Designs are made on a **Design canvas** (Claude artifact, one live artboard per screen state) and
-then **fetched into the project** so the repo holds the durable record.
+**Why requirement and design are approved together.** Reviewed alone, a requirement leaves its
+user-visible consequences implicit, and a design reviewed after it can surface a requirement gap
+that sends the run back to stage 1. Seeing both side by side aligns them before any detailed design
+or code is paid for. The sample is deliberately cheaper than the final design: every screen in its
+main state, refined on the design system, but no per-case states, dark theme, stress variants or
+annotations — those are spent only on the option the requester picks (stage 2).
 
 | | |
 |---|---|
-| **IN** | The approved business requirement (stage 1) |
-| **OUT** | Relevant screen designs, new or updated: a Design canvas with an artboard per state, the same screens fetched into the project as images, screen spec(s) in `design-system-spec/screens/`, and any component/token additions the screens need |
-| **Gate** | Audit → approval, unless bypassed (§2). Skipped entirely when the requirement has no UI/UX impact (§2.1). |
+| **IN** | The change request (prompt, summary or document) plus the audit configuration (§2) |
+| **OUT** | The business requirement — a new or extended `REQ-<SERVICE>-<n>` + service `index.md` (wider/new change), or a requirement summary + an in-place amendment of the owning `REQ-` (small change); the **design sample** on the feature's Design canvas, with **2–3 alternative options** for a new screen or wider change and one before → after sample for a small change (UI/UX impact only); `audit-stage-1.md` when gated |
+| **Gate** | Audit → approval of requirement **and** design (the requester picks the option), unless bypassed (§2). Never skipped; without UI/UX impact it is requirement-only. |
 
-#### Process
+**Sizing.** *Small* — one existing screen or flow, a few rules, no new screen: requirement summary +
+amendment, one design sample. *Wider/new* — a new screen, several screens or flows, a new
+capability: full requirement document, 2–3 design options with a recommendation. When in doubt,
+size up.
 
-1. **Decide applicability.** From the requirement's *Impact* section and the code, confirm the
-   change has UI/UX impact (§2.1). If not, record `⏭️ skipped` with the reason and move on.
-2. **Map requirements to screens.** For each requirement and case that is user-visible, name the
-   screen it appears on and the state it produces. Result: a list of **screens to create**,
-   **screens to update**, and **screens unchanged-but-affected** (they must still work or may need a
-   visual regression check). Include navigation: where the user arrives from and where each action
-   leads.
-3. **Collect the as-is design.** For every screen to update or affected: read its spec in
-   `design-system-spec/screens/`, its current state mockups, and the implemented Compose screen.
-   Where the spec and the implementation disagree, note it; the Blue Banking canvas and
-   `design-system-spec/tokens.md` win over older spec visuals.
-4. **Reuse before inventing.** Search the design system (`design-system-spec/components/`,
-   `ui/design/`, tokens) for existing components, patterns and similar screens. A new component or
-   token is proposed only when nothing fits, and is listed explicitly for the reviewer.
-5. **Design each state on the canvas.** Create or update the feature's Design canvas (phone
-   artboards, 390×844, light and dark). Reuse the canvas from an earlier session for the same area
-   when it exists, and revise its artboards instead of starting over. Produce one design per distinct state the requirement implies — typically
-   default, empty/first-use, loading, error, validation, and success/confirmation — in light and
-   dark themes at the standard artboard size. Apply the Product UX lens: anticipate the user's next
-   action, minimize taps, typing and waiting (e.g. auto-focus the primary input; most likely choice
-   first).
-6. **Write or update the screen spec(s).** Follow the existing per-screen format: states, expected
-   behaviour, component composition, applied tokens, and edge/error states. Every behaviour is
-   traced to a requirement or case ID.
-7. **Refine and annotate with the `design-spec-refinement` skill** (mandatory). It turns the first
-   design into the **final design spec**: aligns it with the project context and the
-   existing implementation, stress-tests it (compact and expanded widths, landscape, 200% font, long
-   content, RTL), runs the `compose-product-auditor` planning pass, resolves the concerns under its
-   control in the design (each re-rendered; at most two rounds), annotates the components whose
-   behaviour and edge cases the design can't show (spec's `## Annotations` section, numbered
-   markers on annotated images), and writes a design report. Concerns that need the requester
-   stay open as questions with proposed defaults.
-8. **Fetch the screens into the project.** Export every state and stress artboard with
-   `scripts/canvas-render/export-artboards.js` into the session folder
-   (`docs/work/<session>/design/<screen>-<state>-<theme|variant>.png`) so the audit document
-   can embed them. The canvas stays the editable source; the images are the snapshot being reviewed.
-9. **Self-review** against the *Definition of ready* below.
-10. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
-    the next stage, keeping the same content in the screen spec's *Assumptions & sources* section.
-    Either way, once the designs are final (approved, or bypassed) the images are promoted into
-    `design-system-spec/screenshots/screens/` (see *After approval*).
+**Process (summary).** Intake and classify → understand the request in the project context (as-is
+summary from the philosophy, PRD, requirements, designs, code, module map, earlier work) → gap
+analysis → resolve ambiguities from the project, the rest become sourced assumptions → refine the
+requirement → map requirements to screens → draw the design sample (every screen to implement, main
+state, realistic sample data, light theme, Blue Banking tokens and existing components, real copy,
+Product UX lens; options are genuinely different directions, not colour tweaks) → fetch the sample
+into the session → self-review → present (gated) or take the recommended option and continue
+(bypassed).
 
-#### Requirements for the output
+**Output.** The requirement keeps its sections: header, summary, scope, current behaviour,
+requirements `R…`, cases `C…`, non-functional constraints, the mandatory **Required verification**
+(defaulted from the change type when the request names none; later stages may add, never remove),
+impact, assumptions & sources, open questions with defaults. The design sample adds: the canvas
+(named by title, never linked in the repo), each option's screens, idea, trade-offs and cost, the
+recommendation, a **screen map** (every user-visible requirement → its screen, per option), and the
+design-system delta.
 
-- **Screen inventory** — screens created / updated / unchanged-but-affected, with the requirement
-  IDs each one satisfies.
-- **Navigation** — entry points, transitions and exits for the changed flow.
-- **Design canvas** — a link to the canvas, with one artboard per state per theme.
-- **State designs (images)** — every artboard fetched as an image, named by screen, state and
-  theme, each traceable to the case(s) it demonstrates. Draft in the session folder, final under
-  `design-system-spec/screenshots/screens/`.
-- **Screen spec(s)** — new or updated markdown in `design-system-spec/screens/`, plus the index
-  row in `design-system-spec/screens/README.md`.
-- **Design-system delta** — new or changed components and tokens with justification; "none" if
-  everything is reused.
-- **Behaviour and content** — interactions, validation rules and messages, empty states, copy, and
-  accessibility notes (touch targets, labels, contrast).
-- **Coverage map** — every user-visible requirement and case → the screen state that shows it;
-  no UI requirement is left without a state.
-- **Assumptions & sources** — design decisions inferred rather than stated, with the source
-  (existing screen, canvas, token doc).
-- **Open questions** — each with a proposed default.
+**Audit document** (`audit-stage-1.md`): request → interpretation; where it lives; change summary;
+the requirement (or summary); the design sample — options with embedded images, trade-offs,
+recommendation, screen map; design-system delta; assumptions and open questions; impact and the
+stage 3 recommendation; decision — approve the requirement **and pick an option**, or request
+changes to either. Canvas comments count as change requests. On approval the requirement becomes
+`✅ Approved` and the chosen option is recorded in it and in `status.md`.
 
-#### Definition of ready (self-review checklist)
+**Bypass.** The same process without the pause; the recommended option is taken and the others are
+recorded under *Assumptions & sources*, where a later gate can challenge them. A hard blocker (§3)
+still stops the run.
 
-- [ ] Every user-visible requirement and case maps to a designed state (coverage map is complete).
-- [ ] Every state implied by the requirement exists, including empty, error and validation.
-- [ ] Existing components and tokens are reused; every addition is justified.
-- [ ] Updated screens still match the Blue Banking canvas and `tokens.md`; unchanged-but-affected
-      screens are checked for regressions.
-- [ ] Navigation in and out of the change is defined.
-- [ ] No hardcoded styling intent: colours, type, spacing and shapes are expressed as tokens.
-- [ ] The `design-spec-refinement` skill ran in full (stress variants, auditor pass, concerns under
-      control resolved, the rest listed) and every behaviour or edge case the design can't show is
-      annotated.
-- [ ] Spec files and the screens index are updated; assumptions have sources; open questions have
-      proposed defaults.
+Full process, output rules and Definition of ready: the `pipeline` skill,
+`references/stage-1-requirement.md`.
 
-#### Audit document (what the requester sees when stage 2 is gated)
+### Stage 2 — Design refinement
 
-When stage 2 is gated, the agent writes an **audit document** — `docs/work/<session>/audit-stage-2.md`
-— and presents it. It **embeds the relevant screen designs** so the requester can approve from the
-document alone, and links the live canvas for closer inspection. Contents, in this order:
+**Goal:** turn the approved design option into the final design spec implementation follows —
+every state per case, light and dark, stress-tested and annotated with the `design-spec-refinement`
+skill — without reopening the approved direction, then fetch it into the project.
 
-1. **Requirement → screens** — the approved requirement IDs and the screens each lands on.
-2. **Change summary** — screens created / updated / unchanged-but-affected, with a before → after
-   description for each updated screen (the as-is image next to the new one).
-3. **The screen designs** — every relevant state image (both themes), each captioned with the case
-   it demonstrates, plus the navigation flow. Only screens relevant to the change are included.
-4. **Canvas link** — the Design canvas, for the live, editable view.
-5. **Design-system delta** — new/changed components and tokens, or "none".
-6. **Auditor verdict** — the `compose-product-auditor` findings and what was done about them.
-7. **Assumptions & sources** and **open questions** with proposed defaults.
-8. **Implementation notes for stage 3** — anything the design forces technically (new reusable
-   component, animation, adaptive layout, data the screen needs).
-9. **Decision requested** — *approve*, or *changes requested*.
+| | |
+|---|---|
+| **IN** | The approved requirement and the approved design option (stage 1 canvas and images) |
+| **OUT** | The canvas extended with every state (both themes) and stress variants; images fetched and promoted to `design-system-spec/screenshots/screens/`; screen specs with `## Annotations` in `design-system-spec/screens/`; the design report; `audit-stage-2.md` when paused |
+| **Gate** | **Pauses only** when the audit configuration names `design` (or `all`), or when refinement **deviates** from the approved sample (layout direction or flow, a screen added or removed, a case outcome that differs, a requirement the design can no longer meet). Otherwise it runs through, and its summary goes into the stage 3 audit (or the final audit) so it can still be challenged. Skipped with the stage 1 sample when there is no UI/UX impact (§2.1). |
 
-Changes can be requested on the document or as comments on the canvas.
+A deviation that changes a requirement loops back to stage 1 (§4). Polish inside the approved
+direction — states added, spacing, copy, stress fixes — is not a deviation.
 
-#### After approval
-
-1. Re-fetch the artboards if the canvas changed during review, so the images match the approved
-   design.
-2. Promote the images into `design-system-spec/screenshots/screens/` and write or update the screen
-   spec(s) and the screens index in `design-system-spec/screens/`.
-3. Record stage 2 as ✅ in `status.md` with the canvas title and the approval reference (the link is
-   shared in the Claude session, never committed — this repository is public). The screen
-   specs and images are now the reference for implementation.
-
-On changes requested, the agent revises the canvas, re-fetches the images, re-runs the audit and
-self-review, and presents the updated document. If review changes a requirement, the loop-back (§4)
-reopens stage 1.
-
-#### Bypass behaviour
-
-With stage 2 un-audited, the agent runs the same steps without pausing, promotes the images and
-specs, and keeps the audit-document content in the screen spec's *Assumptions & sources* section. A hard blocker (§3) still stops the run.
+Full process, output rules and Definition of ready: the `pipeline` skill,
+`references/stage-2-screen-design.md`.
 
 ### Stage 3 — Technical design
 
@@ -612,8 +429,9 @@ Each request carries an **audit configuration** saying which gates apply: the au
 
 | Value in the request | Gated stages |
 |----------------------|--------------|
-| `audit: all` (default when unspecified) | 1, 2, 3 and the manual audit of the working feature (stage 6) |
-| `audit: refinement` / `design` / `technical-design` / `final` | only the named gate(s); comma-separate to combine |
+| nothing specified (default) | 1 (requirement + design sample), 3 and the manual audit of the working feature (stage 6); stage 2 pauses only on a deviation from the approved sample |
+| `audit: all` | 1, 2, 3 and the manual audit |
+| `audit: refinement` (alias `requirement`) / `design` / `technical-design` / `final` | only the named gate(s); comma-separate to combine (stage 2 still pauses on a deviation when stage 1 is gated) |
 | `audit: none` — or wording such as "bypass all", "no review" | none; the pipeline runs end to end |
 
 Rules:
@@ -629,14 +447,14 @@ Rules:
 - A gate is also one of the places a bypassed stage can be challenged later: the audit document of
   a later gate reports assumptions made in earlier un-audited stages (§3).
 
-### 2.1 Skipping stages 2 and 3
+### 2.1 Skipping the design and stage 3
 
 The agent decides, from the request and a quick look at the code, whether each stage applies. The
 requester can override either way ("skip the design", "do a technical design").
 
 | Stage | Skip when | Do **not** skip when |
 |-------|-----------|----------------------|
-| 2 Screen design | No UI/UX impact: pure logic, data, build, config, docs, or a refactor with no visible change | The change touches a Compose screen, layout, navigation flow, state shown to the user, or a design-system component |
+| Stage 1 design sample + stage 2 | No UI/UX impact: pure logic, data, build, config, docs, or a refactor with no visible change | The change touches a Compose screen, layout, navigation flow, state shown to the user, or a design-system component |
 | 3 Technical design | **Small and self-contained**: the whole change surface is obvious, stays inside one module, and has no side effects outside it | Any of: new or changed repository contract or public API with other callers; data model, storage or migration change; a new module, dependency or `expect`/`actual` seam; behaviour shared by several screens or features; money, currency or security handling |
 
 Side-effect check before skipping stage 3: search for callers/consumers of every symbol being
@@ -774,8 +592,8 @@ One row per stage, plus the existing 8-step rows beneath it:
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| 1 Refinement | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · 🚧 escalated (item awaiting the requester's suggestion) · ❌ blocked | artifact path, approval ref |
-| 2 Screen design | … | … | … |
+| 1 Requirement & design sample | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · 🚧 escalated (item awaiting the requester's suggestion) · ❌ blocked | artifact path, approval ref |
+| 2 Design refinement | yes/no/on deviation | … | … |
 | 3 Technical design | … | … | … |
 | 4 Implementation | no | … | commit SHAs |
 | 5 Verification | no | … | `verification.md`, commands |
@@ -799,18 +617,20 @@ evidence recorded in `status.md`:
 
 | Default step | Runs in pipeline stage | If that stage is skipped |
 |--------------|------------------------|--------------------------|
-| 1 Scope, branch, tracker | 1 Requirement refinement | Stage 1 is never skipped |
-| 2.1 Spec skill (UI) — the spec is written in stage 2, the skill is read before building | 2 Screen design (read again in stage 4) | ⏭️ not checked (no UI impact) |
-| 3 Plan — UX lens and `compose-product-auditor` planning pass | 2 Screen design | ⏭️ not checked |
+| 1 Scope, branch, tracker | 1 Requirement & design sample | Stage 1 is never skipped |
+| 3 Plan — Product UX lens | 1 Requirement & design sample (applied to the sample) | ⏭️ not checked (no UI impact) |
+| 2.1 Spec skill (UI) — the spec is written in stage 2, the skill is read before building | 2 Design refinement (read again in stage 4) | ⏭️ not checked (no UI impact) |
+| 3 Plan — `compose-product-auditor` planning pass | 2 Design refinement | ⏭️ not checked |
 | 2 Explore the codebase | 3 Technical design | ⏭️ not checked |
 | 2.5 Confirm external APIs | 3 Technical design | ⏭️ not checked |
 | 3 Plan — the implementation plan | 3 Technical design | ⏭️ not checked |
 | 2.25 Toolchain, 4 Tests first, 5 Implement | 4 Implementation | Stage 4 is never skipped |
 | 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. UI change gate) | 5 Verification | Stage 5 is never skipped |
-| 7 Push, 7.5 Close-out, 8 Retrospective | 6 Working feature | Stage 6 is never skipped |
+| 7 Push, 7.2 PR review report, 7.5 Close-out, 8 Retrospective | 6 Working feature | Stage 6 is never skipped |
 
-Step 3 appears twice because it has two parts: the UI/UX part belongs to stage 2, the plan to
-stage 3. Each part is skipped only with its own stage.
+Step 3 appears three times because it has three parts: the Product UX lens belongs to stage 1 (the
+design sample), the auditor pass to stage 2, the plan to stage 3. Each part is skipped only with its
+own stage.
 
 A skipped stage's gates are marked `⏭️ pipeline stage skipped` in `status.md` and no check is run for
 them, which matches the default tracker rule: mark a gate that does not apply ⏭️ with a reason, never

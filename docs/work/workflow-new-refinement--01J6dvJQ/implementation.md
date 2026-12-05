@@ -112,3 +112,77 @@ n/a for app stories — tooling change. Each test traces to a validation/layout 
 
 - Every agent (Cursor too) follows Step 7.2; the new notes format is a breaking change for any
   branch mid-flight with a v1 notes file — they must convert before their next build.
+
+---
+
+# Enhancement 2 — requirement and design approved together (`/pipeline`)
+
+## Goal and scope
+
+Inside the `/pipeline` skill only (user, 2026-12-05): stage 1 stops being a requirement-only gate.
+When a requirement change arrives (chat summary or document), the agent understands it in the
+project context, refines it into the product requirement (a full `REQ-` document, or a summary +
+in-place amendment of the existing `REQ-` for a small change), and draws **UI/UX design samples** of
+the use cases on the Design canvas — **alternative options** for a new screen or a wider change, one
+sample for a small change. The requester approves requirement and design **together** in one gate,
+from the audit markdown + canvas.
+
+The samples exist to align requirement and design, not to finish the design: no
+`design-spec-refinement`, stress variants or annotations at this point (saves tokens). That detail
+moves to stage 2, which now refines the **approved** option.
+
+**Non-goals:** the default AGENTS.md workflow outside `/pipeline`; stages 3–6; the PR review report.
+
+## Plan
+
+Approved by the user: 2026-12-05, with one change folded in below — the sample covers **every
+screen that will be implemented**, properly refined (polished on the design system), not every case
+in detail; alternatives presented. Implementation continues on the current model.
+
+1. Stage 1 → **Requirement & design sample** (`references/stage-1-requirement.md`, renamed content):
+   - requirement refinement as today, sized: **small** (one existing screen, a few rules) → summary
+     in the audit + amend the existing `REQ-`; **wider/new** → full `REQ-` document;
+   - **design samples** when there is UI/UX impact: on the feature's Design canvas, **every screen
+     that will be implemented** (created or updated), each in its main state with realistic sample
+     data, light theme, **properly refined**: Blue Banking tokens and existing components, real copy,
+     the Product UX lens applied, consistent with neighbouring screens. Not every case in detail.
+     New screen / wider change → **2–3 options** with a recommendation and trade-offs; small change
+     → **one sample** shown as before → after;
+   - a **screen map**: every user-visible requirement → the screen that carries it, per option;
+   - left for stage 2: the remaining states per case (empty, error, validation…), dark theme,
+     stress variants, annotations and spec writing.
+2. `templates/audit-stage-1.md` → combined document: request → interpretation, requirement (or
+   summary for small), **design options** (images embedded per option, trade-offs, recommendation),
+   coverage map, assumptions/open questions, impact, decision: approve requirement + **pick option**.
+3. Stage 2 → **Design refinement** of the approved option (`references/stage-2-screen-design.md`):
+   every remaining state per case, both themes, `design-spec-refinement` (stress, auditor pass, annotations), specs,
+   fetch and promote. Its gate: paused only when `audit` names `design` explicitly, or when
+   refinement changes what was approved (behaviour, layout direction, a case's outcome) — then
+   `audit-stage-2.md` shows only the deviations. `templates/audit-stage-2.md` reshaped to that.
+4. Audit configuration (SKILL.md, design doc): unspecified → **1 (requirement + design), 3, final**;
+   `audit: all` → 1, 2, 3, final; keywords `refinement` (alias `requirement`), `design`,
+   `technical-design`, `final`, `none`.
+5. Skip rules: the design-sample part of stage 1 and all of stage 2 are skipped together when there
+   is no UI/UX impact.
+6. Update `SKILL.md` (diagram, stages table, audit table, skip table), `default-workflow-fit.md`
+   (Step 3 UX lens now starts in stage 1, auditor pass stays in stage 2), `templates/stage-table.md`,
+   `templates/requirement.md` (stage 2 line), `docs/feature_delivery_pipeline.md` (§1, stage 1/2,
+   §2), `design-spec-refinement/SKILL.md` (runs on the approved option), AGENTS.md skill rows.
+7. Verify: docs-only — consistency grep for old stage names/gates; `work-tracker.sh check`.
+   Rebuild and republish this branch's PR review report (Step 7.2).
+
+## Design and decisions
+
+| Decision | Choice | Alternatives rejected and why |
+|----------|--------|-------------------------------|
+| Where it applies | `/pipeline` only | Every requirement change: user chose pipeline only |
+| Stage count | Keep 6 stages, re-scope 1 and 2 | New stage numbering: churns every reference for no gain |
+| Sample fidelity | Every screen to implement, main state, refined visually, light theme | Every case state + stress + annotations per option: costly; user wants those after approval |
+| Review medium | Audit markdown + canvas | Approval artifact page: user chose the current form |
+| Small change | Summary + amend existing `REQ-` | Summary only: approved behaviour would live only in the temporary tracker |
+| Stage 2 gate | Only on `audit: design`/`all` or a deviation from the approved sample | Always gated: duplicates the combined approval |
+
+## Risks and unverified items
+
+- Docs-only; no automated check covers skill wording — a consistency grep is the verification.
+- Runs already in flight under the old stage 1/2 split keep their recorded configuration.

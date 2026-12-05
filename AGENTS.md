@@ -832,7 +832,7 @@ For every new or materially changed Compose screen, follow this order. Full skil
 
 | Step | When | Skill | Path |
 |------|------|-------|------|
-| **0 — Refine** | A raw design arrives (spec draft, mockup image, canvas, sketch, description) — always in pipeline stage 2, after the first design is drawn from the requirement | Design spec refinement → final design spec (refined images incl. stress variants, design report, annotations of the product behaviour and edge cases the design can't show) | [`.agents/skills/design-spec-refinement/SKILL.md`](.agents/skills/design-spec-refinement/SKILL.md) |
+| **0 — Refine** | A raw design arrives (spec draft, mockup image, canvas, sketch, description) — always in pipeline stage 2, on the design option approved together with the requirement in stage 1 | Design spec refinement → final design spec (refined images incl. stress variants, design report, annotations of the product behaviour and edge cases the design can't show) | [`.agents/skills/design-spec-refinement/SKILL.md`](.agents/skills/design-spec-refinement/SKILL.md) |
 | **1 — Build** | New or materially changed Compose screen | Design spec → Compose | [`.agents/skills/design-spec-to-compose/SKILL.md`](.agents/skills/design-spec-to-compose/SKILL.md) |
 | **2 — Polish** | Affordances, animations, navigation transitions feel abrupt or static | Motion, navigation & interaction polish | [`.agents/skills/compose-motion-polish/SKILL.md`](.agents/skills/compose-motion-polish/SKILL.md) |
 | **3 — Audit** | Twice: (a) planning (8-step Step 3), advisory, whenever the change has UI/UX impact; (b) visual verification (8-step Step 6 / G5), after Roborazzi is green and before push. Also on request. | Compose product auditor | [`.agents/skills/compose-product-auditor/SKILL.md`](.agents/skills/compose-product-auditor/SKILL.md) |
@@ -1129,8 +1129,8 @@ docs take precedence** when they conflict with a skill.
 | **`compose-motion-polish`** | **Step 2 — Touch targets, ripple/press feedback, motion tokens, navigation transitions** |
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
-| **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in pipeline stage 2** |
-| `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement → screen design → technical design → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
+| **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in pipeline stage 2, on the approved option** |
+| `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → design refinement → technical design → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
 | `edge-to-edge` | System bar insets |

@@ -1,6 +1,6 @@
 ---
 name: design-spec-refinement
-description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into a final design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and annotations on the components whose product behaviour and edge cases the mockup and UI spec can't express. Runs in pipeline stage 2 after the first screen design is created from the requirement and before the stage-2 review; also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
+description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into a final design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and annotations on the components whose product behaviour and edge cases the mockup and UI spec can't express. Runs in pipeline stage 2 on the design option the requester approved in stage 1 (requirement and design sample approved together); also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
 ---
 
 # Design spec refinement
@@ -18,15 +18,17 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 
 | | |
 |---|---|
-| **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage-2 canvas and draft spec(s) plus the approved requirement. |
+| **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage 1 canvas with the **approved option**, the draft spec(s), and the approved requirement. |
 | **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **annotated images** — the state images with numbered markers on the components that carry a product concern; (3) **final design report** (`design-report.md`); (4) **annotations** in the screen spec's `## Annotations` section, one per marker; (5) the refined canvas and updated spec sections. All of it meets the quality bar below. |
-| **Ends with** | The final design spec presented to the user for review — in the pipeline, the stage-2 gate (`audit-stage-2.md`). Never self-approve. |
+| **Ends with** | The final design spec presented to the user for review — in the pipeline, `audit-stage-2.md` when stage 2 pauses (`audit: design`/`all`, or a deviation from the approved sample); otherwise it runs through and its summary goes into the stage 3 audit. Never self-approve. |
 
 ## When it runs
 
-- **Pipeline:** stage 2, right after the first screen design is created from the requirement
-  (canvas + draft spec) and before the stage-2 audit document. It replaces the stand-alone planning
-  audit of that stage — the audit runs inside step 6 here.
+- **Pipeline:** stage 2, on the option approved in stage 1 (the stage 1 sample shows every screen
+  in its main state; this skill adds every other state, dark theme, stress variants and
+  annotations). It does not reopen the approved direction — a change to it is a deviation that
+  pauses stage 2. It replaces the stand-alone planning audit of that stage — the audit runs inside
+  step 6 here.
 - **On its own:** whenever a raw design arrives for a feature that will be built (e.g. the user
   hands over a mockup), before `design-spec-to-compose` starts.
 - **Skip** only when the change has no UI/UX impact (the same rule as pipeline stage 2).
@@ -90,7 +92,7 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
     and hand over for the user's final review. In the pipeline this content goes into
-    `audit-stage-2.md`; the report file lives in the session folder (`design/design-report.md`).
+    `audit-stage-2.md` when stage 2 pauses (otherwise its summary goes into the stage 3 audit); the report file lives in the session folder (`design/design-report.md`).
 
 ## Stress matrix
 

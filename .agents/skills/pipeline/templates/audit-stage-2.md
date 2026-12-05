@@ -1,20 +1,23 @@
-# Audit — Stage 2: Screen design
+# Audit — Stage 2: Design refinement
 
-> Run: <branch> · Requirement: <REQ-ID> · Canvas: <Design canvas title — link given in the session, never committed>
+> Run: <branch> · Requirement: <REQ-ID> · Approved option: <A/B/C> · Canvas: <Design canvas title — link given in the session, never committed> · Paused because: `audit: design` / deviation from the approved sample
 
-## 1. Requirement → screens
+## 1. Deviations from the approved sample
+
+*Only when refinement changed what stage 1 approved; otherwise write "none".*
+
+| # | Screen | Approved sample | Now | Why | Requirement affected? |
+|---|--------|-----------------|-----|-----|-----------------------|
+| 1 | | ![](design/a-<screen>.png) | ![](design/<screen>-<state>-light.png) | | no / R# → loop back to stage 1 |
+
+## 2. Requirement → states
 
 | Requirement / case | Screen | State |
 |--------------------|--------|-------|
 
-## 2. Change summary
+## 3. The final states
 
-| Screen | Created / Updated / Affected | Before → after |
-|--------|------------------------------|----------------|
-
-## 3. The screen designs
-
-*Every relevant state, both themes. As-is image beside the new one for updated screens.*
+*Every state, both themes.*
 
 ### <Screen> — <state> (shows case <C#>)
 
@@ -22,13 +25,7 @@
 |-------|------|
 | ![light](design/<screen>-<state>-light.png) | ![dark](design/<screen>-<state>-dark.png) |
 
-**Navigation:** <entry points, transitions, exits>
-
-## 4. Canvas
-
-<Title of the live Design canvas; its link is in the agent's message at this gate. Comments there count as change requests.>
-
-## 4a. Stress variants
+## 4. Stress variants
 
 | Variant | Image | Result |
 |---------|-------|--------|
@@ -39,12 +36,12 @@
 | long content | | |
 | RTL (if relevant) | | |
 
-## 4b. Refinement — changes from the raw design and concerns
+## 5. Refinement — changes and concerns
 
-| # | Change or concern | Why / source | Resolution (✅ resolved and re-rendered · ❓ open, see §7) |
+| # | Change or concern | Why / source | Resolution (✅ resolved and re-rendered · ❓ open, see §8) |
 |---|-------------------|--------------|------------------------------------------------------------|
 
-## 4c. Annotations — product concerns the design can't show
+## 6. Annotations — product concerns the design can't show
 
 ![annotated](design/<screen>-<state>-annotated.png)
 
@@ -53,15 +50,11 @@
 
 <Only components with a concern are listed. Full text in the screen spec's `## Annotations` section; the full design report is `design/design-report.md`.>
 
-## 5. Design-system delta
+## 7. Design-system delta · Auditor verdict
 
-<New or changed components and tokens with justification, or "none".>
+<New or changed components and tokens with justification, or "none". `compose-product-auditor` (planning mode, inside `design-spec-refinement`): findings and what was done, or "clean".>
 
-## 6. Auditor verdict (`compose-product-auditor`, planning mode, run inside `design-spec-refinement`)
-
-<Findings and what was done about each, or "clean".>
-
-## 7. Assumptions & sources · Open questions
+## 8. Assumptions & sources · Open questions
 
 | Assumption | Source |
 |------------|--------|
@@ -69,10 +62,10 @@
 | Question | Proposed default |
 |----------|------------------|
 
-## 8. Implementation notes for stage 3
+## 9. Implementation notes for stage 3
 
 <Anything the design forces technically: reusable component, animation, adaptive layout, data the screen needs.>
 
-## 9. Decision requested
+## 10. Decision requested
 
 ☐ **Approve**  ☐ **Changes requested**

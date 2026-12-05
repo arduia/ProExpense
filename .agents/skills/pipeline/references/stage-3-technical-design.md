@@ -6,7 +6,7 @@ written**, so side effects and costly rework are caught at design time.
 
 | | |
 |---|---|
-| **IN** | The approved requirement and, if stage 2 ran, the approved screen designs |
+| **IN** | The approved requirement and, if the change has UI/UX impact, the approved design option refined in stage 2 |
 | **OUT** | Permanent technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (options, recommendation, impact) + the service's `index.md`; `audit-stage-3.md` when gated |
 | **Gate** | audit → approval unless bypassed. **Skippable** for small, self-contained changes. |
 | **Default gates attached** | Step 2 (explore), Step 2.5 (external APIs), Step 3 (the implementation plan) |

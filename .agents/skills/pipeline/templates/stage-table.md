@@ -1,14 +1,14 @@
 # Pipeline stage table — paste into `status.md` above the default step rows
 
-Audit setting: `<all | refinement,design,… | none>` · Requirement: `<REQ-ID>`
+Audit setting: `<default | all | refinement,design,… | none>` · Requirement: `<REQ-ID>`
 
 Legend: ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) ·
 🔁 reopened · 🚧 escalated (item awaiting the requester's suggestion) · ❌ blocked
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| S1 Requirement refinement | yes/no | ⬜ | requirement path, approval reference |
-| S2 Screen design | yes/no | ⬜ | canvas title (no link), spec paths, approval reference |
+| S1 Requirement & design sample | yes/no | ⬜ | requirement path, canvas title (no link), approved option, approval reference |
+| S2 Design refinement | yes/no/on deviation | ⬜ | spec paths, deviation check result, approval reference or "ran through" |
 | S3 Technical design | yes/no | ⬜ | TD path, chosen option, approval reference |
 | S4 Implementation | no | ⬜ | commit SHAs |
 | S5 Verification | no | ⬜ | `verification.md`, commands, rounds |

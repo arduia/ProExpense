@@ -9,9 +9,10 @@ artifact or command output is the evidence recorded in `status.md`.
 
 | Default step | Runs in stage | If that stage is skipped |
 |--------------|---------------|--------------------------|
-| 1 Scope, branch, tracker | 1 Requirement refinement | stage 1 is never skipped |
-| 2.1 Spec skill (UI) — spec written in stage 2, skill read before building | 2 Screen design (read again in stage 4) | ⏭️ not checked |
-| 3 Plan — UX lens and `compose-product-auditor` planning pass | 2 Screen design | ⏭️ not checked |
+| 1 Scope, branch, tracker | 1 Requirement & design sample | stage 1 is never skipped |
+| 3 Plan — Product UX lens | 1 Requirement & design sample (applied to the sample) | ⏭️ not checked (no UI/UX impact) |
+| 2.1 Spec skill (UI) — spec written in stage 2, skill read before building | 2 Design refinement (read again in stage 4) | ⏭️ not checked |
+| 3 Plan — `compose-product-auditor` planning pass | 2 Design refinement | ⏭️ not checked |
 | 2 Explore the codebase | 3 Technical design | ⏭️ not checked |
 | 2.5 Confirm external APIs | 3 Technical design | ⏭️ not checked |
 | 3 Plan — the implementation plan | 3 Technical design | ⏭️ not checked |
@@ -19,8 +20,8 @@ artifact or command output is the evidence recorded in `status.md`.
 | 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. the UI change gate) | 5 Verification | never skipped |
 | 7 Push, 7.2 PR review report, 7.5 Close-out, 8 Retrospective | 6 Working feature | never skipped |
 
-Step 3 has two parts: the UI/UX part belongs to stage 2, the implementation plan to stage 3; each
-is skipped only with its own stage.
+Step 3 has three parts: the Product UX lens belongs to stage 1 (the design sample), the auditor
+pass to stage 2, the implementation plan to stage 3; each is skipped only with its own stage.
 
 A skipped stage's gates are marked `⏭️ pipeline stage skipped` in `status.md` and no check is run
 for them (the tracker rule: mark a gate that does not apply ⏭️ with a reason, never delete the row).
