@@ -6,7 +6,7 @@ session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
 state: done
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T19:29Z
+updated: 2026-12-05T19:39Z
 last_commit: none
 ---
 
@@ -65,6 +65,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Enhancement 3 — stage 2 refines without approval; stage 3 reviews the technical solution (class diagram, DB schema, trade-offs) with the final design report; light review for small UI changes; Mermaid on the review page
 - [x] Enhancement 4 — Changed screens tab (notes `screens`, images beside the page, `publish-files.txt`), tab order Code changes → Changed screens → Test cases; AGENTS.md, CLAUDE.md, README
 - [x] Enhancement 5 — new stage 4 Design detail; stage 2 mockups only; gate 3 approves solution + mockups; stages renumbered 5–7 across skill, templates, design doc, AGENTS.md, refinement skill, review script labels
+- [x] Stage 7 fix — PR report titled (no PR yet), rebuilt after audit fixes and after cleanup (notes key removed in the cleanup commit), named in audit-final
 - [x] Follow-up — pipeline gates reviewed from a review artifact (`scripts/pipeline-review.py`, deleted after approval); artifact tools incl. delete pre-approved
 
 ## Blockers and open questions

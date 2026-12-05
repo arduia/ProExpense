@@ -46,7 +46,8 @@
 
 ## 7. How to review
 
-<Branch, what to run or open, where to look.>
+- **PR review report:** `PR review — <branch> (no PR yet)` — tabs Code changes, Changed screens, Test cases (link in the session message, never here)
+- <Branch, what to run or open, where to look.>
 
 ## 8. Decision requested
 

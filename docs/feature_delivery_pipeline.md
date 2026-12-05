@@ -446,15 +446,21 @@ approval, and leave only the durable documents behind.
    requirement and technical design status → `✅ Implemented`; requirements, cases, screen specs
    and the **technical design** match what was actually built (fold in the deviations logged in
    `implementation.md`, and note the final option chosen); promote anything durable that lives only
-   in the tracking (§5). Write `audit-final.md`.
+   in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR review — <branch> (no PR yet)`, since PRs are opened by hand (`PR review — #<n> <branch>` only if a PR is already open),
+   and give its link in the session. Write `audit-final.md`; its "How to review" names the report
+   by title (the link is never committed).
 2. **Manual audit (gate).** A human reviews the working feature; the agent never self-approves. Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, verification
    evidence, deviations, any escalated or waived items, and how to review the change. The requester approves the working feature
-   or requests changes (loop-back to the affected stage, §4).
+   or requests changes (loop-back to the affected stage, §4); after the fix is pushed the report is
+   rebuilt and republished before the audit is presented again.
 3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it. Then delete the session tracking folder in a final commit and push, and report the block in
-   the final message.
+   it. Then delete the session tracking folder in a final commit — removing its key from the PR
+   notes in the same commit, as the folder leaves the PR's diff — and push.
+4. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` and republish it to
+   the same artifact, then report the block in the final message; its **PR review report** line
+   carries the rebuilt report's title, link and counts.
 
 If the manual audit is explicitly bypassed (`audit: none`), step 2 is skipped and cleanup runs right after
 verification is green.
@@ -465,6 +471,8 @@ verification is green.
 - Durable documents are final; nothing durable exists only in the tracking.
 - `audit-final.md` lets the requester approve without opening other files.
 - After cleanup, the session folder no longer exists and the working tree is clean.
+- The PR review report was rebuilt on the pushed `HEAD` after cleanup; its link is in the final
+  message.
 
 ---
 

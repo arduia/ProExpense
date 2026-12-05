@@ -248,6 +248,9 @@
     ".agents/skills/pipeline/references/stage-7-working-feature.md": {
       "impact": [
         "Renamed from stage-6-working-feature.md (implementation, verification and working feature are now stages 5, 6 and 7); technical designs of past runs still say 'filled at stage 6' and were left as written."
+      ],
+      "resolved": [
+        "Stage 7 did not say the report is '(no PR yet)', did not rebuild it after the cleanup commit (which removes the tracker from the diff and would leave a stale notes key), and audit-final did not point to it → title rule, notes-key removal in the cleanup commit, a final rebuild step, and a 'How to review' line naming the report."
       ]
     }
   }
