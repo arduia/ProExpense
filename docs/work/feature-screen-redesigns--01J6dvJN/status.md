@@ -17,7 +17,7 @@ last_commit: none
 
 ## Session summary
 
-{{FILL}} 3–6 lines: the goal, what is done, what is in flight, what comes next.
+Goal: align the app with the Pro Expense design artifacts and plan the screen redesign. Done: surveyed the three artifacts (design canvas, screen review, Notifications) and added 25 core-flow boards, with the review fixes built in, to the design canvas (private artifact, canvas rows below the original 36). Next: choose redesign scope and write the plan.
 
 ## Gate results
 
@@ -25,7 +25,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
-| 1 | Scope & branch settled | ⬜ | |
+| 1 | Scope & branch settled | 🔄 | branch `feature/screen-redesigns` from `refactor/v2-migration`; redesign scope pending |
 | 2 | Codebase explored | ⬜ | |
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ⬜ | |
@@ -43,7 +43,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Planned work
 
-- [ ] {{FILL}} one line per work item, in dependency order
+- [x] Add 25 core-flow boards to the design canvas (logging, Journal, Debt, splits, events, categories, More, PIN)
+- [ ] Pick redesign scope from the screen review, then write the plan in implementation.md
+- [ ] Shared components first, then logging flow, then per-screen fixes
 
 ## Blockers and open questions
 
@@ -51,4 +53,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-{{FILL}} one line: the very next thing to do.
+Review the new canvas boards with the user, then confirm redesign scope.
