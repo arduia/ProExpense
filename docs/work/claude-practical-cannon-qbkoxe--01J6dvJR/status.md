@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJRB85k77VXFjvCZtRV
 session_url: none (no claude.ai links in committed files, AGENTS.md Step 7.2)
 continues: none
-state: done
+state: in-progress
 created: 2026-12-03T18:12Z
 updated: 2026-12-03T18:12Z
 last_commit: 000c4721
@@ -16,6 +16,12 @@ last_commit: 000c4721
 > and commit it with the code. Standard: `docs/work/README.md`. Detail: `implementation.md`.
 
 ## Session summary
+
+Round 6 (user: /design-spec-refinement "check remaining 16 screens … support edges without any deformation"),
+IN PROGRESS, committed locally, not pushed (UI gate: Roborazzi baselines not yet re-recorded, verifyAll not run).
+Done so far: shared ProSectionHeader / ProButtonRow / horizontalFadingEdge / fitMaterialDatePickerWidth, 3-slot
+ProTopBar, SearchField min height, onPrimaryTint token + selected-row tint, dark export toggle ink, Reports donut
+fitting, Home quick-access equal tiles + event header wrap, translated event status labels (th/my).
 
 Round 5 (user: "review the remaining screen with the new skill and apply the fix" + two follow-ups):
 design-spec-refinement on the More Notifications row: fixed toggle-row height (row-level toggleable,
@@ -76,4 +82,5 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-None. Still needs a device: the permission dialog, the settings round trip and real FCM delivery (dummy config).
+Round 6: keypad / short-height fixes, tablet max width, RTL amount isolation, remaining per-screen fixes, stress
+screenshot tests, spec annotations + images + design report, auditor post pass, re-record baselines, verifyAll, push.

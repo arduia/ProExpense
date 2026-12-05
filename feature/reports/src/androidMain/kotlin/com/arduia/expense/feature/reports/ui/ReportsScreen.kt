@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,11 +30,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ui.preview.ReportsCategoryUi
 import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
@@ -45,6 +49,7 @@ import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.categoryIcon
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.theme.ProArtboard
@@ -351,6 +356,21 @@ private fun ReportsDonutLegendCard(
 
 private val ReportsDonutLegendSize = 128.dp
 private val ReportsDonutLegendStroke = 14.dp
+private val DonutLabelInset = 4.dp
+private const val DONUT_LABEL_MIN_SP = 5f
+
+@Composable
+private fun FittedText(
+    text: String,
+    style: TextStyle,
+) {
+    BasicText(
+        text = text,
+        style = style.copy(textAlign = TextAlign.Center),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = DONUT_LABEL_MIN_SP.sp, maxFontSize = style.fontSize),
+    )
+}
 
 @Composable
 private fun ReportsDonut(
@@ -399,7 +419,12 @@ private fun ReportsDonut(
                 startAngle += fraction * 360f
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // The ring has a fixed size, so its centre text shrinks to fit the hole instead of spilling
+        // over the ring at large text or with a nine-digit total.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = strokeWidth + DonutLabelInset),
+        ) {
             if (uncategorized) {
                 Text(text = "100%", style = typography.bodySemiBold, color = colors.onSurfaceMuted)
                 Text(
@@ -408,11 +433,10 @@ private fun ReportsDonut(
                     color = colors.onSurfaceMuted,
                 )
             } else if (centerLabel != null) {
-                Text(text = centerLabel, style = typography.sectionHead, color = colors.onSurface)
-                Text(
+                FittedText(text = centerLabel, style = typography.sectionHead.copy(color = colors.onSurface))
+                FittedText(
                     text = stringResource(R.string.reports_total_spent),
-                    style = typography.caption,
-                    color = colors.onSurfaceMuted,
+                    style = typography.caption.copy(color = colors.onSurfaceMuted),
                 )
             } else {
                 Text(
@@ -454,7 +478,7 @@ private fun ReportsRankRow(category: ReportsCategoryUi) {
             contentAlignment = Alignment.Center,
         ) {
             ProIcon(
-                glyph = ProIconGlyph.FeatReports,
+                glyph = categoryIcon(category.categoryId),
                 contentDescription = null,
                 tint = categoryColor.accent,
                 size = dimens.iconInline,

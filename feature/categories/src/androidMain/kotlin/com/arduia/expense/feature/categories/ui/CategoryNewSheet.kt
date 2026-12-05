@@ -50,6 +50,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.categoryIcon
+import com.arduia.expense.ui.design.horizontalFadingEdge
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
@@ -189,8 +190,9 @@ fun CategoryNewSheetContent(
                 style = typography.bodyMedium,
                 color = colors.onSurfaceMuted,
             )
+            val swatchScroll = rememberScrollState()
             Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                modifier = Modifier.horizontalFadingEdge(swatchScroll).horizontalScroll(swatchScroll),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space10),
             ) {

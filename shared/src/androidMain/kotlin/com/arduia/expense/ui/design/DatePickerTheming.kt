@@ -6,6 +6,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /**
@@ -65,3 +70,38 @@ fun proDatePickerTypography(): Typography {
         labelSmall = base.labelSmall.copy(fontFamily = sans),
     )
 }
+
+// Material's calendar grid needs 7 × 48dp cells plus its own 12dp gutters; narrower than that it
+// clips the Saturday column, so the picker is laid out at its natural width and scaled to fit.
+private val MaterialDatePickerWidth = 360.dp
+
+/** Scales a Material date picker down to the available width instead of clipping its last column. */
+fun Modifier.fitMaterialDatePickerWidth(): Modifier =
+    layout { measurable, constraints ->
+        val required = MaterialDatePickerWidth.roundToPx()
+        if (!constraints.hasBoundedWidth || constraints.maxWidth >= required) {
+            val placeable = measurable.measure(constraints)
+            return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+        val scale = constraints.maxWidth.toFloat() / required
+        val childMaxHeight =
+            if (constraints.hasBoundedHeight) (constraints.maxHeight / scale).toInt() else Constraints.Infinity
+        val childMinHeight = (constraints.minHeight / scale).toInt().coerceAtMost(childMaxHeight)
+        val placeable =
+            measurable.measure(
+                Constraints(
+                    minWidth = required,
+                    maxWidth = required,
+                    minHeight = childMinHeight,
+                    maxHeight = childMaxHeight,
+                ),
+            )
+        val height = (placeable.height * scale).toInt()
+        layout(constraints.maxWidth, height) {
+            placeable.placeWithLayer(0, 0) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }

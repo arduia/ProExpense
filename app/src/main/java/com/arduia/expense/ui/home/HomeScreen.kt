@@ -6,8 +6,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +39,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,6 +51,7 @@ import com.arduia.expense.ui.design.NoticeBanner
 import com.arduia.expense.ui.design.ProGradientHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSheetSurface
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTransactionRowModel
@@ -548,6 +554,7 @@ private fun HomeActiveEventCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeEventHeaderRow(
     event: HomeActiveEventState,
@@ -557,12 +564,15 @@ private fun HomeEventHeaderRow(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
-    Row(
+    // FlowRow: at large text or with a long title the date moves under the title instead of colliding.
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(dimens.space4),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
+            modifier = Modifier.padding(end = dimens.space8),
             horizontalArrangement = Arrangement.spacedBy(dimens.space8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -581,7 +591,13 @@ private fun HomeEventHeaderRow(
                     size = dimens.iconTag + dimens.space4,
                 )
             }
-            Text(text = event.title, style = typography.bodySemiBold, color = colors.onSurface)
+            Text(
+                text = event.title,
+                style = typography.bodySemiBold,
+                color = colors.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Text(text = event.dateRange.uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
     }
@@ -701,30 +717,29 @@ private fun HomeQuickAccessSection(
     val typography = ProExpenseTheme.typography
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.quick_access_section),
-                style = typography.eyebrow,
-                color = colors.onSurfaceVariant,
-            )
-            if (showCustomize) {
-                ProTextAction(
-                    text = stringResource(R.string.customize),
-                    onClick = onCustomize,
-                    style = typography.caption,
-                    color = colors.onSurfaceMuted,
-                )
-            }
-        }
+        ProSectionHeader(
+            label = stringResource(R.string.quick_access_section),
+            trailing =
+                if (showCustomize) {
+                    {
+                        ProTextAction(
+                            text = stringResource(R.string.customize),
+                            onClick = onCustomize,
+                            style = typography.caption,
+                            color = colors.onSurfaceMuted,
+                        )
+                    }
+                } else {
+                    null
+                },
+        )
+        // Equal-height tiles: a label that needs more room grows every tile, not just its own.
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = dimens.space10),
+                    .padding(top = dimens.space10)
+                    .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
             visibleTiles.forEach { tile ->
@@ -746,7 +761,7 @@ private fun HomeQuickAccessSection(
                     label = stringResource(labelRes),
                     icon = icon,
                     onClick = onClick,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                     iconTint = if (isGoalsTile) colors.highlightDeep else null,
                     iconBackground = if (isGoalsTile) colors.highlightTint else null,
                 )

@@ -1,9 +1,12 @@
 package com.arduia.expense.ui.design
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +54,7 @@ fun DatePickerScreen(
             val useLabel =
                 selected?.let { stringResource(R.string.date_picker_use, PlatformDateFormatter.shortDateLabel(it)) }
                     ?: stringResource(R.string.date_picker_select)
-            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+            ProButtonRow(spacing = dimens.space8) {
                 if (allowClear) {
                     ProButton(
                         text = stringResource(R.string.date_picker_clear),
@@ -62,7 +65,6 @@ fun DatePickerScreen(
                         variant = ProButtonVariant.Secondary,
                         size = ProButtonSize.Md,
                         fillMaxWidth = true,
-                        modifier = Modifier.weight(1f),
                     )
                 }
                 ProButton(
@@ -76,20 +78,29 @@ fun DatePickerScreen(
                     enabled = selected != null,
                     size = ProButtonSize.Md,
                     fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
                 )
             }
         },
     ) {
-        MaterialTheme(typography = proDatePickerTypography()) {
-            DatePicker(
-                state = datePickerState,
-                title = null,
-                headline = null,
-                showModeToggle = false,
-                colors = proDatePickerColors(),
-                modifier = Modifier.fillMaxSize(),
-            )
+        // Scrolls on short windows (split screen) instead of letting the footer cover the last weeks.
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val viewportHeight = maxHeight
+            Box(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                MaterialTheme(typography = proDatePickerTypography()) {
+                    DatePicker(
+                        state = datePickerState,
+                        title = null,
+                        headline = null,
+                        showModeToggle = false,
+                        colors = proDatePickerColors(),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = viewportHeight)
+                                .fitMaterialDatePickerWidth(),
+                    )
+                }
+            }
         }
     }
 }

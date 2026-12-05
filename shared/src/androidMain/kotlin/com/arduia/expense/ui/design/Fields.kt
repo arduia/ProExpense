@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -148,7 +149,7 @@ fun SearchField(
                 .clip(ProExpenseTheme.shapes.searchField)
                 .border(BorderStroke(1.dp, borderColor), ProExpenseTheme.shapes.searchField)
                 .background(colors.surface)
-                .heightIn(max = dimens.iconInline + dimens.space24)
+                .heightIn(min = dimens.iconInline + dimens.space24)
                 .padding(horizontal = dimens.space14, vertical = dimens.space12),
         textStyle = typography.searchField.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -167,7 +168,13 @@ fun SearchField(
                 )
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
-                        Text(text = placeholder, style = typography.searchField, color = colors.muted)
+                        Text(
+                            text = placeholder,
+                            style = typography.searchField,
+                            color = colors.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     inner()
                 }
@@ -224,6 +231,8 @@ fun SearchFieldShell(
             text = query.ifEmpty { placeholder },
             style = typography.searchField,
             color = if (query.isEmpty()) colors.muted else colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         if (query.isNotEmpty()) {

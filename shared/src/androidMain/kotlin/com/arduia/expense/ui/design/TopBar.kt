@@ -10,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
@@ -32,6 +35,9 @@ private fun ProTopBarPreview() {
     }
 }
 
+private const val TITLE_MAX_LINES = 2
+private const val SIDE_MAX_FRACTION = 0.4f
+
 enum class ProTopBarAction {
     None,
     More,
@@ -52,91 +58,112 @@ fun ProTopBar(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
-    Box(
+    Layout(
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(vertical = dimens.space8),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (onBack != null) {
-            if (backLabel != null) {
-                ProTextAction(
-                    text = backLabel,
-                    onClick = onBack,
-                    modifier = Modifier.align(Alignment.CenterStart),
-                    style = typography.bodyMedium,
-                    color = colors.onSurface,
-                    leading = {
+        content = {
+            Box {
+                if (onBack != null) {
+                    if (backLabel != null) {
+                        ProTextAction(
+                            text = backLabel,
+                            onClick = onBack,
+                            style = typography.bodyMedium,
+                            color = colors.onSurface,
+                            leading = {
+                                ProIcon(
+                                    glyph = ProIconGlyph.Back,
+                                    contentDescription = null,
+                                    tint = colors.onSurface,
+                                )
+                            },
+                        )
+                    } else {
                         ProIcon(
                             glyph = ProIconGlyph.Back,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.back),
                             tint = colors.onSurface,
+                            modifier = Modifier.proIconClickable(onClick = onBack),
                         )
-                    },
-                )
-            } else {
-                ProIcon(
-                    glyph = ProIconGlyph.Back,
-                    contentDescription = stringResource(R.string.back),
-                    tint = colors.onSurface,
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .proIconClickable(onClick = onBack),
-                )
+                    }
+                }
             }
-        }
-
-        if (title.isNotEmpty()) {
-            Text(
-                text = title,
-                style = typography.appBarTitle,
-                color = colors.onSurface,
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
-
-        when (action) {
-            ProTopBarAction.More ->
-                ProIcon(
-                    glyph = ProIconGlyph.More,
-                    contentDescription = stringResource(R.string.more),
-                    tint = colors.onSurface,
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .proIconClickable(onClick = onAction),
-                )
-            ProTopBarAction.Close ->
-                ProIcon(
-                    glyph = ProIconGlyph.Close,
-                    contentDescription = stringResource(R.string.close),
-                    tint = colors.onSurface,
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .proIconClickable(onClick = onAction),
-                )
-            ProTopBarAction.Add ->
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterEnd)
-                            .size(dimens.touchTargetMin)
-                            .clip(ProExpenseTheme.shapes.tile)
-                            .background(colors.primary)
-                            .proIconClickable(onClick = onAction),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ProIcon(
-                        glyph = ProIconGlyph.Plus,
-                        contentDescription = stringResource(R.string.nav_add),
-                        tint = colors.onPrimaryWarm,
-                        size = dimens.iconNav,
+            Box {
+                if (title.isNotEmpty()) {
+                    Text(
+                        text = title,
+                        style = typography.appBarTitle,
+                        color = colors.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = TITLE_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            ProTopBarAction.None -> Unit
+            }
+            Box { TopBarAction(action = action, onAction = onAction) }
+        },
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val gap = dimens.space8.roundToPx()
+        val sideCap = (width * SIDE_MAX_FRACTION).toInt()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val start = measurables[0].measure(loose.copy(maxWidth = sideCap))
+        val end = measurables[2].measure(loose.copy(maxWidth = sideCap))
+        // Equal side gutters keep the title optically centred; it wraps or ellipsizes inside them
+        // instead of drawing over the back label at large text.
+        val side = maxOf(start.width, end.width)
+        val titleSpace = (width - 2 * (side + if (side > 0) gap else 0)).coerceAtLeast(0)
+        val title = measurables[1].measure(loose.copy(maxWidth = titleSpace))
+        val height = maxOf(start.height, end.height, title.height)
+        layout(width, height) {
+            start.placeRelative(0, (height - start.height) / 2)
+            title.placeRelative((width - title.width) / 2, (height - title.height) / 2)
+            end.placeRelative(width - end.width, (height - end.height) / 2)
         }
+    }
+}
+
+@Composable
+private fun TopBarAction(
+    action: ProTopBarAction,
+    onAction: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    when (action) {
+        ProTopBarAction.More ->
+            ProIcon(
+                glyph = ProIconGlyph.More,
+                contentDescription = stringResource(R.string.more),
+                tint = colors.onSurface,
+                modifier = Modifier.proIconClickable(onClick = onAction),
+            )
+        ProTopBarAction.Close ->
+            ProIcon(
+                glyph = ProIconGlyph.Close,
+                contentDescription = stringResource(R.string.close),
+                tint = colors.onSurface,
+                modifier = Modifier.proIconClickable(onClick = onAction),
+            )
+        ProTopBarAction.Add ->
+            Box(
+                modifier =
+                    Modifier
+                        .size(dimens.touchTargetMin)
+                        .clip(ProExpenseTheme.shapes.tile)
+                        .background(colors.primary)
+                        .proIconClickable(onClick = onAction),
+                contentAlignment = Alignment.Center,
+            ) {
+                ProIcon(
+                    glyph = ProIconGlyph.Plus,
+                    contentDescription = stringResource(R.string.nav_add),
+                    tint = colors.onPrimaryWarm,
+                    size = dimens.iconNav,
+                )
+            }
+        ProTopBarAction.None -> Unit
     }
 }

@@ -34,6 +34,8 @@ import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.fitMaterialDatePickerWidth
+import com.arduia.expense.ui.design.horizontalFadingEdge
 import com.arduia.expense.ui.design.proDatePickerColors
 import com.arduia.expense.ui.design.proDatePickerTypography
 import com.arduia.expense.ui.theme.ProArtboard
@@ -75,11 +77,13 @@ fun JournalDateRangeSheet(
                         .fillMaxWidth()
                         .fillMaxHeight(),
             ) {
+                val presetScroll = rememberScrollState()
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
+                            .horizontalFadingEdge(presetScroll)
+                            .horizontalScroll(presetScroll)
                             .padding(horizontal = dimens.screenPadding)
                             .padding(bottom = dimens.space12),
                     horizontalArrangement = Arrangement.spacedBy(dimens.space6),
@@ -125,7 +129,8 @@ fun JournalDateRangeSheet(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .clipToBounds(),
+                                    .clipToBounds()
+                                    .fitMaterialDatePickerWidth(),
                             title = null,
                             headline = null,
                             // The text-input mode toggle reserves a header row even with title/headline

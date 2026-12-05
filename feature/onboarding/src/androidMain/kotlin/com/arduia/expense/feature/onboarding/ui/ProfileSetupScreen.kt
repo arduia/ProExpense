@@ -38,6 +38,8 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.ProfileCurrencyRow
 import com.arduia.expense.ui.design.ProfileIdentityCard
 import com.arduia.expense.ui.design.ProfileNameField
@@ -184,22 +186,11 @@ fun ProfileSetupScreenContent(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.profile_currency_label),
-                            style = typography.eyebrow,
-                            color = colors.primary,
-                        )
-                        Text(
-                            text = stringResource(R.string.profile_currency_hint),
-                            style = typography.caption,
-                            color = colors.onSurfaceMuted,
-                        )
-                    }
+                    ProSectionHeader(
+                        label = stringResource(R.string.profile_currency_label),
+                        labelColor = colors.primary,
+                        trailing = { ProSectionHeaderCount(stringResource(R.string.profile_currency_hint)) },
+                    )
                     CurrencyQuickGrid(
                         options = quickPicks,
                         selectedCode = state.selectedCurrencyCode,

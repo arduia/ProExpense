@@ -61,6 +61,7 @@ import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.TransactionRow
+import com.arduia.expense.ui.design.horizontalFadingEdge
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.theme.ProArtboard
@@ -184,12 +185,14 @@ fun JournalListScreen(
                 // constrains results, and hiding it would make "no matches" misleading. Category
                 // chips still hide, since they'd otherwise crowd out the query results list.
                 if (dateRangeLabel != null || !state.searchActive) {
+                    val chipScroll = rememberScrollState()
                     Row(
                         modifier =
                             Modifier
+                                .padding(top = dimens.space16)
                                 .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(top = dimens.space16),
+                                .horizontalFadingEdge(chipScroll)
+                                .horizontalScroll(chipScroll),
                         horizontalArrangement = Arrangement.spacedBy(dimens.space6),
                     ) {
                         // spacedBy also gaps the leading/trailing Spacer from its neighboring chip,

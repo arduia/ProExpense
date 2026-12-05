@@ -53,6 +53,8 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -164,17 +166,7 @@ private fun CategorySectionHeader(
     label: String,
     trailing: String,
 ) {
-    val colors = ProExpenseTheme.colors
-    val typography = ProExpenseTheme.typography
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = label, style = typography.eyebrow, color = colors.onSurfaceVariant)
-        Text(text = trailing, style = typography.caption, color = colors.onSurfaceMuted)
-    }
+    ProSectionHeader(label = label, trailing = { ProSectionHeaderCount(trailing) })
 }
 
 @Composable
