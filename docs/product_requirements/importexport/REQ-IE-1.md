@@ -1,0 +1,32 @@
+# REQ-IE-1 — Export (ZIP/JSON, optional password) and import review
+
+> **Service:** `feature:importexport` · **Screens:** 13 More → Data export · Import picked · **Priority:** 🔴 Must
+> **Status:** 📝 Draft — derived from the canvas designs; awaiting review
+> **Builds on:** US-IE-1, US-IE-2
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| R1 | Export offers **ZIP (CSV)** (one CSV per feature: expenses, events, debts, shared costs) and **JSON** (one file); the chosen format is highlighted and a file list previews what will be exported. |
+| R2 | An optional password encrypts the zip; the screen warns it is required to import the backup; an empty password exports unencrypted. The password is never stored or logged. |
+| R3 | Export runs entirely on the device and hands the file to the system share/save sheet; nothing is uploaded. |
+| R4 | Expense rows include the `@` event/debt tag; amounts use the entry currency and the saved rate. |
+| R5 | Import accepts CSV, JSON or an exported ZIP; after picking, the screen shows the file name, "N records found" and **Import N records**; an encrypted zip asks for the password first. |
+| R6 | Import validates every row before writing anything; invalid rows are listed with the reason and the import writes nothing if any blocking error exists *(Q1)*. |
+| R7 | Imported records are merged, never overwriting existing records with the same id unless the user chooses *(Q2)*. |
+
+## Cases
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C1 | Export ZIP, no password | A zip with 4 CSVs | R1, R3 |
+| C2 | Export with a password | Encrypted zip; import asks for it | R2, R5 |
+| C3 | Pick backup with 42 records | "42 records found" | R5 |
+| C4 | A row with a negative amount | Import blocked with the row listed | R6 |
+
+## Open questions
+
+- **Q1 Partial imports.** Proposed: all-or-nothing.
+- **Q2 Duplicates.** Proposed: skip records that already exist (same id), report the count.
+- **Q3 Encryption.** Proposed: AES-256 zip; confirm the format with the importer.

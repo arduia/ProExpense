@@ -1,0 +1,7 @@
+# History — Business Requirements
+
+> Service: `feature:history`. Legacy stories: [`../../user_stories/history/`](../../user_stories/history/user-stories.md).
+
+| ID | Title | Priority | Status |
+|----|-------|----------|--------|
+| [REQ-HIS-1](REQ-HIS-1.md) | Journal: week strip, search with recents, filter, empty states, date range, detail actions | 🔴 Must | 📝 Draft |

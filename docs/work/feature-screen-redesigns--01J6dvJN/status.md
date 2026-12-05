@@ -63,3 +63,5 @@ Refine the next screen with the user on the canvas; implement Home once the pace
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
 - [x] Journal search cut-off fixed (taller band, spacing) and republished
 - [x] Splash screen design refined and marked stable (1 board, page "Splash (stable)"; navy, tagline directly under the title, wider accent line at the bottom (72px)); swapped into All screens and All screens (dark)
+- [x] Product requirements drafted for all screens: 12 REQ docs under docs/product_requirements (status Draft, open questions with defaults) — awaiting user review
+- [ ] Design specification refinement (annotations, stress variants, design report) per screen, after the requirements are approved
