@@ -4,9 +4,9 @@ base: refactor/v2-migration
 session: cse_01J6dvJQnpeYjPB5V7JLY3f3
 session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
-state: done
+state: active
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T19:39Z
+updated: 2026-12-05T19:47Z
 last_commit: none
 ---
 
@@ -66,6 +66,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Enhancement 4 — Changed screens tab (notes `screens`, images beside the page, `publish-files.txt`), tab order Code changes → Changed screens → Test cases; AGENTS.md, CLAUDE.md, README
 - [x] Enhancement 5 — new stage 4 Design detail; stage 2 mockups only; gate 3 approves solution + mockups; stages renumbered 5–7 across skill, templates, design doc, AGENTS.md, refinement skill, review script labels
 - [x] Stage 7 fix — PR report titled (no PR yet), rebuilt after audit fixes and after cleanup (notes key removed in the cleanup commit), named in audit-final
+- [ ] CI split — verifyAll groups in build.gradle.kts, build-test.yml matrix + `verify` summary check, AGENTS.md/CLAUDE.md notes; verify with dry-run diff + full verifyAll + CI run
 - [x] Follow-up — pipeline gates reviewed from a review artifact (`scripts/pipeline-review.py`, deleted after approval); artifact tools incl. delete pre-approved
 
 ## Blockers and open questions

@@ -304,3 +304,27 @@ rows, `scripts/pipeline-review.py` tab labels.
 ## Risks
 
 - Stage 4 has no gate: its stress fixes and annotations are first seen at the manual audit.
+
+# Enhancement 6 — parallel CI for verifyAll
+
+## Goal
+
+`verifyAll` ran as one ~10-minute Gradle invocation in a single CI job. Split it so CI runs its
+parts in parallel, without changing what `verifyAll` checks locally.
+
+## Design and decisions
+
+- Root `build.gradle.kts` gets six groups — `verifyStyle` (ktlint + detekt main variants),
+  `verifyAndroidLint`, `verifyAppTests` (devDebug unit tests incl. Roborazzi), `verifyAppRelease`
+  (devDebug APK + devRelease unit tests), `verifyModuleTests` (module tests + Konsist),
+  `verifyIosCompat` (existing) — and `verifyAll` depends on exactly these. Proof: `--dry-run` task
+  list identical before and after (2,571 tasks).
+- CI: matrix job `verify (<group>)`, `fail-fast: false`, same setup as before; Kotlin/Native cache
+  only for ios-compat; reports uploaded per group; a `verify` job (needs the matrix, `if: always()`)
+  is the one stable check name.
+- Scope unchanged on purpose: modules whose tests were never in `verifyAll` stay out (follow-up).
+
+## Risks
+
+- More runner minutes (setup and shared compilation repeated per job); wall time should drop to the
+  slowest group.

@@ -404,6 +404,7 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 | Change type | Command |
 |-------------|---------|
 | Any agent change (preferred) | `./gradlew verifyAll` |
+| Re-running one failed part of `verifyAll` | its group: `verifyStyle` (ktlint + detekt), `verifyAndroidLint`, `verifyAppTests` (incl. Roborazzi), `verifyAppRelease` (APK + release unit tests), `verifyModuleTests`, `verifyIosCompat` — the same groups CI runs as parallel jobs |
 | Logic change | `./gradlew :app:testDevDebugUnitTest` |
 | Multi-module | `./gradlew test` |
 | Build check | `./gradlew :app:compileDevDebugKotlin` |
@@ -1118,7 +1119,10 @@ Drill from cheap to expensive. Stop when you have an actionable cause.
 - Quote 1–3 lines naming the cause
 - One actionable cause = enough; fix, push, read next run's status
 
-**Note:** Pro Expense CI is minimal (CircleCI stub). Primary gate is in-session Gradle verify.
+**Note:** CI is GitHub Actions (`.github/workflows/build-test.yml`): `verifyAll` runs as six parallel
+jobs, `verify (<group>)`, one per Gradle group, plus a `verify` check that is green only when all of
+them are; read the failed group's job, then re-run that group locally. Primary gate is still
+in-session `verifyAll`.
 
 ---
 

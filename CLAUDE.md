@@ -49,6 +49,8 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 bash scripts/setup-android-toolchain.sh    # one-time toolchain setup (fresh env)
 ./gradlew verifyAll                         # build + unit tests + screenshot tests + iOS klib compile
 ./gradlew verifyIosCompat                   # iOS klib cross-compile only (all KMP modules)
+./gradlew verifyStyle                       # one verifyAll group (also verifyAndroidLint, verifyAppTests,
+                                            #   verifyAppRelease, verifyModuleTests) — CI runs them in parallel
 ./gradlew checkIosTargets                   # fails fast if a KMP module lacks iOS targets
 ./gradlew :app:testDevDebugUnitTest         # unit tests (logic changes)
 ./gradlew :app:compileDevDebugKotlin        # fast compile check

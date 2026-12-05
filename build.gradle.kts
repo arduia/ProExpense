@@ -12,15 +12,34 @@ plugins {
     alias(libs.plugins.google.services) apply false
 }
 
-val verifyAll = tasks.register("verifyAll") {
+// verifyAll is split into independent groups so CI can run them as parallel jobs
+// (.github/workflows/build-test.yml); verifyAll still runs every group for the local gate.
+val verifyStyle = tasks.register("verifyStyle") {
     group = "verification"
-    description = "Build devDebug APK and verify design system screenshots."
+    description = "ktlint + detekt (main variants) for every module."
+}
+
+val verifyAndroidLint = tasks.register("verifyAndroidLint") {
+    group = "verification"
+    description = "Android Lint for every Android module, against its baseline."
+}
+
+tasks.register("verifyAppTests") {
+    group = "verification"
+    description = "App devDebug unit tests, including Roborazzi screenshot verification."
+    dependsOn(":app:testDevDebugUnitTest")
+}
+
+tasks.register("verifyAppRelease") {
+    group = "verification"
+    description = "Build the devDebug APK and run the devRelease unit tests (catches untagged Compose tests)."
+    dependsOn(":app:assembleDevDebug", ":app:testDevReleaseUnitTest")
+}
+
+tasks.register("verifyModuleTests") {
+    group = "verification"
+    description = "Unit tests of the shared, core and feature modules, and the Konsist architecture tests."
     dependsOn(
-        // checkIosTargets isn't listed here directly — verifyIosCompat already depends on it.
-        "verifyIosCompat",
-        ":app:assembleDevDebug",
-        ":app:testDevDebugUnitTest",
-        ":app:testDevReleaseUnitTest",
         ":shared:testDebugUnitTest",
         ":core:domain:testDebugUnitTest",
         ":core:storage:testDebugUnitTest",
@@ -35,9 +54,23 @@ val verifyAll = tasks.register("verifyAll") {
     )
 }
 
+val verifyAll = tasks.register("verifyAll") {
+    group = "verification"
+    description = "Every verification group: style, Android Lint, app tests, app release, module tests, iOS compat."
+    dependsOn(
+        // checkIosTargets isn't listed here directly — verifyIosCompat already depends on it.
+        "verifyStyle",
+        "verifyAndroidLint",
+        "verifyAppTests",
+        "verifyAppRelease",
+        "verifyModuleTests",
+        "verifyIosCompat",
+    )
+}
+
 // Static analysis — ktlint (formatting) + detekt (code smells), applied uniformly to every
 // subproject. Existing findings are captured in committed baselines (detekt-baseline.xml / lint
-// baselines) so verifyAll only fails on new violations, not a repo-wide cleanup; ktlint issues are
+// baselines) so verifyStyle / verifyAndroidLint only fail on new violations, not a repo-wide cleanup; ktlint issues are
 // auto-fixed via `ktlintFormat` instead since the formatter itself resolves them safely.
 val generateDetektBaselines = tasks.register("generateDetektBaselines") {
     group = "verification"
@@ -94,7 +127,7 @@ subprojects {
     // detektIosArm64Main, ...) so nothing silently goes unanalyzed.
     val modulePath = path
     val detektTasks = tasks.withType(io.gitlab.arturbosch.detekt.Detekt::class.java).matching { isMainVariant(it.name) }
-    verifyAll.configure {
+    verifyStyle.configure {
         dependsOn("$modulePath:ktlintCheck")
         dependsOn(detektTasks)
     }
@@ -111,11 +144,11 @@ subprojects {
     }
     pluginManager.withPlugin("com.android.library") {
         extensions.configure(com.android.build.api.dsl.LibraryExtension::class.java) { configureLint(lint) }
-        verifyAll.configure { dependsOn("$modulePath:lint") }
+        verifyAndroidLint.configure { dependsOn("$modulePath:lint") }
     }
     pluginManager.withPlugin("com.android.application") {
         extensions.configure(com.android.build.api.dsl.ApplicationExtension::class.java) { configureLint(lint) }
-        verifyAll.configure { dependsOn("$modulePath:lint") }
+        verifyAndroidLint.configure { dependsOn("$modulePath:lint") }
     }
 }
 
