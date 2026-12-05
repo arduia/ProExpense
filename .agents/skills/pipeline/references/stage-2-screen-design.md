@@ -47,7 +47,8 @@ artboard per screen state) and are **fetched into the project** so the repo hold
    fix) is not a deviation.
 8. **Self-review** against the Definition of ready and the skill's quality bar.
 9. **Present or proceed.**
-   - **Paused** (`audit: design` / `all`, or a deviation): write `audit-stage-2.md` and stop. With a
+   - **Paused** (`audit: design` / `all`, or a deviation): write `audit-stage-2.md`, publish the
+     review artifact (`SKILL.md`, "Review artifact") and stop; delete it after approval. With a
      deviation, it leads with the deviations — before → after against the approved sample — and why.
      A deviation that changes a requirement loops back to stage 1 (reopen it).
    - **Otherwise:** promote the images (After approval below), record "no deviation from the

@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast check for the PR review report generator (AGENTS.md Step 7.2); no Android toolchain needed.
+  # Fast check for the PR review report and pipeline review generators; no Android toolchain needed.
   review-tooling:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,7 +39,7 @@ jobs:
       - name: Install openpyxl
         run: python -m pip install openpyxl
 
-      - name: Test scripts/pr-review-sheet.py
+      - name: Test scripts/pr-review-sheet.py and scripts/pipeline-review.py
         run: python -m unittest discover -s scripts/tests -v
 
       - name: Only the dummy Firebase config is committed

@@ -102,9 +102,34 @@ or did touch UI, stop, run the skipped stage, and apply the audit configuration 
 
 **At a gated stage:** write the stage's audit document (`templates/audit-stage-N.md`) into the
 session folder, commit and **push** it (docs-only commits are safe to push), set the stage row in
-`status.md` to `⏸ awaiting approval`, and end the turn with a short **pipeline status** — the stage
-table and the pending decision, not the full Workflow status block. Approval → ✅ with the approval
-reference, next stage. Changes requested → revise, re-commit, present again.
+`status.md` to `⏸ awaiting approval`, **publish the review artifact** (below), and end the turn with
+a short **pipeline status** — the stage table, the pending decision, the review artifact's link and
+the Design canvas link — not the full Workflow status block. Approval → ✅ with the approval
+reference, **delete the review artifact**, next stage. Changes requested → revise, re-commit,
+rebuild and republish, present again.
+
+**Review artifact — presentation only** (the same method as the PR review report, AGENTS.md
+Step 7.2). The requester reviews a gate from one private Claude artifact page:
+
+1. Build it: `python3 scripts/pipeline-review.py` (session folder defaults to the branch's latest;
+   `--session docs/work/<folder>` to choose). It renders every audit document of the run as a tab,
+   the current gate open first, with the design images it embeds, into
+   `build/pipeline-reviews/<branch-slug>/` (gitignored). It fails on a missing or remote image or a
+   claude.ai link in a committed document — fix the documents, never the output.
+2. Publish with the claude-artifacts tools, one artifact per run, titled as the script prints
+   (`Pipeline review — <REQ-ID> <branch>`): look it up with `list_artifacts` (`query` = the title);
+   none → `publish_files` with no slug, that `title`, `icon` = `checklist`, and the files the script
+   lists (`index.html` and each `design/…` image); found → republish with its `slug`,
+   `base_version` from `get_artifact`, the same files, `mode: "replace"`.
+3. Give its URL in the session message, beside the Design canvas link. Neither link is committed.
+4. **After approval, delete it** with `delete_artifact`. It only presents the gate: the permanent
+   record is the committed requirement, the screen specs and images, the technical design and the
+   audit document, and the **Design canvas is kept** — it is the design source for the next stages.
+   The next gate publishes a fresh review artifact.
+
+The artifact tools (publish, read, delete) are pre-approved in `.claude/settings.json`. An agent
+without them (e.g. Cursor) builds the folder, tells the requester to open its `index.html` locally,
+and leaves publishing to a Claude Code session.
 
 **At a bypassed stage:** run the same process, produce the same artifact, skip only the pause. Fill
 gaps in this order: `docs/project_philosophy.md` and `AGENTS.md` → PRD → existing requirements and

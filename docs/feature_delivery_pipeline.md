@@ -512,10 +512,16 @@ Rules:
    branch, and **push** (documentation-only commits are always safe to push, and a reclaimed
    container must not lose a pending approval).
 2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
-3. End the turn with a short summary that points to the audit document (an interim **pipeline
+2a. **Publish the review artifact** — the audit documents of the run rendered as one private Claude
+   artifact page (`scripts/pipeline-review.py`, the same method as the PR review report). It is for
+   presentation only: its link is given in the session (never committed) and it is **deleted after
+   approval**. The committed requirement, specs, images, technical design and audit documents, and
+   the Design canvas, are the record kept for the next stages and for documentation.
+3. End the turn with a short summary that points to the review artifact and the audit document (an interim **pipeline
    status**: the stage table and the pending decision — not the full Workflow status block): what was produced, key
    decisions, assumptions, open questions, and the decision requested.
-4. Approval from the requester → row becomes ✅ with the approval reference; the next stage starts.
+4. Approval from the requester → row becomes ✅ with the approval reference, the review artifact is
+   deleted; the next stage starts.
    Changes requested → revise, re-commit, present again.
 
 **The 4 ⇄ 5 loop is routine, not a loop-back:** verification findings go to implementation and back

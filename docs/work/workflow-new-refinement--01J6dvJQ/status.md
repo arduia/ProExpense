@@ -6,7 +6,7 @@ session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
 state: done
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T21:00Z
+updated: 2026-12-05T21:45Z
 last_commit: none
 ---
 
@@ -40,7 +40,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ✅ | `scripts/tests/test_pr_review_sheet.py` rewritten for notes v2 before the script |
 | 4.5 | PRD / user-story audit | ⏭️ | Tooling change; tests trace to the rules in docs/pr-reviews/README.md, no app story |
 | 5 | Implemented | ✅ | Script, AGENTS.md, CLAUDE.md, README, pipeline reference |
-| 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface); enhancement 2 is docs-only — grep for old stage names/gates across `.agents/`, AGENTS.md, design doc: none left |
+| 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface); enhancement 2 is docs-only — grep for old stage names/gates across `.agents/`, AGENTS.md, design doc: none left; follow-up: 46 tests OK, sample pipeline review rendered in Chromium (markdown from CDN, images loaded, no errors) |
 | 7 | Pushed | ✅ | `origin/workflow-new-refinement` (see git log) |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | Built: 8 files, 0 security highlights, 2 critical, 1 open concern (by-design, left for user), 0 auto-resolved; tests 7/7 pass; page checked in Chromium; published as `PR review — workflow-new-refinement (no PR yet)` |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the final reply |
@@ -55,6 +55,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Close-out (enhancement 1)
 - [x] Enhancement 2 — plan approved with change (every screen, refined, alternatives); stage 1/2 references, templates, SKILL.md, workflow fit, design doc, design-spec-refinement, AGENTS.md rows
 - [x] Enhancement 2 — consistency grep, review notes, rebuild + republish report
+- [x] Follow-up — pipeline gates reviewed from a review artifact (`scripts/pipeline-review.py`, deleted after approval); artifact tools incl. delete pre-approved
 
 ## Blockers and open questions
 

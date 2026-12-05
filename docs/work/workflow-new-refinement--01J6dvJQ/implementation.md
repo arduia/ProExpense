@@ -186,3 +186,16 @@ in detail; alternatives presented. Implementation continues on the current model
 
 - Docs-only; no automated check covers skill wording — a consistency grep is the verification.
 - Runs already in flight under the old stage 1/2 split keep their recorded configuration.
+
+### Follow-up decisions (user, 2026-12-05, mid-implementation)
+
+| Decision | Choice | Supersedes |
+|----------|--------|-----------|
+| Review medium for /pipeline gates | A private **review artifact** built from the committed audit documents and design images (`scripts/pipeline-review.py`), the same method as the PR review report; link given in the session only | "Audit markdown + canvas" answer earlier in the session |
+| Review artifact lifecycle | Presentation only: **deleted after approval**; the requirement, specs, images, technical design, audit documents and the Design canvas are kept for the next stages and documentation | — |
+| Artifact permissions | Every session has the claude-artifacts tools pre-approved in `.claude/settings.json`, delete included | — |
+
+Files: `scripts/pipeline-review.py` (new), `scripts/tests/test_pipeline_review.py` (new),
+`.claude/settings.json`, `.github/workflows/build-test.yml` (step name), pipeline `SKILL.md` gate
+protocol, stage 1/2 references, `docs/feature_delivery_pipeline.md` §4, `AGENTS.md` (Step 7.2 note,
+key files row).

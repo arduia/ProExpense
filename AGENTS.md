@@ -606,6 +606,8 @@ checklist where that is true).
      (this renames it to the PR). Neither → create it as above.
    - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`,
      `index.html`, `mode: "replace"`.
+   - The claude-artifacts tools this needs (list, get, read, publish, declare, delete) are
+     pre-approved in `.claude/settings.json`, so publishing never waits on a permission prompt.
    - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
    - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
      still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
@@ -1184,6 +1186,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
+| `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, deleted after approval) from the run's audit documents and design images into `build/pipeline-reviews/`; tests in `scripts/tests/` |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |
