@@ -33,10 +33,10 @@ STAGE1 = "# Audit\n\n> Run: b · Requirement: REQ-LOG-3 · Size: small\n\n![afte
 
 class CollectTest(unittest.TestCase):
     def test_audit_documents_are_collected_in_gate_order(self):
-        s = session({"audit-stage-3.md": "x", "audit-stage-1.md": "y", "status.md": "z"})
+        s = session({"audit-final.md": "w", "audit-stage-3.md": "x", "audit-stage-1.md": "y", "audit-stage-2.md": "old", "status.md": "z"})
         docs, problems = pr.collect(s)
         self.assertEqual(problems, [])
-        self.assertEqual([d["file"] for d in docs], ["audit-stage-1.md", "audit-stage-3.md"])
+        self.assertEqual([d["file"] for d in docs], ["audit-stage-1.md", "audit-stage-3.md", "audit-final.md"])
 
     def test_no_audit_document_fails(self):
         _, problems = pr.collect(session({"status.md": "z"}))
@@ -98,6 +98,8 @@ class SiteTest(unittest.TestCase):
         self.assertIn('role="tablist"', page)
         self.assertIn(pr.MARKED, page)
         self.assertIn(pr.PURIFY, page)
+        self.assertIn(pr.MERMAID, page)
+        self.assertIn("language-mermaid", page)
 
 
 if __name__ == "__main__":

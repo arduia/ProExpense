@@ -20,14 +20,14 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 |---|---|
 | **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage 1 canvas with the **approved option**, the draft spec(s), and the approved requirement. |
 | **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **annotated images** — the state images with numbered markers on the components that carry a product concern; (3) **final design report** (`design-report.md`); (4) **annotations** in the screen spec's `## Annotations` section, one per marker; (5) the refined canvas and updated spec sections. All of it meets the quality bar below. |
-| **Ends with** | The final design spec presented to the user for review — in the pipeline, `audit-stage-2.md` when stage 2 pauses (`audit: design`/`all`, or a deviation from the approved sample); otherwise it runs through and its summary goes into the stage 3 audit. Never self-approve. |
+| **Ends with** | The final design spec presented to the user for review — in the pipeline, as the final design report in Part B of the stage 3 review (`audit-stage-3.md`), beside the technical solution; stage 2 itself asks for no approval. Never self-approve. |
 
 ## When it runs
 
 - **Pipeline:** stage 2, on the option approved in stage 1 (the stage 1 sample shows every screen
   in its main state; this skill adds every other state, dark theme, stress variants and
-  annotations). It does not reopen the approved direction — a change to it is a deviation that
-  pauses stage 2. It replaces the stand-alone planning audit of that stage — the audit runs inside
+  annotations). It does not reopen the approved direction — a change to it is a deviation, listed
+  first in the design report for the stage 3 review (a requirement change reopens stage 1). It replaces the stand-alone planning audit of that stage — the audit runs inside
   step 6 here.
 - **On its own:** whenever a raw design arrives for a feature that will be built (e.g. the user
   hands over a mockup), before `design-spec-to-compose` starts.
@@ -92,7 +92,7 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
     and hand over for the user's final review. In the pipeline this content goes into
-    `audit-stage-2.md` when stage 2 pauses (otherwise its summary goes into the stage 3 audit); the report file lives in the session folder (`design/design-report.md`).
+    Part B of `audit-stage-3.md` (the stage 3 review); the report file lives in the session folder (`design/design-report.md`).
 
 ## Stress matrix
 

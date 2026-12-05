@@ -199,3 +199,39 @@ Files: `scripts/pipeline-review.py` (new), `scripts/tests/test_pipeline_review.p
 `.claude/settings.json`, `.github/workflows/build-test.yml` (step name), pipeline `SKILL.md` gate
 protocol, stage 1/2 references, `docs/feature_delivery_pipeline.md` §4, `AGENTS.md` (Step 7.2 note,
 key files row).
+
+---
+
+# Enhancement 3 — technical review carries the final design (`/pipeline`)
+
+## Goal and scope
+
+After the requirement + design sample is approved (stage 1), the agent refines the approved design
+and works out its edge cases (stage 2) **without asking for approval**; that design report is
+presented **together with** the technical solution at the stage 3 review, which is the approval.
+Stage 3 presents what needs engineering alignment: the planned technical design, the **class
+relationships**, the **database schema** (with migration) and the **engineering trade-off
+decisions**. Checking the design detail there is optional for the requester.
+
+Approved by the user: 2026-12-05 — plan as asked in the session, with "light stage 3 review" for a
+small UI change (a short technical note + the design report; stage 3 is never skipped when there is
+UI/UX impact).
+
+## Plan
+
+1. Stage 2 (`stage-2-screen-design.md`): no gate, never pauses; ends with the design report for the
+   stage 3 review; deviation check stays — deviations are highlighted there; one that changes a
+   requirement loops back to stage 1. Remove `templates/audit-stage-2.md` (its content moves into the
+   stage 3 audit).
+2. Stage 3 (`stage-3-technical-design.md`, `templates/technical-design.md`, `templates/audit-stage-3.md`):
+   add class relationships (Mermaid `classDiagram`), database schema (Mermaid `erDiagram` + table of
+   changes + migration), and an engineering trade-offs table; the audit leads with the technical
+   solution (decision) and appends the final design report (optional check, deviations first).
+   With UI/UX impact stage 3 is never skipped: a small change gets a **light** review (short note:
+   files and classes touched, schema "none", trade-offs if any).
+3. Audit configuration: unspecified or `all` → 1, 3, final; keywords `refinement` (alias
+   `requirement`), `technical-design`, `final`, `none`; `design` dropped (stage 2 has no gate).
+4. `scripts/pipeline-review.py`: render ```mermaid blocks (Mermaid pinned from cdnjs, loaded only when
+   a diagram exists); gate tabs = stage 1, stage 3, final; tests.
+5. Update SKILL.md, stage table, workflow fit, design-spec-refinement skill, `docs/feature_delivery_pipeline.md`.
+6. Verify: tests; render a sample stage 3 review with diagrams in Chromium; review notes; republish.

@@ -1,10 +1,10 @@
 {
-  "title": "Workflow refinement: two-part PR review report; /pipeline approves requirement + design together from a review artifact",
-  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds two reports as tabs (and sheets in the .xlsx): Test cases — one row per user-story scenario with its tests and outcome — and Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file. The auto-resolve feedback loop stays. Second, the /pipeline skill's stage 1 becomes 'Requirement & design sample': a change request is refined into the requirement (full REQ document, or a summary + in-place amendment for a small change) and a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change; the requester approves both together and picks an option. Stage 2 becomes 'Design refinement' of the chosen option (every state, both themes, stress variants, annotations) and pauses only on a deviation from the approved sample or when asked. Each /pipeline gate is now presented as a private review artifact built from the committed audit documents and design images (scripts/pipeline-review.py), the same method as the PR report, and deleted after approval; the requirement, specs, images and Design canvas are kept. The claude-artifacts tools, delete included, are pre-approved for every session.",
+  "title": "Workflow refinement: two-part PR report; /pipeline reviews requirement + design, then technical solution + final design",
+  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds two reports as tabs (and sheets in the .xlsx): Test cases — one row per user-story scenario with its tests and outcome — and Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file. The auto-resolve feedback loop stays. Second, the /pipeline skill's stage 1 becomes 'Requirement & design sample': a change request is refined into the requirement (full REQ document, or a summary + in-place amendment for a small change) and a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change; the requester approves both together and picks an option. Stage 2 refines the chosen option (every state, both themes, edge cases, stress variants, annotations) without an approval; its design report is presented with the stage 3 technical solution review, which now covers the planned design, class relationships, database schema and engineering trade-offs (light review for a small UI change). Review pages draw Mermaid diagrams. Each /pipeline gate is now presented as a private review artifact built from the committed audit documents and design images (scripts/pipeline-review.py), the same method as the PR report, and deleted after approval; the requirement, specs, images and Design canvas are kept. The claude-artifacts tools, delete included, are pre-approved for every session.",
   "impact": [
     "Every agent following AGENTS.md (Claude Code and Cursor) must write notes in the new format from the next PR on; a branch mid-flight with a first-format notes file must convert it before its next build.",
     "Notes files of earlier, merged PRs stay in the first format as history; the new script rejects them, which is fine because merged PRs are never republished.",
-    "/pipeline runs: the default audit setting changes from 1, 2, 3, final to 1 (requirement + design), 3, final; stage 2 now pauses only on `audit: design`/`all` or a deviation. Runs already in flight keep their recorded configuration."
+    "/pipeline runs: gates are now stage 1 (requirement + design), stage 3 (technical solution + final design report) and final; stage 2 never pauses and `audit: design` no longer means anything. Runs already in flight keep their recorded configuration."
   ],
   "security": {
     "pin-lock": {
@@ -31,7 +31,7 @@
     },
     "dependencies": {
       "status": "ok",
-      "note": "The pipeline review page loads marked 18.3.0 and DOMPurify 3.4.18 from cdnjs, pinned to exact versions; no build or app dependency is added. Markdown is sanitised with DOMPurify before it is inserted."
+      "note": "The pipeline review page loads marked 18.3.0, DOMPurify 3.4.18 and (only when a diagram exists) Mermaid 11.16.1 from cdnjs, pinned to exact versions; no build or app dependency is added. Markdown is sanitised with DOMPurify; Mermaid runs with securityLevel strict."
     }
   },
   "tests": {
@@ -143,7 +143,7 @@
       {
         "id": "pipeline SKILL.md / Review artifact (page)",
         "scenario": "Review page renders markdown and images",
-        "summary": "Sample session built from the stage 1 template rendered in headless Chromium: markdown rendered via the CDN libraries (no fallback), both images loaded, no page errors.",
+        "summary": "Sample sessions built from the stage 1 and stage 3 templates rendered in headless Chromium: markdown rendered via the CDN libraries, images loaded, both Mermaid diagrams drawn, the latest gate tab open, no page errors.",
         "tests": [
           "scratch Playwright check of a sample build (not committed)"
         ],
@@ -173,20 +173,23 @@
     "scripts/tests/test_pr_review_sheet.py": {},
     ".agents/skills/pipeline/SKILL.md": {
       "concerns": [
-        "Whether stage 2 has 'deviated' from the approved sample is the agent's own call; a run-through stage 2 only surfaces in the stage 3 (or final) audit summary, so a borderline change could reach implementation before the requester sees it."
+        "Stage 2 now never pauses, so a deviation from the approved sample is first seen at the stage 3 review — after the agent has spent the refinement work; a requirement-changing deviation still reopens stage 1 earlier, but that call is the agent's."
       ],
       "critical": true,
-      "review": "Audit configuration table (new default, `audit: all`, deviation pause) and the joint skip rule for the stage 1 sample + stage 2 — check they match how you want to review."
+      "review": "Audit configuration (gates 1, 3, final; `design` dropped), the stage table, and the skip rule that keeps a light stage 3 review for small UI changes."
     },
     ".agents/skills/pipeline/references/stage-1-requirement.md": {
       "critical": true,
       "review": "Sizing (small vs wider/new), what the design sample must contain (every screen to implement, main state, refined, light theme) and the 2–3 options rule."
     },
     ".agents/skills/pipeline/references/stage-2-screen-design.md": {
-      "review": "Deviation definition in step 7 decides when stage 2 pauses.",
-      "critical": true
+      "critical": true,
+      "review": "No gate any more; deviation check feeds Part B of the stage 3 review; requirement-changing deviation reopens stage 1."
     },
-    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {
+      "critical": true,
+      "review": "Light vs full review, and the new class-relationship, database-schema and trade-off requirements in step 7 and the Definition of ready."
+    },
     ".agents/skills/pipeline/templates/*.md": {},
     ".agents/skills/design-spec-refinement/SKILL.md": {},
     "docs/feature_delivery_pipeline.md": {
@@ -206,12 +209,16 @@
     },
     "scripts/pipeline-review.py": {
       "critical": true,
-      "review": "Image path checks (must stay inside the session folder), the claude.ai link refusal, and the pinned CDN scripts + DOMPurify sanitising on the page."
+      "review": "Image path checks, the claude.ai link refusal, the pinned CDN scripts (marked, DOMPurify, Mermaid loaded only when a diagram exists) and DOMPurify sanitising; Mermaid runs with securityLevel strict."
     },
     "scripts/tests/test_pipeline_review.py": {},
     ".github/workflows/build-test.yml": {
       "critical": true,
       "review": "Only the step name and comment change; the job already runs every test under scripts/tests."
+    },
+    ".agents/skills/pipeline/templates/audit-stage-2.md": {
+      "review": "Deleted — its content moved into Part B of audit-stage-3.md.",
+      "critical": true
     }
   }
 }

@@ -4,12 +4,13 @@ Pipeline review — build the artifact page for a /pipeline run's approval gates
 "Gates and bypass"), the same way scripts/pr-review-sheet.py builds the PR review report.
 
 The committed source is the run's audit documents in its session folder
-(docs/work/<branch-slug>--<session-id>/audit-stage-1.md, audit-stage-2.md, audit-stage-3.md,
-audit-final.md) and the design images they embed (design/*.png). This script copies them into
+(docs/work/<branch-slug>--<session-id>/audit-stage-1.md, audit-stage-3.md, audit-final.md) and the design images they embed (design/*.png). This script copies them into
 build/pipeline-reviews/<branch-slug>/ (gitignored) and writes index.html: one tab per audit
 document, the latest gate open first. The agent publishes that folder as one private Claude
 artifact per pipeline run, titled "Pipeline review — <REQ-ID> <branch>", and republishes it at every
-gate. The markdown is rendered in the page (marked + DOMPurify, pinned from cdnjs).
+gate. The markdown is rendered in the page (marked + DOMPurify, pinned from cdnjs), and ```mermaid
+blocks — the class diagram and database schema of the technical solution — are drawn with Mermaid,
+loaded only when a diagram is present.
 
 The build fails when the folder has no audit document, an embedded image is missing, an image points
 outside the session folder, or a document carries a claude.ai link (the repository is public; links
@@ -33,12 +34,12 @@ WORK_DIR = ROOT / "docs" / "work"
 BUILD_DIR = ROOT / "build" / "pipeline-reviews"
 AUDITS = [
     ("audit-stage-1.md", "1 · Requirement & design"),
-    ("audit-stage-2.md", "2 · Design refinement"),
-    ("audit-stage-3.md", "3 · Technical design"),
+    ("audit-stage-3.md", "3 · Technical solution & final design"),
     ("audit-final.md", "6 · Working feature"),
 ]
 MARKED = "https://cdnjs.cloudflare.com/ajax/libs/marked/18.3.0/lib/marked.umd.min.js"
 PURIFY = "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.18/purify.min.js"
+MERMAID = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.16.1/mermaid.min.js"
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)|<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
 CLAUDE_LINK_RE = re.compile(r"https?://(?:[\w-]+\.)*claude\.ai/\S*", re.I)
 REQ_RE = re.compile(r"Requirement:\s*`?(REQ-[A-Z0-9]+-\d+)`?")
@@ -152,6 +153,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .doc blockquote { margin: 0; padding: 4px 14px; border-left: 4px solid var(--navy); background: var(--alt); }
   .doc code { background: var(--alt); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
   .doc pre { overflow-x: auto; background: var(--alt); padding: 12px; border-radius: 8px; }
+  .doc .diagram { overflow-x: auto; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; }
   .fallback { white-space: pre-wrap; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 </style>
 </head>
@@ -218,6 +220,27 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     });
   });
   if (buttons.length) select(buttons[buttons.length - 1], false);
+
+  const diagrams = Array.from(document.querySelectorAll(".doc pre > code.language-mermaid")).map((code) => {
+    const box = document.createElement("div");
+    box.className = "diagram";
+    box.textContent = code.textContent;
+    code.parentElement.replaceWith(box);
+    return box;
+  });
+  if (diagrams.length) {
+    const script = document.createElement("script");
+    script.src = "__MERMAID__";
+    script.onload = () => {
+      window.mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "default" });
+      diagrams.forEach((box, i) => {
+        window.mermaid.render("diagram-" + i, box.textContent)
+          .then(({ svg }) => { box.innerHTML = svg; box.dataset.rendered = "1"; })
+          .catch(() => { box.classList.add("fallback"); });
+      });
+    };
+    document.body.appendChild(script);
+  }
 }
 </script>
 </body>
@@ -240,6 +263,7 @@ def write_site(session, docs, out_dir, title, facts):
         PAGE_TEMPLATE.replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;"))
         .replace("__MARKED__", MARKED)
         .replace("__PURIFY__", PURIFY)
+        .replace("__MERMAID__", MERMAID)
         .replace("__DATA__", payload)
     )
     (out_dir / "index.html").write_text(page, encoding="utf-8")

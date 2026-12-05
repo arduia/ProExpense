@@ -37,6 +37,47 @@
 - **Errors and edge handling:** <failure modes → how each surfaces>
 - **Security and privacy:** <data exposure, permissions, no new network calls unless required>
 
+### Class relationships
+
+```mermaid
+classDiagram
+  class ExampleViewModel {
+    +state: StateFlow~ExampleUiState~
+  }
+  class ExampleRepository {
+    <<interface>>
+  }
+  ExampleViewModel --> ExampleRepository
+  ExampleRepository <|.. RoomExampleRepository
+  RoomExampleRepository --> ExampleDao
+```
+
+<Mark each class new / changed / existing in a note or a `%%` comment. Replace the example.>
+
+### Database schema
+
+```mermaid
+erDiagram
+  EXPENSE ||--o{ EXPENSE_TAG : has
+  EXPENSE {
+    long id PK
+    long amount_x100
+    string currency
+  }
+```
+
+| Table | Column | Change | Type · null · default | Index / key |
+|-------|--------|--------|-----------------------|-------------|
+| | | added / changed / removed | | |
+
+**Migration:** <version N → N+1, steps, backfill, downgrade/compatibility, test> — or **No schema change:** <reason>.
+
+## Engineering trade-offs
+
+| # | Decision | Options and their cost | Recommended | Why |
+|---|----------|------------------------|-------------|-----|
+| 1 | <e.g. who owns the filter state> | A: … · B: … | A | |
+
 ## Impact analysis
 
 | Changed symbol / contract / resource | Callers and consumers found (search used) | Must not regress | Protected by |

@@ -1,6 +1,6 @@
 ---
 name: pipeline
-description: Run the requirement-to-working-feature pipeline — requirement refinement with a design sample (approved together), design refinement, technical design, implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
+description: Run the requirement-to-working-feature pipeline — requirement refinement with a design sample (approved together), design refinement (no approval), technical solution review carrying the final design, implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
 disable-model-invocation: true
 ---
 
@@ -17,8 +17,8 @@ Design reference (rationale, full detail): [`docs/feature_delivery_pipeline.md`]
 governs stage order, documents, approvals and the tracker lifecycle.
 
 ```
-request ► 1 Requirement + design sample ► 2 Design refinement ► 3 Tech design ► 4 Implement ⇄ 5 Verify ► 6 Working feature
-           [audit: both together]            [on deviation]         [audit]          auto        auto        [manual audit] ► cleanup
+request ► 1 Requirement + design sample ► 2 Design refinement ► 3 Technical solution ► 4 Implement ⇄ 5 Verify ► 6 Working feature
+           [audit: both together]            auto, report ──────►  [audit + design report]   auto        auto        [manual audit] ► cleanup
 ```
 
 ## When to use
@@ -50,15 +50,19 @@ different folder. Templates for every document are in [`templates/`](templates/)
 
 ## Audit configuration
 
-Which gates apply: the audit of stages 1–3 and the **manual audit** (final approval) of stage 6.
-Stage 1's gate approves the **requirement and the design sample together**.
+Which gates apply: the audits of stages 1 and 3 and the **manual audit** (final approval) of stage
+6. Stage 1's gate approves the **requirement and the design sample together**; stage 2 has no gate —
+its final design report is presented with the technical solution at stage 3, whose approval is for
+the technical solution (checking the design there is optional).
 
 | In the request | Gates |
 |----------------|-------|
-| nothing specified | 1 (requirement + design), 3 and the manual audit; 2 pauses only on a deviation from the approved sample |
-| `audit: all` | 1, 2, 3 and the manual audit |
-| `audit: refinement` (alias `requirement`) / `design` / `technical-design` / `final` (comma-separated) | only those (2 still pauses on a deviation when 1 is gated) |
+| nothing specified, or `audit: all` | 1 (requirement + design sample), 3 (technical solution + final design report) and the manual audit |
+| `audit: refinement` (alias `requirement`) / `technical-design` / `final` (comma-separated) | only those |
 | `audit: none`, or "bypass all" / "no review" | none |
+
+`audit: design` from older runs means nothing now (stage 2 has no gate); ask once if the requester
+seems to expect a separate design approval.
 
 - Read it from the prompt or a header block in the requirement document; the prompt wins.
 - Interpret by intent ("I'll review the tech design" = `audit: technical-design`). If truly
@@ -71,8 +75,8 @@ Stage 1's gate approves the **requirement and the design sample together**.
 | # | Stage | IN → OUT | Reference |
 |---|-------|----------|-----------|
 | 1 | Requirement & design sample | change request (summary or document) → refined business requirement (full `REQ-`, or summary + amendment for a small change) **and** a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change — approved together | [stage-1-requirement.md](references/stage-1-requirement.md) |
-| 2 | Design refinement | approved option → every state, both themes, stress variants, annotations (`design-spec-refinement` skill), specs → fetched into the project | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
-| 3 | Technical design | requirement + designs → technical design with options | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
+| 2 | Design refinement | approved option → every state, both themes, edge cases, stress variants, annotations (`design-spec-refinement` skill), specs → fetched into the project; **no approval**, the design report goes to stage 3 | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
+| 3 | Technical solution review | requirement + refined design → technical design with options, class relationships, database schema, engineering trade-offs; reviewed together with the final design report (optional check) | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
 | 4 | Implementation | designs → working code (default workflow) | [stage-4-implementation.md](references/stage-4-implementation.md) |
 | 5 | Verification | implementation → proven against requirement | [stage-5-verification.md](references/stage-5-verification.md) |
 | 6 | Working feature | green verification → manual audit → cleanup | [stage-6-working-feature.md](references/stage-6-working-feature.md) |
@@ -89,7 +93,7 @@ Decide per request; the requester can override either way.
 | Stage | Skip when | Never skip when |
 |-------|-----------|-----------------|
 | Stage 1 design sample + stage 2 (together) | no UI/UX impact (logic, data, build, config, docs, invisible refactor) | the change touches a Compose screen, layout, navigation, user-visible state or a design-system component |
-| 3 Technical design | **small and self-contained**: obvious change surface, one module, no side effects outside it | any of: new or changed repository contract or public API with other callers; data model, storage or migration change; new module, dependency or `expect`/`actual` seam; behaviour shared across screens or features; money, currency or security handling |
+| 3 Technical solution | **small and self-contained** (obvious change surface, one module, no side effects outside it) **and no UI/UX impact** — with UI/UX impact a small change gets a light stage 3 review instead, so the final design is always seen before code | any of: new or changed repository contract or public API with other callers; data model, storage or migration change; new module, dependency or `expect`/`actual` seam; behaviour shared across screens or features; money, currency or security handling |
 
 Before skipping stage 3, search for callers and consumers of every symbol being changed; if anything
 outside the touched module depends on it, it is not small. When in doubt, do the technical design.

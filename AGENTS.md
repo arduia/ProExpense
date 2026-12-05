@@ -1132,7 +1132,7 @@ docs take precedence** when they conflict with a skill.
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
 | **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in pipeline stage 2, on the approved option** |
-| `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → design refinement → technical design → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
+| `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → design refinement (no approval) → technical solution review (class relationships, database schema, engineering trade-offs) carrying the final design report → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
 | `edge-to-edge` | System bar insets |

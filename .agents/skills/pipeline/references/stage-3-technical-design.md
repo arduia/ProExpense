@@ -1,20 +1,26 @@
-# Stage 3 — Technical design
+# Stage 3 — Technical solution review (with the final design)
 
-**Goal:** turn the approved requirement and screen designs into a technical solution that fits the
-codebase, compare it with realistic alternatives, and have it reviewed **before any code is
-written**, so side effects and costly rework are caught at design time.
+**Goal:** turn the approved requirement and the refined design into a technical solution that fits
+the codebase, compare it with realistic alternatives, and have it reviewed **before any code is
+written** — engineering alignment on the planned design, the class relationships, the database
+schema and every decision that needs an engineering trade-off — so side effects and costly rework
+are caught at design time. The review also carries stage 2's **final design report**, which the
+requester may check (optional); the approval is for the technical solution.
 
 | | |
 |---|---|
 | **IN** | The approved requirement and, if the change has UI/UX impact, the approved design option refined in stage 2 |
-| **OUT** | Permanent technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (options, recommendation, impact) + the service's `index.md`; `audit-stage-3.md` when gated |
-| **Gate** | audit → approval unless bypassed. **Skippable** for small, self-contained changes. |
+| **OUT** | Permanent technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (options, recommendation, class relationships, database schema, engineering trade-offs, impact) + the service's `index.md`; `audit-stage-3.md` (technical solution + final design report) when gated |
+| **Gate** | audit → approval of the technical solution, unless bypassed. **Skippable** only for a small, self-contained change **with no UI/UX impact**; with UI/UX impact a small change gets a **light** review instead (below). |
 | **Default gates attached** | Step 2 (explore), Step 2.5 (external APIs), Step 3 (the implementation plan) |
 
 ## Process
 
-1. **Applicability.** Apply the skip rules in `SKILL.md`, including the caller search. If skipped,
-   record `⏭️ skipped` with the reason.
+1. **Applicability.** Apply the skip rules in `SKILL.md`, including the caller search. No UI/UX
+   impact and small → record `⏭️ skipped` with the reason. UI/UX impact and small → a **light
+   review**: a short technical note (files and classes touched, the class relationships that change,
+   schema "none" unless it changes, trade-offs if any, build and test plan) instead of options for
+   every decision, presented with the design report. Otherwise the full process below.
 2. **Digest the inputs.** List every requirement, case and screen state to build, with IDs, and what
    each forces technically: data, validation, limits (max amount 999,999,999.99, amounts ×100),
    currency, offline behaviour, navigation, performance, platform behaviour.
@@ -40,13 +46,25 @@ written**, so side effects and costly rework are caught at design time.
    | Risk and reversibility | data loss, money/currency correctness, security; can it be rolled back? |
    | Testability | each requirement and case testable with fakes at the repository boundary? |
    | Effort and size | files, phases; can it ship incrementally? |
-7. **Detail the chosen solution** so an implementer needs no further design decisions.
+7. **Detail the chosen solution** so an implementer needs no further design decisions, including:
+   - **Class relationships** — a Mermaid `classDiagram` of the classes, interfaces and composables
+     added or changed and their neighbours (ViewModel → repository contract → implementation →
+     DAO/storage; domain models; UI state), marking new vs changed vs existing;
+   - **Database schema** — a Mermaid `erDiagram` of the entities touched, a table of every column
+     added, changed or removed (type, nullability, default, index, key), the migration (version,
+     steps, backfill, downgrade/compatibility) and how amounts (×100) and currencies are stored —
+     or "no schema change" with the reason;
+   - **Engineering trade-offs** — one row per decision that needs alignment (state ownership,
+     contract shape, sync vs async, caching, denormalisation, migration strategy, reuse vs new
+     component, …): the options, what each costs, the recommendation and why.
 8. **Plan the build** in dependency order (contracts and domain → storage → repository → ViewModel →
    UI → wiring), and write the test plan mapping every requirement, case and Required verification
    item to a test type and location.
 9. **Self-review** against the Definition of ready.
-10. **Present or proceed.** Gated: write `audit-stage-3.md` and stop. Bypassed: continue with the
-    recommended option, keeping alternatives and reasoning in the technical design.
+10. **Present or proceed.** Gated: write `audit-stage-3.md` — the technical solution first, then the
+    final design report from stage 2 (deviations first) — commit, push, publish the review artifact
+    (`SKILL.md`, "Review artifact"), and stop. Bypassed: continue with the recommended option,
+    keeping alternatives and reasoning in the technical design.
 
 ## Requirements for the output
 
@@ -54,8 +72,9 @@ The technical design document (from [`../templates/technical-design.md`](../temp
 has a header (ID, service, requirement IDs and screens covered, status `📝 Proposed → ✅ Approved →
 ✅ Implemented`) and: Scope; Current state (file paths); Options (each with pros/cons and the
 criteria comparison, the recommended one and why, one-line reasons for rejected ones); Chosen design
-(module impact, contracts, data and migration, where each business rule lives, UI architecture,
-platform seams and iOS, errors and edge handling, security and privacy); Impact analysis (every
+(module impact, contracts, **class relationships**, **database schema** and migration, where each
+business rule lives, UI architecture, platform seams and iOS, errors and edge handling, security and
+privacy); **Engineering trade-offs**; Impact analysis (every
 caller or consumer affected, behaviour that must not regress, how each is protected); Build plan;
 Test plan (covers **every item of the requirement's Required verification**); Risks and
 mitigations; Assumptions & sources; Open questions with defaults.
@@ -69,17 +88,25 @@ mitigations; Assumptions & sources; Open questions with defaults.
 - [ ] Respects dependency rules, iOS compatibility rules and Product Guards (amount limit, privacy,
       no unnecessary network).
 - [ ] Data changes include migration and compatibility handling.
+- [ ] The class diagram covers every class added or changed and its direct neighbours.
+- [ ] The database schema lists every column change and its migration — or states "no schema change".
+- [ ] Every decision that needs an engineering trade-off has its options, costs and recommendation.
+- [ ] With UI/UX impact, the stage 2 design report is attached (deviations first).
 - [ ] The build plan is in dependency order and each step is verifiable.
 - [ ] No scope beyond the approved requirement.
 - [ ] Assumptions sourced; open questions have defaults.
 
 ## Audit document — `audit-stage-3.md`
 
-Use [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md). Sections in order: requirement
-→ solution; **options and recommendation** (comparison table, why others were rejected); chosen
-design at a readable level; impact and side effects with caller-search evidence; build plan and
-size; test plan; risks, assumptions, open questions; decision requested — *approve the recommended
-option*, *approve a different option*, or *changes requested*.
+Use [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md). Part A — technical solution
+(for approval): requirement → solution; options and recommendation; planned technical design;
+class relationships; database schema and migration; engineering trade-offs; impact and side effects
+with caller-search evidence; build plan and size; test plan; risks, assumptions, open questions.
+Part B — final design report (optional check): deviations from the approved sample, final states,
+stress variants, annotations, design-system delta, auditor verdict, design open questions. Decision
+requested — *approve the recommended option*, *approve a different option*, or *changes requested*
+(to the solution or the design).
 
-On approval: stage row ✅ with the chosen option and approval reference; **the approved technical
-design is the plan** for implementation. If review changes the requirement or screens, loop back.
+On approval: stage row ✅ with the chosen option and approval reference, the review artifact
+deleted; **the approved technical design is the plan** for implementation. A design change requested
+in the review loops back to stage 2; a requirement change to stage 1.
