@@ -6,11 +6,13 @@ Outputs go to build/pr-reviews/<branch-slug>/ (gitignored): <branch-slug>.xlsx a
 page that shows the same review and carries the workbook for its Download button. The agent
 publishes index.html as a private Claude artifact; only the notes file below is committed.
 
-One artifact, two reports:
-  1. Test cases   — one row per user-story scenario (or REQ- requirement case) the PR touches:
-                    what the tests prove, which tests, and the outcome.
-  2. Code changes — security highlights first, then open concerns for the fix, what the agent
-                    resolved itself, and a bare list of every changed file.
+One artifact, three tabs (and matching workbook sheets), in review order:
+  1. Code changes    — security highlights first, then open concerns for the fix, what the agent
+                       resolved itself, and a bare list of every changed file.
+  2. Changed screens — every screenshot-test baseline the PR adds, updates or removes, grouped by
+                       screen, with a short description and before → after images.
+  3. Test cases      — one row per user-story scenario (or REQ- requirement case) the PR touches:
+                       what the tests prove, which tests, and the outcome.
 
 The file list comes from git, never from memory: every file changed between the PR base and HEAD
 (added, modified, deleted, renamed) must be matched by a notes key. The notes file is
@@ -41,12 +43,17 @@ docs/pr-reviews/<branch-slug>.json:
           "review": "Check the lock condition and that back returns to Home."
         },
         "app/src/test/screenshots/*.png": {}
+      },
+      "screens": {
+        "*HomeScreenshotTest*": {"description": "Home shows the Notifications bell with an unread dot."}
       }
     }
 
 Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). An entry may be empty
 ({}) when the file raises nothing. "tests" holds either a non-empty "scenarios" list or a "none"
-reason (docs/config-only PRs). The build fails when the notes do not cover the diff exactly or break
+reason (docs/config-only PRs). "screens" holds one entry (path or glob) per changed screenshot
+baseline: a one-line "description" and an optional "screen" name (default: the test class without
+"ScreenshotTest"). The build fails when the notes do not cover the diff exactly or break
 a rule in validate_notes — fix the notes, never the outputs.
 
 Usage:
@@ -60,6 +67,7 @@ import base64
 import fnmatch
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -91,6 +99,10 @@ SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
 TEST_HEADERS = ["#", "Story / requirement", "Scenario", "What the tests prove", "Tests", "Outcome"]
 FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
 FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
+SCREENSHOT_RE = re.compile(r"(^|/)src/test/screenshots/.+\.png$")
+SCREEN_CHANGE = {"Added": "Created", "Modified": "Updated", "Renamed": "Updated", "Copied": "Created", "Deleted": "Removed", "Type changed": "Updated"}
+SCREEN_DESCRIPTION_MAX = 140
+SCREEN_HEADERS = ["#", "Screen", "State", "Change", "What changed", "Baseline"]
 
 RED_FILL = "FDE2E1"
 AMBER_FILL = "FFF1D6"
@@ -246,7 +258,105 @@ def validate_notes(notes, files):
         problems.append("notes keys that match no changed file (stale?):\n    " + "\n    ".join(unused))
     for key, entry in notes["files"].items():
         problems += validate_entry(key, entry)
+    problems += validate_screens(notes.get("screens"), files)
     return mapping, sorted(set(problems))
+
+
+def is_screenshot(path):
+    return bool(SCREENSHOT_RE.search(path))
+
+
+def screen_parts(path):
+    """(screen, state) from a Roborazzi baseline name: <package>.<Class>ScreenshotTest.<method>.png."""
+    stem = path.rsplit("/", 1)[-1][: -len(".png")]
+    parts = stem.split(".")
+    if len(parts) < 2:
+        return stem, stem
+    screen = re.sub(r"(Screenshot)?Tests?$", "", parts[-2]) or parts[-2]
+    return screen, parts[-1]
+
+
+def screen_files(files):
+    return [f for f in files if is_screenshot(f[1])]
+
+
+def validate_screens(screens, files):
+    shots = screen_files(files)
+    if screens is None:
+        if shots:
+            return ["notes need a 'screens' object: " + f"{len(shots)} screenshot baseline(s) changed"]
+        return []
+    if not isinstance(screens, dict):
+        return ["'screens' must be an object of path/glob → {description, screen?}"]
+    problems = []
+    mapping, missing, unused = match_notes(shots, screens)
+    if missing:
+        problems.append("changed screenshots with no 'screens' entry:\n    " + "\n    ".join(missing))
+    if unused:
+        problems.append("'screens' keys that match no changed screenshot (stale?):\n    " + "\n    ".join(unused))
+    for key, entry in screens.items():
+        text = entry.get("description") if isinstance(entry, dict) else None
+        if not is_text(text) or "\n" in text or len(text) > SCREEN_DESCRIPTION_MAX:
+            problems.append(f"screens {key}: 'description' must be one short line (≤ {SCREEN_DESCRIPTION_MAX} chars)")
+        if isinstance(entry, dict) and entry.get("screen") is not None and not is_text(entry["screen"]):
+            problems.append(f"screens {key}: 'screen' must be a non-empty name (or left out)")
+    return problems
+
+
+def screen_rows(files, screens):
+    """Changed screenshot baselines grouped by screen, then state."""
+    shots = screen_files(files)
+    mapping, _, _ = match_notes(shots, screens or {})
+    rows = []
+    for status, path, old, _, _ in shots:
+        entry = mapping.get(path, {})
+        screen, state = screen_parts(path)
+        rows.append(
+            {
+                "path": path,
+                "old": old,
+                "status": status,
+                "change": SCREEN_CHANGE.get(status, status),
+                "screen": (entry.get("screen") or screen).strip(),
+                "state": state,
+                "description": (entry.get("description") or "").strip(),
+            }
+        )
+    return sorted(rows, key=lambda r: (r["screen"].lower(), r["state"]))
+
+
+def screen_counts(rows):
+    if not rows:
+        return "none"
+    counts = {}
+    for r in rows:
+        counts[r["change"]] = counts.get(r["change"], 0) + 1
+    parts = [f"{counts[c]} {c.lower()}" for c in ("Created", "Updated", "Removed") if counts.get(c)]
+    return f"{len(rows)} — " + ", ".join(parts)
+
+
+def write_screen_images(base_ref, head, rows, out_dir):
+    """Copy each baseline's before (base) and after (head) image beside the page; return served paths."""
+    served = []
+    # "Before" is the merge base, like the base...head diff the PR shows — not the base branch tip.
+    before_ref = git("merge-base", base_ref, head).strip() if rows else base_ref
+    for r in rows:
+        module, _, name = r["path"].rpartition("/src/test/screenshots/")
+        name = f"{module.replace('/', '-')}-{name}" if module else name  # app and shared may share names
+        for side, ref, path in (("before", before_ref, r["old"] or r["path"]), ("after", head, r["path"])):
+            if (side == "before" and r["change"] == "Created") or (side == "after" and r["change"] == "Removed"):
+                r[side] = None
+                continue
+            shown = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True)
+            if shown.returncode != 0:
+                die(f"cannot read {path} at {ref}: {shown.stderr.decode().strip()}")
+            data = shown.stdout
+            rel = f"screens/{side}/{name}"
+            (out_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+            (out_dir / rel).write_bytes(data)
+            r[side] = rel
+            served.append(rel)
+    return served
 
 
 def changed_files(base_ref, head, exclude):
@@ -424,6 +534,7 @@ def facts(meta, notes, files, mapping):
         ("Pull request", meta.get("pr") or "(not opened yet)"),
         ("Generated", meta["generated"]),
         ("Files changed", file_counts(files)),
+        ("Changed screens", screen_counts(meta.get("screen_rows") or screen_rows(files, notes.get("screens")))),
         ("Test scenarios", scenario_counts(notes["tests"])),
         ("Security highlights", str(len(security_highlights(notes["security"], mapping)))),
         ("Critical files", str(critical)),
@@ -508,7 +619,7 @@ def build_workbook(meta, notes, files, mapping, out_path):
             ws.cell(row=row, column=2, value=f"• {point}").alignment = wrap
             row += 1
     ws.cell(row=row + 1, column=1, value="Sheets").font = Font(bold=True)
-    ws.cell(row=row + 1, column=2, value="Test cases — one row per scenario. Code changes — security, concerns, files.")
+    ws.cell(row=row + 1, column=2, value="Code changes — security, concerns, files. Changed screens — baselines added, updated or removed. Test cases — one row per scenario.")
 
     # Sheet 2 — Test cases
     ts = wb.create_sheet("Test cases")
@@ -614,8 +725,28 @@ def build_workbook(meta, notes, files, mapping, out_path):
                 cell.fill = alt_fill
     cs.auto_filter.ref = f"A{table_top}:{get_column_letter(len(FILE_HEADERS))}{table_top + len(rows)}"
 
+    # Sheet 4 — Changed screens (images are on the page; the sheet lists them)
+    ss = wb.create_sheet("Changed screens")
+    header_row(ss, 1, SCREEN_HEADERS, [5, 22, 30, 11, 70, 60])
+    shots = meta.get("screen_rows") or screen_rows(files, notes.get("screens"))
+    if not shots:
+        ss.cell(row=2, column=2, value="No screenshot baseline changed.")
+    for i, r in enumerate(shots, start=1):
+        values = [i, r["screen"], r["state"], r["change"], r["description"], r["path"]]
+        for col, value in enumerate(values, start=1):
+            cell = ss.cell(row=i + 1, column=col, value=value)
+            cell.alignment = wrap
+            cell.border = border
+            if r["change"] == "Removed":
+                cell.fill = amber_fill
+            elif i % 2 == 0:
+                cell.fill = alt_fill
+    ss.freeze_panes = "B2"
+    ss.auto_filter.ref = f"A1:{get_column_letter(len(SCREEN_HEADERS))}{max(len(shots), 1) + 1}"
+    wb.move_sheet("Test cases", offset=2)  # review order: Summary, Code changes, Changed screens, Test cases
+
     # Printed or exported to PDF, each sheet fits one page wide in landscape.
-    for sheet in (ws, ts, cs):
+    for sheet in (ws, ts, cs, ss):
         sheet.page_setup.orientation = "landscape"
         sheet.page_setup.fitToWidth = 1
         sheet.page_setup.fitToHeight = 0
@@ -682,6 +813,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   td .label { font-weight: 600; margin-top: 4px; }
   .old { display: block; color: var(--muted); }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0; }
+  .screen-group { margin: 20px 0 28px; }
+  .screen-group h2 { margin: 0 0 2px; }
+  .screen-group > p { margin: 0 0 10px; color: var(--muted); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .shot { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
+  .shot .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+  .shot .state { font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+  .badge { font-size: 12px; font-weight: 700; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+  .badge.Created { background: var(--green); color: #1b5e20; }
+  .badge.Updated { background: #e3f2fd; color: var(--navy); }
+  .badge.Removed { background: var(--amber); color: var(--redink); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .pair figure { margin: 0; }
+  .pair figcaption { font-size: 12px; color: var(--muted); }
+  .pair img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; display: block; }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 </style>
 </head>
@@ -700,10 +846,15 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <ul class="impact-list" id="impact"></ul>
   </section>
   <div role="tablist" aria-label="Reports">
-    <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test cases</button>
-    <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code changes</button>
+    <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="true">Code changes</button>
+    <button role="tab" id="tab-screens" aria-controls="panel-screens" aria-selected="false" tabindex="-1">Changed screens</button>
+    <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="false" tabindex="-1">Test cases</button>
   </div>
-  <section role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
+  <section role="tabpanel" id="panel-screens" aria-labelledby="tab-screens" hidden>
+    <p class="counts" id="screen-counts"></p>
+    <div id="screen-groups"></div>
+  </section>
+  <section role="tabpanel" id="panel-tests" aria-labelledby="tab-tests" hidden>
     <h2>Needs attention</h2>
     <ul class="cards" id="attention"></ul>
     <h2 id="scenarios-heading">Scenarios</h2>
@@ -715,7 +866,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       </table>
     </div>
   </section>
-  <section role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+  <section role="tabpanel" id="panel-code" aria-labelledby="tab-code">
     <h2>Security highlights</h2>
     <ul class="cards" id="highlights"></ul>
     <h2>Security checklist</h2>
@@ -864,6 +1015,51 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     Array.prototype.forEach.call(rows.children, function (tr) { tr.hidden = only && !tr.dataset.raised; });
   });
 
+  // Changed screens
+  document.getElementById("screen-counts").textContent = "Changed screens: " + data.screenCounts;
+  var groupsBox = document.getElementById("screen-groups");
+  var groups = [];
+  data.screens.forEach(function (s) {
+    var last = groups[groups.length - 1];
+    if (!last || last.name !== s.screen) groups.push(last = { name: s.screen, items: [] });
+    last.items.push(s);
+  });
+  if (!groups.length) groupsBox.appendChild(el("p", "No screenshot baseline changed in this PR."));
+  groups.forEach(function (g) {
+    var box = el("section", null, "screen-group");
+    box.appendChild(el("h2", g.name + " (" + g.items.length + ")"));
+    var descriptions = g.items.map(function (s) { return s.description; }).filter(function (d, i, a) { return a.indexOf(d) === i; });
+    if (descriptions.length === 1) box.appendChild(el("p", descriptions[0]));
+    var grid = el("div", null, "shots");
+    g.items.forEach(function (s) {
+      var card = el("article", null, "shot");
+      var head = el("div", null, "head");
+      head.appendChild(el("span", s.state, "state"));
+      head.appendChild(el("span", s.change, "badge " + s.change));
+      card.appendChild(head);
+      if (descriptions.length > 1) card.appendChild(el("p", s.description));
+      var pair = el("div", null, "pair");
+      [["before", "Before"], ["after", s.change === "Created" ? "New" : "After"]].forEach(function (side) {
+        if (!s[side[0]]) return;
+        var fig = el("figure");
+        var link = el("a");
+        link.href = s[side[0]];
+        var img = el("img");
+        img.src = s[side[0]];
+        img.loading = "lazy";
+        img.alt = s.screen + " " + s.state + " — " + side[1].toLowerCase();
+        link.appendChild(img);
+        fig.appendChild(link);
+        fig.appendChild(el("figcaption", side[1]));
+        pair.appendChild(fig);
+      });
+      card.appendChild(pair);
+      grid.appendChild(card);
+    });
+    box.appendChild(grid);
+    groupsBox.appendChild(box);
+  });
+
   // Tabs
   var tabs = Array.prototype.slice.call(document.querySelectorAll("[role=tab]"));
   function select(tab) {
@@ -951,6 +1147,11 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
             "facts": [list(f) for f in facts(meta, notes, files, mapping)],
         },
         "severities": SEVERITIES,
+        "screenCounts": screen_counts(meta.get("screen_rows") or screen_rows(files, notes.get("screens"))),
+        "screens": [
+            {k: r.get(k) for k in ("screen", "state", "change", "description", "path", "before", "after")}
+            for r in (meta.get("screen_rows") or screen_rows(files, notes.get("screens")))
+        ],
         "scenarioCounts": scenario_counts(notes["tests"]),
         "testsNone": (notes["tests"].get("none") or "").strip(),
         "scenarios": [
@@ -1029,16 +1230,23 @@ def main():
         "pr": args.pr or notes.get("pr"),
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
+    if out_dir.exists():
+        shutil.rmtree(out_dir / "screens", ignore_errors=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    meta["screen_rows"] = screen_rows(files, notes.get("screens"))
+    images = write_screen_images(base_ref, args.head, meta["screen_rows"], out_dir)
     build_workbook(meta, notes, files, mapping, out_path)
     write_page(meta, notes, files, mapping, out_dir / "index.html", out_path)
+    (out_dir / "publish-files.txt").write_text("\n".join(["index.html", *images]) + "\n", encoding="utf-8")
     critical = sum(1 for _, e in unique_entries(mapping) if e.get("critical"))
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
     print(
         f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, "
         f"{len(security_highlights(notes['security'], mapping))} security highlight(s), {critical} critical, "
         f"{open_concern_count(mapping)} open concern(s), {resolved_count(mapping)} auto-resolved; "
-        f"test scenarios: {scenario_counts(notes['tests'])}"
+        f"changed screens: {screen_counts(meta['screen_rows'])}; test scenarios: {scenario_counts(notes['tests'])}"
     )
+    print(f"  publish files ({1 + len(images)}): listed in {shown}/publish-files.txt — index.html plus screens/…")
     print(f"  artifact title: {artifact_title(branch, meta['pr'])}")
 
 

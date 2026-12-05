@@ -5,12 +5,13 @@ before the PR is opened, published as a **private Claude artifact** — one per 
 `PR review — #<n> <branch>` (`PR review — <branch> (no PR yet)` before the PR exists), so a merged PR
 keeps its own review. Only the notes are committed here.
 
-The artifact holds **two reports** — two tabs on the page, matching sheets in the `.xlsx`:
+The artifact holds **three tabs**, in review order, with matching sheets in the `.xlsx`:
 
-| Report | What it shows |
-|--------|---------------|
+| Tab | What it shows |
+|-----|---------------|
+| **Code changes** (opens first) | **Security highlights** (checklist risks + per-file security points, most severe first, red), the full **security checklist**, "Review these first" (critical files), **open concerns — for the fix**, "Resolved by agent", then a bare list of every changed file (path, change, module, +/−) with text only where something was raised. |
+| **Changed screens** | Every screenshot baseline (`*/src/test/screenshots/*.png`) the PR creates, updates or removes, grouped by screen (screenshot test class) and state (test method), each with a **Created / Updated / Removed** tag, its one-line description from the notes, and before → after images. |
 | **Test cases** | One row per user-story scenario (or `REQ-` case) the PR's tests trace to: ID, scenario, what the tests prove, the tests, outcome (`pass` / `fail` / `gap` / `not-run`). Fail, gap and not-run come first under "Needs attention". |
-| **Code changes** | **Security highlights** (checklist risks + per-file security points, most severe first, red), the full **security checklist**, "Review these first" (critical files), **open concerns — for the fix**, "Resolved by agent", then a bare list of every changed file (path, change, module, +/−) with text only where something was raised. |
 
 There is no per-file summary of the change — the diff is the summary; the report carries what a
 reviewer acts on.
@@ -18,8 +19,10 @@ reviewer acts on.
 | File | Where | What it is |
 |------|-------|------------|
 | `<branch-slug>.json` | committed, here | The notes the agent writes (format below). |
-| `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Sheets **Summary**, **Test cases**, **Code changes**. Red = failing scenario, critical/blocker file or high-severity security; amber = gap/not-run scenario or a raised point. |
-| `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The page: PR facts, then the two tabs, and a **Download .xlsx** button. The workbook is embedded, because artifacts do not serve `.xlsx` files — `index.html` is the only file published. |
+| `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Sheets **Summary**, **Code changes**, **Changed screens** (text only), **Test cases**. Red = failing scenario, critical/blocker file or high-severity security; amber = gap/not-run scenario or a raised point. |
+| `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The page: PR facts, then the three tabs, and a **Download .xlsx** button. The workbook is embedded, because artifacts do not serve `.xlsx` files. |
+| `screens/before/*.png`, `screens/after/*.png` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The changed baselines at the PR base and at `HEAD` (no before for a created screen, no after for a removed one), shown on the Changed screens tab. |
+| `publish-files.txt` | `build/pr-reviews/<branch-slug>/` (gitignored) | The files to publish: `index.html` plus every `screens/` image. |
 
 `<branch-slug>` is the branch name with `/` replaced by `-` (e.g. `refactor-v2-refinement`).
 
@@ -66,6 +69,15 @@ reviewer acts on.
       "review": "Check the lock condition and that back still returns to Home."
     },
     "app/src/test/screenshots/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenshotTest.home_default.png": {
+      "description": "Bell icon added to the Home header, with an unread dot."
+    },
+    "app/src/test/screenshots/*NotificationsScreenshotTest*.png": {
+      "screen": "Notifications",
+      "description": "New notifications list: empty, unread and read states."
+    }
   }
 }
 ```
@@ -81,6 +93,7 @@ reviewer acts on.
 | `files.*.concerns` | Optional list of open points for the fix. `"blocker": true` needs concerns. |
 | `files.*.resolved` | Optional list: concerns the agent fixed (what was wrong → what changed). |
 | `files.*.critical` + `review` | A critical file must say what the reviewer should check. |
+| `screens` | Required when a screenshot baseline changed, otherwise leave it out. Keys: path or glob (an exact path wins); every changed baseline is matched and every key matches one. Value: `description` — one line, at most 140 characters, what changed on that screen for the user (from the test name and the Compose files changed beside it) — and an optional `screen` display name (default: the test class name without `ScreenshotTest`). |
 
 The per-file `summary`, `changes`, `verdict`, `judgment` and `light` fields of the first format are
 rejected; notes files of PRs merged before this change keep that format as history and are not
@@ -94,7 +107,8 @@ python3 scripts/pr-review-sheet.py                                              
 python3 scripts/pr-review-sheet.py --base <other-base> --pr <PR URL>                # options
 ```
 
-Then publish `build/pr-reviews/<branch-slug>/index.html` to the branch's artifact with the
+Then publish the files listed in `build/pr-reviews/<branch-slug>/publish-files.txt` (`index.html`
+and the `screens/` images) to the branch's artifact with the
 claude-artifacts tools — new artifact with `downloads` declared the first time, a `replace`
 republish afterwards (exact steps in AGENTS.md Step 7.2). The agent gives the artifact link in the
 Claude session every time it publishes. The artifact is private to its owner, who shares it with

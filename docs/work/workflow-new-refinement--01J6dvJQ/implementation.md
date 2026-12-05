@@ -235,3 +235,37 @@ UI/UX impact).
    a diagram exists); gate tabs = stage 1, stage 3, final; tests.
 5. Update SKILL.md, stage table, workflow fit, design-spec-refinement skill, `docs/feature_delivery_pipeline.md`.
 6. Verify: tests; render a sample stage 3 review with diagrams in Chromium; review notes; republish.
+
+# Enhancement 4 — Changed screens in the PR review report
+
+## Goal and scope
+
+User request: in the PR report, add a tag for the created/updated screens with a short description
+(from the screenshot tests or the changed file list), and order the tabs Code changes → Changed
+screens → Test cases so the changed screens can be reviewed in the report.
+
+## Design and decisions
+
+- Screens come from git, never from memory: every changed `*/src/test/screenshots/*.png` baseline.
+  Screen = screenshot test class without `ScreenshotTest`; state = test method; tag = Created /
+  Updated / Removed (from the git status).
+- Description: a new notes key `screens` (path or glob → `{description, screen?}`), required when a
+  baseline changed, one line ≤ 140 chars, written by the agent from the test name and the Compose
+  files changed beside it. Coverage is enforced like `files` (missing / stale keys fail).
+- Images: before (merge base, like the PR diff) and after (HEAD) are copied beside the page under
+  `screens/before|after/`, named `<module>-<file>` so `app` and `shared` cannot collide;
+  `publish-files.txt` lists `index.html` plus every image for `publish_files` (`replace` mode drops
+  images no longer changed; > 256 files are sent in later `patch` calls).
+- Workbook: sheet order Summary, Code changes, Changed screens, Test cases; the screens sheet is
+  text only (CI installs openpyxl without Pillow).
+- Page: Code changes is the default tab; the screens tab groups cards by screen with the tag, the
+  description and lazy-loaded before/after images linked to the full image.
+
+## Files
+
+`scripts/pr-review-sheet.py`, `scripts/tests/test_pr_review_sheet.py`, AGENTS.md Step 7.2,
+CLAUDE.md, `docs/pr-reviews/README.md`, this branch's notes.
+
+## Risks
+
+- Descriptions are agent-written; the reviewer checks them against the images beside them.

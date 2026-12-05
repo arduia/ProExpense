@@ -1,6 +1,6 @@
 {
   "title": "Workflow refinement: two-part PR report; /pipeline reviews requirement + design, then technical solution + final design",
-  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds two reports as tabs (and sheets in the .xlsx): Test cases — one row per user-story scenario with its tests and outcome — and Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file. The auto-resolve feedback loop stays. Second, the /pipeline skill's stage 1 becomes 'Requirement & design sample': a change request is refined into the requirement (full REQ document, or a summary + in-place amendment for a small change) and a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change; the requester approves both together and picks an option. Stage 2 refines the chosen option (every state, both themes, edge cases, stress variants, annotations) without an approval; its design report is presented with the stage 3 technical solution review, which now covers the planned design, class relationships, database schema and engineering trade-offs (light review for a small UI change). Review pages draw Mermaid diagrams. Each /pipeline gate is now presented as a private review artifact built from the committed audit documents and design images (scripts/pipeline-review.py), the same method as the PR report, and deleted after approval; the requirement, specs, images and Design canvas are kept. The claude-artifacts tools, delete included, are pre-approved for every session.",
+  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds three tabs in review order (and sheets in the .xlsx): Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file — Changed screens — every created, updated or removed screenshot baseline grouped by screen, with a Created/Updated/Removed tag, a one-line description and before → after images — and Test cases — one row per user-story scenario with its tests and outcome. The auto-resolve feedback loop stays. Second, the /pipeline skill's stage 1 becomes 'Requirement & design sample': a change request is refined into the requirement (full REQ document, or a summary + in-place amendment for a small change) and a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change; the requester approves both together and picks an option. Stage 2 refines the chosen option (every state, both themes, edge cases, stress variants, annotations) without an approval; its design report is presented with the stage 3 technical solution review, which now covers the planned design, class relationships, database schema and engineering trade-offs (light review for a small UI change). Review pages draw Mermaid diagrams. Each /pipeline gate is now presented as a private review artifact built from the committed audit documents and design images (scripts/pipeline-review.py), the same method as the PR report, and deleted after approval; the requirement, specs, images and Design canvas are kept. The claude-artifacts tools, delete included, are pre-approved for every session.",
   "impact": [
     "Every agent following AGENTS.md (Claude Code and Cursor) must write notes in the new format from the next PR on; a branch mid-flight with a first-format notes file must convert it before its next build.",
     "Notes files of earlier, merged PRs stay in the first format as history; the new script rejects them, which is fine because merged PRs are never republished.",
@@ -101,14 +101,28 @@
         "status": "pass"
       },
       {
+        "id": "pr-reviews README / screens",
+        "scenario": "Changed screens tab: created/updated/removed baselines with description and before → after",
+        "summary": "Every changed baseline needs a one-line screens description and every key must match; rows group by screen with the change tag; before images come from the merge base, after from HEAD, with module-unique names.",
+        "tests": [
+          "ChangedScreensTest.test_screenshot_paths_are_recognised_and_named",
+          "ChangedScreensTest.test_every_changed_screenshot_needs_a_screens_entry",
+          "ChangedScreensTest.test_screens_entries_need_a_short_description_and_must_match",
+          "ChangedScreensTest.test_no_screenshots_means_no_screens_section_needed",
+          "ChangedScreensTest.test_screen_rows_group_by_screen_with_change_kind",
+          "ChangedScreensTest.test_images_come_from_the_merge_base_and_head_with_unique_names"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "pr-reviews README / outputs",
-        "scenario": "One artifact, two tabs, matching workbook sheets",
+        "scenario": "One artifact, three tabs in review order, matching workbook sheets",
         "summary": "The workbook has Summary, Test cases and Code changes sheets; the page has both tabs and carries scenarios, files, concerns and resolved points; notes markup cannot break out of the data block.",
         "tests": [
-          "OutputTest.test_workbook_has_summary_tests_and_code_sheets",
+          "OutputTest.test_workbook_sheets_follow_review_order",
           "OutputTest.test_test_sheet_has_one_row_per_scenario",
           "OutputTest.test_code_sheet_lists_every_file_and_highlights_security",
-          "OutputTest.test_page_has_two_tabs_and_carries_the_data",
+          "OutputTest.test_page_tabs_follow_review_order_and_carry_the_data",
           "OutputTest.test_markup_in_notes_cannot_break_out_of_the_data_block",
           "TemplateTest.test_template_lists_every_file_and_check_but_does_not_validate_until_filled"
         ],
@@ -119,7 +133,8 @@
         "scenario": "Tabs switch by click and arrow keys",
         "summary": "Rendered in headless Chromium: both tabs switch panels, aria-selected follows, and the raised-only filter hides quiet rows.",
         "tests": [
-          "scratch Playwright check of build/pr-reviews/workflow-new-refinement/index.html (not committed)"
+          "scratch Playwright check of build/pr-reviews/workflow-new-refinement/index.html (not committed)",
+          "scratch Playwright check of a sample build from a commit with 48 changed baselines (not committed)"
         ],
         "status": "pass"
       },
@@ -165,10 +180,11 @@
     "docs/work/workflow-new-refinement--01J6dvJQ/*.md": {},
     "scripts/pr-review-sheet.py": {
       "concerns": [
-        "Scenario outcomes are self-reported in the notes (by decision: no JUnit XML parsing), so a 'pass' is only as good as the agent's in-session run; the report cannot detect a stale or invented outcome."
+        "Scenario outcomes are self-reported in the notes (by decision: no JUnit XML parsing), so a 'pass' is only as good as the agent's in-session run; the report cannot detect a stale or invented outcome.",
+        "Screen descriptions are written by the agent from test names and changed Compose files, not derived from the pixels; a misleading description is only caught by the reviewer looking at the before → after images beside it."
       ],
       "critical": true,
-      "review": "Validation rules match docs/pr-reviews/README.md; page renders untrusted notes text only through textContent and the JSON block escapes '<'."
+      "review": "Validation rules match docs/pr-reviews/README.md; page renders untrusted notes text only through textContent and the JSON block escapes '<'. Changed screens: before images from the merge base, publish-files.txt lists every image to publish."
     },
     "scripts/tests/test_pr_review_sheet.py": {},
     ".agents/skills/pipeline/SKILL.md": {

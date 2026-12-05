@@ -481,15 +481,20 @@ before that — built from the committed notes file `docs/pr-reviews/<branch-slu
 the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx` is
 gitignored); only the notes are.
 
-The artifact holds **two reports**, as two tabs on the page and matching sheets in the `.xlsx`:
+The artifact holds **three tabs** in review order, with matching sheets in the `.xlsx`:
 
-1. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
+1. **Code changes** (opens first) — **security highlights** first (red), the PR's security
+   checklist, the critical files to review first, the **open concerns for the fix**, what the agent
+   **resolved** itself, then a bare list of every changed file. Files carry text only when they
+   raise something — there is no per-file summary of the change; the diff itself is the summary.
+2. **Changed screens** — every screenshot-test baseline (`*/src/test/screenshots/*.png`) the PR
+   creates, updates or removes, grouped by screen (from the screenshot test's class name) with its
+   state (the test method), a **Created / Updated / Removed** tag, a short description, and the
+   before → after images, so the reviewer sees the UI change without opening the files. "No
+   screenshot baseline changed" when there are none.
+3. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
    what its tests prove, which tests, and the outcome. Scenarios that fail, have no test or did not
    run are listed first under "Needs attention".
-2. **Code changes** — **security highlights** first (red), the PR's security checklist, the critical
-   files to review first, the **open concerns for the fix**, what the agent **resolved** itself,
-   then a bare list of every changed file. Files carry text only when they raise something — there
-   is no per-file summary of the change; the diff itself is the summary.
 
 **When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
 verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
@@ -540,6 +545,13 @@ checklist where that is true).
        baseline or lint suppressions; deleted files; anything the session flagged as a risk,
        deviation or unverified item (e.g. a device check that could not run).
 
+   - **`screens`** — required when the PR changes a screenshot baseline: one key per changed
+     baseline (a glob may cover a group) → `{"description": "…"}`, one line of at most 140
+     characters saying what changed on that screen **for the user** (take it from the screenshot
+     test's name and the Compose files changed beside it), plus an optional `screen` display name.
+     Every changed baseline needs one and every key must match one; the baseline files still also
+     need their `files` key.
+
      **Review in project context.** Judge each change against the whole project, not only the
      diff: what else depends on it, and what it changes for code, workflows and people outside the
      changed files. Typical project-level effects to look for:
@@ -572,8 +584,12 @@ checklist where that is true).
    concerns, a critical file has no review focus, or an entry still uses the old per-file fields
    (`summary`, `changes`, `verdict`, `judgment`, `light`) — fix the notes, never the outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` (sheets Summary,
-   Test cases, Code changes) and `index.html`, the page with the two tabs and a **Download .xlsx**
-   button. The workbook is embedded in the page, because artifacts do not serve `.xlsx` files.
+   Code changes, Changed screens, Test cases), `index.html` — the page with the three tabs and a
+   **Download .xlsx** button — the before/after images under `screens/`, and `publish-files.txt`,
+   the list of files to publish (`index.html` plus every `screens/` image). The workbook is
+   embedded in the page, because artifacts do not serve `.xlsx` files; it lists the changed screens
+   without images. The script also fails when a changed baseline has no `screens` entry, a
+   `screens` key matches no changed baseline, or a description is missing, multi-line or too long.
 4. **Auto-resolve the concerns that are under control** (the feedback loop). Read the report as its
    reviewer. For every open `concerns` point (and failing or `gap` scenario) the agent can settle on
    its own, fix it now — then re-run the Step 6 check that covers the fix, commit, push, move the
@@ -598,14 +614,17 @@ checklist where that is true).
    its own review when the branch carries on into the next PR. The script prints the title to use
    (`artifact title: …`; pass `--pr <URL>` once the PR exists):
    - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
-     `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, one file:
-     `index.html`; then `declare_capabilities` with `{"downloads": {}}` so the download button
+     `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, the files listed in
+     `publish-files.txt` (`as` = the listed path, `path` = its absolute path under the build
+     folder); then `declare_capabilities` with `{"downloads": {}}` so the download button
      works. Found → republish it (below).
    - **PR open:** look for `PR review — #<n> <branch>`. Found → republish it. Not found but a
      `(no PR yet)` artifact exists → republish that one with `title` = `PR review — #<n> <branch>`
      (this renames it to the PR). Neither → create it as above.
-   - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`,
-     `index.html`, `mode: "replace"`.
+   - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`, the
+     files in `publish-files.txt`, `mode: "replace"` (drops the images of screens no longer changed).
+     One call takes at most 256 files: past that, send the first 256 with `replace` and the rest in
+     later `patch` republishes.
    - The claude-artifacts tools this needs (list, get, read, publish, declare, delete) are
      pre-approved in `.claude/settings.json`, so publishing never waits on a permission prompt.
    - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
@@ -982,7 +1001,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with two reports — test cases (per scenario) and code changes (security highlights, open concerns for the fix, every changed file) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
+- **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine

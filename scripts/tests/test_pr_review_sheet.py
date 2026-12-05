@@ -7,6 +7,7 @@ import copy
 import importlib.util
 import json
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -64,6 +65,7 @@ def notes(files=None, **top):
         "security": checklist(),
         "tests": {"scenarios": [scenario()]},
         "files": base_files,
+        "screens": {"app/src/test/screenshots/*.png": {"description": "Recorded baselines."}},
     }
     base.update(top)
     return base
@@ -235,6 +237,90 @@ class OrderingTest(unittest.TestCase):
         self.assertEqual(prs.open_concern_count(mapping), 0)
 
 
+SHOT = "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenshotTest.home_empty_dark.png"
+SHOT_FILES = FILES[:3] + [
+    ("Added", "shared/src/test/screenshots/com.arduia.expense.ui.design.ChipScreenshotTest.chip_row.png", None, "binary", "binary"),
+    ("Deleted", "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenshotTest.home_old.png", None, "binary", "binary"),
+]
+
+
+def shot_notes(screens):
+    return notes({"shared/src/test/screenshots/*.png": {}}, screens=screens)
+
+
+class ChangedScreensTest(unittest.TestCase):
+    def test_screenshot_paths_are_recognised_and_named(self):
+        self.assertTrue(prs.is_screenshot(SHOT))
+        self.assertFalse(prs.is_screenshot("app/src/main/res/drawable/icon.png"))
+        self.assertEqual(prs.screen_parts(SHOT), ("Home", "home_empty_dark"))
+        self.assertEqual(prs.screen_parts("x/src/test/screenshots/odd.png"), ("odd", "odd"))
+
+    def test_every_changed_screenshot_needs_a_screens_entry(self):
+        good = {"*HomeScreenshotTest*": {"description": "Home empty state now shows the budget invite."},
+                "*ChipScreenshotTest*": {"description": "New compact chip row."}}
+        self.assertEqual(prs.validate_notes(shot_notes(good), SHOT_FILES)[1], [])
+        problems = prs.validate_notes(shot_notes({"*HomeScreenshotTest*": good["*HomeScreenshotTest*"]}), SHOT_FILES)[1]
+        self.assertTrue(any("changed screenshots with no 'screens' entry" in p and "ChipScreenshotTest" in p for p in problems))
+
+    def test_screens_entries_need_a_short_description_and_must_match(self):
+        bad = {"*HomeScreenshotTest*": {"description": ""}, "*ChipScreenshotTest*": {"description": "x" * 200},
+               "*GoneScreenshotTest*": {"description": "stale"}}
+        problems = prs.validate_notes(shot_notes(bad), SHOT_FILES)[1]
+        self.assertTrue(any("*HomeScreenshotTest*" in p and "description" in p for p in problems))
+        self.assertTrue(any("*ChipScreenshotTest*" in p and "description" in p for p in problems))
+        self.assertTrue(any("match no changed screenshot" in p and "GoneScreenshotTest" in p for p in problems))
+
+    def test_no_screenshots_means_no_screens_section_needed(self):
+        n = notes()
+        del n["screens"]
+        del n["files"]["app/src/test/screenshots/*.png"]
+        self.assertEqual(prs.validate_notes(n, FILES[:3])[1], [])
+
+    def test_screen_rows_group_by_screen_with_change_kind(self):
+        screens = {"*HomeScreenshotTest*": {"description": "Home."}, "*ChipScreenshotTest*": {"screen": "Chip row", "description": "Chip."}}
+        rows = prs.screen_rows(SHOT_FILES, screens)
+        self.assertEqual([(r["screen"], r["state"], r["change"]) for r in rows],
+                         [("Chip row", "chip_row", "Created"), ("Home", "home_old", "Removed")])
+        self.assertEqual(prs.screen_counts(rows), "2 — 1 created, 1 removed")
+
+    def test_images_come_from_the_merge_base_and_head_with_unique_names(self):
+        repo = Path(tempfile.mkdtemp())
+        run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True)  # noqa: E731
+        run("init", "-q", "-b", "base")
+        run("config", "user.email", "t@example.com")
+        run("config", "user.name", "t")
+        shot = lambda module, body: ((repo / module / "src/test/screenshots/X.s.png").parent.mkdir(parents=True, exist_ok=True),  # noqa: E731
+                                     (repo / module / "src/test/screenshots/X.s.png").write_bytes(body))
+        shot("app", b"app-v1")
+        shot("shared", b"shared-v1")
+        run("add", "-A")
+        run("commit", "-qm", "base")
+        run("checkout", "-qb", "pr")
+        shot("app", b"app-v2")
+        (repo / "shared/src/test/screenshots/X.s.png").unlink()
+        run("add", "-A")
+        run("commit", "-qm", "pr")
+        run("checkout", "-q", "base")
+        shot("app", b"app-later-on-base")  # base moves on; the PR's "before" must stay at the merge base
+        run("commit", "-qam", "later")
+        rows = prs.screen_rows([("Modified", "app/src/test/screenshots/X.s.png", None, "binary", "binary"),
+                                ("Deleted", "shared/src/test/screenshots/X.s.png", None, "binary", "binary")],
+                               {"*/src/test/screenshots/*.png": {"description": "d"}})
+        out = Path(tempfile.mkdtemp())
+        old_root = prs.ROOT
+        prs.ROOT = repo
+        try:
+            served = prs.write_screen_images("base", "pr", rows, out)
+        finally:
+            prs.ROOT = old_root
+        self.assertEqual(sorted(served), ["screens/after/app-X.s.png", "screens/before/app-X.s.png",
+                                          "screens/before/shared-X.s.png"])
+        self.assertEqual((out / "screens/before/app-X.s.png").read_bytes(), b"app-v1")
+        self.assertEqual((out / "screens/after/app-X.s.png").read_bytes(), b"app-v2")
+        removed = next(r for r in rows if r["change"] == "Removed")
+        self.assertIsNone(removed["after"])
+
+
 class ArtifactTitleTest(unittest.TestCase):
     def test_before_and_after_the_pr_exists(self):
         self.assertEqual(prs.artifact_title("feature/x"), "PR review — feature/x (no PR yet)")
@@ -273,10 +359,10 @@ class OutputTest(unittest.TestCase):
         raw = re.search(r'<script id="review-data" type="application/json">(.*?)</script>', text, re.S).group(1)
         return text, json.loads(raw)
 
-    def test_workbook_has_summary_tests_and_code_sheets(self):
+    def test_workbook_sheets_follow_review_order(self):
         xlsx, _ = self.build(notes())
         wb = openpyxl.load_workbook(xlsx)
-        self.assertEqual(wb.sheetnames, ["Summary", "Test cases", "Code changes"])
+        self.assertEqual(wb.sheetnames, ["Summary", "Code changes", "Changed screens", "Test cases"])
 
     def test_test_sheet_has_one_row_per_scenario(self):
         n = notes(tests={"scenarios": [scenario(id="x"), scenario(id="y", status="fail")]})
@@ -297,13 +383,13 @@ class OutputTest(unittest.TestCase):
         for _, path, *_ in FILES:
             self.assertTrue(any(v.startswith(path) for v in values), path)
 
-    def test_page_has_two_tabs_and_carries_the_data(self):
+    def test_page_tabs_follow_review_order_and_carry_the_data(self):
         n = notes({"app/src/main/A.kt": {"concerns": ["Open."], "resolved": ["Was wrong, now fixed."]}})
         _, page = self.build(n)
         text, data = self.page_data(page)
         self.assertIn('role="tablist"', text)
-        self.assertIn('id="tab-tests"', text)
-        self.assertIn('id="tab-code"', text)
+        order = [text.index(f'id="tab-{t}"') for t in ("code", "screens", "tests")]
+        self.assertEqual(order, sorted(order))
         self.assertEqual(len(data["scenarios"]), 1)
         self.assertEqual(len(data["files"]), len(FILES))
         entry = next(f for f in data["files"] if f["path"] == "app/src/main/A.kt")
