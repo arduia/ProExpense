@@ -137,4 +137,47 @@
     <string name="notifications_empty_body">Всё, что требует вашего внимания, появится здесь.</string>
     <string name="notifications_back_to_home">Назад на главную</string>
     <string name="notifications_permission_denied">Разрешите уведомления в настройках системы, чтобы включить это.</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <plurals name="home_ring_percent_used">
+        <item quantity="one">Использовано %1$d %% бюджета месяца</item>
+        <item quantity="few">Использовано %1$d %% бюджета месяца</item>
+        <item quantity="many">Использовано %1$d %% бюджета месяца</item>
+        <item quantity="other">Использовано %1$d %% бюджета месяца</item>
+    </plurals>
+    <string name="home_safe_to_spend_eyebrow">Можно тратить</string>
+    <string name="home_over_budget_eyebrow">Сверх бюджета</string>
+    <string name="home_per_day_suffix">/день</string>
+    <string name="home_over_suffix">" сверх"</string>
+    <string name="home_left_of_budget">Осталось %1$s из %2$s</string>
+    <string name="home_spent_of_budget">%1$s из %2$s</string>
+    <string name="home_detail_joiner">%1$s · %2$s</string>
+    <string name="home_last_day_of_month">последний день</string>
+    <plurals name="home_days_to_go">
+        <item quantity="one">остался %1$d день</item>
+        <item quantity="few">осталось %1$d дня</item>
+        <item quantity="many">осталось %1$d дней</item>
+        <item quantity="other">осталось %1$d дня</item>
+    </plurals>
+    <string name="home_spent_this_month_caption">потрачено в этом месяце</string>
+    <string name="home_set_budget_title">Задайте бюджет на месяц</string>
+    <string name="home_set_budget_body">Необязательно. Узнайте, сколько можно тратить в день.</string>
+    <string name="home_set_budget_action">Задать бюджет</string>
+    <string name="home_this_week">Эта неделя</string>
+    <string name="home_week_bar_description">%1$s, %2$s</string>
+    <string name="home_day_total_entries">%1$s · %2$s</string>
+    <plurals name="home_entries">
+        <item quantity="one">%1$d запись</item>
+        <item quantity="few">%1$d записи</item>
+        <item quantity="many">%1$d записей</item>
+        <item quantity="other">%1$d записи</item>
+    </plurals>
+    <string name="home_pace_over">На %1$s больше безопасного темпа %2$s/день</string>
+    <string name="home_pace_on">Точно в безопасном темпе %1$s/день</string>
+    <string name="home_why_show">Почему?</string>
+    <string name="home_why_hide">Скрыть</string>
+    <string name="home_why_callout_today">%1$s %2$s — это %3$d%% сегодняшних трат.</string>
+    <string name="home_why_callout_day">%1$s %2$s — это %3$d%% трат того дня.</string>
+    <string name="home_biggest_first">Сначала крупные</string>
+    <string name="home_nothing_logged">Ничего не записано</string>
+    <string name="home_add_entry">Добавить</string>
 </resources>

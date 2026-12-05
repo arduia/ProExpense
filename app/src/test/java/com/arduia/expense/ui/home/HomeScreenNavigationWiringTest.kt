@@ -1,12 +1,21 @@
 package com.arduia.expense.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProTransactionRowModel
+import com.arduia.expense.ui.preview.HomeUiState
+import com.arduia.expense.ui.preview.previewHomeBudget
+import com.arduia.expense.ui.preview.previewHomeEmpty
 import com.arduia.expense.ui.preview.previewHomeMixedKinds
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -37,8 +46,9 @@ class HomeScreenNavigationWiringTest {
 
     @Suppress("LongParameterList")
     private fun render(
+        state: HomeUiState = previewHomeMixedKinds,
         onRowClick: (ProTransactionRowModel) -> Unit = {},
-        onSeeAll: () -> Unit = {},
+        onSetBudget: () -> Unit = {},
         onReportsClick: () -> Unit = {},
         onDebtClick: () -> Unit = {},
         onSplitClick: () -> Unit = {},
@@ -47,12 +57,12 @@ class HomeScreenNavigationWiringTest {
         rule.setContent {
             ProExpenseTheme {
                 HomeScreenContent(
-                    state = previewHomeMixedKinds,
+                    state = state,
                     onReportsClick = onReportsClick,
                     onDebtClick = onDebtClick,
                     onSplitClick = onSplitClick,
                     onEventsClick = onEventsClick,
-                    onSeeAll = onSeeAll,
+                    onSetBudget = onSetBudget,
                     onRowClick = onRowClick,
                 )
             }
@@ -64,6 +74,7 @@ class HomeScreenNavigationWiringTest {
         var clicked: ProTransactionRowModel? = null
         render(onRowClick = { clicked = it })
 
+        scrollTo("Lunch with M.")
         rule.onNodeWithText("Lunch with M.").performClick()
 
         assert(clicked?.id == "r1") { "Expected row id \"r1\", got ${clicked?.id}" }
@@ -75,6 +86,7 @@ class HomeScreenNavigationWiringTest {
         var clicked: ProTransactionRowModel? = null
         render(onRowClick = { clicked = it })
 
+        scrollTo("Split · Dinner")
         rule.onNodeWithText("Split · Dinner").performClick()
 
         assert(clicked?.rowKind == ProRowKind.SPLIT) { "Expected SPLIT, got ${clicked?.rowKind}" }
@@ -86,20 +98,58 @@ class HomeScreenNavigationWiringTest {
         var clicked: ProTransactionRowModel? = null
         render(onRowClick = { clicked = it })
 
+        scrollTo("Lent to John")
         rule.onNodeWithText("Lent to John").performClick()
 
         assert(clicked?.rowKind == ProRowKind.DEBT_LENT) { "Expected DEBT_LENT, got ${clicked?.rowKind}" }
         assert(clicked?.linkedId == "d1") { "Expected linkedId \"d1\", got ${clicked?.linkedId}" }
     }
 
+    private fun scrollTo(text: String) {
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+    }
+
+    // REQ-HOME-2 R4: with no budget, Home invites the user to set one.
     @Test
-    fun tappingSeeAll_invokesOnSeeAll() {
-        var seeAllCalls = 0
-        render(onSeeAll = { seeAllCalls++ })
+    fun tappingSetBudget_invokesOnSetBudget() {
+        var calls = 0
+        render(onSetBudget = { calls++ })
 
-        rule.onNodeWithText("See all").performClick()
+        rule.onNodeWithText("Set budget").performClick()
 
-        assert(seeAllCalls == 1) { "Expected onSeeAll to fire once, got $seeAllCalls" }
+        assert(calls == 1) { "Expected onSetBudget to fire once, got $calls" }
+    }
+
+    // US-HOME-5 Scenario 12: first run keeps one primary action.
+    @Test
+    fun firstRun_hidesSetBudgetInvitation() {
+        render(state = previewHomeEmpty)
+
+        rule.onNodeWithText("Set budget").assertDoesNotExist()
+        rule.onNodeWithText("Log your first expense").assertExists()
+    }
+
+    // REQ-HOME-2 R5–R6 (US-HOME-5 Scenario 9): a past day can be selected, a future day cannot.
+    @Test
+    fun tappingPastDay_selectsIt_andFutureDayIsDisabled() {
+        render(state = previewHomeBudget)
+
+        rule.onNodeWithContentDescription("Tue · May 24, $8").performClick()
+        rule.onNodeWithContentDescription("Tue · May 24, $8").assertIsSelected()
+        rule.onNodeWithText("Right on your $8/day safe pace").assertExists()
+        rule.onNodeWithContentDescription("Thu · May 26").assertIsNotEnabled()
+    }
+
+    // REQ-HOME-2 R8 (US-HOME-5 Scenario 8): "Why?" names the biggest entry and sorts biggest-first.
+    @Test
+    fun tappingWhy_showsBiggestEntryAndSortsBiggestFirst() {
+        render(state = previewHomeBudget)
+
+        rule.onNodeWithText("Why?").performClick()
+
+        rule.onNodeWithText("Groceries $42.00 is 67% of today.").assertExists()
+        scrollTo("BIGGEST FIRST")
+        rule.onNodeWithText("BIGGEST FIRST").assertExists()
     }
 
     @Test

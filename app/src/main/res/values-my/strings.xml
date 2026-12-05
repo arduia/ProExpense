@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Pro Expense</string>
-    <string name="home_empty_hint">ဒီလအတွက် အသုံးစရိတ် မမှတ်တမ်းတင်ရသေးပါ</string>
     <string name="home_greeting_prefix">မင်္ဂလာပါ၊ </string>
     <string name="home_welcome_prefix">ကြိုဆိုပါတယ်၊ </string>
-    <string name="home_spend_this_month">ဒီလအသုံးစရိတ်</string>
-    <string name="home_spent_period">အသုံးစရိတ် · %1$s</string>
     <string name="quick_access_section">အမြန်ဝင်ရောက်ရန်</string>
     <string name="customize">စိတ်ကြိုက်ပြင်ရန်</string>
-    <string name="see_all">အားလုံးကြည့်ရန်</string>
     <string name="notifications">အကြောင်းကြားချက်များ</string>
     <string name="notifications_empty_title">အကြောင်းကြားချက် မရှိသေးပါ</string>
     <string name="notifications_empty_body">သင် သတိပြုရန် လိုအပ်သည့်အရာများ ဤနေရာတွင် ပေါ်လာပါမည်။</string>
@@ -29,7 +25,6 @@
     <string name="home_log_first_expense">ပထမဆုံးအသုံးစရိတ် မှတ်တမ်းတင်ပါ</string>
     <string name="home_empty_tap_add_prefix">သို့မဟုတ် </string>
     <string name="home_empty_tap_add_suffix"> ကိုနှိပ်ပါ</string>
-    <string name="recent_section">လတ်တလော</string>
     <string name="more_profile_name_fallback">သင့်ပရိုဖိုင်</string>
     <string name="more_language">ဘာသာစကား</string>
     <string name="more_theme_title">အသွင်အပြင်</string>
@@ -45,4 +40,38 @@
     <string name="home_today_section">ယနေ့</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
     <string name="notifications_permission_denied">ဤအရာကိုဖွင့်ရန် စနစ်ဆက်တင်တွင် အသိပေးချက်များကို ခွင့်ပြုပါ။</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <plurals name="home_ring_percent_used">
+        <item quantity="other">ဤလဘတ်ဂျက်၏ %1$d%% သုံးပြီး</item>
+    </plurals>
+    <string name="home_safe_to_spend_eyebrow">လုံခြုံစွာ သုံးနိုင်ငွေ</string>
+    <string name="home_over_budget_eyebrow">ဘတ်ဂျက်ကျော်</string>
+    <string name="home_per_day_suffix">/ရက်</string>
+    <string name="home_over_suffix">" ကျော်"</string>
+    <string name="home_left_of_budget">%2$s အနက် %1$s ကျန်</string>
+    <string name="home_spent_of_budget">%2$s အနက် %1$s</string>
+    <string name="home_detail_joiner">%1$s · %2$s</string>
+    <string name="home_last_day_of_month">နောက်ဆုံးရက်</string>
+    <plurals name="home_days_to_go">
+        <item quantity="other">%1$d ရက် ကျန်</item>
+    </plurals>
+    <string name="home_spent_this_month_caption">ဤလ သုံးစွဲငွေ</string>
+    <string name="home_set_budget_title">လစဉ်ဘတ်ဂျက် သတ်မှတ်ရန်</string>
+    <string name="home_set_budget_body">မဖြစ်မနေမဟုတ်ပါ။ နေ့စဉ် လုံခြုံစွာ သုံးနိုင်ငွေကို ကြည့်ပါ။</string>
+    <string name="home_set_budget_action">ဘတ်ဂျက် သတ်မှတ်</string>
+    <string name="home_this_week">ဤအပတ်</string>
+    <string name="home_week_bar_description">%1$s, %2$s</string>
+    <string name="home_day_total_entries">%1$s · %2$s</string>
+    <plurals name="home_entries">
+        <item quantity="other">မှတ်တမ်း %1$d ခု</item>
+    </plurals>
+    <string name="home_pace_over">နေ့စဉ် လုံခြုံသောနှုန်း %2$s ထက် %1$s ကျော်</string>
+    <string name="home_pace_on">နေ့စဉ် လုံခြုံသောနှုန်း %1$s နှင့် ကိုက်ညီ</string>
+    <string name="home_why_show">ဘာကြောင့်လဲ?</string>
+    <string name="home_why_hide">ဝှက်ရန်</string>
+    <string name="home_why_callout_today">%1$s %2$s သည် ယနေ့၏ %3$d%% ဖြစ်သည်။</string>
+    <string name="home_why_callout_day">%1$s %2$s သည် ထိုနေ့၏ %3$d%% ဖြစ်သည်။</string>
+    <string name="home_biggest_first">အကြီးဆုံး အရင်</string>
+    <string name="home_nothing_logged">မှတ်တမ်းမရှိ</string>
+    <string name="home_add_entry">ထည့်ရန်</string>
 </resources>

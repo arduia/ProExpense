@@ -18,27 +18,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -49,18 +48,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
-import com.arduia.expense.ui.design.DayGroup
 import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.HeroGreeting
 import com.arduia.expense.ui.design.NoticeBanner
-import com.arduia.expense.ui.design.ProGradientHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
-import com.arduia.expense.ui.design.ProSheetSurface
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.QuickAccessTile
+import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.preview.HomeActiveEventState
@@ -74,7 +71,8 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlin.math.roundToInt
 
-private val HomeSpendCardFloat = 30.dp
+private val HomeHeaderTintHeight = 140.dp
+private const val HOME_HEADER_TINT_MID = 0.6f
 
 @Composable
 fun HomeScreenContent(
@@ -89,13 +87,63 @@ fun HomeScreenContent(
     onPinBannerDismiss: () -> Unit = {},
     onActiveEventClick: (String) -> Unit = {},
     onLogFirstExpense: () -> Unit = {},
-    onSeeAll: () -> Unit = {},
+    onSetBudget: () -> Unit = {},
     onCustomizeQuickAccess: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    onRowClick: (com.arduia.expense.ui.design.ProTransactionRowModel) -> Unit = {},
+    onRowClick: (ProTransactionRowModel) -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
 ) {
     val dimens = ProExpenseTheme.dimensions
+    val week = state.week
+    // Keyed by the day's caption, not its index: the week rolls over at midnight and on the first
+    // day of the week, and a saved index would then point at a different day.
+    var selectedCaption by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedIndex =
+        week
+            ?.days
+            ?.indexOfFirst { it.caption == selectedCaption && !it.isFuture }
+            ?.takeIf { it >= 0 } ?: week?.todayIndex ?: 0
+    var whyExpandedFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedDay = week?.days?.getOrNull(selectedIndex)
+    val whyExpanded = selectedDay != null && selectedDay.why != null && whyExpandedFor == selectedDay.caption
+
+    val header: @Composable () -> Unit = {
+        HomeHeaderContent(
+            state = state,
+            showPinSetupBanner = showPinSetupBanner,
+            onPinBannerTap = onPinBannerTap,
+            onPinBannerDismiss = onPinBannerDismiss,
+            onActiveEventClick = onActiveEventClick,
+            onNotificationsClick = onNotificationsClick,
+            onCustomizeQuickAccess = onCustomizeQuickAccess,
+            onSetBudget = onSetBudget,
+            onReportsClick = onReportsClick,
+            onDebtClick = onDebtClick,
+            onSplitClick = onSplitClick,
+            onEventsClick = onEventsClick,
+            visibleTiles = visibleTiles,
+            weekSlot =
+                if (week != null && !state.isEmpty && !state.isLoading) {
+                    {
+                        HomeWeekCard(
+                            week = week,
+                            selectedIndex = selectedIndex,
+                            onSelectDay = { index ->
+                                val caption = week.days[index].caption
+                                if (caption != selectedCaption) whyExpandedFor = null
+                                selectedCaption = caption
+                            },
+                            whyExpanded = whyExpanded,
+                            onToggleWhy = {
+                                whyExpandedFor = if (whyExpanded) null else selectedDay?.caption
+                            },
+                        )
+                    }
+                } else {
+                    null
+                },
+        )
+    }
 
     // The loading/empty states scroll as one page, header included, like the populated list does.
     // A fixed Column hands height out top to bottom, so on a short window or with larger text the
@@ -112,20 +160,7 @@ fun HomeScreenContent(
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = viewportHeight),
             ) {
-                HomeHeaderContent(
-                    state = state,
-                    showPinSetupBanner = showPinSetupBanner,
-                    onPinBannerTap = onPinBannerTap,
-                    onPinBannerDismiss = onPinBannerDismiss,
-                    onActiveEventClick = onActiveEventClick,
-                    onNotificationsClick = onNotificationsClick,
-                    onCustomizeQuickAccess = onCustomizeQuickAccess,
-                    onReportsClick = onReportsClick,
-                    onDebtClick = onDebtClick,
-                    onSplitClick = onSplitClick,
-                    onEventsClick = onEventsClick,
-                    visibleTiles = visibleTiles,
-                )
+                header()
 
                 // While loading, records arrive asynchronously after first composition — showing
                 // the empty illustration here would flash it on every cold start for a user who
@@ -149,59 +184,20 @@ fun HomeScreenContent(
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = dimens.navShellBottomInset),
         ) {
-            item {
-                HomeHeaderContent(
-                    state = state,
-                    showPinSetupBanner = showPinSetupBanner,
-                    onPinBannerTap = onPinBannerTap,
-                    onPinBannerDismiss = onPinBannerDismiss,
-                    onActiveEventClick = onActiveEventClick,
-                    onNotificationsClick = onNotificationsClick,
-                    onCustomizeQuickAccess = onCustomizeQuickAccess,
-                    onReportsClick = onReportsClick,
-                    onDebtClick = onDebtClick,
-                    onSplitClick = onSplitClick,
-                    onEventsClick = onEventsClick,
-                    visibleTiles = visibleTiles,
-                )
-            }
-            item {
-                HomeRecentHeader(
-                    onSeeAll = onSeeAll,
-                    modifier =
-                        Modifier
-                            .padding(horizontal = dimens.screenPadding)
-                            .padding(top = dimens.space20),
-                )
-            }
-            itemsIndexed(state.dayGroups, key = { _, group -> group.dayTitle }) { index, group ->
-                DayGroup(
-                    title = group.dayTitle,
-                    total = group.dayTotal,
-                    transactions =
-                        group.transactions.map { item ->
-                            ProTransactionRowModel(
-                                id = item.id,
-                                categoryId = item.categoryId,
-                                note = item.note,
-                                meta = item.meta,
-                                amount = item.amount,
-                                isIncome = item.isIncome,
-                                tag = item.tag,
-                                rowKind = item.rowKind,
-                                linkedId = item.linkedId,
-                                emphasizeOwedAsIncome = true,
-                            )
-                        },
-                    cardWrapped = false,
-                    onRowClick = onRowClick,
-                    // The header row below HomeRecentHeader already carries a bottom(space10)
-                    // gap before the first group; only later groups need the between-groups gap.
-                    modifier =
-                        Modifier
-                            .padding(horizontal = dimens.screenPadding)
-                            .then(if (index == 0) Modifier else Modifier.padding(top = dimens.space12)),
-                )
+            item(key = "header") { header() }
+            if (selectedDay != null) {
+                item(key = "day") {
+                    HomeDayEntries(
+                        day = selectedDay,
+                        biggestFirst = whyExpanded,
+                        onRowClick = onRowClick,
+                        onAddClick = onLogFirstExpense,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = dimens.screenPadding)
+                                .padding(top = dimens.space18),
+                    )
+                }
             }
         }
     }
@@ -216,72 +212,91 @@ private fun HomeHeaderContent(
     onActiveEventClick: (String) -> Unit,
     onNotificationsClick: () -> Unit,
     onCustomizeQuickAccess: () -> Unit,
+    onSetBudget: () -> Unit,
     onReportsClick: () -> Unit,
     onDebtClick: () -> Unit,
     onSplitClick: () -> Unit,
     onEventsClick: () -> Unit,
     visibleTiles: List<QuickAccessTileType>,
+    weekSlot: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val tintTop = colors.primaryTint
+    val tintMid = colors.primaryTintSoft
+    val paper = colors.paper
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        ProGradientHeader {
-            HomeHeader(
-                dateLabel = state.dateLabel,
-                greetingName = state.greetingName,
-                greetingPrefixRes = state.greetingPrefixRes,
-                onNotificationsClick = onNotificationsClick,
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .drawBehind {
+                    val height = HomeHeaderTintHeight.toPx().coerceAtMost(size.height)
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                0f to tintTop,
+                                HOME_HEADER_TINT_MID to tintMid,
+                                1f to paper,
+                                endY = height,
+                            ),
+                        size = size.copy(height = height),
+                    )
+                }.statusBarsPadding()
+                .padding(horizontal = dimens.screenPadding),
+        verticalArrangement = Arrangement.spacedBy(dimens.space14),
+    ) {
+        HomeHeader(
+            dateLabel = state.dateLabel,
+            greetingName = state.greetingName,
+            greetingPrefixRes = state.greetingPrefixRes,
+            onNotificationsClick = onNotificationsClick,
+        )
+
+        if (showPinSetupBanner) {
+            NoticeBanner(
+                title = stringResource(R.string.home_pin_banner_title),
+                body = stringResource(R.string.home_pin_banner_body),
+                onClick = onPinBannerTap,
+                onDismiss = onPinBannerDismiss,
+                dismissContentDescription = stringResource(R.string.dismiss),
             )
         }
 
-        ProSheetSurface {
-            // Canvas floats the spend card up into the gradient header (VBHomeClassicShell's
-            // `marginTop: -30` card wrapper, on top of the sheet's own -14dp overlap) rather than
-            // sitting it flush below the sheet's rounded edge — this offset reproduces that.
-            Column(
-                verticalArrangement = Arrangement.spacedBy(dimens.space16),
-                modifier = Modifier.offset(y = -HomeSpendCardFloat),
-            ) {
-                if (showPinSetupBanner) {
-                    NoticeBanner(
-                        title = stringResource(R.string.home_pin_banner_title),
-                        body = stringResource(R.string.home_pin_banner_body),
-                        onClick = onPinBannerTap,
-                        onDismiss = onPinBannerDismiss,
-                        dismissContentDescription = stringResource(R.string.dismiss),
-                    )
-                }
-
-                MonthSpendCard(
+        // The budget arrives after first composition; showing either card before then would flash
+        // "Set a monthly budget" at a user who already has one.
+        if (state.budgetLoaded && !state.isLoading) {
+            val pace = state.pace
+            if (pace != null) {
+                HomeBudgetRingCard(pace = pace)
+            } else {
+                HomeNoBudgetCard(
                     monthLabel = state.monthLabel,
                     monthSpend = state.monthSpend,
-                    budgetSummary = state.budgetSummary,
-                    monthDelta = state.monthDelta,
-                    showEmptyHint = state.showEmptyHint && !state.isLoading,
-                    showSparkline = !state.isEmpty && state.sparklinePoints.size >= 2,
-                    sparklinePoints = state.sparklinePoints,
+                    onSetBudget = onSetBudget.takeUnless { state.isEmpty },
                 )
-
-                state.activeEvent?.let { event ->
-                    HomeActiveEventCard(
-                        event = event,
-                        onClick = { onActiveEventClick(event.eventId) },
-                    )
-                }
             }
+        }
 
-            HomeQuickAccessSection(
-                showCustomize = !state.isEmpty,
-                onCustomize = onCustomizeQuickAccess,
-                onReportsClick = onReportsClick,
-                onDebtClick = onDebtClick,
-                onSplitClick = onSplitClick,
-                onEventsClick = onEventsClick,
-                visibleTiles = visibleTiles,
-                modifier = Modifier.padding(top = dimens.space24),
+        weekSlot?.invoke()
+
+        state.activeEvent?.let { event ->
+            HomeActiveEventCard(
+                event = event,
+                onClick = { onActiveEventClick(event.eventId) },
             )
         }
+
+        HomeQuickAccessSection(
+            showCustomize = !state.isEmpty,
+            onCustomize = onCustomizeQuickAccess,
+            onReportsClick = onReportsClick,
+            onDebtClick = onDebtClick,
+            onSplitClick = onSplitClick,
+            onEventsClick = onEventsClick,
+            visibleTiles = visibleTiles,
+        )
     }
 }
 
@@ -293,6 +308,7 @@ private fun HomeHeader(
     onNotificationsClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val greetingPrefix =
@@ -302,37 +318,29 @@ private fun HomeHeader(
         }
 
     Row(
-        // Canvas gives Home's header extra bottom padding (58px vs the ~16-24px other flat/
-        // gradient headers use) specifically to reserve room for the spend card floating up into
-        // it — without this, the card's -30dp float (below) lands on top of this greeting text
-        // instead of leaving a gap beneath it.
-        modifier = modifier.fillMaxWidth().padding(bottom = dimens.space26),
+        modifier = modifier.fillMaxWidth().padding(top = dimens.space14),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f).padding(top = dimens.space4)) {
             if (dateLabel.isNotBlank()) {
                 Text(
                     text = dateLabel.uppercase(),
                     style = typography.eyebrow,
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = colors.primaryText,
                 )
             }
             if (greetingName.isNotBlank()) {
                 HeroGreeting(
                     name = greetingName,
                     prefix = greetingPrefix,
-                    prefixColor = Color.White,
-                    emphasisColor = Color.White,
-                    // space2 — matches the canvas VBHeader's marginTop:2 between eyebrow and title.
-                    modifier = Modifier.padding(top = dimens.space2),
+                    prefixColor = colors.onPrimaryTint,
+                    emphasisColor = colors.onPrimaryTint,
+                    modifier = Modifier.padding(top = dimens.space6),
                 )
             }
         }
-        // proIconClickable already enforces a >=48dp touch target internally — an explicit
-        // .size(touchTargetMin) here forced the *visible* circle to that same 48dp, making it
-        // bigger than it needs to look. Keep the tap target accessible but shrink the circle
-        // itself by sizing only the inner visual layer.
+        // proIconClickable keeps the 48dp touch target; the visible circle is the canvas's 44dp.
         Box(
             modifier = Modifier.proIconClickable(onClick = onNotificationsClick),
             contentAlignment = Alignment.Center,
@@ -340,153 +348,22 @@ private fun HomeHeader(
             Box(
                 modifier =
                     Modifier
-                        .size(dimens.buttonSmallHeight)
+                        .size(dimens.space44)
                         .clip(CircleShape)
-                        .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)), CircleShape)
-                        .background(Color.White.copy(alpha = 0.14f)),
+                        .border(BorderStroke(1.dp, colors.line), CircleShape)
+                        .background(colors.surface),
                 contentAlignment = Alignment.Center,
             ) {
                 ProIcon(
                     glyph = ProIconGlyph.Bell,
                     contentDescription = stringResource(R.string.notifications),
-                    tint = Color.White,
+                    tint = colors.onPrimaryTint,
                     size = dimens.iconInline,
                 )
             }
         }
     }
 }
-
-@Composable
-private fun MonthSpendCard(
-    monthLabel: String,
-    monthSpend: String,
-    budgetSummary: com.arduia.expense.ui.preview.HomeBudgetSummaryState?,
-    monthDelta: String?,
-    showEmptyHint: Boolean,
-    showSparkline: Boolean,
-    sparklinePoints: List<Float> = emptyList(),
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val cardShape = ProExpenseTheme.shapes.heroCard
-    val cardElevation = ProExpenseTheme.elevation.heroCard.firstOrNull()
-    val periodLabel =
-        if (monthLabel.isNotBlank()) {
-            stringResource(R.string.home_spent_period, monthLabel.uppercase())
-        } else {
-            stringResource(R.string.home_spend_this_month)
-        }
-
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .then(
-                    if (cardElevation != null) {
-                        Modifier.shadow(
-                            elevation = cardElevation.blur,
-                            shape = cardShape,
-                            spotColor = cardElevation.color,
-                            ambientColor = cardElevation.color,
-                        )
-                    } else {
-                        Modifier
-                    },
-                ).clip(cardShape)
-                .border(BorderStroke(1.dp, colors.line), cardShape)
-                .background(colors.surface)
-                .padding(dimens.cardPadding),
-    ) {
-        Text(
-            text = periodLabel,
-            style = typography.eyebrow,
-            color = colors.onSurfaceVariant,
-        )
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = dimens.space4),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = tagLeadingCurrency(monthSpend, colors.tag, typography.summaryAmount.fontSize),
-                style = typography.summaryAmount,
-                color = colors.onSurface,
-            )
-            if (showSparkline) {
-                SpendSparkline(
-                    points = sparklinePoints,
-                    modifier =
-                        Modifier
-                            .width(86.dp)
-                            .height(40.dp),
-                )
-            }
-        }
-        if (budgetSummary != null) {
-            Text(
-                text = "${budgetSummary.statusLabel} · ${budgetSummary.spentLabel} ${budgetSummary.budgetLabel}",
-                style = typography.bodyMedium,
-                color = if (budgetSummary.isOverBudget) colors.danger else colors.onSurfaceMuted,
-                modifier = Modifier.padding(top = dimens.space6),
-            )
-        }
-        when {
-            monthDelta != null -> {
-                val isIncrease = monthDelta.startsWith("+")
-                val deltaText = monthDelta.removePrefix("+").removePrefix("-")
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(dimens.space4),
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = dimens.space6),
-                ) {
-                    Text(
-                        text = if (isIncrease) "↑" else "↓",
-                        style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isIncrease) colors.danger else colors.success,
-                    )
-                    Text(
-                        text = deltaText,
-                        style = typography.caption,
-                        color = if (isIncrease) colors.danger else colors.success,
-                    )
-                }
-            }
-            showEmptyHint -> {
-                Text(
-                    text = stringResource(R.string.home_empty_hint),
-                    style = typography.body,
-                    color = colors.onSurfaceMuted,
-                    modifier = Modifier.padding(top = dimens.space6),
-                )
-            }
-        }
-    }
-}
-
-// Canvas shrinks the leading currency symbol (tag/gold) to roughly half the digit size on Home's
-// hero amounts, leaving the digits in the default ink color — a non-digit leading character is
-// assumed to be the symbol.
-private fun tagLeadingCurrency(
-    amount: String,
-    tagColor: Color,
-    baseFontSize: androidx.compose.ui.unit.TextUnit,
-): androidx.compose.ui.text.AnnotatedString =
-    androidx.compose.ui.text.buildAnnotatedString {
-        if (amount.isNotEmpty() && !amount[0].isDigit()) {
-            withStyle(
-                SpanStyle(color = tagColor, fontSize = baseFontSize * CURRENCY_SYMBOL_SCALE),
-            ) { append(amount[0]) }
-            append(amount.substring(1))
-        } else {
-            append(amount)
-        }
-    }
 
 private val HomeEventIconSize = 28.dp
 private val HomeEventIconShape = RoundedCornerShape(9.dp)
@@ -515,7 +392,6 @@ private fun HomeActiveEventCard(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val cardShape = ProExpenseTheme.shapes.heroCard
-    val cardElevation = ProExpenseTheme.elevation.heroCard.firstOrNull()
     val accent =
         if (event.isOverBudget) {
             HomeEventAccent(colors.danger, colors.danger, colors.dangerTint)
@@ -527,18 +403,8 @@ private fun HomeActiveEventCard(
         modifier =
             modifier
                 .fillMaxWidth()
-                .then(
-                    if (cardElevation != null) {
-                        Modifier.shadow(
-                            elevation = cardElevation.blur,
-                            shape = cardShape,
-                            spotColor = cardElevation.color,
-                            ambientColor = cardElevation.color,
-                        )
-                    } else {
-                        Modifier
-                    },
-                ).clip(cardShape)
+                .proCardShadow(cardShape)
+                .clip(cardShape)
                 .border(BorderStroke(1.dp, colors.line), cardShape)
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = cardShape, scaleOnPress = false)
@@ -677,45 +543,6 @@ private fun HomeEventAmountRow(
 }
 
 @Composable
-private fun SpendSparkline(
-    points: List<Float>,
-    modifier: Modifier = Modifier,
-) {
-    val lineColor = ProExpenseTheme.colors.primary
-    androidx.compose.foundation.Canvas(modifier = modifier) {
-        if (points.size < 2) return@Canvas
-        val maxValue = points.max()
-        val minValue = points.min()
-        val range = (maxValue - minValue).coerceAtLeast(1f)
-        val stepX = size.width / (points.size - 1)
-
-        fun pointAt(index: Int): androidx.compose.ui.geometry.Offset {
-            val normalized = (points[index] - minValue) / range
-            return androidx.compose.ui.geometry
-                .Offset(stepX * index, size.height - normalized * size.height)
-        }
-
-        val path =
-            Path().apply {
-                moveTo(pointAt(0).x, pointAt(0).y)
-                for (index in 1 until points.size) {
-                    lineTo(pointAt(index).x, pointAt(index).y)
-                }
-            }
-        drawPath(
-            path = path,
-            color = lineColor,
-            style = Stroke(width = 2.5f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
-        )
-        drawCircle(
-            color = lineColor,
-            radius = 4f,
-            center = pointAt(points.size - 1),
-        )
-    }
-}
-
-@Composable
 private fun HomeQuickAccessSection(
     showCustomize: Boolean,
     onCustomize: () -> Unit,
@@ -798,37 +625,6 @@ private fun HomeEmptyContent(
         addHintSuffix = stringResource(R.string.home_empty_tap_add_suffix),
         modifier = modifier,
     )
-}
-
-@Composable
-private fun HomeRecentHeader(
-    onSeeAll: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(bottom = dimens.space10),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.recent_section),
-            style = typography.eyebrow,
-            color = colors.onSurface,
-        )
-        ProTextAction(
-            text = stringResource(R.string.see_all),
-            onClick = onSeeAll,
-            style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.primaryText,
-        )
-    }
 }
 
 @Preview(

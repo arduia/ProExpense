@@ -137,5 +137,39 @@
     <string name="notifications_empty_body">需要你关注的内容会显示在这里。</string>
     <string name="notifications_back_to_home">返回首页</string>
     <string name="notifications_permission_denied">请在系统设置中允许通知以开启此功能。</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <plurals name="home_ring_percent_used">
+        <item quantity="other">已使用本月预算的 %1$d%%</item>
+    </plurals>
+    <string name="home_safe_to_spend_eyebrow">可安全花费</string>
+    <string name="home_over_budget_eyebrow">超出预算</string>
+    <string name="home_per_day_suffix">/天</string>
+    <string name="home_over_suffix">" 超支"</string>
+    <string name="home_left_of_budget">剩余 %1$s / %2$s</string>
+    <string name="home_spent_of_budget">%1$s / %2$s</string>
+    <string name="home_detail_joiner">%1$s · %2$s</string>
+    <string name="home_last_day_of_month">最后一天</string>
+    <plurals name="home_days_to_go">
+        <item quantity="other">还剩 %1$d 天</item>
+    </plurals>
+    <string name="home_spent_this_month_caption">本月支出</string>
+    <string name="home_set_budget_title">设置每月预算</string>
+    <string name="home_set_budget_body">可选。查看每天可以安全花费多少。</string>
+    <string name="home_set_budget_action">设置预算</string>
+    <string name="home_this_week">本周</string>
+    <string name="home_week_bar_description">%1$s, %2$s</string>
+    <string name="home_day_total_entries">%1$s · %2$s</string>
+    <plurals name="home_entries">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
+    <string name="home_pace_over">超出每日安全额度 %2$s %1$s</string>
+    <string name="home_pace_on">正好符合每日安全额度 %1$s</string>
+    <string name="home_why_show">为什么？</string>
+    <string name="home_why_hide">隐藏</string>
+    <string name="home_why_callout_today">%1$s %2$s 占今天的 %3$d%%。</string>
+    <string name="home_why_callout_day">%1$s %2$s 占当天的 %3$d%%。</string>
+    <string name="home_biggest_first">金额从大到小</string>
+    <string name="home_nothing_logged">无记录</string>
+    <string name="home_add_entry">添加</string>
 </resources>
 

@@ -8,7 +8,6 @@
     <string name="statistics">Statistics</string>
     <string name="free">Free</string>
     <string name="home">Home</string>
-    <string name="home_empty_hint">No spending logged yet this month</string>
     <string name="expenses_in_this_week">Expenses in this Week</string>
     <string name="mmk">MMK</string>
     <string name="date">Date</string>
@@ -148,13 +147,10 @@
     <string name="home_greeting">Hi, %1$s</string>
     <string name="home_greeting_prefix">"Hi, "</string>
     <string name="home_welcome_prefix">"Welcome, "</string>
-    <string name="home_spend_this_month">Spent this month</string>
-    <string name="home_spent_period">SPENT · %1$s</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
     <string name="home_date_header">WED · MAY 25</string>
     <string name="quick_access_section">QUICK ACCESS</string>
     <string name="customize">Customize</string>
-    <string name="see_all">See all</string>
     <string name="notifications">Notifications</string>
     <string name="notifications_empty_title">No notifications yet</string>
     <string name="notifications_empty_body">Anything that needs your attention will show up here.</string>
@@ -175,7 +171,6 @@
     <string name="home_log_first_expense">Log your first expense</string>
     <string name="home_empty_tap_add_prefix">or tap </string>
     <string name="home_empty_tap_add_suffix"> below</string>
-    <string name="recent_section">RECENT</string>
 
     <!-- Journal -->
     <string name="journal">Journal</string>
@@ -287,5 +282,42 @@
     <!-- Category list -->
     <string name="home_today_section">Today</string>
     <string name="notifications_permission_denied">Allow notifications in system settings to turn this on.</string>
+    <string name="home_ring_percent">%1$d%%</string>
+    <plurals name="home_ring_percent_used">
+        <item quantity="one">%1$d percent of this month\'s budget used</item>
+        <item quantity="other">%1$d percent of this month\'s budget used</item>
+    </plurals>
+    <string name="home_safe_to_spend_eyebrow">Safe to spend</string>
+    <string name="home_over_budget_eyebrow">Over budget</string>
+    <string name="home_per_day_suffix">/day</string>
+    <string name="home_over_suffix">" over"</string>
+    <string name="home_left_of_budget">%1$s left of %2$s</string>
+    <string name="home_spent_of_budget">%1$s of %2$s</string>
+    <string name="home_detail_joiner">%1$s · %2$s</string>
+    <string name="home_last_day_of_month">last day</string>
+    <plurals name="home_days_to_go">
+        <item quantity="one">%1$d day to go</item>
+        <item quantity="other">%1$d days to go</item>
+    </plurals>
+    <string name="home_spent_this_month_caption">spent this month</string>
+    <string name="home_set_budget_title">Set a monthly budget</string>
+    <string name="home_set_budget_body">Optional. See how much is safe to spend each day.</string>
+    <string name="home_set_budget_action">Set budget</string>
+    <string name="home_this_week">This week</string>
+    <string name="home_week_bar_description">%1$s, %2$s</string>
+    <string name="home_day_total_entries">%1$s · %2$s</string>
+    <plurals name="home_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="home_pace_over">%1$s over your %2$s/day safe pace</string>
+    <string name="home_pace_on">Right on your %1$s/day safe pace</string>
+    <string name="home_why_show">Why?</string>
+    <string name="home_why_hide">Hide</string>
+    <string name="home_why_callout_today">%1$s %2$s is %3$d%% of today.</string>
+    <string name="home_why_callout_day">%1$s %2$s is %3$d%% of that day.</string>
+    <string name="home_biggest_first">Biggest first</string>
+    <string name="home_nothing_logged">Nothing logged</string>
+    <string name="home_add_entry">Add</string>
 </resources>
 

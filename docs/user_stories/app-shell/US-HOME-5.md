@@ -86,6 +86,30 @@ selected day. These rules make the numbers predictable and testable.
 **When** the user asks why
 **Then** the biggest entry is named with its share of the day, 67% (rounded to a whole percent)
 
+### Scenario 9 — This week's chart
+
+**Given** today is Wednesday and the week starts on Monday
+**When** Home shows the week chart
+**Then** Monday to Sunday are shown, today is selected, Thursday to Sunday are shown empty and cannot be selected, and each bar is scaled to the week's largest day
+
+### Scenario 10 — Selected day's entries
+
+**Given** a selected day with expenses and an income entry
+**When** Home lists that day
+**Then** the entries are shown most recent first, and the day total counts expenses only
+
+### Scenario 11 — No budget invitation
+
+**Given** no monthly budget is set
+**When** the user taps Set budget on Home
+**Then** the Monthly budget screen opens, and saving a budget returns to Home showing the ring
+
+### Scenario 12 — No invitation on first run
+
+**Given** no monthly budget is set and nothing has been logged yet
+**When** Home opens
+**Then** it shows the month total ($0) without the Set budget invitation, so "Log your first expense" is the only primary action
+
 ---
 
 ## Functional Requirements
