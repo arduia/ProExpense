@@ -286,6 +286,18 @@ private fun buildPeriodState(
 private const val DAY_MILLIS = 86_400_000L
 private const val WEEK_DAYS = 7
 
+/** Local midnights from [startEpochMillis]; a DST day is 23h or 25h long. */
+private fun localDayStarts(
+    startEpochMillis: Long,
+    days: Int,
+): List<Long> {
+    val calendar = Calendar.getInstance().apply { timeInMillis = startEpochMillis }
+    return List(days) { index ->
+        if (index > 0) calendar.add(Calendar.DAY_OF_MONTH, 1)
+        calendar.timeInMillis
+    }
+}
+
 /** Bar heights (0..1 of the busiest day) for a week window; empty for months. */
 private fun weekBars(
     records: List<com.arduia.expense.domain.FinanceRecord>,
@@ -293,7 +305,11 @@ private fun weekBars(
 ): List<Float> {
     val spanDays = ((window.endEpochMillis - window.startEpochMillis + DAY_MILLIS / 2) / DAY_MILLIS).toInt()
     val totals =
-        if (spanDays == WEEK_DAYS) expenseTotalsPerDay(records, window.startEpochMillis, WEEK_DAYS) else emptyList()
+        if (spanDays == WEEK_DAYS) {
+            expenseTotalsPerDay(records, localDayStarts(window.startEpochMillis, WEEK_DAYS), window.endEpochMillis)
+        } else {
+            emptyList()
+        }
     val max = totals.maxOrNull() ?: 0L
     return if (max > 0L) totals.map { it.toFloat() / max } else emptyList()
 }

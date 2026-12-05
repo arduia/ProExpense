@@ -1,10 +1,12 @@
 {
-  "title": "Screen redesigns, part 1: accessible tokens, Splash, Home and Add expense",
-  "summary": "First part of the screen-redesign plan (phases 0–3 of 11). Introduces accessible colour, text-size and touch-target tokens, rebuilds Splash and Home to the stable canvas designs (budget ring, safe-per-day pace, tappable week chart with a 'why', budget invitation), and makes Add expense follow each currency's minor unit with a keypad that fits short phones. Journal, Events, Debt, Shared costs, Categories/Reports, More and PIN follow in later phases.",
+  "title": "Screen redesigns: accessible tokens, Splash, Home, Add expense, Journal, Events, More and Reports",
+  "summary": "Implements the screen-redesign plan (phases 0–10). Introduces accessible colour, text-size and touch-target tokens; rebuilds Splash and Home to the stable canvas designs (budget ring, safe-per-day pace, tappable week chart with a 'why', budget invitation); makes Add expense follow each currency's minor unit. Phases 4–10 move Journal (week strip, search mode, empty day), Events (ring grid with Active/Past/All, ring summary on detail), More (toggles card, tools grid) and Reports (day bars for a week) onto one light tint header. Debt, Shared costs, Categories and PIN were checked against the canvas and needed no structural change.",
   "impact": [
     "Theme token changes (colours, 12sp floor, 48dp targets) shift every screen slightly; all baselines were re-recorded and reviewed.",
     "Shared CategoryChip, NumericKeypad and text-action changes affect screens beyond Home and Add expense.",
-    "Toggle-off debts no longer appear in Home's lists."
+    "Toggle-off debts no longer appear in Home's lists.",
+    "Journal, Events and More now share ProTintHeader/ProPercentRing from ui/design; ProPercentRing grows with large text, so screens that use it can get a slightly larger ring.",
+    "Picking a day in the Journal week strip sets the existing date-range filter, so the date-range sheet and chip reflect the same state."
   ],
   "files": {
     ".claude/settings.json": {
@@ -196,7 +198,8 @@
       "summary": "Adds Home dashboard strings; removes five strings only the old Home used.",
       "changes": [
         "New home_* strings and plurals (ring, pace, why, week, no-budget).",
-        "Adds more_budget_save; removes home_empty_hint, home_spend_this_month, home_spent_period, see_all, recent_section."
+        "Adds more_budget_save; removes home_empty_hint, home_spend_this_month, home_spent_period, see_all, recent_section.",
+        "Adds more_tools and more_privacy_note."
       ],
       "verdict": "ok",
       "judgment": [
@@ -208,7 +211,8 @@
       "changes": [
         "Translates all 28 new Home keys and more_budget_save.",
         "Removes the same five unused strings.",
-        "Russian plurals use one/few/many/other."
+        "Russian plurals use one/few/many/other.",
+        "Adds More tools and privacy-note strings."
       ],
       "verdict": "concern",
       "judgment": [
@@ -320,9 +324,12 @@
       ]
     },
     "feature/eventbudget/**": {
-      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "summary": "Event previews, strings (my, th), detail tint and the primaryText recolour.",
       "changes": [
-        "Links and amounts to primaryText."
+        "Accessible primaryText recolour.",
+        "previewEventList with left/over/closed cards.",
+        "New filter, card and ring strings in values, my and th.",
+        "Event detail gets the header tint."
       ],
       "verdict": "ok",
       "judgment": [
@@ -330,9 +337,11 @@
       ]
     },
     "feature/history/**": {
-      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "summary": "Journal previews, strings (my, th) and the primaryText recolour; main files listed separately.",
       "changes": [
-        "Edit link to primaryText."
+        "Edit link to primaryText.",
+        "Week and empty-day preview data.",
+        "New strings for week arrows, search and empty day in values, my and th."
       ],
       "verdict": "ok",
       "judgment": [
@@ -737,7 +746,7 @@
       ]
     },
     "docs/user_stories/**": {
-      "summary": "Stories updated before tests: Home pace/week, decimals, conversion rounding.",
+      "summary": "Stories updated before tests: Home pace/week, decimals, rounding, Journal week strip, Reports day bars.",
       "changes": [
         "US-HOME-5 scenarios 9–12; US-LOG-2 Scenario 4; US-CUR-4 rounding FR."
       ]
@@ -752,6 +761,269 @@
       "summary": "Lint retrospective rows for palette MagicNumber and MissingTranslation.",
       "changes": [
         "Adds a palette MagicNumber row; lists all five app locales for MissingTranslation."
+      ]
+    },
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalWeek.kt": {
+      "summary": "New week maths for the Journal strip: Monday start, shifting, single-day ranges.",
+      "changes": [
+        "Adds JournalWeek with weekStart, days, shiftWeeks, canGoForward, utcMidnightMillis, dateOfUtcMillis, selectedDay and toggle.",
+        "A single day is the range (UTC midnight, same midnight), the date picker's contract."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Pure commonMain logic with 7 tests covering the US-HIS-8 Scenario 4–5 rules.",
+        "UTC-midnight keys match JournalDateRangeSameDayTest, so the sheet and strip agree."
+      ]
+    },
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalWeekTest.kt": {
+      "summary": "Tests for JournalWeek (7), traced to US-HIS-8 Scenarios 4–5.",
+      "changes": [
+        "Covers Monday start, 7 days, shifting, no forward from the current week, toggle on/off and selectedDay."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Backbone and key invariants covered; edge of Sunday→Monday included."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {
+      "summary": "New week strip card: arrows, weekday letters, selected-day pill, today dot.",
+      "changes": [
+        "Previous/next week arrows; next disabled on the current week.",
+        "Future days disabled; selected day uses the primary fill.",
+        "Each day has a Tab role, selected state and a date content description."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "48dp targets, semantics and disabled future days match the spec.",
+        "No per-day \"has entries\" dots — canvas deviation, no data source yet."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {
+      "summary": "Journal list on the tint header with week strip, search mode and empty-day state.",
+      "changes": [
+        "Search and Calendar circle buttons; search opens a focused search mode, back closes it.",
+        "Week strip and chips scroll with the list when there are rows.",
+        "Empty picked day shows \"Nothing logged on <day>\" with Add.",
+        "Rows are segmented cards."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Auditor High fixed: fixed strip and chips squeezed the list in landscape/200% text; they are now the first list item.",
+        "Range chip hidden when the range is just the picked day, avoiding two signals for one filter."
+      ],
+      "critical": true,
+      "review": "Check search mode back handling and that the strip/chips scroll correctly with infinite load."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {
+      "summary": "Wires the week strip to the date-range filter and keeps the shown week saveable.",
+      "changes": [
+        "today parameter (defaults to the system date).",
+        "weekStartEpochDays held in rememberSaveable.",
+        "Day tap calls onDateRangeChange with JournalWeek.toggle."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Reuses the existing date-range state rather than a second filter.",
+        "Week follows rememberSaveable across rotation."
+      ]
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventBudgetListScreen.kt": {
+      "summary": "Events list as a 2-column ring grid with Active/Past/All filter and a New event tile.",
+      "changes": [
+        "Tint header; filter chips held in rememberSaveable.",
+        "Dashed \"New event\" tile replaces the header New pill.",
+        "Removed status chips and the old gradient button."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Scrolls with nav-shell bottom inset; stress renders at 200% and landscape are complete.",
+        "EventDuplicateNameTest updated to open the form from the tile."
+      ]
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventsFlow.kt": {
+      "summary": "Drops active/over counts; feeds left/over/closed labels and detail ring captions.",
+      "changes": [
+        "toCardState sets remainingLabel, isClosed and closed-on date.",
+        "Detail summary gets percentLabel and ringCaption."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Formatting stays in the flow; percent rounding uses a named constant."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreHubScreen.kt": {
+      "summary": "More hub on the tint header: privacy note, toggles card, tools grid, settings list.",
+      "changes": [
+        "Toggle settings grouped in one card first.",
+        "Tools in a 3-column tile grid (2 columns at ≥150% text).",
+        "Old overlapping gradient header removed."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Auditor Medium fixed: tool names broke mid-word at 200%.",
+        "Scrolls with nav-shell inset; landscape render complete."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/events/EventDuplicateNameTest.kt": {
+      "summary": "Opens the create form from the new \"New event\" tile.",
+      "changes": [
+        "Clicks \"New event\" instead of the removed \"New\" pill."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same assertion; only the entry point changed."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {
+      "summary": "Journal baselines pass the week strip; adds the empty picked-day state.",
+      "changes": [
+        "journal_list and dark pass previewJournalWeek.",
+        "New journal_empty_day test."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers the new states in light and dark."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {
+      "summary": "New stress renders: Journal, Events, More, Reports at 130%/200% text on 360×640 and 844×390.",
+      "changes": [
+        "12 Roborazzi tests used by the product audit."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Locks in the auditor fixes (scrolling strip, ring growth, 2-column tools)."
+      ]
+    },
+    "feature/reports/detekt-baseline-*.xml": {
+      "summary": "Baselines the Reports preview fixtures for the week bars.",
+      "changes": [
+        "Adds MagicNumber entries for preview bar heights; re-keys changed signatures."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only preview data and signature re-keys; the line-length and return-count findings were fixed in code."
+      ],
+      "critical": true,
+      "review": "Check no non-preview finding was baselined."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCase.kt": {
+      "summary": "Adds per-day expense totals for a period (dailyCents).",
+      "changes": [
+        "ReportPeriodResult.dailyCents; empty periods get zeros.",
+        "New expenseTotalsPerDay(records, start, days).",
+        "expenseTotalsPerDay overload taking local day starts, so DST days keep their own records."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Days follow the caller's local midnights; covered by a 23h-day test.",
+        "Income excluded; empty period gives zeros."
+      ],
+      "critical": true,
+      "review": "Check income is excluded and the day-start overload is used for the week bars.",
+      "resolved": [
+        "Buckets were fixed 24h slices, so in a DST week a record near midnight landed in the neighbouring day; now bucketed by local day starts from the Android entry (verifyAll green)."
+      ]
+    },
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCaseTest.kt": {
+      "summary": "Three tests for per-day totals (incl. a 23h DST day), traced to US-REP-4 Scenario 4.",
+      "changes": [
+        "invoke_bucketsExpensesPerDayOfThePeriod.",
+        "invoke_emptyPeriod_hasAZeroForEveryDay.",
+        "expenseTotalsPerDay_shortDstDay_keepsLateRecordOnThatDay."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Backbone, empty case and the DST invariant covered."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {
+      "summary": "Builds normalised week bars when the period is exactly 7 days.",
+      "changes": [
+        "weekBars uses expenseTotalsPerDay over all 7 days, scaled by the max.",
+        "localDayStarts builds 7 local midnights with Calendar for the bars."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Uses all 7 days, not only elapsed ones, so the current week shows empty future bars."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsScreen.kt": {
+      "summary": "Shows a week-bars card instead of the donut for a 7-day period.",
+      "changes": [
+        "ReportsWeekBarsCard: eyebrow, total, 7 bars, weekday letters."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Renders at 200% text and landscape; donut kept for other periods."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportsPreviewData.kt": {
+      "summary": "Adds dailyBars to the UI state and week preview data.",
+      "changes": [
+        "dailyBars defaults to empty.",
+        "previewReportsWeekly gets a period start and 7 bars."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Preview-only data; default keeps other callers unchanged."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetCard.kt": {
+      "summary": "Adds EventRingCard and remaining/closed fields to EventBudgetCardState.",
+      "changes": [
+        "remainingLabel, isClosed, spentPercent.",
+        "Ring colour: muted closed, danger >10% over, warning over, primary otherwise."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "New fields default, so existing callers compile unchanged."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetSummaryCard.kt": {
+      "summary": "Event detail summary becomes ring + remaining with Spent/Budget tiles.",
+      "changes": [
+        "88dp ring, remaining amount, two stat tiles; old 8dp bar removed."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Over-budget and final states keep their notices."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PercentRing.kt": {
+      "summary": "New ProPercentRing; grows to fit its label at large text.",
+      "changes": [
+        "Arc from 12 o'clock; optional caption.",
+        "ringSquare layout sizes the ring to the label diagonal plus stroke."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Auditor Medium fixed: label spilled at 200%.",
+        "Uses intrinsics, single measure."
+      ],
+      "critical": true,
+      "review": "Shared component — check the ring size is unchanged at 100% text on Home and Events."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TintHeader.kt": {
+      "summary": "New shared tint header, header wash and 44dp circle button.",
+      "changes": [
+        "proHeaderTint gradient, ProTintHeader eyebrow/title/actions, ProHeaderCircleButton with 48dp target."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Tokens only; light and dark previews."
+      ],
+      "critical": true,
+      "review": "Shared design-system component used by Journal, Events and More — check dark contrast."
+    },
+    "shared/src/androidMain/res/drawable/ic_search.xml": {
+      "summary": "Fixes the search icon path so the handle draws.",
+      "changes": [
+        "Arc and handle in absolute coordinates."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Also changes the icon in Profile currency search baselines (re-recorded)."
       ]
     }
   }

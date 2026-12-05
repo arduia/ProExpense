@@ -164,4 +164,21 @@ class GenerateReportPeriodUseCaseTest {
 
         assertEquals(List(7) { 0L }, result.dailyCents)
     }
+
+    // US-REP-4 Scenario 4: days follow local midnights, so a 23h DST day keeps its late records.
+    @Test
+    fun expenseTotalsPerDay_shortDstDay_keepsLateRecordOnThatDay() {
+        val hour = 3_600_000L
+        val dayStarts = listOf(0L, 23 * hour, 47 * hour)
+        val records =
+            listOf(
+                record("r1", "food", 400, recordedAtEpochMillis = 22 * hour + 30),
+                record("r2", "food", 600, recordedAtEpochMillis = 23 * hour + 30),
+                record("r3", "food", 200, recordedAtEpochMillis = 70 * hour),
+            )
+
+        val totals = expenseTotalsPerDay(records, dayStarts, endEpochMillis = 71 * hour)
+
+        assertEquals(listOf(400L, 600L, 200L), totals)
+    }
 }

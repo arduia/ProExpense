@@ -73,6 +73,7 @@ Open product questions use the documented defaults until the user answers: safe-
 | Ring label at large text | `ProPercentRing` grows to the label's diagonal | Fixed size — the label spilled out of the ring at 200% |
 | More tools | 3-column tile grid; 2 columns at ≥150% text | Always 3 — names broke mid-word at 200% |
 | Reports week | 7 day bars when the period is exactly 7 days (`expenseTotalsPerDay`) | Donut for every period — canvas shows bars for a week |
+| Reports day buckets | Local midnights from Calendar (androidMain) passed to commonMain | Fixed 24h slices — wrong day in DST weeks (fixed in the review auto-resolve pass) |
 | Event create | Kept as a bottom sheet | Canvas full-screen create with presets — deviation, left for a follow-up |
 | Debt, Shared costs, Categories, PIN | Checked against the canvas; no structural change | Already matched after the Phase 0+1 token pass |
 
@@ -95,7 +96,6 @@ Write `n/a` for changes with no logic or unit-test surface (docs, config, build 
 
 ## Risks and unverified items
 
-- Reports week bars bucket by 24h from the period start; in a week with a DST change a record near midnight can land in the neighbouring day.
 - Journal week strip has no per-day "has entries" dots (no data source yet); Event detail has no "By category" bar. Both are canvas deviations.
 - Event create stays a bottom sheet (canvas: full screen with presets).
 

@@ -110,13 +110,28 @@ fun expenseTotalsPerDay(
     records: List<FinanceRecord>,
     periodStartEpochMillis: Long,
     days: Int,
+): List<Long> =
+    expenseTotalsPerDay(
+        records = records,
+        dayStartsEpochMillis = List(days.coerceAtLeast(0)) { periodStartEpochMillis + it * DAY_MILLIS },
+        endEpochMillis = periodStartEpochMillis + days.coerceAtLeast(0) * DAY_MILLIS,
+    )
+
+/**
+ * Expense totals per day where each day starts at the matching [dayStartsEpochMillis] entry (ascending
+ * local midnights, so a 23h or 25h DST day keeps its own records) and the last day ends at [endEpochMillis].
+ */
+fun expenseTotalsPerDay(
+    records: List<FinanceRecord>,
+    dayStartsEpochMillis: List<Long>,
+    endEpochMillis: Long,
 ): List<Long> {
-    val totals = LongArray(days.coerceAtLeast(0))
-    val end = periodStartEpochMillis + totals.size * DAY_MILLIS
+    val totals = LongArray(dayStartsEpochMillis.size)
+    val start = dayStartsEpochMillis.firstOrNull() ?: return emptyList()
     records
-        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in periodStartEpochMillis until end }
+        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in start until endEpochMillis }
         .forEach { record ->
-            val index = ((record.recordedAtEpochMillis - periodStartEpochMillis) / DAY_MILLIS).toInt()
+            val index = dayStartsEpochMillis.indexOfLast { it <= record.recordedAtEpochMillis }
             totals[index] += record.homeCurrencyMoney.amount.valueInCents
         }
     return totals.toList()
