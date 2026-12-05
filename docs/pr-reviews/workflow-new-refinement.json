@@ -7,7 +7,7 @@
     "/pipeline runs: gates are now stage 1 (requirement + design), stage 3 (technical solution + final design report) and final; stage 2 never pauses and `audit: design` no longer means anything. Runs already in flight keep their recorded configuration."
   ],
   "security": {
-    "pin-lock": {
+    "access-control": {
       "status": "untouched"
     },
     "data-export": {

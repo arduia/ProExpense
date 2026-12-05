@@ -29,12 +29,6 @@ elif [ "${status}" = "existing" ]; then
   context="Android SDK is configured at ${sdk_root}. Gradle verification is available."
 fi
 
-tracker=""
-if [ -x "${SCRIPT_DIR}/../../scripts/work-tracker.sh" ]; then
-  tracker="$("${SCRIPT_DIR}/../../scripts/work-tracker.sh" show 2>/dev/null || true)"
-fi
-export WORK_TRACKER_TEXT="${tracker}"
-
 python3 - <<PY
 import json
 import os
@@ -49,9 +43,6 @@ payload = {
     }
 }
 context = """${context}"""
-tracker = os.environ.get("WORK_TRACKER_TEXT", "")
-if tracker:
-    context = (context + "\n\n" + tracker).strip()
 if context:
     payload["additional_context"] = context
 print(json.dumps(payload))

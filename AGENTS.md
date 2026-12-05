@@ -152,69 +152,50 @@ roadmap: `docs/ios_compatibility_plan.md`. Rules that apply now:
 
 ---
 
-## Development Workflow — 8-Step Gate System
+## Development Workflow — central `agw` plugin + project gates
 
-Authoritative workflow. Each step is **gate-first**: if the gate already holds, mark ✅ and skip.
-**Never skip a gate that fails.**
+The generic 8-step gate system (plan mode, **session work tracker**, branching, push, **PR review
+report**, **close-out / Workflow status block**, retrospective) is maintained centrally in the private
+**AgenticWorkflows** repository and delivered by the **`agw`** Claude Code plugin. Read
+its `workflow/WORKFLOW.md` in full before acting (the session-start hook prints its path), and use its
+tools from this repo: `work-tracker new|show|check`, `pr-review-sheet`, `pipeline-review`, plus
+`/agw:pipeline`, `/agw:design-spec-refinement`, `/agw:code-review`.
 
-### Plan Mode & Model Selection Workflow
+Install once per clone (committing `enabledPlugins` does not download it; the repo is private, so git
+credentials with read access to `arduia/AgenticWorkflows` are needed):
 
-When a task requires planning:
+```bash
+claude plugin marketplace add arduia/AgenticWorkflows
+claude plugin install agw@agentic-workflows --scope project
+```
 
-1. **Agent enters plan mode** and designs an implementation approach
-2. **User reviews and approves the plan** (using ExitPlanMode)
-3. **Session pauses for model selection** — agent asks user which AI model to use for implementation
-4. **User selects model** (e.g., Haiku for straightforward impl, Opus for complex decisions)
-5. **User confirms readiness** (e.g., "let's go")
-6. **Agent proceeds with implementation** on the selected model
+This repo holds only what is specific to Finance Tracker / Pro Expense: the **project configuration**
+below and the stack gates under each step. Where a step here conflicts with the central workflow on
+*how code is built or verified*, this file wins.
 
-This pattern ensures you have explicit control over which model handles each phase of work and can match model capability to task complexity.
+### Project configuration
 
-**Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
-to the session's `implementation.md` before implementation starts — see
-[Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
-lost when the container is reclaimed.
+| Key | Value |
+|-----|-------|
+| Base branch | `refactor/v2-migration` (see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)); set `AGW_BASE_BRANCH=refactor/v2-migration` for the tools |
+| Environment setup | `bash scripts/setup-android-toolchain.sh` |
+| Verify command | `./gradlew verifyAll` |
+| Fast check | `./gradlew :app:compileDevDebugKotlin` |
+| Logic test command | `./gradlew :app:testDevDebugUnitTest` |
+| UI verification | `./gradlew :app:verifyRoborazziDevDebug` |
+| Requirements | `docs/user_stories/` (`US-<SERVICE>-<n>.md`), PRD `docs/finance_tracker_product.md` |
+| Design specs | `design-system-spec/` |
+| Product docs | `docs/project_philosophy.md`, `docs/finance_tracker_product.md` |
+| Session records | `docs/work/<branch-slug>--<session-id>/` (history stays here; standard is in the plugin) |
+| PR review notes | `docs/pr-reviews/<branch-slug>.json`; the `security` checklist keys are those of the plugin (`access-control`, `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`, `dependencies`) |
 
-### Session work tracker (mandatory)
+Project-specific gates in the PR review report (central Step 7.2): the **changed screens** tab reads
+`*/src/test/screenshots/*.png` Roborazzi baselines; **test cases** scenarios trace to
+`docs/user_stories/` (Step 4.5 below).
 
-Every session keeps its working memory in its own folder, committed on the working branch:
-`docs/work/<branch-slug>--<session-id>/`. Full standard: [`docs/work/README.md`](docs/work/README.md).
-
-| File | Holds |
-|------|-------|
-| `status.md` | Session summary, **gate results** (one row per step of this workflow, with evidence), planned work, blockers, next action |
-| `implementation.md` | Scope, the approved plan, design decisions, files touched, story/test traceability, risks |
-
-Rules:
-
-- **Create it at the start** (Step 1) with `bash scripts/work-tracker.sh new`; never overwrite an
-  existing session folder. A session that continues a branch creates its own folder and links the
-  earlier one with `continues:`.
-- **Track every gate's result** in `status.md`: ✅ with evidence (command and outcome, SHA, story
-  ID), ⏭️ with a reason, ⚠️ flagged, or ❌ failed. A gate is ✅ only with evidence beside it.
-- **Update at every checkpoint**, in the same commit as the code it describes — a session that
-  ends mid-task must leave an accurate `status.md` on the pushed branch.
-- **The Step 7.5 Workflow status block is copied from the gate table**, not written from memory.
-- **Resume from it.** At session start, `bash scripts/work-tracker.sh show` prints the latest
-  `status.md` for the current branch (the SessionStart hooks run it). Read it before acting.
-- Session folders are kept after merge; cleanup is manual.
-
-### Step 1 — Understand Intention & Scope
-
-**Gate:** Outcome is clear, change size (small/large) is known, enough context to act, the
-working branch is settled, and the session work tracker exists (`docs/work/<branch-slug>--<session-id>/`
-with `status.md` and `implementation.md`).
-
-**Else:** Identify domain concepts and boundaries. Pin down outcome and size. Ask the user if unclear.
-
-**Branch gate (before any implementation):**
-
-- If the user asked to **check out**, **switch to**, or **work on** a **named branch** from the
-  console (e.g. `refactor/v2-migration`, `feature/compose-home`), **use that branch** —
-  `git fetch` + `git checkout <branch>` — and **do not** create a new branch (`cursor/*` or otherwise).
-- Create a new branch only when the user did **not** name a branch and the task needs an isolated
-  line of work — then follow [Branch naming](#branch-naming) below.
-- When unsure, confirm with the user before `git checkout -b`.
+Project-specific close-out lines (central Step 7.5): replace the generic environment/UI lines with
+`Step 2.25 — Toolchain`, `PRD/Story audit` and `UI audit — compose-product-auditor`, as defined under
+the steps below.
 
 ### Step 2 — Explore the Codebase
 
@@ -234,10 +215,10 @@ with `status.md` and `implementation.md`).
 
 **Else:** Open the screen markdown and every listed state PNG under
 `design-system-spec/screenshots/screens/`, then read the skill file before Step 3. When the spec has
-a `## Annotations` section (written by `design-spec-refinement`), the behaviours and edge cases it
+a `## Annotations` section (written by `/agw:design-spec-refinement`), the behaviours and edge cases it
 describes — the product concerns the mockup can't show — are **binding** for the implementation and
 get tests. When the design arrives raw
-(a mockup, an image, a description), run `design-spec-refinement` first.
+(a mockup, an image, a description), run `/agw:design-spec-refinement` first.
 Do not implement spec-backed UI from memory or general Compose knowledge alone.
 If no entry exists in `design-system-spec/screens/`, add or extend the spec before implementing.
 
@@ -385,12 +366,6 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 4. Report the verdict in the Step 7.5 close-out's **PRD/Story audit** line — cite the story
    ID(s), and whether the story needed updating first.
 
-### Step 5 — Implement
-
-**Gate:** Full change surface implemented following project patterns.
-
-**Else:** Edit in dependency order. Commit at logical checkpoints, updating the session's
-`status.md` (gate rows, planned-work checklist, next action) in the same commit.
 
 ### Step 6 — Verify In-Session
 
@@ -461,247 +436,16 @@ dependencies — only declare G1 if setup was attempted and Gradle still cannot 
 - L3: Launch app, navigate to changed screen
 - L4: `adb logcat -d | grep -E "FATAL|ERROR.*expense"`
 
-### Step 7 — Push
-
-**Gate:** Step 6 passed (or flagged), commits have why-focused messages.
-
-**Else:** Verify once before push. `git push -u origin <branch>` on first push.
+### Step 7 — Push (project additions)
 
 **UI work:** never push Compose UI changes until Step 6 screenshot verify is ✅
-(`verifyRoborazziDevDebug` or `verifyAll`). Previews and screenshot baselines must be
-committed with the UI diff — not in a follow-up.
+(`verifyRoborazziDevDebug` or `verifyAll`). Previews and screenshot baselines must be committed with
+the UI diff — not in a follow-up. Otherwise follow the central workflow's push rules.
 
-**Do not open pull requests.** Push the branch only. PRs are created manually by the team — never call PR-management tools or open draft/ready PRs unless the user explicitly asks in that session.
 
-### Step 7.2 — PR review report (mandatory for every PR)
+### Step 8 — Retrospective (project path)
 
-**Gate:** The PR's review report is published as a **private Claude artifact** — one artifact per
-PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
-before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`, covering
-**every** file the PR changes (added, modified, deleted, renamed) against its base, and current with
-the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx` is
-gitignored); only the notes are.
-
-The artifact holds **three tabs** in review order, with matching sheets in the `.xlsx`:
-
-1. **Code changes** (opens first) — **security highlights** first (red), the PR's security
-   checklist, the critical files to review first, the **open concerns for the fix**, what the agent
-   **resolved** itself, then a bare list of every changed file. Files carry text only when they
-   raise something — there is no per-file summary of the change; the diff itself is the summary.
-2. **Changed screens** — every screenshot-test baseline (`*/src/test/screenshots/*.png`) the PR
-   creates, updates or removes, grouped by screen (from the screenshot test's class name) with its
-   state (the test method), a **Created / Updated / Removed** tag, a short description, and the
-   before → after images, so the reviewer sees the UI change without opening the files. "No
-   screenshot baseline changed" when there are none.
-3. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
-   what its tests prove, which tests, and the outcome. Scenarios that fail, have no test or did not
-   run are listed first under "Needs attention".
-
-**When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
-verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
-team, who open most PRs by hand from the pushed branch. Not on every intermediate push; a change
-pushed after the report was built (including a fix from item 4 below) means rebuilding it before
-the PR. Every PR gets a report — docs-only branches included (with `tests.none` and an untouched
-checklist where that is true).
-
-**Else:**
-
-1. Start or refresh the notes from the real diff:
-   `python3 scripts/pr-review-sheet.py --template > docs/pr-reviews/<branch-slug>.json` (first time),
-   or add/remove `files` keys to match the current diff (later pushes).
-2. Fill the notes (full format: `docs/pr-reviews/README.md`):
-   - `title`, and a `summary` paragraph: what the PR does and why.
-   - Optional top-level `impact` — points on how the PR as a whole affects the **rest of the
-     project** (see "Review in project context" below). Leave it out when there is none.
-   - **`tests`** — the test cases report. One `scenarios` entry per Acceptance Criteria scenario /
-     Functional Requirement the PR's tests trace to (Step 4.5): `id` (e.g. `US-LOG-2 / Scenario 3`,
-     or a `REQ-` case under the pipeline), `scenario` (its name), `summary` (what the tests prove,
-     in one or two sentences), `tests` (test class/method names), and `status`: `pass` (ran green
-     in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
-     (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
-     config, workflow) gives `"tests": {"none": "<reason>"}` instead.
-   - **`security`** — the PR-wide checklist; **every** item is answered: `pin-lock`,
-     `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`,
-     `dependencies`. `status` is `untouched` (the PR does not touch it), `ok` (touched, and the
-     `note` says why it is safe) or `risk` (the `note` says what is at risk; optional `severity`,
-     default `medium`). Every `risk` is a security highlight.
-   - **`files`** — one key per changed file (a glob such as `app/src/test/screenshots/*.png` may
-     cover a group). **`{}` when the file raises nothing.** Otherwise, only what a reviewer acts on:
-     - `security` — per-file security/privacy points, each `{"severity": "high|medium|low",
-       "point": "…"}`: data leaving the device, PIN/lock bypass, personal data in logs, unsafe
-       storage or export, new permissions, secrets, injection, dependency risk. High-severity points
-       turn the row red and sort it to the top.
-     - `concerns` — open review points **for the fix**, written as a reviewer, not as the author:
-       correctness, edge cases, missing tests, consistency, maintainability. `"blocker": true` when
-       the concerns must be fixed before merge. Raise them honestly — a report with no concerns
-       must mean the agent found nothing, not that it skipped the review.
-     - `resolved` — concerns the agent fixed itself in the auto-resolve pass (item 4), one point
-       each: what was wrong and what changed.
-     - `impact` — how *this file's* change affects other parts of the project; only when real.
-     - `"critical": true` plus a `review` note saying **what** to check, on every file a reviewer
-       must look at closely. Mark critical at least: behaviour that guards money, data integrity,
-       security or privacy (PIN, lock, export, sync); data model, storage, migration or repository
-       contract changes; navigation/back-stack and lifecycle changes; shared design-system or
-       `ui/theme` token changes used beyond this PR; build, dependency, Gradle or CI changes; detekt
-       baseline or lint suppressions; deleted files; anything the session flagged as a risk,
-       deviation or unverified item (e.g. a device check that could not run).
-
-   - **`screens`** — required when the PR changes a screenshot baseline: one key per changed
-     baseline (a glob may cover a group) → `{"description": "…"}`, one line of at most 140
-     characters saying what changed on that screen **for the user** (take it from the screenshot
-     test's name and the Compose files changed beside it), plus an optional `screen` display name.
-     Every changed baseline needs one and every key must match one; the baseline files still also
-     need their `files` key.
-
-     **Review in project context.** Judge each change against the whole project, not only the
-     diff: what else depends on it, and what it changes for code, workflows and people outside the
-     changed files. Typical project-level effects to look for:
-     - other modules, callers or consumers of a changed symbol, contract, resource or token
-       (dependency rules, `feature:*` isolation, the iOS targets of KMP modules);
-     - shared workflows and tooling — `AGENTS.md` gates, the `pipeline` skill, `work-tracker.sh`,
-       CI, hooks — and **every agent** that follows this file (Cursor as well as Claude Code);
-     - product rules and principles — offline-first, privacy, PIN/lock behaviour, the amount limit,
-       MVP scope;
-     - existing data, user state, other open work or documents that the change makes stale.
-
-     Draw on what the session already knows — the codebase explored, the docs and stories read,
-     the tracker, earlier PRs — and run a quick targeted check (a `grep` for callers, a look at one
-     file) only where a specific effect is suspected. Do not re-survey the whole repository for
-     every PR. Mention an effect only when there is one.
-
-     ```json
-     "app/.../ExpenseApp.kt": {
-       "security": [{"severity": "high", "point": "Reports and Debt overlays still draw above the PIN lock."}],
-       "concerns": ["The overlay wiring has no test; only a host that mirrors it."],
-       "critical": true,
-       "review": "Check the lock condition and that back still returns to Home."
-     }
-     ```
-3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
-   to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
-   work first. The script **fails** if a changed file has no `files` key, a key matches no changed
-   file, a checklist item is missing or a touched one has no note, `tests` has neither scenarios nor
-   a `none` reason, a scenario lacks its fields or tests (unless `gap`), a `blocker` has no
-   concerns, a critical file has no review focus, or an entry still uses the old per-file fields
-   (`summary`, `changes`, `verdict`, `judgment`, `light`) — fix the notes, never the outputs. It
-   writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` (sheets Summary,
-   Code changes, Changed screens, Test cases), `index.html` — the page with the three tabs and a
-   **Download .xlsx** button — the before/after images under `screens/`, and `publish-files.txt`,
-   the list of files to publish (`index.html` plus every `screens/` image). The workbook is
-   embedded in the page, because artifacts do not serve `.xlsx` files; it lists the changed screens
-   without images. The script also fails when a changed baseline has no `screens` entry, a
-   `screens` key matches no changed baseline, or a description is missing, multi-line or too long.
-4. **Auto-resolve the concerns that are under control** (the feedback loop). Read the report as its
-   reviewer. For every open `concerns` point (and failing or `gap` scenario) the agent can settle on
-   its own, fix it now — then re-run the Step 6 check that covers the fix, commit, push, move the
-   point from `concerns` to that file's `resolved` list (what was wrong and what changed), update the
-   scenario's `status`, and rebuild (item 3). A concern is **under control** only when all of these
-   hold:
-   - the fix stays inside this PR's scope and files (or their direct tests), and does not change
-     a product decision, an approved requirement/design/technical design, a public contract with
-     callers outside the PR, the data model, or a dependency;
-   - it needs no input the user has not already given (no open question, no trade-off to choose);
-   - it can be verified in-session (a test, a build, a lint run, a render) and that check passes;
-   - it is not a security, privacy, PIN/lock, money or data-loss change beyond restoring the
-     behaviour the PR intended.
-
-   **Security highlights are never auto-resolved away**: a security point stays in the report for
-   the user's decision unless the fix only restores the behaviour the PR intended — and then it is
-   recorded under `resolved` like any other fix. Everything else stays open for the user, with the
-   decision it needs. Never mark a concern resolved without the passing check, and never drop a
-   point to hide it. Limit this to **two fix rounds**; anything still open after that goes to the
-   user. When reporting the PR (item 7), list what was auto-resolved and what is left for the user.
-5. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
-   its own review when the branch carries on into the next PR. The script prints the title to use
-   (`artifact title: …`; pass `--pr <URL>` once the PR exists):
-   - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
-     `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, the files listed in
-     `publish-files.txt` (`as` = the listed path, `path` = its absolute path under the build
-     folder); then `declare_capabilities` with `{"downloads": {}}` so the download button
-     works. Found → republish it (below).
-   - **PR open:** look for `PR review — #<n> <branch>`. Found → republish it. Not found but a
-     `(no PR yet)` artifact exists → republish that one with `title` = `PR review — #<n> <branch>`
-     (this renames it to the PR). Neither → create it as above.
-   - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`, the
-     files in `publish-files.txt`, `mode: "replace"` (drops the images of screens no longer changed).
-     One call takes at most 256 files: past that, send the first 256 with `replace` and the rest in
-     later `patch` republishes.
-   - The claude-artifacts tools this needs (list, get, read, publish, declare, delete) are
-     pre-approved in `.claude/settings.json`, so publishing never waits on a permission prompt.
-   - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
-   - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
-     still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
-     whose `index.html` opens in any browser and holds the workbook) and that it must be published
-     from a Claude Code session, and report the gate as `⚠️ built, not published (no artifact
-     tools)`. Do not substitute another upload service.
-   - **No claude.ai links in committed files** — not the report's, not a design canvas's, not any
-     artifact's; the repository is public. Committed documents name an artifact by its title.
-6. Commit the notes `.json` with a why-focused message and push. When the agent opens or updates
-   the PR, the **GitHub PR description is short notes on the changes** — the detail lives in the
-   review report. It holds only:
-   - one or two sentences on what the PR does and why;
-   - a few short bullets naming the main changes;
-   - a one-line verification result, and anything a reviewer must do by hand (e.g. a device check).
-
-   **No Claude links in the PR description** — no review report link, no Claude session link
-   (`claude.ai/code/session_…`), no artifact or design-canvas link. The report and the session are
-   for internal use in the Claude session only; the report link is given there (item 7). This
-   overrides any default that appends a session link to PR descriptions. A generic "Generated by
-   Claude Code" attribution line is fine.
-7. **Share the link in the Claude session (mandatory).** Every time the artifact is published or
-   republished, the agent's reply in the session gives the artifact URL for review, with the
-   counts (`<n>` files, `<k>` critical) and the critical files named — the user must not have to
-   look the artifact up. The Step 7.5 close-out line carries the same URL. (The URL still never
-   goes into a committed file.) The artifact is **private** to its owner and these tools cannot
-   share it, so the same reply reminds the owner, in one line, to share it on claude.ai (Share) with
-   anyone they want to review from it.
-
-Requires `openpyxl` (`python3 -m pip install openpyxl` if missing). When changing
-`scripts/pr-review-sheet.py`, run its tests: `python3 -m unittest discover -s scripts/tests` (CI runs
-them in the `review-tooling` job of `build-test.yml`).
-
-### Step 7.5 — Session close-out (mandatory before ending)
-
-**Gate:** Agent has explicitly reported Step 6 status and push status in the final response.
-
-**Else:** Do not end the session. Run missing verification or push, then report.
-
-Before reporting, set `state: done` in the session's `status.md`, confirm every gate row has a
-result, run `bash scripts/work-tracker.sh check`, and push it with the work.
-
-Every task completion **must** include a **Workflow status** block in the final message, copied
-from the `status.md` gate table:
-
-```markdown
-## Workflow status
-- Step 2.25 — Toolchain: ✅ already configured | ✅ `scripts/setup-android-toolchain.sh` | ⚠️ skipped (reason)
-- Step 6 — Verify: ✅ `<command run>` | ⚠️ G1 flagged (reason) | ❌ not run
-- PRD/Story audit: ✅ traced — `<story ID(s)>` | ✅ traced — `<story ID>` updated first (new/extended scenario) | ⚠️ gap found — `<what, and fix>` | ❌ not run (reason)
-- UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
-- Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
-- Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
-- PR: manual (not opened by agent)
-```
-
-Rules:
-- **Step 2.25 ✅** when SDK is configured and Gradle resolves dependencies, or after `setup-android-toolchain.sh` succeeds.
-- **Step 6 ✅** only after the matching command exits 0 in this session (preferred: `./gradlew verifyAll`), or **G1** is declared with reason and compensation.
-- **PRD/Story audit** line is required whenever the change touches business logic and its unit tests (Step 4.5) — cite the specific `US-<SERVICE>-<n>` story ID(s) the tests were checked against. If a requirement came from chat and wasn't in any story, the story must have been updated *first* (say so explicitly — "story updated first") before the audit counts as done; auditing against a requirement that only exists in chat is not a valid pass. **Omit this line entirely** (don't report n/a) for changes with zero logic/unit-test surface (pure UI, docs, config).
-- **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
-- **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
-- **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
-- **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
-- **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
-- If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
-- On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
-- **Never** claim Step 6/7 passed without evidence (command output or `git log` / `git status`).
-
-### Step 8 — Auto-record Retrospective
-
-**Gate (skip unless BOTH):** (a) large change AND (b) unexpected failure slipped past gates.
-
-**Else:** Append entry to `.cursor/context/retrospectives.md` with what slipped, root cause, concrete guard.
+Append the entry to `.cursor/context/retrospectives.md` (central Step 8).
 
 ---
 
@@ -854,7 +598,7 @@ For every new or materially changed Compose screen, follow this order. Full skil
 
 | Step | When | Skill | Path |
 |------|------|-------|------|
-| **0 — Refine** | A raw design arrives (spec draft, mockup image, canvas, sketch, description) — in the pipeline, split in two: stage 2 refines the approved option into mockups (every state, light and dark), stage 4 adds stress variants, edge cases and annotations after the stage 3 review approves the mockups | Design spec refinement → final design spec (refined images incl. stress variants, design report, annotations of the product behaviour and edge cases the design can't show) | [`.agents/skills/design-spec-refinement/SKILL.md`](.agents/skills/design-spec-refinement/SKILL.md) |
+| **0 — Refine** | A raw design arrives (spec draft, mockup image, canvas, sketch, description) — in the `agw` pipeline, split in two: stage 2 refines the approved option into mockups (every state, light and dark), stage 4 adds stress variants, edge cases and annotations after the stage 3 review approves the mockups | Design spec refinement → final design spec (refined images incl. stress variants, design report, annotations of the product behaviour and edge cases the design can't show) | `/agw:design-spec-refinement` (central plugin) |
 | **1 — Build** | New or materially changed Compose screen | Design spec → Compose | [`.agents/skills/design-spec-to-compose/SKILL.md`](.agents/skills/design-spec-to-compose/SKILL.md) |
 | **2 — Polish** | Affordances, animations, navigation transitions feel abrupt or static | Motion, navigation & interaction polish | [`.agents/skills/compose-motion-polish/SKILL.md`](.agents/skills/compose-motion-polish/SKILL.md) |
 | **3 — Audit** | Twice: (a) planning (8-step Step 3), advisory, whenever the change has UI/UX impact; (b) visual verification (8-step Step 6 / G5), after Roborazzi is green and before push. Also on request. | Compose product auditor | [`.agents/skills/compose-product-auditor/SKILL.md`](.agents/skills/compose-product-auditor/SKILL.md) |
@@ -939,82 +683,16 @@ Rules:
 
 ## Branch & Push Workflow
 
-### Branch selection
+Branching, one-branch-per-session, commit and push rules, and the "no pull requests unless asked" rule
+come from the central workflow. Project additions:
 
-| Situation | Action |
-|-----------|--------|
-| User names a branch in the console (“checkout `refactor/v2-migration`”, “work on `feature/foo`”) | `git fetch` + `git checkout <named-branch>`. **Do not** create a new branch. |
-| User selected a branch in the Cursor/Cloud UI and the session starts on it | Stay on that branch. **Do not** create `cursor/*` or any other branch unless the user asks. |
-| New isolated work and **no** branch named by the user | `git checkout -b <new-branch>` per [Branch naming](#branch-naming). |
-| User explicitly asks for a new branch name | Create exactly that branch (or the name they give). |
-
-#### One branch per session (mandatory)
-
-For a single agent session, use **one working branch** for all implementation work:
-
-- Create **at most one** new branch when the session starts and no user-named branch exists.
-- **Stay on that branch** for every follow-up task, fix, and iteration in the same session — commit and push there.
-- **Do not** create a second `cursor/*`, `feature/*`, or other branch mid-session unless the user **explicitly** asks to create another new branch (e.g. “open a new branch for this”).
-- If the session already has a registered or pushed branch with prior work, **continue on it** rather than branching again.
-
-**Anti-pattern:** Task 1 creates `cursor/compose-home-quicklog-cae7`, task 2 in the same session creates `cursor/v2-migration-pr-base-rule-cae7` instead of committing to the existing branch.
-
-**Anti-pattern:** User says “checkout `refactor/v2-migration` and fix X” → agent runs
-`git checkout -b cursor/fix-x-e0d8`. **Always work on the branch the user chose.**
-
-### Branch naming
-
-| Type | Pattern | Example |
-|------|---------|---------|
-| Refactor | `refactor/<name>` | `refactor/v2-migration` |
-| Feature | `feature/<name>` | `feature/compose-home` |
-| Agent work | `cursor/<name>` | `cursor/compose-home-2f1e` |
-| Fix | `fix/<name>` | `fix/amount-validation` |
-
-Use `cursor/*` only for **new** agent-initiated branches when the user did not specify an existing
-branch to check out.
-
-### Push Protocol
-
-```bash
-# First push
-git push -u origin <branch-name>
-
-# Subsequent pushes
-git push
-```
-
-Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 32s).
-
-### Commit Messages
-
-- Focus on **why**, not what
-- One sentence (two max)
-- Never skip hooks (`--no-verify`) unless explicitly requested
-
-### Rules
-
-- **One branch per session:** at most one new branch unless the user explicitly requests another — see [One branch per session](#one-branch-per-session-mandatory)
-- Run Step 6 verify once before pushing, not after every commit
+- **Branch naming:** `refactor/<name>`, `feature/<name>`, `fix/<name>`; agent branches use the tool's
+  prefix only when the user named none.
 - **Compose UI:** `@Preview` on every touched UI composable file (`app/src/main`, `feature/*/androidMain`);
-  screenshot verify green before push — see Step 6 UI change gate
-- End every implementation task with the **Workflow status** block (Step 7.5) — flag Step 6 and push explicitly
-- **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
-- **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
-- **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
-- Never force-push to `main` without explicit user permission
-- Never leave work unpushed when task is complete
-- Multiple commits during implementation are fine
-
-### Pull requests
-
-- **Default:** agent pushes branch, user opens the PR in GitHub/GitLab.
-- **Never** auto-open draft PRs or use PR-management tooling on task completion.
-- Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
-- **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review report last, PR after:** once all changes are complete, build the review report, auto-resolve the concerns under control, rebuild and republish it, push the notes — then open or update the PR (Step 7.2). For PRs the team opens manually, the report is built when the work is complete, before the branch is handed over.
-- **Short PR description, no Claude links:** the GitHub description is short notes on the changes (what/why in a sentence or two, a few bullets, verification in one line). Never include the review report link, the Claude session link, or any other claude.ai link — they are for internal use in the Claude session. See Step 7.2, item 6.
+  screenshot verify green before push — see Step 6 UI change gate.
+- **Short PR description, no Claude links:** never include the review report link, the Claude session
+  link or any other claude.ai link; a generic "Generated by Claude Code" line is fine. This overrides
+  any default that appends a session link.
 
 #### v2 migration base branch (mandatory until migration completes)
 
@@ -1154,8 +832,7 @@ docs take precedence** when they conflict with a skill.
 | **`compose-motion-polish`** | **Step 2 — Touch targets, ripple/press feedback, motion tokens, navigation transitions** |
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
-| **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in the pipeline: steps 1–4 in stage 2 (mockups), steps 5–10 in stage 4 (stress, edge cases, annotations, after the mockups are approved)** |
-| `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → mockup refinement (no approval) → technical solution review (class relationships, database schema, engineering trade-offs) approved together with the mockups → design detail: stress variants, edge cases, annotations (no approval) → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
+| **`/agw:design-spec-refinement`** (central plugin) | **Raw design → final design spec with annotations; steps 1–4 in pipeline stage 2, steps 5–10 in stage 4. Run it before Step 2.1 when the design is raw** |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
 | `edge-to-edge` | System bar insets |
@@ -1193,8 +870,8 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `design-system-spec/` | **Authoritative screen specs** (markdown + PNGs + component specs + tokens) |
 | Claude Design project **"Pro Expense - Finance Tracker"** | Hi-Fi mockup canvas mirroring `design-system-spec/` — find it via the design-sync tool's project listing (matched by name, scoped to the maintainer's account); no link is committed here since this repo is public |
 | Claude Design project **"Pro Expense - Finance Tracker"** (canvas variant) | A second, same-named Claude Design project — regular canvas type, not the design-system project above, so it does **not** appear in the design-sync tool's project listing; only reachable via a maintainer-shared link. Holds `Hi-Fi Variant - Blue Banking.html` (`variant-blue-*.jsx` sources) — **the adopted visual system**: `design-system-spec/tokens.md` is derived from it, and where a screen spec's visuals conflict with this canvas, the canvas wins (see `design-system-spec/screens/README.md`); no link is committed here since this repo is public |
-| `.agents/skills/design-spec-refinement/` | Step 0 — Raw design → final design spec with product-concern annotations (pipeline stages 2 and 4); templates for annotations and the design report |
-| `scripts/canvas-render/export-artboards.js` | Exports static Design canvas artboards (`.dc.html`) to PNG — used by `design-spec-refinement` and pipeline stages 1, 2 and 4 |
+| `agw` plugin (repo AgenticWorkflows) | Central workflow, `/agw:pipeline`, `/agw:design-spec-refinement`, `/agw:code-review`, `work-tracker`, `pr-review-sheet`, `pipeline-review` — see Development Workflow |
+| `scripts/canvas-render/export-artboards.js` | Exports static Design canvas artboards (`.dc.html`) to PNG — used by `/agw:design-spec-refinement` and pipeline stages 1, 2 and 4 |
 | `.agents/skills/design-spec-to-compose/` | Step 1 — Design spec → Compose workflow |
 | `.agents/skills/compose-motion-polish/` | Step 2 — Motion, navigation transitions, interaction affordances |
 | `.agents/skills/compose-product-auditor/` | Step 3, twice — planning advisory pass + pre-push visual-verification Compose product/UX auditor |
@@ -1206,10 +883,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.agents/skills/` | Agent skills — Android (`install-android-skills.sh`) + project Compose workflow (`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) + `kotlin-lint-style` |
 | `.cursor/context/project_codebase.md` | Live codebase snapshot |
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
-| `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
-| `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
-| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
-| `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, deleted after approval) from the run's audit documents and design images into `build/pipeline-reviews/`; tests in `scripts/tests/` |
-| `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
+| `docs/work/` | One `<branch-slug>--<session-id>/` session tracker folder per session (history); format defined by the `agw` plugin |
+| `docs/pr-reviews/` | One `<branch-slug>.json` review-notes file per PR branch (workbook is published as a Claude artifact, not committed); format defined by the `agw` plugin |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

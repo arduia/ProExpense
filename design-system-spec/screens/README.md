@@ -18,7 +18,7 @@ Per-screen specifications for the Finance Tracker MVP, built for a **Jetpack Com
 
 ---
 
-**Annotations.** Screens refined with the `design-spec-refinement` skill (`.agents/skills/`) carry a
+**Annotations.** Screens refined with the `design-spec-refinement` skill (central `agw` plugin) carry a
 `## Annotations` section for the product concerns the design can't show — behaviour, edge cases,
 state changes, failures, rules, privacy — only on the components that have them, each numbered to
 match a marker on `<screen>-<state>-annotated.png`. Implementations follow them as written and test

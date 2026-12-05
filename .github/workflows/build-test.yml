@@ -22,8 +22,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast check for the PR review report and pipeline review generators; no Android toolchain needed.
-  review-tooling:
+  # Fast repository hygiene check; no Android toolchain needed.
+  repo-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -31,22 +31,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install openpyxl
-        run: python -m pip install openpyxl
-
-      - name: Test scripts/pr-review-sheet.py and scripts/pipeline-review.py
-        run: python -m unittest discover -s scripts/tests -v
-
       - name: Only the dummy Firebase config is committed
         run: bash scripts/check-dummy-firebase-config.sh
 
   # Design canvas artboard export (scripts/canvas-render/export-artboards.js), used by the
-  # design-spec-refinement skill and pipeline stages 1, 2 and 4.
+  # design-spec-refinement skill of the central agw plugin (pipeline stages 1, 2 and 4).
   canvas-export:
     # Pinned: Playwright 1.56.1 (package.json) cannot install Chromium on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04

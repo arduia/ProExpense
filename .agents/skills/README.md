@@ -21,11 +21,11 @@ Each subdirectory contains a `SKILL.md` with YAML frontmatter. Cursor discovers 
 
 **Project skills** (not overwritten by `install-android-skills.sh`):
 
-Compose implementation workflow — run in order for new UI; linked from `AGENTS.md` § Compose UI:
+Compose implementation workflow — run in order for new UI; linked from `AGENTS.md` § Compose UI. Step 0 and the generic workflow, pipeline and review tooling come from the central `agw` plugin (repo `AgenticWorkflows`); only stack skills live here:
 
 | Step | Skill | Path |
 |------|-------|------|
-| 0 — Refine | `design-spec-refinement` | `.agents/skills/design-spec-refinement/SKILL.md` |
+| 0 — Refine | `/agw:design-spec-refinement` (central `agw` plugin) | provided by the plugin |
 | 1 — Build | `design-spec-to-compose` | `.agents/skills/design-spec-to-compose/SKILL.md` |
 | 2 — Polish | `compose-motion-polish` | `.agents/skills/compose-motion-polish/SKILL.md` |
 | 3 — Audit | `compose-product-auditor` | `.agents/skills/compose-product-auditor/SKILL.md` |

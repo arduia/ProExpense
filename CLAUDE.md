@@ -20,8 +20,8 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **Architecture** — Compose/SwiftUI → ViewModel → `feature:*` repository contracts (KMP
   `commonMain`) → `core:data` contracts → platform storage (Room/CoreData). Features never depend
   on other features. See `docs/module_structure.md`.
-- **Workflow** — Follow the 8-step gate system in AGENTS.md. Verify in-session before pushing;
-  end every implementation task with the **Workflow status** block (Step 7.5).
+- **Workflow** — Follow the 8-step gate system (central plugin + project gates in AGENTS.md). Verify
+  in-session before pushing; end every implementation task with the **Workflow status** block.
 - **Toolchain** — Run `bash scripts/setup-android-toolchain.sh` once per fresh environment before
   any Gradle command (writes `local.properties`, installs SDK 36 / build-tools 36.0.0).
 - **Verify** — Default flavor `devDebug`. Preferred gate: `./gradlew verifyAll`. UI changes also
@@ -29,19 +29,16 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **iOS compatibility** — every KMP module must declare `iosArm64()` + `iosSimulatorArm64()`;
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
-- **PR review report** — every PR gets one private Claude artifact (`PR review — #<n> <branch>`,
-  AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
-  concerns for the fix, every changed file), **changed screens** (each created/updated/removed
-  screenshot baseline with a short description and before → after) and **test cases** (one row per
-  user-story scenario, with its tests and outcome). Built once all changes are complete and before the PR; the agent
-  auto-resolves the concerns under its control first. Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
-  `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
+- **Central workflow** — the generic gate workflow, session tracker, PR review report, close-out block
+  and the `/agw:*` skills come from the private **`agw`** plugin (repo `AgenticWorkflows`), not from this
+  repo. Install once per clone: `claude plugin marketplace add arduia/AgenticWorkflows` then
+  `claude plugin install agw@agentic-workflows --scope project` (needs git read access to that repo).
+  Tools: `work-tracker`, `pr-review-sheet`, `pipeline-review` (run from this repo; base branch
+  `refactor/v2-migration`, set `AGW_BASE_BRANCH` if the tools do not detect it).
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
-- **Session work tracker** — every session keeps `status.md` (gate results, progress) and
-  `implementation.md` (approved plan, decisions) in `docs/work/<branch-slug>--<session-id>/`,
-  committed on the branch. Start with `bash scripts/work-tracker.sh new`; resume with
-  `bash scripts/work-tracker.sh show`. See `docs/work/README.md`.
+- **Session records** — history lives in `docs/work/<branch-slug>--<session-id>/` and review notes in
+  `docs/pr-reviews/<branch-slug>.json`; both formats are defined by the plugin.
 
 ## Common commands
 
@@ -61,7 +58,7 @@ bash scripts/setup-android-toolchain.sh    # one-time toolchain setup (fresh env
 ## Skills
 
 Project Compose workflow skills live under `.agents/skills/`
-(`design-spec-refinement`, `design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
-official Android skills. `kotlin-lint-style` is cross-cutting — read it before/while editing
+(`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) alongside the
+official Android skills; `/agw:design-spec-refinement` comes from the plugin. `kotlin-lint-style` is cross-cutting — read it before/while editing
 any `.kt` file to avoid ktlint/detekt failures. AGENTS.md and the product docs take
 precedence when a skill conflicts.

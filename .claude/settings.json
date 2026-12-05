@@ -1,4 +1,15 @@
 {
+  "extraKnownMarketplaces": {
+    "agentic-workflows": {
+      "source": {
+        "source": "github",
+        "repo": "arduia/AgenticWorkflows"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "agw@agentic-workflows": true
+  },
   "permissions": {
     "allow": [
       "mcp__claude-artifacts__list_artifacts",
