@@ -18,7 +18,8 @@ last_commit: 000c4721
 ## Session summary
 
 Round 6 (user: /design-spec-refinement "check remaining 16 screens … support edges without any deformation"),
-IN PROGRESS, committed locally, not pushed (UI gate: Roborazzi baselines not yet re-recorded, verifyAll not run).
+IN PROGRESS. Checkpoint verified: `./gradlew verifyAll :app:verifyRoborazziDevDebug` exit 0 after detekt fixes +
+rebaseline, 43 baselines re-recorded (pixel-diff triaged; 70 noise-only restored), search-field 48dp stretch fixed.
 Done so far: shared ProSectionHeader / ProButtonRow / horizontalFadingEdge / fitMaterialDatePickerWidth, 3-slot
 ProTopBar, SearchField min height, onPrimaryTint token + selected-row tint, dark export toggle ink, Reports donut
 fitting, Home quick-access equal tiles + event header wrap, translated event status labels (th/my).
