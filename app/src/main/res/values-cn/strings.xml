@@ -171,5 +171,6 @@
     <string name="home_biggest_first">金额从大到小</string>
     <string name="home_nothing_logged">无记录</string>
     <string name="home_add_entry">添加</string>
+    <string name="more_budget_save">保存</string>
 </resources>
 

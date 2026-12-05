@@ -74,4 +74,5 @@
     <string name="home_biggest_first">มากสุดก่อน</string>
     <string name="home_nothing_logged">ไม่มีรายการ</string>
     <string name="home_add_entry">เพิ่ม</string>
+    <string name="more_budget_save">บันทึก</string>
 </resources>

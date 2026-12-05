@@ -4,6 +4,8 @@ data class CurrencyInfo(
     val code: String,
     val name: String,
     val symbol: String,
+    /** ISO 4217 minor unit: decimals an amount in this currency may have. */
+    val fractionDigits: Int = 2,
 )
 
 /**
@@ -17,7 +19,7 @@ object CurrencyCatalog {
             CurrencyInfo("USD", "US Dollar", "$"),
             CurrencyInfo("EUR", "Euro", "€"),
             CurrencyInfo("GBP", "British Pound", "£"),
-            CurrencyInfo("JPY", "Japanese Yen", "¥"),
+            CurrencyInfo("JPY", "Japanese Yen", "¥", fractionDigits = 0),
             CurrencyInfo("CNY", "Chinese Yuan", "¥"),
             CurrencyInfo("INR", "Indian Rupee", "₹"),
             CurrencyInfo("AED", "UAE Dirham", "د.إ"),
@@ -27,12 +29,12 @@ object CurrencyCatalog {
             CurrencyInfo("SGD", "Singapore Dollar", "S$"),
             CurrencyInfo("HKD", "Hong Kong Dollar", "HK$"),
             CurrencyInfo("NZD", "New Zealand Dollar", "NZ$"),
-            CurrencyInfo("KRW", "South Korean Won", "₩"),
+            CurrencyInfo("KRW", "South Korean Won", "₩", fractionDigits = 0),
             CurrencyInfo("IDR", "Indonesian Rupiah", "Rp"),
             CurrencyInfo("MYR", "Malaysian Ringgit", "RM"),
             CurrencyInfo("THB", "Thai Baht", "฿"),
             CurrencyInfo("PHP", "Philippine Peso", "₱"),
-            CurrencyInfo("VND", "Vietnamese Dong", "₫"),
+            CurrencyInfo("VND", "Vietnamese Dong", "₫", fractionDigits = 0),
             CurrencyInfo("MXN", "Mexican Peso", "MX$"),
             CurrencyInfo("BRL", "Brazilian Real", "R$"),
             CurrencyInfo("ZAR", "South African Rand", "R"),
@@ -59,4 +61,7 @@ object CurrencyCatalog {
 
     /** Falls back to the bare code if it isn't in the catalog (e.g. legacy/unsupported data). */
     fun symbolFor(code: String): String = byCode[code]?.symbol ?: code
+
+    /** Unknown codes keep 2 decimals, the storage precision of every amount. */
+    fun fractionDigitsFor(code: String): Int = byCode[code]?.fractionDigits ?: 2
 }

@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +47,9 @@ fun NumericKeypad(
     // Some flows (e.g. shared-cost split entry) have only one action — showing "Save"/"Next"
     // as two identical or one dead button reads as a bug, not a choice.
     showSaveAction: Boolean = true,
+    showDecimalKey: Boolean = true,
+    // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit.
+    fitHeight: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
@@ -57,9 +62,15 @@ fun NumericKeypad(
                 // Vertical breathing room only — horizontal must stay flush with the screen's
                 // content padding so the keys/actions align with the amount and category chips above.
                 .padding(vertical = dimens.space16),
-        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8, Alignment.Bottom),
     ) {
-        DigitKeypadGrid(onKey = onKey, onBackspace = onBackspace)
+        DigitKeypadGrid(
+            onKey = onKey,
+            onBackspace = onBackspace,
+            showDecimalKey = showDecimalKey,
+            fitHeight = fitHeight,
+            modifier = if (fitHeight) Modifier.weight(1f, fill = false) else Modifier,
+        )
         Row(
             modifier =
                 Modifier
@@ -98,6 +109,9 @@ fun DigitKeypadGrid(
     onKey: (String) -> Unit,
     onBackspace: () -> Unit,
     modifier: Modifier = Modifier,
+    // Currencies without a minor unit (JPY, KRW, VND) take whole amounts only.
+    showDecimalKey: Boolean = true,
+    fitHeight: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
 
@@ -107,15 +121,20 @@ fun DigitKeypadGrid(
     ) {
         keypadKeys.forEach { row ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().then(if (fitHeight) Modifier.weight(1f, fill = false) else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(dimens.space8),
             ) {
                 row.forEach { key ->
+                    if (key == "." && !showDecimalKey) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        return@forEach
+                    }
                     KeypadKey(
                         label = key,
                         onClick = {
                             if (key == "backspace") onBackspace() else onKey(key)
                         },
+                        fitHeight = fitHeight,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -128,6 +147,7 @@ fun DigitKeypadGrid(
 private fun KeypadKey(
     label: String,
     onClick: () -> Unit,
+    fitHeight: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -140,8 +160,14 @@ private fun KeypadKey(
     Box(
         modifier =
             modifier
-                .aspectRatio(1.45f)
-                .proPressScale(interactionSource)
+                // A fixed height, not an aspect ratio: wide screens grew the grid past the action row.
+                .then(
+                    if (fitHeight) {
+                        Modifier.heightIn(min = dimens.touchTargetMin, max = dimens.keypadKeyHeight).fillMaxHeight()
+                    } else {
+                        Modifier.height(dimens.keypadKeyHeight)
+                    },
+                ).proPressScale(interactionSource)
                 .clip(keyShape)
                 .border(BorderStroke(1.dp, colors.line), keyShape)
                 .proPressBackground(interactionSource, keyShape)
@@ -149,7 +175,7 @@ private fun KeypadKey(
                     onClick = onClick,
                     interactionSource = interactionSource,
                     role = Role.Button,
-                ).defaultMinSize(minHeight = dimens.touchTargetMin),
+                ),
         contentAlignment = Alignment.Center,
     ) {
         if (isBackspace) {

@@ -180,6 +180,25 @@ class LogExpenseUseCaseTest {
             assertEquals(CurrencyCode("USD"), repo.lastInput?.homeCurrencyMoney?.currency)
         }
 
+    // US-CUR-4 FR (REQ-LOG-1 R10): a 0-decimal home currency gets whole units, rounded half-up.
+    @Test
+    fun invoke_zeroDecimalHomeCurrency_roundsConvertedAmountToWholeUnits() =
+        runTest {
+            val repo = FakeLoggingRepository()
+            val useCase = LogExpenseUseCase(repo)
+            // 12.34 USD × 151.27 = 1,866.67 JPY → ¥1,867
+            val input = sampleInput(rawAmount = "12.34").copy(currencyCode = "USD", homeCurrencyCode = "JPY", exchangeRateRaw = "151.27")
+
+            assertIs<SaveExpenseOutcome.Saved>(useCase(input))
+            assertEquals(
+                186_700L,
+                repo.lastInput
+                    ?.homeCurrencyMoney
+                    ?.amount
+                    ?.valueInCents,
+            )
+        }
+
     @Test
     fun invoke_foreignCurrencyWithBlankOrZeroRateReturnsInvalidExchangeRate() =
         runTest {

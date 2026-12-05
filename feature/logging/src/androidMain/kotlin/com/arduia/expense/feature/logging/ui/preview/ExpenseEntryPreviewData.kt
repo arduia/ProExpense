@@ -86,6 +86,13 @@ val previewExpenseAmountForeignCurrency =
         homeCurrencyCode = "USD",
     )
 
+val previewExpenseAmountZeroDecimalCurrency =
+    ExpenseEntryState(
+        rawAmount = "1500",
+        currencyCode = "JPY",
+        homeCurrencyCode = "USD",
+    )
+
 val previewExpenseDetailsForeignCurrency =
     ExpenseEntryState(
         rawAmount = "45.00",

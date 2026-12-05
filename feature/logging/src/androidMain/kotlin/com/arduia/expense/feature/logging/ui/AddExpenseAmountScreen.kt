@@ -16,8 +16,10 @@ import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountForeignCurrency
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountTyped
+import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountZeroDecimalCurrency
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountZeroValidation
 import com.arduia.expense.feature.logging.ui.preview.previewIncomeAmountTyped
+import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountDisplay
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.CategoryPicker
@@ -128,8 +130,12 @@ fun AddExpenseAmountScreen(
             onNext = onNext,
             saveLabel = stringResource(R.string.save),
             nextLabel = stringResource(R.string.next_with_chevron),
+            showDecimalKey = CurrencyCatalog.fractionDigitsFor(state.currencyCode) > 0,
+            // Takes the rest of the screen: keys sit at the bottom in thumb reach and shrink on short screens.
+            fitHeight = true,
             modifier =
                 Modifier
+                    .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = dimens.screenPadding)
                     .padding(bottom = dimens.space18),
@@ -211,6 +217,27 @@ private fun AddExpenseAmountForeignCurrencyPreview() {
     ProExpenseTheme {
         AddExpenseAmountScreen(
             state = previewExpenseAmountForeignCurrency,
+            onClose = {},
+            onKey = {},
+            onBackspace = {},
+            onCategorySelected = {},
+            onSave = {},
+            onNext = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Add expense — JPY (no decimal key)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun AddExpenseAmountZeroDecimalPreview() {
+    ProExpenseTheme {
+        AddExpenseAmountScreen(
+            state = previewExpenseAmountZeroDecimalCurrency,
             onClose = {},
             onKey = {},
             onBackspace = {},

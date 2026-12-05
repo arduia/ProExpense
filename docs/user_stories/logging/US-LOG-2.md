@@ -83,6 +83,21 @@ keeps every saved record meaningful without slowing down valid entry.
 
 * The whole part is capped at 7 digits, the fraction at 2, only a single decimal point is allowed, leading zeros are stripped (except "0."), and commas group live.
 
+### Scenario 4 — Decimals follow the currency's minor unit (REQ-LOG-1 R4)
+
+**Given**
+
+* The entry currency has no minor unit (JPY, KRW, VND) or a 2-digit one (USD, EUR, …).
+
+**When**
+
+* I type an amount, or switch the entry currency after typing one.
+
+**Then**
+
+* A 0-decimal currency hides the decimal key and ignores a decimal point; a 2-decimal currency keeps at most 2 decimals.
+* Switching to a currency with fewer decimals drops the extra digits ("12.50" in USD becomes "12" in JPY).
+
 ---
 
 ## Functional Requirements
@@ -90,6 +105,7 @@ keeps every saved record meaningful without slowing down valid entry.
 * [ ] `Save`/`Next` enablement is strictly `amount > 0`.
 * [ ] Disabled-tap feedback: ±4dp shake + "Amount must be greater than $0" message.
 * [ ] Input normalization enforces 7-digit whole part, 2-digit fraction, single decimal, stripped leading zeros, live comma grouping.
+* [ ] The fraction cap is the entry currency's minor unit (0 for JPY/KRW/VND, else 2; no supported currency has 3); the decimal key is hidden for 0-decimal currencies.
 
 ---
 

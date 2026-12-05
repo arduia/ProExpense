@@ -11,6 +11,8 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.shared.CurrencyCatalog
+import kotlin.math.roundToLong
 
 /** Raw, platform-agnostic form values for creating or editing an expense record. */
 data class SaveExpenseInput(
@@ -56,8 +58,26 @@ private fun SaveExpenseInput.toHomeCurrencyMoneyOrNull(money: Money): Money? {
     if (currencyCode == homeCurrencyCode) return money
     val rate = exchangeRateRaw.trim().toDoubleOrNull() ?: return null
     if (rate <= 0.0) return null
-    return money.convertedTo(CurrencyCode(homeCurrencyCode), rate)
+    val cents = homeCurrencyCents(money.amount.valueInCents, rate, homeCurrencyCode)
+    return Money(Amount(cents), CurrencyCode(homeCurrencyCode))
 }
+
+/**
+ * Converted home amount in cents for a manual [rate] — the value Details shows as "≈" and the
+ * value saved, rounded half-up to the home currency's minor unit (REQ-LOG-1 R10).
+ */
+fun homeCurrencyCents(
+    amountCents: Long,
+    rate: Double,
+    homeCurrencyCode: String,
+): Long {
+    val cents = (amountCents * rate).roundToLong()
+    val step = if (CurrencyCatalog.fractionDigitsFor(homeCurrencyCode) > 0) 1L else CENTS_PER_UNIT
+    val rounded = (cents + step / 2) / step * step
+    return rounded.coerceIn(0L, Amount.MAX_VALUE_IN_CENTS / step * step)
+}
+
+private const val CENTS_PER_UNIT = 100L
 
 /** Validates and creates a new expense record (design plan §AddExpenseViewModel). */
 class LogExpenseUseCase(

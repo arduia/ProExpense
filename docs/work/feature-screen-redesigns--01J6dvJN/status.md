@@ -17,7 +17,7 @@ last_commit: 41c514cd
 
 ## Session summary
 
-Goal: implement the refined screen designs in the app, phase by phase (plan in implementation.md, approved 2026-12-05). Done: design refinement and review (pushed at 41c514cd); Phase 0+1 — accessible colour tokens (primary fill, primaryText, dangerFill), 12sp text floor, 48dp targets, stable Splash, nav label Events, SpendPace domain logic for Home; Phase 2 — Home budget ring, week chart, day pace and "why", no-budget invitation opening Monthly budget. Next: Phase 3, Add expense.
+Goal: implement the refined screen designs in the app, phase by phase (plan in implementation.md, approved 2026-12-05). Done: design refinement and review (pushed at 41c514cd); Phase 0+1 — accessible colour tokens (primary fill, primaryText, dangerFill), 12sp text floor, 48dp targets, stable Splash, nav label Events, SpendPace domain logic for Home; Phase 2 — Home budget ring, week chart, day pace and "why", no-budget invitation opening Monthly budget. Phase 3 — Add expense decimals follow the currency minor unit, JPY/KRW/VND home amounts round to whole units, keypad fits short phones. Next: Phase 4, Journal.
 
 ## Gate results
 
@@ -31,11 +31,11 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 2.25 | Toolchain ready | ✅ | SDK at android-sdk/ (SessionStart hook); Gradle resolves (Maven 429s retried) |
 | 2.5 | External APIs confirmed | ✅ | no new dependency |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | planning passes run for Phase 0+1 and Phase 2 (flags folded in: saveable day keyed by caption, budgetLoaded flag, overlay behind PIN lock, disabled future bars) |
-| 3.1 | Canvas render-and-compare | 🔄 | Splash: rendered A-Splash vs Roborazzi, content lift fixed; Onboarding/Profile match; Home: A-Home-B3a2-OverPace / NoBudget / Empty rendered vs home_budget / home_casual / home_empty — layout matches; entry-row inset fixed to the 14dp card inset |
-| 4 | Tests written first | 🔄 | SpendPaceTest (8), ProDesignTokensTest contrast + dangerFill; Phase 2: HomeDashboardTest (9), HomeScreenNavigationWiringTest (+3) |
-| 4.5 | PRD / user-story audit | 🔄 | US-HOME-5 created first, Scenarios 9–11 added first in Phase 2; HomeDashboardTest maps to Scenarios 1,2,4–10, wiring tests to 9–11 |
-| 5 | Implemented | 🔄 | Phases 0–2 done; Phases 3–10 to go |
-| 6 | Verified in-session | 🔄 | Phase 0+1 and Phase 2: `./gradlew verifyAll` BUILD SUCCESSFUL (Phase 2 after adding Home strings to cn/de/my/ru/th and dropping 5 unused strings); post-implementation auditor: 3 findings fixed (dark danger fill contrast on Danger button and swipe-delete; Splash stress tests added); Phase 2 auditor: 2 medium fixed (first-run showed two primary buttons → invitation hidden on first run, US-HOME-5 Scenario 12 + test; entry rows double-inset → 14dp), 3 low left (pace icon small, wide selected-day pill in landscape, Reports tile label shrinks at 200% — pre-existing) |
+| 3.1 | Canvas render-and-compare | 🔄 | Splash: rendered A-Splash vs Roborazzi, content lift fixed; Onboarding/Profile match; Home: A-Home-B3a2-OverPace / NoBudget / Empty rendered vs home_budget / home_casual / home_empty — layout matches; entry-row inset fixed to the 14dp card inset; Add: A-Add-Amount vs add_amount — keypad moved to the bottom, selected chip primary fill, key height 64dp (canvas 66) |
+| 4 | Tests written first | 🔄 | SpendPaceTest (8), ProDesignTokensTest contrast + dangerFill; Phase 2: HomeDashboardTest (9), HomeScreenNavigationWiringTest (+3); Phase 3: AmountInputTest (+3), CurrencyCatalogTest (3), SaveExpenseUseCasesTest (+1 JPY rounding) |
+| 4.5 | PRD / user-story audit | 🔄 | US-HOME-5 created first, Scenarios 9–11 added first in Phase 2; HomeDashboardTest maps to Scenarios 1,2,4–10, wiring tests to 9–11; Phase 3: US-LOG-2 Scenario 4 + FR and US-CUR-4 rounding FR added first |
+| 5 | Implemented | 🔄 | Phases 0–3 done; Phases 4–10 to go |
+| 6 | Verified in-session | 🔄 | Phase 0+1 and Phase 2: `./gradlew verifyAll` BUILD SUCCESSFUL (Phase 2 after adding Home strings to cn/de/my/ru/th and dropping 5 unused strings); post-implementation auditor: 3 findings fixed (dark danger fill contrast on Danger button and swipe-delete; Splash stress tests added); Phase 2 auditor: 2 medium fixed (first-run showed two primary buttons → invitation hidden on first run, US-HOME-5 Scenario 12 + test; entry rows double-inset → 14dp), 3 low left (pace icon small, wide selected-day pill in landscape, Reports tile label shrinks at 200% — pre-existing); Phase 3: `verifyAll` BUILD SUCCESSFUL; auditor: pre-existing High fixed (Save/Next labels cut on 360×800 → keys 48–64dp fit height), chip contrast fixed (accent → primary, 4.8:1); 3 low left (close button not in a circle, tablet gap by design, chips 30dp vs 36dp) |
 | 7 | Pushed | 🔄 | per phase |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
@@ -49,16 +49,16 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Events screen design refined and marked stable (11 boards, page "Events (stable)")
 - [x] Phase 0+1: tokens, shared components, Splash, Onboarding/Profile token pass
 - [x] Phase 2: Home (ring, week, pace, why, no-budget, set budget)
-- [ ] Phases 3–10: Add expense, Journal, Events, Debt, Shared costs, Categories/Reports, More, PIN
+- [x] Phase 3: Add expense (minor-unit decimals, JPY rounding, keypad fit, chip contrast)
+- [ ] Phases 4–10: Journal, Events, Debt, Shared costs, Categories/Reports, More, PIN
 
 ## Blockers and open questions
 
 - Open (Phase 2): Customize link kept on Home (canvas drops it); debts no longer listed on Home; income listed in a day's entries but not counted in the day total.
-- Noticed: MoreBudgetScreen parses money through a double and has a hard-coded title — fix in Phase 3/9.
 
 ## Next action
 
-Implement Phase 3 (Add expense, minor-unit decimals).
+Implement Phase 4 (Journal and Detail).
 
 - [x] More screen design refined and marked stable (1 board, page "More (stable)")
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
