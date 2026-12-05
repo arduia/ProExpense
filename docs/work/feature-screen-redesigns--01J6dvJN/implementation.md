@@ -16,6 +16,7 @@ Redesign the app's screens one at a time against the design canvas, refining eac
 |--------|--------|------------------------------------------------------------------------------|
 | Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
 | Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results", "search recent", "search no results" |
+| Events | STABLE, ready for implementation (2026-12-05) | Page "Events (stable)": ring grid list, hero ring detail, daily bars detail, create (quick sheet and full form), empty (templates and ghost ring), over budget (ring and bars), closed (recap and bars) |
 
 Home design, as approved:
 - Header band (tint) with greeting and notifications bell.
@@ -31,6 +32,10 @@ Journal design, as approved:
 - Category chip row (44dp, fade at the right edge) filters entries; the strip's dots follow the filter; list header shows the filter total with "Clear filter".
 - Empty states: empty past day (add entry for that date), empty today (add plus one-tap "Log again" chips), empty week (add, or jump to last entry), filter with no matches (clear filter).
 - Day totals always match their entries and amounts use two decimals everywhere (the old design showed a wrong Today total and mixed formats).
+
+Events design, as approved: list is the ring grid (L2, 2-column cards with a New event tile); detail keeps the hero ring (D1) and the daily bars (D2); create, empty, over-budget and closed states each have two variants on the page. The variants were all kept when marked stable, so implementation must pick one per state or follow the page order. Sample data: Bali Trip $760 of $2,000 (38%), Birthday party $445 of $400 (111%).
+
+Open Events decisions: one detail layout (D1 vs D2 or merged); create as sheet vs full form; how event spend per day is tracked for the bars.
 
 Open Journal decisions: how text search combines with an active category filter (proposed: search within the filter, shown as a removable tag); whether the date-range picker stays beside the week strip.
 
