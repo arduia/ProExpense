@@ -15,7 +15,7 @@ Redesign the app's screens one at a time against the design canvas, refining eac
 | Screen | Status | Canvas boards (artifact "Pro Expense — Finance Tracker Design", page "Home (stable)") |
 |--------|--------|------------------------------------------------------------------------------|
 | Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
-| Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results" |
+| Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results", "search recent", "search no results" |
 
 Home design, as approved:
 - Header band (tint) with greeting and notifications bell.
@@ -26,7 +26,7 @@ Home design, as approved:
 - Quick access row (Goals, Reports, Debt, Split) and the selected day's entries below; bottom nav with centre Add button.
 
 Journal design, as approved:
-- Tint header with month context and two 44dp buttons: search and date picker; search opens a header search field with live results, highlighted matches, a result count and total.
+- Tint header with month context and two 44dp buttons: search and date picker; search replaces the header with a focused field and Cancel; empty field shows recent searches (removable, clear all) and category suggestions; typing shows scope chips (category, month), "N results for ‘q’" with total, day-grouped results with highlighted matches; no matches shows a clear-search empty state.
 - Week strip card (prev/next week, day cells with a dot where entries exist, selected day filled) above the day-grouped entry list.
 - Category chip row (44dp, fade at the right edge) filters entries; the strip's dots follow the filter; list header shows the filter total with "Clear filter".
 - Empty states: empty past day (add entry for that date), empty today (add plus one-tap "Log again" chips), empty week (add, or jump to last entry), filter with no matches (clear filter).

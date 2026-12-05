@@ -45,7 +45,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 - [x] Add 25 core-flow boards to the design canvas (logging, Journal, Debt, splits, events, categories, More, PIN)
 - [x] Home screen design refined and marked stable (4 boards, page "Home (stable)")
-- [x] Journal screen design refined and marked stable (6 boards, page "Journal (stable)")
+- [x] Journal screen design refined and marked stable (8 boards, page "Journal (stable)", search flow completed)
 - [ ] Refine remaining screens, one at a time, then implement stable screens
 - [ ] Settle Home pace-calculation decisions (see implementation.md)
 - [ ] Shared components first, then logging flow, then per-screen fixes
