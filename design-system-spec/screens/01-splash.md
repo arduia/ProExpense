@@ -132,3 +132,53 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Splash | ![](../screenshots/screens/v2/Splash-light.png) | ![](../screenshots/screens/v2/Splash-dark.png) | ![](../screenshots/screens/v2/Splash-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Not scrollable; content is centred in the available height, accent line pinned 56dp from the bottom. |
+| Compact 360×640 | Mark (120dp) + title + tagline need ≈ 250dp; stays centred, accent line stays pinned. Holds. |
+| Font 200% | Title and tagline wrap to two lines at most; the mark never scales with font size. Holds. |
+| Long content / localisation | Tagline may wrap to 2 lines (≈30% longer in other languages); centred, max width 320dp. |
+| Expanded / landscape | Content stays centred at its own size (no stretching); landscape 844×390 keeps mark + title + tagline centred, accent line hidden if it would overlap. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Splash timing and theme
+
+- **State:** Splash
+- **Concern:** behaviour · state
+- **Requirement:** REQ-ONB-1 R1–R3
+- **What happens:**
+  - When a cold start finishes reading local state → route immediately; the splash never waits on I/O longer than that (target ≤ 1 s, no minimum hold).
+  - When the system theme is dark → the dark splash is used from the first frame (no light flash).
+  - When reduce-motion is on → no animation; the accent line is static.
+- **Not shown in the design because:** Timing, theme and motion happen over time, not in a still image.
+
+#### ② Accent line is decoration
+
+- **State:** Splash
+- **Concern:** rule
+- **Requirement:** REQ-ONB-1 Q1
+- **What happens:**
+  - It is not a progress indicator and never implies a download; it is hidden from accessibility.
+- **Not shown in the design because:** A line at the bottom could be read as a loading bar.
+
+<!-- v2-redesign:end -->

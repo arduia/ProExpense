@@ -99,9 +99,10 @@ fun CategoryChip(
     val typography = ProExpenseTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val chipShape = ProExpenseTheme.shapes.chip
-    val background = if (selected) category.accent else Color.Transparent
-    val contentColor = if (selected) colors.onPrimaryWarm else colors.onSurfaceVariant
-    val borderColor = if (selected) category.accent else colors.lineStrong
+    // Selected fills with primary, not the category accent: white text on several accents fell below 4.5:1.
+    val background = if (selected) colors.primary else Color.Transparent
+    val contentColor = if (selected) colors.onPrimary else colors.onSurfaceVariant
+    val borderColor = if (selected) colors.primary else colors.lineStrong
     val textStyle =
         (if (selected) typography.bodySemiBold else typography.bodyMedium)
             .copy(fontSize = 12.5.sp)
@@ -121,7 +122,7 @@ fun CategoryChip(
         ProIcon(
             glyph = categoryIcon(categoryId),
             contentDescription = null,
-            tint = if (selected) colors.onPrimaryWarm else category.accent,
+            tint = if (selected) colors.onPrimary else category.accent,
             size = dimens.iconChipLeading,
         )
         Text(text = label, style = textStyle, color = contentColor)

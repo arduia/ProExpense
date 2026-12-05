@@ -183,7 +183,7 @@ fun PinEntryScreen(
                 text = stringResource(R.string.pin_forgot),
                 onClick = onForgot,
                 style = typography.bodyMedium,
-                color = colors.primary,
+                color = colors.primaryText,
                 modifier = Modifier.padding(top = dimens.space12, bottom = dimens.space12),
             )
         }

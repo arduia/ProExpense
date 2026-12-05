@@ -167,3 +167,117 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Journal | ![](../screenshots/screens/v2/Journal-B-WeekStrip-light.png) | ![](../screenshots/screens/v2/Journal-B-WeekStrip-dark.png) | ![](../screenshots/screens/v2/Journal-B-WeekStrip-annotated.png) |
+| Journal · filtered | ![](../screenshots/screens/v2/Journal-B4-Filtered-light.png) | ![](../screenshots/screens/v2/Journal-B4-Filtered-dark.png) | ![](../screenshots/screens/v2/Journal-B4-Filtered-annotated.png) |
+| Journal · search results | ![](../screenshots/screens/v2/Journal-F2-Search-light.png) | ![](../screenshots/screens/v2/Journal-F2-Search-dark.png) | ![](../screenshots/screens/v2/Journal-F2-Search-annotated.png) |
+| Journal · search recent | ![](../screenshots/screens/v2/Journal-F2a-Recent-light.png) | ![](../screenshots/screens/v2/Journal-F2a-Recent-dark.png) | ![](../screenshots/screens/v2/Journal-F2a-Recent-annotated.png) |
+| Journal · search no results | ![](../screenshots/screens/v2/Journal-F2b-NoResults-light.png) | ![](../screenshots/screens/v2/Journal-F2b-NoResults-dark.png) | — |
+| Journal · filter, no matches | ![](../screenshots/screens/v2/Journal-F1-NoMatches-light.png) | ![](../screenshots/screens/v2/Journal-F1-NoMatches-dark.png) | — |
+| Journal · empty day | ![](../screenshots/screens/v2/Journal-B2-EmptyDay-light.png) | ![](../screenshots/screens/v2/Journal-B2-EmptyDay-dark.png) | — |
+| Journal · empty today | ![](../screenshots/screens/v2/Journal-E1-EmptyToday-light.png) | ![](../screenshots/screens/v2/Journal-E1-EmptyToday-dark.png) | ![](../screenshots/screens/v2/Journal-E1-EmptyToday-annotated.png) |
+| Journal · empty week | ![](../screenshots/screens/v2/Journal-E2-EmptyWeek-light.png) | ![](../screenshots/screens/v2/Journal-E2-EmptyWeek-dark.png) | — |
+| Journal · Date range | ![](../screenshots/screens/v2/Journal-DateRange-light.png) | ![](../screenshots/screens/v2/Journal-DateRange-dark.png) | ![](../screenshots/screens/v2/Journal-DateRange-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Header band, week strip and chip row scroll away with the list on small heights (strip stays pinned on ≥ 640dp heights); search field and bottom nav pinned. |
+| Compact 360×640 | Week strip cells 44dp → 48dp touch targets with 0 gap; chip row stays one line with fade. |
+| Font 200% | Week strip digits stay one line (date digits only), weekday initials may hide; entry rows wrap notes to 2 lines; amounts never wrap. |
+| Long content / localisation | Long notes ellipsise on 1 line in rows (2 in detail); highlight keeps the matched part visible by centring the ellipsis around it; 999,999,999.99 amounts shrink or move to their own line. |
+| Expanded / landscape | Tablet: list max width 640dp; landscape: week strip above, list scrolls beneath. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Week strip
+
+- **State:** Journal
+- **Concern:** behaviour · edge case
+- **Requirement:** REQ-HIS-1 R2
+- **What happens:**
+  - When prev/next is tapped → the week changes by 7 days; next is disabled for the current week.
+  - When a day cell is tapped → it is selected and the list scrolls to that day header.
+  - The dot means at least one entry exists (respects the active filter); the dot never encodes an amount.
+- **Not shown in the design because:** Navigation limits and what the dot means are behaviours.
+
+#### ② Day totals
+
+- **State:** Journal
+- **Concern:** rule
+- **Requirement:** REQ-HIS-1 R3, R16
+- **What happens:**
+  - A day total always equals the sum of the listed entries (after the filter) in the home currency, to two decimals.
+  - After an edit or delete elsewhere → totals update without leaving the screen.
+- **Not shown in the design because:** Consistency invariant (the old design showed a wrong Today total).
+
+#### ③ Category filter
+
+- **State:** Journal · filtered
+- **Concern:** state
+- **Requirement:** REQ-HIS-1 R4, R9
+- **What happens:**
+  - When a category is selected → list, header total and strip dots all follow it; Clear filter resets to All.
+  - The chosen filter survives going to detail and back but not leaving the Journal tab.
+- **Not shown in the design because:** What survives navigation is not visible.
+
+#### ④ Search field
+
+- **State:** Journal · search results
+- **Concern:** behaviour · privacy
+- **Requirement:** REQ-HIS-1 R5, R6, R8
+- **What happens:**
+  - When typing → results update after 250 ms of no input; matching covers note, category, amount and date text.
+  - When submitted (keyboard Search) → the term is saved to Recents (max 5, newest first, deduped); stored on this device only and cleared by Clear data.
+  - Cancel closes search and restores the previous list and scroll position.
+- **Not shown in the design because:** Debounce, storage and restoration are not visible.
+- **Open question:** Q1: search within the active category as a removable tag.
+
+#### ⑤ Recents
+
+- **State:** Journal · search recent
+- **Concern:** behaviour
+- **Requirement:** REQ-HIS-1 R5
+- **What happens:**
+  - When a recent is tapped → it fills the field and searches; the × removes only that item; Clear all removes all with no confirm (low risk).
+  - With no recents → the section is hidden; only category suggestions show.
+- **Not shown in the design because:** Empty and delete behaviours.
+
+#### ⑥ Log again chips
+
+- **State:** Journal · empty today
+- **Concern:** rule
+- **Requirement:** REQ-HIS-1 R10
+- **What happens:**
+  - Chips are the most frequent (note or category) entries from the last 7 days, max 3, with their last amount; one tap logs that entry dated today and shows an Undo toast (5 s).
+  - With no entries in the last 7 days → the chips row is hidden.
+- **Not shown in the design because:** Selection rule and the undo are not drawn.
+- **Open question:** Q3: amount used for a repeated entry.
+
+#### ⑦ Date range
+
+- **State:** Journal · Date range
+- **Concern:** rule
+- **Requirement:** REQ-HIS-1 R13
+- **What happens:**
+  - Apply is disabled until both From and To are set and From ≤ To; presets set both; Clear returns to the week view.
+  - An applied range shows "May 04 – May 18 · Clear" in place of the week strip.
+- **Not shown in the design because:** Validation and the applied state.
+- **Open question:** Q2: where the applied range is shown.
+
+<!-- v2-redesign:end -->

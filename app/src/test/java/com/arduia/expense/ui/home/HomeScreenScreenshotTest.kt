@@ -258,4 +258,31 @@ class HomeScreenScreenshotTest {
     @Test
     @Config(qualifiers = "w844dp-h390dp")
     fun home_empty_landscape() = captureHomeEmpty()
+
+    private fun captureHomeBudget(
+        fontScale: Float = 1f,
+        darkTheme: Boolean = false,
+    ) {
+        captureHome(fontScale = fontScale, darkTheme = darkTheme) {
+            HomeShell(
+                state = previewHomeBudget,
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
+    fun home_budget_dark() = captureHomeBudget(darkTheme = true)
+
+    @Test
+    fun home_budget_font130() = captureHomeBudget(fontScale = 1.3f)
+
+    @Test
+    fun home_budget_font200() = captureHomeBudget(fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun home_budget_landscape() = captureHomeBudget()
 }

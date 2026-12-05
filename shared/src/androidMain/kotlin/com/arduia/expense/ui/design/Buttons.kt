@@ -190,12 +190,12 @@ fun ProButton(
                 modifier = scaledModifier,
                 enabled = isEnabled,
                 shape = shape,
-                border = BorderStroke(dimens.buttonBorderWidth, colors.danger),
+                border = BorderStroke(dimens.buttonBorderWidth, colors.dangerFill),
                 colors =
                     ButtonDefaults.buttonColors(
-                        containerColor = colors.danger,
+                        containerColor = colors.dangerFill,
                         contentColor = colors.onPrimaryWarm,
-                        disabledContainerColor = colors.danger.copy(alpha = motion.disabledOpacity),
+                        disabledContainerColor = colors.dangerFill.copy(alpha = motion.disabledOpacity),
                         disabledContentColor = colors.onPrimaryWarm.copy(alpha = motion.disabledOpacity),
                     ),
                 contentPadding = contentPadding,

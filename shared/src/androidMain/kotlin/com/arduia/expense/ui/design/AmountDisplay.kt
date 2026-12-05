@@ -151,7 +151,7 @@ fun AmountDisplay(
             Text(
                 text = zeroHelperMessage,
                 style = typography.caption.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
-                color = colors.primary,
+                color = colors.primaryText,
                 modifier = Modifier.padding(top = dimens.space8),
             )
         }

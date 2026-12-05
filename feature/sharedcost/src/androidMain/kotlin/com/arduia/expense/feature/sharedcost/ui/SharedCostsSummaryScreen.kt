@@ -248,7 +248,7 @@ fun SharedCostsSummaryScreen(
                     text = stringResource(R.string.shared_switch_to_custom),
                     onClick = onSwitchToCustom,
                     style = typography.caption,
-                    color = colors.primary,
+                    color = colors.primaryText,
                 )
             }
         }

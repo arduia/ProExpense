@@ -70,7 +70,7 @@ fun CategoryPicker(
                             text = stringResource(R.string.category_picker_more),
                             onClick = onMoreClick,
                             style = typography.bodyMedium,
-                            color = colors.primary,
+                            color = colors.primaryText,
                         )
                     }
                 } else {

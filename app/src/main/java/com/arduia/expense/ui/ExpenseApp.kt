@@ -28,6 +28,7 @@ import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.EventStatus
@@ -66,6 +67,7 @@ import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
+import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
@@ -151,6 +153,8 @@ fun ExpenseApp(
     var userCurrency by rememberSaveable { mutableStateOf("") }
     var homeCurrencyCode by rememberSaveable { mutableStateOf("USD") }
     var monthlyBudget by remember { mutableStateOf<Money?>(null) }
+    var monthlyBudgetLoaded by remember { mutableStateOf(false) }
+    var showHomeBudget by rememberSaveable { mutableStateOf(false) }
     var defaultCategoryId by rememberSaveable { mutableStateOf("food") }
     var showQuickAccessPicker by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -272,6 +276,7 @@ fun ExpenseApp(
             is Result.Success -> monthlyBudget = result.data
             is Result.Error -> Unit
         }
+        monthlyBudgetLoaded = true
         when (val result = defaultCategoryRepository.getDefaultCategoryId()) {
             is Result.Success -> result.data?.let { defaultCategoryId = it }
             is Result.Error -> Unit
@@ -291,6 +296,7 @@ fun ExpenseApp(
                 monthLabel = monthLabel,
                 activeEvent = activeEventState,
                 isLoading = recordsLoading,
+                budgetLoaded = monthlyBudgetLoaded,
             )
         } else {
             val monthStart =
@@ -324,6 +330,23 @@ fun ExpenseApp(
                     homeCurrencySymbol = homeSymbol,
                     limit = RECENT_HOME_LIMIT,
                 )
+            // The week chart walks every record; rebuild it only when its inputs change, not per recomposition.
+            val (pace, week) =
+                remember(records, monthlyBudget, homeSymbol, eventNames, debtNames, sharedCostNames, categoryNames) {
+                    val now = Calendar.getInstance()
+                    val pace =
+                        buildHomePace(
+                            spentCents = monthExpenseCents(records, now),
+                            budgetCents = monthlyBudget?.amount?.valueInCents,
+                            daysRemainingAfterToday = daysRemainingAfterToday(now),
+                            symbol = homeSymbol,
+                        )
+                    val week =
+                        buildHomeWeek(records, homeSymbol, pace?.safePerDayCents, now) { record ->
+                            record.toHomeTransactionItem(eventNames, debtNames, sharedCostNames, categoryNames)
+                        }
+                    pace to week
+                }
             previewHomeEmpty.copy(
                 greetingName = userName,
                 dateLabel = dateLabel,
@@ -334,6 +357,9 @@ fun ExpenseApp(
                 sparklinePoints = buildSparklinePoints(records),
                 budgetSummary = budgetSummary,
                 activeEvent = activeEventState,
+                pace = pace,
+                week = week,
+                budgetLoaded = monthlyBudgetLoaded,
             )
         }
 
@@ -535,7 +561,7 @@ fun ExpenseApp(
                                 },
                                 onEventsClick = { onTabSelected(HomeNavTab.Budget) },
                                 onLogFirstExpense = { showQuickLog = true },
-                                onSeeAll = { onTabSelected(HomeNavTab.Journal) },
+                                onSetBudget = { showHomeBudget = true },
                                 onCustomizeQuickAccess = { showQuickAccessPicker = true },
                                 onNotificationsClick = { showNotifications = true },
                                 visibleTiles = quickAccessVisible,
@@ -722,6 +748,22 @@ fun ExpenseApp(
                 )
             }
 
+            // Same lock gate as Notifications: the overlay waits behind the PIN screen.
+            if (isNotificationsOverlayVisible(showHomeBudget, pinConfigured, unlocked)) {
+                MoreBudgetScreen(
+                    currentAmount = monthlyBudget?.let { AmountInput.formatMoney(it.amount.valueInCents) },
+                    homeCurrency = CurrencyCode(homeCurrencyCode),
+                    onSave = { money ->
+                        coroutineScope.launch {
+                            budgetRepository.setMonthlyBudget(money)
+                            monthlyBudget = money
+                            if (money != null) showHomeBudget = false
+                        }
+                    },
+                    onBack = { showHomeBudget = false },
+                )
+            }
+
             // The flag is kept while locked, so the user lands back on Notifications after unlocking.
             if (isNotificationsOverlayVisible(showNotifications, pinConfigured, unlocked)) {
                 NotificationsScreen(
@@ -870,8 +912,7 @@ private fun FinanceRecord.toHomeTransactionItem(
                 val personName = linkedId?.let { debtNames[it] }.orEmpty()
                 debtRowTitle(personName, isLent) to "${debtRowSubtitleType(isLent)} · $timeLabel"
             }
-            ProRowKind.EXPENSE, ProRowKind.INCOME ->
-                note?.trim().orEmpty().ifEmpty { resolveCategoryLabel(categoryId.value, categoryNames) } to timeLabel
+            ProRowKind.EXPENSE, ProRowKind.INCOME -> noteAndCategoryMeta(categoryNames, timeLabel)
         }
     return HomeTransactionItem(
         id = id.value,
@@ -884,6 +925,16 @@ private fun FinanceRecord.toHomeTransactionItem(
         rowKind = rowKind,
         linkedId = linkedId,
     )
+}
+
+// With a note the title is the note, so the category moves into the meta line.
+private fun FinanceRecord.noteAndCategoryMeta(
+    categoryNames: Map<String, String>,
+    timeLabel: String,
+): Pair<String, String> {
+    val category = resolveCategoryLabel(categoryId.value, categoryNames)
+    val trimmed = note?.trim().orEmpty()
+    return if (trimmed.isEmpty()) category to timeLabel else trimmed to "$category · $timeLabel"
 }
 
 private fun Debt.toDebtHomeTransactionItem(): HomeTransactionItem {

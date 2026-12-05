@@ -9,13 +9,32 @@ object AmountInput {
     private const val MAX_WHOLE_DIGITS = 7
     private const val MAX_FRACTION_DIGITS = 2
 
+    /** [maxFractionDigits] is the currency's minor unit (0–2); amounts are stored at 2 decimals. */
     fun applyKey(
         rawValue: String,
         key: String,
+        maxFractionDigits: Int = MAX_FRACTION_DIGITS,
     ): String {
-        if (key == ".") return applyDecimal(rawValue)
-        if (key.length != 1 || !key[0].isDigit()) return rawValue
-        return applyDigit(rawValue, key[0])
+        val fractionCap = maxFractionDigits.coerceIn(0, MAX_FRACTION_DIGITS)
+        return when {
+            key == "." -> if (fractionCap == 0) rawValue else applyDecimal(rawValue)
+            key.length != 1 || !key[0].isDigit() -> rawValue
+            else -> applyDigit(rawValue, key[0], fractionCap)
+        }
+    }
+
+    /** Drops decimals beyond [maxFractionDigits], e.g. after switching USD "12.50" to JPY → "12". */
+    fun clampFraction(
+        rawValue: String,
+        maxFractionDigits: Int,
+    ): String {
+        val decimalIndex = rawValue.indexOf('.')
+        val fractionCap = maxFractionDigits.coerceIn(0, MAX_FRACTION_DIGITS)
+        return when {
+            decimalIndex < 0 -> rawValue
+            fractionCap == 0 -> rawValue.substring(0, decimalIndex)
+            else -> rawValue.take(decimalIndex + 1 + fractionCap)
+        }
     }
 
     fun applyBackspace(rawValue: String): String {
@@ -90,15 +109,16 @@ object AmountInput {
     private fun applyDigit(
         rawValue: String,
         digit: Char,
+        fractionCap: Int,
     ): String {
         val decimalIndex = rawValue.indexOf('.')
-        if (decimalIndex < 0) {
-            if (rawValue.length >= MAX_WHOLE_DIGITS) return rawValue
-            return normalize(rawValue + digit)
-        }
-        val fraction = rawValue.substring(decimalIndex + 1)
-        if (fraction.length >= MAX_FRACTION_DIGITS) return rawValue
-        return normalize(rawValue + digit)
+        val full =
+            if (decimalIndex < 0) {
+                rawValue.length >= MAX_WHOLE_DIGITS
+            } else {
+                rawValue.length - decimalIndex - 1 >= fractionCap
+            }
+        return if (full) rawValue else normalize(rawValue + digit)
     }
 
     private fun normalize(value: String): String {

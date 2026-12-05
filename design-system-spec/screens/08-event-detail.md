@@ -152,3 +152,80 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Event detail · hero ring | ![](../screenshots/screens/v2/Event-D1-HeroRing-light.png) | ![](../screenshots/screens/v2/Event-D1-HeroRing-dark.png) | ![](../screenshots/screens/v2/Event-D1-HeroRing-annotated.png) |
+| Event detail · daily bars | ![](../screenshots/screens/v2/Event-D2-DailyBars-light.png) | ![](../screenshots/screens/v2/Event-D2-DailyBars-dark.png) | ![](../screenshots/screens/v2/Event-D2-DailyBars-annotated.png) |
+| Event · over budget, ring | ![](../screenshots/screens/v2/Event-O1-OverRing-light.png) | ![](../screenshots/screens/v2/Event-O1-OverRing-dark.png) | ![](../screenshots/screens/v2/Event-O1-OverRing-annotated.png) |
+| Event · over budget, bars | ![](../screenshots/screens/v2/Event-O2-OverBars-light.png) | ![](../screenshots/screens/v2/Event-O2-OverBars-dark.png) | — |
+| Event · closed, recap | ![](../screenshots/screens/v2/Event-X1-ClosedRecap-light.png) | ![](../screenshots/screens/v2/Event-X1-ClosedRecap-dark.png) | ![](../screenshots/screens/v2/Event-X1-ClosedRecap-annotated.png) |
+| Event · closed, bars | ![](../screenshots/screens/v2/Event-X2-ClosedBars-light.png) | ![](../screenshots/screens/v2/Event-X2-ClosedBars-dark.png) | — |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Whole detail scrolls under a pinned header; expense list is part of the page. |
+| Compact 360×640 | Ring 160dp → 128dp; bars chart scrolls horizontally if > 14 days with edge fade. |
+| Font 200% | Left/Spent/Budget stack vertically; ring percent stays inside. |
+| Long content / localisation | Event name wraps to 2 lines; 30+ day events scroll the bars; amounts up to 999,999,999.99 wrap onto their own line. |
+| Expanded / landscape | Two columns: visual left, list right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Left per day
+
+- **State:** Event detail · hero ring
+- **Concern:** rule · edge case
+- **Requirement:** REQ-EVT-1 R4
+- **What happens:**
+  - "$138/day for 9 days" = Left ÷ days remaining including today; after the end date it is hidden.
+  - Your pace = Spent ÷ days elapsed; hidden on day 1.
+- **Not shown in the design because:** Formulas and hide rules.
+- **Open question:** Q2: days remaining includes today.
+
+#### ② Daily bars
+
+- **State:** Event detail · daily bars
+- **Concern:** state · rule
+- **Requirement:** REQ-EVT-1 R5
+- **What happens:**
+  - Bars over the daily budget use the danger colour AND a top marker, and the summary counts them in text (never colour alone).
+  - Tapping a bar shows that day's total and entries; today is outlined.
+- **Not shown in the design because:** Non-colour cue and tapping.
+- **Open question:** Q1: D1 vs D2.
+
+#### ③ Over budget
+
+- **State:** Event · over budget, ring
+- **Concern:** behaviour
+- **Requirement:** REQ-EVT-1 R10
+- **What happens:**
+  - When Raise budget is tapped → edit opens with the budget focused; saving to a value ≥ spent returns the event to normal.
+  - New expenses still save and increase the overspend; nothing blocks logging.
+- **Not shown in the design because:** Result of the action.
+
+#### ④ Closed event
+
+- **State:** Event · closed, recap
+- **Concern:** state · rule
+- **Requirement:** REQ-EVT-1 R11, R12
+- **What happens:**
+  - A closed event is read-only: no expenses can be tagged to it, and its expenses can still be edited from the Journal.
+  - When Reopen is tapped → it becomes active again with all data; closing is manual or by confirming after the end date.
+- **Not shown in the design because:** Lifecycle rules.
+
+<!-- v2-redesign:end -->

@@ -147,7 +147,7 @@ fun EventDetailScreen(
                                         text = stringResource(R.string.event_add_tagged),
                                         onClick = onAddTagged,
                                         style = typography.bodyMedium,
-                                        color = colors.primary,
+                                        color = colors.primaryText,
                                         leading = {
                                             ProIcon(
                                                 glyph = ProIconGlyph.Plus,

@@ -73,7 +73,7 @@ fun QuickAccessTile(
         }
         // One line that shrinks to fit the quarter-width tile, so large text never breaks "Reports"
         // mid-word.
-        val labelStyle = typography.captionMedium.copy(fontSize = 11.sp)
+        val labelStyle = typography.captionMedium.copy(fontSize = 12.sp)
         BasicText(
             text = label,
             style = labelStyle.copy(color = colors.onSurfaceVariant, textAlign = TextAlign.Center),

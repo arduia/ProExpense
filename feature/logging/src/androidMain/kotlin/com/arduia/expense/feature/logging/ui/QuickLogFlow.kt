@@ -204,7 +204,12 @@ fun QuickLogFlow(
                         onKey = { key ->
                             state =
                                 state.copy(
-                                    rawAmount = AmountInput.applyKey(state.rawAmount, key),
+                                    rawAmount =
+                                        AmountInput.applyKey(
+                                            state.rawAmount,
+                                            key,
+                                            CurrencyCatalog.fractionDigitsFor(state.currencyCode),
+                                        ),
                                     showZeroValidation = false,
                                 )
                         },
@@ -315,6 +320,11 @@ fun QuickLogFlow(
                         state =
                             state.copy(
                                 currencyCode = code,
+                                rawAmount =
+                                    AmountInput.clampFraction(
+                                        state.rawAmount,
+                                        CurrencyCatalog.fractionDigitsFor(code),
+                                    ),
                                 exchangeRateRaw = if (code == state.homeCurrencyCode) "1" else "",
                             )
                         showCurrencySheet = false

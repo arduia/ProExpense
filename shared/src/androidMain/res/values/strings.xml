@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_home">Home</string>
-    <string name="nav_budget">Budget</string>
+    <string name="nav_budget">Events</string>
     <string name="nav_journal">Journal</string>
     <string name="nav_more">More</string>
     <string name="nav_add">Add</string>
