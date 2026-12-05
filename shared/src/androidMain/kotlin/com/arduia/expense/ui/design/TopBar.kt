@@ -115,11 +115,11 @@ fun ProTopBar(
         // instead of drawing over the back label at large text.
         val side = maxOf(start.width, end.width)
         val titleSpace = (width - 2 * (side + if (side > 0) gap else 0)).coerceAtLeast(0)
-        val title = measurables[1].measure(loose.copy(maxWidth = titleSpace))
-        val height = maxOf(start.height, end.height, title.height)
+        val titlePlaceable = measurables[1].measure(loose.copy(maxWidth = titleSpace))
+        val height = maxOf(start.height, end.height, titlePlaceable.height)
         layout(width, height) {
             start.placeRelative(0, (height - start.height) / 2)
-            title.placeRelative((width - title.width) / 2, (height - title.height) / 2)
+            titlePlaceable.placeRelative((width - titlePlaceable.width) / 2, (height - titlePlaceable.height) / 2)
             end.placeRelative(width - end.width, (height - end.height) / 2)
         }
     }

@@ -51,35 +51,13 @@ fun DatePickerScreen(
         title = title,
         onClose = onDismiss,
         footer = {
-            val useLabel =
-                selected?.let { stringResource(R.string.date_picker_use, PlatformDateFormatter.shortDateLabel(it)) }
-                    ?: stringResource(R.string.date_picker_select)
-            ProButtonRow(spacing = dimens.space8) {
-                if (allowClear) {
-                    ProButton(
-                        text = stringResource(R.string.date_picker_clear),
-                        onClick = {
-                            onClear()
-                            onDismiss()
-                        },
-                        variant = ProButtonVariant.Secondary,
-                        size = ProButtonSize.Md,
-                        fillMaxWidth = true,
-                    )
-                }
-                ProButton(
-                    text = useLabel,
-                    onClick = {
-                        selected?.let {
-                            onApply(it)
-                            onDismiss()
-                        }
-                    },
-                    enabled = selected != null,
-                    size = ProButtonSize.Md,
-                    fillMaxWidth = true,
-                )
-            }
+            DatePickerFooter(
+                selected = selected,
+                allowClear = allowClear,
+                onApply = onApply,
+                onClear = onClear,
+                onDismiss = onDismiss,
+            )
         },
     ) {
         // Scrolls on short windows (split screen) instead of letting the footer cover the last weeks.
@@ -143,6 +121,46 @@ private fun DatePickerScreenSelectedPreview() {
             onApply = {},
             onClear = {},
             onDismiss = {},
+        )
+    }
+}
+
+@Composable
+private fun DatePickerFooter(
+    selected: Long?,
+    allowClear: Boolean,
+    onApply: (Long) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val useLabel =
+        selected?.let { stringResource(R.string.date_picker_use, PlatformDateFormatter.shortDateLabel(it)) }
+            ?: stringResource(R.string.date_picker_select)
+    ProButtonRow(spacing = dimens.space8) {
+        if (allowClear) {
+            ProButton(
+                text = stringResource(R.string.date_picker_clear),
+                onClick = {
+                    onClear()
+                    onDismiss()
+                },
+                variant = ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+                fillMaxWidth = true,
+            )
+        }
+        ProButton(
+            text = useLabel,
+            onClick = {
+                selected?.let {
+                    onApply(it)
+                    onDismiss()
+                }
+            },
+            enabled = selected != null,
+            size = ProButtonSize.Md,
+            fillMaxWidth = true,
         )
     }
 }

@@ -96,8 +96,10 @@ private fun MoreLanguageRow(
             Modifier
                 .fillMaxWidth()
                 .clip(ProExpenseTheme.shapes.searchField)
-                .border(BorderStroke(1.dp, if (selected) colors.primary else Color.Transparent), ProExpenseTheme.shapes.searchField)
-                .background(if (selected) colors.primaryTint else colors.surface)
+                .border(
+                    BorderStroke(1.dp, if (selected) colors.primary else Color.Transparent),
+                    ProExpenseTheme.shapes.searchField,
+                ).background(if (selected) colors.primaryTint else colors.surface)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.searchField)
                 .padding(horizontal = dimens.space14, vertical = dimens.space14),
         verticalAlignment = Alignment.CenterVertically,

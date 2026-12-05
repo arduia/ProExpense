@@ -44,7 +44,8 @@ fun ProButtonRow(
                 placeables.forEachIndexed { index, placeable -> placeable.placeRelative(index * (slot + gap), 0) }
             }
         } else {
-            val placeables = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }.asReversed()
+            val fullWidth = Constraints(minWidth = width, maxWidth = width)
+            val placeables = measurables.map { it.measure(fullWidth) }.asReversed()
             val height = placeables.sumOf { it.height } + gap * (placeables.size - 1).coerceAtLeast(0)
             layout(width, height) {
                 var y = 0
