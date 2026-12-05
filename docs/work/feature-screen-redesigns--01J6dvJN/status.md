@@ -61,3 +61,5 @@ Refine the next screen with the user on the canvas; implement Home once the pace
 
 - [x] More screen design refined and marked stable (1 board, page "More (stable)")
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
+- [x] Journal search cut-off fixed (taller band, spacing) and republished
+- [ ] Splash: 4 alternatives on page "Splash alternatives", waiting for a pick
