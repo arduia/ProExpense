@@ -11,17 +11,20 @@
 > runs (§8). A skipped stage takes its attached default steps with it — they are not checked.
 
 An agent-driven pipeline that turns a short description or a document into a working, verified
-feature. It has six stages:
+feature. It has seven stages:
 
 - Stages 1 and 3 carry the human **audit → approval** gates. Stage 1 approves the requirement and a
-  design sample with alternative options **together**. Stage 2 refines the chosen option and works
-  out its edge cases **without an approval**; its final design report is presented with the
-  technical solution at stage 3, whose approval is for the engineering alignment (the design check
-  there is optional). The design is skipped when there is no UI/UX impact; stage 3 is skipped only
-  for a small change with no UI/UX impact (§2.1).
-- Stages 4–5 (implementation, verification) are always automatic and **loop**: verification
+  design sample with alternative options **together**. Stage 2 refines the chosen option into
+  mockups of every screen and state **without an approval**; they are reviewed with the technical
+  solution at stage 3, whose approval covers **both** (engineering alignment and the mockups).
+  Stage 4 then adds stress variants, component and content edge cases and annotations to the
+  approved mockups, right before implementation and without an approval, so a mockup change at
+  stage 3 never makes that work twice. The design (stages 2 and 4 with the stage 1 sample) is
+  skipped when there is no UI/UX impact; stage 3 is skipped only for a small change with no UI/UX
+  impact (§2.1).
+- Stages 5–6 (implementation, verification) are always automatic and **loop**: verification
   findings go back to implementation, and the pair repeats until verification is green.
-- Stage 6 is a **manual audit** of the working feature; once approved, the working tracking is
+- Stage 7 is a **manual audit** of the working feature; once approved, the working tracking is
   deleted.
 
 The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary**: it runs the process
@@ -33,9 +36,9 @@ output**, and **bypass behaviour**. A gated stage presents its result in an **au
 bypassed stage runs the same process without the pause.
 
 ```
- request ──► 1 Requirement + design sample ──► 2 Design refinement ──► 3 Technical solution ──► 4 Implement ──► 5 Verify ──► 6 Working feature
-              [audit: both together]             auto, report ───────►   [audit + design report]   auto  ⇄  auto       [manual audit]
-                                                              (findings → fix → re-verify)    └► cleanup
+ request ──► 1 Requirement + design sample ──► 2 Mockup refinement ──► 3 Technical solution + mockups ──► 4 Design detail ──► 5 Implement ──► 6 Verify ──► 7 Working feature
+              [audit: both together]             auto ───────────────►   [audit: both together]             auto                 auto  ⇄  auto       [manual audit]
+                                                                                                                       (findings → fix → re-verify)    └► cleanup
 ```
 
 ---
@@ -45,11 +48,12 @@ bypassed stage runs the same process without the pause.
 | # | Stage | IN | OUT (committed on the working branch) | Gate |
 |---|-------|----|----------------------------------------|------|
 | 1 | **Requirement & design sample** | Change request (summary or document) | Business requirement `REQ-<SERVICE>-<n>` (or summary + amendment for a small change) + service `index.md`; design sample of every screen to implement on a Design canvas, with alternative options; `audit-stage-1.md` when gated | audit → approval of both, option picked |
-| 2 | **Design refinement** | Approved requirement + approved option | Every state, both themes, edge cases, stress variants, annotations; fetched images + screen specs in `design-system-spec/`; design report for stage 3 | none — reported at stage 3 (skippable §2.1) |
-| 3 | **Technical solution review** | Business requirement + refined design | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, class relationships, database schema, engineering trade-offs, impact); `audit-stage-3.md` (technical solution + final design report) when gated | audit → approval of the technical solution (light review for a small UI change; skippable §2.1) |
-| 4 | **Implementation** | Technical design + screen designs | Code, tests, `@Preview`s, Roborazzi baselines, `implementation.md` | auto (loops with 5) |
-| 5 | **Verification** | Implementation + requirement + designs | `verification.md`; findings returned to stage 4 until green | auto (loops with 4) |
-| 6 | **Working feature** | Green verification | Pushed branch, durable docs finalised, `audit-final.md`, then tracking deleted (§5) | manual audit → auto cleanup |
+| 2 | **Mockup refinement** | Approved requirement + approved option | Mockups of every screen in every state, both themes; fetched images; draft screen specs; mockup report for stage 3 | none — approved at stage 3 (skippable §2.1) |
+| 3 | **Technical solution & mockup review** | Business requirement + refined mockups | Technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + service `index.md` (options, recommendation, class relationships, database schema, engineering trade-offs, impact); `audit-stage-3.md` (technical solution + mockups) when gated | audit → approval of the technical solution and the mockups (light review for a small UI change; skippable §2.1) |
+| 4 | **Design detail** | Approved mockups + technical design | Stress variants, component and content edge cases, `## Annotations` with annotated images; final images promoted to `design-system-spec/` | none — shown at the manual audit (skipped with stage 2) |
+| 5 | **Implementation** | Technical design + detailed screen designs | Code, tests (one per annotation), `@Preview`s, Roborazzi baselines, `implementation.md` | auto (loops with 6) |
+| 6 | **Verification** | Implementation + requirement + designs | `verification.md`; findings returned to stage 5 until green | auto (loops with 5) |
+| 7 | **Working feature** | Green verification | Pushed branch, durable docs finalised, `audit-final.md`, then tracking deleted (§5) | manual audit → auto cleanup |
 
 All temporary tracking files (`status.md`, `implementation.md`, `verification.md`, the
 `audit-*.md` documents) live in the session folder `docs/work/<branch-slug>--<session-id>/`.
@@ -70,7 +74,8 @@ user-visible consequences implicit, and a design reviewed after it can surface a
 that sends the run back to stage 1. Seeing both side by side aligns them before any detailed design
 or code is paid for. The sample is deliberately cheaper than the final design: every screen in its
 main state, refined on the design system, but no per-case states, dark theme, stress variants or
-annotations — those are spent only on the option the requester picks (stage 2).
+annotations — those are spent only on the option the requester picks (states and themes in stage 2,
+stress variants, edge cases and annotations in stage 4).
 
 | | |
 |---|---|
@@ -114,46 +119,46 @@ still stops the run.
 Full process, output rules and Definition of ready: the `pipeline` skill,
 `references/stage-1-requirement.md`.
 
-### Stage 2 — Design refinement
+### Stage 2 — Mockup refinement
 
-**Goal:** turn the approved design option into the final design spec implementation follows —
-every state per case, light and dark, edge cases worked out, stress-tested and annotated with the
-`design-spec-refinement` skill — without reopening the approved direction and **without a separate
-approval**, then fetch it into the project.
+**Goal:** turn the approved design option into refined mockups of every screen to implement, in
+every state per case, light and dark, aligned with the design system (`design-spec-refinement`
+steps 1–4 and a `compose-product-auditor` planning pass) — without reopening the approved direction
+and **without a separate approval**, then fetch them into the project. Stress variants, edge cases
+and annotations wait for stage 4.
 
 **Why no approval here.** The requester already aligned requirement and design at stage 1; the
-detail added here (states, edge cases, stress fixes) rarely changes a decision, and reviewing it
-alone would add a pause for little value. It is reported where engineering decisions are made —
-stage 3 — so the requester can check it there if they want.
+mockups are approved where engineering decisions are made — stage 3 — in one review with the
+technical solution.
 
 | | |
 |---|---|
 | **IN** | The approved requirement and the approved design option (stage 1 canvas and images) |
-| **OUT** | The canvas extended with every state (both themes) and stress variants; images fetched and promoted to `design-system-spec/screenshots/screens/`; screen specs with `## Annotations` in `design-system-spec/screens/`; the design report, presented in Part B of the stage 3 review |
-| **Gate** | **None.** Any **deviation** from the approved sample (layout direction or flow, a screen added or removed, a case outcome that differs, a requirement the design can no longer meet) is listed first in the design report at stage 3. Skipped with the stage 1 sample when there is no UI/UX impact (§2.1). |
+| **OUT** | The canvas extended with every state (both themes); images fetched into the session; draft screen specs in `design-system-spec/screens/`; the mockup report, presented in Part B of the stage 3 review |
+| **Gate** | **None.** Any **deviation** from the approved sample (layout direction or flow, a screen added or removed, a case outcome that differs, a requirement the design can no longer meet) is listed first in Part B at stage 3. Skipped with the stage 1 sample when there is no UI/UX impact (§2.1). |
 
 A deviation that changes a requirement loops back to stage 1 (§4) before stage 3. Polish inside the
-approved direction — states added, spacing, copy, stress fixes — is not a deviation.
+approved direction — states added, spacing, copy — is not a deviation.
 
 Full process, output rules and Definition of ready: the `pipeline` skill,
 `references/stage-2-screen-design.md`.
 
-### Stage 3 — Technical solution review (with the final design)
+### Stage 3 — Technical solution and mockup review
 
 **Goal:** turn the approved business requirement and the refined design into a technical solution
 that fits the codebase, compare it with realistic alternatives, and have it reviewed **before any
 code is written**, so side effects and costly rework are caught at design time. The review is for
 **engineering alignment**: the planned technical design, the **class relationships** (Mermaid class
 diagram), the **database schema** and migration (Mermaid ER diagram + column table), and every
-decision that needs an **engineering trade-off**. It also carries stage 2's **final design report**
-(Part B) — an optional check for the requester; the approval is for the technical solution, and a
-design change asked for there loops back to stage 2. A small change with UI/UX impact gets a **light
-review** (a short technical note instead of options for every decision) so the final design is
-always seen before code.
+decision that needs an **engineering trade-off**. It also carries stage 2's **mockups**
+(Part B); the approval covers the technical solution **and** the mockups, and a mockup change asked
+for there is made in stage 2 and presented again. A small change with UI/UX impact gets a **light
+review** (a short technical note instead of options for every decision) so the mockups are always
+approved before code.
 
 | | |
 |---|---|
-| **IN** | The approved business requirement (stage 1) and, when stage 2 ran, the approved screen designs |
+| **IN** | The approved business requirement (stage 1) and, when stage 2 ran, the refined mockups |
 | **OUT** | A permanent **technical design** document `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (new or updated; the design with alternative options and a recommendation) and the service's `index.md` entry; when gated, the audit document `audit-stage-3.md` |
 | **Gate** | Audit → approval, unless bypassed (§2). Skipped for small, self-contained changes (§2.1). |
 
@@ -199,7 +204,7 @@ always seen before code.
    test plan mapping every requirement and case to a test type and location.
 9. **Self-review** against the *Definition of ready* below.
 10. **Present or proceed.** Gated: write the audit document (below) and stop. Bypassed: continue to
-    stage 4 using the recommended option, keeping the alternatives and reasoning in the technical
+    stage 5 using the recommended option, keeping the alternatives and reasoning in the technical
     design's *Assumptions & sources* section.
 
 #### Requirements for the output
@@ -261,8 +266,10 @@ in this order:
 5. **Build plan** — the ordered steps and approximate size (files, phases).
 6. **Test plan** — how each requirement and case will be verified.
 7. **Risks, assumptions and open questions**, with proposed defaults.
-8. **Decision requested** — *approve the recommended option*, *approve a different option*, or
-   *changes requested*.
+8. **Mockup design (Part B)** — deviations from the approved sample, every screen and state in both
+   themes, design-system delta, auditor verdict, design open questions.
+9. **Decision requested** — *approve the solution and the mockups*, *approve a different option*,
+   or *changes requested* (to the solution or the mockups).
 
 On approval, `status.md` records stage 3 as ✅ with the chosen option and the approval reference, and
 implementation starts from the approved design. On changes requested, the agent revises the design
@@ -276,19 +283,43 @@ recommended option. The alternatives, the reasoning and the impact analysis stay
 the technical design document, so a later reviewer can still see and challenge the choice. A hard blocker
 (§3) still stops the run.
 
-### Stage 4 — Implementation (auto)
+### Stage 4 — Design detail (auto)
+
+**Goal:** finish the design work on the mockups approved at stage 3 — stress variants, component
+and content edge cases, and annotations — right before implementation, **without an approval**.
+
+**Why here and not in stage 2.** Annotations, stress variants and edge cases are detailed work on
+specific mockups. Done before the stage 3 review, any mockup change asked for there would make them
+twice. Done after it, they work on approved mockups and can use the approved technical design (its
+limits, errors, empty and offline cases), so the edge cases match the solution that will be built.
+
+| | |
+|---|---|
+| **IN** | The mockups approved at stage 3, the approved technical design and the approved requirement |
+| **OUT** | Stress variants on the canvas and fetched as images; component and content edge cases settled in the design or the spec; `## Annotations` in the screen specs with numbered markers on annotated images; the design report completed; final images promoted to `design-system-spec/screenshots/screens/` |
+| **Gate** | **None.** Shown at the manual audit (`audit-final.md`, "Design detail"). Skipped with stage 2 when there is no UI/UX impact (§2.1). |
+
+Fixes inside the approved direction (wrapping, a pinned action, a scroll, a truncation rule) are not
+deviations. A change to an approved screen's layout or flow, a case outcome that differs, or
+something the technical design cannot build as approved loops back to the stage that owns it (§4).
+Stage 5 builds every annotated behaviour and tests it.
+
+Full process, output rules and Definition of ready: the `pipeline` skill,
+`references/stage-4-design-detail.md`.
+
+### Stage 5 — Implementation (auto)
 
 **Goal:** build exactly what the approved designs specify, test-first, in small verified steps.
 
 | | |
 |---|---|
-| **IN** | The approved technical design (or, if stage 3 was skipped, the approved requirement plus the change list from the code) and the approved screen designs — on re-entry, the **findings** returned by stage 5 |
+| **IN** | The approved technical design (or, if stage 3 was skipped, the approved requirement plus the change list from the code) and the approved screen designs — on re-entry, the **findings** returned by stage 6 |
 | **OUT** | Working code on the branch: implementation, tests, `@Preview`s, Roborazzi baselines, and `implementation.md` (progress and deviations) |
 | **Gate** | None — automatic |
 
 #### Process
 
-Stage 4 is carried out by the **default workflow** (§8): its Steps 2.25, 2.1 (UI work), 4 and 5 run
+Stage 5 is carried out by the **default workflow** (§8): its Steps 2.25, 2.1 (UI work), 4 and 5 run
 here, with their gate checks. Steps 1, 2, 2.5 and 3 were checked in the earlier stages they belong
 to, if those stages ran.
 
@@ -307,13 +338,13 @@ to, if those stages ran.
    tokens (no hardcoded styling), add a `@Preview` for every distinct state of every touched UI
    composable file, and pair each designed state with a Roborazzi screenshot test.
 4. **Handle deviations.** A *minor* deviation (internal structure, naming) is logged in
-   `implementation.md` with the reason; stage 6 folds it into the technical design. A *material* deviation — a contract, data model, behaviour,
+   `implementation.md` with the reason; stage 7 folds it into the technical design. A *material* deviation — a contract, data model, behaviour,
    scope or screen design that differs from the approved ones — stops the stage and loops back
    (§4) to the stage that owns it.
-5. **Hand to verification.** Stage 4 hands over when every build-plan step is done and the project
+5. **Hand to verification.** Stage 5 hands over when every build-plan step is done and the project
    compiles and its unit tests pass locally.
-6. **Re-entry from verification.** When stage 5 returns findings, fix them test-first (a failing
-   test that reproduces the finding, then the fix), commit, and hand back to stage 5. Only the
+6. **Re-entry from verification.** When stage 6 returns findings, fix them test-first (a failing
+   test that reproduces the finding, then the fix), commit, and hand back to stage 6. Only the
    findings are in scope on re-entry; nothing else is changed.
 
 #### Requirements for the output
@@ -332,7 +363,7 @@ to, if those stages ran.
 Not applicable — the stage is always automatic. A hard blocker (§3) or a material deviation stops
 the run.
 
-### Stage 5 — Verification (auto)
+### Stage 6 — Verification (auto)
 
 **Goal:** prove the implementation satisfies the **requirement**, matches the **approved design**,
 and causes no regression — not merely that it compiles.
@@ -341,7 +372,7 @@ and causes no regression — not merely that it compiles.
 |---|---|
 | **IN** | The implementation, the approved business requirement including its **Required verification**, the approved screen designs, and the impact analysis from the technical design |
 | **OUT** | `verification.md`, and a fix-and-re-verify trail for every finding |
-| **Gate** | None — automatic. Stage 6 cannot start until every in-scope item and every item of the Required verification is ✅, or an escalated item has been explicitly waived by the requester. |
+| **Gate** | None — automatic. Stage 7 cannot start until every in-scope item and every item of the Required verification is ✅, or an escalated item has been explicitly waived by the requester. |
 
 #### Process
 
@@ -360,8 +391,8 @@ and causes no regression — not merely that it compiles.
    post-implementation pass on the rendered screens.
 4. **Regression check.** Run the tests of every module and screen listed in the technical design's
    impact analysis, and confirm that the behaviour marked "must not regress" is still covered.
-5. **Return findings to implementation (the 4 ⇄ 5 loop).** Send each finding to stage 4 as a fix
-   item: what failed, the evidence, and the requirement or case ID. After stage 4 fixes them,
+5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
+   item: what failed, the evidence, and the requirement or case ID. After stage 5 fixes them,
    re-run the affected checks (step 1), so a fix that unmasks a later failure is caught. Log each
    round in `verification.md`. Repeat until everything is ✅. If a finding traces to the design or
    the requirement rather than the code, loop back to that stage instead (§4).
@@ -398,14 +429,14 @@ Not applicable — the stage is always automatic. This includes `audit: none`: t
 the request for a suggestion still apply, because a failure that cannot be fixed is the one case
 where the agent must ask.
 
-### Stage 6 — Working feature (manual audit, then cleanup)
+### Stage 7 — Working feature (manual audit, then cleanup)
 
 **Goal:** hand over a verified, pushed feature with durable documentation, get the requester's
 approval, and leave only the durable documents behind.
 
 | | |
 |---|---|
-| **IN** | Green verification (stage 5) |
+| **IN** | Green verification (stage 6) |
 | **OUT** | Pushed branch, finalised durable documents (§5), `audit-final.md`, and — after approval — the tracking deleted in a final commit |
 | **Gate** | **Manual audit** by the requester (final approval), unless the request explicitly says `audit: none` (§2) |
 
@@ -439,11 +470,11 @@ verification is green.
 
 ## 2. Audit configuration
 
-Each request carries an **audit configuration** saying which gates apply: the audits of stages 1 and 3 and the manual audit (final approval) of stage 6. Stage 2 has no gate.
+Each request carries an **audit configuration** saying which gates apply: the audits of stages 1 and 3 and the manual audit (final approval) of stage 7. Stages 2 and 4 have no gate; the mockups are approved at stage 3.
 
 | Value in the request | Gated stages |
 |----------------------|--------------|
-| nothing specified (default), or `audit: all` | 1 (requirement + design sample), 3 (technical solution + final design report) and the manual audit of the working feature (stage 6) |
+| nothing specified (default), or `audit: all` | 1 (requirement + design sample), 3 (technical solution + mockups) and the manual audit of the working feature (stage 7) |
 | `audit: refinement` (alias `requirement`) / `technical-design` / `final` | only the named gate(s); comma-separate to combine |
 | `audit: none` — or wording such as "bypass all", "no review" | none; the pipeline runs end to end |
 
@@ -453,8 +484,8 @@ Rules:
 - Wording is interpreted by intent: "I'll review the tech design" means `audit: technical-design`.
 - If the intent is ambiguous, the agent asks once, before starting, then records the resolved
   configuration in `status.md`.
-- Stages 4 and 5 have no gate and cannot be configured to have one. The final approval (`final`)
-  is part of stage 6 and follows the same configuration as stages 1–3.
+- Stages 2, 4, 5 and 6 have no gate and cannot be configured to have one. The final approval (`final`)
+  is part of stage 7 and follows the same configuration as stages 1–3.
 - The requester may change the configuration mid-run; the new setting applies to stages not yet
   started.
 - A gate is also one of the places a bypassed stage can be challenged later: the audit document of
@@ -467,7 +498,7 @@ requester can override either way ("skip the design", "do a technical design").
 
 | Stage | Skip when | Do **not** skip when |
 |-------|-----------|----------------------|
-| Stage 1 design sample + stage 2 | No UI/UX impact: pure logic, data, build, config, docs, or a refactor with no visible change | The change touches a Compose screen, layout, navigation flow, state shown to the user, or a design-system component |
+| Stage 1 design sample + stages 2 and 4 | No UI/UX impact: pure logic, data, build, config, docs, or a refactor with no visible change | The change touches a Compose screen, layout, navigation flow, state shown to the user, or a design-system component |
 | 3 Technical solution review | **Small and self-contained** (the whole change surface is obvious, stays inside one module, no side effects outside it) **and no UI/UX impact**; with UI/UX impact a small change gets a light review instead | Any of: new or changed repository contract or public API with other callers; data model, storage or migration change; a new module, dependency or `expect`/`actual` seam; behaviour shared by several screens or features; money, currency or security handling |
 
 Side-effect check before skipping stage 3: search for callers/consumers of every symbol being
@@ -506,7 +537,7 @@ Rules:
 - Every inferred decision is written to an **Assumptions & sources** section of that stage's
   artifact: what was assumed, and which source justified it.
 - The agent does not ask the requester about things it can find in the project.
-- A failure that survives 5 fix rounds (stage 5, step 6) does **not** stop the run: the agent keeps
+- A failure that survives 5 fix rounds (stage 6, step 6) does **not** stop the run: the agent keeps
   working on everything else and asks the requester for a suggestion about that one failure.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
@@ -536,8 +567,8 @@ Rules:
    deleted; the next stage starts.
    Changes requested → revise, re-commit, present again.
 
-**The 4 ⇄ 5 loop is routine, not a loop-back:** verification findings go to implementation and back
-(stage 5, step 5) without reopening any stage or requesting approval. Loop-back below is for
+**The 5 ⇄ 6 loop is routine, not a loop-back:** verification findings go to implementation and back
+(stage 6, step 5) without reopening any stage or requesting approval. Loop-back below is for
 problems in a *gated or planning* artifact (requirement, design, technical design).
 
 **Loop-back:** if a later stage finds that an earlier artifact is wrong or incomplete (a case
@@ -558,15 +589,15 @@ Details of each document live in its stage section; this table is the index.
 |-------|----------|----------|-----------------|
 | 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `pipeline` skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |
-| 2 | Screen specs | `design-system-spec/screens/` (+ screens index) | **Kept** — names the Design canvas (title only; no link in the public repo) |
-| 2 | Screen images | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only) |
-| 2 | `design/design-report.md` | session folder (presented in `audit-stage-3.md`) | Deleted |
-| 3 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + `index.md` | **Kept** — updated to as-built at stage 6, status `✅ Implemented` |
+| 2, 4 | Screen specs (annotations added in stage 4) | `design-system-spec/screens/` (+ screens index) | **Kept** — names the Design canvas (title only; no link in the public repo) |
+| 2, 4 | Screen images (states; stress and annotated images from stage 4) | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only, promoted at the end of stage 4) |
+| 2, 4 | `design/design-report.md` | session folder (mockups in `audit-stage-3.md`, detail in `audit-final.md`) | Deleted |
+| 3 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + `index.md` | **Kept** — updated to as-built at stage 7, status `✅ Implemented` |
 | 3 | `audit-stage-3.md` | session folder | Deleted |
-| 4 | Code, tests, `@Preview`s, Roborazzi baselines | the modules / `app/src/test/screenshots/` | **Kept** |
-| 4 | `implementation.md` | session folder | Deleted |
-| 5 | `verification.md` | session folder (§6) | Deleted — evidence summarised in the final message |
-| 6 | `audit-final.md` | session folder | Deleted |
+| 5 | Code, tests, `@Preview`s, Roborazzi baselines | the modules / `app/src/test/screenshots/` | **Kept** |
+| 5 | `implementation.md` | session folder | Deleted |
+| 6 | `verification.md` | session folder (§6) | Deleted — evidence summarised in the final message |
+| 7 | `audit-final.md` | session folder | Deleted |
 | all | `status.md` | session folder | Deleted — Workflow status block reported in the final message |
 
 The purpose of the pipeline is a documented, structured path from requirement to working feature.
@@ -592,7 +623,7 @@ un-audited.
 |---------|---------|
 | Requirement matrix | Requirement / case → test or manual check → result |
 | Required verification | Each item from the requirement → how it was proven → result |
-| Rounds | Each 4 ⇄ 5 round: findings returned, fix commit, re-verification result, and the count per failure (max 5) |
+| Rounds | Each 5 ⇄ 6 round: findings returned, fix commit, re-verification result, and the count per failure (max 5) |
 | Escalations | Failures that hit 5 rounds: attempts, evidence, the suggestion requested, and the reply |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
 | UI audits | `compose-product-auditor` verdict; screenshot-vs-approved-design comparison result |
@@ -611,11 +642,12 @@ One row per stage, plus the existing 8-step rows beneath it:
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
 | 1 Requirement & design sample | yes/no | ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · ⏭️ skipped (reason) · 🔁 reopened · 🚧 escalated (item awaiting the requester's suggestion) · ❌ blocked | artifact path, approval ref |
-| 2 Design refinement | no (reported at 3) | … | … |
-| 3 Technical solution review | … | … | … |
-| 4 Implementation | no | … | commit SHAs |
-| 5 Verification | no | … | `verification.md`, commands |
-| 6 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, `audit-final.md`, approval ref, cleanup commit |
+| 2 Mockup refinement | no (approved at 3) | … | … |
+| 3 Technical solution & mockup review | … | … | … |
+| 4 Design detail | no (shown at the manual audit) | … | counts, promoted images |
+| 5 Implementation | no | … | commit SHAs |
+| 6 Verification | no | … | `verification.md`, commands |
+| 7 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, `audit-final.md`, approval ref, cleanup commit |
 
 ---
 
@@ -637,17 +669,17 @@ evidence recorded in `status.md`:
 |--------------|------------------------|--------------------------|
 | 1 Scope, branch, tracker | 1 Requirement & design sample | Stage 1 is never skipped |
 | 3 Plan — Product UX lens | 1 Requirement & design sample (applied to the sample) | ⏭️ not checked (no UI impact) |
-| 2.1 Spec skill (UI) — the spec is written in stage 2, the skill is read before building | 2 Design refinement (read again in stage 4) | ⏭️ not checked (no UI impact) |
-| 3 Plan — `compose-product-auditor` planning pass | 2 Design refinement | ⏭️ not checked |
-| 2 Explore the codebase | 3 Technical solution review | ⏭️ not checked |
-| 2.5 Confirm external APIs | 3 Technical solution review | ⏭️ not checked |
-| 3 Plan — the implementation plan | 3 Technical solution review | ⏭️ not checked |
-| 2.25 Toolchain, 4 Tests first, 5 Implement | 4 Implementation | Stage 4 is never skipped |
-| 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. UI change gate) | 5 Verification | Stage 5 is never skipped |
-| 7 Push, 7.2 PR review report, 7.5 Close-out, 8 Retrospective | 6 Working feature | Stage 6 is never skipped |
+| 2.1 Spec skill (UI) — the spec is drafted in stage 2 and annotated in stage 4, the skill is read before building | 2 Mockup refinement and 4 Design detail (read again in stage 5) | ⏭️ not checked (no UI impact) |
+| 3 Plan — `compose-product-auditor` planning pass | 2 Mockup refinement (states) and 4 Design detail (stress variants) | ⏭️ not checked |
+| 2 Explore the codebase | 3 Technical solution & mockup review | ⏭️ not checked |
+| 2.5 Confirm external APIs | 3 Technical solution & mockup review | ⏭️ not checked |
+| 3 Plan — the implementation plan | 3 Technical solution & mockup review | ⏭️ not checked |
+| 2.25 Toolchain, 4 Tests first, 5 Implement | 5 Implementation | Stage 5 is never skipped |
+| 3.1 Canvas compare, 4.5 Requirement audit, 6 Verify (incl. UI change gate) | 6 Verification | Stage 6 is never skipped |
+| 7 Push, 7.2 PR review report, 7.5 Close-out, 8 Retrospective | 7 Working feature | Stage 7 is never skipped |
 
 Step 3 appears three times because it has three parts: the Product UX lens belongs to stage 1 (the
-design sample), the auditor pass to stage 2, the plan to stage 3. Each part is skipped only with its
+design sample), the auditor pass to stages 2 and 4, the plan to stage 3. Each part is skipped only with its
 own stage.
 
 A skipped stage's gates are marked `⏭️ pipeline stage skipped` in `status.md` and no check is run for
@@ -664,14 +696,14 @@ The default workflow's wording is read with these substitutions:
 | "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
 | The plan is approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
 | After plan approval, pause to choose the model | The pause follows the **last audited gate before implementation**; there is none if every pre-implementation gate was bypassed, and it is re-asked if that approval came in an earlier session |
-| Session tracker is kept after merge | The tracker is **temporary** and deleted at stage 6 cleanup |
-| Step 6 "verify once before push" | Within the 4 ⇄ 5 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
+| Session tracker is kept after merge | The tracker is **temporary** and deleted at stage 7 cleanup |
+| Step 6 "verify once before push" | Within the 5 ⇄ 6 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
 ### Push, interim status and close-out
 
 - **Push:** documentation-only commits are pushed at every gate. Code is pushed under the default
   Step 7 rule — after Step 6 is green, and never UI changes before screenshot verification passes.
-  Stage 4 work is therefore committed locally during a long 4 ⇄ 5 loop; push it as soon as the
+  Stage 5 work is therefore committed locally during a long 5 ⇄ 6 loop; push it as soon as the
   first fully green verification allows.
 - **Interim status:** a turn that ends at a gate or an escalation reports a short **pipeline
   status** (stage table, pending decision). The full Workflow status block is reserved for the
@@ -680,7 +712,7 @@ The default workflow's wording is read with these substitutions:
   is deleted:
 
 ```markdown
-- Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4⇄S5 ✅ <n> round(s) · S6 ✅ manual audit approved
+- Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4 ⏭️ skipped (no UI impact) · S5⇄S6 ✅ <n> round(s) · S7 ✅ manual audit approved
 - Required verification: ✅ <n>/<n> items proven (see requirement <REQ-ID>)
 ```
 

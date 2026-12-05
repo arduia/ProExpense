@@ -20,7 +20,7 @@
 - `compose-product-auditor` (post-implementation): <verdict>
 - Design conformance (canvas render-and-compare, screenshots vs approved images): <result>
 
-## Rounds (4 ⇄ 5)
+## Rounds (5 ⇄ 6)
 
 | Round | Findings returned | Fix commit | Re-verification | Count per failure (max 5) |
 |-------|-------------------|------------|-----------------|---------------------------|

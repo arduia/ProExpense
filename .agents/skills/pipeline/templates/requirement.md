@@ -46,7 +46,7 @@
 ## Impact
 
 - **Screens:** <ids>  · **Modules:** <list>  · **Other requirements:** <IDs>
-- **Design (stage 1 sample + stage 2 refinement):** needed / skip — <reason> · approved option: <A / B / C, canvas title — filled on approval>
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed / skip — <reason> · approved option: <A / B / C, canvas title — filled on approval>
 - **Stage 3 (technical design):** needed / skip — <reason, incl. caller-search result>
 
 ## Assumptions & sources

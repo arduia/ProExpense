@@ -1,12 +1,12 @@
 ---
 name: pipeline
-description: Run the requirement-to-working-feature pipeline — requirement refinement with a design sample (approved together), design refinement (no approval), technical solution review carrying the final design, implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
+description: Run the requirement-to-working-feature pipeline — requirement refinement with a design sample (approved together), mockup refinement (no approval), technical solution and mockup review, design detail (stress, edge cases, annotations; no approval), implementation, verification, then a manual audit of the working feature — with audit-approval gates the requester can configure or bypass. Use ONLY when the user names this skill (/pipeline) or explicitly asks for the pipeline. Not for ordinary requests, tiny edits or docs-only changes, which use the default 8-step workflow in AGENTS.md.
 disable-model-invocation: true
 ---
 
 # Pipeline — requirement → working feature
 
-An agent-driven process that turns a raw requirement into a verified, working feature in six
+An agent-driven process that turns a raw requirement into a verified, working feature in seven
 stages. **The pipeline is the overall workflow; the default 8-step workflow in `AGENTS.md` is the
 engine that carries out its implementation.** Both run in full: no default gate is omitted, each is
 attached to the stage where it runs, and a gate is absent only when its stage was legitimately
@@ -17,9 +17,13 @@ Design reference (rationale, full detail): [`docs/feature_delivery_pipeline.md`]
 governs stage order, documents, approvals and the tracker lifecycle.
 
 ```
-request ► 1 Requirement + design sample ► 2 Design refinement ► 3 Technical solution ► 4 Implement ⇄ 5 Verify ► 6 Working feature
-           [audit: both together]            auto, report ──────►  [audit + design report]   auto        auto        [manual audit] ► cleanup
+request ► 1 Requirement + design sample ► 2 Mockup refinement ► 3 Technical solution + mockups ► 4 Design detail ► 5 Implement ⇄ 6 Verify ► 7 Working feature
+           [audit: both together]            auto ─────────────►  [audit: both together]           auto                auto        auto        [manual audit] ► cleanup
 ```
+
+Stress variants, component and content edge cases and annotations are done in stage 4, after the
+mockups are approved and right before implementation, so a mockup change at the stage 3 review never
+makes that work twice.
 
 ## When to use
 
@@ -51,23 +55,23 @@ different folder. Templates for every document are in [`templates/`](templates/)
 ## Audit configuration
 
 Which gates apply: the audits of stages 1 and 3 and the **manual audit** (final approval) of stage
-6. Stage 1's gate approves the **requirement and the design sample together**; stage 2 has no gate —
-its final design report is presented with the technical solution at stage 3, whose approval is for
-the technical solution (checking the design there is optional).
+7. Stage 1's gate approves the **requirement and the design sample together**; stage 2 has no gate —
+its refined mockups are reviewed with the technical solution at stage 3, whose approval covers
+**both**. Stage 4 (design detail) has no gate; its result is shown at the manual audit.
 
 | In the request | Gates |
 |----------------|-------|
-| nothing specified, or `audit: all` | 1 (requirement + design sample), 3 (technical solution + final design report) and the manual audit |
+| nothing specified, or `audit: all` | 1 (requirement + design sample), 3 (technical solution + mockups) and the manual audit |
 | `audit: refinement` (alias `requirement`) / `technical-design` / `final` (comma-separated) | only those |
 | `audit: none`, or "bypass all" / "no review" | none |
 
-`audit: design` from older runs means nothing now (stage 2 has no gate); ask once if the requester
-seems to expect a separate design approval.
+`audit: design` from older runs means nothing now (the mockups are approved at stage 3); ask once
+if the requester seems to expect a separate design approval.
 
 - Read it from the prompt or a header block in the requirement document; the prompt wins.
 - Interpret by intent ("I'll review the tech design" = `audit: technical-design`). If truly
   ambiguous, ask once before starting.
-- Stages 4 and 5 are never gated. The requester may change the setting mid-run; it applies to stages
+- Stages 2, 4, 5 and 6 are never gated. The requester may change the setting mid-run; it applies to stages
   not yet started.
 
 ## Stages
@@ -75,16 +79,17 @@ seems to expect a separate design approval.
 | # | Stage | IN → OUT | Reference |
 |---|-------|----------|-----------|
 | 1 | Requirement & design sample | change request (summary or document) → refined business requirement (full `REQ-`, or summary + amendment for a small change) **and** a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change — approved together | [stage-1-requirement.md](references/stage-1-requirement.md) |
-| 2 | Design refinement | approved option → every state, both themes, edge cases, stress variants, annotations (`design-spec-refinement` skill), specs → fetched into the project; **no approval**, the design report goes to stage 3 | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
-| 3 | Technical solution review | requirement + refined design → technical design with options, class relationships, database schema, engineering trade-offs; reviewed together with the final design report (optional check) | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
-| 4 | Implementation | designs → working code (default workflow) | [stage-4-implementation.md](references/stage-4-implementation.md) |
-| 5 | Verification | implementation → proven against requirement | [stage-5-verification.md](references/stage-5-verification.md) |
-| 6 | Working feature | green verification → manual audit → cleanup | [stage-6-working-feature.md](references/stage-6-working-feature.md) |
+| 2 | Mockup refinement | approved option → refined mockups of every screen in every state, light and dark, with specs; **no approval**, reviewed at stage 3 | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
+| 3 | Technical solution & mockup review | requirement + refined mockups → technical design with options, class relationships, database schema, engineering trade-offs; approved **together with the mockups** | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
+| 4 | Design detail | approved mockups + technical design → stress variants, component and content edge cases, annotations (`design-spec-refinement` skill), final images promoted; **no approval**, shown at the manual audit | [stage-4-design-detail.md](references/stage-4-design-detail.md) |
+| 5 | Implementation | designs → working code (default workflow) | [stage-5-implementation.md](references/stage-5-implementation.md) |
+| 6 | Verification | implementation → proven against requirement | [stage-6-verification.md](references/stage-6-verification.md) |
+| 7 | Working feature | green verification → manual audit → cleanup | [stage-7-working-feature.md](references/stage-7-working-feature.md) |
 
 How the default workflow's gates attach to each stage, and the substitutions that apply
 ("story" → "requirement", the plan is the technical design, …):
 [default-workflow-fit.md](references/default-workflow-fit.md). Read it before stage 1 and again
-before stage 4.
+before stage 5.
 
 ## Skipping the design and stage 3
 
@@ -92,14 +97,14 @@ Decide per request; the requester can override either way.
 
 | Stage | Skip when | Never skip when |
 |-------|-----------|-----------------|
-| Stage 1 design sample + stage 2 (together) | no UI/UX impact (logic, data, build, config, docs, invisible refactor) | the change touches a Compose screen, layout, navigation, user-visible state or a design-system component |
-| 3 Technical solution | **small and self-contained** (obvious change surface, one module, no side effects outside it) **and no UI/UX impact** — with UI/UX impact a small change gets a light stage 3 review instead, so the final design is always seen before code | any of: new or changed repository contract or public API with other callers; data model, storage or migration change; new module, dependency or `expect`/`actual` seam; behaviour shared across screens or features; money, currency or security handling |
+| Stage 1 design sample + stages 2 and 4 (together) | no UI/UX impact (logic, data, build, config, docs, invisible refactor) | the change touches a Compose screen, layout, navigation, user-visible state or a design-system component |
+| 3 Technical solution | **small and self-contained** (obvious change surface, one module, no side effects outside it) **and no UI/UX impact** — with UI/UX impact a small change gets a light stage 3 review instead, so the mockups are always approved before code | any of: new or changed repository contract or public API with other callers; data model, storage or migration change; new module, dependency or `expect`/`actual` seam; behaviour shared across screens or features; money, currency or security handling |
 
 Before skipping stage 3, search for callers and consumers of every symbol being changed; if anything
 outside the touched module depends on it, it is not small. When in doubt, do the technical design.
 A skipped stage has no artifact and no gate (even if listed in `audit:`), is recorded `⏭️ skipped`
 with the reason, and its attached default-workflow gates are `⏭️ pipeline stage skipped` — **not
-checked**. Stages 1, 4, 5 and 6 are never skipped (stage 1 without UI/UX impact is requirement-only). If implementation shows the change was not small
+checked**. Stages 1, 5, 6 and 7 are never skipped (stage 1 without UI/UX impact is requirement-only). If implementation shows the change was not small
 or did touch UI, stop, run the skipped stage, and apply the audit configuration to it.
 
 ## Gates and bypass
@@ -147,13 +152,13 @@ violate" product constraint, contradicts an approved requirement, or has no answ
 and a wrong guess would be costly to reverse (data model, security, money handling).
 
 **Loop-back:** if a later stage finds an earlier artifact wrong or incomplete, update that artifact
-first, mark the stage `🔁 reopened`, and re-request approval only if that stage is gated. The 4 ⇄ 5
+first, mark the stage `🔁 reopened`, and re-request approval only if that stage is gated. The 5 ⇄ 6
 fix loop is routine and is **not** a loop-back.
 
 ## Implementation ⇄ verification loop
 
-Stage 5 returns each finding to stage 4 as a fix item (what failed, evidence, requirement or case
-ID); stage 4 fixes it test-first; stage 5 re-runs the affected checks. The **same failure gets at
+Stage 6 returns each finding to stage 5 as a fix item (what failed, evidence, requirement or case
+ID); stage 5 fixes it test-first; stage 6 re-runs the affected checks. The **same failure gets at
 most 5 rounds**. On the fifth failed round: mark it `🚧 escalated` in `verification.md` with the
 attempts and evidence, stop working on that finding, **continue everything that does not depend on
 it**, and **ask the requester for a suggestion** (a direction, a constraint change, or a waiver).
@@ -164,7 +169,7 @@ progress, stop and wait. This applies under `audit: none` too.
 
 Every business requirement states a short **Required verification** list: what must be proven before
 it counts as done. It defaults from the change type (default Step 6 table) when the request names
-none. Later stages may add checks, never remove one. Stage 5 must prove every item; stage 6 cannot
+none. Later stages may add checks, never remove one. Stage 6 must prove every item; stage 7 cannot
 start until every item is ✅ or an escalated item is explicitly waived by the requester.
 
 ## Hard rules

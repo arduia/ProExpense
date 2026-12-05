@@ -30,7 +30,8 @@
 ## 5. The design sample
 
 *Every screen that will be implemented, main state, realistic sample data, light theme. Remaining
-states, dark theme, stress variants and annotations follow in stage 2 on the approved option.*
+states and dark theme follow in stage 2 on the approved option (reviewed at stage 3); stress
+variants, edge cases and annotations in stage 4, after that review.*
 
 **Screens:** created <list> · updated <list> · unchanged but affected <list>
 **Navigation:** <entry points, transitions, exits>
@@ -84,7 +85,7 @@ states, dark theme, stress variants and annotations follow in stage 2 on the app
 ## 8. Impact and recommendations
 
 - Screens / modules / other requirements: <…>
-- Stage 2 (design refinement of the chosen option): needed / skip — <reason>
+- Stages 2 and 4 (mockups and design detail of the chosen option): needed / skip — <reason>
 - Stage 3 (technical design): needed / skip — <reason>
 
 ## 9. Decision requested

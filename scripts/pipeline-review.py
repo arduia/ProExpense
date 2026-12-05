@@ -34,8 +34,8 @@ WORK_DIR = ROOT / "docs" / "work"
 BUILD_DIR = ROOT / "build" / "pipeline-reviews"
 AUDITS = [
     ("audit-stage-1.md", "1 · Requirement & design"),
-    ("audit-stage-3.md", "3 · Technical solution & final design"),
-    ("audit-final.md", "6 · Working feature"),
+    ("audit-stage-3.md", "3 · Technical solution & mockups"),
+    ("audit-final.md", "7 · Working feature"),
 ]
 MARKED = "https://cdnjs.cloudflare.com/ajax/libs/marked/18.3.0/lib/marked.umd.min.js"
 PURIFY = "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.18/purify.min.js"

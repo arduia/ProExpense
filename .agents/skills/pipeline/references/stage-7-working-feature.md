@@ -1,11 +1,11 @@
-# Stage 6 — Working feature (manual audit, then cleanup)
+# Stage 7 — Working feature (manual audit, then cleanup)
 
 **Goal:** hand over a verified, pushed feature with durable documentation, get the requester's
 **manual audit**, and leave only the permanent documents behind.
 
 | | |
 |---|---|
-| **IN** | Green verification (stage 5) |
+| **IN** | Green verification (stage 6) |
 | **OUT** | Pushed branch, finalised permanent documents, `audit-final.md`, and — after approval — the tracker deleted in a final commit |
 | **Gate** | **Manual audit** by the requester (final approval): a human reviews the working feature; never self-approve. Skipped only when the request explicitly says `audit: none` |
 | **Default gates attached** | Steps 7 (push), 7.2 (PR review report), 7.5 (close-out), 8 (retrospective) |
@@ -20,7 +20,8 @@
    publish the **PR review report** (default Step 7.2) and give its link in the session. Write
    `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md).
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
-   requirements delivered, what changed (modules, screens), the final screen images, verification
+   requirements delivered, what changed (modules, screens), the final screen images, the stage 4 design
+   detail (stress results and annotations, each with its test), verification
    evidence, deviations, any escalated or waived items, and how to review the change. Approved →
    cleanup. Changes requested → loop back to the affected stage.
 3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
@@ -44,7 +45,7 @@ after verification is green.
 | Kept (permanent) | Deleted at cleanup (temporary) |
 |------------------|-------------------------------|
 | Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
-| Screen specs and final screen images | `audit-stage-1/2/3.md`, `audit-final.md`, draft `design/` images |
+| Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`, draft `design/` images |
 | Technical design (updated to as-built, `✅ Implemented`) | |
 | Code, tests, `@Preview`s, Roborazzi baselines | |
 

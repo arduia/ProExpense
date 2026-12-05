@@ -1,17 +1,18 @@
-# Stage 3 — Technical solution review (with the final design)
+# Stage 3 — Technical solution and mockup review
 
 **Goal:** turn the approved requirement and the refined design into a technical solution that fits
 the codebase, compare it with realistic alternatives, and have it reviewed **before any code is
 written** — engineering alignment on the planned design, the class relationships, the database
 schema and every decision that needs an engineering trade-off — so side effects and costly rework
-are caught at design time. The review also carries stage 2's **final design report**, which the
-requester may check (optional); the approval is for the technical solution.
+are caught at design time. The review also carries stage 2's **refined mockups**; the approval
+covers the technical solution **and** the mockups, which stage 4 then details (stress variants, edge
+cases, annotations) before implementation.
 
 | | |
 |---|---|
-| **IN** | The approved requirement and, if the change has UI/UX impact, the approved design option refined in stage 2 |
-| **OUT** | Permanent technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (options, recommendation, class relationships, database schema, engineering trade-offs, impact) + the service's `index.md`; `audit-stage-3.md` (technical solution + final design report) when gated |
-| **Gate** | audit → approval of the technical solution, unless bypassed. **Skippable** only for a small, self-contained change **with no UI/UX impact**; with UI/UX impact a small change gets a **light** review instead (below). |
+| **IN** | The approved requirement and, if the change has UI/UX impact, the mockups refined in stage 2 |
+| **OUT** | Permanent technical design `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (options, recommendation, class relationships, database schema, engineering trade-offs, impact) + the service's `index.md`; `audit-stage-3.md` (technical solution + mockups) when gated |
+| **Gate** | audit → approval of the technical solution and the mockups, unless bypassed. **Skippable** only for a small, self-contained change **with no UI/UX impact**; with UI/UX impact a small change gets a **light** review instead (below). |
 | **Default gates attached** | Step 2 (explore), Step 2.5 (external APIs), Step 3 (the implementation plan) |
 
 ## Process
@@ -20,7 +21,7 @@ requester may check (optional); the approval is for the technical solution.
    impact and small → record `⏭️ skipped` with the reason. UI/UX impact and small → a **light
    review**: a short technical note (files and classes touched, the class relationships that change,
    schema "none" unless it changes, trade-offs if any, build and test plan) instead of options for
-   every decision, presented with the design report. Otherwise the full process below.
+   every decision, presented with the mockups. Otherwise the full process below.
 2. **Digest the inputs.** List every requirement, case and screen state to build, with IDs, and what
    each forces technically: data, validation, limits (max amount 999,999,999.99, amounts ×100),
    currency, offline behaviour, navigation, performance, platform behaviour.
@@ -62,7 +63,7 @@ requester may check (optional); the approval is for the technical solution.
    item to a test type and location.
 9. **Self-review** against the Definition of ready.
 10. **Present or proceed.** Gated: write `audit-stage-3.md` — the technical solution first, then the
-    final design report from stage 2 (deviations first) — commit, push, publish the review artifact
+    mockups from stage 2 (deviations first) — commit, push, publish the review artifact
     (`SKILL.md`, "Review artifact"), and stop. Bypassed: continue with the recommended option,
     keeping alternatives and reasoning in the technical design.
 
@@ -91,7 +92,7 @@ mitigations; Assumptions & sources; Open questions with defaults.
 - [ ] The class diagram covers every class added or changed and its direct neighbours.
 - [ ] The database schema lists every column change and its migration — or states "no schema change".
 - [ ] Every decision that needs an engineering trade-off has its options, costs and recommendation.
-- [ ] With UI/UX impact, the stage 2 design report is attached (deviations first).
+- [ ] With UI/UX impact, the stage 2 mockups and report are attached (deviations first).
 - [ ] The build plan is in dependency order and each step is verifiable.
 - [ ] No scope beyond the approved requirement.
 - [ ] Assumptions sourced; open questions have defaults.
@@ -102,11 +103,13 @@ Use [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md). Part A —
 (for approval): requirement → solution; options and recommendation; planned technical design;
 class relationships; database schema and migration; engineering trade-offs; impact and side effects
 with caller-search evidence; build plan and size; test plan; risks, assumptions, open questions.
-Part B — final design report (optional check): deviations from the approved sample, final states,
-stress variants, annotations, design-system delta, auditor verdict, design open questions. Decision
-requested — *approve the recommended option*, *approve a different option*, or *changes requested*
-(to the solution or the design).
+Part B — mockup design (for approval): deviations from the approved sample, every state in both
+themes, design-system delta, auditor verdict, design open questions. Stress variants, edge cases and
+annotations are not here — stage 4 adds them after approval. Decision requested — *approve the
+solution and the mockups*, *approve a different option*, or *changes requested* (to the solution or
+the mockups).
 
 On approval: stage row ✅ with the chosen option and approval reference, the review artifact
-deleted; **the approved technical design is the plan** for implementation. A design change requested
-in the review loops back to stage 2; a requirement change to stage 1.
+deleted; **the approved technical design is the plan** for implementation and the approved mockups
+are what stage 4 details. A mockup change requested in the review is made in stage 2 and presented
+again; a requirement change loops back to stage 1.

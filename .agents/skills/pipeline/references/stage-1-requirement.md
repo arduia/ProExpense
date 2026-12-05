@@ -64,8 +64,9 @@ sample and stage 2 are skipped together (see `SKILL.md`). When in doubt, size up
    - **light theme only**.
 
    Left for stage 2 on the approved option: the remaining states per case (empty, loading, error,
-   validation, success), dark theme, stress variants, the `design-spec-refinement` skill, the
-   `compose-product-auditor` planning pass, annotations and spec writing.
+   validation, success), dark theme, the `compose-product-auditor` planning pass and the draft
+   specs. Left for stage 4, after the stage 3 review: stress variants, component and content edge
+   cases and annotations.
 8. **Fetch the sample into the session** so the audit document can embed it:
    `node scripts/canvas-render/export-artboards.js <artboard-dir> docs/work/<session>/design/`
    (named `<option>-<screen>.png`, e.g. `a-budget-setup.png`; `asis-<screen>.png` for the current

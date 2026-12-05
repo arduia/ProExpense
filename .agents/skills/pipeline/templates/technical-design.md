@@ -110,6 +110,6 @@ erDiagram
 | Question | Proposed default |
 |----------|------------------|
 
-## As-built notes *(filled at stage 6)*
+## As-built notes *(filled at stage 7)*
 
 - Final option: <…> · Deviations folded in from `implementation.md`: <…>

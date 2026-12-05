@@ -1,6 +1,6 @@
 ---
 name: design-spec-refinement
-description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into a final design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and annotations on the components whose product behaviour and edge cases the mockup and UI spec can't express. Runs in pipeline stage 2 on the design option the requester approved in stage 1 (requirement and design sample approved together); also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
+description: Refine a raw UI design of a feature (design spec, mockup image, canvas, sketch, or text description — any form) into a final design spec that fits Pro Expense's project context and existing implementation — refined mockup images including stress variants, a final design report, and annotations on the components whose product behaviour and edge cases the mockup and UI spec can't express. In the pipeline it runs in two parts: stage 2 refines the option approved in stage 1 into mockups of every state (steps 1–4), and stage 4 — after the stage 3 review approves those mockups — adds the stress variants, edge cases and annotations (steps 5–10); also usable on its own when a raw design arrives. Resolves the concerns under its control and leaves the rest for the user's final review.
 ---
 
 # Design spec refinement
@@ -20,18 +20,27 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 |---|---|
 | **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage 1 canvas with the **approved option**, the draft spec(s), and the approved requirement. |
 | **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **annotated images** — the state images with numbered markers on the components that carry a product concern; (3) **final design report** (`design-report.md`); (4) **annotations** in the screen spec's `## Annotations` section, one per marker; (5) the refined canvas and updated spec sections. All of it meets the quality bar below. |
-| **Ends with** | The final design spec presented to the user for review — in the pipeline, as the final design report in Part B of the stage 3 review (`audit-stage-3.md`), beside the technical solution; stage 2 itself asks for no approval. Never self-approve. |
+| **Ends with** | The final design spec presented to the user for review. In the pipeline: the stage 2 mockups are approved in Part B of the stage 3 review (`audit-stage-3.md`), beside the technical solution; the stage 4 detail (stress, edge cases, annotations) asks for no approval and is shown at the manual audit (`audit-final.md`). Never self-approve. |
 
 ## When it runs
 
-- **Pipeline:** stage 2, on the option approved in stage 1 (the stage 1 sample shows every screen
-  in its main state; this skill adds every other state, dark theme, stress variants and
-  annotations). It does not reopen the approved direction — a change to it is a deviation, listed
-  first in the design report for the stage 3 review (a requirement change reopens stage 1). It replaces the stand-alone planning audit of that stage — the audit runs inside
-  step 6 here.
+- **Pipeline, in two parts,** on the option approved in stage 1 (the stage 1 sample shows every
+  screen in its main state):
+  - **Stage 2 — mockups, steps 1–4:** every other state and the dark theme, aligned with the
+    project; the `compose-product-auditor` planning pass runs on these states. The mockups are
+    reviewed and approved with the technical solution at stage 3.
+  - **Stage 4 — design detail, steps 5–10:** after that approval and right before implementation,
+    the stress variants, component and content edge cases (using the approved technical design's
+    limits and error cases), the audit of the stress variants, the fixes, the annotations, the
+    export and the completed report. Doing this after the review means a mockup change asked for
+    there never makes it twice.
+
+  Neither part reopens the approved direction — a change to it is a deviation: in stage 2 it is
+  listed first for the stage 3 review; in stage 4 it loops back to the stage that owns it. A
+  requirement change reopens stage 1.
 - **On its own:** whenever a raw design arrives for a feature that will be built (e.g. the user
   hands over a mockup), before `design-spec-to-compose` starts.
-- **Skip** only when the change has no UI/UX impact (the same rule as pipeline stage 2).
+- **Skip** only when the change has no UI/UX impact (the same rule as pipeline stages 2 and 4).
 
 ## Process
 
@@ -91,8 +100,10 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    `font200`, `long`, `rtl`), plus `<screen>-<state>-annotated.png` for each state that carries annotation
    markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
-    and hand over for the user's final review. In the pipeline this content goes into
-    Part B of `audit-stage-3.md` (the stage 3 review); the report file lives in the session folder (`design/design-report.md`).
+    and hand over for the user's final review. In the pipeline the report file lives in the session
+    folder (`design/design-report.md`): stage 2 writes the mockup part (shown in Part B of
+    `audit-stage-3.md`), stage 4 completes it with the stress results, edge cases and annotations
+    (shown in `audit-final.md`, "Design detail").
 
 ## Stress matrix
 
@@ -164,6 +175,7 @@ instead of drawing artboards:
 ## Hand-over
 
 Present the refined images (light + dark per state, then the stress variants), the annotated images
-with their annotations, the report summary and the open questions. The user's approval makes the
-spec the implementation target; `design-spec-to-compose` implements the `## Annotations` behaviours
+with their annotations, the report summary and the open questions. On its own, the user's approval
+makes the spec the implementation target. In the pipeline there is no separate approval: the
+mockups were approved at stage 3, and the stage 4 detail becomes the target as soon as it is done; `design-spec-to-compose` implements the `## Annotations` behaviours
 as binding and tests them.

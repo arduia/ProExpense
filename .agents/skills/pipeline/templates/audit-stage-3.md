@@ -1,4 +1,4 @@
-# Audit — Stage 3: Technical solution review
+# Audit — Stage 3: Technical solution and mockup review
 
 > Run: <branch> · Requirement: <REQ-ID> · Technical design: `<path to TD file>` · Review: full / light · Approved design option: <A/B/C, canvas title — link given in the session, never committed>
 
@@ -69,10 +69,12 @@ erDiagram
 | Question | Proposed default |
 |----------|------------------|
 
-# Part B — Final design report (optional check)
+# Part B — Mockup design (for approval)
 
-*Stage 2 refined the approved option without a separate approval. Check it here if you want; a
-design change requested here goes back to stage 2. "No UI/UX impact" if there is no design.*
+*Stage 2 refined every screen of the approved option in every state, light and dark. Approving here
+approves these mockups; stage 4 then adds stress variants, component and content edge cases and
+annotations before implementation, so they are not shown here. A change requested here is made in
+stage 2 and presented again. "No UI/UX impact" if there is no design.*
 
 ## 10. Deviations from the approved sample
 
@@ -81,7 +83,7 @@ design change requested here goes back to stage 2. "No UI/UX impact" if there is
 
 <"None" when the refinement stayed inside the approved direction.>
 
-## 11. Final states
+## 11. Mockups — every screen and state
 
 ### <Screen> — <state> (shows case <C#>)
 
@@ -89,23 +91,10 @@ design change requested here goes back to stage 2. "No UI/UX impact" if there is
 |-------|------|
 | ![light](design/<screen>-<state>-light.png) | ![dark](design/<screen>-<state>-dark.png) |
 
-## 12. Edge cases and stress results
+## 12. Design-system delta · Auditor verdict · Design open questions
 
-| Variant | Image | Result |
-|---------|-------|--------|
-| compact 360×640 | ![](design/<screen>-<state>-compact.png) | <holds / what changed> |
-| font 200% | | |
-| long content | | |
-
-![annotated](design/<screen>-<state>-annotated.png)
-
-| # | Component | Edge case / concern | What happens | Requirement |
-|---|-----------|---------------------|--------------|-------------|
-
-## 13. Design-system delta · Auditor verdict · Design open questions
-
-<New or changed components and tokens, or "none". `compose-product-auditor` findings and what was done, or "clean". Open questions with proposed defaults. Full report: `design/design-report.md`.>
+<New or changed components and tokens, or "none". `compose-product-auditor` (planning) findings on the mockups and what was done, or "clean". Open questions with proposed defaults. Full report: `design/design-report.md`.>
 
 # Decision requested
 
-☐ **Approve the recommended option**  ☐ **Approve a different option:** <…>  ☐ **Changes requested** — to the solution, or to the design (Part B)
+☐ **Approve the solution and the mockups**  ☐ **Approve a different option:** <…>  ☐ **Changes requested** — to the solution, or to the mockups (Part B)

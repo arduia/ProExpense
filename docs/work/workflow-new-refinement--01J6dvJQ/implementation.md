@@ -269,3 +269,38 @@ CLAUDE.md, `docs/pr-reviews/README.md`, this branch's notes.
 ## Risks
 
 - Descriptions are agent-written; the reviewer checks them against the images beside them.
+
+# Enhancement 5 — design detail after the stage 3 review (`/pipeline`)
+
+## Goal and scope
+
+User request: annotations made before gate 3 are double work when the review changes the mockups.
+Gate 3 reviews the technical solution and the mockups; annotations, stress tests and component and
+content edge cases come right before implementation. User choice: a new step after the technical
+solution, before implementation.
+
+## Design and decisions
+
+- New **stage 4 — Design detail** (no gate): `design-spec-refinement` steps 5–10 on the approved
+  mockups — stress variants, component and content edge cases (using the approved technical
+  design's limits and errors), the auditor pass on the stress variants, fixes, annotations, export,
+  report completed, images promoted. Shown at the manual audit (`audit-final.md`, "Design detail").
+  A change to the approved direction loops back; fixes inside it do not.
+- **Stage 2 — Mockup refinement:** every screen and state, light and dark (skill steps 1–4 and an
+  auditor pass on the states), draft specs without `## Annotations`.
+- **Gate 3** approves the technical solution **and** the mockups (Part B is no longer optional);
+  the stress/annotation section left `audit-stage-3.md`.
+- Implementation, verification and working feature renumbered 5, 6, 7 (reference files renamed);
+  the 5 ⇄ 6 loop. Gate keywords unchanged. Past technical designs keep their old stage wording.
+- Stage 5 builds every annotation as binding and tests it, traced to its number.
+
+## Files
+
+Pipeline SKILL.md, references (stage 2, 3, new 4, renamed 5–7, workflow fit, stage 1), templates
+(audit-stage-1, audit-stage-3, audit-final, stage-table, requirement, technical-design,
+verification), `docs/feature_delivery_pipeline.md`, `design-spec-refinement/SKILL.md`, AGENTS.md
+rows, `scripts/pipeline-review.py` tab labels.
+
+## Risks
+
+- Stage 4 has no gate: its stress fixes and annotations are first seen at the manual audit.
