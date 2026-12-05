@@ -36,8 +36,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit | 🔄 | US-HOME-5 created first, Scenarios 9–11 added first in Phase 2; HomeDashboardTest maps to Scenarios 1,2,4–10, wiring tests to 9–11; Phase 3: US-LOG-2 Scenario 4 + FR and US-CUR-4 rounding FR added first |
 | 5 | Implemented | 🔄 | Phases 0–3 done; Phases 4–10 to go |
 | 6 | Verified in-session | 🔄 | Phase 0+1 and Phase 2: `./gradlew verifyAll` BUILD SUCCESSFUL (Phase 2 after adding Home strings to cn/de/my/ru/th and dropping 5 unused strings); post-implementation auditor: 3 findings fixed (dark danger fill contrast on Danger button and swipe-delete; Splash stress tests added); Phase 2 auditor: 2 medium fixed (first-run showed two primary buttons → invitation hidden on first run, US-HOME-5 Scenario 12 + test; entry rows double-inset → 14dp), 3 low left (pace icon small, wide selected-day pill in landscape, Reports tile label shrinks at 200% — pre-existing); Phase 3: `verifyAll` BUILD SUCCESSFUL; auditor: pre-existing High fixed (Save/Next labels cut on 360×800 → keys 48–64dp fit height), chip contrast fixed (accent → primary, 4.8:1); 3 low left (close button not in a circle, tablet gap by design, chips 30dp vs 36dp) |
-| 7 | Pushed | 🔄 | per phase |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
+| 7 | Pushed | 🔄 | per phase; phases 0–3 on origin, verifyAll green on HEAD before the PR |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | PR arduia/ProExpense#186 (phases 0–3); artifact `PR review — #186 feature/screen-redesigns` — 530 files, 28 critical, 7 open concerns, 2 auto-resolved (Home week memoized; over-cap conversion rejected) |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 
