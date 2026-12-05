@@ -41,4 +41,14 @@
 <string name="event_add_tagged">เพิ่มที่แท็กไว้</string>
 <string name="event_add_expense">เพิ่มรายจ่าย</string>
 <string name="event_readonly_notice">อ่านอย่างเดียว — ระยะเวลาแก้ไข 24 ชั่วโมงผ่านไปแล้ว ไม่สามารถเชื่อมโยงรายจ่ายใหม่ได้</string>
+<string name="event_status_active">ใช้งานอยู่</string>
+<string name="event_status_closed">ปิดแล้ว</string>
+<string name="event_status_archived">เก็บถาวร</string>
+<string name="event_remaining">คงเหลือ</string>
+<string name="event_final_remaining">สรุป · คงเหลือ</string>
+<string name="event_over_budget_eyebrow">เกินงบประมาณ</string>
+<string name="event_final_over_budget">สรุป · เกินงบประมาณ</string>
+<string name="event_spent_label">ใช้ไป</string>
+<string name="event_budget_label">งบประมาณ</string>
+<string name="event_budget_of">จาก %1$s</string>
 </resources>

@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +42,7 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.theme.ProArtboard
@@ -135,33 +138,30 @@ fun EventDetailScreen(
 
             if (state.linkedExpenses.isNotEmpty() || state.showAddTagged) {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.event_linked_expenses_count, state.linkedCount),
-                            style = typography.eyebrow,
-                            color = colors.onSurfaceVariant,
-                        )
-                        if (state.showAddTagged) {
-                            ProTextAction(
-                                text = stringResource(R.string.event_add_tagged),
-                                onClick = onAddTagged,
-                                style = typography.bodyMedium,
-                                color = colors.primary,
-                                leading = {
-                                    ProIcon(
-                                        glyph = ProIconGlyph.Plus,
-                                        contentDescription = null,
-                                        tint = colors.primary,
-                                        size = dimens.iconInline,
+                    ProSectionHeader(
+                        label = stringResource(R.string.event_linked_expenses_count, state.linkedCount),
+                        trailing =
+                            if (state.showAddTagged) {
+                                {
+                                    ProTextAction(
+                                        text = stringResource(R.string.event_add_tagged),
+                                        onClick = onAddTagged,
+                                        style = typography.bodyMedium,
+                                        color = colors.primary,
+                                        leading = {
+                                            ProIcon(
+                                                glyph = ProIconGlyph.Plus,
+                                                contentDescription = null,
+                                                tint = colors.primary,
+                                                size = dimens.iconInline,
+                                            )
+                                        },
                                     )
-                                },
-                            )
-                        }
-                    }
+                                }
+                            } else {
+                                null
+                            },
+                    )
                     if (state.linkedExpenses.isNotEmpty()) {
                         EventLinkedExpenseCard(
                             expenses = state.linkedExpenses,
@@ -189,6 +189,7 @@ fun EventDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EventDetailHeader(state: EventDetailUiState) {
     val colors = ProExpenseTheme.colors
@@ -215,9 +216,11 @@ private fun EventDetailHeader(state: EventDetailUiState) {
                 )
             }
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // The status chip wraps under a long title instead of squeezing to "CLOS/ED".
+        FlowRow(
+            itemVerticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+            verticalArrangement = Arrangement.spacedBy(dimens.space4),
         ) {
             Text(
                 text = state.title,
@@ -229,6 +232,8 @@ private fun EventDetailHeader(state: EventDetailUiState) {
                     text = state.statusInlineChip,
                     style = typography.eyebrow,
                     color = colors.onSurfaceMuted,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier =
                         Modifier
                             .border(BorderStroke(1.dp, colors.lineStrong), ProExpenseTheme.shapes.chip)

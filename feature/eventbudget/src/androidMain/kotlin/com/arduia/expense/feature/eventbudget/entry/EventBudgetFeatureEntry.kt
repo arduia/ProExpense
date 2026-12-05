@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import com.arduia.expense.domain.Event
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.EventStatus
@@ -15,6 +16,7 @@ import com.arduia.expense.feature.eventbudget.CloseEventUseCase
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
 import com.arduia.expense.feature.eventbudget.CreateEventUseCase
 import com.arduia.expense.feature.eventbudget.DeleteEventUseCase
+import com.arduia.expense.feature.eventbudget.R
 import com.arduia.expense.feature.eventbudget.UpdateEventUseCase
 import com.arduia.expense.feature.eventbudget.activeEventCount
 import com.arduia.expense.feature.eventbudget.ui.EventsFlow
@@ -73,6 +75,7 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
         val closeEvent: CloseEventUseCase = koinInject()
         val archiveEvent: ArchiveEventUseCase = koinInject()
         val deleteEvent: DeleteEventUseCase = koinInject()
+        val labels = rememberEventLabels()
 
         val linkedByEvent =
             remember(records) {
@@ -85,7 +88,9 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
         // reachable if the user gets to it via a deep link — see US-EVT-2 Scenario 4.
         val visibleEvents = visibleBudgetListEvents(events)
         val cards =
-            visibleEvents.map { it.toCardState(computeProgress(it, spentByEvent[it.id.value]), homeCurrencySymbol) }
+            visibleEvents.map {
+                it.toCardState(computeProgress(it, spentByEvent[it.id.value]), homeCurrencySymbol, labels)
+            }
         val activeCount = activeEventCount(visibleEvents)
         val activeOverBudgetCount =
             visibleEvents.zip(cards).count { (event, card) ->
@@ -99,6 +104,7 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
                         linkedRecords = linkedByEvent[event.id.value].orEmpty(),
                         categoryNames = categoryNames,
                         currencySymbol = homeCurrencySymbol,
+                        labels = labels,
                     )
             }
 
@@ -147,6 +153,54 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
     }
 }
 
+internal data class EventLabels(
+    val statusActive: String,
+    val statusClosed: String,
+    val statusArchived: String,
+    val remaining: String,
+    val finalRemaining: String,
+    val overBudget: String,
+    val finalOverBudget: String,
+    val spent: String,
+    val budget: String,
+    val budgetOf: (String) -> String,
+) {
+    fun status(status: EventStatus): String =
+        when (status) {
+            EventStatus.ACTIVE -> statusActive
+            EventStatus.CLOSED -> statusClosed
+            EventStatus.ARCHIVED -> statusArchived
+        }
+
+    fun summaryEyebrow(
+        isClosed: Boolean,
+        isOverBudget: Boolean,
+    ): String =
+        when {
+            isClosed && isOverBudget -> finalOverBudget
+            isClosed -> finalRemaining
+            isOverBudget -> overBudget
+            else -> remaining
+        }
+}
+
+@Composable
+private fun rememberEventLabels(): EventLabels {
+    val budgetOfTemplate = stringResource(R.string.event_budget_of, "%s")
+    return EventLabels(
+        statusActive = stringResource(R.string.event_status_active),
+        statusClosed = stringResource(R.string.event_status_closed),
+        statusArchived = stringResource(R.string.event_status_archived),
+        remaining = stringResource(R.string.event_remaining),
+        finalRemaining = stringResource(R.string.event_final_remaining),
+        overBudget = stringResource(R.string.event_over_budget_eyebrow),
+        finalOverBudget = stringResource(R.string.event_final_over_budget),
+        spent = stringResource(R.string.event_spent_label),
+        budget = stringResource(R.string.event_budget_label),
+        budgetOf = { amount -> budgetOfTemplate.replace("%s", amount) },
+    )
+}
+
 object EventBudgetFeatureUi : EventBudgetFeatureEntry by EventBudgetFeatureEntryImpl()
 
 private suspend fun CreateEventUseCase.createThenNotify(
@@ -181,13 +235,14 @@ private fun Event.toEditFormState(): EventCreateFormState =
 private fun Event.toCardState(
     progress: com.arduia.expense.feature.eventbudget.EventProgress,
     currencySymbol: String,
+    labels: EventLabels,
 ): EventBudgetCardState =
     EventBudgetCardState(
         id = id.value,
         title = name,
         dateRange = dateRangeLabel(),
         spentLabel = AmountInput.formatMoney(progress.spentCents, currencySymbol),
-        budgetLabel = "of " + AmountInput.formatMoney(progress.budgetCents, currencySymbol),
+        budgetLabel = labels.budgetOf(AmountInput.formatMoney(progress.budgetCents, currencySymbol)),
         progress = progress.progress,
         isOverBudget = progress.isOverBudget,
         overAmountLabel =
@@ -204,6 +259,7 @@ private fun Event.toDetailState(
     linkedRecords: List<FinanceRecord>,
     categoryNames: Map<String, String>,
     currencySymbol: String,
+    labels: EventLabels,
 ): EventDetailUiState {
     val linkedExpenses =
         linkedRecords
@@ -233,18 +289,16 @@ private fun Event.toDetailState(
         id = id.value,
         title = name,
         subtitle = dateRangeLabel(),
-        statusEyebrow = status.name.takeIf { !isClosed },
-        statusInlineChip = status.name.takeIf { isClosed },
+        statusEyebrow = labels.status(status).takeIf { !isClosed },
+        statusInlineChip = labels.status(status).takeIf { isClosed },
         summary =
             EventBudgetSummaryState(
-                eyebrow =
-                    (if (isClosed) "FINAL · " else "") +
-                        if (progress.remainingCents < 0) "OVER BUDGET" else "REMAINING",
+                eyebrow = labels.summaryEyebrow(isClosed = isClosed, isOverBudget = progress.remainingCents < 0),
                 remainingLabel = AmountInput.formatMoneySigned(progress.remainingCents, currencySymbol),
                 spentLabel = AmountInput.formatMoney(progress.spentCents, currencySymbol),
                 budgetLabel = AmountInput.formatMoney(progress.budgetCents, currencySymbol),
-                spentCaption = "Spent",
-                budgetCaption = "Budget",
+                spentCaption = labels.spent,
+                budgetCaption = labels.budget,
                 progress = progress.progress,
                 tone = eventBudgetTone(progress.spentRatio),
                 isFinal = isClosed,

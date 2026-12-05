@@ -41,4 +41,14 @@
 <string name="event_add_tagged">တဂ်တပ်ထားသည်ထည့်ရန်</string>
 <string name="event_add_expense">အသုံးစရိတ် ထည့်ရန်</string>
 <string name="event_readonly_notice">ဖတ်ရန်သာ — ၂၄ နာရီပြင်ဆင်ချိန် ကုန်ဆုံးသွားပါပြီ။ နောက်ထပ်အသုံးစရိတ်များ ချိတ်ဆက်၍ မရတော့ပါ။</string>
+<string name="event_status_active">လက်ရှိ</string>
+<string name="event_status_closed">ပိတ်ပြီး</string>
+<string name="event_status_archived">သိမ်းဆည်းပြီး</string>
+<string name="event_remaining">ကျန်ငွေ</string>
+<string name="event_final_remaining">နောက်ဆုံး · ကျန်ငွေ</string>
+<string name="event_over_budget_eyebrow">ဘတ်ဂျက်ကျော်</string>
+<string name="event_final_over_budget">နောက်ဆုံး · ဘတ်ဂျက်ကျော်</string>
+<string name="event_spent_label">သုံးပြီး</string>
+<string name="event_budget_label">ဘတ်ဂျက်</string>
+<string name="event_budget_of">%1$s အနက်</string>
 </resources>
