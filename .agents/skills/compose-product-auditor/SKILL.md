@@ -73,6 +73,24 @@ Walk every dimension. For each, the question is "what happens to the user when�
 - Long text (titles, names) — truncation/wrapping handled, no overflow.
 - Very long and single-item lists; zero items; max/over-limit values.
 - Missing/null fields; slow network; rapid repeated taps (debounce / disable while in-flight).
+- **Fixed containers that can outgrow the screen (clip vs scroll — check the code, not the picture).**
+  For every screen or state that is a plain `Column`/`Box` *without* `verticalScroll`/`LazyColumn`
+  (empty, loading, error, first-run, sheets, keypad screens) and every child given `weight(1f)` or a
+  fixed height: ask "what happens when the content is taller than the space?" Compose hands height
+  out top to bottom, so the *last* children are squeezed — a button measured shorter than its text
+  (descenders cut), a hint measured at 0 height (silently missing), an action under the bottom nav.
+  Render it at a **short height (360×640)**, at **130% and 200% font scale**, and as a **short window
+  (landscape 844×390 / split screen)** — even when the app is portrait-locked. Then confirm in code
+  whether the container scrolls. **A cut at the bottom edge of a still image is not evidence of
+  scrolling**: a clipped column and a scrolling list look identical in a screenshot, so never accept
+  "it probably scrolls" — find the scroll modifier or flag it. Also look for what is *missing*, not
+  only what is cut: compare the stressed render's element list against the baseline's (button, hint,
+  footer link). Fix: make the area scroll and centre within the available height
+  (`verticalScroll` + `heightIn(min = viewport)` / `Arrangement.Center`), or pin the primary action
+  outside the scrolling area. Real example: Home's empty state was a fixed `Column` with
+  `weight(1f)`; on a phone at ~115% text the "Log your first expense" pill was cut mid-glyph and the
+  "or tap + below" hint vanished — the 200% and landscape stress renders showed it, but it was read
+  as scrollable overflow and the compact render had kept the full 952dp height.
 
 ### 5. Accessibility
 - Touch targets ≥ 48dp — **but bounded to the element**: a tap/ripple surface stretched far past its
@@ -80,10 +98,16 @@ Walk every dimension. For each, the question is "what happens to the user when�
   text/icon action) mis-targets taps and shows an oversized ripple — flag it.
 - Real `contentDescription` (or explicit `null` for decorative).
 - `semantics` correct: roles, state descriptions, logical traversal/merge order for TalkBack.
-- Honors large font scale (no clipping at 200%); sufficient color contrast; not color-only signaling.
+- Honors large font scale — check **130% as well as 200%** (most real users with larger text sit at
+  115-130%, where fixed layouts break first); no clipping, no missing elements; sufficient color
+  contrast; not color-only signaling.
 
 ### 6. Adaptive & theming
 - Behaves across window size classes / orientation / foldables (no hardcoded widths assuming one phone).
+- **Short windows count even for portrait-locked apps** — split screen, pop-up windows and tall system
+  bars all shrink the height. A landscape render is the cheapest stand-in; never skip it as "not
+  supported". Stress renders must change **both** dimensions (a "compact" render that only narrows the
+  width proves nothing about height).
 - Dark mode correct (theme tokens, not literals); respects system theme.
 
 ### 7. Internationalization
