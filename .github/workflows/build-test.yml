@@ -123,6 +123,18 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
+      # Robolectric downloads its Android runtime jars from Maven Central while the tests run; three
+      # groups would fetch them at once on every run and hit its rate limit (HTTP 429). Restore them
+      # here and save them even when the tests fail, so the download happens at most once.
+      - name: Restore Robolectric runtime jars
+        if: contains(fromJSON('["app-tests", "app-release", "module-tests"]'), matrix.group)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-${{ matrix.group }}-${{ github.run_id }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-
+
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -133,6 +145,13 @@ jobs:
 
       - name: ./gradlew ${{ matrix.task }}
         run: ./gradlew --no-daemon --stacktrace ${{ matrix.task }}
+
+      - name: Save Robolectric runtime jars
+        if: always() && contains(fromJSON('["app-tests", "app-release", "module-tests"]'), matrix.group)
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-${{ matrix.group }}-${{ github.run_id }}
 
       - name: Upload Roborazzi diff artifacts on failure
         if: failure() && matrix.group == 'app-tests'

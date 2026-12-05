@@ -234,6 +234,9 @@
       "concerns": [
         "Six jobs each repeat checkout, JDK, SDK and Gradle setup and compile the shared code they need, so total runner minutes go up while wall time goes down; no Gradle build cache is shared between the jobs yet.",
         "Unit tests of core:data, feature:importexport, debt, eventbudget, reports, categories and onboarding were never in verifyAll and still are not run in CI — kept as is (same scope as before), noted for a follow-up."
+      ],
+      "resolved": [
+        "First parallel run: app-tests failed because Robolectric could not download its Android runtime jar from Maven Central (rate limit) — three groups now fetch it at once → the jars are restored from a cache and saved even when tests fail, so each run downloads them at most once."
       ]
     },
     ".agents/skills/pipeline/templates/audit-stage-2.md": {
