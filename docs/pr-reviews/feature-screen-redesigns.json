@@ -1,0 +1,757 @@
+{
+  "title": "Screen redesigns, part 1: accessible tokens, Splash, Home and Add expense",
+  "summary": "First part of the screen-redesign plan (phases 0–3 of 11). Introduces accessible colour, text-size and touch-target tokens, rebuilds Splash and Home to the stable canvas designs (budget ring, safe-per-day pace, tappable week chart with a 'why', budget invitation), and makes Add expense follow each currency's minor unit with a keypad that fits short phones. Journal, Events, Debt, Shared costs, Categories/Reports, More and PIN follow in later phases.",
+  "impact": [
+    "Theme token changes (colours, 12sp floor, 48dp targets) shift every screen slightly; all baselines were re-recorded and reviewed.",
+    "Shared CategoryChip, NumericKeypad and text-action changes affect screens beyond Home and Add expense.",
+    "Toggle-off debts no longer appear in Home's lists."
+  ],
+  "files": {
+    ".claude/settings.json": {
+      "summary": "Allows the Claude artifact publishing tools without a prompt.",
+      "changes": [
+        "Adds publish_version, edit_version, upload_asset, copy_file and copy_asset to the allow list."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "Workflow config, not app code; it widens what any Claude session on this repo can do without asking.",
+        "The tools only publish private artifacts, but the team should agree the allow list belongs in the shared settings."
+      ],
+      "critical": true,
+      "review": "Confirm the team wants these artifact tools pre-approved for everyone.",
+      "impact": [
+        "Every Claude Code session on the repo skips the permission prompt for these tools."
+      ]
+    },
+    "app/detekt-baseline*.xml": {
+      "summary": "Re-keys baseline entries for changed Home composable signatures and preview data.",
+      "changes": [
+        "Replaces FunctionNaming/LongParameterList/LongMethod entries for HomeScreenContent, HomeHeaderContent, HomeShell.",
+        "Adds preview-only UnusedPrivateMember/MagicNumber entries for the new Home cards and preview data.",
+        "Drops entries for removed MonthSpendCard, SpendSparkline, HomeRecentHeader."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Diff reviewed: only signature re-keys and preview fixtures; new real findings (line length, return count, complexity) were fixed in code instead."
+      ],
+      "critical": true,
+      "review": "Check no non-preview, non-signature finding was baselined."
+    },
+    "feature/logging/detekt-baseline*.xml": {
+      "summary": "Baselines the new JPY Add expense preview; drops a stale magic number.",
+      "changes": [
+        "Adds FunctionNaming/UnusedPrivateMember for AddExpenseAmountZeroDecimalPreview.",
+        "Removes the MagicNumber 100 entry now that Details uses homeCurrencyCents."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Preview-only additions; the removal reflects real code that went away."
+      ],
+      "critical": true,
+      "review": "Confirm only the preview entries were added."
+    },
+    "shared/detekt-baseline*.xml": {
+      "summary": "Re-keys keypad and palette entries; drops findings fixed in code.",
+      "changes": [
+        "Re-keys NumericKeypad/DigitKeypadGrid/KeypadKey signatures.",
+        "Updates palette MagicNumber hex entries for the new colour values.",
+        "Removes ReturnCount entries for AmountInput and the 1.45f keypad ratio."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Diff reviewed; nothing new beyond signature and colour-literal re-keys."
+      ],
+      "critical": true,
+      "review": "Check no new real finding was baselined."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "summary": "Feeds the new Home pace/week state and opens Monthly budget from Home.",
+      "changes": [
+        "Computes the budget pace and week chart from records, the budget and today.",
+        "Adds a budgetLoaded flag so the no-budget invitation never flashes before the budget loads.",
+        "Opens MoreBudgetScreen as an overlay from Home's Set budget, hidden while PIN-locked, saving through the budget repository.",
+        "Adds noteAndCategoryMeta so a row with a note shows 'Category · time'."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "The Home state (now including the week chart over all records) is still rebuilt on every recomposition of ExpenseApp, not remembered — a pre-existing pattern this PR makes heavier.",
+        "'now' is read during composition, so the week only rolls over to a new day on the next recomposition."
+      ],
+      "critical": true,
+      "review": "Check the budget overlay's PIN-lock gate and that saving returns to Home with the ring.",
+      "impact": [
+        "Toggle-off debts no longer appear in Home's lists (they still show in Debt)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {
+      "summary": "Pure helpers that build Home's budget pace and week chart (US-HOME-5).",
+      "changes": [
+        "Month spend, days remaining after today, safe-per-day pace and over-budget state.",
+        "Week from the locale's first day: day totals (expenses only), bar heights, day pace and the biggest-entry 'why'."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covered by HomeDashboardTest (9 tests mapped to US-HOME-5 scenarios).",
+        "Income is listed in a day's entries but not counted in its total — matches FR, flagged as an open product question."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeDashboardCards.kt": {
+      "summary": "Budget ring card, no-budget card and the selected day's entry list.",
+      "changes": [
+        "Ring with percent, safe-per-day or over-budget amount and the detail line.",
+        "No-budget block: month total plus a Set budget card (hidden on first run).",
+        "Day entries with a 'Biggest first' header or a 'Nothing logged' + Add empty card."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Tokenized, previews per state, ring has a content description; rows aligned to the 14dp card inset after the audit."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {
+      "summary": "This-week bar chart with selectable days, pace bar and Why? callout.",
+      "changes": [
+        "Seven bars scaled to the week's max; future days disabled; selected day highlighted.",
+        "Pace line in amber (over) or green (on pace) with a Why?/Hide toggle."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Bars expose selection and a spoken day/amount; bar width capped so landscape doesn't stretch them.",
+        "Low: the selected-day pill is wide in landscape."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {
+      "summary": "Home rebuilt to the stable canvas layout: tint header, ring, week, selected day.",
+      "changes": [
+        "Light tint header with date eyebrow, greeting and bell.",
+        "Ring card or no-budget card, week card, active event, quick access (Customize kept).",
+        "Selected day and why-expanded saved across config changes; MonthSpendCard and Recent list removed."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Loading/empty states keep the scrolling column; wiring tests cover Set budget, day selection and Why?."
+      ],
+      "critical": true,
+      "review": "Product call: Customize link kept although the canvas drops it."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {
+      "summary": "Passes onSetBudget through instead of the removed See all.",
+      "changes": [
+        "Replaces onSeeAll with onSetBudget."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Signature change only; callers updated."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreBudgetScreen.kt": {
+      "summary": "Monthly budget saves exact cents, respects 0-decimal currencies, localized labels.",
+      "changes": [
+        "Parses with Amount.parseOrNull (0.29 used to save as 0.28).",
+        "Hides the decimal key when the home currency has no minor unit.",
+        "Title and Save come from string resources."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixes a real money rounding bug; parseOrNull is the same parser the expense save uses."
+      ],
+      "critical": true,
+      "review": "Check the saved budget equals the typed amount to the cent."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Switches a link colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {
+      "summary": "Preview data and state classes for the new Home cards.",
+      "changes": [
+        "Adds HomePaceState, HomeWeekDay, HomeWeekState and related state.",
+        "Adds budget, over-budget and no-budget week fixtures used by previews and screenshots."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "State classes double as production UI state; fixtures declared before use (top-level init order)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/splash/SplashScreen.kt": {
+      "summary": "Splash matches the stable design: navy, launcher mark, tagline, accent line.",
+      "changes": [
+        "Replaces the gradient, rings, loading dots and footer with a navy background and soft glow.",
+        "Uses the launcher foreground as the mark; tagline under the title; 72dp accent line at the bottom."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Landscape and 200% font renders reviewed; reduce-motion entrance kept."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {
+      "summary": "Adds Home dashboard strings; removes five strings only the old Home used.",
+      "changes": [
+        "New home_* strings and plurals (ring, pace, why, week, no-budget).",
+        "Adds more_budget_save; removes home_empty_hint, home_spend_this_month, home_spent_period, see_all, recent_section."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Counts use plurals; lint UnusedResources confirmed the removed keys were unused."
+      ]
+    },
+    "app/src/main/res/values-*/strings.xml": {
+      "summary": "Adds the new Home and budget strings in cn, de, my, ru and th.",
+      "changes": [
+        "Translates all 28 new Home keys and more_budget_save.",
+        "Removes the same five unused strings.",
+        "Russian plurals use one/few/many/other."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "Translations were written by the agent, not a native speaker; wording needs a native review."
+      ],
+      "critical": true,
+      "review": "Native review of the new strings, especially my/th."
+    },
+    "app/src/test/java/com/arduia/expense/ui/HomeDashboardTest.kt": {
+      "summary": "Unit tests for the Home pace and week helpers.",
+      "changes": [
+        "9 tests mapped to US-HOME-5 Scenarios 1, 2, 4–10."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixed UK locale/calendar so the week start is deterministic."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {
+      "summary": "Wiring tests for Set budget, day selection, Why? and first run.",
+      "changes": [
+        "Adds tests for Set budget, past/future day selection, Why? sort and the first-run invitation."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Each test cites its US-HOME-5 scenario."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenScreenshotTest.kt": {
+      "summary": "Adds budget screenshots in dark, 130%, 200% and landscape.",
+      "changes": [
+        "captureHomeBudget plus four stress variants."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers the stress sizes the auditor requires."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {
+      "summary": "Adds a JPY screenshot with the decimal key hidden.",
+      "changes": [
+        "add_amount_zero_decimal_currency."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Traces to US-LOG-2 Scenario 4."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/splash/SplashScreenshotTest.kt": {
+      "summary": "Adds Splash landscape and 200% font screenshots.",
+      "changes": [
+        "fontScale parameter; splash_landscape and splash_font200."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Both baselines reviewed: nothing clipped."
+      ]
+    },
+    "app/src/test/screenshots/*.png": {
+      "summary": "Re-recorded and new Roborazzi baselines for the changed screens.",
+      "changes": [
+        "Home (all states plus new budget stress renders), Add expense, Monthly budget, Default category, Splash and token-affected screens."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Each changed baseline was looked at; Home and Add compared against rendered canvas boards."
+      ],
+      "critical": true,
+      "review": "Skim Home, Add expense and Splash baselines against the design."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SpendPace.kt": {
+      "summary": "Domain rules for budget pace: percent used, safe per day, over budget.",
+      "changes": [
+        "SpendPace.month and DayPace (over/on pace) in commonMain."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Pure Kotlin, iOS-safe; rounding down documented and tested."
+      ],
+      "critical": true,
+      "review": "Check the safe-per-day rule (left ÷ days after today, rounded down) matches the product default."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SpendPaceTest.kt": {
+      "summary": "Tests for SpendPace.",
+      "changes": [
+        "8 tests: on/over budget, last day, rounding, no budget."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Mapped to US-HOME-5."
+      ]
+    },
+    "feature/auth/**": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Link colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/currency/**": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Selected currency text to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/eventbudget/**": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Links and amounts to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/history/**": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Edit link to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/onboarding/**": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Links and accent text to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsHistoryScreen.kt": {
+      "summary": "Swipe-to-delete background uses dangerFill so white stays readable in dark mode.",
+      "changes": [
+        "danger → dangerFill behind the delete icon."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixes dark-mode contrast found by the audit."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Link colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/components/SharedCostComponents.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Link and amount colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {
+      "summary": "Keypad anchored at the bottom and shrinks to fit; decimal key per currency.",
+      "changes": [
+        "Hides the decimal key for 0-decimal currencies.",
+        "Keypad takes the remaining height with fitHeight, so Save/Next stay readable on 360×800.",
+        "Adds a JPY preview."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixes a pre-existing cut-off on compact phones; compared to A-Add-Amount."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {
+      "summary": "The 'Counts as ≈' amount uses the same rounding as the save.",
+      "changes": [
+        "Uses Amount.parseOrNull and homeCurrencyCents instead of a double × 100."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Display and stored value can no longer disagree."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {
+      "summary": "Typing respects the currency's decimals; switching currency trims extras.",
+      "changes": [
+        "applyKey gets the currency's fraction digits.",
+        "Currency change clamps the typed amount (USD 12.50 → JPY 12)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Small, covered by AmountInputTest."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {
+      "summary": "Adds a JPY preview state.",
+      "changes": [
+        "previewExpenseAmountZeroDecimalCurrency."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Preview fixture only."
+      ]
+    },
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {
+      "summary": "Converted home amounts round half-up to the home currency's minor unit.",
+      "changes": [
+        "New homeCurrencyCents shared by save and the Details display.",
+        "JPY/KRW/VND home totals are stored in whole units."
+      ],
+      "verdict": "concern",
+      "judgment": [
+        "Behaviour change at the cap: a converted amount above 999,999,999.99 is now clamped to the max instead of throwing — it no longer crashes, but it saves a capped value silently. Rejecting it would be safer; needs a product decision."
+      ],
+      "critical": true,
+      "review": "Check the rounding rule and decide whether an over-cap conversion should be rejected instead of clamped."
+    },
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {
+      "summary": "Test for whole-yen rounding of a converted amount.",
+      "changes": [
+        "12.34 USD × 151.27 saves ¥1,867."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Traces to US-CUR-4's new FR."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AmountDisplay.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Currency symbol colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {
+      "summary": "Danger buttons fill with dangerFill so white labels stay 4.5:1 in dark mode.",
+      "changes": [
+        "Container, border and disabled colours use dangerFill."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Audit fix; covered by ProDesignTokensTest."
+      ],
+      "critical": true,
+      "review": "Shared component: check destructive buttons app-wide."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CardSurfaces.kt": {
+      "summary": "Raises a 10.5sp label to the 12sp floor; link colour to primaryText.",
+      "changes": [
+        "fontSize 10.5 → 12sp.",
+        "Link colour token swap."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Design review Q3 (larger text)."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Category.kt": {
+      "summary": "Selected category chip fills with primary instead of the category accent.",
+      "changes": [
+        "Selected background/border use primary; label and icon white."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "White on several accents fell below 4.5:1; now 4.8:1, matching the canvas."
+      ],
+      "critical": true,
+      "review": "Shared chip: selected chips change colour on Add expense, Details, edit and Default category."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CategoryPicker.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Count label colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemSpecCaptures.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Spec capture colours to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Spec-capture helper only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DetailFieldCard.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Edit link colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only; 'Edit' is a pre-existing hard-coded string."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EmptyState.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Action and hint colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {
+      "summary": "Adds a Warning glyph for the over-pace line.",
+      "changes": [
+        "ProIconGlyph.Warning → ic_warning."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Additive."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Interaction.kt": {
+      "summary": "Text actions get a 48dp minimum touch target; the ripple still hugs the label.",
+      "changes": [
+        "heightIn/widthIn(min = touchTargetMin) on proTextAction surfaces."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Design review Q4; layouts re-recorded and checked for growth."
+      ],
+      "critical": true,
+      "review": "Shared modifier: check rows with text actions didn't grow unexpectedly."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/NumericKeypad.kt": {
+      "summary": "Keys are a fixed 64dp (shrinking to 48dp with fitHeight); decimal key can be hidden.",
+      "changes": [
+        "Replaces the width-based aspect ratio with keypadKeyHeight.",
+        "fitHeight shrinks keys 48–64dp inside a bounded column.",
+        "showDecimalKey leaves the cell empty for 0-decimal currencies."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "fitHeight is opt-in because other screens host the keypad in a scrolling column."
+      ],
+      "critical": true,
+      "review": "Shared keypad: check Monthly budget and Shared costs keypads still look right."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileCurrencyRow.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Selected text colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileStepHeader.kt": {
+      "summary": "Recolours text, links and selected states with the accessible primaryText token (4.5:1).",
+      "changes": [
+        "Step label colour to primaryText."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Token swap only."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/QuickAccessTile.kt": {
+      "summary": "Raises tile labels from 11sp to the 12sp floor.",
+      "changes": [
+        "fontSize 11 → 12sp."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Design review Q3."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {
+      "summary": "Accessible palette: darker primary fill, primaryText, dangerFill, darker status colours.",
+      "changes": [
+        "primary #039BE5 → #0277BD; new primaryText, brandBackground and dangerFill tokens.",
+        "Darker muted, success, warning, danger, tag and nav-inactive colours for 4.5:1."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Contrast asserted in ProDesignTokensTest for both themes."
+      ],
+      "critical": true,
+      "review": "Theme tokens used app-wide: skim screens for colour regressions.",
+      "impact": [
+        "Every screen's blues, greys and status colours shift slightly darker."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "summary": "48dp small buttons and back button; new keypadKeyHeight token.",
+      "changes": [
+        "buttonSmallHeight and backButtonRound 36/40 → 48dp.",
+        "keypadKeyHeight = 64dp."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Design review Q4 (larger targets)."
+      ],
+      "critical": true,
+      "review": "Shared sizes: check small-button rows still fit."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {
+      "summary": "Raises 11–11.5sp text styles to the 12sp floor.",
+      "changes": [
+        "Three styles to 12sp with matching line heights."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Design review Q3."
+      ],
+      "critical": true,
+      "review": "Shared typography: check dense rows for wrapping."
+    },
+    "shared/src/androidMain/res/drawable/ic_warning.xml": {
+      "summary": "Warning triangle icon for the over-pace line.",
+      "changes": [
+        "New 24dp stroke vector."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Matches the existing icon stroke style."
+      ]
+    },
+    "shared/src/androidMain/res/values/strings.xml": {
+      "summary": "Bottom nav label 'Budget' renamed to 'Events'.",
+      "changes": [
+        "nav_budget text → Events (key unchanged)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Matches the canvas; key name kept to avoid churn."
+      ]
+    },
+    "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/theme/ProDesignTokensTest.kt": {
+      "summary": "Contrast tests for the new tokens in both themes.",
+      "changes": [
+        "Asserts 4.5:1 for primaryText, status colours and white on dangerFill."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Guards the palette from regressing."
+      ]
+    },
+    "shared/src/commonMain/kotlin/com/arduia/expense/shared/CurrencyCatalog.kt": {
+      "summary": "Adds each currency's ISO minor unit (0 for JPY, KRW, VND).",
+      "changes": [
+        "fractionDigits field and fractionDigitsFor(code), default 2."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "No catalog currency needs 3 decimals, so ×100 storage still holds (tested)."
+      ]
+    },
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/AmountInput.kt": {
+      "summary": "Typing caps decimals at the currency's minor unit; clampFraction added.",
+      "changes": [
+        "applyKey takes maxFractionDigits (0–2); '.' ignored at 0.",
+        "clampFraction trims decimals after a currency switch."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Default keeps old behaviour for every other caller; tested."
+      ]
+    },
+    "shared/src/commonTest/kotlin/com/arduia/expense/shared/CurrencyCatalogTest.kt": {
+      "summary": "Tests the catalog's minor units.",
+      "changes": [
+        "0 for JPY/KRW/VND, 2 otherwise, never above 2."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Traces to US-LOG-2 Scenario 4."
+      ]
+    },
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/AmountInputTest.kt": {
+      "summary": "Tests for per-currency decimal caps and clampFraction.",
+      "changes": [
+        "3 tests for 0- and 2-decimal input and trimming."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Traces to US-LOG-2 Scenario 4."
+      ]
+    },
+    "design-system-spec/screenshots/screens/v2/*.png": {
+      "summary": "Refined screen mockups (light, dark, annotated) for every redesigned screen.",
+      "changes": [
+        "236 exported canvas images referenced by the screen specs."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Exported from the canvas; reference images only."
+      ]
+    },
+    "design-system-spec/**.md": {
+      "summary": "Screen specs and tokens updated to the v2 designs and annotations.",
+      "changes": [
+        "v2 sections, annotations and accessible token values."
+      ]
+    },
+    "design-system-spec/*.md": {
+      "summary": "Tokens doc updated to the accessible palette.",
+      "changes": [
+        "New colour values and 12sp / 48dp rules."
+      ]
+    },
+    "docs/product_requirements/**": {
+      "summary": "Draft product requirements for every redesigned screen.",
+      "changes": [
+        "12 REQ docs with requirements, cases and open questions."
+      ]
+    },
+    "docs/user_stories/**": {
+      "summary": "Stories updated before tests: Home pace/week, decimals, conversion rounding.",
+      "changes": [
+        "US-HOME-5 scenarios 9–12; US-LOG-2 Scenario 4; US-CUR-4 rounding FR."
+      ]
+    },
+    "docs/work/**": {
+      "summary": "Session tracker: status, plan and design report.",
+      "changes": [
+        "Gate results per phase, approved plan, design report."
+      ]
+    },
+    ".agents/skills/kotlin-lint-style/*.md": {
+      "summary": "Lint retrospective rows for palette MagicNumber and MissingTranslation.",
+      "changes": [
+        "Adds a palette MagicNumber row; lists all five app locales for MissingTranslation."
+      ]
+    }
+  }
+}
