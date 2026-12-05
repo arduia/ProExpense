@@ -44,7 +44,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 ## Planned work
 
 - [x] Add 25 core-flow boards to the design canvas (logging, Journal, Debt, splits, events, categories, More, PIN)
-- [ ] Pick redesign scope from the screen review, then write the plan in implementation.md
+- [x] Home screen design refined and marked stable (4 boards, page "Home (stable)")
+- [ ] Refine remaining screens, one at a time, then implement stable screens
+- [ ] Settle Home pace-calculation decisions (see implementation.md)
 - [ ] Shared components first, then logging flow, then per-screen fixes
 
 ## Blockers and open questions
@@ -53,4 +55,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Review the new canvas boards with the user, then confirm redesign scope.
+Refine the next screen with the user on the canvas; implement Home once the pace-calculation decisions are made.

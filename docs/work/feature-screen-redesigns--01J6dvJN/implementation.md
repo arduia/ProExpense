@@ -6,9 +6,25 @@
 
 ## Goal and scope
 
-{{FILL}}
+Redesign the app's screens one at a time against the design canvas, refining each screen on the canvas first and marking it stable before implementation. Screens are refined in sequence; only stable screens are implemented.
 
-**Non-goals:** {{FILL}}
+**Non-goals:** screens not yet marked stable; the data model and budget rules (see open decisions below).
+
+## Stable designs
+
+| Screen | Status | Canvas boards (artifact "Pro Expense — Finance Tracker Design", page "Home (stable)") |
+|--------|--------|------------------------------------------------------------------------------|
+| Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
+
+Home design, as approved:
+- Header band (tint) with greeting and notifications bell.
+- Ring card: budget used %, "safe to spend" per day, left of budget and days to go.
+- Week chart (M–S): today highlighted, tappable days; the selected day gets a caption (date, total, entries) and a pace bar below the chart.
+- Pace bar states: over (amber, "$X over your $Y/day safe pace"), on pace (green), over-budget month (full red ring, "$X over").
+- "Why over" variant: biggest entry called out ("Groceries $42.00 is 67% of today") and the day list sorted biggest-first.
+- Quick access row (Goals, Reports, Debt, Split) and the selected day's entries below; bottom nav with centre Add button.
+
+Open product decisions to settle before coding the Home logic: how safe-per-day is calculated; whether an over-pace day changes the safe amount for the remaining days; the data source for the week chart (week vs month totals). Placeholder numbers on the canvas ($130 budget, $80.90 spent, $8/day, 6 days) are not product values.
 
 ## Plan
 
