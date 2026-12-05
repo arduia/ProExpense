@@ -46,7 +46,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 5 | Implemented | ✅ | Script, AGENTS.md, CLAUDE.md, README, pipeline reference |
 | 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface); enhancement 2 is docs-only — grep for old stage names/gates across `.agents/`, AGENTS.md, design doc: none left; follow-up: 46 tests OK, sample pipeline review rendered in Chromium (markdown from CDN, images loaded, no errors); enhancement 3: 46 tests OK, sample stage 3 review rendered with both Mermaid diagrams drawn, no errors; enhancement 4: 52 tests OK, sample report from a 48-baseline commit rendered in Chromium (tabs in order, 48 cards, images load, no errors) |
 | 7 | Pushed | ✅ | `origin/workflow-new-refinement` (see git log) |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | Built: 8 files, 0 security highlights, 2 critical, 1 open concern (by-design, left for user), 0 auto-resolved; tests 7/7 pass; page checked in Chromium; published as `PR review — workflow-new-refinement (no PR yet)` |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | Latest build (enhancement 4, pushed HEAD): 24 files, 1 security highlight, 10 critical, 3 open concerns (by design, left for user), 0 auto-resolved; tests 10/10 scenarios pass; no changed screens; page checked in Chromium; published as `PR review — workflow-new-refinement (no PR yet)` |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the final reply |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | No gate missed |
 
