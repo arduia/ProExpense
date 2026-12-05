@@ -6,7 +6,7 @@ session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
 state: done
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T19:51Z
+updated: 2026-12-05T20:01Z
 last_commit: none
 ---
 
@@ -47,7 +47,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ✅ | `scripts/tests/test_pr_review_sheet.py` rewritten for notes v2 before the script |
 | 4.5 | PRD / user-story audit | ⏭️ | Tooling change; tests trace to the rules in docs/pr-reviews/README.md, no app story |
 | 5 | Implemented | ✅ | Script, AGENTS.md, CLAUDE.md, README, pipeline reference |
-| 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface); enhancement 2 is docs-only — grep for old stage names/gates across `.agents/`, AGENTS.md, design doc: none left; follow-up: 46 tests OK, sample pipeline review rendered in Chromium (markdown from CDN, images loaded, no errors); enhancement 3: 46 tests OK, sample stage 3 review rendered with both Mermaid diagrams drawn, no errors; enhancement 4: 52 tests OK, sample report from a 48-baseline commit rendered in Chromium (tabs in order, 48 cards, images load, no errors); enhancement 5 (docs + labels): 52 tests OK, grep sweep for stale stage numbers and the old stage 2/3 wording across the skill, design doc and AGENTS.md: none left; CI split: `verifyAll --dry-run` task list identical before/after (2,571 tasks); local `verifyAll` ⚠️ G1 — 3 runs failed on Maven Central 429 (dependency download rate limit), compensated by the dry-run identity and the CI run of every group |
+| 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface); enhancement 2 is docs-only — grep for old stage names/gates across `.agents/`, AGENTS.md, design doc: none left; follow-up: 46 tests OK, sample pipeline review rendered in Chromium (markdown from CDN, images loaded, no errors); enhancement 3: 46 tests OK, sample stage 3 review rendered with both Mermaid diagrams drawn, no errors; enhancement 4: 52 tests OK, sample report from a 48-baseline commit rendered in Chromium (tabs in order, 48 cards, images load, no errors); enhancement 5 (docs + labels): 52 tests OK, grep sweep for stale stage numbers and the old stage 2/3 wording across the skill, design doc and AGENTS.md: none left; CI split: `verifyAll --dry-run` task list identical before/after (2,571 tasks); local `verifyAll` ⚠️ G1 — 3 runs failed on Maven Central 429 (dependency download rate limit), compensated by the dry-run identity and the CI run of every group — CI @ f2c9d9d0: all six `verify (<group>)` jobs and `verify` green; wall time ~5.5 min vs ~11.5 min for the single job (style 5.5, android-lint 5, app-release 4.5, app-tests 3, module-tests 3, ios-compat 2 min); first run failed on Robolectric's Maven Central download, fixed with a jar cache |
 | 7 | Pushed | ✅ | `origin/workflow-new-refinement` (see git log) |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | Latest build (enhancement 4, pushed HEAD): 24 files, 1 security highlight, 10 critical, 3 open concerns (by design, left for user), 0 auto-resolved; tests 10/10 scenarios pass; no changed screens; page checked in Chromium; published as `PR review — workflow-new-refinement (no PR yet)` |
 | 7.5 | Close-out reported | ✅ | Workflow status block in the final reply |
