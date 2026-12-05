@@ -472,55 +472,73 @@ committed with the UI diff — not in a follow-up.
 
 **Do not open pull requests.** Push the branch only. PRs are created manually by the team — never call PR-management tools or open draft/ready PRs unless the user explicitly asks in that session.
 
-### Step 7.2 — PR review sheet (mandatory for every PR)
+### Step 7.2 — PR review report (mandatory for every PR)
 
-**Gate:** The PR's review workbook is published as a **private Claude artifact** — one artifact
-per PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
-before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`,
-covering **every** file the PR changes (added, modified, deleted, renamed) against its base, and
-current with the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx`
-is gitignored); only the notes are.
+**Gate:** The PR's review report is published as a **private Claude artifact** — one artifact per
+PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
+before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`, covering
+**every** file the PR changes (added, modified, deleted, renamed) against its base, and current with
+the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx` is
+gitignored); only the notes are.
+
+The artifact holds **two reports**, as two tabs on the page and matching sheets in the `.xlsx`:
+
+1. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
+   what its tests prove, which tests, and the outcome. Scenarios that fail, have no test or did not
+   run are listed first under "Needs attention".
+2. **Code changes** — **security highlights** first (red), the PR's security checklist, the critical
+   files to review first, the **open concerns for the fix**, what the agent **resolved** itself,
+   then a bare list of every changed file. Files carry text only when they raise something — there
+   is no per-file summary of the change; the diff itself is the summary.
 
 **When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
 verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
 team, who open most PRs by hand from the pushed branch. Not on every intermediate push; a change
 pushed after the report was built (including a fix from item 4 below) means rebuilding it before
-the PR. Every PR gets a report —
-docs-only branches included — but **documentation and comment-only changes skip the detailed
-review** (see `verdict` + `judgment` below); config, build and CI changes do not.
+the PR. Every PR gets a report — docs-only branches included (with `tests.none` and an untouched
+checklist where that is true).
 
 **Else:**
 
 1. Start or refresh the notes from the real diff:
    `python3 scripts/pr-review-sheet.py --template > docs/pr-reviews/<branch-slug>.json` (first time),
-   or add/remove entries to match the current diff (later pushes).
-2. Fill the notes:
+   or add/remove `files` keys to match the current diff (later pushes).
+2. Fill the notes (full format: `docs/pr-reviews/README.md`):
    - `title`, and a `summary` paragraph: what the PR does and why.
-   - Optional top-level `impact` — a list of points on how the PR as a whole affects the **rest of
-     the project** (see "Review in project context" below). Leave it out when there is none.
-   - One entry per changed file (a glob key such as `app/src/test/screenshots/*.png` may cover a
-     group of like files), in this format:
-     - `summary` — a **short description** of *that file's* change: one line, at most 140
-       characters, saying what the change is (not a restatement of the path).
-     - `changes` — a **list of bullet points**, one per concrete change in that file (what was
-       added, changed or removed, and why where it isn't obvious). At least one bullet.
-     - `verdict` + `judgment` — the agent's own **code-review judgment** of that file, written as
-       a reviewer, not as its author: `verdict` is `ok`, `concern` or `blocker`; `judgment` is a
-       list of points — why it looks right, or each concern raised (correctness, edge cases,
-       missing tests, risk, consistency with the codebase, maintainability, security/privacy).
-       At least one point, even for `ok`. Raise concerns honestly — a sheet with every file `ok`
-       must mean the agent actually found nothing, not that it skipped the review.
-       **Skipped for docs and comment changes:** documentation files (`*.md`, `*.txt`, `*.rst`,
-       `*.adoc`, anything under `docs/`, `LICENSE*`) need only `summary` + `changes`; a code file
-       whose change touches comments only is marked `"light": true` and treated the same. These
-       rows show "Not reviewed (docs/comments)" and sort after the reviewed files. A verdict may
-       still be added to such a file when something in it needs flagging; it is then checked in
-       full. `critical` + `review` still apply (e.g. a change to this file's workflow rules).
-     - `impact` (optional) — how *this file's* change affects other parts of the project. Only
-       when there is a real effect; otherwise leave it out and nothing is shown.
-     - `resolved` (optional) — concerns the agent fixed itself in the auto-resolve pass (item 4),
-       one point each: what was wrong and what changed. Shown under "Resolved by agent" so the
-       reviewer can check the fix; the `verdict`/`judgment` describe the file after the fix.
+   - Optional top-level `impact` — points on how the PR as a whole affects the **rest of the
+     project** (see "Review in project context" below). Leave it out when there is none.
+   - **`tests`** — the test cases report. One `scenarios` entry per Acceptance Criteria scenario /
+     Functional Requirement the PR's tests trace to (Step 4.5): `id` (e.g. `US-LOG-2 / Scenario 3`,
+     or a `REQ-` case under the pipeline), `scenario` (its name), `summary` (what the tests prove,
+     in one or two sentences), `tests` (test class/method names), and `status`: `pass` (ran green
+     in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
+     (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
+     config, workflow) gives `"tests": {"none": "<reason>"}` instead.
+   - **`security`** — the PR-wide checklist; **every** item is answered: `pin-lock`,
+     `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`,
+     `dependencies`. `status` is `untouched` (the PR does not touch it), `ok` (touched, and the
+     `note` says why it is safe) or `risk` (the `note` says what is at risk; optional `severity`,
+     default `medium`). Every `risk` is a security highlight.
+   - **`files`** — one key per changed file (a glob such as `app/src/test/screenshots/*.png` may
+     cover a group). **`{}` when the file raises nothing.** Otherwise, only what a reviewer acts on:
+     - `security` — per-file security/privacy points, each `{"severity": "high|medium|low",
+       "point": "…"}`: data leaving the device, PIN/lock bypass, personal data in logs, unsafe
+       storage or export, new permissions, secrets, injection, dependency risk. High-severity points
+       turn the row red and sort it to the top.
+     - `concerns` — open review points **for the fix**, written as a reviewer, not as the author:
+       correctness, edge cases, missing tests, consistency, maintainability. `"blocker": true` when
+       the concerns must be fixed before merge. Raise them honestly — a report with no concerns
+       must mean the agent found nothing, not that it skipped the review.
+     - `resolved` — concerns the agent fixed itself in the auto-resolve pass (item 4), one point
+       each: what was wrong and what changed.
+     - `impact` — how *this file's* change affects other parts of the project; only when real.
+     - `"critical": true` plus a `review` note saying **what** to check, on every file a reviewer
+       must look at closely. Mark critical at least: behaviour that guards money, data integrity,
+       security or privacy (PIN, lock, export, sync); data model, storage, migration or repository
+       contract changes; navigation/back-stack and lifecycle changes; shared design-system or
+       `ui/theme` token changes used beyond this PR; build, dependency, Gradle or CI changes; detekt
+       baseline or lint suppressions; deleted files; anything the session flagged as a risk,
+       deviation or unverified item (e.g. a device check that could not run).
 
      **Review in project context.** Judge each change against the whole project, not only the
      diff: what else depends on it, and what it changes for code, workflows and people outside the
@@ -536,57 +554,32 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
      Draw on what the session already knows — the codebase explored, the docs and stories read,
      the tracker, earlier PRs — and run a quick targeted check (a `grep` for callers, a look at one
      file) only where a specific effect is suspected. Do not re-survey the whole repository for
-     every PR. Mention an effect only when there is one; "no impact beyond the changed files" is
-     never written out.
+     every PR. Mention an effect only when there is one.
 
      ```json
      "app/.../ExpenseApp.kt": {
-       "summary": "Shows the Notifications overlay from Home.",
-       "changes": [
-         "Adds a saveable showNotifications flag.",
-         "Renders NotificationsScreen above Home while the flag is set.",
-         "Hides it while the app is PIN-locked."
-       ],
-       "verdict": "concern",
-       "judgment": [
-         "Gate is correct, but Reports/Debt overlays still draw above the PIN lock.",
-         "The wiring itself has no test; only a host that mirrors it."
-       ],
+       "security": [{"severity": "high", "point": "Reports and Debt overlays still draw above the PIN lock."}],
+       "concerns": ["The overlay wiring has no test; only a host that mirrors it."],
        "critical": true,
        "review": "Check the lock condition and that back still returns to Home."
      }
      ```
-   - `"critical": true` plus a `review` note on every file a reviewer must look at closely, saying
-     **what** to check. Mark critical at least: behaviour that guards money, data integrity,
-     security or privacy (PIN, lock, export, sync); data model, storage, migration or repository
-     contract changes; navigation/back-stack and lifecycle changes; shared design-system or
-     `ui/theme` token changes used beyond this PR; build, dependency, Gradle or CI changes; detekt
-     baseline or lint suppressions; deleted files; anything the session flagged as a risk,
-     deviation or unverified item (e.g. a device check that could not run).
 3. Build it: `python3 scripts/pr-review-sheet.py [--base <PR base>] [--pr <PR URL>]` (base defaults
    to `refactor/v2-migration`). The file list comes from `git diff <base>...HEAD`, so commit the
-   work first. The script **fails** if any changed file has no summary, a summary is longer than one
-   short line, a file has no `changes` bullets, a code/config file has no `verdict`/`judgment`, a notes key
-   matches no changed file, or a critical file has no review focus — fix the notes, never the
-   outputs. It
-   writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` and `index.html`,
-   a page showing the same review with a **Download .xlsx** button. Both are built so a reviewer
-   can review the whole PR in one place:
-   - **Summary:** PR facts, verdict counts, "Project impact" (when the notes have one), "Review
-     these first" (critical files and what to check), "Reviewer concerns" (every open
-     `concern`/`blocker` with its points), then "Resolved by agent" (every `resolved` point).
-   - **Files table**, columns in reading order: `#`, Path, Summary of change (description, then
-     bullets), Reviewer judgment (verdict, then points, then "Project impact" and "Resolved by agent" points when present), Review focus, then the bookkeeping
-     columns Change, Module, `+`, `−`. There is no "critical" column: critical rows are
-     **highlighted red** and **sorted to the top** (blockers first, then critical files, then
-     concerns, then the rest); judgment cells with a concern or blocker are **amber**. The page
-     adds a "critical only" filter. The workbook is embedded in the
-   page, because artifacts do not serve `.xlsx` files.
-4. **Auto-resolve the concerns that are under control.** Read the report as its reviewer. For every
-   `concern` or `blocker` the agent can settle on its own, fix it now — then re-run the Step 6
-   check that covers the fix, commit, push, record it in that file's `resolved` list (one point
-   per fix: what was wrong and what changed) and set its `verdict`/`judgment` to the state after
-   the fix, and rebuild (item 3). A concern is **under control** only when all of these hold:
+   work first. The script **fails** if a changed file has no `files` key, a key matches no changed
+   file, a checklist item is missing or a touched one has no note, `tests` has neither scenarios nor
+   a `none` reason, a scenario lacks its fields or tests (unless `gap`), a `blocker` has no
+   concerns, a critical file has no review focus, or an entry still uses the old per-file fields
+   (`summary`, `changes`, `verdict`, `judgment`, `light`) — fix the notes, never the outputs. It
+   writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` (sheets Summary,
+   Test cases, Code changes) and `index.html`, the page with the two tabs and a **Download .xlsx**
+   button. The workbook is embedded in the page, because artifacts do not serve `.xlsx` files.
+4. **Auto-resolve the concerns that are under control** (the feedback loop). Read the report as its
+   reviewer. For every open `concerns` point (and failing or `gap` scenario) the agent can settle on
+   its own, fix it now — then re-run the Step 6 check that covers the fix, commit, push, move the
+   point from `concerns` to that file's `resolved` list (what was wrong and what changed), update the
+   scenario's `status`, and rebuild (item 3). A concern is **under control** only when all of these
+   hold:
    - the fix stays inside this PR's scope and files (or their direct tests), and does not change
      a product decision, an approved requirement/design/technical design, a public contract with
      callers outside the PR, the data model, or a dependency;
@@ -595,11 +588,12 @@ review** (see `verdict` + `judgment` below); config, build and CI changes do not
    - it is not a security, privacy, PIN/lock, money or data-loss change beyond restoring the
      behaviour the PR intended.
 
-   Everything else stays open in the report as a `concern`/`blocker` for the user, with the
-   decision it needs. Never mark a concern resolved without the passing check, and never lower a
-   verdict to hide one. Limit this to **two fix rounds**; anything still open after that goes to
-   the user. When reporting the PR (item 7), list what was auto-resolved and what is left for the
-   user.
+   **Security highlights are never auto-resolved away**: a security point stays in the report for
+   the user's decision unless the fix only restores the behaviour the PR intended — and then it is
+   recorded under `resolved` like any other fix. Everything else stays open for the user, with the
+   decision it needs. Never mark a concern resolved without the passing check, and never drop a
+   point to hide it. Limit this to **two fix rounds**; anything still open after that goes to the
+   user. When reporting the PR (item 7), list what was auto-resolved and what is left for the user.
 5. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
    its own review when the branch carries on into the next PR. The script prints the title to use
    (`artifact title: …`; pass `--pr <URL>` once the PR exists):
@@ -664,7 +658,7 @@ from the `status.md` gate table:
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review sheet: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — `<n>` files, `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
+- PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent)
 ```
 
@@ -675,7 +669,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
-- **PR review sheet ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
+- **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
@@ -986,7 +980,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review sheet:** a private Claude artifact `PR review — #<n> <branch>` with the workbook listing every changed file with a summary and highlighted critical review points — see [Step 7.2](#step-72--pr-review-sheet-mandatory-for-every-pr)
+- **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with two reports — test cases (per scenario) and code changes (security highlights, open concerns for the fix, every changed file) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine
@@ -997,7 +991,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Never** auto-open draft PRs or use PR-management tooling on task completion.
 - Treat PR tooling as **opt-in only**: if the user did not intentionally ask for PR creation/update, do not call PR-management tools.
 - **Only** create or update a PR when the user explicitly requests it in that session (then follow their ready/draft preference).
-- **Review sheet last, PR after:** once all changes are complete, build the review report, auto-resolve the concerns under control, rebuild and republish it, push the notes — then open or update the PR (Step 7.2). For PRs the team opens manually, the report is built when the work is complete, before the branch is handed over.
+- **Review report last, PR after:** once all changes are complete, build the review report, auto-resolve the concerns under control, rebuild and republish it, push the notes — then open or update the PR (Step 7.2). For PRs the team opens manually, the report is built when the work is complete, before the branch is handed over.
 - **Short PR description, no Claude links:** the GitHub description is short notes on the changes (what/why in a sentence or two, a few bullets, verification in one line). Never include the review report link, the Claude session link, or any other claude.ai link — they are for internal use in the Claude session. See Step 7.2, item 6.
 
 #### v2 migration base branch (mandatory until migration completes)
@@ -1189,7 +1183,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
-| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if any changed file lacks a summary; tests in `scripts/tests/` (CI job `review-tooling`) |
+| `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |

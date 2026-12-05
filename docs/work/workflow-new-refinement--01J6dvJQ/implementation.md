@@ -6,36 +6,109 @@
 
 ## Goal and scope
 
-{{FILL}}
+Rework the PR review report (AGENTS.md Step 7.2, `scripts/pr-review-sheet.py`) so it reports what a
+reviewer acts on instead of restating every file:
 
-**Non-goals:** {{FILL}}
+- **Drop** the per-file summary, `changes` bullets and per-file `ok` judgments.
+- **Keep** concern points and the feedback loop for fixing them (auto-resolve → `resolved`).
+- **Add** security highlights: a PR-wide security checklist + per-file security points with severity.
+- **Two reports in one artifact** (one link per PR), as two tabs on the page and matching sheets in
+  the `.xlsx`:
+  1. **Test cases** — a summary per user-story scenario: story/requirement ID, scenario, summary,
+     the tests that cover it, outcome (`pass` / `fail` / `gap` / `not-run`).
+  2. **Code changes** — security highlights first (red), then open concerns for the fix, then
+     "Resolved by agent", then a bare list of every changed file (path, change, module, +/−).
+
+User answers (2026-12-05): one artifact with two tabs; test data from the notes only (no JUnit XML
+parsing); keep a bare file list with text only on files that have a security point or concern;
+security = fixed checklist + per-file points.
+
+**Non-goals:** parsing test result files; changing the artifact title scheme or publishing steps;
+rewriting notes files of earlier (merged) PRs — they stay as historical v1 records.
 
 ## Plan
 
-Approved by the user: {{FILL}} (date, and what was approved)
+Approved by the user: 2026-12-05 — the plan below as is; implementation on the current model.
 
-{{FILL}} Ordered steps, in dependency order.
+1. Story/rules for the notes v2 format written into `docs/pr-reviews/README.md` (the durable spec).
+2. Tests first: rewrite `scripts/tests/test_pr_review_sheet.py` for the v2 rules (below).
+3. Rewrite `scripts/pr-review-sheet.py`: validation, template, workbook (Summary / Test cases /
+   Code changes sheets), page (header facts + two tabs), console line.
+4. Update `AGENTS.md` Step 7.2 (notes format, auto-resolve wording, security rule) and the Step 7.5
+   close-out line; `CLAUDE.md` summary bullet; pipeline references only if their wording breaks.
+5. Verify: `python3 -m unittest discover -s scripts/tests`; build this branch's own report from its
+   notes and render the page in Chromium to check both tabs.
+6. Commit, push; build + publish this branch's own PR review artifact (Step 7.2) as the first real use.
+
+### Notes v2 format
+
+```json
+{
+  "title": "…", "summary": "…", "impact": ["optional PR-wide points"],
+  "security": {
+    "pin-lock":        {"status": "untouched"},
+    "data-export":     {"status": "ok",   "note": "why it is safe"},
+    "storage":         {"status": "risk", "note": "what to check"},
+    "network": {…}, "permissions": {…}, "secrets-config": {…}, "personal-data-logs": {…}, "dependencies": {…}
+  },
+  "tests": {
+    "scenarios": [
+      {"id": "US-LOG-2 / Scenario 3", "scenario": "Amount over the limit is rejected",
+       "summary": "what the tests prove", "tests": ["AmountTest.rejectsOverMax"], "status": "pass"}
+    ]
+  },
+  "files": {
+    "path or glob": {
+      "security": [{"severity": "high|medium|low", "point": "…"}],
+      "concerns": ["open point for the fix"], "blocker": true,
+      "resolved": ["what was wrong → what changed"],
+      "critical": true, "review": "what to check"
+    }
+  }
+}
+```
+
+### Validation rules (each gets a test)
+
+- `title`, `summary`, `files`, `security`, `tests` required.
+- Every changed file is matched by a `files` key (exact path or glob); every key matches a changed
+  file. An entry may be `{}` (nothing to raise).
+- `security` holds every checklist key; `status` ∈ `untouched|ok|risk`; `ok`/`risk` need a `note`;
+  unknown keys fail.
+- `tests` has a non-empty `scenarios` list **or** a `none` reason (docs/config-only PRs). Each
+  scenario has `id`, `scenario`, `summary`, `status` ∈ `pass|fail|gap|not-run`; `tests` non-empty
+  unless status is `gap`.
+- Optional lists (`concerns`, `resolved`, `impact`) are non-empty strings; `security` points have a
+  known severity; `blocker` needs `concerns`; `critical` needs `review`.
+- Ordering: blocker files → high-severity security → critical → concerns → rest.
 
 ## Design and decisions
 
 | Decision | Choice | Alternatives rejected and why |
 |----------|--------|-------------------------------|
-| | | |
+| Packaging | One artifact, two tabs | Two artifacts: two links per PR, double publish steps |
+| Test data | Agent-written notes | JUnit XML parsing: user chose notes only |
+| File list | Bare list kept, text only where raised | Drop list: loses the "covers the whole diff" check |
+| Security | Fixed 8-item checklist + per-file points | Per-file only: silent when the agent forgets to look |
+| Concern verdict | `concerns` list + `blocker` flag | Keep `verdict`: redundant once `ok` rows carry no text |
+| Old notes files | Left as v1 history; not rebuilt | Migrating them: merged PRs never republish |
 
 ## Files and modules
 
 | Path | Change | Why |
 |------|--------|-----|
-| | | |
+| `scripts/pr-review-sheet.py` | Rewrite for notes v2 | New report shape |
+| `scripts/tests/test_pr_review_sheet.py` | Rewrite tests | One per validation/layout rule |
+| `docs/pr-reviews/README.md` | Document v2 | Durable spec of the format |
+| `AGENTS.md` | Step 7.2 + 7.5 line | Workflow rules every agent follows |
+| `CLAUDE.md` | Summary bullet | Keep orientation accurate |
+| `docs/pr-reviews/workflow-new-refinement.json` | This PR's notes | First real use |
 
 ## Story and test traceability
 
-| Story / scenario | Test or check |
-|------------------|---------------|
-| | |
-
-Write `n/a` for changes with no logic or unit-test surface (docs, config, build files).
+n/a for app stories — tooling change. Each test traces to a validation/layout rule above.
 
 ## Risks and unverified items
 
-- none
+- Every agent (Cursor too) follows Step 7.2; the new notes format is a breaking change for any
+  branch mid-flight with a v1 notes file — they must convert before their next build.

@@ -1,52 +1,53 @@
 #!/usr/bin/env python3
 """
-PR review sheet — build the review workbook and its artifact page for every PR (AGENTS.md Step 7.2).
+PR review report — build the review workbook and its artifact page for every PR (AGENTS.md Step 7.2).
 
 Outputs go to build/pr-reviews/<branch-slug>/ (gitignored): <branch-slug>.xlsx and index.html, a
 page that shows the same review and carries the workbook for its Download button. The agent
 publishes index.html as a private Claude artifact; only the notes file below is committed.
 
+One artifact, two reports:
+  1. Test cases   — one row per user-story scenario (or REQ- requirement case) the PR touches:
+                    what the tests prove, which tests, and the outcome.
+  2. Code changes — security highlights first, then open concerns for the fix, what the agent
+                    resolved itself, and a bare list of every changed file.
+
 The file list comes from git, never from memory: every file changed between the PR base and HEAD
-(added, modified, deleted, renamed) gets one row. Summaries and critical flags come from a notes
-file the agent writes, docs/pr-reviews/<branch-slug>.json:
+(added, modified, deleted, renamed) must be matched by a notes key. The notes file is
+docs/pr-reviews/<branch-slug>.json:
 
     {
       "title": "Open the Notifications screen from the Home bell",
       "summary": "One paragraph on what the PR does and why.",
+      "impact": ["Optional: how the PR affects the rest of the project."],
+      "security": {
+        "pin-lock": {"status": "ok", "note": "Overlay is hidden while PIN-locked."},
+        "network":  {"status": "untouched"},
+        ... every key of SECURITY_CHECKS ...
+      },
+      "tests": {
+        "scenarios": [
+          {"id": "US-NOTIF-1 / Scenario 2", "scenario": "Bell opens the list",
+           "summary": "Tapping the bell shows the overlay above Home.",
+           "tests": ["ExpenseAppTest.bellOpensNotifications"], "status": "pass"}
+        ]
+      },
       "files": {
         "app/src/main/.../ExpenseApp.kt": {
-          "summary": "Shows the Notifications overlay from Home.",
-          "changes": [
-            "Adds a saveable showNotifications flag.",
-            "Renders NotificationsScreen above Home while the flag is set.",
-            "Hides it while the app is PIN-locked."
-          ],
-          "verdict": "concern",
-          "judgment": ["Other overlays still draw above the PIN lock; only this one is gated."],
+          "security": [{"severity": "high", "point": "Reports overlay still draws above the PIN lock."}],
+          "concerns": ["No test for the overlay wiring itself."],
+          "resolved": ["Bell stayed tappable while locked → gated on isLocked."],
           "critical": true,
-          "review": "Overlay is hidden while PIN-locked; check the lock condition."
+          "review": "Check the lock condition and that back returns to Home."
         },
-        "app/src/test/screenshots/*.png": {
-          "summary": "Recorded Roborazzi baselines.",
-          "changes": ["Empty and populated states, light and dark."],
-          "verdict": "ok",
-          "judgment": ["Baselines match the approved designs."]
-        }
+        "app/src/test/screenshots/*.png": {}
       }
     }
 
-Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). Each entry has a
-short one-line "summary" (what the change is, at most SUMMARY_MAX_CHARS characters) and a
-non-empty "changes" list of bullet points (what changed in that file), plus the agent's own code-review
-judgment: "verdict" ("ok", "concern" or "blocker") and a non-empty "judgment" list of points (why it
-looks good, or the concerns raised). "critical" and "review" are optional; every critical file must say
-what the human reviewer should check. Optional "resolved" lists the concerns the agent fixed itself
-(AGENTS.md Step 7.2, auto-resolve); they are shown under "Resolved by agent". Docs files (DOC_PATTERNS) and code changes that only touch
-comments ("light": true) need no verdict or judgment — they are shown as not reviewed in detail. Optional "impact" lists — per file and at the top level — say
-how the change affects the rest of the project (other modules, callers, shared workflows, agents,
-product rules); leave them out when there is no such effect, and nothing is shown. The build fails when a changed
-file has no summary, or when a notes key matches no changed file — so the sheet always covers
-exactly the PR's diff.
+Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). An entry may be empty
+({}) when the file raises nothing. "tests" holds either a non-empty "scenarios" list or a "none"
+reason (docs/config-only PRs). The build fails when the notes do not cover the diff exactly or break
+a rule in validate_notes — fix the notes, never the outputs.
 
 Usage:
     python3 scripts/pr-review-sheet.py [--base refactor/v2-migration] [--head HEAD]
@@ -65,39 +66,35 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DEFAULT_BASE = "refactor/v2-migration"
-SUMMARY_MAX_CHARS = 140
-VERDICTS = {"ok": "✅ Looks good", "concern": "⚠️ Concern", "blocker": "❌ Blocker"}
-SKIPPED = "skipped"
-SKIPPED_LABEL = "— Not reviewed (docs/comments)"
-RAISED = ("concern", "blocker")
-# Documentation needs a summary but no detailed code review (AGENTS.md Step 7.2).
-DOC_PATTERNS = ("*.md", "*.markdown", "*.txt", "*.rst", "*.adoc", "docs/*", "LICENSE*")
-
-
-def is_doc_path(path):
-    return any(fnmatch.fnmatch(path, pattern) for pattern in DOC_PATTERNS)
-
-
-def is_light(path, entry):
-    """Docs files, or code files whose change only touches comments ("light": true)."""
-    return bool(entry.get("light")) or is_doc_path(path)
-
-
-def effective_verdict(path, entry):
-    if entry.get("verdict") in VERDICTS:
-        return entry["verdict"]
-    return SKIPPED if is_light(path, entry) else entry.get("verdict")
-
-
-def verdict_label(verdict):
-    return SKIPPED_LABEL if verdict == SKIPPED else VERDICTS[verdict]
 ROOT = Path(__file__).resolve().parent.parent
 NOTES_DIR = ROOT / "docs" / "pr-reviews"
 BUILD_DIR = ROOT / "build" / "pr-reviews"
 STATUS_NAMES = {"A": "Added", "M": "Modified", "D": "Deleted", "R": "Renamed", "C": "Copied", "T": "Type changed"}
 
+# The PR-wide security checklist: every PR answers every item (AGENTS.md Step 7.2).
+SECURITY_CHECKS = {
+    "pin-lock": "PIN / app lock",
+    "data-export": "Data export & import",
+    "storage": "Local storage, schema & migrations",
+    "network": "Network calls (sync, notifications)",
+    "permissions": "Android permissions & manifest",
+    "secrets-config": "Secrets & config files",
+    "personal-data-logs": "Personal data in logs or analytics",
+    "dependencies": "Dependencies & build plugins",
+}
+CHECK_STATUSES = {"untouched": "— Not touched", "ok": "✅ Touched, safe", "risk": "⚠️ Risk"}
+SEVERITIES = {"high": "High", "medium": "Medium", "low": "Low"}
+CHECKLIST_RISK_SEVERITY = "medium"
+
+SCENARIO_STATUSES = {"fail": "❌ Fail", "gap": "⚠️ No test", "not-run": "⏸ Not run", "pass": "✅ Pass"}
+SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
+TEST_HEADERS = ["#", "Story / requirement", "Scenario", "What the tests prove", "Tests", "Outcome"]
+FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
+FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
+
 RED_FILL = "FDE2E1"
 AMBER_FILL = "FFF1D6"
+GREEN_FILL = "E8F5E9"
 RED_FONT = "9B1C1C"
 HEADER_FILL = "01579B"
 ALT_FILL = "F5F7FA"
@@ -142,48 +139,113 @@ def artifact_title(branch, pr_url=None):
     return f"PR review — {branch} (no PR yet)"
 
 
+def is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
 def is_point_list(value):
-    return isinstance(value, list) and bool(value) and all(str(v).strip() for v in value)
+    return isinstance(value, list) and bool(value) and all(is_text(v) for v in value)
+
+
+# ---------------------------------------------------------------- validation
+
+
+def validate_security(security):
+    problems = []
+    missing = [k for k in SECURITY_CHECKS if k not in security]
+    if missing:
+        problems.append(f"security checklist is missing: {', '.join(missing)}")
+    for key, item in security.items():
+        if key not in SECURITY_CHECKS:
+            problems.append(f"unknown security check: {key} (known: {', '.join(SECURITY_CHECKS)})")
+            continue
+        if not isinstance(item, dict) or item.get("status") not in CHECK_STATUSES:
+            problems.append(f"security check {key}: 'status' must be one of {', '.join(CHECK_STATUSES)}")
+            continue
+        if item["status"] != "untouched" and not is_text(item.get("note")):
+            problems.append(f"security check {key}: a '{item['status']}' answer needs a 'note'")
+        if item.get("severity") is not None and item["severity"] not in SEVERITIES:
+            problems.append(f"security check {key}: 'severity' must be one of {', '.join(SEVERITIES)}")
+    return problems
+
+
+def validate_tests(tests):
+    if not isinstance(tests, dict):
+        return ["'tests' must be an object with 'scenarios' or a 'none' reason"]
+    scenarios, none = tests.get("scenarios"), tests.get("none")
+    if scenarios and none:
+        return ["'tests' takes either 'scenarios' or a 'none' reason, not both"]
+    if not scenarios:
+        return [] if is_text(none) else ["'tests' needs a non-empty 'scenarios' list or a 'none' reason"]
+    if not isinstance(scenarios, list):
+        return ["'tests.scenarios' must be a list"]
+    problems = []
+    for i, s in enumerate(scenarios, start=1):
+        if not isinstance(s, dict):
+            problems.append(f"scenario {i} must be an object")
+            continue
+        for field in ("id", "scenario", "summary"):
+            if not is_text(s.get(field)):
+                problems.append(f"scenario {i} needs a non-empty '{field}'")
+        if s.get("status") not in SCENARIO_STATUSES:
+            problems.append(f"scenario {i}: 'status' must be one of {', '.join(SCENARIO_STATUSES)}")
+        if s.get("status") != "gap" and not is_point_list(s.get("tests")):
+            problems.append(f"scenario {i} needs a non-empty 'tests' list (or status 'gap')")
+        elif s.get("tests") is not None and s.get("tests") != [] and not is_point_list(s.get("tests")):
+            problems.append(f"scenario {i}: 'tests' must hold non-empty test names")
+    return problems
+
+
+def validate_entry(path, entry):
+    if not isinstance(entry, dict):
+        return [f"notes entry for {path} must be an object ({{}} when there is nothing to raise)"]
+    problems = []
+    unknown = sorted(set(entry) - FILE_FIELDS)
+    if unknown:
+        problems.append(f"{path}: unknown field(s) {', '.join(unknown)} — allowed: {', '.join(sorted(FILE_FIELDS))}")
+    for field in ("concerns", "resolved", "impact"):
+        if entry.get(field) is not None and not is_point_list(entry[field]):
+            problems.append(f"'{field}' for {path} must be a list of non-empty points (or left out)")
+    points = entry.get("security")
+    if points is not None:
+        valid = isinstance(points, list) and bool(points) and all(
+            isinstance(p, dict) and p.get("severity") in SEVERITIES and is_text(p.get("point")) for p in points
+        )
+        if not valid:
+            problems.append(
+                f"'security' for {path} must be a list of {{severity: {'|'.join(SEVERITIES)}, point: text}}"
+            )
+    if entry.get("blocker") and not is_point_list(entry.get("concerns")):
+        problems.append(f"blocker on {path} needs the 'concerns' that block it")
+    if entry.get("critical") and not is_text(entry.get("review")):
+        problems.append(f"critical file without a review focus: {path}")
+    return problems
 
 
 def validate_notes(notes, files):
     """Return (mapping, problems): mapping is path -> notes entry; problems is a sorted list of messages."""
     problems = []
-    for key in ("title", "summary", "files"):
-        if not notes.get(key):
+    if not isinstance(notes, dict):
+        return {}, ["notes file must hold a JSON object"]
+    for key in ("title", "summary"):
+        if not is_text(notes.get(key)):
             problems.append(f"notes file needs a non-empty '{key}'")
+    for key in ("files", "security", "tests"):
+        if not isinstance(notes.get(key), dict) or (key != "tests" and not notes.get(key)):
+            problems.append(f"notes file needs a non-empty '{key}' object")
     if problems:
-        return {}, problems
+        return {}, sorted(problems)
+    problems += validate_security(notes["security"])
+    problems += validate_tests(notes["tests"])
+    if notes.get("impact") is not None and not is_point_list(notes["impact"]):
+        problems.append("top-level 'impact' must be a list of non-empty points (or left out)")
     mapping, missing, unused = match_notes(files, notes["files"])
     if missing:
-        problems.append("changed files with no summary:\n    " + "\n    ".join(missing))
+        problems.append("changed files with no notes entry:\n    " + "\n    ".join(missing))
     if unused:
         problems.append("notes keys that match no changed file (stale?):\n    " + "\n    ".join(unused))
-    for path, entry in mapping.items():
-        summary = str(entry.get("summary", "")).strip()
-        if not summary:
-            problems.append(f"empty summary for {path}")
-        elif "\n" in summary or len(summary) > SUMMARY_MAX_CHARS:
-            problems.append(
-                f"summary for {path} must be one short line (≤ {SUMMARY_MAX_CHARS} chars); put details in 'changes'"
-            )
-        if not is_point_list(entry.get("changes")):
-            problems.append(f"'changes' for {path} must be a non-empty list of bullet points")
-        light = is_light(path, entry)
-        if light and entry.get("verdict") is None and entry.get("judgment") is None:
-            pass  # docs or comment-only change: summary and bullets are enough
-        else:
-            if entry.get("verdict") not in VERDICTS:
-                problems.append(f"'verdict' for {path} must be one of: {', '.join(VERDICTS)}")
-            if not is_point_list(entry.get("judgment")):
-                problems.append(f"'judgment' for {path} must be a non-empty list of review points")
-        for optional in ("impact", "resolved"):
-            if entry.get(optional) is not None and not is_point_list(entry.get(optional)):
-                problems.append(f"'{optional}' for {path} must be a list of non-empty points (or left out)")
-        if entry.get("critical") and not str(entry.get("review", "")).strip():
-            problems.append(f"critical file without a review focus: {path}")
-    if notes.get("impact") is not None and not is_point_list(notes.get("impact")):
-        problems.append("top-level 'impact' must be a list of non-empty points (or left out)")
+    for key, entry in notes["files"].items():
+        problems += validate_entry(key, entry)
     return mapping, sorted(set(problems))
 
 
@@ -234,24 +296,29 @@ def match_notes(files, notes_files):
     return mapping, missing, unused
 
 
-def write_template(files, title):
-    skeleton = {
+def template_notes(files, title):
+    return {
         "title": title,
         "summary": "",
-        "files": {
-            path: (
-                {"summary": "", "changes": [""]}
-                if is_doc_path(path)
-                else {"summary": "", "changes": [""], "verdict": "ok", "judgment": [""], "critical": False, "review": ""}
-            )
-            for _, path, _, _, _ in files
-        },
+        "security": {key: {"status": "untouched"} for key in SECURITY_CHECKS},
+        "tests": {"scenarios": [{"id": "", "scenario": "", "summary": "", "tests": [""], "status": "pass"}]},
+        "files": {path: {} for _, path, _, _, _ in files},
     }
-    print(json.dumps(skeleton, indent=2, ensure_ascii=False))
+
+
+# ---------------------------------------------------------------- report model
+
+
+def has_high_security(entry):
+    return any(p.get("severity") == "high" for p in entry.get("security") or [])
+
+
+def is_raised(entry):
+    return bool(entry.get("concerns") or entry.get("security"))
 
 
 def review_rows(files, mapping):
-    """Rows in review order: blockers, critical files, concerns, then the rest (path order within)."""
+    """Rows in review order: blockers, high-severity security, critical, other raised files, the rest."""
     rows = [
         {
             "status": status,
@@ -262,49 +329,134 @@ def review_rows(files, mapping):
             "module": module_of(path),
             "entry": mapping[path],
             "critical": bool(mapping[path].get("critical")),
-            "verdict": effective_verdict(path, mapping[path]),
         }
         for status, path, old, added, deleted in files
     ]
     rows.sort(
         key=lambda r: (
-            r["verdict"] != "blocker",
+            not r["entry"].get("blocker"),
+            not has_high_security(r["entry"]),
             not r["critical"],
-            r["verdict"] != "concern",
-            r["verdict"] == SKIPPED,
+            not is_raised(r["entry"]),
             r["path"],
         )
     )
     return rows
 
 
-def verdict_counts(rows):
-    counts = {v: 0 for v in [*VERDICTS, SKIPPED]}
+def security_highlights(security, mapping):
+    """Checklist risks and per-file security points, most severe first."""
+    items = [
+        {
+            "severity": item.get("severity", CHECKLIST_RISK_SEVERITY),
+            "where": SECURITY_CHECKS[key],
+            "point": item["note"].strip(),
+        }
+        for key, item in security.items()
+        if item.get("status") == "risk"
+    ]
+    for path in sorted(mapping):
+        for p in mapping[path].get("security") or []:
+            items.append({"severity": p["severity"], "where": path, "point": p["point"].strip()})
+    rank = list(SEVERITIES)
+    return sorted(items, key=lambda h: rank.index(h["severity"]))
+
+
+def unique_entries(mapping):
+    """Each notes entry once (a glob entry maps to many paths), keyed by its first path."""
+    seen, out = set(), []
+    for path in sorted(mapping):
+        if id(mapping[path]) not in seen:
+            seen.add(id(mapping[path]))
+            out.append((path, mapping[path]))
+    return out
+
+
+def concern_rows(mapping, rows):
+    """Files with open concerns, blockers first, in review order."""
+    seen, out = set(), []
     for r in rows:
-        counts[r["verdict"]] += 1
-    text = ", ".join(f"{VERDICTS[v]} {counts[v]}" for v in VERDICTS)
-    if counts[SKIPPED]:
-        text += f", not reviewed (docs/comments) {counts[SKIPPED]}"
-    return text
+        e = r["entry"]
+        if e.get("concerns") and id(e) not in seen:
+            seen.add(id(e))
+            out.append(r)
+    return out
 
 
-def judgment_cell(entry, verdict):
-    text = verdict_label(verdict)
-    if entry.get("judgment"):
-        text += "\n" + "\n".join(f"• {j.strip()}" for j in entry["judgment"])
+def open_concern_count(mapping):
+    return sum(len(e.get("concerns") or []) for _, e in unique_entries(mapping))
+
+
+def resolved_count(mapping):
+    return sum(len(e.get("resolved") or []) for _, e in unique_entries(mapping))
+
+
+def scenario_rows(scenarios):
+    """Scenarios that need attention first: fail, gap, not run, then pass (notes order within)."""
+    rank = list(SCENARIO_STATUSES)
+    return sorted(scenarios, key=lambda s: rank.index(s["status"]))
+
+
+def scenario_counts(tests):
+    scenarios = tests.get("scenarios") or []
+    if not scenarios:
+        return f"none — {tests['none'].strip()}"
+    counts = {s: 0 for s in SCENARIO_COUNT_ORDER}
+    for s in scenarios:
+        counts[s["status"]] += 1
+    parts = [f"{n} {s.replace('-', ' ')}" for s, n in counts.items() if n]
+    return f"{len(scenarios)} — " + ", ".join(parts)
+
+
+def file_counts(files):
+    counts = {}
+    for status, *_ in files:
+        counts[status] = counts.get(status, 0) + 1
+    return f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))
+
+
+def facts(meta, notes, files, mapping):
+    critical = sum(1 for _, e in unique_entries(mapping) if e.get("critical"))
+    return [
+        ("Branch", meta["branch"]),
+        ("Base", meta["base"]),
+        ("Head", meta["head"]),
+        ("Pull request", meta.get("pr") or "(not opened yet)"),
+        ("Generated", meta["generated"]),
+        ("Files changed", file_counts(files)),
+        ("Test scenarios", scenario_counts(notes["tests"])),
+        ("Security highlights", str(len(security_highlights(notes["security"], mapping)))),
+        ("Critical files", str(critical)),
+        ("Open concerns", str(open_concern_count(mapping))),
+        ("Resolved by agent", str(resolved_count(mapping))),
+        ("Summary", meta["summary"]),
+    ]
+
+
+def bullets(points):
+    return "\n".join(f"• {p.strip()}" for p in points)
+
+
+def raised_cell(entry):
+    parts = []
+    if entry.get("security"):
+        parts.append("Security:\n" + bullets(f"[{SEVERITIES[p['severity']]}] {p['point']}" for p in entry["security"]))
+    if entry.get("concerns"):
+        label = "Blocker:" if entry.get("blocker") else "Concerns:"
+        parts.append(label + "\n" + bullets(entry["concerns"]))
+    if entry.get("review"):
+        parts.append("Review focus: " + entry["review"].strip())
     if entry.get("impact"):
-        text += "\nProject impact:\n" + "\n".join(f"• {i.strip()}" for i in entry["impact"])
+        parts.append("Project impact:\n" + bullets(entry["impact"]))
     if entry.get("resolved"):
-        text += "\nResolved by agent:\n" + "\n".join(f"• {i.strip()}" for i in entry["resolved"])
-    return text
+        parts.append("Resolved by agent:\n" + bullets(entry["resolved"]))
+    return "\n".join(parts)
 
 
-def summary_cell(entry):
-    """Short description, then one bullet per change."""
-    return entry["summary"].strip() + "\n" + "\n".join(f"• {c.strip()}" for c in entry["changes"])
+# ---------------------------------------------------------------- workbook
 
 
-def build_workbook(meta, files, mapping, out_path):
+def build_workbook(meta, notes, files, mapping, out_path):
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -318,15 +470,19 @@ def build_workbook(meta, files, mapping, out_path):
     header_font = Font(bold=True, color="FFFFFF")
     header_fill = PatternFill("solid", fgColor=HEADER_FILL)
     red_fill = PatternFill("solid", fgColor=RED_FILL)
-    alt_fill = PatternFill("solid", fgColor=ALT_FILL)
-
     amber_fill = PatternFill("solid", fgColor=AMBER_FILL)
-    rows_in_order = review_rows(files, mapping)
-    critical = [r for r in rows_in_order if r["critical"]]
-    flagged = [r for r in rows_in_order if r["verdict"] in RAISED]
-    counts = {}
-    for status, *_ in files:
-        counts[status] = counts.get(status, 0) + 1
+    green_fill = PatternFill("solid", fgColor=GREEN_FILL)
+    alt_fill = PatternFill("solid", fgColor=ALT_FILL)
+    rows = review_rows(files, mapping)
+
+    def header_row(sheet, row, headers, widths):
+        for col, (name, width) in enumerate(zip(headers, widths), start=1):
+            cell = sheet.cell(row=row, column=col, value=name)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+            cell.border = border
+            sheet.column_dimensions[get_column_letter(col)].width = width
 
     wb = Workbook()
 
@@ -338,127 +494,138 @@ def build_workbook(meta, files, mapping, out_path):
     ws["A1"] = meta["title"]
     ws["A1"].font = Font(bold=True, size=16, color=HEADER_FILL)
     ws.merge_cells("A1:B1")
-    facts = [
-        ("Branch", meta["branch"]),
-        ("Base", meta["base"]),
-        ("Head", meta["head"]),
-        ("Pull request", meta.get("pr") or "(not opened yet)"),
-        ("Generated", meta["generated"]),
-        ("Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))),
-        ("Critical files", str(len(critical))),
-        ("Reviewer verdicts", verdict_counts(rows_in_order)),
-        ("Resolved by agent", str(sum(len(r["entry"].get("resolved") or []) for r in rows_in_order))),
-        ("Summary", meta["summary"]),
-    ]
-    for i, (label, value) in enumerate(facts, start=3):
-        label_cell = ws.cell(row=i, column=1, value=label)
-        label_cell.font = Font(bold=True)
-        label_cell.alignment = Alignment(vertical="top")
-        cell = ws.cell(row=i, column=2, value=value)
-        cell.alignment = wrap
-    row = len(facts) + 4
-
-    def section(title, items, empty, fill, text_of):
-        nonlocal row
-        ws.cell(row=row, column=1, value=title).font = Font(bold=True, size=13, color=RED_FONT)
+    row = 3
+    for label, value in facts(meta, notes, files, mapping):
+        ws.cell(row=row, column=1, value=label).font = Font(bold=True)
+        ws.cell(row=row, column=1).alignment = Alignment(vertical="top")
+        ws.cell(row=row, column=2, value=value).alignment = wrap
         row += 1
-        if not items:
-            ws.cell(row=row, column=2, value=empty)
-            row += 1
-        for r in items:
-            label = ws.cell(row=row, column=1, value=verdict_label(r["verdict"]) if fill is amber_fill else "critical")
-            label.font = Font(bold=True, color=RED_FONT)
-            label.fill = fill
-            label.alignment = Alignment(vertical="top")
-            cell = ws.cell(row=row, column=2, value=f"{r['path']}\n{text_of(r)}")
-            cell.alignment = wrap
-            cell.fill = fill
-            row += 1
-        row += 1
-
     if meta.get("impact"):
+        row += 1
         ws.cell(row=row, column=1, value="Project impact").font = Font(bold=True, size=13, color=HEADER_FILL)
         row += 1
         for point in meta["impact"]:
-            cell = ws.cell(row=row, column=2, value=f"• {point}")
-            cell.alignment = wrap
+            ws.cell(row=row, column=2, value=f"• {point}").alignment = wrap
             row += 1
-        row += 1
-    section("Review these first", critical, "No file flagged critical.", red_fill, lambda r: r["entry"]["review"])
-    section(
-        "Reviewer concerns",
-        flagged,
-        "No concerns raised.",
-        amber_fill,
-        lambda r: "\n".join(f"• {j}" for j in r["entry"]["judgment"]),
-    )
-    resolved_rows = [r for r in rows_in_order if r["entry"].get("resolved")]
-    if resolved_rows:
-        ws.cell(row=row, column=1, value="Resolved by agent").font = Font(bold=True, size=13, color=HEADER_FILL)
-        row += 1
-        for r in resolved_rows:
-            cell = ws.cell(row=row, column=2, value=r["path"] + "\n" + "\n".join(f"• {p}" for p in r["entry"]["resolved"]))
-            cell.alignment = wrap
-            row += 1
-        row += 1
-    ws.cell(row=row, column=1, value="Legend").font = Font(bold=True)
-    legend = ws.cell(row=row, column=2, value="Red rows on the Files sheet are critical — they are listed first.")
-    legend.fill = red_fill
-    legend2 = ws.cell(row=row + 1, column=2, value="Amber judgment cells carry a reviewer concern or blocker.")
-    legend2.fill = amber_fill
+    ws.cell(row=row + 1, column=1, value="Sheets").font = Font(bold=True)
+    ws.cell(row=row + 1, column=2, value="Test cases — one row per scenario. Code changes — security, concerns, files.")
 
-    # Sheet 2 — Files (what to look at first on the left; bookkeeping columns last)
-    fs = wb.create_sheet("Files")
-    headers = ["#", "Path", "Summary of change", "Reviewer judgment", "Review focus", "Change", "Module", "+", "−"]
-    widths = [5, 48, 64, 52, 48, 11, 14, 7, 7]
-    for col, (name, width) in enumerate(zip(headers, widths), start=1):
-        cell = fs.cell(row=1, column=col, value=name)
-        cell.font = header_font
-        cell.fill = header_fill
-        cell.alignment = Alignment(vertical="center", wrap_text=True)
-        cell.border = border
-        fs.column_dimensions[get_column_letter(col)].width = width
-    for i, r in enumerate(rows_in_order, start=1):
-        entry = r["entry"]
-        shown_path = f"{r['path']}\n(from {r['old']})" if r["old"] else r["path"]
-        values = [
-            i,
-            shown_path,
-            summary_cell(entry),
-            judgment_cell(entry, r["verdict"]),
-            entry.get("review", ""),
-            r["status"],
-            r["module"],
-            r["added"],
-            r["deleted"],
-        ]
+    # Sheet 2 — Test cases
+    ts = wb.create_sheet("Test cases")
+    header_row(ts, 1, TEST_HEADERS, [5, 24, 40, 60, 48, 14])
+    scenarios = scenario_rows(notes["tests"].get("scenarios") or [])
+    if not scenarios:
+        ts.cell(row=2, column=2, value=f"No test scenarios: {notes['tests']['none'].strip()}")
+    for i, s in enumerate(scenarios, start=1):
+        values = [i, s["id"], s["scenario"], s["summary"], "\n".join(s.get("tests") or []), SCENARIO_STATUSES[s["status"]]]
         for col, value in enumerate(values, start=1):
-            cell = fs.cell(row=i + 1, column=col, value=value)
+            cell = ts.cell(row=i + 1, column=col, value=value)
             cell.alignment = wrap
             cell.border = border
-            if r["critical"]:
+            if s["status"] == "fail":
                 cell.fill = red_fill
-                if col in (2, 5):
-                    cell.font = Font(bold=True, color=RED_FONT)
+            elif s["status"] in ("gap", "not-run"):
+                cell.fill = amber_fill
             elif i % 2 == 0:
                 cell.fill = alt_fill
-            if col == 4 and r["verdict"] in RAISED:
+    ts.freeze_panes = "B2"
+    ts.auto_filter.ref = f"A1:{get_column_letter(len(TEST_HEADERS))}{max(len(scenarios), 1) + 1}"
+    ts.print_title_rows = "1:1"
+
+    # Sheet 3 — Code changes: sections, then the file table
+    cs = wb.create_sheet("Code changes")
+    for col, width in enumerate([5, 48, 12, 14, 7, 7, 70], start=1):
+        cs.column_dimensions[get_column_letter(col)].width = width
+    row = 1
+
+    def heading(text, color=RED_FONT):
+        nonlocal row
+        cs.cell(row=row, column=1, value=text).font = Font(bold=True, size=13, color=color)
+        row += 1
+
+    def line(label, text, fill=None, bold_label=True):
+        nonlocal row
+        label_cell = cs.cell(row=row, column=2, value=label)
+        label_cell.font = Font(bold=bold_label, color=RED_FONT if fill in (red_fill, amber_fill) else None)
+        label_cell.alignment = wrap
+        cs.merge_cells(start_row=row, start_column=3, end_row=row, end_column=7)
+        cell = cs.cell(row=row, column=3, value=text)
+        cell.alignment = wrap
+        for col in range(2, 8):
+            if fill:
+                cs.cell(row=row, column=col).fill = fill
+        row += 1
+
+    heading("Security highlights")
+    highlights = security_highlights(notes["security"], mapping)
+    if not highlights:
+        line("—", "No security risk raised.", bold_label=False)
+    for h in highlights:
+        line(f"[{SEVERITIES[h['severity']]}] {h['where']}", h["point"], red_fill if h["severity"] == "high" else amber_fill)
+    row += 1
+    heading("Security checklist", HEADER_FILL)
+    for key, label in SECURITY_CHECKS.items():
+        item = notes["security"][key]
+        fill = amber_fill if item["status"] == "risk" else None
+        line(label, f"{CHECK_STATUSES[item['status']]}" + (f" — {item['note'].strip()}" if item.get("note") else ""), fill, False)
+    row += 1
+    heading("Review these first")
+    critical = [(p, e) for p, e in unique_entries(mapping) if e.get("critical")]
+    if not critical:
+        line("—", "No file flagged critical.", bold_label=False)
+    for path, e in critical:
+        line(path, e["review"].strip(), red_fill)
+    row += 1
+    heading("Open concerns — for the fix")
+    raised = concern_rows(mapping, rows)
+    if not raised:
+        line("—", "No open concerns.", bold_label=False)
+    for r in raised:
+        label = ("Blocker — " if r["entry"].get("blocker") else "") + r["path"]
+        line(label, bullets(r["entry"]["concerns"]), amber_fill)
+    resolved = [(p, e) for p, e in unique_entries(mapping) if e.get("resolved")]
+    if resolved:
+        row += 1
+        heading("Resolved by agent", HEADER_FILL)
+        for path, e in resolved:
+            line(path, bullets(e["resolved"]), green_fill)
+    if meta.get("impact"):
+        row += 1
+        heading("Project impact", HEADER_FILL)
+        for point in meta["impact"]:
+            line("•", point, bold_label=False)
+    row += 1
+    table_top = row
+    header_row(cs, table_top, FILE_HEADERS, [5, 48, 12, 14, 7, 7, 70])
+    for i, r in enumerate(rows, start=1):
+        shown_path = f"{r['path']}\n(from {r['old']})" if r["old"] else r["path"]
+        values = [i, shown_path, r["status"], r["module"], r["added"], r["deleted"], raised_cell(r["entry"])]
+        for col, value in enumerate(values, start=1):
+            cell = cs.cell(row=table_top + i, column=col, value=value)
+            cell.alignment = wrap
+            cell.border = border
+            if r["critical"] or r["entry"].get("blocker") or has_high_security(r["entry"]):
+                cell.fill = red_fill
+                if col in (2, 7):
+                    cell.font = Font(bold=True, color=RED_FONT)
+            elif is_raised(r["entry"]):
                 cell.fill = amber_fill
-                cell.font = Font(bold=r["verdict"] == "blocker", color=RED_FONT)
-    fs.freeze_panes = "C2"
-    fs.auto_filter.ref = f"A1:{get_column_letter(len(headers))}{len(files) + 1}"
+            elif i % 2 == 0:
+                cell.fill = alt_fill
+    cs.auto_filter.ref = f"A{table_top}:{get_column_letter(len(FILE_HEADERS))}{table_top + len(rows)}"
 
     # Printed or exported to PDF, each sheet fits one page wide in landscape.
-    for sheet in (ws, fs):
+    for sheet in (ws, ts, cs):
         sheet.page_setup.orientation = "landscape"
         sheet.page_setup.fitToWidth = 1
         sheet.page_setup.fitToHeight = 0
         sheet.sheet_properties.pageSetUpPr.fitToPage = True
-    fs.print_title_rows = "1:1"
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)
 
+
+# ---------------------------------------------------------------- page
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
@@ -467,7 +634,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
-  :root { --navy:#01579B; --ink:#212121; --muted:#5f6368; --line:#d0d7de; --red:#fde2e1; --amber:#fff1d6; --redink:#9b1c1c; --alt:#f5f7fa; }
+  :root { --navy:#01579B; --ink:#212121; --muted:#5f6368; --line:#d0d7de; --red:#fde2e1; --amber:#fff1d6; --green:#e8f5e9; --redink:#9b1c1c; --alt:#f5f7fa; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #fff; }
   main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
@@ -477,49 +644,45 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 16px 0; }
   .meta dt { font-weight: 600; color: var(--muted); }
   .meta dd { margin: 0; word-break: break-word; }
-  .summary { white-space: pre-line; }
+  .meta dd.summary { white-space: pre-line; }
   button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--navy); background: var(--navy); color: #fff; cursor: pointer; min-height: 40px; }
   button.secondary { background: #fff; color: var(--navy); }
   button[hidden] { display: none; }
   #status { color: var(--muted); font-size: 13px; }
-  .critical-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .critical-list > li { background: var(--red); border-left: 0; border-radius: 8px; padding: 10px 12px; }
-  .critical-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  [role=tablist] { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-top: 24px; }
+  [role=tab] { background: #fff; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; margin-bottom: -2px; padding: 10px 16px; }
+  [role=tab][aria-selected=true] { color: var(--navy); border-bottom-color: var(--navy); }
+  [role=tab]:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .cards > li { border-radius: 8px; padding: 10px 12px; background: var(--alt); }
+  .cards > li.red { background: var(--red); }
+  .cards > li.amber { background: var(--amber); }
+  .cards > li.green { background: var(--green); }
+  .cards .where { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere; }
+  .cards > li.red .where, .cards > li.amber .where { color: var(--redink); }
+  .cards ul, td ul { margin: 4px 0 0; padding-left: 18px; }
+  .sev { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 6px; margin-right: 6px; color: #fff; background: var(--redink); }
+  .sev.medium { background: #b26a00; }
+  .sev.low { background: var(--muted); }
+  .checklist { display: grid; grid-template-columns: max-content max-content 1fr; gap: 6px 16px; margin: 0; }
+  .checklist .risk { color: var(--redink); font-weight: 700; }
+  .checklist .untouched { color: var(--muted); }
+  .impact-list { margin: 0; padding-left: 20px; }
+  .counts { color: var(--muted); }
   .table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; min-width: 1100px; }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
   th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   th { position: sticky; top: 0; background: var(--navy); color: #fff; font-weight: 600; }
   tbody tr:nth-child(even) td { background: var(--alt); }
-  tbody tr.critical td { background: var(--red); }
-  tr.critical .path, tr.critical .focus { color: var(--redink); font-weight: 700; }
-  td.judgment { min-width: 240px; }
-  td.judgment .verdict { font-weight: 700; }
-  td.judgment ul { margin: 4px 0 0; padding-left: 18px; }
-  td.judgment.flagged { background: var(--amber) !important; color: var(--redink); }
-  td.judgment.skipped .verdict { font-weight: 400; color: var(--muted); }
-  .concern-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .concern-list > li { background: var(--amber); border-radius: 8px; padding: 10px 12px; }
-  .concern-list ul li { margin: 2px 0; }
-  .concern-list .path { font-weight: 700; color: var(--redink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-  .concern-list ul { margin: 4px 0 0; padding-left: 18px; }
-  .impact-list { margin: 0; padding-left: 20px; }
-  .resolved-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .resolved-list > li { background: #e8f5e9; border-radius: 8px; padding: 10px 12px; }
-  .resolved-list .path { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-  .resolved-list ul { margin: 4px 0 0; padding-left: 18px; }
-  .impact-list li { margin: 4px 0; }
-  td.judgment .impact-label { margin-top: 6px; font-weight: 600; color: var(--navy); }
-  td.judgment.flagged .impact-label { color: var(--redink); }
-  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
-  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
-  td.path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; min-width: 180px; max-width: 240px; overflow-wrap: anywhere; }
-  td.focus { min-width: 200px; }
+  tbody tr.red td { background: var(--red); }
+  tbody tr.amber td { background: var(--amber); }
+  td.path, td.tests { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+  td.path { min-width: 200px; max-width: 320px; }
   td.num { text-align: right; white-space: nowrap; }
-  .old { display: block; color: var(--muted); font-weight: 400; }
-  td.summary-cell { min-width: 300px; }
-  td.summary-cell .lead { font-weight: 600; }
-  td.summary-cell ul { margin: 4px 0 0; padding-left: 18px; }
-  td.summary-cell li { margin: 2px 0; }
+  td .label { font-weight: 600; margin-top: 4px; }
+  .old { display: block; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); margin: 8px 0; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -536,25 +699,47 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <h2>Project impact</h2>
     <ul class="impact-list" id="impact"></ul>
   </section>
-  <h2>Review these first</h2>
-  <ul class="critical-list" id="critical"></ul>
-  <h2>Reviewer concerns</h2>
-  <ul class="concern-list" id="concerns"></ul>
-  <section id="resolved-section" hidden>
-    <h2>Resolved by agent</h2>
-    <ul class="resolved-list" id="resolved"></ul>
+  <div role="tablist" aria-label="Reports">
+    <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="true">Test cases</button>
+    <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code changes</button>
+  </div>
+  <section role="tabpanel" id="panel-tests" aria-labelledby="tab-tests">
+    <h2>Needs attention</h2>
+    <ul class="cards" id="attention"></ul>
+    <h2 id="scenarios-heading">Scenarios</h2>
+    <p class="counts" id="scenario-counts"></p>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>#</th><th>Story / requirement</th><th>Scenario</th><th>What the tests prove</th><th>Tests</th><th>Outcome</th></tr></thead>
+        <tbody id="scenarios"></tbody>
+      </table>
+    </div>
   </section>
-  <div class="bar">
-    <h2 id="files-heading">Files</h2>
-    <button id="toggle" type="button" class="secondary" aria-pressed="false">Show critical only</button>
-  </div>
-  <p class="legend"><span><span class="swatch" style="background: var(--red)"></span>Critical file — listed first</span><span><span class="swatch" style="background: var(--amber)"></span>Reviewer concern or blocker</span></p>
-  <div class="table-box">
-    <table>
-      <thead><tr><th>#</th><th>Path</th><th>Summary of change</th><th>Reviewer judgment</th><th>Review focus</th><th>Change</th><th>Module</th><th>+</th><th>&minus;</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+  <section role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+    <h2>Security highlights</h2>
+    <ul class="cards" id="highlights"></ul>
+    <h2>Security checklist</h2>
+    <dl class="checklist" id="checklist"></dl>
+    <h2>Review these first</h2>
+    <ul class="cards" id="critical"></ul>
+    <h2>Open concerns — for the fix</h2>
+    <ul class="cards" id="concerns"></ul>
+    <section id="resolved-section" hidden>
+      <h2>Resolved by agent</h2>
+      <ul class="cards" id="resolved"></ul>
+    </section>
+    <div class="bar">
+      <h2 id="files-heading">Files</h2>
+      <button id="toggle" type="button" class="secondary" aria-pressed="false">Show raised only</button>
+    </div>
+    <p class="legend"><span><span class="swatch" style="background: var(--red)"></span>Critical, blocker or high-severity security</span><span><span class="swatch" style="background: var(--amber)"></span>Concern or security point raised</span></p>
+    <div class="table-box">
+      <table>
+        <thead><tr><th>#</th><th>Path</th><th>Change</th><th>Module</th><th>+</th><th>&minus;</th><th>Raised</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 <script id="review-data" type="application/json">__DATA__</script>
 <script>
@@ -566,90 +751,108 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     if (cls) node.className = cls;
     return node;
   }
+  function list(points) {
+    var ul = el("ul");
+    points.forEach(function (p) { ul.appendChild(el("li", p)); });
+    return ul;
+  }
+  function card(where, body, cls, sev) {
+    var li = el("li", null, cls);
+    var head = el("div", null, "where");
+    if (sev) head.appendChild(el("span", data.severities[sev], "sev " + sev));
+    head.appendChild(document.createTextNode(where));
+    li.appendChild(head);
+    li.appendChild(typeof body === "string" ? el("div", body) : body);
+    return li;
+  }
+  function fill(id, items, empty) {
+    var node = document.getElementById(id);
+    if (!items.length) node.appendChild(el("li", empty));
+    items.forEach(function (item) { node.appendChild(item); });
+  }
+
   document.getElementById("title").textContent = data.meta.title;
   var meta = document.getElementById("meta");
   data.meta.facts.forEach(function (pair) {
     meta.appendChild(el("dt", pair[0]));
-    var dd = el("dd", pair[1]);
-    if (pair[0] === "Summary") dd.className = "summary";
-    meta.appendChild(dd);
+    meta.appendChild(el("dd", pair[1], pair[0] === "Summary" ? "summary" : null));
   });
-  if (data.meta.impact && data.meta.impact.length) {
+  if (data.meta.impact.length) {
     var impact = document.getElementById("impact");
-    data.meta.impact.forEach(function (point) { impact.appendChild(el("li", point)); });
+    data.meta.impact.forEach(function (p) { impact.appendChild(el("li", p)); });
     document.getElementById("impact-section").hidden = false;
   }
-  var critical = document.getElementById("critical");
-  var flagged = data.files.filter(function (f) { return f.critical; });
-  if (!flagged.length) critical.appendChild(el("li", "No file flagged critical."));
-  flagged.forEach(function (f) {
-    var li = el("li");
-    li.appendChild(el("div", f.path, "path"));
-    li.appendChild(el("div", f.review));
-    critical.appendChild(li);
+
+  // Test cases
+  var attention = data.scenarios.filter(function (s) { return s.status !== "pass"; });
+  fill("attention", attention.map(function (s) {
+    var body = el("div");
+    body.appendChild(el("div", s.outcome + " — " + s.scenario));
+    body.appendChild(el("div", s.summary));
+    return card(s.id, body, s.status === "fail" ? "red" : "amber");
+  }), data.testsNone ? "No test scenarios: " + data.testsNone : "Every scenario passes.");
+  document.getElementById("scenario-counts").textContent = data.scenarioCounts;
+  document.getElementById("scenarios-heading").textContent = "Scenarios (" + data.scenarios.length + ")";
+  var scenarios = document.getElementById("scenarios");
+  data.scenarios.forEach(function (s, i) {
+    var tr = el("tr", null, s.status === "fail" ? "red" : (s.status === "pass" ? null : "amber"));
+    tr.appendChild(el("td", i + 1, "num"));
+    tr.appendChild(el("td", s.id));
+    tr.appendChild(el("td", s.scenario));
+    tr.appendChild(el("td", s.summary));
+    var tests = el("td", null, "tests");
+    tests.appendChild(list(s.tests));
+    tr.appendChild(tests);
+    tr.appendChild(el("td", s.outcome));
+    scenarios.appendChild(tr);
   });
-  var concerns = document.getElementById("concerns");
-  var raised = data.files.filter(function (f) { return f.verdict === "concern" || f.verdict === "blocker"; });
-  if (!raised.length) concerns.appendChild(el("li", "No concerns raised."));
-  raised.forEach(function (f) {
-    var li = el("li");
-    li.appendChild(el("div", f.verdictLabel + " — " + f.path, "path"));
-    var ul = el("ul");
-    f.judgment.forEach(function (j) { ul.appendChild(el("li", j)); });
-    li.appendChild(ul);
-    concerns.appendChild(li);
+
+  // Code changes
+  fill("highlights", data.highlights.map(function (h) {
+    return card(h.where, h.point, h.severity === "high" ? "red" : "amber", h.severity);
+  }), "No security risk raised.");
+  var checklist = document.getElementById("checklist");
+  data.checklist.forEach(function (c) {
+    checklist.appendChild(el("dt", c.label));
+    checklist.appendChild(el("dd", c.statusLabel, c.status));
+    checklist.appendChild(el("dd", c.note || ""));
   });
-  var resolvedFiles = data.files.filter(function (f) { return f.resolved && f.resolved.length; });
+  fill("critical", data.files.filter(function (f) { return f.critical; }).map(function (f) {
+    return card(f.path, f.review, "red");
+  }), "No file flagged critical.");
+  fill("concerns", data.files.filter(function (f) { return f.concerns.length && f.firstOfEntry; }).map(function (f) {
+    return card((f.blocker ? "Blocker — " : "") + f.path, list(f.concerns), "amber");
+  }), "No open concerns.");
+  var resolvedFiles = data.files.filter(function (f) { return f.resolved.length && f.firstOfEntry; });
   if (resolvedFiles.length) {
-    var resolvedList = document.getElementById("resolved");
-    resolvedFiles.forEach(function (f) {
-      var li = el("li");
-      li.appendChild(el("div", f.path, "path"));
-      var ul = el("ul");
-      f.resolved.forEach(function (p) { ul.appendChild(el("li", p)); });
-      li.appendChild(ul);
-      resolvedList.appendChild(li);
-    });
+    fill("resolved", resolvedFiles.map(function (f) { return card(f.path, list(f.resolved), "green"); }), "");
     document.getElementById("resolved-section").hidden = false;
   }
   var rows = document.getElementById("rows");
   data.files.forEach(function (f) {
-    var tr = el("tr");
-    if (f.critical) tr.className = "critical";
+    var tr = el("tr", null, f.tone);
+    tr.dataset.raised = f.tone ? "1" : "";
     tr.appendChild(el("td", f.index, "num"));
     var path = el("td", f.path, "path");
     if (f.old) path.appendChild(el("span", "from " + f.old, "old"));
     tr.appendChild(path);
-    var summary = el("td", null, "summary-cell");
-    summary.appendChild(el("div", f.summary, "lead"));
-    var list = el("ul");
-    f.changes.forEach(function (c) { list.appendChild(el("li", c)); });
-    summary.appendChild(list);
-    tr.appendChild(summary);
-    var flagged = f.verdict === "concern" || f.verdict === "blocker";
-    var judgment = el("td", null, flagged ? "judgment flagged" : (f.verdict === "skipped" ? "judgment skipped" : "judgment"));
-    judgment.appendChild(el("div", f.verdictLabel, "verdict"));
-    var jl = el("ul");
-    f.judgment.forEach(function (j) { jl.appendChild(el("li", j)); });
-    judgment.appendChild(jl);
-    if (f.impact && f.impact.length) {
-      judgment.appendChild(el("div", "Project impact", "impact-label"));
-      var il = el("ul");
-      f.impact.forEach(function (i) { il.appendChild(el("li", i)); });
-      judgment.appendChild(il);
-    }
-    if (f.resolved && f.resolved.length) {
-      judgment.appendChild(el("div", "Resolved by agent", "impact-label"));
-      var rl = el("ul");
-      f.resolved.forEach(function (p) { rl.appendChild(el("li", p)); });
-      judgment.appendChild(rl);
-    }
-    tr.appendChild(judgment);
-    tr.appendChild(el("td", f.review || "", "focus"));
     tr.appendChild(el("td", f.status));
     tr.appendChild(el("td", f.module));
     tr.appendChild(el("td", f.added, "num"));
     tr.appendChild(el("td", f.deleted, "num"));
+    var raised = el("td");
+    if (f.security.length) {
+      raised.appendChild(el("div", "Security", "label"));
+      raised.appendChild(list(f.security.map(function (p) { return "[" + data.severities[p.severity] + "] " + p.point; })));
+    }
+    if (f.concerns.length) {
+      raised.appendChild(el("div", f.blocker ? "Blocker" : "Concerns", "label"));
+      raised.appendChild(list(f.concerns));
+    }
+    if (f.review) { raised.appendChild(el("div", "Review focus", "label")); raised.appendChild(el("div", f.review)); }
+    if (f.impact.length) { raised.appendChild(el("div", "Project impact", "label")); raised.appendChild(list(f.impact)); }
+    if (f.resolved.length) { raised.appendChild(el("div", "Resolved by agent", "label")); raised.appendChild(list(f.resolved)); }
+    tr.appendChild(raised);
     rows.appendChild(tr);
   });
   document.getElementById("files-heading").textContent = "Files (" + data.files.length + ")";
@@ -657,11 +860,31 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   toggle.addEventListener("click", function () {
     var only = toggle.getAttribute("aria-pressed") !== "true";
     toggle.setAttribute("aria-pressed", only ? "true" : "false");
-    toggle.textContent = only ? "Show all files" : "Show critical only";
-    Array.prototype.forEach.call(rows.children, function (tr) {
-      tr.hidden = only && tr.className !== "critical";
+    toggle.textContent = only ? "Show all files" : "Show raised only";
+    Array.prototype.forEach.call(rows.children, function (tr) { tr.hidden = only && !tr.dataset.raised; });
+  });
+
+  // Tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("[role=tab]"));
+  function select(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    tab.focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { select(tab); });
+    tab.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        select(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]);
+        e.preventDefault();
+      }
     });
   });
+
   var status = document.getElementById("status");
   var button = document.getElementById("download");
   if (window.claude && typeof window.claude.use === "function") {
@@ -690,33 +913,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 """
 
 
-def write_page(meta, files, mapping, page_path, xlsx_path):
+def write_page(meta, notes, files, mapping, page_path, xlsx_path):
     # Artifacts don't serve .xlsx files, so the workbook travels inside the page for its download button.
-    xlsx_name = xlsx_path.name
-    counts = {}
-    for status, *_ in files:
-        counts[status] = counts.get(status, 0) + 1
-    flagged = sum(1 for _, p, _, _, _ in files if mapping[p].get("critical"))
-    data = {
-        "meta": {
-            "title": meta["title"],
-            "xlsx": xlsx_name,
-            "impact": meta.get("impact", []),
-            "xlsxBase64": base64.b64encode(xlsx_path.read_bytes()).decode("ascii"),
-            "facts": [
-                ["Branch", meta["branch"]],
-                ["Base", meta["base"]],
-                ["Head", meta["head"]],
-                ["Pull request", meta.get("pr") or "(not opened yet)"],
-                ["Generated", meta["generated"]],
-                ["Files changed", f"{len(files)} — " + ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items()))],
-                ["Critical files", str(flagged)],
-                ["Reviewer verdicts", verdict_counts(review_rows(files, mapping))],
-                ["Resolved by agent", str(sum(len(mapping[p].get("resolved") or []) for _, p, _, _, _ in files))],
-                ["Summary", meta["summary"]],
-            ],
-        },
-        "files": [
+    seen = set()
+    file_rows = []
+    for i, r in enumerate(review_rows(files, mapping), start=1):
+        e = r["entry"]
+        first = id(e) not in seen
+        seen.add(id(e))
+        tone = "red" if (r["critical"] or e.get("blocker") or has_high_security(e)) else ("amber" if is_raised(e) else None)
+        file_rows.append(
             {
                 "index": i,
                 "path": r["path"],
@@ -725,18 +931,50 @@ def write_page(meta, files, mapping, page_path, xlsx_path):
                 "module": r["module"],
                 "added": r["added"],
                 "deleted": r["deleted"],
-                "summary": r["entry"]["summary"].strip(),
-                "changes": [c.strip() for c in r["entry"]["changes"]],
-                "verdict": r["verdict"],
-                "verdictLabel": verdict_label(r["verdict"]),
-                "judgment": [j.strip() for j in r["entry"].get("judgment", [])],
-                "impact": [i.strip() for i in r["entry"].get("impact", [])],
-                "resolved": [i.strip() for i in r["entry"].get("resolved", [])],
-                "critical": r["critical"],
-                "review": r["entry"].get("review", ""),
+                "tone": tone,
+                "firstOfEntry": first,
+                "critical": r["critical"] and first,
+                "blocker": bool(e.get("blocker")),
+                "review": (e.get("review") or "").strip(),
+                "security": [{"severity": p["severity"], "point": p["point"].strip()} for p in e.get("security") or []],
+                "concerns": [c.strip() for c in e.get("concerns") or []],
+                "resolved": [c.strip() for c in e.get("resolved") or []],
+                "impact": [c.strip() for c in e.get("impact") or []],
             }
-            for i, r in enumerate(review_rows(files, mapping), start=1)
+        )
+    data = {
+        "meta": {
+            "title": meta["title"],
+            "xlsx": xlsx_path.name,
+            "impact": meta.get("impact") or [],
+            "xlsxBase64": base64.b64encode(xlsx_path.read_bytes()).decode("ascii"),
+            "facts": [list(f) for f in facts(meta, notes, files, mapping)],
+        },
+        "severities": SEVERITIES,
+        "scenarioCounts": scenario_counts(notes["tests"]),
+        "testsNone": (notes["tests"].get("none") or "").strip(),
+        "scenarios": [
+            {
+                "id": s["id"].strip(),
+                "scenario": s["scenario"].strip(),
+                "summary": s["summary"].strip(),
+                "tests": [t.strip() for t in s.get("tests") or []],
+                "status": s["status"],
+                "outcome": SCENARIO_STATUSES[s["status"]],
+            }
+            for s in scenario_rows(notes["tests"].get("scenarios") or [])
         ],
+        "highlights": security_highlights(notes["security"], mapping),
+        "checklist": [
+            {
+                "label": label,
+                "status": notes["security"][key]["status"],
+                "statusLabel": CHECK_STATUSES[notes["security"][key]["status"]],
+                "note": (notes["security"][key].get("note") or "").strip(),
+            }
+            for key, label in SECURITY_CHECKS.items()
+        ],
+        "files": file_rows,
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     title = f"PR review — {meta['branch']}".replace("&", "&amp;").replace("<", "&lt;")
@@ -771,7 +1009,7 @@ def main():
         die(f"no changes between {base_ref} and {args.head}")
 
     if args.template:
-        write_template(files, branch)
+        print(json.dumps(template_notes(files, branch), indent=2, ensure_ascii=False))
         return
 
     if not notes_path.exists():
@@ -779,7 +1017,7 @@ def main():
     notes = json.loads(notes_path.read_text(encoding="utf-8"))
     mapping, problems = validate_notes(notes, files)
     if problems:
-        die("\n  ".join(["notes do not cover the diff exactly:", *problems]))
+        die("\n  ".join(["notes are incomplete:", *problems]))
 
     meta = {
         "title": notes["title"],
@@ -791,13 +1029,16 @@ def main():
         "pr": args.pr or notes.get("pr"),
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
-    build_workbook(meta, files, mapping, out_path)
-    write_page(meta, files, mapping, out_dir / "index.html", out_path)
-    flagged = sum(1 for e in mapping.values() if e.get("critical"))
-    raised = sum(1 for e in mapping.values() if e.get("verdict") in RAISED)
-    fixed = sum(len(e.get("resolved") or []) for e in mapping.values())
+    build_workbook(meta, notes, files, mapping, out_path)
+    write_page(meta, notes, files, mapping, out_dir / "index.html", out_path)
+    critical = sum(1 for _, e in unique_entries(mapping) if e.get("critical"))
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
-    print(f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, {flagged} critical, {raised} open concern(s), {fixed} auto-resolved")
+    print(
+        f"pr-review-sheet: wrote {shown}/ ({out_path.name}, index.html) — {len(files)} files, "
+        f"{len(security_highlights(notes['security'], mapping))} security highlight(s), {critical} critical, "
+        f"{open_concern_count(mapping)} open concern(s), {resolved_count(mapping)} auto-resolved; "
+        f"test scenarios: {scenario_counts(notes['tests'])}"
+    )
     print(f"  artifact title: {artifact_title(branch, meta['pr'])}")
 
 

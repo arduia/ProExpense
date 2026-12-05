@@ -4,9 +4,9 @@ base: refactor/v2-migration
 session: cse_01J6dvJQnpeYjPB5V7JLY3f3
 session_url: https://claude.ai/code/session_01J6dvJQnpeYjPB5V7JLY3f3
 continues: none
-state: planning
+state: in-progress
 created: 2026-12-05T18:20Z
-updated: 2026-12-05T18:20Z
+updated: 2026-12-05T19:10Z
 last_commit: none
 ---
 
@@ -17,7 +17,10 @@ last_commit: none
 
 ## Session summary
 
-{{FILL}} 3–6 lines: the goal, what is done, what is in flight, what comes next.
+Rework the PR review report (Step 7.2): drop per-file summaries/judgments, keep concerns + the
+auto-resolve loop, add a security checklist and highlights, and split it into two tabs in one
+artifact — Test cases (per scenario) and Code changes. Script, tests and workflow docs are done;
+next: build and publish this branch's own report as the first real use.
 
 ## Gate results
 
@@ -25,17 +28,17 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
-| 1 | Scope & branch settled | ⬜ | |
-| 2 | Codebase explored | ⬜ | |
-| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
-| 2.25 | Toolchain ready | ⬜ | |
-| 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
-| 3.1 | Canvas render-and-compare | ⬜ | |
-| 4 | Tests written first | ⬜ | |
-| 4.5 | PRD / user-story audit | ⬜ | |
-| 5 | Implemented | ⬜ | |
-| 6 | Verified in-session | ⬜ | |
+| 1 | Scope & branch settled | ✅ | Branch `workflow-new-refinement` from `refactor/v2-migration` @ d7ac7d2c; scope agreed via 4 questions |
+| 2 | Codebase explored | ✅ | `scripts/pr-review-sheet.py`, its tests, AGENTS.md Step 7.2/7.5, CLAUDE.md, docs/pr-reviews/README.md, pipeline references |
+| 2.1 | Compose spec skill (spec-driven UI) | ⏭️ | No Compose UI |
+| 2.25 | Toolchain ready | ✅ | SessionStart hook: Android SDK ready (not needed — no Gradle surface) |
+| 2.5 | External APIs confirmed | ✅ | No new dependency; openpyxl already used |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | Plan in implementation.md, approved 2026-12-05; no Compose UI so no auditor pass |
+| 3.1 | Canvas render-and-compare | ⏭️ | No canvas counterpart |
+| 4 | Tests written first | ✅ | `scripts/tests/test_pr_review_sheet.py` rewritten for notes v2 before the script |
+| 4.5 | PRD / user-story audit | ⏭️ | Tooling change; tests trace to the rules in docs/pr-reviews/README.md, no app story |
+| 5 | Implemented | ✅ | Script, AGENTS.md, CLAUDE.md, README, pipeline reference |
+| 6 | Verified in-session | ✅ | `python3 -m unittest discover -s scripts/tests` → 37 OK, 0 skipped (no Gradle surface) |
 | 7 | Pushed | ⬜ | |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
@@ -43,7 +46,11 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Planned work
 
-- [ ] {{FILL}} one line per work item, in dependency order
+- [x] Tests for notes v2
+- [x] Rewrite scripts/pr-review-sheet.py
+- [x] AGENTS.md / CLAUDE.md / README / pipeline reference
+- [ ] Notes for this branch, build, render-check, publish artifact
+- [ ] Close-out
 
 ## Blockers and open questions
 
@@ -51,4 +58,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-{{FILL}} one line: the very next thing to do.
+Write docs/pr-reviews/workflow-new-refinement.json, build, check the page in Chromium, publish.

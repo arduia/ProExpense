@@ -56,7 +56,7 @@ Read the default workflow's wording with these substitutions:
 ```
 
 The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The default block's
-**PR review sheet** line (Step 7.2) stays as is: the review report is built and published in stage
+**PR review report** line (Step 7.2) stays as is: the review report is built and published in stage
 6, after the push and before the manual audit, so the requester can audit from it.
 
 - **Notes file:** `docs/pr-reviews/<branch-slug>.json` is a permanent, committed record and is
