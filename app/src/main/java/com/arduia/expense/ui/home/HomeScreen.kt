@@ -5,24 +5,29 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -92,42 +97,51 @@ fun HomeScreenContent(
 ) {
     val dimens = ProExpenseTheme.dimensions
 
-    // The loading/empty states are short, non-scrolling content, so they stay a plain fixed
-    // Column. Once there are records, everything (header, cards, quick access) scrolls away
-    // together with the list instead of pinning it below a fixed header — the list gets the
-    // screen's full height rather than being squeezed into whatever space is left over.
+    // The loading/empty states scroll as one page, header included, like the populated list does.
+    // A fixed Column hands height out top to bottom, so on a short window or with larger text the
+    // last children (the "Log your first expense" pill, the "or tap +" hint) were squeezed — the
+    // pill cut mid-glyph, the hint dropped. On tall screens the spacers keep the empty block centred
+    // in the space below the header, as before.
     if (state.isLoading || state.isEmpty) {
-        Column(modifier = modifier.fillMaxSize()) {
-            HomeHeaderContent(
-                state = state,
-                showPinSetupBanner = showPinSetupBanner,
-                onPinBannerTap = onPinBannerTap,
-                onPinBannerDismiss = onPinBannerDismiss,
-                onActiveEventClick = onActiveEventClick,
-                onNotificationsClick = onNotificationsClick,
-                onCustomizeQuickAccess = onCustomizeQuickAccess,
-                onReportsClick = onReportsClick,
-                onDebtClick = onDebtClick,
-                onSplitClick = onSplitClick,
-                onEventsClick = onEventsClick,
-                visibleTiles = visibleTiles,
-            )
-
-            if (state.isLoading) {
-                // Records load asynchronously after first composition — without this, "no data
-                // yet" and "genuinely no records" render identically and the empty-state
-                // illustration flashes on every cold start for a user who actually has records.
-                Box(modifier = Modifier.weight(1f).fillMaxWidth())
-            } else {
-                HomeEmptyContent(
-                    onLogFirstExpense = onLogFirstExpense,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(horizontal = dimens.screenPadding)
-                            .padding(bottom = dimens.navShellBottomInset),
+        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            val viewportHeight = maxHeight
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(min = viewportHeight),
+            ) {
+                HomeHeaderContent(
+                    state = state,
+                    showPinSetupBanner = showPinSetupBanner,
+                    onPinBannerTap = onPinBannerTap,
+                    onPinBannerDismiss = onPinBannerDismiss,
+                    onActiveEventClick = onActiveEventClick,
+                    onNotificationsClick = onNotificationsClick,
+                    onCustomizeQuickAccess = onCustomizeQuickAccess,
+                    onReportsClick = onReportsClick,
+                    onDebtClick = onDebtClick,
+                    onSplitClick = onSplitClick,
+                    onEventsClick = onEventsClick,
+                    visibleTiles = visibleTiles,
                 )
+
+                // While loading, records arrive asynchronously after first composition — showing
+                // the empty illustration here would flash it on every cold start for a user who
+                // actually has records.
+                if (!state.isLoading) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    HomeEmptyContent(
+                        onLogFirstExpense = onLogFirstExpense,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = dimens.screenPadding),
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                Spacer(modifier = Modifier.height(dimens.navShellBottomInset))
             }
         }
     } else {

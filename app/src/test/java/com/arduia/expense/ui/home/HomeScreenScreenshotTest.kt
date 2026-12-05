@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -43,10 +45,15 @@ class HomeScreenScreenshotTest {
     private fun captureHome(
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         darkTheme: Boolean = false,
+        fontScale: Float = 1f,
         content: @androidx.compose.runtime.Composable () -> Unit,
     ) {
         composeTestRule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalLayoutDirection provides layoutDirection,
+                LocalDensity provides Density(density.density, fontScale),
+            ) {
                 ProExpenseTheme(darkTheme = darkTheme) {
                     Box(
                         Modifier
@@ -220,4 +227,35 @@ class HomeScreenScreenshotTest {
             )
         }
     }
+
+    // Short-screen / larger-text guards for the empty state: the "Log your first expense" pill and
+    // the "or tap + below" hint must stay whole (scroll), not be squeezed by a fixed Column.
+    private fun captureHomeEmpty(fontScale: Float = 1f) {
+        captureHome(fontScale = fontScale) {
+            HomeShell(
+                state = previewHomeEmpty,
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun home_empty_short() = captureHomeEmpty()
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun home_empty_short_font130() = captureHomeEmpty(fontScale = 1.3f)
+
+    @Test
+    fun home_empty_font130() = captureHomeEmpty(fontScale = 1.3f)
+
+    @Test
+    fun home_empty_font200() = captureHomeEmpty(fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp")
+    fun home_empty_landscape() = captureHomeEmpty()
 }

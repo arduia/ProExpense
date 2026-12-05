@@ -301,5 +301,9 @@ the newer checks.
   and `landscape` mandatory; new "Clip or scroll?" and "Stress-rendering an implemented screen"
   sections; quality bar requires every baseline element in every variant.
 - `.claude/skills/compose-product-auditor` is now a symlink to `.agents/skills/`, like the others.
-- Pending (round 6): fix Home's empty state to scroll, sweep the other fixed empty/loading states,
-  and add permanent 360×640 / 130% / 200% screenshot tests for them.
+- Fixed: Home's empty/loading page now scrolls as one page (header included), with spacers keeping
+  the empty block centred on tall screens (`home_empty` baseline pixel-identical). Guarded by
+  `HomeEmptyShortScreenTest` (360×640 at 130%/200%: pill keeps its 52dp height and the hint is
+  reachable — both failed on the old code) and new screenshots `home_empty_short`,
+  `_short_font130`, `_font130`, `_font200`, `_landscape`.
+- Pending (round 6): sweep the other fixed empty/loading states the same way.
