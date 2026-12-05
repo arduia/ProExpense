@@ -72,15 +72,18 @@
         "Opens MoreBudgetScreen as an overlay from Home's Set budget, hidden while PIN-locked, saving through the budget repository.",
         "Adds noteAndCategoryMeta so a row with a note shows 'Category · time'."
       ],
-      "verdict": "concern",
+      "verdict": "ok",
       "judgment": [
-        "The Home state (now including the week chart over all records) is still rebuilt on every recomposition of ExpenseApp, not remembered — a pre-existing pattern this PR makes heavier.",
-        "'now' is read during composition, so the week only rolls over to a new day on the next recomposition."
+        "The pace/week build is now remembered on its inputs, so recompositions don't re-walk every record.",
+        "Day rollover still depends on the next records/budget change or recomposition — same as the existing date label."
       ],
       "critical": true,
       "review": "Check the budget overlay's PIN-lock gate and that saving returns to Home with the ring.",
       "impact": [
         "Toggle-off debts no longer appear in Home's lists (they still show in Debt)."
+      ],
+      "resolved": [
+        "The week chart was rebuilt on every recomposition of ExpenseApp; it is now wrapped in remember keyed on records, budget, currency symbol and name maps (verifyAll green)."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {
@@ -272,9 +275,7 @@
       "verdict": "ok",
       "judgment": [
         "Each changed baseline was looked at; Home and Add compared against rendered canvas boards."
-      ],
-      "critical": true,
-      "review": "Skim Home, Add expense and Splash baselines against the design."
+      ]
     },
     "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SpendPace.kt": {
       "summary": "Domain rules for budget pace: percent used, safe per day, over budget.",
@@ -393,7 +394,8 @@
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {
       "summary": "The 'Counts as ≈' amount uses the same rounding as the save.",
       "changes": [
-        "Uses Amount.parseOrNull and homeCurrencyCents instead of a double × 100."
+        "Uses Amount.parseOrNull and homeCurrencyCents instead of a double × 100.",
+        "Hides the ≈ line when the conversion would exceed the cap."
       ],
       "verdict": "ok",
       "judgment": [
@@ -429,15 +431,20 @@
       ],
       "verdict": "concern",
       "judgment": [
-        "Behaviour change at the cap: a converted amount above 999,999,999.99 is now clamped to the max instead of throwing — it no longer crashes, but it saves a capped value silently. Rejecting it would be safer; needs a product decision."
+        "Over-cap conversions are now rejected instead of clamped, so no wrong amount is saved and nothing crashes.",
+        "Open: the rejection maps to InvalidExchangeRate, which the UI ignores, so Save silently does nothing — needs a message (copy + design decision)."
       ],
       "critical": true,
-      "review": "Check the rounding rule and decide whether an over-cap conversion should be rejected instead of clamped."
+      "review": "Check the rounding rule and decide what message to show when a conversion exceeds the cap.",
+      "resolved": [
+        "A conversion above 999,999,999.99 was clamped and saved at the cap; homeCurrencyCents now returns null and the save is rejected (test invoke_conversionAboveTheCap_isRejected)."
+      ]
     },
     "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {
       "summary": "Test for whole-yen rounding of a converted amount.",
       "changes": [
-        "12.34 USD × 151.27 saves ¥1,867."
+        "12.34 USD × 151.27 saves ¥1,867.",
+        "Over-cap conversion is rejected and nothing is saved."
       ],
       "verdict": "ok",
       "judgment": [
@@ -718,15 +725,9 @@
       ]
     },
     "design-system-spec/**.md": {
-      "summary": "Screen specs and tokens updated to the v2 designs and annotations.",
+      "summary": "Screen specs and tokens doc updated to the v2 designs, annotations and accessible palette.",
       "changes": [
         "v2 sections, annotations and accessible token values."
-      ]
-    },
-    "design-system-spec/*.md": {
-      "summary": "Tokens doc updated to the accessible palette.",
-      "changes": [
-        "New colour values and 12sp / 48dp rules."
       ]
     },
     "docs/product_requirements/**": {

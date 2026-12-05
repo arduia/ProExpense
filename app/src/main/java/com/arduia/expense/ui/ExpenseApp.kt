@@ -330,23 +330,22 @@ fun ExpenseApp(
                     homeCurrencySymbol = homeSymbol,
                     limit = RECENT_HOME_LIMIT,
                 )
-            val now = Calendar.getInstance()
-            val pace =
-                buildHomePace(
-                    spentCents = monthExpenseCents(records, now),
-                    budgetCents = monthlyBudget?.amount?.valueInCents,
-                    daysRemainingAfterToday = daysRemainingAfterToday(now),
-                    symbol = homeSymbol,
-                )
-            val linkNames = HomeLinkNames(eventNames, debtNames, sharedCostNames, categoryNames)
-            val week =
-                buildHomeWeek(records, homeSymbol, pace?.safePerDayCents, now) { record ->
-                    record.toHomeTransactionItem(
-                        linkNames.eventNames,
-                        linkNames.debtNames,
-                        linkNames.sharedCostNames,
-                        linkNames.categoryNames,
-                    )
+            // The week chart walks every record; rebuild it only when its inputs change, not per recomposition.
+            val (pace, week) =
+                remember(records, monthlyBudget, homeSymbol, eventNames, debtNames, sharedCostNames, categoryNames) {
+                    val now = Calendar.getInstance()
+                    val pace =
+                        buildHomePace(
+                            spentCents = monthExpenseCents(records, now),
+                            budgetCents = monthlyBudget?.amount?.valueInCents,
+                            daysRemainingAfterToday = daysRemainingAfterToday(now),
+                            symbol = homeSymbol,
+                        )
+                    val week =
+                        buildHomeWeek(records, homeSymbol, pace?.safePerDayCents, now) { record ->
+                            record.toHomeTransactionItem(eventNames, debtNames, sharedCostNames, categoryNames)
+                        }
+                    pace to week
                 }
             previewHomeEmpty.copy(
                 greetingName = userName,

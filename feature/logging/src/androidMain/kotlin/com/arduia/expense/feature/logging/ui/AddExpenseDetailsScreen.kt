@@ -87,8 +87,8 @@ fun AddExpenseDetailsScreen(
     val convertedLabel =
         if (state.isForeignCurrency() && rate != null && rate > 0.0) {
             val amountCents = Amount.parseOrNull(state.rawAmount)?.valueInCents ?: 0L
-            val convertedCents = homeCurrencyCents(amountCents, rate, state.homeCurrencyCode)
-            AmountInput.formatMoney(convertedCents, currencySymbol(state.homeCurrencyCode))
+            homeCurrencyCents(amountCents, rate, state.homeCurrencyCode)
+                ?.let { AmountInput.formatMoney(it, currencySymbol(state.homeCurrencyCode)) }
         } else {
             null
         }

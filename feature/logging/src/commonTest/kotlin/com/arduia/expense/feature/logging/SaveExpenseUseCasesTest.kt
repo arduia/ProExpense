@@ -199,6 +199,17 @@ class LogExpenseUseCaseTest {
             )
         }
 
+    // PRD max amount: a conversion past 999,999,999.99 is rejected, never saved at a capped value.
+    @Test
+    fun invoke_conversionAboveTheCap_isRejected() =
+        runTest {
+            val repo = FakeLoggingRepository()
+            val input = sampleInput(rawAmount = "9999999").copy(currencyCode = "USD", homeCurrencyCode = "JPY", exchangeRateRaw = "151")
+
+            assertIs<SaveExpenseOutcome.InvalidExchangeRate>(LogExpenseUseCase(repo)(input))
+            assertEquals(null, repo.lastInput)
+        }
+
     @Test
     fun invoke_foreignCurrencyWithBlankOrZeroRateReturnsInvalidExchangeRate() =
         runTest {

@@ -58,23 +58,24 @@ private fun SaveExpenseInput.toHomeCurrencyMoneyOrNull(money: Money): Money? {
     if (currencyCode == homeCurrencyCode) return money
     val rate = exchangeRateRaw.trim().toDoubleOrNull() ?: return null
     if (rate <= 0.0) return null
-    val cents = homeCurrencyCents(money.amount.valueInCents, rate, homeCurrencyCode)
+    val cents = homeCurrencyCents(money.amount.valueInCents, rate, homeCurrencyCode) ?: return null
     return Money(Amount(cents), CurrencyCode(homeCurrencyCode))
 }
 
 /**
  * Converted home amount in cents for a manual [rate] — the value Details shows as "≈" and the
- * value saved, rounded half-up to the home currency's minor unit (REQ-LOG-1 R10).
+ * value saved, rounded half-up to the home currency's minor unit (REQ-LOG-1 R10). Null when the
+ * result would exceed the amount cap, so the entry is rejected rather than saved at a capped value.
  */
 fun homeCurrencyCents(
     amountCents: Long,
     rate: Double,
     homeCurrencyCode: String,
-): Long {
+): Long? {
     val cents = (amountCents * rate).roundToLong()
     val step = if (CurrencyCatalog.fractionDigitsFor(homeCurrencyCode) > 0) 1L else CENTS_PER_UNIT
     val rounded = (cents + step / 2) / step * step
-    return rounded.coerceIn(0L, Amount.MAX_VALUE_IN_CENTS / step * step)
+    return rounded.takeIf { it in 0L..Amount.MAX_VALUE_IN_CENTS }
 }
 
 private const val CENTS_PER_UNIT = 100L
