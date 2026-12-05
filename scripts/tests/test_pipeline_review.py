@@ -1,0 +1,106 @@
+"""Tests for scripts/pipeline-review.py (pipeline skill, "Gates and bypass").
+
+Run: python3 -m unittest discover -s scripts/tests -v
+"""
+
+import importlib.util
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parent.parent / "pipeline-review.py"
+spec = importlib.util.spec_from_file_location("pipeline_review", SCRIPT)
+pr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pr)
+
+
+def session(files):
+    root = Path(tempfile.mkdtemp())
+    for name, content in files.items():
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            path.write_bytes(content)
+        else:
+            path.write_text(content, encoding="utf-8")
+    return root
+
+
+STAGE1 = "# Audit\n\n> Run: b · Requirement: REQ-LOG-3 · Size: small\n\n![after](design/a-home.png)\n"
+
+
+class CollectTest(unittest.TestCase):
+    def test_audit_documents_are_collected_in_gate_order(self):
+        s = session({"audit-final.md": "w", "audit-stage-3.md": "x", "audit-stage-1.md": "y", "audit-stage-2.md": "old", "status.md": "z"})
+        docs, problems = pr.collect(s)
+        self.assertEqual(problems, [])
+        self.assertEqual([d["file"] for d in docs], ["audit-stage-1.md", "audit-stage-3.md", "audit-final.md"])
+
+    def test_no_audit_document_fails(self):
+        _, problems = pr.collect(session({"status.md": "z"}))
+        self.assertTrue(any("no audit document" in p for p in problems))
+
+    def test_embedded_images_must_exist_in_the_session_folder(self):
+        docs, problems = pr.collect(session({"audit-stage-1.md": STAGE1, "design/a-home.png": b"png"}))
+        self.assertEqual(problems, [])
+        self.assertEqual(docs[0]["images"], ["design/a-home.png"])
+        _, problems = pr.collect(session({"audit-stage-1.md": STAGE1}))
+        self.assertTrue(any("missing image: design/a-home.png" in p for p in problems))
+
+    def test_images_outside_the_folder_or_remote_fail(self):
+        text = "![a](../x.png) ![b](https://example.com/b.png) <img src=\"data:image/png;base64,AA\">"
+        _, problems = pr.collect(session({"audit-stage-1.md": text}))
+        self.assertTrue(any("outside the session folder" in p for p in problems))
+        self.assertEqual(sum("not https://" in p or "not data:" in p for p in problems), 2)
+
+    def test_claude_links_are_refused(self):
+        text = "Canvas: https://claude.ai/artifact/abc"
+        _, problems = pr.collect(session({"audit-stage-1.md": text}))
+        self.assertTrue(any("claude.ai link" in p for p in problems))
+
+
+class TitleTest(unittest.TestCase):
+    def test_requirement_id_is_read_from_the_documents(self):
+        docs, _ = pr.collect(session({"audit-stage-1.md": STAGE1, "design/a-home.png": b"png"}))
+        self.assertEqual(pr.requirement_id(docs), "REQ-LOG-3")
+        self.assertEqual(pr.requirement_id(docs, "REQ-X-1"), "REQ-X-1")
+
+    def test_one_title_per_run(self):
+        self.assertEqual(pr.artifact_title("feature/x", "REQ-LOG-3"), "Pipeline review — REQ-LOG-3 feature/x")
+        self.assertEqual(pr.artifact_title("feature/x"), "Pipeline review — feature/x")
+
+
+class SessionTest(unittest.TestCase):
+    def test_latest_session_by_updated_header(self):
+        work = Path(tempfile.mkdtemp())
+        for name, updated in (("b--one", "2026-12-01T10:00Z"), ("b--two", "2026-12-03T10:00Z"), ("c--x", "2027-01-01T00:00Z")):
+            (work / name).mkdir()
+            (work / name / "status.md").write_text(f"---\nupdated: {updated}\n---\n", encoding="utf-8")
+        self.assertEqual(pr.latest_session("b", work).name, "b--two")
+        self.assertIsNone(pr.latest_session("none", work))
+
+
+class SiteTest(unittest.TestCase):
+    def test_site_copies_images_and_embeds_documents_safely(self):
+        text = STAGE1 + "\n</script><script>alert(1)</script>\n"
+        s = session({"audit-stage-1.md": text, "design/a-home.png": b"png"})
+        docs, problems = pr.collect(s)
+        self.assertEqual(problems, [])
+        out = Path(tempfile.mkdtemp()) / "site"
+        images = pr.write_site(s, docs, out, "T", "F")
+        self.assertEqual(images, ["design/a-home.png"])
+        self.assertEqual((out / "design/a-home.png").read_bytes(), b"png")
+        page = (out / "index.html").read_text(encoding="utf-8")
+        raw = re.search(r'<script id="review-data" type="application/json">(.*?)</script>', page, re.S).group(1)
+        self.assertEqual(json.loads(raw)["docs"][0]["text"], text)
+        self.assertIn('role="tablist"', page)
+        self.assertIn(pr.MARKED, page)
+        self.assertIn(pr.PURIFY, page)
+        self.assertIn(pr.MERMAID, page)
+        self.assertIn("language-mermaid", page)
+
+
+if __name__ == "__main__":
+    unittest.main()

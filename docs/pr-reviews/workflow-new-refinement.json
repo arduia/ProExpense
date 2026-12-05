@@ -1,0 +1,271 @@
+{
+  "title": "Workflow refinement: two-part PR report; /pipeline reviews requirement + design, then technical solution + final design",
+  "summary": "Reworks the Step 7.2 PR review report. The per-file summary, change bullets and 'ok' judgments are gone; the report now carries only what a reviewer acts on. One artifact holds three tabs in review order (and sheets in the .xlsx): Code changes — a mandatory 8-item security checklist and security highlights first, then critical files, open concerns for the fix, what the agent resolved itself, and a bare list of every changed file — Changed screens — every created, updated or removed screenshot baseline grouped by screen, with a Created/Updated/Removed tag, a one-line description and before → after images — and Test cases — one row per user-story scenario with its tests and outcome. The auto-resolve feedback loop stays. Second, the /pipeline skill's stage 1 becomes 'Requirement & design sample': a change request is refined into the requirement (full REQ document, or a summary + in-place amendment for a small change) and a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change; the requester approves both together and picks an option. Stage 2 refines the chosen option (every state, both themes, edge cases, stress variants, annotations) without an approval; its design report is presented with the stage 3 technical solution review, which now covers the planned design, class relationships, database schema and engineering trade-offs (light review for a small UI change). Review pages draw Mermaid diagrams. Each /pipeline gate is now presented as a private review artifact built from the committed audit documents and design images (scripts/pipeline-review.py), the same method as the PR report, and deleted after approval; the requirement, specs, images and Design canvas are kept. The claude-artifacts tools, delete included, are pre-approved for every session. Then the design detail moves after the stage 3 review: stage 2 refines mockups only (every screen and state, light and dark), stage 3 approves the technical solution and the mockups together, and a new stage 4 'Design detail' adds stress variants, component and content edge cases and annotations right before implementation, without a gate, so a mockup change at the review never makes that work twice; implementation, verification and the working feature become stages 5–7. Finally, CI runs verifyAll as six parallel jobs, one per new Gradle group, with a single 'verify' check summarising them.",
+  "impact": [
+    "Every agent following AGENTS.md (Claude Code and Cursor) must write notes in the new format from the next PR on; a branch mid-flight with a first-format notes file must convert it before its next build.",
+    "Notes files of earlier, merged PRs stay in the first format as history; the new script rejects them, which is fine because merged PRs are never republished.",
+    "/pipeline runs: gates are now stage 1 (requirement + design), stage 3 (technical solution + final design report) and final; stage 2 never pauses and `audit: design` no longer means anything. Runs already in flight keep their recorded configuration."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "ok",
+      "note": ".claude/settings.json only pre-approves claude-artifacts tools; no secret, key or app config changes."
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "The pipeline review page loads marked 18.3.0, DOMPurify 3.4.18 and (only when a diagram exists) Mermaid 11.16.1 from cdnjs, pinned to exact versions; no build or app dependency is added. Markdown is sanitised with DOMPurify; Mermaid runs with securityLevel strict."
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "pr-reviews README / files",
+        "scenario": "Notes cover exactly the PR's diff",
+        "summary": "A missing file, a stale key or an old-format per-file field fails the build; an empty entry is accepted; an exact path wins over a glob.",
+        "tests": [
+          "CoverageTest.test_missing_file_fails",
+          "CoverageTest.test_stale_key_fails",
+          "CoverageTest.test_v1_fields_are_rejected_with_a_hint",
+          "CoverageTest.test_empty_entry_means_nothing_to_raise",
+          "CoverageTest.test_exact_path_wins_over_glob"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / security",
+        "scenario": "Every security check is answered",
+        "summary": "A missing or unknown check, an unknown status, or a touched check without a note fails; untouched checks need no note.",
+        "tests": [
+          "SecurityChecklistTest.test_every_check_must_be_answered",
+          "SecurityChecklistTest.test_unknown_check_fails",
+          "SecurityChecklistTest.test_status_must_be_known",
+          "SecurityChecklistTest.test_touched_checks_need_a_note",
+          "SecurityChecklistTest.test_untouched_needs_no_note"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / files.*.security",
+        "scenario": "Security highlights lead the code report",
+        "summary": "Per-file points need a known severity; checklist risks and file points merge most-severe first; high-severity files sort right after blockers.",
+        "tests": [
+          "FileEntryTest.test_security_points_need_a_known_severity",
+          "OrderingTest.test_highlights_merge_checklist_risks_and_file_points_by_severity",
+          "OrderingTest.test_order_is_blocker_then_high_security_then_critical_then_raised_then_rest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / tests",
+        "scenario": "Test cases report, one row per scenario",
+        "summary": "Scenarios or a 'none' reason are required (not both); each scenario needs its fields, a known status and tests unless 'gap'; failing, gap and not-run rows come first.",
+        "tests": [
+          "TestScenariosTest.test_scenarios_or_a_reason_is_required",
+          "TestScenariosTest.test_scenarios_and_none_are_exclusive",
+          "TestScenariosTest.test_scenario_fields_are_required",
+          "TestScenariosTest.test_status_must_be_known",
+          "TestScenariosTest.test_tests_required_unless_gap",
+          "TestScenariosTest.test_attention_first_order",
+          "TestScenariosTest.test_counts"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / feedback loop",
+        "scenario": "Concerns for the fix and what the agent resolved",
+        "summary": "Concern, resolved and impact lists must hold real points; a blocker needs its concerns; resolved points alone are not open concerns; a critical file needs a review focus.",
+        "tests": [
+          "FileEntryTest.test_lists_must_hold_non_empty_points",
+          "FileEntryTest.test_blocker_needs_concerns",
+          "FileEntryTest.test_critical_needs_review_focus",
+          "OrderingTest.test_resolved_alone_is_not_an_open_concern"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / screens",
+        "scenario": "Changed screens tab: created/updated/removed baselines with description and before → after",
+        "summary": "Every changed baseline needs a one-line screens description and every key must match; rows group by screen with the change tag; before images come from the merge base, after from HEAD, with module-unique names.",
+        "tests": [
+          "ChangedScreensTest.test_screenshot_paths_are_recognised_and_named",
+          "ChangedScreensTest.test_every_changed_screenshot_needs_a_screens_entry",
+          "ChangedScreensTest.test_screens_entries_need_a_short_description_and_must_match",
+          "ChangedScreensTest.test_no_screenshots_means_no_screens_section_needed",
+          "ChangedScreensTest.test_screen_rows_group_by_screen_with_change_kind",
+          "ChangedScreensTest.test_images_come_from_the_merge_base_and_head_with_unique_names"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / outputs",
+        "scenario": "One artifact, three tabs in review order, matching workbook sheets",
+        "summary": "The workbook has Summary, Test cases and Code changes sheets; the page has both tabs and carries scenarios, files, concerns and resolved points; notes markup cannot break out of the data block.",
+        "tests": [
+          "OutputTest.test_workbook_sheets_follow_review_order",
+          "OutputTest.test_test_sheet_has_one_row_per_scenario",
+          "OutputTest.test_code_sheet_lists_every_file_and_highlights_security",
+          "OutputTest.test_page_tabs_follow_review_order_and_carry_the_data",
+          "OutputTest.test_markup_in_notes_cannot_break_out_of_the_data_block",
+          "TemplateTest.test_template_lists_every_file_and_check_but_does_not_validate_until_filled"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pr-reviews README / page",
+        "scenario": "Tabs switch by click and arrow keys",
+        "summary": "Rendered in headless Chromium: both tabs switch panels, aria-selected follows, and the raised-only filter hides quiet rows.",
+        "tests": [
+          "scratch Playwright check of build/pr-reviews/workflow-new-refinement/index.html (not committed)",
+          "scratch Playwright check of a sample build from a commit with 48 changed baselines (not committed)"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pipeline SKILL.md / Review artifact",
+        "scenario": "Gate documents presented as one review artifact",
+        "summary": "Audit documents are collected in gate order; missing, remote or out-of-folder images and claude.ai links fail; the title carries the requirement ID; the page embeds documents safely and copies images.",
+        "tests": [
+          "CollectTest.test_audit_documents_are_collected_in_gate_order",
+          "CollectTest.test_no_audit_document_fails",
+          "CollectTest.test_embedded_images_must_exist_in_the_session_folder",
+          "CollectTest.test_images_outside_the_folder_or_remote_fail",
+          "CollectTest.test_claude_links_are_refused",
+          "TitleTest.test_requirement_id_is_read_from_the_documents",
+          "TitleTest.test_one_title_per_run",
+          "SessionTest.test_latest_session_by_updated_header",
+          "SiteTest.test_site_copies_images_and_embeds_documents_safely"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pipeline SKILL.md / Review artifact (page)",
+        "scenario": "Review page renders markdown and images",
+        "summary": "Sample sessions built from the stage 1 and stage 3 templates rendered in headless Chromium: markdown rendered via the CDN libraries, images loaded, both Mermaid diagrams drawn, the latest gate tab open, no page errors.",
+        "tests": [
+          "scratch Playwright check of a sample build (not committed)"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Step 7.2 rewritten (two reports, security checklist, notes fields, auto-resolve wording) and the Step 7.5 close-out line renamed with new counts — check the rules read as intended for every agent. Also the design-spec-refinement and pipeline skill rows (stage 2 now runs on the approved option).",
+      "impact": [
+        "Changes the gate every agent runs before a PR; the close-out line format changes too."
+      ]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    "docs/pr-reviews/README.md": {},
+    "docs/work/workflow-new-refinement--01J6dvJQ/*.md": {},
+    "scripts/pr-review-sheet.py": {
+      "concerns": [
+        "Scenario outcomes are self-reported in the notes (by decision: no JUnit XML parsing), so a 'pass' is only as good as the agent's in-session run; the report cannot detect a stale or invented outcome.",
+        "Screen descriptions are written by the agent from test names and changed Compose files, not derived from the pixels; a misleading description is only caught by the reviewer looking at the before → after images beside it."
+      ],
+      "critical": true,
+      "review": "Validation rules match docs/pr-reviews/README.md; page renders untrusted notes text only through textContent and the JSON block escapes '<'. Changed screens: before images from the merge base, publish-files.txt lists every image to publish."
+    },
+    "scripts/tests/test_pr_review_sheet.py": {},
+    ".agents/skills/pipeline/SKILL.md": {
+      "concerns": [
+        "Stage 2 now never pauses, so a deviation from the approved sample is first seen at the stage 3 review — after the agent has spent the refinement work; a requirement-changing deviation still reopens stage 1 earlier, but that call is the agent's."
+      ],
+      "critical": true,
+      "review": "Audit configuration (gates 1, 3, final; `design` dropped), the stage table, and the skip rule that keeps a light stage 3 review for small UI changes."
+    },
+    ".agents/skills/pipeline/references/stage-1-requirement.md": {
+      "critical": true,
+      "review": "Sizing (small vs wider/new), what the design sample must contain (every screen to implement, main state, refined, light theme) and the 2–3 options rule."
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {
+      "critical": true,
+      "review": "No gate any more; deviation check feeds Part B of the stage 3 review; requirement-changing deviation reopens stage 1."
+    },
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {
+      "critical": true,
+      "review": "Light vs full review, and the new class-relationship, database-schema and trade-off requirements in step 7 and the Definition of ready."
+    },
+    ".agents/skills/pipeline/templates/*.md": {},
+    ".agents/skills/design-spec-refinement/SKILL.md": {},
+    "docs/feature_delivery_pipeline.md": {
+      "impact": [
+        "Stage 1 and 2 sections are condensed to rationale + summary and point to the skill references for the full process, so the two no longer duplicate each other."
+      ]
+    },
+    ".claude/settings.json": {
+      "security": [
+        {
+          "severity": "low",
+          "point": "Pre-approves delete_artifact and delete_asset for every Claude Code session on this repo, so an agent can delete an artifact without a Claude Code permission prompt (the artifacts server still asks the user to confirm each delete)."
+        }
+      ],
+      "critical": true,
+      "review": "Confirm the team wants artifact publish and delete pre-approved for everyone working on the repo."
+    },
+    "scripts/pipeline-review.py": {
+      "critical": true,
+      "review": "Image path checks, the claude.ai link refusal, the pinned CDN scripts (marked, DOMPurify, Mermaid loaded only when a diagram exists) and DOMPurify sanitising; Mermaid runs with securityLevel strict."
+    },
+    "scripts/tests/test_pipeline_review.py": {},
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "The single verify job becomes a 6-way matrix 'verify (<group>)' plus a 'verify' check that passes only when every group did; check the artifact names are unique per group and the Kotlin/Native cache only runs for ios-compat.",
+      "concerns": [
+        "Six jobs each repeat checkout, JDK, SDK and Gradle setup and compile the shared code they need, so total runner minutes go up while wall time goes down; no Gradle build cache is shared between the jobs yet.",
+        "Unit tests of core:data, feature:importexport, debt, eventbudget, reports, categories and onboarding were never in verifyAll and still are not run in CI — kept as is (same scope as before), noted for a follow-up."
+      ],
+      "resolved": [
+        "First parallel run: app-tests failed because Robolectric could not download its Android runtime jar from Maven Central (rate limit) — three groups now fetch it at once → the jars are restored from a cache and saved even when tests fail, so each run downloads them at most once."
+      ]
+    },
+    ".agents/skills/pipeline/templates/audit-stage-2.md": {
+      "review": "Deleted — its content moved into Part B of audit-stage-3.md.",
+      "critical": true
+    },
+    ".agents/skills/pipeline/references/stage-4-design-detail.md": {
+      "critical": true,
+      "review": "New stage between the stage 3 approval and implementation: stress variants, component and content edge cases and annotations on the approved mockups, no gate, shown at the manual audit; check its deviation rule loops back instead of absorbing changes.",
+      "concerns": [
+        "Stage 4 has no gate, so stress fixes and annotations are first seen at the manual audit, after the code is built; a stress fix that a reviewer would reject costs an implementation round."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {
+      "impact": [
+        "Renamed from stage-6-working-feature.md (implementation, verification and working feature are now stages 5, 6 and 7); technical designs of past runs still say 'filled at stage 6' and were left as written."
+      ],
+      "resolved": [
+        "Stage 7 did not say the report is '(no PR yet)', did not rebuild it after the cleanup commit (which removes the tracker from the diff and would leave a stale notes key), and audit-final did not point to it → title rule, notes-key removal in the cleanup commit, a final rebuild step, and a 'How to review' line naming the report."
+      ]
+    },
+    "build.gradle.kts": {
+      "critical": true,
+      "review": "verifyAll now depends on six groups (verifyStyle, verifyAndroidLint, verifyAppTests, verifyAppRelease, verifyModuleTests, verifyIosCompat); ktlint/detekt and Android Lint are wired into their groups instead of verifyAll. A dry-run shows the same 2,571 tasks before and after.",
+      "impact": [
+        "Every agent and CI caller of verifyAll is unchanged; the groups are new entry points for re-running one failed part."
+      ]
+    }
+  }
+}

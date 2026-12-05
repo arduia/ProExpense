@@ -1,15 +1,15 @@
-# Stage 4 — Implementation (auto)
+# Stage 5 — Implementation (auto)
 
 **Goal:** build exactly what the approved designs specify, test-first, in small verified steps.
 
 | | |
 |---|---|
-| **IN** | Approved technical design (or, if stage 3 was skipped, the approved requirement) and approved screen designs — on re-entry, the **findings** returned by stage 5 |
+| **IN** | Approved technical design (or, if stage 3 was skipped, the approved requirement) and the screen designs approved at stage 3 and detailed in stage 4 (states, stress behaviour, `## Annotations`) — on re-entry, the **findings** returned by stage 6 |
 | **OUT** | Working code on the branch: implementation, tests, `@Preview`s, Roborazzi baselines, and `implementation.md` (progress and deviations) |
 | **Gate** | none — automatic |
 | **Default gates attached** | Steps 2.25 (toolchain), 2.1 (spec skill, UI work), 4 (tests first), 5 (implement) |
 
-Stage 4 is carried out by the **default workflow**: its gate checks run here. Steps 1, 2, 2.5 and 3
+Stage 5 is carried out by the **default workflow**: its gate checks run here. Steps 1, 2, 2.5 and 3
 were checked in the earlier stages they belong to, if those stages ran.
 
 ## Process
@@ -24,17 +24,18 @@ were checked in the earlier stages they belong to, if those stages ran.
    wiring). For each build-plan step: write the tests first, each traced to a requirement or case
    ID; implement to make them pass, following project patterns; run the narrowest meaningful check;
    commit at the checkpoint with a why-focused message, updating `status.md` in the same commit.
-3. **UI work.** The approved screen images are the target. Reuse design-system components and tokens
+3. **UI work.** The approved screen images are the target, and every `## Annotations` behaviour from
+   stage 4 is binding: build it and give it a test traced to its annotation number. Reuse design-system components and tokens
    (no hardcoded styling; add a missing token first), add a `@Preview` for every distinct state of
    every touched UI composable file, and pair each designed state with a Roborazzi screenshot test.
 4. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
-   reason; stage 6 folds it into the technical design. *Material* (a contract, data model,
+   reason; stage 7 folds it into the technical design. *Material* (a contract, data model,
    behaviour, scope or screen design differing from the approved ones): stop and loop back to the
    stage that owns it.
 5. **Hand to verification** when every build-plan step is done and the project compiles and its unit
    tests pass locally.
 6. **Re-entry from verification.** For each returned finding: write a failing test that reproduces
-   it, fix, commit, hand back to stage 5. Only the findings are in scope; change nothing else.
+   it, fix, commit, hand back to stage 6. Only the findings are in scope; change nothing else.
 
 ## Requirements for the output
 

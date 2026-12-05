@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fast check for the PR review report generator (AGENTS.md Step 7.2); no Android toolchain needed.
+  # Fast check for the PR review report and pipeline review generators; no Android toolchain needed.
   review-tooling:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,14 +39,14 @@ jobs:
       - name: Install openpyxl
         run: python -m pip install openpyxl
 
-      - name: Test scripts/pr-review-sheet.py
+      - name: Test scripts/pr-review-sheet.py and scripts/pipeline-review.py
         run: python -m unittest discover -s scripts/tests -v
 
       - name: Only the dummy Firebase config is committed
         run: bash scripts/check-dummy-firebase-config.sh
 
   # Design canvas artboard export (scripts/canvas-render/export-artboards.js), used by the
-  # design-spec-refinement skill and pipeline stage 2.
+  # design-spec-refinement skill and pipeline stages 1, 2 and 4.
   canvas-export:
     # Pinned: Playwright 1.56.1 (package.json) cannot install Chromium on ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
@@ -71,9 +71,28 @@ jobs:
         working-directory: scripts/canvas-render
         run: node --test test/*.test.js
 
-  verify:
+  # verifyAll split into its Gradle groups (root build.gradle.kts), one parallel job each; the
+  # union of the groups is exactly verifyAll, which stays the single local gate.
+  verify-group:
+    name: verify (${{ matrix.group }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: style
+            task: verifyStyle
+          - group: android-lint
+            task: verifyAndroidLint
+          - group: app-tests
+            task: verifyAppTests
+          - group: app-release
+            task: verifyAppRelease
+          - group: module-tests
+            task: verifyModuleTests
+          - group: ios-compat
+            task: verifyIosCompat
 
     steps:
       - name: Checkout
@@ -96,6 +115,26 @@ jobs:
             android-sdk-${{ runner.os }}-api36-bt36-
             android-sdk-${{ runner.os }}-
 
+      - name: Cache Kotlin/Native toolchain
+        if: matrix.group == 'ios-compat'
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      # Robolectric downloads its Android runtime jars from Maven Central while the tests run; three
+      # groups would fetch them at once on every run and hit its rate limit (HTTP 429). Restore them
+      # here and save them even when the tests fail, so the download happens at most once.
+      - name: Restore Robolectric runtime jars
+        if: contains(fromJSON('["app-tests", "app-release", "module-tests"]'), matrix.group)
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-${{ matrix.group }}-${{ github.run_id }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-
+
       - name: Cache Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -104,11 +143,18 @@ jobs:
       - name: Install Android toolchain and download dependencies
         run: bash scripts/setup-android-toolchain.sh
 
-      - name: Build, unit test, and verify Roborazzi
-        run: ./gradlew --no-daemon --stacktrace verifyAll
+      - name: ./gradlew ${{ matrix.task }}
+        run: ./gradlew --no-daemon --stacktrace ${{ matrix.task }}
+
+      - name: Save Robolectric runtime jars
+        if: always() && contains(fromJSON('["app-tests", "app-release", "module-tests"]'), matrix.group)
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}-${{ matrix.group }}-${{ github.run_id }}
 
       - name: Upload Roborazzi diff artifacts on failure
-        if: failure()
+        if: failure() && matrix.group == 'app-tests'
         uses: actions/upload-artifact@v4
         with:
           name: roborazzi-diffs
@@ -117,12 +163,24 @@ jobs:
             **/build/outputs/roborazzi/
           if-no-files-found: ignore
 
-      - name: Upload unit test reports on failure
+      - name: Upload test and lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: unit-test-reports
+          name: reports-${{ matrix.group }}
           path: |
             **/build/test-results/
-            **/build/reports/tests/
+            **/build/reports/
           if-no-files-found: ignore
+
+  # One check that is green only when every group passed (a stable name for branch protection).
+  verify:
+    needs: verify-group
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every verify group passed
+        run: |
+          echo "verify groups: ${{ needs.verify-group.result }}"
+          test "${{ needs.verify-group.result }}" = "success"

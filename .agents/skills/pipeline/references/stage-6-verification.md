@@ -1,16 +1,16 @@
-# Stage 5 — Verification (auto)
+# Stage 6 — Verification (auto)
 
 **Goal:** prove the implementation satisfies the **requirement**, matches the **approved design**
 and causes no regression — not merely that it compiles.
 
 | | |
 |---|---|
-| **IN** | The implementation, the approved requirement including its **Required verification**, the approved screen designs, the technical design's impact analysis |
+| **IN** | The implementation, the approved requirement including its **Required verification**, the approved screen designs and their stage 4 annotations, the technical design's impact analysis |
 | **OUT** | `verification.md` (from [`../templates/verification.md`](../templates/verification.md)); a fix trail for every finding |
-| **Gate** | none — automatic. Stage 6 cannot start until every in-scope item and every Required verification item is ✅, or an escalated item is explicitly waived by the requester |
+| **Gate** | none — automatic. Stage 7 cannot start until every in-scope item and every Required verification item is ✅, or an escalated item is explicitly waived by the requester |
 | **Default gates attached** | Step 3.1 (canvas compare), Step 4.5 (requirement audit), Step 6 (verify, incl. the UI change gate) |
 
-Stage 5 is carried out by the **default workflow**; read its Step 6 and the lint retrospective
+Stage 6 is carried out by the **default workflow**; read its Step 6 and the lint retrospective
 before diagnosing any lint failure.
 
 ## Process
@@ -30,8 +30,8 @@ before diagnosing any lint failure.
    screens. State the result explicitly (clean, or findings fixed and re-verified).
 4. **Regression check.** Run the tests of every module and screen in the technical design's impact
    analysis; confirm the behaviour marked "must not regress" is still covered.
-5. **Return findings to implementation (the 4 ⇄ 5 loop).** Send each finding to stage 4 as a fix
-   item: what failed, the evidence, the requirement or case ID. After stage 4 fixes them, re-run
+5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
+   item: what failed, the evidence, the requirement or case ID. After stage 5 fixes them, re-run
    the affected checks so a fix that unmasks a later failure is caught. Log each round in
    `verification.md`. If a finding traces to the design or requirement rather than the code, loop
    back to that stage instead.
