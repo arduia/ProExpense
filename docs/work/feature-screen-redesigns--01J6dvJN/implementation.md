@@ -17,6 +17,7 @@ Redesign the app's screens one at a time against the design canvas, refining eac
 | Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
 | Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results", "search recent", "search no results" |
 | Events | STABLE, ready for implementation (2026-12-05) | Page "Events (stable)": ring grid list, hero ring detail, daily bars detail, create (quick sheet and full form), empty (templates and ghost ring), over budget (ring and bars), closed (recap and bars) |
+| More | STABLE, ready for implementation (2026-12-05) | Page "More (stable)": 3 switches (PIN lock, Drive sync, Notifications; all Off by default), 6 tool tiles (Reports, Debt tracker, Shared costs, Events, Categories, Import and export), 4 preferences (Currency, Monthly budget, Language, Theme) |
 
 Home design, as approved:
 - Header band (tint) with greeting and notifications bell.
@@ -70,3 +71,7 @@ Write `n/a` for changes with no logic or unit-test surface (docs, config, build 
 ## Risks and unverified items
 
 - none
+
+## Full-app pages (2026-12-05)
+
+Canvas pages "All screens" (light) and "All screens (dark)" hold every screen in one place: stable designs replace their old counterparts (Home, Journal, Events, More) and the remaining old screens sit beside them. Boards are prefixed `A-` (light) and `D-` (dark). Old headers on the blue gradient were aligned to the new light band (Home-Empty; Splash keeps its brand gradient). Dark boards are generated from the light ones with one colour map (paper #0D1622, card #18232F, text #F2F6FB), so the old Home dark board is superseded. Dark boards are not yet checked for contrast on every screen. The old Journal main board was the week-strip variant (Journal-B-WeekStrip).
