@@ -156,3 +156,74 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Categories | ![](../screenshots/screens/v2/Categories-light.png) | ![](../screenshots/screens/v2/Categories-dark.png) | ![](../screenshots/screens/v2/Categories-annotated.png) |
+| Category · Edit | ![](../screenshots/screens/v2/Cat-Edit-light.png) | ![](../screenshots/screens/v2/Cat-Edit-dark.png) | ![](../screenshots/screens/v2/Cat-Edit-annotated.png) |
+| Category · Duplicate name | ![](../screenshots/screens/v2/Cat-Duplicate-light.png) | ![](../screenshots/screens/v2/Cat-Duplicate-dark.png) | ![](../screenshots/screens/v2/Cat-Duplicate-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | List scrolls; edit sheet scrolls with **Save changes** pinned. |
+| Compact 360×640 | Sheet full-height; icon and colour grids scroll. |
+| Font 200% | Rows grow; counter text wraps under the field. |
+| Long content / localisation | Name 30 chars ellipsises in rows; chips elsewhere ellipsise at 14. |
+| Expanded / landscape | Tablet: list left, edit right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Reorder
+
+- **State:** Categories
+- **Concern:** behaviour
+- **Requirement:** REQ-CAT-1 R4
+- **What happens:**
+  - Drag by the handle or use move up/down actions (accessibility); the order saves immediately and drives Add chips and Journal chips.
+  - Default categories are always first and cannot be moved.
+- **Not shown in the design because:** Drag is motion; the accessible alternative is invisible.
+
+#### ② Locked defaults
+
+- **State:** Categories
+- **Concern:** rule
+- **Requirement:** REQ-CAT-1 R1, R6
+- **What happens:**
+  - Tapping a locked row does nothing but announce "Default category, cannot be edited".
+  - Deleting a custom category reassigns its entries to Uncategorized after a confirm that states the entry count.
+- **Not shown in the design because:** Rules around locked rows and delete.
+
+#### ③ Duplicate name
+
+- **State:** Category · Duplicate name
+- **Concern:** rule
+- **Requirement:** REQ-CAT-1 R3
+- **What happens:**
+  - Matching is per type, case-insensitive on the trimmed text; Save stays disabled until fixed.
+- **Not shown in the design because:** Matching rule.
+
+#### ④ Type change
+
+- **State:** Category · Edit
+- **Concern:** rule
+- **Requirement:** REQ-CAT-1 R5, Q1
+- **What happens:**
+  - The type can change only while the category has no entries; otherwise the toggle is disabled with an explanation.
+- **Not shown in the design because:** Conditional rule.
+- **Open question:** Q1.
+
+<!-- v2-redesign:end -->

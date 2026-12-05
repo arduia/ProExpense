@@ -147,3 +147,63 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Profile setup | ![](../screenshots/screens/v2/Profile-Setup-light.png) | ![](../screenshots/screens/v2/Profile-Setup-dark.png) | ![](../screenshots/screens/v2/Profile-Setup-annotated.png) |
+| Currency picker | ![](../screenshots/screens/v2/Profile-Currency-light.png) | ![](../screenshots/screens/v2/Profile-Currency-dark.png) | — |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Column scrolls; **Start tracking** is pinned to the bottom above the keyboard. |
+| Compact 360×640 | Identity card collapses to one line when the keyboard is open; currency grid scrolls. |
+| Font 200% | Currency rows grow in height; grid becomes a single column; Start tracking stays pinned. |
+| Long content / localisation | Name up to 30 chars ellipsised in the identity card; currency names wrap to 2 lines. |
+| Expanded / landscape | Two panes: identity + name left, currency list right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Name is optional and capped
+
+- **State:** Profile setup
+- **Concern:** rule
+- **Requirement:** REQ-ONB-1 R5, R8
+- **What happens:**
+  - When the name is blank → greeting reads "Hi" (no comma, no placeholder name).
+  - When 30 characters are reached → input stops and the counter shows 30/30; nothing is truncated silently.
+- **Not shown in the design because:** Limits and fallbacks are data-dependent.
+
+#### ② Currency search
+
+- **State:** Profile setup
+- **Concern:** behaviour
+- **Requirement:** REQ-ONB-1 R7
+- **What happens:**
+  - When More currencies is tapped → the searchable list opens; selecting returns here with the quick grid showing the choice.
+  - The home currency default comes from the device region, else USD.
+- **Not shown in the design because:** Defaults and the round trip are not drawn.
+
+#### ③ Finishing setup
+
+- **State:** Profile setup
+- **Concern:** state
+- **Requirement:** REQ-ONB-1 R9
+- **What happens:**
+  - When Start tracking is tapped → name and currency are saved together and Home empty state opens; setup is never shown again, even after process death mid-way (nothing is saved until this tap).
+- **Not shown in the design because:** Persistence timing is invisible.
+
+<!-- v2-redesign:end -->

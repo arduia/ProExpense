@@ -183,3 +183,112 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Add · Amount | ![](../screenshots/screens/v2/Add-Amount-light.png) | ![](../screenshots/screens/v2/Add-Amount-dark.png) | ![](../screenshots/screens/v2/Add-Amount-annotated.png) |
+| Add · $0 validation | ![](../screenshots/screens/v2/Add-Zero-light.png) | ![](../screenshots/screens/v2/Add-Zero-dark.png) | ![](../screenshots/screens/v2/Add-Zero-annotated.png) |
+| Add · Details | ![](../screenshots/screens/v2/Add-Details-light.png) | ![](../screenshots/screens/v2/Add-Details-dark.png) | ![](../screenshots/screens/v2/Add-Details-annotated.png) |
+| Add · Date & time | ![](../screenshots/screens/v2/Add-DateTime-light.png) | ![](../screenshots/screens/v2/Add-DateTime-dark.png) | ![](../screenshots/screens/v2/Add-DateTime-annotated.png) |
+| Add · Many categories | ![](../screenshots/screens/v2/Add-ManyCategories-light.png) | ![](../screenshots/screens/v2/Add-ManyCategories-dark.png) | ![](../screenshots/screens/v2/Add-ManyCategories-annotated.png) |
+| Add · Foreign currency | ![](../screenshots/screens/v2/Add-Foreign-light.png) | ![](../screenshots/screens/v2/Add-Foreign-dark.png) | ![](../screenshots/screens/v2/Add-Foreign-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Amount step: keypad pinned at the bottom, everything above it scrolls. Details: the form scrolls, **Save expense** is pinned above the system bar. |
+| Compact 360×640 | Keypad keys shrink to a 48dp minimum; the category chip row stays visible; the amount area shrinks (amount font scales down) before anything is pushed off. |
+| Font 200% | Keypad digits stay 48dp-high; labels above wrap; Save/Next never wrap below 1 line (shortened to icons with labels in a tooltip only as a last resort). |
+| Long content / localisation | Amount 999,999,999.99 scales the amount text down (min 28sp); notes cap at 200; category names ellipsise at 14 chars in chips with a full name on long-press. |
+| Expanded / landscape | Landscape: amount + chips left, keypad right; tablet: sheet-style centred column, max width 480dp. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① Amount entry rules
+
+- **State:** Add · Amount
+- **Concern:** rule · edge case
+- **Requirement:** REQ-LOG-1 R4
+- **What happens:**
+  - When a third decimal is typed → ignored.
+  - When the value would exceed 999,999,999.99 → the last digit is ignored.
+  - When the amount is wider than the area → the font scales down to 28sp, then clips from the left with the decimals kept visible.
+  - When the home currency has no decimals (e.g. JPY) → the decimal key is hidden.
+- **Not shown in the design because:** Limits depend on input.
+- **Open question:** Q: JPY/0-decimal currencies vs the two-decimals rule.
+
+#### ② Quick commit
+
+- **State:** Add · Amount
+- **Concern:** behaviour
+- **Requirement:** REQ-LOG-1 R2, R12
+- **What happens:**
+  - When Save is tapped with a valid amount → the expense is saved with the highlighted category and the screen returns to where Add was opened; the new entry shows without refresh.
+  - Save and Next are disabled at 0 and announce why to screen readers.
+- **Not shown in the design because:** Result and destination happen after the tap.
+- **Open question:** Q2: default category = last used.
+
+#### ③ Zero validation
+
+- **State:** Add · $0 validation
+- **Concern:** rule
+- **Requirement:** REQ-LOG-1 R3
+- **What happens:**
+  - When the amount is 0 and Save/Next is tapped → this message shows and is announced; it clears as soon as the amount > 0.
+- **Not shown in the design because:** Shown here, but the trigger (tapping a disabled action) is not.
+
+#### ④ Date and time
+
+- **State:** Add · Date & time
+- **Concern:** rule · edge case
+- **Requirement:** REQ-LOG-1 R8
+- **What happens:**
+  - When Apply is tapped → Details shows the date/time and the entry regroups under that day.
+  - Future dates are not selectable; times follow the device 12/24-hour setting; midnight is 12:00 AM.
+- **Not shown in the design because:** Defaults, future-date rule and locale format are not drawn.
+- **Open question:** Q1: block future dates.
+
+#### ⑤ Many categories
+
+- **State:** Add · Many categories
+- **Concern:** behaviour
+- **Requirement:** REQ-LOG-1 R6
+- **What happens:**
+  - When there are more categories than fit → the row scrolls horizontally with an edge fade; the count and "Swipe for more" hint stay visible; the selected chip scrolls into view.
+  - With TalkBack the row exposes each chip as a radio in a group.
+- **Not shown in the design because:** Scrolling and fade are motion.
+
+#### ⑥ Manual exchange rate
+
+- **State:** Add · Foreign currency
+- **Concern:** rule · privacy
+- **Requirement:** REQ-LOG-1 R9, R10
+- **What happens:**
+  - When the rate is edited → "Counts as" updates live: amount × rate, rounded half-up to 2 decimals; rate must be > 0, max 4 decimals; Save is disabled otherwise.
+  - The rate is stored with the entry and is never fetched online.
+- **Not shown in the design because:** Validation and rounding are not visible.
+
+#### ⑦ Note cap
+
+- **State:** Add · Details
+- **Concern:** rule
+- **Requirement:** REQ-LOG-1 R7
+- **What happens:**
+  - When 200 characters are reached → input stops; the counter turns to the warning colour from 180.
+  - The event tag field appears only when an active event exists; leaving Details with edits keeps a draft restored on next launch.
+- **Not shown in the design because:** Cap, tag visibility and drafts happen over time.
+
+<!-- v2-redesign:end -->

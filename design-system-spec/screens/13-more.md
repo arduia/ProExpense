@@ -234,3 +234,121 @@ Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.pn
   a later "on" never starts before the earlier "off" (token deletion) finishes.
 - **Not shown in the design because:** background work with no visible state.
 
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| More | ![](../screenshots/screens/v2/More-C1-TogglesFirst-light.png) | ![](../screenshots/screens/v2/More-C1-TogglesFirst-dark.png) | ![](../screenshots/screens/v2/More-C1-TogglesFirst-annotated.png) |
+| More · Currency | ![](../screenshots/screens/v2/More-Currency-light.png) | ![](../screenshots/screens/v2/More-Currency-dark.png) | ![](../screenshots/screens/v2/More-Currency-annotated.png) |
+| More · Language | ![](../screenshots/screens/v2/More-Language-light.png) | ![](../screenshots/screens/v2/More-Language-dark.png) | — |
+| More · Theme | ![](../screenshots/screens/v2/More-Theme-light.png) | ![](../screenshots/screens/v2/More-Theme-dark.png) | — |
+| More · Google Drive Sync | ![](../screenshots/screens/v2/More-Sync-light.png) | ![](../screenshots/screens/v2/More-Sync-dark.png) | ![](../screenshots/screens/v2/More-Sync-annotated.png) |
+| More · Import picked | ![](../screenshots/screens/v2/More-Import-light.png) | ![](../screenshots/screens/v2/More-Import-dark.png) | ![](../screenshots/screens/v2/More-Import-annotated.png) |
+| More · Clear data | ![](../screenshots/screens/v2/More-Clear-light.png) | ![](../screenshots/screens/v2/More-Clear-dark.png) | ![](../screenshots/screens/v2/More-Clear-annotated.png) |
+| Data export | ![](../screenshots/screens/v2/Data-Export-light.png) | ![](../screenshots/screens/v2/Data-Export-dark.png) | ![](../screenshots/screens/v2/Data-Export-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Hub scrolls under the header; sub-screens scroll with primary actions pinned. |
+| Compact 360×640 | Tool grid 3 → 2 columns; switch rows keep one line with subtitle ellipsis. |
+| Font 200% | Tool grid 1 column; switch rows wrap subtitle to 2 lines; row height grows. |
+| Long content / localisation | Subtitles up to 2 lines; account email ellipsises in the middle. |
+| Expanded / landscape | Tablet: two columns (switches + tools | preferences). |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① PIN lock row
+
+- **State:** More
+- **Concern:** behaviour · privacy
+- **Requirement:** REQ-MORE-1 R3
+- **What happens:**
+  - When turned on → PIN setup opens; if cancelled the switch returns to off.
+  - When turned off → the current PIN is requested first; wrong PIN keeps it on.
+- **Not shown in the design because:** Flow and cancel behaviour.
+
+#### ② Drive sync row
+
+- **State:** More
+- **Concern:** behaviour · privacy
+- **Requirement:** REQ-MORE-1 R4
+- **What happens:**
+  - The row opens the Sync screen and is not a bare switch; nothing is sent to Google until the user connects.
+  - The row subtitle reflects the state: Not connected, Syncing…, Synced {time}, Sync failed.
+- **Not shown in the design because:** State and privacy guarantee.
+
+#### ③ Notifications row
+
+- **State:** More
+- **Concern:** behaviour · failure
+- **Requirement:** REQ-MORE-1 R5, REQ-NOTIF-1
+- **What happens:**
+  - Turning it on requests the permission on Android 13+; if denied the switch stays off and the message "Allow notifications in system settings…" shows.
+  - Subtitle must not promise reminders the app does not send.
+- **Not shown in the design because:** Permission flow and copy rule.
+- **Open question:** Q1: copy.
+
+#### ④ Currency change
+
+- **State:** More · Currency
+- **Concern:** rule
+- **Requirement:** REQ-MORE-1 R8
+- **What happens:**
+  - Save is disabled until the choice differs; saving changes the home currency for new entries and display; existing entries keep their stored currency and conversion.
+- **Not shown in the design because:** Data effects are not visible.
+- **Open question:** Q2.
+
+#### ⑤ Disconnect
+
+- **State:** More · Google Drive Sync
+- **Concern:** behaviour · failure
+- **Requirement:** REQ-MORE-1 R11
+- **What happens:**
+  - When Disconnect is tapped → a confirm explains local data stays; confirming stops syncing and leaves the Drive folder untouched.
+  - If Sync now fails → the row shows Sync failed with Retry; no data is lost.
+- **Not shown in the design because:** Confirmation and failure state.
+
+#### ⑥ Import
+
+- **State:** More · Import picked
+- **Concern:** failure · privacy
+- **Requirement:** REQ-MORE-1 R12, REQ-IE-1 R5, R6
+- **What happens:**
+  - The file is parsed on this device; invalid rows are listed and nothing is written when blocking errors exist.
+  - While importing → a progress indicator and the button disabled; completion shows "42 records imported" and returns to More.
+- **Not shown in the design because:** Failure, progress and privacy are not shown.
+- **Open question:** REQ-IE-1 Q1/Q2.
+
+#### ⑦ Clear data
+
+- **State:** More · Clear data
+- **Concern:** behaviour · failure
+- **Requirement:** REQ-MORE-1 R13
+- **What happens:**
+  - When confirmed → every record, category, event, debt and split is removed, the PIN stays, and the app returns to first-run routing.
+  - Delete all data is a separate tap from the screen entry; Cancel and system back both leave data untouched.
+- **Not shown in the design because:** Irreversible effect and exits.
+
+#### ⑧ Export password
+
+- **State:** Data export
+- **Concern:** privacy · rule
+- **Requirement:** REQ-IE-1 R2, R3
+- **What happens:**
+  - An empty password exports an unencrypted file; with a password the zip is encrypted; the password is never stored or logged.
+  - The file goes to the system share sheet only — nothing is uploaded.
+- **Not shown in the design because:** Privacy rules.
+
+<!-- v2-redesign:end -->

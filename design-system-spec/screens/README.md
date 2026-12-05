@@ -48,3 +48,5 @@ sit beside the state images in `../screenshots/screens/`.
 | 16 | [Notifications](16-notifications.md) | Home · inbox | 2 (× light/dark) |
 
 _17 screens · 60 states & edge cases total._
+
+**v2 redesign.** Each screen spec ends with a *v2 redesign (Blue Banking)* section (states in light/dark, scrolling and stress behaviour, numbered annotations) drafted from `docs/product_requirements/`; images are in `../screenshots/screens/v2/`. Design report: `docs/work/feature-screen-redesigns--01J6dvJN/design/design-report.md`.

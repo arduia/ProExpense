@@ -199,3 +199,88 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+<!-- v2-redesign:start -->
+
+## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+
+> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+
+### States (light · dark · annotated)
+
+| State | Light | Dark | Annotated |
+|---|---|---|---|
+| Split a bill | ![](../screenshots/screens/v2/Shared-Costs-light.png) | ![](../screenshots/screens/v2/Shared-Costs-dark.png) | ![](../screenshots/screens/v2/Shared-Costs-annotated.png) |
+| Split summary | ![](../screenshots/screens/v2/Shared-Summary-light.png) | ![](../screenshots/screens/v2/Shared-Summary-dark.png) | ![](../screenshots/screens/v2/Shared-Summary-annotated.png) |
+| Split · Edit person | ![](../screenshots/screens/v2/Shared-EditPerson-light.png) | ![](../screenshots/screens/v2/Shared-EditPerson-dark.png) | ![](../screenshots/screens/v2/Shared-EditPerson-annotated.png) |
+| Shared costs · history | ![](../screenshots/screens/v2/Shared-History-light.png) | ![](../screenshots/screens/v2/Shared-History-dark.png) | — |
+| Split · Actions sheet | ![](../screenshots/screens/v2/Shared-Actions-light.png) | ![](../screenshots/screens/v2/Shared-Actions-dark.png) | ![](../screenshots/screens/v2/Shared-Actions-annotated.png) |
+
+### Scrolling and stress behaviour
+
+Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
+
+| Variant | Behaviour |
+|---|---|
+| Scroll / pinned | Amount step: keypad pinned; Summary: person list scrolls, **Save split** pinned; Edit person: keypad pinned. |
+| Compact 360×640 | People stepper and total stay above the keypad; summary list scrolls with 4+ people. |
+| Font 200% | Rows stack name above share; Save split full width. |
+| Long content / localisation | Person names ellipsise at 16 chars (30 max); 10 people scroll; titles ellipsise at 28. |
+| Expanded / landscape | Two panes: inputs left, summary right. |
+
+### Annotations
+
+Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+
+#### ① People stepper
+
+- **State:** Split a bill
+- **Concern:** rule
+- **Requirement:** REQ-SHC-1 R1
+- **What happens:**
+  - Bounds 2–10 including You; − disabled at 2, + disabled at 10; changing people after entering names keeps the names of those who remain.
+- **Not shown in the design because:** Bounds and what is kept.
+- **Open question:** Q3: limits.
+
+#### ② Equal split rounding
+
+- **State:** Split summary
+- **Concern:** rule · edge case
+- **Requirement:** REQ-SHC-1 R2
+- **What happens:**
+  - Shares are rounded down to cents and the leftover cents go to the first person(s), so the shares always add up exactly to the total (e.g. $100 / 3 → 33.34, 33.33, 33.33).
+- **Not shown in the design because:** Rounding rule.
+
+#### ③ Also record as an expense
+
+- **State:** Split summary
+- **Concern:** behaviour
+- **Requirement:** REQ-SHC-1 R6, Q1
+- **What happens:**
+  - When on → saving also creates one expense for the whole total, linked to the split.
+  - It is mutually exclusive with Save to Journal on the same split.
+- **Not shown in the design because:** Creates a record behind the scenes.
+- **Open question:** Q1: total vs your share.
+
+#### ④ Custom share
+
+- **State:** Split · Edit person
+- **Concern:** state · rule
+- **Requirement:** REQ-SHC-1 R3, R4
+- **What happens:**
+  - When any share is edited → the split becomes custom and the other shares do not move; Done is disabled until the shares sum to the total and shows the difference.
+  - Names are optional (placeholder "Person 2").
+- **Not shown in the design because:** Balancing rule.
+
+#### ⑤ Save to Journal
+
+- **State:** Split · Actions sheet
+- **Concern:** behaviour
+- **Requirement:** REQ-SHC-1 R9, R10
+- **What happens:**
+  - Records only **your share** as one expense, once; afterwards the row shows "Saved to Journal" and links to it.
+  - Delete split asks for confirmation and keeps already-saved Journal entries.
+- **Not shown in the design because:** One-time effect and its aftermath.
+- **Open question:** Q1, Q2.
+
+<!-- v2-redesign:end -->
