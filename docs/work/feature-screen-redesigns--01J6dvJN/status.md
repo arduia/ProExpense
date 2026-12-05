@@ -59,7 +59,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 Refine the next screen with the user on the canvas; implement Home once the pace-calculation decisions are made.
 
-- [x] More screen design refined and marked stable (1 board, page "More (stable)")
+- [ ] More reopened: toggles and grid layout removed, 5 new alternatives (N1 to N4) on page "More alternatives", waiting for a pick
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned
 - [x] Journal search cut-off fixed (taller band, spacing) and republished
 - [ ] Splash: 4 alternatives on page "Splash alternatives", waiting for a pick
