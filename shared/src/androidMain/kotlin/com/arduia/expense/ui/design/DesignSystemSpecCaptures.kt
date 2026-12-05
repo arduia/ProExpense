@@ -242,7 +242,7 @@ fun SpecValidationCapture() {
                                 fontSize = 22.sp,
                                 fontFamily = typography.amountFamily,
                             ).toSpanStyle()
-                            .copy(color = colors.primary),
+                            .copy(color = colors.primaryText),
                     ) {
                         append("$")
                     }
@@ -263,7 +263,7 @@ fun SpecValidationCapture() {
         Text(
             text = "Amount must be greater than $0",
             style = typography.caption,
-            color = colors.primary,
+            color = colors.primaryText,
             modifier = Modifier.padding(top = 4.dp),
         )
     }

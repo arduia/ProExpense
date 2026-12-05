@@ -70,9 +70,8 @@
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun QuickAccessPickerRow( tile: QuickAccessTileType, checked: Boolean, onClick: () -&gt; Unit, showMoveControls: Boolean, canMoveUp: Boolean, canMoveDown: Boolean, onMoveUp: () -&gt; Unit, onMoveDown: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — customize sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashFooter(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashLoadingDots( reduceMotion: Boolean, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashLogoMark( scale: Float, alpha: Float, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashAccentLine(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashTitle()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>FunctionNaming:UiCatalogScreen.kt$@Composable fun UiCatalogScreen(modifier: Modifier = Modifier)</ID>
@@ -108,8 +107,6 @@
     <ID>MagicNumber:HandoffPreviewData.kt$8090f</ID>
     <ID>MagicNumber:HandoffPreviewData.kt$900f</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
-    <ID>MagicNumber:SplashScreen.kt$0.45f</ID>
-    <ID>MagicNumber:SplashScreen.kt$0.75f</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
     <ID>MaxLineLength:ExpenseApp.kt$it.recordedAtEpochMillis &gt;= monthStart.timeInMillis &amp;&amp; it.recordedAtEpochMillis &lt; monthEnd.timeInMillis</ID>
     <ID>MaxLineLength:MoreFlow.kt$AmountInput.formatMoney(money.amount.valueInCents, currencySymbol(homeCurrencyCode.code))</ID>

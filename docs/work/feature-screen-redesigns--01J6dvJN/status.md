@@ -4,10 +4,10 @@ base: refactor/v2-migration
 session: 01J6dvJNwi8M3afyru1Ed9z9
 session_url: https://claude.ai/code/session_01J6dvJNwi8M3afyru1Ed9z9
 continues: none
-state: planning
+state: implementing
 created: 2026-12-05T09:08Z
-updated: 2026-12-05T09:08Z
-last_commit: none
+updated: 2026-12-05T16:00Z
+last_commit: 41c514cd
 ---
 
 # Status — feature/screen-redesigns
@@ -17,7 +17,7 @@ last_commit: none
 
 ## Session summary
 
-Goal: align the app with the Pro Expense design artifacts and plan the screen redesign. Done: surveyed the three artifacts (design canvas, screen review, Notifications) and added 25 core-flow boards, with the review fixes built in, to the design canvas (private artifact, canvas rows below the original 36). Next: choose redesign scope and write the plan.
+Goal: implement the refined screen designs in the app, phase by phase (plan in implementation.md, approved 2026-12-05). Done: design refinement and review (pushed at 41c514cd); Phase 0+1 — accessible colour tokens (primary fill, primaryText, dangerFill), 12sp text floor, 48dp targets, stable Splash, nav label Events, SpendPace domain logic for Home. Next: Phase 2, Home.
 
 ## Gate results
 
@@ -25,18 +25,18 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
-| 1 | Scope & branch settled | 🔄 | branch `feature/screen-redesigns` from `refactor/v2-migration`; redesign scope pending |
-| 2 | Codebase explored | ⬜ | |
-| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
-| 2.25 | Toolchain ready | ⬜ | |
-| 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
-| 3.1 | Canvas render-and-compare | ⬜ | |
-| 4 | Tests written first | ⬜ | |
-| 4.5 | PRD / user-story audit | ⬜ | |
-| 5 | Implemented | ⬜ | |
-| 6 | Verified in-session | ⬜ | |
-| 7 | Pushed | ⬜ | |
+| 1 | Scope & branch settled | ✅ | branch `feature/screen-redesigns`; 11-phase plan approved (implementation.md) |
+| 2 | Codebase explored | ✅ | theme tokens, design components, Splash, Home, ExpenseApp home wiring read |
+| 2.1 | Compose spec skill (spec-driven UI) | ✅ | design-spec-to-compose followed; canvas boards are the spec |
+| 2.25 | Toolchain ready | ✅ | SDK at android-sdk/ (SessionStart hook); Gradle resolves (Maven 429s retried) |
+| 2.5 | External APIs confirmed | ✅ | no new dependency |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | Phase 0+1 planning pass run; Phase 2 pass pending |
+| 3.1 | Canvas render-and-compare | 🔄 | Splash: rendered A-Splash vs Roborazzi, content lift fixed; Onboarding/Profile match |
+| 4 | Tests written first | 🔄 | SpendPaceTest (8), ProDesignTokensTest contrast + dangerFill tests |
+| 4.5 | PRD / user-story audit | 🔄 | US-HOME-5 created first; SpendPaceTest traced to its scenarios |
+| 5 | Implemented | 🔄 | Phase 0+1 done; Phases 2–10 to go |
+| 6 | Verified in-session | 🔄 | Phase 0+1: `./gradlew verifyAll` BUILD SUCCESSFUL; post-implementation auditor: 3 findings fixed (dark danger fill contrast on Danger button and swipe-delete; Splash stress tests added) |
+| 7 | Pushed | 🔄 | per phase |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
@@ -47,9 +47,9 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 - [x] Home screen design refined and marked stable (4 boards, page "Home (stable)")
 - [x] Journal screen design refined and marked stable (8 boards, page "Journal (stable)", search flow completed)
 - [x] Events screen design refined and marked stable (11 boards, page "Events (stable)")
-- [ ] Refine remaining screens, one at a time, then implement stable screens
-- [ ] Settle Home pace-calculation decisions (see implementation.md)
-- [ ] Shared components first, then logging flow, then per-screen fixes
+- [x] Phase 0+1: tokens, shared components, Splash, Onboarding/Profile token pass
+- [ ] Phase 2: Home (ring, week, pace, why, no-budget, set budget)
+- [ ] Phases 3–10: Add expense, Journal, Events, Debt, Shared costs, Categories/Reports, More, PIN
 
 ## Blockers and open questions
 
@@ -57,7 +57,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Refine the next screen with the user on the canvas; implement Home once the pace-calculation decisions are made.
+Implement Phase 2 (Home).
 
 - [x] More screen design refined and marked stable (1 board, page "More (stable)")
 - [x] Pages "All screens" and "All screens (dark)" added (72 boards each); old gradient header aligned

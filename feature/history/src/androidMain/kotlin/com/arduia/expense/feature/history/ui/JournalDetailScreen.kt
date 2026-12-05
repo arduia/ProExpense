@@ -117,7 +117,7 @@ fun JournalDetailScreen(
                 Text(
                     text = state.categoryLabel,
                     style = typography.eyebrow,
-                    color = colors.primary,
+                    color = colors.primaryText,
                 )
                 Text(
                     text = state.amountLabel,

@@ -44,9 +44,23 @@ Open product decisions to settle before coding the Home logic: how safe-per-day 
 
 ## Plan
 
-Approved by the user: {{FILL}} (date, and what was approved)
+Approved by the user: 2026-12-05 — implement all new and updated screens in 11 phases, starting with Phase 0; implementation model Opus.
 
-{{FILL}} Ordered steps, in dependency order.
+Ordered steps, in dependency order. Each phase: previews per state, Roborazzi baselines, `./gradlew verifyAll`, `compose-product-auditor` post-implementation pass, canvas render-and-compare, commit + push.
+
+0. Tokens and shared components — accessible colours (`#0277BD` fill, `#0269A4` text, `#616161` muted, status colours), 12sp text floor, 48dp tap targets (`shared/.../ui/theme`, `ui/design`).
+1. Splash (stable wide-line), Onboarding, Profile Setup.
+2. Home (stable pace layout) + Home without budget + Monthly budget.
+3. Add expense — amount decimals follow currency minor units.
+4. Journal (week strip, search, filters, date range, empty states) + Journal Detail.
+5. Events (ring grid list, detail, create, empty, over, closed).
+6. Debt tracker.
+7. Shared costs (+ empty history).
+8. Categories (+ delete confirm) and Reports (week/month, month selector).
+9. More (toggles first, sync syncing/failed, import progress/error, export error).
+10. PIN (setup, entry, wrong, locked, forgot, verify before change/disable, reset app).
+
+Open product questions use the documented defaults until the user answers: safe-per-day = left ÷ days remaining after today, recomputed live; Events detail = D1 hero ring with daily bars below; PIN length 4; split save semantics as REQ-SHC-1 default.
 
 ## Design and decisions
 

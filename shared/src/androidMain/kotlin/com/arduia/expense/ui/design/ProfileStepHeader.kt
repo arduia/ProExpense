@@ -57,7 +57,7 @@ fun ProfileStepHeader(
             Text(
                 text = eyebrow,
                 style = typography.eyebrow,
-                color = colors.primary,
+                color = colors.primaryText,
             )
             Text(
                 text = title,

@@ -301,15 +301,15 @@ val ProDefaultTypography =
         caption =
             TextStyle(
                 fontFamily = ManropeFamily,
-                fontSize = 11.5.sp,
-                lineHeight = proLineHeight(11.5f, 1.4f),
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.4f),
                 fontWeight = FontWeight.Normal,
             ),
         captionMedium =
             TextStyle(
                 fontFamily = ManropeFamily,
-                fontSize = 11.5.sp,
-                lineHeight = proLineHeight(11.5f, 1.4f),
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.4f),
                 fontWeight = FontWeight.Medium,
             ),
         chipLabel =
@@ -329,8 +329,8 @@ val ProDefaultTypography =
         eyebrow =
             TextStyle(
                 fontFamily = GeistMonoFamily,
-                fontSize = 11.sp,
-                lineHeight = proLineHeight(11f, 1.3f),
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.3f),
                 letterSpacing = 0.12.em,
                 fontWeight = FontWeight.SemiBold,
             ),
@@ -369,8 +369,8 @@ val ProDefaultTypography =
         navLabel =
             TextStyle(
                 fontFamily = PromptFamily,
-                fontSize = 10.5.sp,
-                lineHeight = proLineHeight(10.5f, 1.2f),
+                fontSize = 12.sp,
+                lineHeight = proLineHeight(12f, 1.2f),
                 letterSpacing = 0.01.em,
                 fontWeight = FontWeight.Medium,
             ),

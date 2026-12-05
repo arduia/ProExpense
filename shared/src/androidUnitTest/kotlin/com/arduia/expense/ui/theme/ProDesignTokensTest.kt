@@ -2,6 +2,7 @@ package com.arduia.expense.ui.theme
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -16,8 +17,41 @@ import org.junit.Test
 @OptIn(ExperimentalTextApi::class, ExperimentalComposeUiApi::class)
 class ProDesignTokensTest {
     @Test
-    fun primary_semantic_color_matches_handoff() {
-        assertEquals(Color(0xFF039BE5), ProLightColors.primary)
+    fun primary_fill_is_accessible_blue_from_design_review() {
+        assertEquals(Color(0xFF0277BD), ProLightColors.primary)
+        assertEquals(Color(0xFF0269A4), ProLightColors.primaryText)
+        assertEquals(Color(0xFF4FC3F7), ProDarkColors.primaryText)
+    }
+
+    @Test
+    fun text_colors_meet_aa_contrast_on_paper_and_surface() {
+        for (c in listOf(ProLightColors, ProDarkColors)) {
+            val texts =
+                listOf(c.onSurface, c.onSurfaceVariant, c.onSurfaceMuted, c.primaryText, c.navInactive, c.success, c.danger)
+            for (fg in texts) {
+                for (bg in listOf(c.paper, c.surface)) {
+                    assertTrue("$fg on $bg is ${contrast(fg, bg)}", contrast(fg, bg) >= 4.5f)
+                }
+            }
+        }
+        assertTrue(contrast(ProLightColors.onPrimary, ProLightColors.primary) >= 4.5f)
+        assertTrue(contrast(ProDarkColors.onPrimary, ProDarkColors.primary) >= 4.5f)
+    }
+
+    @Test
+    fun danger_fill_keeps_white_label_readable_in_both_themes() {
+        for (c in listOf(ProLightColors, ProDarkColors)) {
+            assertTrue(contrast(c.onPrimaryWarm, c.dangerFill) >= 4.5f)
+        }
+    }
+
+    private fun contrast(
+        a: Color,
+        b: Color,
+    ): Float {
+        val la = a.luminance() + 0.05f
+        val lb = b.luminance() + 0.05f
+        return maxOf(la, lb) / minOf(la, lb)
     }
 
     @Test
@@ -26,22 +60,23 @@ class ProDesignTokensTest {
     }
 
     @Test
-    fun nav_inactive_matches_blue_banking_muted() {
-        assertEquals(ProLightColors.muted, ProLightColors.navInactive)
+    fun nav_inactive_matches_muted_text() {
+        assertEquals(ProLightColors.onSurfaceMuted, ProLightColors.navInactive)
+        assertEquals(ProDarkColors.onSurfaceMuted, ProDarkColors.navInactive)
     }
 
     @Test
     fun dark_palette_uses_navy_tinted_surfaces() {
         assertEquals(Color(0xFF0D1622), ProDarkColors.paper)
         assertEquals(Color(0xFF18232F), ProDarkColors.surface)
-        assertEquals(Color(0xFF2BA9E8), ProDarkColors.primary)
+        assertEquals(Color(0xFF0277BD), ProDarkColors.primary)
         assertEquals(Color(0xFFF2F6FB), ProDarkColors.onSurface)
     }
 
     @Test
     fun highlight_family_matches_blue_banking_gold() {
         assertEquals(Color(0xFFF2B33D), ProLightColors.highlight)
-        assertEquals(Color(0xFFB97D13), ProLightColors.highlightDeep)
+        assertEquals(Color(0xFF8A5A00), ProLightColors.highlightDeep)
     }
 
     @Test
@@ -194,9 +229,9 @@ class ProDesignTokensTest {
     }
 
     @Test
-    fun nav_label_uses_prompt_at_10_5sp() {
+    fun nav_label_uses_prompt_at_12sp_minimum() {
         assertEquals(ProDefaultTypography.amountFamily, ProDefaultTypography.navLabel.fontFamily)
-        assertEquals(10.5f, ProDefaultTypography.navLabel.fontSize.value)
+        assertEquals(12f, ProDefaultTypography.navLabel.fontSize.value)
         assertEquals(0.01.em, ProDefaultTypography.navLabel.letterSpacing)
         assertEquals(FontWeight.Medium, ProDefaultTypography.navLabel.fontWeight)
     }

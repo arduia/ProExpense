@@ -132,8 +132,6 @@
     <string name="recent">最近</string>
     <string name="okay">好的</string>
     <string name="repeat_entry">重复输入</string>
-    <string name="splash_footer_badge">离线 · 隐私 · 无需账号</string>
-    <string name="splash_version">v%1$s</string>
     <string name="home_event_remaining_percent">%1$d%%</string>
     <string name="notifications_empty_title">暂无通知</string>
     <string name="notifications_empty_body">需要你关注的内容会显示在这里。</string>

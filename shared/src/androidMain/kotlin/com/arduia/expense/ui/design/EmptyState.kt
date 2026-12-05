@@ -68,7 +68,7 @@ fun EmptyStateIllustration(modifier: Modifier = Modifier) {
         drawPath(walletPath, color = colors.onSurface, style = Stroke(width = 2.2f * s, cap = StrokeCap.Round))
 
         drawRoundRect(
-            color = colors.primary,
+            color = colors.primaryText,
             topLeft = pt(96f, 68f),
             size = Size(34f * sx, 24f * sy),
             cornerRadius = CornerRadius(6f * s, 6f * s),
@@ -83,7 +83,7 @@ fun EmptyStateIllustration(modifier: Modifier = Modifier) {
             style = Stroke(width = 2f * s),
         )
         drawLine(
-            color = colors.primary,
+            color = colors.primaryText,
             start = pt(90f, 28f),
             end = pt(90f, 40f),
             strokeWidth = 2f * s,

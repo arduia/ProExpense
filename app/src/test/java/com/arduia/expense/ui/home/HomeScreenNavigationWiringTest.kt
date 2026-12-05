@@ -118,7 +118,7 @@ class HomeScreenNavigationWiringTest {
         rule.onNodeWithText("Reports").performClick()
         rule.onNodeWithText("Debt").performClick()
         rule.onNodeWithText("Split").performClick()
-        rule.onNodeWithText("Goals").performClick()
+        rule.onNodeWithText("Events").performClick()
 
         assert(reportsCalls == 1 && debtCalls == 1 && splitCalls == 1 && eventsCalls == 1) {
             "Expected each tile to fire its own callback exactly once, got " +

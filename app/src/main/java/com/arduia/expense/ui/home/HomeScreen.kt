@@ -826,7 +826,7 @@ private fun HomeRecentHeader(
             text = stringResource(R.string.see_all),
             onClick = onSeeAll,
             style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-            color = colors.primary,
+            color = colors.primaryText,
         )
     }
 }

@@ -206,7 +206,7 @@ private fun EventNewOnGradientButton(
         Text(
             text = stringResource(R.string.event_new),
             style = typography.bodySemiBold,
-            color = colors.primary,
+            color = colors.primaryText,
         )
     }
 }

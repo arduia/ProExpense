@@ -50,7 +50,7 @@ existing spending-only header (US-HOME-1 S1).
 | R8 | For a day over pace, a "why" affordance shall expand a callout naming the day's biggest entry — "{note or category} {amount} is {n}% of today" — and re-sort that day's list biggest-first with a "Biggest first" label. Collapsing restores time order. |
 | R9 | The entries list below shall show the selected day's entries (note or category, category, time, signed amount), most recent first; an empty selected day shows "Nothing logged" with an add action *(wording as Journal empty day, REQ-HIS-1 R11)*. |
 | R10 | Every amount on Home shall use the home currency's minor units (or whole units only where R1/R2 say so) in the home currency, and a day's total shall equal the sum of its listed entries. |
-| R11 | Quick-access tiles shall keep their destinations: Goals, Reports, Debt list, Split → New Split; Goals opens Events (budget tracker). |
+| R11 | Quick-access tiles shall keep their destinations: Events, Reports, Debt list, Split → New Split; Events opens the event budget tracker. |
 | R12 | Editing, adding or deleting an entry from any screen shall update the ring, week chart, pace line and list without a manual refresh. |
 
 ## Cases

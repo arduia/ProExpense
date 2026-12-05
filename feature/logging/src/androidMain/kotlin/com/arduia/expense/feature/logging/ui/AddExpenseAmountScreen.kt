@@ -83,7 +83,7 @@ fun AddExpenseAmountScreen(
                     text = state.currencyCode,
                     onClick = onOpenCurrencySheet,
                     style = ProExpenseTheme.typography.eyebrow,
-                    color = colors.primary,
+                    color = colors.primaryText,
                     trailing = {
                         ProIcon(
                             glyph = ProIconGlyph.ChevronDown,

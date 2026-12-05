@@ -131,9 +131,7 @@
     <string name="repeat_entry">Repeat Entry</string>
 
     <!-- First launch / onboarding -->
-    <string name="splash_tagline">Your finance notebook</string>
-    <string name="splash_footer_badge">OFFLINE · PRIVATE · NO ACCOUNT</string>
-    <string name="splash_version">v%1$s</string>
+    <string name="splash_tagline">Your private money notebook</string>
     <string name="journal_empty">No records yet — tap + to log your first expense</string>
     <string name="pin_change_title">Change your PIN</string>
     <string name="shared_history">History</string>
@@ -167,7 +165,7 @@
     <string name="quick_access_reports">Reports</string>
     <string name="quick_access_debt">Debt</string>
     <string name="quick_access_split">Split</string>
-    <string name="quick_access_events">Goals</string>
+    <string name="quick_access_events">Events</string>
     <string name="quick_access_customize_title">Customize quick access</string>
     <string name="quick_access_customize_hint">Choose which shortcuts to show on Home and reorder them</string>
     <string name="quick_access_move_up">Move up</string>

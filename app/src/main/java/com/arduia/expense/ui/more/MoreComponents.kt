@@ -86,7 +86,7 @@ fun MoreProfileCard(
             Text(
                 text = profile.initial,
                 style = typography.bodySemiBold.centeredGlyph(),
-                color = colors.primary,
+                color = colors.primaryText,
                 textAlign = TextAlign.Center,
             )
         }

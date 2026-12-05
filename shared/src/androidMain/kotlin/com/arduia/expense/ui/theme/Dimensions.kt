@@ -129,8 +129,8 @@ val ProDefaultDimens =
         space44 = 44.dp,
         buttonFilledHeight = 52.dp,
         buttonOutlinedHeight = 48.dp,
-        buttonSmallHeight = 36.dp,
-        backButtonRound = 40.dp,
+        buttonSmallHeight = 48.dp,
+        backButtonRound = 48.dp,
         buttonSm =
             ProButtonSize(
                 height = 36.dp,

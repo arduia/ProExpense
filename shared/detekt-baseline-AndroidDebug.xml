@@ -293,6 +293,8 @@
     <ID>MagicNumber:Color.kt$0xFF000000</ID>
     <ID>MagicNumber:Color.kt$0xFF01579B</ID>
     <ID>MagicNumber:Color.kt$0xFF015D9F</ID>
+    <ID>MagicNumber:Color.kt$0xFF0269A4</ID>
+    <ID>MagicNumber:Color.kt$0xFF0277BD</ID>
     <ID>MagicNumber:Color.kt$0xFF0288D1</ID>
     <ID>MagicNumber:Color.kt$0xFF0293DC</ID>
     <ID>MagicNumber:Color.kt$0xFF039BE5</ID>
@@ -311,22 +313,27 @@
     <ID>MagicNumber:Color.kt$0xFF223140</ID>
     <ID>MagicNumber:Color.kt$0xFF2BA9E8</ID>
     <ID>MagicNumber:Color.kt$0xFF2E3A47</ID>
+    <ID>MagicNumber:Color.kt$0xFF2E7D32</ID>
     <ID>MagicNumber:Color.kt$0xFF3D341B</ID>
     <ID>MagicNumber:Color.kt$0xFF424242</ID>
     <ID>MagicNumber:Color.kt$0xFF4CAF50</ID>
     <ID>MagicNumber:Color.kt$0xFF4FC3F7</ID>
     <ID>MagicNumber:Color.kt$0xFF5CC86A</ID>
+    <ID>MagicNumber:Color.kt$0xFF616161</ID>
     <ID>MagicNumber:Color.kt$0xFF66BB6A</ID>
-    <ID>MagicNumber:Color.kt$0xFF69768A</ID>
+    <ID>MagicNumber:Color.kt$0xFF6B6B6B</ID>
     <ID>MagicNumber:Color.kt$0xFF757575</ID>
     <ID>MagicNumber:Color.kt$0xFF7FD0F5</ID>
     <ID>MagicNumber:Color.kt$0xFF81C784</ID>
+    <ID>MagicNumber:Color.kt$0xFF8493A6</ID>
+    <ID>MagicNumber:Color.kt$0xFF8A5A00</ID>
     <ID>MagicNumber:Color.kt$0xFF8A97A7</ID>
     <ID>MagicNumber:Color.kt$0xFF9E9E9E</ID>
+    <ID>MagicNumber:Color.kt$0xFFB35400</ID>
     <ID>MagicNumber:Color.kt$0xFFB97D13</ID>
     <ID>MagicNumber:Color.kt$0xFFBDBDBD</ID>
     <ID>MagicNumber:Color.kt$0xFFC2CEDB</ID>
-    <ID>MagicNumber:Color.kt$0xFFC77F00</ID>
+    <ID>MagicNumber:Color.kt$0xFFC62828</ID>
     <ID>MagicNumber:Color.kt$0xFFDCEDC8</ID>
     <ID>MagicNumber:Color.kt$0xFFE0A030</ID>
     <ID>MagicNumber:Color.kt$0xFFE0E0E0</ID>
@@ -335,7 +342,6 @@
     <ID>MagicNumber:Color.kt$0xFFE6F4E7</ID>
     <ID>MagicNumber:Color.kt$0xFFEEEEEE</ID>
     <ID>MagicNumber:Color.kt$0xFFEF5350</ID>
-    <ID>MagicNumber:Color.kt$0xFFEF6C00</ID>
     <ID>MagicNumber:Color.kt$0xFFF0B84A</ID>
     <ID>MagicNumber:Color.kt$0xFFF0FAFF</ID>
     <ID>MagicNumber:Color.kt$0xFFF2B33D</ID>
@@ -533,9 +539,6 @@
     <ID>MagicNumber:Type.kt$1.3f</ID>
     <ID>MagicNumber:Type.kt$1.45f</ID>
     <ID>MagicNumber:Type.kt$1.4f</ID>
-    <ID>MagicNumber:Type.kt$10.5f</ID>
-    <ID>MagicNumber:Type.kt$11.5f</ID>
-    <ID>MagicNumber:Type.kt$11f</ID>
     <ID>MagicNumber:Type.kt$12.5f</ID>
     <ID>MagicNumber:Type.kt$12f</ID>
     <ID>MagicNumber:Type.kt$13f</ID>

@@ -176,7 +176,7 @@ fun ProfileSetupScreenContent(
                     Text(
                         text = stringResource(R.string.profile_name_label),
                         style = typography.eyebrow,
-                        color = colors.primary,
+                        color = colors.primaryText,
                     )
                     ProfileNameField(
                         value = state.name,
@@ -299,7 +299,7 @@ private fun MoreCurrenciesButton(
             tint = colors.primary,
             size = dimens.iconInline,
         )
-        Text(text = text, style = typography.bodySemiBold, color = colors.primary)
+        Text(text = text, style = typography.bodySemiBold, color = colors.primaryText)
     }
 }
 

@@ -527,7 +527,7 @@ fun SharedCostPerPersonCard(
                         text = stringResource(R.string.shared_edit_action_label),
                         onClick = onHeaderEditClick,
                         style = typography.bodyMedium,
-                        color = colors.primary,
+                        color = colors.primaryText,
                         leading = {
                             ProIcon(
                                 glyph = ProIconGlyph.Edit,
@@ -548,7 +548,7 @@ fun SharedCostPerPersonCard(
             }
             BasicText(
                 text = headerAmount,
-                style = typography.displayAmount.copy(color = colors.primary),
+                style = typography.displayAmount.copy(color = colors.primaryText),
                 autoSize = headerAmountAutoSize,
                 maxLines = 1,
                 softWrap = false,
