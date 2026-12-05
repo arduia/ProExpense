@@ -40,6 +40,7 @@ include(":feature:eventbudget")
 include(":feature:reports")
 include(":feature:categories")
 include(":feature:onboarding")
+include(":feature:notifications")
 
 // Architecture-rule tests (Konsist) — see AGENTS.md dependency table
 include(":konsist-test")

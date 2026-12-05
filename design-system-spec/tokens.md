@@ -116,6 +116,7 @@ geometric, SemiBold). Load as Compose `FontFamily` from bundled static TTFs.
 | Chip label | Prompt | 12.5 / 1.3 | 0 | Medium 500 / SemiBold 600 (selected) |
 | Keypad key | Prompt | 21 / 1.0 | 0 | SemiBold 600 |
 | Body | Manrope | 13.5–14 / 1.4 | 0 | 400 / 500 / 600 |
+| Body compact | Manrope | 12.5 / 1.4 | 0 | 400 |
 | Caption | Manrope | 11.5 / 1.4 | 0 | 400 / 500 |
 | Button | Manrope | 14–14.5 / 1.4 | -0.005em | 600 |
 | Eyebrow / label | Geist Mono | 10.5–11 / 1.3 | 0.08–0.12em (uppercase) | 500 / 600 |

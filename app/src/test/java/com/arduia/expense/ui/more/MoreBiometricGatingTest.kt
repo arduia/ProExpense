@@ -20,6 +20,9 @@ import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.CurrencySettings
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.notifications.NotificationSettingsStore
+import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -66,6 +69,20 @@ class MoreBiometricGatingTest {
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single<SyncAccountRepository> { FakeSyncAccountRepository() }
+            single {
+                NotificationsController(
+                    store =
+                        object : NotificationSettingsStore {
+                            override fun isEnabled() = false
+
+                            override fun setEnabled(enabled: Boolean) = Unit
+                        },
+                    registration =
+                        object : PushRegistration {
+                            override suspend fun setActive(active: Boolean) = Unit
+                        },
+                )
+            }
         }
 
     private fun renderMoreFlow(pinConfigured: Boolean) {

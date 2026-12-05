@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_channel_general">General</string>
+    <string name="notifications_channel_reminders">Reminders</string>
+    <string name="notifications_channel_budget">Budget alerts</string>
+    <string name="notifications_channel_updates">Updates</string>
+</resources>

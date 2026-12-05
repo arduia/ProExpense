@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_channel_general">常规</string>
+    <string name="notifications_channel_reminders">提醒</string>
+    <string name="notifications_channel_budget">预算提醒</string>
+    <string name="notifications_channel_updates">更新</string>
+</resources>

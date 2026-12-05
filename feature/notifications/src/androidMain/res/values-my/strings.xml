@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_channel_general">အထွေထွေ</string>
+    <string name="notifications_channel_reminders">သတိပေးချက်များ</string>
+    <string name="notifications_channel_budget">ဘတ်ဂျက် သတိပေးချက်များ</string>
+    <string name="notifications_channel_updates">အပ်ဒိတ်များ</string>
+</resources>

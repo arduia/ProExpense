@@ -1,0 +1,1149 @@
+{
+  "title": "Opt-in Firebase Cloud Messaging push notifications with a rich, validated notification model",
+  "summary": "Adds a new KMP module, feature:notifications, that lets the user opt in (More → Notifications) to receive Firebase Cloud Messaging pushes. Nothing happens until they opt in: FCM auto-init is disabled, no token exists and no Firebase network call is made; Analytics is deactivated and Messaging is the only Firebase product. The committed google-services.json holds dummy values. Incoming payloads are parsed in commonMain into a validated PushNotification (category, priority, whitelisted destination, expiry, group, collapse key, silent flag, bounded extras), gated by NotificationPolicy (opt-in + permission), and posted on a per-category channel; tapping one opens the whitelisted screen. Product docs (AGENTS.md, philosophy, PRD) are amended for this opt-in exception, with requirements REQ-NOTIF-1/2 and designs TD-NOTIF-1/2.",
+  "files": {
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/PushNotification.kt": {
+      "summary": "Adds the raw PushPayload and the validated PushNotification model with category, priority and destination enums.",
+      "changes": [
+        "PushPayload (raw transport data) and PushNotification (validated: id, title, body, category, priority, destination, sentAt, expiresAt, groupKey, collapseKey, silent, extras).",
+        "Enums NotificationCategory (wire value, channel id, default priority), NotificationPriority, NotificationDestination (whitelist) with safe fromWire defaults. displayId = hash of collapse key, else id → newer message replaces older.",
+        "Traces to REQ-NOTIF-2 R2–R5.",
+        "Verified by PushNotificationParserTest."
+      ],
+      "critical": true,
+      "review": "Destination is a closed whitelist — a push can never open an arbitrary URL.",
+      "verdict": "ok",
+      "judgment": [
+        "Pure data plus enums with defaulting fromWire, so unknown wire values can't crash parsing.",
+        "Destination is a closed enum, so a payload can't deep-link to an arbitrary screen or URL.",
+        "displayId uses String.hashCode: a collision only replaces another notification, which is acceptable."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/PushNotificationParser.kt": {
+      "summary": "Parses untrusted payloads into a validated PushNotification, or rejects them as empty or expired.",
+      "changes": [
+        "Title/body from notification payload, else data; trimmed, capped 100/500; blank title → app name.",
+        "Unknown category/priority/destination → defaults. expires_at ≤ now → rejected; malformed ignored.",
+        "Group ≤ 64. silent only for \"true\".",
+        "Extras ≤ 10, key ≤ 40, value ≤ 200, reserved keys excluded.",
+        "Clock injected.",
+        "Traces to REQ-NOTIF-2 R1–R8.",
+        "Verified by PushNotificationParserTest (16)."
+      ],
+      "critical": true,
+      "review": "All input validation for untrusted push payloads lives here.",
+      "verdict": "ok",
+      "judgment": [
+        "All caps and rejections are covered 1-to-1 by the 16 parser tests (REQ-NOTIF-2 C1–C9).",
+        "Injected clock keeps expiry deterministic; a malformed expires_at is ignored, not rejected, which matches R6.",
+        "No JVM-only APIs (sortedBy instead of toSortedMap), so it compiles for iOS."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/NotificationPolicy.kt": {
+      "summary": "Decides Show or Drop: opt-in and permission first, then the parse result.",
+      "changes": [
+        "Opt-in and permission are checked before the parse result.",
+        "Traces to REQ-NOTIF-1 R9, REQ-NOTIF-2 R11.",
+        "Verified by NotificationPolicyTest (4)."
+      ],
+      "critical": true,
+      "review": "Enforces \"nothing shown unless the user opted in\".",
+      "verdict": "ok",
+      "judgment": [
+        "Opt-in and permission are checked before the parse result, so a disabled user never sees anything, whatever the payload.",
+        "Each Drop reason is tested."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/NotificationsController.kt": {
+      "summary": "Adds the opt-in controller that persists the setting and switches FCM registration on or off.",
+      "changes": [
+        "Contracts NotificationSettingsStore and PushRegistration. setEnabled persists the choice, then activates/deactivates registration; a failure keeps the stored choice and returns false; cancellation rethrown.",
+        "Contracts NotificationSettingsStore and PushRegistration. setEnabled persists the choice, then activates/deactivates registration; a failure keeps the stored choice and returns false; cancellation rethrown.",
+        "setEnabled calls are serialized with a Mutex so a slow token deletion can't land after a later 'on' (REQ-NOTIF-1 R14).",
+        "Traces to REQ-NOTIF-1 R3, R6, R10.",
+        "Verified by NotificationsControllerTest (4)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Persists the choice before touching FCM, so a registration failure can't lose the user's setting.",
+        "Rethrows CancellationException instead of swallowing it inside runCatching.",
+        "The Mutex closes the quick off→on race; C19 fails without it (checked)."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsModule.kt": {
+      "summary": "Koin binding for NotificationsController.",
+      "changes": [
+        "Koin binding for NotificationsController."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Single Koin binding, mirrors the other feature modules."
+      ]
+    },
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/PushNotificationParserTest.kt": {
+      "summary": "16 tests covering the parser: defaults, precedence, expiry, caps, extras and collapse ids.",
+      "changes": [
+        "16 tests: full payload, defaults, notification-vs-data precedence, case-insensitive category, priority fallback, unknown values, expiry (past / malformed / negative), extras bounds, oversized keys, collapse ids, id fallback, empty rejection, caps, sent time.",
+        "16 tests: full payload, defaults, notification-vs-data precedence, case-insensitive category, priority fallback, unknown values, expiry (past / malformed / negative), extras bounds, oversized keys, collapse ids, id fallback, empty rejection, caps, sent time.",
+        "Traces to REQ-NOTIF-2 C1–C9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers the success path, the invariants (caps, whitelist) and both rejection modes.",
+        "Uses a fixed clock; no flakiness from wall time."
+      ]
+    },
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/NotificationPolicyTest.kt": {
+      "summary": "4 tests: show when enabled+permitted; drop when disabled; drop without permission; rejections → drop reasons.",
+      "changes": [
+        "4 tests: show when enabled+permitted; drop when disabled; drop without permission; rejections → drop reasons.",
+        "Traces to REQ-NOTIF-2 C10."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Small and complete: one test per decision branch."
+      ]
+    },
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/NotificationsControllerTest.kt": {
+      "summary": "5 tests: first use, enable, disable, registration failure, and serialized quick off→on.",
+      "changes": [
+        "4 tests: off on first use; enable persists + activates; disable persists + deactivates; registration failure keeps setting on.",
+        "Traces to REQ-NOTIF-1 C7, C8, C10, C11.",
+        "C19: a quick off then on waits for the slow deletion before re-enabling (REQ-NOTIF-1 R14)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fakes at the contract boundary; covers the failure path where registration throws."
+      ]
+    },
+    "feature/notifications/src/androidMain/AndroidManifest.xml": {
+      "summary": "Declares the notification permission, FCM service and privacy defaults (auto-init, delegation and Analytics off).",
+      "changes": [
+        "POST_NOTIFICATIONS permission; firebase_messaging_auto_init_enabled=false; firebase_analytics_collection_deactivated=true; default FCM channel + icon; non-exported ProMessagingService.",
+        "firebase_messaging_notification_delegation_enabled=false so Play services never displays messages on the app's behalf (REQ-NOTIF-2 R12).",
+        "POST_NOTIFICATIONS permission; firebase_messaging_auto_init_enabled=false; firebase_analytics_collection_deactivated=true; default FCM channel + icon; non-exported ProMessagingService.",
+        "Traces to REQ-NOTIF-1 R2.",
+        "Verified by verifyAll (lint)."
+      ],
+      "critical": true,
+      "review": "Privacy defaults: no FCM token / Firebase network call until opt-in; Analytics off.",
+      "verdict": "ok",
+      "judgment": [
+        "Auto-init off and Analytics deactivated: no FCM token or Firebase network call before opt-in.",
+        "Service is not exported, so only FCM can deliver to it.",
+        "Delegation is on by default in firebase-messaging; turning it off closes the second way a message could be shown without the app's policy."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/ProMessagingService.kt": {
+      "summary": "FCM entry point.",
+      "changes": [
+        "FCM entry point; runs without Koin because FCM can start the process in the background.",
+        "Every message goes payload → parser → policy (opt-in from SharedPreferences + permission) → poster.",
+        "Overrides handleIntent so notification-payload messages never reach the SDK's auto-display, which skipped the policy and channels (REQ-NOTIF-2 R12).",
+        "onNewToken is a no-op (no backend).",
+        "Traces to REQ-NOTIF-1 R7, R9; REQ-NOTIF-2 R1–R12.",
+        "Verified by ProMessagingServiceTest (8)."
+      ],
+      "critical": true,
+      "review": "Check the handleIntent override: only receive intents carrying a notification message bypass super; everything else (tokens, deleted messages, data messages) still goes through the SDK.",
+      "verdict": "ok",
+      "judgment": [
+        "Background notification-payload messages now take the same path as data messages, so opt-in, expiry, caps, channels and the destination whitelist apply to every message.",
+        "Skipping super for those messages drops the SDK's duplicate-id check and delivery metrics; a duplicate only re-posts under the same notification id, and Analytics is off.",
+        "C13 fails with the override disabled, so the fix is guarded; real background delivery is still not device-tested (dummy config)."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/RemoteMessageMapping.kt": {
+      "summary": "RemoteMessage.toPushPayload(): message id, notification title/body, data map, sent time, collapse key.",
+      "changes": [
+        "RemoteMessage.toPushPayload(): message id, notification title/body, data map, sent time, collapse key.",
+        "Traces to REQ-NOTIF-2 R1.",
+        "Verified by ProMessagingServiceTest."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Thin mapping; nullable fields pass through to the parser, which owns all defaults."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/NotificationPoster.kt": {
+      "summary": "Builds the system notification: category channel, priority, category hint, setWhen, group, silent, auto-cancel, timeout at expiry.",
+      "changes": [
+        "Tap intent = launcher + SINGLE_TOP|CLEAR_TOP + destination extra; request code = displayId.",
+        "Re-checks permission before posting.",
+        "Traces to REQ-NOTIF-2 R9, R10.",
+        "Verified by ProMessagingServiceTest (C11)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Re-checks permission right before notify(), so a revoked grant can't throw SecurityException.",
+        "Tap PendingIntent is immutable with a whitelisted extra; the request code from displayId keeps intents distinct per message."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/NotificationChannels.kt": {
+      "summary": "Creates 4 channels (General, Reminders, Budget alerts, Updates), localized; importance from category default priority.",
+      "changes": [
+        "Creates 4 channels (General, Reminders, Budget alerts, Updates), localized; importance from category default priority.",
+        "Traces to REQ-NOTIF-2 R9.",
+        "Verified by ProMessagingServiceTest."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel creation is idempotent; names are localized in all 6 app locales."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/NotificationIntents.kt": {
+      "summary": "Destination extra key; destinationFrom(intent) accepts whitelisted values only.",
+      "changes": [
+        "Destination extra key; destinationFrom(intent) accepts whitelisted values only.",
+        "launchDestination(intent, isRecreation): routes a fresh launch once, never a recreate (REQ-NOTIF-1 R13).",
+        "Traces to REQ-NOTIF-2 R10.",
+        "Verified by ProMessagingServiceTest."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Reads the extra through the whitelist only; an unknown value yields null, not a crash.",
+        "Launch handling is a pure function tested by NotificationLaunchTest (C17)."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/NotificationPermission.kt": {
+      "summary": "Decides whether notifications are permitted, need a runtime request, or need system settings.",
+      "changes": [
+        "needsRuntimeRequest (API 33+ without grant) and isGranted (grant + app-level switch).",
+        "needsSystemSettings: blocked with no dialog to ask (REQ-NOTIF-1 R12).",
+        "appNotificationSettingsIntent: the app's notification settings (API 26+), else app details.",
+        "openSystemSettings: tries the notification settings screen, then app details; returns false if neither exists instead of crashing.",
+        "Verified by NotificationPermissionTest (6) on API 30 and 33."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covered on API 30 and 33 for granted, denied and app-switch-off cases.",
+        "The permission dialog itself still needs a device check.",
+        "The app-details fallback can't be triggered under Robolectric; it is a plain try/catch on ActivityNotFoundException."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/FirebasePushRegistration.kt": {
+      "summary": "Toggles FCM auto-init and awaits token deletion when turned off, behind an FcmClient seam.",
+      "changes": [
+        "FcmClient interface (isAvailable, setAutoInitEnabled, deleteTokenBlocking) with a FirebaseFcmClient implementation.",
+        "Turning off awaits deleteToken (Tasks.await on an injected IO dispatcher), so a failure surfaces as a registration failure (REQ-NOTIF-1 R6, R10).",
+        "No FCM call at all when no FirebaseApp exists.",
+        "Verified by FirebasePushRegistrationTest (4)."
+      ],
+      "critical": true,
+      "review": "Check that turning off waits for deleteToken off the main thread, and that a failure keeps the setting off.",
+      "verdict": "ok",
+      "judgment": [
+        "Deletion failures are now reported instead of lost; the stored setting stays off, and the service drops every message while off, so a surviving token delivers nothing visible.",
+        "Tasks.await on IO avoids the coroutine bridge that crashed detekt's analyzer.",
+        "The on/off rules are unit-tested through a fake FcmClient; the thin Firebase wrapper itself still needs a device."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/SharedPrefsNotificationSettingsStore.kt": {
+      "summary": "notification_prefs / enabled, default false; readable before DI starts.",
+      "changes": [
+        "notification_prefs / enabled, default false; readable before DI starts.",
+        "Traces to REQ-NOTIF-1 R3.",
+        "Verified by ProMessagingServiceTest."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Default false keeps the feature off for every existing user after upgrade."
+      ]
+    },
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsPlatformModule.kt": {
+      "summary": "Binds the settings store and push registration to Android implementations.",
+      "changes": [
+        "Binds the settings store and FirebasePushRegistration(FirebaseFcmClient) to Android implementations."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Binds the two Android implementations; nothing else."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/drawable/ic_stat_notification.xml": {
+      "summary": "Monochrome bell status-bar icon.",
+      "changes": [
+        "Monochrome bell status-bar icon.",
+        "Traces to REQ-NOTIF-1 R7."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Monochrome vector as required for status-bar icons."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – English.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – English.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values-cn/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – cn.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – cn.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values-de/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – de.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – de.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values-my/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – my.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – my.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values-ru/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – ru.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – ru.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/src/androidMain/res/values-th/strings.xml": {
+      "summary": "Channel names (General, Reminders, Budget alerts, Updates) – th.",
+      "changes": [
+        "Channel names (General, Reminders, Budget alerts, Updates) – th.",
+        "Traces to REQ-NOTIF-2 R9."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Channel names only; same keys in every locale."
+      ]
+    },
+    "feature/notifications/build.gradle.kts": {
+      "summary": "KMP module: androidTarget + iosArm64 + iosSimulatorArm64.",
+      "changes": [
+        "Firebase Messaging only in androidMain; coroutines + Koin.",
+        "Traces to AGENTS.md iOS rule.",
+        "Verified by verifyIosCompat."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Declares androidTarget, iosArm64 and iosSimulatorArm64; Firebase stays in androidMain only, so commonMain remains iOS-clean (verifyIosCompat passed)."
+      ]
+    },
+    "feature/notifications/lint-baseline.xml": {
+      "summary": "Empty Android lint baseline (no suppressed findings).",
+      "changes": [
+        "Empty Android lint baseline (no suppressed findings).",
+        "Verified by lint."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Empty baseline: nothing is suppressed."
+      ]
+    },
+    "app/build.gradle.kts": {
+      "summary": "Applies google-services plugin; depends on :feature:notifications.",
+      "changes": [
+        "Firebase Messaging on the test classpath.",
+        "Traces to REQ-NOTIF-1 R1.",
+        "Verified by verifyAll.",
+        "Comment points real Firebase configs to gitignored app/src/<variant>/."
+      ],
+      "critical": true,
+      "review": "New third-party Gradle plugin on the app module.",
+      "verdict": "ok",
+      "judgment": [
+        "google-services plugin needs a matching client for every applicationId; the json covers both (com.arduia.expense and .dev).",
+        "Firebase Messaging only on the test classpath beyond the feature module; no Analytics/Crashlytics artifacts pulled in."
+      ]
+    },
+    "app/google-services.json": {
+      "summary": "Dummy Firebase config for com.arduia.expense and com.arduia.expense.dev.",
+      "changes": [
+        "Dummy Firebase config for com.arduia.expense and com.arduia.expense.dev.",
+        "Traces to REQ-NOTIF-1 R1.",
+        "Verified by assembleDevDebug / ProductionDebug.",
+        "Real configs go in app/src/<variant>/google-services.json (gitignored); scripts/check-dummy-firebase-config.sh guards this file in CI."
+      ],
+      "critical": true,
+      "review": "Placeholder values committed; real config must stay out of the public repo.",
+      "verdict": "ok",
+      "judgment": [
+        "Dummy values only; real configs now go in gitignored app/src/<variant>/, and CI fails if the root file stops being the dummy or a variant config is committed."
+      ],
+      "impact": [
+        "Every Android build now needs this file; contributors' builds fail if it is deleted."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {
+      "summary": "Registers notificationsModule and notificationsPlatformModule in Koin.",
+      "changes": [
+        "Registers notificationsModule and notificationsPlatformModule in Koin.",
+        "Verified by verifyAll."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Adds the two Koin modules next to the existing ones."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {
+      "summary": "Forwards a notification tap destination from the launch or new intent to ExpenseApp.",
+      "changes": [
+        "Takes pendingDestination from NotificationIntents.launchDestination, which skips recreation so a handled tap is not replayed; onNewIntent routes new taps.",
+        "Holds pendingDestination from the launch intent (skipped on recreation so a handled tap is not replayed) and from onNewIntent; passes it via ThemedExpenseApp to ExpenseApp.",
+        "Traces to REQ-NOTIF-2 R10.",
+        "Verified by manual (device)."
+      ],
+      "critical": true,
+      "review": "App entry point now reacts to notification taps.",
+      "verdict": "ok",
+      "judgment": [
+        "Launch handling is a tested pure function (C17); the activity only stores its result.",
+        "An end-to-end tap through a real launch still needs a device (onboarding and the PIN gate are in the way under Robolectric)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "summary": "New params pendingDestination / onDestinationHandled.",
+      "changes": [
+        "New params pendingDestination / onDestinationHandled.",
+        "The LaunchedEffect hands the destination to applyNotificationRoute with a host that closes Reports/Debt/Shared costs/Category overlays, selects the tab and sets the Notifications overlay.",
+        "Quick Log is deliberately left open so an unsaved entry is never lost (REQ-NOTIF-2 R10).",
+        "Traces to REQ-NOTIF-2 R10."
+      ],
+      "critical": true,
+      "review": "Root composable signature changed; PIN gate still applies first.",
+      "verdict": "ok",
+      "judgment": [
+        "The routing order is now unit-tested through applyNotificationRoute (C15); the effect only adapts ExpenseApp's state to it.",
+        "Quick Log staying on top is a documented requirement (R10), not a defect.",
+        "The PIN gate still applies first, since the destination only changes state beneath it."
+      ],
+      "impact": [
+        "Two new defaulted parameters on the root composable; every caller and preview still compiles unchanged."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationRoute.kt": {
+      "summary": "Maps a destination to a tab or overlay, and applies it to the shell through a small host interface.",
+      "changes": [
+        "notificationRoute: destination → (tab, showNotifications).",
+        "NotificationRouteHost + applyNotificationRoute: close overlays, select tab, set the Notifications overlay.",
+        "Verified by NotificationRouteTest (4)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Pure functions, fully covered by NotificationRouteTest (C12, C15)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "summary": "Notifications toggle: shows the effective state, re-checks on resume, and routes each tap through NotificationToggle.",
+      "changes": [
+        "Toggle shows on only while the setting is on and notifications are permitted; re-read on every ON_RESUME (REQ-NOTIF-1 R11).",
+        "Tap on: runtime request on Android 13+ without grant; system notification settings when blocked with no dialog; else enable (R4, R12).",
+        "After the settings detour the setting turns on if notifications are now allowed (saveable pending flag).",
+        "Returning from settings still blocked, or no settings screen available → the R5 message, toggle off (no crash).",
+        "Tracks the stored choice locally so a resume right after a permission result can't read a not-yet-persisted value.",
+        "Denied → toast, toggle stays off (R5)."
+      ],
+      "critical": true,
+      "review": "Check the ON_RESUME effect and the settings-detour flag: the toggle must never show on while nothing can be delivered.",
+      "verdict": "ok",
+      "judgment": [
+        "Closes the stale-toggle concern: a revoked permission now shows as off when the user returns.",
+        "Decisions live in NotificationToggle and are unit-tested; the composable only wires them. The dialog and settings round trip still need a device check.",
+        "Post-implementation audit: 1 Medium (settings crash on OEMs without the screen) + 2 Low (silent blocked return, quick-toggle race), all fixed."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {
+      "summary": "Adds the \"notifications\" Toggle row (Bell icon) after Theme.",
+      "changes": [
+        "Adds the \"notifications\" Toggle row (Bell icon) after Theme.",
+        "Traces to REQ-NOTIF-1 R3.",
+        "Verified by MoreScreenshotTest.",
+        "App version icon Bell → Note so the bell means only Notifications (also the runtime list; MoreFlow builds from this fixture)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Adds the row to the preview data; matches the re-recorded More baselines."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {
+      "summary": "notifications_permission_denied message – English.",
+      "changes": [
+        "notifications_permission_denied message – English.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/src/main/res/values-cn/strings.xml": {
+      "summary": "notifications_permission_denied message – cn.",
+      "changes": [
+        "notifications_permission_denied message – cn.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/src/main/res/values-de/strings.xml": {
+      "summary": "notifications_permission_denied message – de.",
+      "changes": [
+        "notifications_permission_denied message – de.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/src/main/res/values-my/strings.xml": {
+      "summary": "notifications_permission_denied message – my.",
+      "changes": [
+        "notifications_permission_denied message – my.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {
+      "summary": "notifications_permission_denied message – ru.",
+      "changes": [
+        "notifications_permission_denied message – ru.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/src/main/res/values-th/strings.xml": {
+      "summary": "notifications_permission_denied message – th.",
+      "changes": [
+        "notifications_permission_denied message – th.",
+        "Traces to REQ-NOTIF-1 R5."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One new string, translated; no placeholders to mismatch."
+      ]
+    },
+    "app/detekt-baseline.xml": {
+      "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+      "changes": [
+        "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
+      ],
+      "critical": true,
+      "review": "Baseline edits — reviewed: only re-keyed IDs, nothing newly suppressed.",
+      "verdict": "ok",
+      "judgment": [
+        "Only 5 existing ExpenseApp/ThemedExpenseApp IDs re-keyed after the signature change; no new finding suppressed."
+      ]
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+      "changes": [
+        "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only 5 existing ExpenseApp/ThemedExpenseApp IDs re-keyed after the signature change; no new finding suppressed."
+      ]
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+      "changes": [
+        "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only 5 existing ExpenseApp/ThemedExpenseApp IDs re-keyed after the signature change; no new finding suppressed."
+      ]
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+      "changes": [
+        "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only 5 existing ExpenseApp/ThemedExpenseApp IDs re-keyed after the signature change; no new finding suppressed."
+      ]
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "summary": "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+      "changes": [
+        "Re-keyed existing ExpenseApp/ThemedExpenseApp entries after their signatures changed (5 IDs, no new finding).",
+        "Baselines the new 200%-text Notifications preview (FunctionNaming + UnusedPrivateMember, the usual preview exemption).",
+        "Verified by detekt.",
+        "Drops the stale MaxLineLength entry for the App version fixture line (now wrapped)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only 5 existing ExpenseApp/ThemedExpenseApp IDs re-keyed after the signature change; no new finding suppressed."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/notifications/ProMessagingServiceTest.kt": {
+      "summary": "8 Robolectric tests running real payloads, including background notification payloads, through the FCM service.",
+      "changes": [
+        "Data messages: shown, dropped when off, blank dropped, expired dropped, rich mapping (channel, group, category, priority, tap destination).",
+        "Notification-payload intents through handleIntent: shown on the app's own channel with routing (C13), dropped when off (C14).",
+        "Checks that notification delegation is disabled in the merged manifest (R12).",
+        "Traces to REQ-NOTIF-1 C1/C2/C5 and REQ-NOTIF-2 C11, C13, C14, R12."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Drives the real service end to end under Robolectric and asserts the posted notification, not mocks.",
+        "C14 also passes without the fix under Robolectric (the SDK's display path posts nothing there); C13 is what guards the regression."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/notifications/NotificationRouteTest.kt": {
+      "summary": "4 tests: destination → tab, and the order applyNotificationRoute changes shell state in.",
+      "changes": [
+        "C12: each destination maps to its tab; notifications opens the overlay above Home.",
+        "C15: overlays close, then tab, then Notifications overlay shown or hidden."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers each destination."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {
+      "summary": "Koin test module now provides a fake NotificationsController.",
+      "changes": [
+        "Koin test module now provides a fake NotificationsController."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only adds a fake controller so the existing test still resolves MoreFlow's new dependency."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+      "summary": "Re-recorded More hub (light) with the Notifications row.",
+      "changes": [
+        "Re-recorded More hub (light) with the Notifications row.",
+        "Traces to REQ-NOTIF-1 R3.",
+        "Verified by verifyRoborazziDevDebug.",
+        "Re-recorded: toggle row matches neighbours' height; App version icon."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only the new Notifications row differs; the other 81 accidental re-records were reverted."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {
+      "summary": "Re-recorded More hub (dark) with the Notifications row.",
+      "changes": [
+        "Re-recorded More hub (dark) with the Notifications row.",
+        "Traces to REQ-NOTIF-1 R3.",
+        "Verified by verifyRoborazziDevDebug.",
+        "Re-recorded: toggle row matches neighbours' height; App version icon."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only the new Notifications row differs; the other 81 accidental re-records were reverted."
+      ]
+    },
+    "gradle/libs.versions.toml": {
+      "summary": "firebase-bom 35.2.0, firebase-messaging, google-services plugin 4.6.0.",
+      "changes": [
+        "firebase-bom 35.2.0, firebase-messaging, google-services plugin 4.6.0.",
+        "Traces to REQ-NOTIF-1 R1.",
+        "Verified by verifyAll."
+      ],
+      "critical": true,
+      "review": "New third-party dependency versions.",
+      "verdict": "ok",
+      "judgment": [
+        "Firebase BOM pins the Messaging version; plugin 4.6.0 resolves with the current AGP (verifyAll passed)."
+      ]
+    },
+    "settings.gradle.kts": {
+      "summary": "Includes :feature:notifications.",
+      "changes": [
+        "Includes :feature:notifications.",
+        "Verified by verifyAll."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Includes the new module; nothing else."
+      ]
+    },
+    "build.gradle.kts": {
+      "summary": "Declares google-services plugin (apply false); adds :feature:notifications:testDebugUnitTest to verifyAll.",
+      "changes": [
+        "Declares google-services plugin (apply false); adds :feature:notifications:testDebugUnitTest to verifyAll.",
+        "Verified by verifyAll."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Plugin declared with apply false; verifyAll now runs the new module's tests."
+      ]
+    },
+    "konsist-test/src/test/kotlin/com/arduia/expense/architecture/ArchitectureTest.kt": {
+      "summary": "Adds \"notifications\" to the feature list so the no-cross-feature-dependency rule covers it.",
+      "changes": [
+        "Adds \"notifications\" to the feature list so the no-cross-feature-dependency rule covers it.",
+        "Traces to AGENTS.md dependency rules.",
+        "Verified by konsist-test:test."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Puts the new module under the no-cross-feature rule; the test passes."
+      ]
+    },
+    "AGENTS.md": {
+      "summary": "Opt-in push-notification exception in product constraints; module map; product guards.",
+      "changes": [
+        "Opt-in push-notification exception in product constraints; module map; product guards.",
+        "Traces to REQ-NOTIF-1.",
+        "Real Firebase configs go in gitignored app/src/<variant>/; CI fails if one is committed."
+      ],
+      "critical": true,
+      "review": "Changes a \"never violate\" MVP constraint — needs team agreement."
+    },
+    "docs/project_philosophy.md": {
+      "summary": "Out-of-scope list and Reject list amended for opt-in FCM only.",
+      "changes": [
+        "Out-of-scope list and Reject list amended for opt-in FCM only.",
+        "Traces to REQ-NOTIF-1."
+      ],
+      "critical": true,
+      "review": "Philosophy amended for the exception."
+    },
+    "docs/finance_tracker_product.md": {
+      "summary": "PRD out-of-scope wording + new opt-in Push notifications entry.",
+      "changes": [
+        "PRD out-of-scope wording + new opt-in Push notifications entry.",
+        "Traces to REQ-NOTIF-1."
+      ],
+      "critical": true,
+      "review": "PRD amended for the exception."
+    },
+    "docs/product_requirements/notifications/REQ-NOTIF-1.md": {
+      "summary": "R3 adds whole-row target and equal height; new case C20.",
+      "changes": [
+        "R3 wording.",
+        "C20: tap the label flips the toggle; row as tall as Theme."
+      ]
+    },
+    "docs/product_requirements/notifications/REQ-NOTIF-2.md": {
+      "summary": "Rich notification model: R1–R11, C1–C12.",
+      "changes": [
+        "Rich notification model: R1–R11, C1–C12.",
+        "Adds R12 (every message goes through the app's own path; no SDK or Play-services display) and cases C13/C14.",
+        "R10 states overlays close but Quick Log stays open; adds C15."
+      ]
+    },
+    "docs/product_requirements/notifications/index.md": {
+      "summary": "Service index for REQ-NOTIF-1/2.",
+      "changes": [
+        "Service index for REQ-NOTIF-1/2."
+      ]
+    },
+    "docs/technical_designs/notifications/TD-NOTIF-1.md": {
+      "summary": "Module/option analysis for opt-in FCM; as-built notes.",
+      "changes": [
+        "Module/option analysis for opt-in FCM; as-built notes.",
+        "Replaces the background-display caveat with the as-built fix (handleIntent override, delegation off).",
+        "As-built notes: awaited deletion behind FcmClient, effective toggle state, variant configs + CI guard."
+      ]
+    },
+    "docs/technical_designs/notifications/TD-NOTIF-2.md": {
+      "summary": "Model/parser/channels/routing design; as-built notes.",
+      "changes": [
+        "Model/parser/channels/routing design; as-built notes."
+      ]
+    },
+    "docs/technical_designs/notifications/index.md": {
+      "summary": "Service index for TD-NOTIF-1/2.",
+      "changes": [
+        "Service index for TD-NOTIF-1/2."
+      ]
+    },
+    "docs/module_structure.md": {
+      "summary": "Adds :feature:notifications to the module map and table.",
+      "changes": [
+        "Adds :feature:notifications to the module map and table."
+      ]
+    },
+    "design-system-spec/screens/13-more.md": {
+      "summary": "Refined Notifications row section, behaviour notes and ## Annotations ①–④.",
+      "changes": [
+        "Row images and annotations (R4–R6, R11, R12, R14).",
+        "Row-tap, label wrap/stack and nav-label cap behaviour."
+      ]
+    },
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {
+      "summary": "Three rows: detekt analyzer crash, ktlint/detekt line-wrap conflict, and InjectDispatcher.",
+      "changes": [
+        "Two rows: detekt analyzer crash on a Task→coroutine bridge; ktlint/detekt line-wrap conflict.",
+        "InjectDispatcher: take the dispatcher as a defaulted constructor parameter instead of Dispatchers.IO inline."
+      ]
+    },
+    ".claude/settings.json": {
+      "summary": "Auto-approves the artifact tools used to publish the PR review sheet in every cloud session.",
+      "changes": [
+        "Adds permissions.allow for list_artifacts, get_artifact, publish_files and declare_capabilities (AGENTS.md Step 7.2).",
+        "Hooks are unchanged."
+      ],
+      "critical": true,
+      "review": "Agent permission change: confirm only these four artifact tools are allowed (no delete or sharing tools).",
+      "verdict": "ok",
+      "judgment": [
+        "Allows only list/get/publish/declare-capabilities artifact tools; delete and sharing tools still prompt.",
+        "Applies to every agent session on this repo once merged."
+      ],
+      "impact": [
+        "Changes what every future Claude Code session on this repo may do without asking."
+      ]
+    },
+    "docs/work/claude-practical-cannon-qbkoxe--01J6dvJR/*.md": {
+      "summary": "Session work tracker for the ProMessagingService fix.",
+      "changes": [
+        "status.md: gate results with evidence.",
+        "implementation.md: plan, decisions, traceability and risks."
+      ]
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/NotificationToggle.kt": {
+      "summary": "Pure rules for the More toggle: what it shows, what a tap does, and enabling after a settings detour.",
+      "changes": [
+        "shown = stored && permitted (REQ-NOTIF-1 R11).",
+        "onToggle → Disable / RequestPermission / OpenSystemSettings / Enable (R4, R12).",
+        "enableOnReturn after the settings detour (R12).",
+        "Verified by NotificationToggleTest (6)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Keeps the decisions out of the composable and in commonMain, so they are tested and iOS-compilable."
+      ]
+    },
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/NotificationToggleTest.kt": {
+      "summary": "6 tests for the More toggle rules.",
+      "changes": [
+        "Shown state, each tap action, and the settings-detour return (REQ-NOTIF-1 C8, C14, C15)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "One test per rule; pure, no Android."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/notifications/NotificationPlatformTest.kt": {
+      "summary": "Robolectric and JVM tests for permission rules, launch routing and token registration.",
+      "changes": [
+        "NotificationPermissionTest (6): API 30 and 33 grant, denial and app-switch cases, the settings intent, and opening it (REQ-NOTIF-1 C15, C16).",
+        "NotificationLaunchTest (2): fresh launch routes, recreation doesn't (C17).",
+        "FirebasePushRegistrationTest (4): on, off, no Firebase app, failed deletion reported with the setting kept off (C8, C10, C13)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Uses fakes at the FcmClient and settings-store boundaries; no Firebase network calls.",
+        "Robolectric SDK 30 and 33 are both already cached by the build."
+      ]
+    },
+    "scripts/check-dummy-firebase-config.sh": {
+      "summary": "CI guard that fails if a real Firebase config is committed.",
+      "changes": [
+        "Fails unless app/google-services.json has the dummy project id and DUMMY api keys.",
+        "Fails if any app/src/*/google-services.json is tracked.",
+        "Checked both ways locally: passes on the dummy, fails on a changed project id."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Catches it in the PR's CI; it can't stop a push, so keys pushed by mistake must still be rotated."
+      ],
+      "critical": true,
+      "review": "New CI check: confirm the dummy markers (project id proexpense-dummy, DUMMY api keys) match the committed file."
+    },
+    ".github/workflows/build-test.yml": {
+      "summary": "Runs the dummy Firebase config check in the review-tooling job.",
+      "changes": [
+        "New step: bash scripts/check-dummy-firebase-config.sh (no Android toolchain needed)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fast job, runs on every PR and push."
+      ],
+      "critical": true,
+      "review": "CI change: the check runs in review-tooling, which needs no SDK."
+    },
+    ".gitignore": {
+      "summary": "Ignores per-variant Firebase configs.",
+      "changes": [
+        "app/src/*/google-services.json and app/src/*/*/google-services.json are never committed (REQ-NOTIF-1 R1)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Matches the google-services plugin's variant lookup folders."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationsScreen.kt": {
+      "summary": "Spec-16 fixes: round 40dp back button, day labels flush with the card, 12.5sp row body, 200% text preview.",
+      "changes": [
+        "Sets roundBackButton = true on ProFlatHeader so the back button is the 40dp circle the spec draws (user-flagged).",
+        "Passes horizontalInset = 0.dp to DayHeader so 'Today'/'Yesterday' align with the card edge, as in the spec PNG (was 8dp in).",
+        "Row body uses the new bodyCompact token (Manrope 12.5) instead of caption (11.5), per the spec's type list.",
+        "Adds a 'populated (200% text)' preview for the spec's font-scale edge case."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Each change is one line and visible in the re-recorded baselines; no behaviour or wiring change.",
+        "At 200% the mono timestamp takes ~30% of the row width; text ellipsizes without clipping. Whether it should stack under the title is a design question, left open."
+      ],
+      "critical": false
+    },
+    "app/src/test/java/com/arduia/expense/ui/notifications/NotificationsScreenshotTest.kt": {
+      "summary": "Adds a 200% font-scale baseline for the populated Notifications screen.",
+      "changes": [
+        "New notifications_populated_font_scale_200 test overriding LocalDensity fontScale = 2."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Covers the spec-16 edge case 'text scales to 200% without clipping'; already tagged ScreenshotTests at class level."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.*.png": {
+      "summary": "Re-recorded Notifications baselines (round back button, card-aligned day labels) and added 200% text.",
+      "changes": [
+        "All five baselines: back button is now a 40dp circle.",
+        "populated light/dark: day labels now align with the card, row body 12.5sp.",
+        "New notifications_populated_font_scale_200.png."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Checked by eye against notifications-populated-*.png; empty baselines unchanged (pixel-identical)."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {
+      "summary": "DayHeader gains a horizontalInset parameter (default unchanged).",
+      "changes": [
+        "New horizontalInset: Dp = rowPaddingH parameter replaces the hardcoded start/end padding."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "The default keeps Journal and DayGroup pixel-identical; verifyAll's Roborazzi run confirms no other baseline moved."
+      ],
+      "impact": [
+        "Shared design-system component used by History (JournalListScreen) and DayGroup; their output is unchanged."
+      ],
+      "critical": true,
+      "review": "Confirm the default equals the old padding, so existing callers are unaffected."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {
+      "summary": "Adds the bodyCompact type token (Manrope 12.5/1.4, regular).",
+      "changes": [
+        "New ProTypography.bodyCompact field and its default value."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Additive; only NotificationsScreen uses it. Follows AGENTS.md 'missing token? add it first' instead of an inline fontSize."
+      ],
+      "impact": [
+        "New shared token available to every screen; recorded in design-system-spec/tokens.md."
+      ],
+      "critical": true,
+      "review": "Check the token name and size fit the type scale (between body 14 and caption 11.5)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
+      "changes": [
+        "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption).",
+        "Baselines the HomeBottomNav 200% preview (preview exemption)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
+      ],
+      "critical": true,
+      "review": "Confirm the swaps are 1-for-1 and the only additions are the preview's."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "summary": "Re-keys DayHeader and ProFlatHeader entries after their signatures changed; baselines the new preview.",
+      "changes": [
+        "DayHeader FunctionNaming and ProFlatHeader FunctionNaming/LongParameterList IDs replaced 1-for-1.",
+        "New round-back-button preview: FunctionNaming + UnusedPrivateMember (preview exemption).",
+        "Baselines the HomeBottomNav 200% preview (preview exemption)."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Same suppression as before (Composable PascalCase); only the signature text in the key changed."
+      ],
+      "critical": true,
+      "review": "Confirm the swaps are 1-for-1 and the only additions are the preview's."
+    },
+    "design-system-spec/screens/16-notifications.md": {
+      "summary": "Records the audit decisions: bodyCompact, flush day headers, and that the shared header governs.",
+      "changes": [
+        "Tokens line names bodyCompact and DayHeader(horizontalInset = 0.dp).",
+        "Assumption row: the header uses ProFlatHeader with roundBackButton = true (40dp circle as drawn); eyebrow case and title size follow the shared header."
+      ]
+    },
+    "design-system-spec/tokens.md": {
+      "summary": "Adds the 'Body compact' row (Manrope 12.5/1.4) to the type table.",
+      "changes": [
+        "One new typography row."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "summary": "ProFlatHeader gains a roundBackButton option (40dp circle); default tile unchanged.",
+      "changes": [
+        "New roundBackButton: Boolean = false parameter switches the back button to CircleShape at backButtonRound size.",
+        "New 'round back button' preview."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Default path is byte-for-byte the old shape and size; verifyAll's Roborazzi run shows no other screen moved.",
+        "The 48dp touch target and ripple are unchanged for both shapes."
+      ],
+      "impact": [
+        "Shared header used by ~25 pushed screens; only Notifications opts in. If the Blue Banking canvas also uses a circle, flipping the default would align every screen."
+      ],
+      "critical": true,
+      "review": "Confirm the default stays the rounded tile and whether other screens should also go round."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "summary": "Adds the backButtonRound dimension token (40dp).",
+      "changes": [
+        "New ProDimensions field and value for the round back button."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Additive token; replaces what would otherwise be an inline 40.dp."
+      ],
+      "critical": true,
+      "review": "Shared token: check the name and value."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {
+      "summary": "Settings rows: toggle rows tappable as a whole; labels wrap; values stack under labels at large text.",
+      "changes": [
+        "Toggle rows use row-level toggleable (Role.Switch); Switch has no own handler, removing its 48dp floor.",
+        "Label maxLines 1 → 2.",
+        "At fontScale ≥ 1.5 the value text moves under the label."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Row height now equals Nav rows (60dp), tested; the row is a ≥48dp target with ripple.",
+        "Also applies to Biometric/Stay-unlocked toggles: same behaviour, standard Android pattern; edge_more_hub_pin_on re-recorded.",
+        "Disabled toggle rows keep the explain-on-tap path (isRowClickable wins)."
+      ],
+      "impact": [
+        "Every More toggle row (incl. PIN-related ones) changes its touch area from the switch to the whole row."
+      ],
+      "critical": true,
+      "review": "Check the disabled Biometric row still explains on tap, and the PIN-related toggles behave the same."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/HomeBottomNav.kt": {
+      "summary": "Bottom-nav labels stop growing at 130% font scale and stay on one line; 200% preview.",
+      "changes": [
+        "Wraps the nav in a LocalDensity with fontScale capped at NAV_MAX_FONT_SCALE (1.3).",
+        "Tab labels maxLines = 1 with ellipsis.",
+        "New '200% text' preview."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fixes labels clipping under the fixed 72dp bar at 200%; at 100% output is unchanged (no baseline moved).",
+        "TalkBack still reads full labels via contentDescription."
+      ],
+      "impact": [
+        "Shared by every bottom-nav tab screen (Home, Budget, Journal, More)."
+      ],
+      "critical": true,
+      "review": "Product call: capped label size vs a taller bar for large-text users."
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreSettingRowConsistencyTest.kt": {
+      "summary": "Layout tests: toggle row height = nav row height; label tap flips switch; value stacks at 200%.",
+      "changes": [
+        "toggleRow_matchesNavRowHeight (C20).",
+        "tappingRowLabel_flipsSwitch (C20).",
+        "largeText_stacksValueUnderLabel."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Height and tap tests fail without the row fix (checked)."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreNotificationsRowScreenshotTest.kt": {
+      "summary": "Tall-artboard baselines showing the Notifications row: off/on/dark/200%/360dp.",
+      "changes": [
+        "Five captures on a 1500dp-high artboard so the below-the-fold row is visible."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Fills the gap where no baseline showed the new row."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.*.png": {
+      "summary": "New baselines for the Notifications row and its stress variants.",
+      "changes": [
+        "off, on, on_dark, font200, compact."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Checked by eye: equal row heights, values stacked at 200%, nav labels inside the bar."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {
+      "summary": "Re-recorded: Biometric and Stay-unlocked toggle rows now match neighbours' height.",
+      "changes": [
+        "Toggle rows 73dp → 60dp."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Only toggle-row heights moved."
+      ],
+      "critical": true,
+      "review": "PIN-related rows: confirm only the height changed."
+    },
+    "design-system-spec/screenshots/screens/more-hub-notifications-*.png": {
+      "summary": "Refined spec images for the More Notifications row (light, dark, annotated ①–④).",
+      "changes": [
+        "Copies of the Roborazzi renders; annotated crop with markers."
+      ],
+      "verdict": "ok",
+      "judgment": [
+        "Spec images match the recorded baselines; annotated markers line up with the Notifications row."
+      ]
+    }
+  },
+  "impact": [
+    "Amends the MVP 'never violate' constraints (no push notifications) with an opt-in exception: affects product docs and every agent following AGENTS.md.",
+    "Adds a Firebase dependency and a google-services.json requirement to every Android build.",
+    "The feature module is iOS-compilable, but iOS has no push implementation yet."
+  ]
+}

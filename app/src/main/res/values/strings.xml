@@ -288,5 +288,6 @@
 
     <!-- Category list -->
     <string name="home_today_section">Today</string>
+    <string name="notifications_permission_denied">Allow notifications in system settings to turn this on.</string>
 </resources>
 

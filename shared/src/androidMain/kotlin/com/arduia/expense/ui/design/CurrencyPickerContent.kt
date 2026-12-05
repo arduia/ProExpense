@@ -1,6 +1,8 @@
 package com.arduia.expense.ui.design
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -48,7 +52,10 @@ fun CurrencyPickerContent(
                     Modifier
                         .fillMaxWidth()
                         .clip(ProExpenseTheme.shapes.searchField)
-                        .background(if (selected) colors.primarySoft else colors.surface)
+                        .border(
+                            BorderStroke(1.dp, if (selected) colors.primary else Color.Transparent),
+                            ProExpenseTheme.shapes.searchField,
+                        ).background(if (selected) colors.primaryTint else colors.surface)
                         .proClickable(onClick = { onSelected(option.code) }, shape = ProExpenseTheme.shapes.searchField)
                         .padding(horizontal = dimens.space14, vertical = dimens.space12),
                 verticalAlignment = Alignment.CenterVertically,

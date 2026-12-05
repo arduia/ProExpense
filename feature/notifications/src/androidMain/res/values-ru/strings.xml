@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_channel_general">Общие</string>
+    <string name="notifications_channel_reminders">Напоминания</string>
+    <string name="notifications_channel_budget">Уведомления о бюджете</string>
+    <string name="notifications_channel_updates">Обновления</string>
+</resources>

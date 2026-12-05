@@ -273,3 +273,37 @@ larger header bottom-padding on Home specifically.
 
 **Verified:** `./gradlew verifyAll` green; visually re-confirmed against `VBHomeSpendTrip-light/
 dark.png` canvas renders and the compact/tablet/RTL/empty Home screenshot variants — 2026-07-27.
+
+## 2026-12-05 — Home empty state clipped its own button on a real phone; the stress review had the evidence
+
+**What slipped:** On a phone at about 115% text, Home's empty state cut the "Log your first
+expense" pill mid-glyph and dropped the "or tap + below" hint. The 16-screen stress review had
+rendered this exact state at 200% (subtitle cut, pill and hint gone) and in landscape (whole block
+hidden behind the bottom nav) and reported neither.
+
+**Root cause:** Home's empty/loading states are a fixed `Column` (no scroll); the empty block gets
+`weight(1f)` of what's left under the header. When content is taller, Compose squeezes the last
+children — the pill measured shorter than its text, the hint at zero height. The review missed it
+because: (1) a cut at the bottom edge of a still image was read as scrollable overflow — nothing
+told the reviewer to check the code for a scroll modifier; (2) the "compact" render narrowed only
+the width (360×952), so no short-height variant ran; (3) landscape was skipped as "portrait-locked",
+though it stands in for split screen and tall system bars; (4) only 100% and 200% text were
+rendered, nothing in the 115–130% range where real users sit; (5) `.claude/skills/compose-product-auditor`
+was a stale copy, not a symlink, so the Skill tool loaded an older auditor without planning mode or
+the newer checks.
+
+**Guards:**
+- `compose-product-auditor`: new "Fixed containers that can outgrow the screen (clip vs scroll)"
+  check — render 360×640, 130%/200% and a short window; confirm the scroll modifier in code; look
+  for missing elements, not only cut ones. Large-font check now includes 130%; short windows count
+  for portrait-locked apps; stress renders must change both dimensions.
+- `design-spec-refinement`: stress matrix adds `font130`, makes `compact` 360×640 in both dimensions
+  and `landscape` mandatory; new "Clip or scroll?" and "Stress-rendering an implemented screen"
+  sections; quality bar requires every baseline element in every variant.
+- `.claude/skills/compose-product-auditor` is now a symlink to `.agents/skills/`, like the others.
+- Fixed: Home's empty/loading page now scrolls as one page (header included), with spacers keeping
+  the empty block centred on tall screens (`home_empty` baseline pixel-identical). Guarded by
+  `HomeEmptyShortScreenTest` (360×640 at 130%/200%: pill keeps its 52dp height and the hint is
+  reachable — both failed on the old code) and new screenshots `home_empty_short`,
+  `_short_font130`, `_font130`, `_font200`, `_landscape`.
+- Pending (round 6): sweep the other fixed empty/loading states the same way.

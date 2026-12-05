@@ -138,4 +138,5 @@
     <string name="notifications_empty_title">Noch keine Benachrichtigungen</string>
     <string name="notifications_empty_body">Alles, was deine Aufmerksamkeit braucht, erscheint hier.</string>
     <string name="notifications_back_to_home">Zurück zur Startseite</string>
+    <string name="notifications_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um dies einzuschalten.</string>
 </resources>

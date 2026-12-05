@@ -33,6 +33,7 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtLentDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.ui.design.LogCategoryBadge
 import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonRow
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
@@ -120,13 +121,13 @@ fun DebtDetailScreen(
             }
         }
 
-        Row(
+        ProButtonRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dimens.screenPadding)
                     .padding(bottom = dimens.space18),
-            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+            spacing = dimens.space12,
         ) {
             ProButton(
                 text = stringResource(R.string.debt_edit),
@@ -134,7 +135,6 @@ fun DebtDetailScreen(
                 variant = ProButtonVariant.Secondary,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                modifier = Modifier.weight(1f),
             )
             if (state.settled) {
                 ProButton(
@@ -143,7 +143,6 @@ fun DebtDetailScreen(
                     variant = ProButtonVariant.Secondary,
                     size = ProButtonSize.Lg,
                     fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
                 )
             } else {
                 ProButton(
@@ -165,7 +164,6 @@ fun DebtDetailScreen(
                             size = dimens.iconInline,
                         )
                     },
-                    modifier = Modifier.weight(1f),
                 )
             }
         }

@@ -1,5 +1,8 @@
 package com.arduia.expense.ui.more
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -17,6 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.DefaultCategoryRepository
@@ -33,6 +39,10 @@ import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.notifications.NotificationPermission
+import com.arduia.expense.feature.notifications.NotificationToggle
+import com.arduia.expense.feature.notifications.NotificationToggleAction
+import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -95,6 +105,7 @@ fun MoreFlow(
     val budgetRepository: BudgetRepository = koinInject()
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
     val syncAccountRepository: SyncAccountRepository = koinInject()
+    val notificationsController: NotificationsController = koinInject()
     val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
     val themeLightLabel = stringResource(R.string.theme_light)
     val themeDarkLabel = stringResource(R.string.theme_dark)
@@ -123,6 +134,38 @@ fun MoreFlow(
     var languageTag by remember { mutableStateOf(AppLanguage.DEFAULT.tag) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var syncRowValue by remember { mutableStateOf("Not connected") }
+    // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
+    var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
+
+    fun shownNotifications() = NotificationToggle.shown(notificationsStored, NotificationPermission.isGranted(context))
+    var notificationsOn by remember { mutableStateOf(shownNotifications()) }
+    var notificationsPendingEnable by rememberSaveable { mutableStateOf(false) }
+
+    fun applyNotifications(on: Boolean) {
+        notificationsStored = on
+        notificationsOn = on
+        scope.launch { notificationsController.setEnabled(on) }
+    }
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                applyNotifications(true)
+            } else {
+                toastMessage = context.getString(R.string.notifications_permission_denied)
+            }
+        }
+
+    // Permission can change in system settings while More is in the background (REQ-NOTIF-1 R11, R12).
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val permitted = NotificationPermission.isGranted(context)
+        if (NotificationToggle.enableOnReturn(notificationsPendingEnable, permitted)) {
+            applyNotifications(true)
+        } else {
+            notificationsOn = shownNotifications()
+            if (notificationsPendingEnable) toastMessage = context.getString(R.string.notifications_permission_denied)
+        }
+        notificationsPendingEnable = false
+    }
 
     LaunchedEffect(pinConfigured) {
         if (pinConfigured != null) pinEnabled = pinConfigured
@@ -224,6 +267,7 @@ fun MoreFlow(
             themeMode,
             languageTag,
             syncRowValue,
+            notificationsOn,
             profileNameFallback,
             themeLightLabel,
             themeDarkLabel,
@@ -257,6 +301,7 @@ fun MoreFlow(
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
                                 "sync" -> setting.copy(value = syncRowValue)
+                                "notifications" -> setting.copy(toggleOn = notificationsOn)
                                 "version" -> setting.copy(value = appVersion)
                                 else -> setting
                             }
@@ -349,6 +394,25 @@ fun MoreFlow(
                                 scope.launch {
                                     if (on) pinAuthRepository.enrollBiometric() else pinAuthRepository.clearBiometric()
                                     biometricEnrolled = on
+                                }
+                            } else if (id == "notifications") {
+                                val action =
+                                    NotificationToggle.onToggle(
+                                        on = on,
+                                        needsRuntimeRequest = NotificationPermission.needsRuntimeRequest(context),
+                                        needsSystemSettings = NotificationPermission.needsSystemSettings(context),
+                                    )
+                                when (action) {
+                                    NotificationToggleAction.RequestPermission ->
+                                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    NotificationToggleAction.OpenSystemSettings -> {
+                                        notificationsPendingEnable = NotificationPermission.openSystemSettings(context)
+                                        if (!notificationsPendingEnable) {
+                                            toastMessage = context.getString(R.string.notifications_permission_denied)
+                                        }
+                                    }
+                                    NotificationToggleAction.Enable -> applyNotifications(true)
+                                    NotificationToggleAction.Disable -> applyNotifications(false)
                                 }
                             } else if (id == "stayUnlocked") {
                                 scope.launch {

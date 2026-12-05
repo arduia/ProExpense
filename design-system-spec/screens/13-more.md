@@ -11,6 +11,15 @@
 
 ![More hub](../screenshots/screens/more-hub.png)
 
+### More hub — Notifications row (refined, REQ-NOTIF-1)
+
+Rendered from the implementation (`MoreNotificationsRowScreenshotTest`, tall artboard so the row is
+visible); the older `more-hub.png` above predates the row.
+
+| Light (on) | Dark (on) | Annotated |
+|---|---|---|
+| ![Notifications row · light](../screenshots/screens/more-hub-notifications-light.png) | ![Notifications row · dark](../screenshots/screens/more-hub-notifications-dark.png) | ![Notifications row · annotated](../screenshots/screens/more-hub-notifications-annotated.png) |
+
 ### Currency
 
 ![Currency](../screenshots/screens/more-currency.png)
@@ -44,6 +53,15 @@
 
 - Feature links: Debt Tracker, Shared Costs, Reports, Category List.
 - Settings: PIN auth, Biometric (greyed until PIN on), Currency, Monthly budget (drives Budget-Planner header; resets on the 1st), Default category, Language, Theme (Light/Dark/System), Data export, Clear data, Google Drive Sync (opt-in, off by default), App version.
+- Notifications (REQ-NOTIF-1): a Toggle row (`ProIconGlyph.Bell`, "Notifications") directly after
+  Theme, **off by default**. Reuses the existing Toggle row (same as Biometric unlock); no new
+  component or token. The whole row is the switch's touch target (`toggleable`, role Switch), so a
+  tap on the label flips it and the row keeps its neighbours' 60dp height. The bell is used by this
+  row only (App version uses the neutral note glyph). Behaviour: see Annotations ①–④.
+- Settings rows at large text: the label may wrap to 2 lines; at ≥150% font scale the value (e.g.
+  "Not connected") moves under the label instead of squeezing it to an ellipsis.
+- Bottom nav: tab labels stop growing at 130% font scale (the bar and Add disc are fixed-size) and
+  stay on one line; TalkBack still reads each tab's full label.
 - Google Drive Sync: tapping the row opens Connect (if not connected) or the connected status
   screen (if connected). Connecting never happens implicitly — it always requires the explicit
   OAuth consent flow.
@@ -58,7 +76,7 @@
 |---|---|---|
 | Profile header row | Name + “all data local” | `custom Row` |
 | Settings list rows | Links + value/toggle/chevron | `ListItem / custom Row` |
-| Switch | PIN / biometric toggles | `Switch` |
+| Switch | PIN / biometric / notifications toggles | `Switch` |
 | Selectable list (Currency) | Single-select w/ check, staged pick + Save | `custom Surface` |
 | Export / Clear actions | ZIP export, destructive clear | `Button (filled / error)` |
 | Confirm dialog | Clear-data guard · currency-change guard | `AlertDialog` |
@@ -173,3 +191,46 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 ---
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
+
+## Annotations
+
+Notifications row (REQ-NOTIF-1). Markers on `more-hub-notifications-annotated.png`.
+
+### ① Notifications toggle — turning it on
+
+- **Concern:** behaviour · failure
+- **Requirement:** R4, R5
+- **What happens:** When off and the user taps the row on Android 13+ without the permission → the
+  system permission dialog opens; granted → the setting turns on and FCM registers; denied → the
+  toggle stays off and the toast "Allow notifications in system settings to turn this on." shows.
+  When the permission is already granted → the setting turns on at once.
+- **Not shown in the design because:** happens after the tap, in system UI.
+
+### ② Notifications toggle — blocked with no dialog to ask
+
+- **Concern:** behaviour · failure
+- **Requirement:** R12
+- **What happens:** When notifications are blocked and no runtime request is possible (below
+  Android 13, or the app switch is off in system settings) and the user taps → the app's system
+  notification settings open (app details as a fallback). On return: allowed → the setting turns
+  on; still blocked, or no settings screen could open → the R5 toast shows and the toggle stays off.
+- **Not shown in the design because:** spans a trip out of the app and back.
+
+### ③ Notifications toggle — shows the effective state
+
+- **Concern:** state
+- **Requirement:** R11
+- **What happens:** When More returns to the foreground → the toggle is re-checked and shows on only
+  while the setting is on **and** notifications are permitted (e.g. permission revoked in system
+  settings → shows off; the stored setting is kept).
+- **Not shown in the design because:** depends on system state that changes outside the app.
+
+### ④ Notifications toggle — turning it off, quick repeated taps
+
+- **Concern:** behaviour · rule · privacy
+- **Requirement:** R6, R14
+- **What happens:** When the user turns it off → FCM auto-init is disabled and the token is deleted,
+  so the device stops receiving. When on/off taps come quickly → they apply one at a time, in order;
+  a later "on" never starts before the earlier "off" (token deletion) finishes.
+- **Not shown in the design because:** background work with no visible state.
+

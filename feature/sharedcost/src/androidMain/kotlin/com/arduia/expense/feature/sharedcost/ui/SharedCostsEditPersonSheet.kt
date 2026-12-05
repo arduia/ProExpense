@@ -110,7 +110,7 @@ fun SharedCostPeopleRoster(
                     Modifier
                         .fillMaxWidth()
                         .clip(shape)
-                        .background(if (active) colors.primarySoft else Color.Transparent)
+                        .background(if (active) colors.primaryTint else Color.Transparent)
                         .proRippleClickable(onClick = { onPick(index) })
                         .padding(horizontal = dimens.space8, vertical = dimens.space8),
                 verticalAlignment = Alignment.CenterVertically,
@@ -121,13 +121,13 @@ fun SharedCostPeopleRoster(
                         Modifier
                             .size(dimens.space26)
                             .clip(CircleShape)
-                            .background(if (active) colors.primary else colors.primarySoft),
+                            .background(if (active) colors.primary else colors.primaryTint),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = (index + 1).toString(),
                         style = typography.captionMedium.centeredGlyph(),
-                        color = if (active) colors.onPrimaryWarm else colors.primary,
+                        color = if (active) colors.onPrimaryWarm else colors.onPrimaryTint,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -317,13 +317,13 @@ fun SharedCostsEditPersonSheetContent(
                             Modifier
                                 .size(dimens.space32)
                                 .clip(CircleShape)
-                                .background(colors.primarySoft),
+                                .background(colors.primaryTint),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
                             text = (activeIndex + 1).toString(),
                             style = typography.bodySemiBold.centeredGlyph(),
-                            color = colors.primary,
+                            color = colors.onPrimaryTint,
                             textAlign = TextAlign.Center,
                         )
                     }

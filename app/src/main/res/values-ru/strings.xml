@@ -138,4 +138,5 @@
     <string name="notifications_empty_title">Уведомлений пока нет</string>
     <string name="notifications_empty_body">Всё, что требует вашего внимания, появится здесь.</string>
     <string name="notifications_back_to_home">Назад на главную</string>
+    <string name="notifications_permission_denied">Разрешите уведомления в настройках системы, чтобы включить это.</string>
 </resources>

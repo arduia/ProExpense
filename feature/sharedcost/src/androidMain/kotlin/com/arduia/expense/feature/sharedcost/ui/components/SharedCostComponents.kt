@@ -243,13 +243,13 @@ fun SharedCostParticipantRow(
                 Modifier
                     .size(dimens.space32)
                     .clip(CircleShape)
-                    .background(colors.primarySoft),
+                    .background(colors.primaryTint),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = index.toString(),
                 style = typography.bodySemiBold.centeredGlyph(),
-                color = colors.primary,
+                color = colors.onPrimaryTint,
                 textAlign = TextAlign.Center,
             )
         }
@@ -354,7 +354,7 @@ fun SharedCostHistoryRow(
                 Modifier
                     .size(dimens.quickAccessIconSize)
                     .clip(ProExpenseTheme.shapes.tile)
-                    .background(colors.primarySoft),
+                    .background(colors.primaryTint),
             contentAlignment = Alignment.Center,
         ) {
             ProIcon(

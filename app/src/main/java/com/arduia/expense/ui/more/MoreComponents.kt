@@ -3,6 +3,7 @@ package com.arduia.expense.ui.more
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,22 +12,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.GlitchText
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.proBoundedRipple
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreProfileUi
@@ -34,6 +40,9 @@ import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
+
+private const val LABEL_MAX_LINES = 2
+private const val STACKED_VALUE_FONT_SCALE = 1.5f
 
 /**
  * [glass] renders the canvas's on-gradient treatment (translucent white surface, white text) for
@@ -204,13 +213,23 @@ fun MoreSettingRow(
             modifier
                 .fillMaxWidth()
                 .then(
-                    if (isRowClickable) {
-                        Modifier.proClickable(
-                            onClick = onClick,
-                            shape = androidx.compose.ui.graphics.RectangleShape,
-                        )
-                    } else {
-                        Modifier
+                    when {
+                        isRowClickable ->
+                            Modifier.proClickable(
+                                onClick = onClick,
+                                shape = androidx.compose.ui.graphics.RectangleShape,
+                            )
+                        // The whole row is the switch's target, so the Switch itself needs no 48dp
+                        // floor and the row keeps its siblings' height (REQ-NOTIF-1 R3).
+                        setting.kind == MoreSettingKind.Toggle ->
+                            Modifier.toggleable(
+                                value = setting.toggleOn,
+                                onValueChange = onToggle,
+                                role = Role.Switch,
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = proBoundedRipple(),
+                            )
+                        else -> Modifier
                     },
                 ).padding(horizontal = dimens.space14, vertical = dimens.space12)
                 .alpha(if (setting.enabled) 1f else 0.5f),
@@ -232,19 +251,30 @@ fun MoreSettingRow(
                 size = dimens.iconInline,
             )
         }
-        Text(
-            text = setting.label,
-            style = typography.bodyMedium,
-            color = colors.onSurface,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // At large text the value can't share the line, so it moves under the label instead of
+        // squeezing it to an ellipsis ("Goo…"); the label may wrap to keep its meaning.
+        val stackValue = setting.value != null && LocalDensity.current.fontScale >= STACKED_VALUE_FONT_SCALE
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = setting.label,
+                style = typography.bodyMedium,
+                color = colors.onSurface,
+                maxLines = LABEL_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (stackValue && setting.value != null) {
+                Text(
+                    text = setting.value,
+                    style = typography.monoFigure,
+                    color = colors.onSurfaceMuted,
+                )
+            }
+        }
         when (setting.kind) {
             MoreSettingKind.Toggle ->
                 Switch(
                     checked = setting.toggleOn,
-                    onCheckedChange = onToggle,
+                    onCheckedChange = null,
                     enabled = setting.enabled,
                     colors =
                         SwitchDefaults.colors(
@@ -256,7 +286,7 @@ fun MoreSettingRow(
                         ),
                 )
             else -> {
-                if (setting.value != null) {
+                if (setting.value != null && !stackValue) {
                     Text(
                         text = setting.value,
                         style = typography.monoFigure,

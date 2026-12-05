@@ -170,7 +170,7 @@ private fun CategoryChipCarousel(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
         rowItems.forEachIndexed { rowIndex, items ->
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState),
+                modifier = Modifier.fillMaxWidth().horizontalFadingEdge(scrollState).horizontalScroll(scrollState),
                 horizontalArrangement = Arrangement.spacedBy(dimens.space8),
             ) {
                 if (edgeInset > 0.dp) {

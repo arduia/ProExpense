@@ -124,7 +124,7 @@ fun DateRangePickerScreen(
                 MaterialTheme(typography = proDatePickerTypography()) {
                     DateRangePicker(
                         state = rangeState,
-                        modifier = Modifier.fillMaxSize().clipToBounds(),
+                        modifier = Modifier.fillMaxSize().clipToBounds().fitMaterialDatePickerWidth(),
                         title = null,
                         headline = null,
                         showModeToggle = false,

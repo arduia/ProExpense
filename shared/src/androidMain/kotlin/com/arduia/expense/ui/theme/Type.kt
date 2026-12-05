@@ -127,6 +127,8 @@ data class ProTypography(
     val bodySemiBold: TextStyle,
     /** A step larger and bolder than [body] — for a form's single primary "name" input. */
     val fieldValue: TextStyle,
+    /** Supporting text under a row title — between [body] and [caption] (Notifications rows). */
+    val bodyCompact: TextStyle,
     val caption: TextStyle,
     val captionMedium: TextStyle,
     val chipLabel: TextStyle,
@@ -288,6 +290,13 @@ val ProDefaultTypography =
                 fontSize = 16.sp,
                 lineHeight = proLineHeight(16f, 1.4f),
                 fontWeight = FontWeight.Medium,
+            ),
+        bodyCompact =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 12.5.sp,
+                lineHeight = proLineHeight(12.5f, 1.4f),
+                fontWeight = FontWeight.Normal,
             ),
         caption =
             TextStyle(

@@ -137,7 +137,7 @@ fun DateTimePickerScreen(
                         headline = null,
                         showModeToggle = false,
                         colors = proDatePickerColors(),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().fitMaterialDatePickerWidth(),
                     )
                 }
             }

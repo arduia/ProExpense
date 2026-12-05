@@ -60,7 +60,12 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    a variant you skip is a layout nobody has seen, and its behaviour must at least be written into
    the spec's behaviour section. Look for: cropping, overflow, truncation that hides meaning, collisions,
    touch targets under 48dp, contrast under WCAG AA, controls pushed off-screen, scrolling with no
-   edge affordance, layouts that only work at one width.
+   edge affordance, layouts that only work at one width, and **elements that disappeared** — list
+   the baseline's elements (title, body, primary action, hint, footer) and check each one is still
+   there in every variant. For every area that does not scroll, decide in the design how it behaves
+   when its content is taller than the space (scrolls, or the primary action is pinned) and write it
+   into the spec — a clipped column and a scrolling list look the same in a still image, so the
+   picture alone never settles it (see "Clip or scroll?" below).
 6. **Audit.** Run the `compose-product-auditor` skill in **planning mode** on the design and the
    stress variants. Treat its findings like any other concern.
 7. **Resolve the concerns under control.** Fix in the design every concern that stays inside the
@@ -80,8 +85,8 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 9. **Export the refined images.** Export every state and stress artboard with
    `node scripts/canvas-render/export-artboards.js <artboard-dir> <out-dir>` (static artboards;
    each renders at its declared `$preview` size, 2x). Name them `<screen>-<state>-<theme>.png` and
-   `<screen>-<state>-<variant>.png` (variants: `compact`, `expanded`, `landscape`, `font200`,
-   `long`, `rtl`), plus `<screen>-<state>-annotated.png` for each state that carries annotation
+   `<screen>-<state>-<variant>.png` (variants: `compact`, `expanded`, `landscape`, `font130`,
+   `font200`, `long`, `rtl`), plus `<screen>-<state>-annotated.png` for each state that carries annotation
    markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
     and hand over for the user's final review. In the pipeline this content goes into
@@ -96,12 +101,44 @@ findings are design fixes; they become annotations only when they raise a produc
 | Variant | Size / setting | What to look for |
 |---------|----------------|------------------|
 | Baseline | 390×844 portrait, font 100%, light + dark | the reference design |
-| `compact` | 360×640 (small phone) | cropping, wrapping, buttons and headers that no longer fit |
+| `compact` | 360×640 (small phone) — **both** width and height; narrowing only the width proves nothing about height | cropping, wrapping, buttons and headers that no longer fit, actions squeezed or missing at the bottom |
 | `expanded` | 800×1280 (tablet / unfolded) | stretched rows and cards, max content width, empty space |
-| `landscape` | 844×390 | anything below the fold, fixed-height areas, keyboards over inputs |
+| `landscape` | 844×390 — required even when the app is portrait-locked: it stands in for split screen, pop-up windows and tall system bars | anything below the fold, fixed-height areas, keyboards over inputs, whole blocks hidden behind the bottom bar |
+| `font130` | 130% font scale (where most users with larger text sit) | the first fixed layouts to break: buttons cut mid-glyph, hints and footers squeezed to nothing |
 | `font200` | 200% font scale (text sizes doubled) | clipped text, overlapping lines, fixed-height containers |
 | `long` | longest realistic content: long names and notes, the maximum amount `999,999,999.99`, many list items, and the empty/zero case | truncation rules, number formatting, scrolling |
 | `rtl` | right-to-left layout (when the screen has directional layout) | mirrored icons and alignment |
+
+### Clip or scroll?
+
+A still image can't tell a clipped container from a scrolling one, so for every stress render where
+content meets an edge (the bottom of the screen, the top of a bottom bar, the edge of a card):
+
+- **Design input:** the spec must say which areas scroll. An area the spec doesn't mark as scrolling
+  is fixed, and its content must fit in every variant — or the design changes.
+- **Implemented screen:** find the scroll modifier (`verticalScroll`, `LazyColumn`, a scrolling sheet)
+  in the code. No scroll modifier means the content is clipped, whatever the picture suggests.
+- **Missing beats cut:** an element absent from a stress render (a hint, a footer button) is a defect
+  even when nothing looks cut — Compose squeezes the last children of a full `Column` to zero height.
+
+Real miss: Home's empty state was a fixed `Column` with `weight(1f)`. The 200% render cut the
+subtitle and dropped the "Log your first expense" pill, and the landscape render hid the whole block;
+both were read as scrollable overflow, and the compact render kept the 952dp height, so the defect
+shipped and showed up on a real phone at about 115% text.
+
+### Stress-rendering an implemented screen
+
+When the input is a built screen rather than a canvas, render its Roborazzi tests under each variant
+instead of drawing artboards:
+
+- **Size:** override both `ProArtboard.PIXEL_9_PRO_WIDTH_DP` and `PIXEL_9_PRO_HEIGHT_DP` (360×640,
+  844×390, 800×1280) — never one dimension alone.
+- **Font scale:** `fontScale=1.3` and `fontScale=2.0` in `app/src/test/resources/robolectric.properties`
+  (create the folder; remove it afterwards).
+- **Every state of the screen**, the empty, loading and error states included — not only the
+  populated one that most tests capture.
+- Revert the overrides and restore the baselines after rendering; keep the renders in the scratchpad.
+- Screens whose stress renders reveal a defect get a permanent stress screenshot test once fixed.
 
 ## Quality bar (all must hold before hand-over)
 
@@ -113,6 +150,8 @@ findings are design fixes; they become annotations only when they raise a produc
 - Touch targets ≥ 48dp, text contrast ≥ 4.5:1 (3:1 for large text), state never shown by colour
   alone, every icon-only control has a label.
 - No stress variant crops, overlaps or hides an action; scrollable overflow has an edge affordance.
+- Every element of the baseline is present in every stress variant, and every area whose content can
+  outgrow its space is marked in the spec as scrolling (or its primary action as pinned).
 - Every behaviour, edge case, state change, failure, rule or privacy point the design can't show is
   annotated on its component, with a numbered marker on the annotated image; each annotation says
   exactly what happens (`When … → …`) and traces to a requirement or an open question. Nothing is

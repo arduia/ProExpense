@@ -52,6 +52,7 @@ import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
+import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.ui.design.AmountInput
@@ -66,7 +67,9 @@ import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
+import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.notifications.isNotificationsOverlayVisible
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
@@ -105,6 +108,8 @@ fun ExpenseApp(
     computeEventProgress: ComputeEventProgressUseCase = koinInject(),
     onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -> Unit = {},
     onLanguageChanged: () -> Unit = {},
+    pendingDestination: NotificationDestination? = null,
+    onDestinationHandled: () -> Unit = {},
 ) {
     var showSplash by rememberSaveable { mutableStateOf(true) }
     var onboardingComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -365,6 +370,29 @@ fun ExpenseApp(
             }
             selectedTab = tab
         }
+    }
+
+    // A tapped push (REQ-NOTIF-2 R10) — applied beneath the PIN gate, so locking still comes first.
+    LaunchedEffect(pendingDestination) {
+        val destination = pendingDestination ?: return@LaunchedEffect
+        applyNotificationRoute(
+            destination,
+            object : NotificationRouteHost {
+                override fun closeOverlays() {
+                    showReports = false
+                    showDebt = false
+                    showSharedCosts = false
+                    showCategoryManager = false
+                }
+
+                override fun selectTab(tab: HomeNavTab) = onTabSelected(tab)
+
+                override fun setNotificationsVisible(visible: Boolean) {
+                    showNotifications = visible
+                }
+            },
+        )
+        onDestinationHandled()
     }
 
     LaunchedEffect(Unit) {

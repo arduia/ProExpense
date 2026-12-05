@@ -42,7 +42,7 @@
 
 ## Tokens applied
 
-Colors `paper`, `card`, `ink`, `ink3`, `muted`, `line`, `line2`, `primary`, `primaryTint`. Type: title Prompt 17/600; day head Prompt 15/600; row title Manrope 14/600; body Manrope 12.5; eyebrow and timestamp Geist Mono 10.5. Radii: card 16, tile 11. No new tokens.
+Colors `paper`, `card`, `ink`, `ink3`, `muted`, `line`, `line2`, `primary`, `primaryTint`. Type: title Prompt 17/600; day head Prompt 15/600; row title Manrope 14/600; body Manrope 12.5; eyebrow and timestamp Geist Mono 10.5. Radii: card 16, tile 11. Row body uses `bodyCompact` (Manrope 12.5/1.4), added for this screen; day headers sit flush with the card edge (`DayHeader(horizontalInset = 0.dp)`).
 
 ## Edge & error states
 
@@ -55,3 +55,4 @@ Long title/body truncate with an ellipsis (shown in Populated). A single-item li
 | Sample row copy is placeholder data for previews and tests, not product copy | REQ-HOME-1 |
 | Empty-state line makes no promise of a specific feature | auditor finding 2 |
 | Canvas is built from `tokens.md` (no design-system artifact exists in the account) | `design-system-spec/tokens.md` |
+| The header is the shared `ProFlatHeader` with `roundBackButton = true`: a 40dp circle back button (48dp target) as drawn here. Eyebrow case and title size follow the shared header (mixed-case eyebrow, 22sp title), not the PNGs' uppercase eyebrow and 17sp title | `design-system-spec/screens/README.md`, design-spec-to-compose audit |

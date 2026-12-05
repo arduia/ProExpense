@@ -2,8 +2,11 @@ package com.arduia.expense.ui.notifications
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.preview.PREVIEW_NOTIFICATIONS_NOW
@@ -76,5 +79,19 @@ class NotificationsScreenshotTest {
     fun notifications_populated_dark() =
         capture(darkTheme = true) {
             NotificationsScreen(items = previewNotifications, onBack = {}, nowEpochMillis = PREVIEW_NOTIFICATIONS_NOW)
+        }
+
+    // Spec 16 edge case: text scales to 200% without clipping.
+    @Test
+    fun notifications_populated_font_scale_200() =
+        capture {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                NotificationsScreen(
+                    items = previewNotifications,
+                    onBack = {},
+                    nowEpochMillis = PREVIEW_NOTIFICATIONS_NOW,
+                )
+            }
         }
 }

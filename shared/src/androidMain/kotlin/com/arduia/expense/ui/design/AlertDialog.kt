@@ -12,7 +12,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -149,9 +148,9 @@ fun ProAlertDialog(
                                 color = colors.onSurfaceMuted,
                             )
                         }
-                        Row(
+                        ProButtonRow(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                            spacing = dimens.space12,
                         ) {
                             ProButton(
                                 text = dismissLabel,
@@ -159,7 +158,6 @@ fun ProAlertDialog(
                                 variant = ProButtonVariant.Secondary,
                                 size = ProButtonSize.Lg,
                                 fillMaxWidth = true,
-                                modifier = Modifier.weight(1f),
                             )
                             ProButton(
                                 text = confirmLabel,
@@ -167,7 +165,6 @@ fun ProAlertDialog(
                                 variant = confirmVariant,
                                 size = ProButtonSize.Lg,
                                 fillMaxWidth = true,
-                                modifier = Modifier.weight(1f),
                             )
                         }
                     }

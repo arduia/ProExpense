@@ -1,6 +1,7 @@
 package com.arduia.expense.ui
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.WindowManager
@@ -19,6 +20,8 @@ import com.arduia.expense.ExpenseApplication
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
+import com.arduia.expense.feature.notifications.NotificationDestination
+import com.arduia.expense.feature.notifications.NotificationIntents
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -26,6 +29,8 @@ import org.koin.compose.koinInject
 import java.util.Locale
 
 class MainActivity : FragmentActivity() {
+    private var pendingDestination by mutableStateOf<NotificationDestination?>(null)
+
     // MainActivity is a plain FragmentActivity, not AppCompatActivity, so AppCompatDelegate's
     // per-app-language API won't auto-recreate it with the stored locale — wrapping the base
     // Context here (the same technique the OS itself uses) is the reliable, API-24+-safe fix.
@@ -38,6 +43,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = savedInstanceState != null)
         (application as ExpenseApplication).ensureStarted()
         enableEdgeToEdge()
         // Every screen shows financial data (amounts, PIN entry) — block screenshots/screen
@@ -47,8 +53,18 @@ class MainActivity : FragmentActivity() {
             window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         }
         setContent {
-            ThemedExpenseApp(onLanguageChanged = { recreate() })
+            ThemedExpenseApp(
+                onLanguageChanged = { recreate() },
+                pendingDestination = pendingDestination,
+                onDestinationHandled = { pendingDestination = null },
+            )
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        NotificationIntents.destinationFrom(intent)?.let { pendingDestination = it }
     }
 }
 
@@ -66,7 +82,11 @@ private fun Context.withLocale(languageTag: String): Context {
  * the whole tree (US-MORE-3: applies immediately, no restart).
  */
 @Composable
-private fun ThemedExpenseApp(onLanguageChanged: () -> Unit) {
+private fun ThemedExpenseApp(
+    onLanguageChanged: () -> Unit,
+    pendingDestination: NotificationDestination?,
+    onDestinationHandled: () -> Unit,
+) {
     val themeRepository: ThemeRepository = koinInject()
     // System is the product default (US-MORE-3) — seed the pre-load placeholder with it too, so
     // a fresh install's first frame already follows the OS before the persisted value resolves.
@@ -92,6 +112,8 @@ private fun ThemedExpenseApp(onLanguageChanged: () -> Unit) {
             // The language is already persisted by the caller before this fires (see MoreFlow /
             // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
             onLanguageChanged = onLanguageChanged,
+            pendingDestination = pendingDestination,
+            onDestinationHandled = onDestinationHandled,
         )
     }
 }

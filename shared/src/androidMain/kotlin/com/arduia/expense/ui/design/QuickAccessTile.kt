@@ -10,7 +10,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,6 +22,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arduia.expense.ui.theme.ProExpenseTheme
+
+private const val TILE_LABEL_MIN_SP = 8f
 
 @Composable
 fun QuickAccessTile(
@@ -68,11 +71,18 @@ fun QuickAccessTile(
                 size = dimens.quickAccessIconGlyph,
             )
         }
-        Text(
+        // One line that shrinks to fit the quarter-width tile, so large text never breaks "Reports"
+        // mid-word.
+        val labelStyle = typography.captionMedium.copy(fontSize = 11.sp)
+        BasicText(
             text = label,
-            style = typography.captionMedium.copy(fontSize = 11.sp),
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            style = labelStyle.copy(color = colors.onSurfaceVariant, textAlign = TextAlign.Center),
+            maxLines = 1,
+            autoSize =
+                TextAutoSize.StepBased(
+                    minFontSize = TILE_LABEL_MIN_SP.sp,
+                    maxFontSize = labelStyle.fontSize,
+                ),
         )
     }
 }

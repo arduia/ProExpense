@@ -58,6 +58,8 @@ val previewMoreHub =
                 MoreSettingRowUi("category", ProIconGlyph.CatDefault, "Default category", value = "Food", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("language", ProIconGlyph.Note, "Language", value = "English", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("theme", ProIconGlyph.Sparkle, "Theme", value = "System", kind = MoreSettingKind.Nav),
+                // Opt-in push notifications (REQ-NOTIF-1) — off by default.
+                MoreSettingRowUi("notifications", ProIconGlyph.Bell, "Notifications", kind = MoreSettingKind.Toggle),
                 MoreSettingRowUi("export", ProIconGlyph.Note, "Data export", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("import", ProIconGlyph.Note, "Data import", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("clear", ProIconGlyph.Close, "Clear data", kind = MoreSettingKind.Nav),
@@ -68,6 +70,12 @@ val previewMoreHub =
                     value = "Not connected",
                     kind = MoreSettingKind.Nav,
                 ),
-                MoreSettingRowUi("version", ProIconGlyph.Bell, "App version", value = "2.0.0", kind = MoreSettingKind.Value),
+                MoreSettingRowUi(
+                    "version",
+                    ProIconGlyph.Note,
+                    "App version",
+                    value = "2.0.0",
+                    kind = MoreSettingKind.Value,
+                ),
             ),
     )
