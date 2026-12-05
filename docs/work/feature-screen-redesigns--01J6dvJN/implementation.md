@@ -15,6 +15,7 @@ Redesign the app's screens one at a time against the design canvas, refining eac
 | Screen | Status | Canvas boards (artifact "Pro Expense — Finance Tracker Design", page "Home (stable)") |
 |--------|--------|------------------------------------------------------------------------------|
 | Home | STABLE, ready for implementation (2026-12-05) | "Home · over safe pace (base)", "Home · on pace", "Home · why over", "Home · over budget" |
+| Journal | STABLE, ready for implementation (2026-12-05) | Page "Journal (stable)": "Journal · empty day", "empty today", "empty week", "filtered", "filter, no matches", "search results" |
 
 Home design, as approved:
 - Header band (tint) with greeting and notifications bell.
@@ -23,6 +24,15 @@ Home design, as approved:
 - Pace bar states: over (amber, "$X over your $Y/day safe pace"), on pace (green), over-budget month (full red ring, "$X over").
 - "Why over" variant: biggest entry called out ("Groceries $42.00 is 67% of today") and the day list sorted biggest-first.
 - Quick access row (Goals, Reports, Debt, Split) and the selected day's entries below; bottom nav with centre Add button.
+
+Journal design, as approved:
+- Tint header with month context and two 44dp buttons: search and date picker; search opens a header search field with live results, highlighted matches, a result count and total.
+- Week strip card (prev/next week, day cells with a dot where entries exist, selected day filled) above the day-grouped entry list.
+- Category chip row (44dp, fade at the right edge) filters entries; the strip's dots follow the filter; list header shows the filter total with "Clear filter".
+- Empty states: empty past day (add entry for that date), empty today (add plus one-tap "Log again" chips), empty week (add, or jump to last entry), filter with no matches (clear filter).
+- Day totals always match their entries and amounts use two decimals everywhere (the old design showed a wrong Today total and mixed formats).
+
+Open Journal decisions: how text search combines with an active category filter (proposed: search within the filter, shown as a removable tag); whether the date-range picker stays beside the week strip.
 
 Open product decisions to settle before coding the Home logic: how safe-per-day is calculated; whether an over-pace day changes the safe amount for the remaining days; the data source for the week chart (week vs month totals). Placeholder numbers on the canvas ($130 budget, $80.90 spent, $8/day, 6 days) are not product values.
 
