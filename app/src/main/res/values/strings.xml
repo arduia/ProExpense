@@ -320,5 +320,7 @@
     <string name="home_nothing_logged">Nothing logged</string>
     <string name="home_add_entry">Add</string>
     <string name="more_budget_save">Save</string>
+    <string name="more_tools">TOOLS</string>
+    <string name="more_privacy_note">Your data stays on this device unless you turn sync on.</string>
 </resources>
 

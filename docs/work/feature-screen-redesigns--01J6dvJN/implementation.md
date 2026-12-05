@@ -66,7 +66,15 @@ Open product questions use the documented defaults until the user answers: safe-
 
 | Decision | Choice | Alternatives rejected and why |
 |----------|--------|-------------------------------|
-| | | |
+| Tab headers (Journal, Events, More) | Shared `ProTintHeader` + `proHeaderTint` + `ProHeaderCircleButton` in `ui/design` | Per-screen copies — three screens use the same header |
+| Journal week strip | Picking a day sets the existing date range to (UTC midnight, same midnight) via `JournalWeek.toggle` | New filter state — the range already drives the query and the date-range sheet |
+| Journal strip and chips with rows | Rendered as the first list item, so they scroll away | Fixed above the list — the auditor found the list squeezed to ~0 in landscape and at 200% text |
+| Event list | 2-column ring grid with an Active/Past/All filter and a dashed "New event" tile | Old status chips and header "New" pill — replaced by the canvas layout |
+| Ring label at large text | `ProPercentRing` grows to the label's diagonal | Fixed size — the label spilled out of the ring at 200% |
+| More tools | 3-column tile grid; 2 columns at ≥150% text | Always 3 — names broke mid-word at 200% |
+| Reports week | 7 day bars when the period is exactly 7 days (`expenseTotalsPerDay`) | Donut for every period — canvas shows bars for a week |
+| Event create | Kept as a bottom sheet | Canvas full-screen create with presets — deviation, left for a follow-up |
+| Debt, Shared costs, Categories, PIN | Checked against the canvas; no structural change | Already matched after the Phase 0+1 token pass |
 
 ## Files and modules
 
@@ -78,13 +86,18 @@ Open product questions use the documented defaults until the user answers: safe-
 
 | Story / scenario | Test or check |
 |------------------|---------------|
-| | |
+| US-HIS-8 Scenario 4 (pick one day; empty day) | JournalWeekTest (toggle, selectedDay, utcMidnightMillis), `journal_empty_day` screenshot |
+| US-HIS-8 Scenario 5 (move between weeks; no future week) | JournalWeekTest (weekStart, shiftWeeks, canGoForward, days) |
+| US-REP-4 Scenario 4 (day-by-day bars for a week) | GenerateReportPeriodUseCaseTest `invoke_bucketsExpensesPerDayOfThePeriod`, `invoke_emptyPeriod_hasAZeroForEveryDay` |
+| US-EVT duplicate name | EventDuplicateNameTest (now opens the form from the "New event" tile) |
 
 Write `n/a` for changes with no logic or unit-test surface (docs, config, build files).
 
 ## Risks and unverified items
 
-- none
+- Reports week bars bucket by 24h from the period start; in a week with a DST change a record near midnight can land in the neighbouring day.
+- Journal week strip has no per-day "has entries" dots (no data source yet); Event detail has no "By category" bar. Both are canvas deviations.
+- Event create stays a bottom sheet (canvas: full screen with presets).
 
 ## Full-app pages (2026-12-05)
 

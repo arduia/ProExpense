@@ -18,7 +18,6 @@ import com.arduia.expense.feature.eventbudget.CreateEventUseCase
 import com.arduia.expense.feature.eventbudget.DeleteEventUseCase
 import com.arduia.expense.feature.eventbudget.R
 import com.arduia.expense.feature.eventbudget.UpdateEventUseCase
-import com.arduia.expense.feature.eventbudget.activeEventCount
 import com.arduia.expense.feature.eventbudget.ui.EventsFlow
 import com.arduia.expense.feature.eventbudget.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventDetailUiState
@@ -33,6 +32,7 @@ import com.arduia.expense.ui.design.eventBudgetTone
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import kotlin.math.roundToInt
 
 interface EventBudgetFeatureEntry {
     @Composable
@@ -91,11 +91,6 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
             visibleEvents.map {
                 it.toCardState(computeProgress(it, spentByEvent[it.id.value]), homeCurrencySymbol, labels)
             }
-        val activeCount = activeEventCount(visibleEvents)
-        val activeOverBudgetCount =
-            visibleEvents.zip(cards).count { (event, card) ->
-                event.status == EventStatus.ACTIVE && card.isOverBudget
-            }
         val details =
             events.associate { event ->
                 event.id.value to
@@ -114,8 +109,6 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             events = cards,
-            activeCount = activeCount,
-            overBudgetCount = activeOverBudgetCount,
             eventDetails = details,
             eventEditForms = editForms,
             onCreateEvent = { name, budgetRaw, startEpochMillis, endEpochMillis, onCreated ->
@@ -164,6 +157,10 @@ internal data class EventLabels(
     val spent: String,
     val budget: String,
     val budgetOf: (String) -> String,
+    val final: String = "",
+    val left: (String) -> String = { it },
+    val over: (String) -> String = { it },
+    val closedOn: (String) -> String = { it },
 ) {
     fun status(status: EventStatus): String =
         when (status) {
@@ -187,6 +184,9 @@ internal data class EventLabels(
 @Composable
 private fun rememberEventLabels(): EventLabels {
     val budgetOfTemplate = stringResource(R.string.event_budget_of, "%s")
+    val leftTemplate = stringResource(R.string.event_card_left, "%s")
+    val overTemplate = stringResource(R.string.event_card_over, "%s")
+    val closedTemplate = stringResource(R.string.event_card_closed, "%s")
     return EventLabels(
         statusActive = stringResource(R.string.event_status_active),
         statusClosed = stringResource(R.string.event_status_closed),
@@ -198,8 +198,14 @@ private fun rememberEventLabels(): EventLabels {
         spent = stringResource(R.string.event_spent_label),
         budget = stringResource(R.string.event_budget_label),
         budgetOf = { amount -> budgetOfTemplate.replace("%s", amount) },
+        final = stringResource(R.string.event_ring_final),
+        left = { amount -> leftTemplate.replace("%s", amount) },
+        over = { amount -> overTemplate.replace("%s", amount) },
+        closedOn = { dates -> closedTemplate.replace("%s", dates) },
     )
 }
+
+private const val PERCENT = 100f
 
 object EventBudgetFeatureUi : EventBudgetFeatureEntry by EventBudgetFeatureEntryImpl()
 
@@ -240,7 +246,7 @@ private fun Event.toCardState(
     EventBudgetCardState(
         id = id.value,
         title = name,
-        dateRange = dateRangeLabel(),
+        dateRange = if (status == EventStatus.CLOSED) labels.closedOn(dateRangeLabel()) else dateRangeLabel(),
         spentLabel = AmountInput.formatMoney(progress.spentCents, currencySymbol),
         budgetLabel = labels.budgetOf(AmountInput.formatMoney(progress.budgetCents, currencySymbol)),
         progress = progress.progress,
@@ -252,6 +258,13 @@ private fun Event.toCardState(
                 null
             },
         overBudgetPercent = progress.overBudgetPercent,
+        remainingLabel =
+            if (progress.remainingCents < 0) {
+                labels.over(AmountInput.formatMoney(-progress.remainingCents, currencySymbol))
+            } else {
+                labels.left(AmountInput.formatMoney(progress.remainingCents, currencySymbol))
+            },
+        isClosed = status == EventStatus.CLOSED,
     )
 
 private fun Event.toDetailState(
@@ -302,6 +315,8 @@ private fun Event.toDetailState(
                 progress = progress.progress,
                 tone = eventBudgetTone(progress.spentRatio),
                 isFinal = isClosed,
+                percentLabel = "${(progress.spentRatio * PERCENT).roundToInt()}%",
+                ringCaption = if (isClosed) labels.final else labels.spent,
             ),
         linkedCount = linkedExpenses.size,
         linkedExpenses = linkedExpenses,

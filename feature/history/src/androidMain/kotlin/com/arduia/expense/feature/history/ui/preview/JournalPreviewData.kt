@@ -223,3 +223,21 @@ val previewJournalQuickNote =
         row = ProTransactionRowModel("t1", "food", "Lunch with M.", "Food · 12:30 PM", "$12.40"),
         note = "Split the bill — M. covered the tip",
     )
+
+/** Fixed week for previews and screenshots: May 25–31 2026, today Mon May 25 (matches the data). */
+val previewJournalWeek =
+    com.arduia.expense.feature.history.ui.JournalWeekUi(
+        weekStart = kotlinx.datetime.LocalDate(2026, 5, 25),
+        today = kotlinx.datetime.LocalDate(2026, 5, 25),
+        selectedDay = null,
+        selectedDayLabel = null,
+        onDayClick = {},
+        onWeekShift = {},
+    )
+
+val previewJournalWeekEmptyDay =
+    previewJournalWeek.copy(
+        weekStart = kotlinx.datetime.LocalDate(2026, 5, 18),
+        selectedDay = kotlinx.datetime.LocalDate(2026, 5, 22),
+        selectedDayLabel = "May 22",
+    )

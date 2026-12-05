@@ -25,6 +25,8 @@ data class ReportPeriodResult(
     val empty: Boolean,
     /** True only when every expense in the period is Uncategorized (US-REP-3 Scenario 3). */
     val allUncategorized: Boolean = false,
+    /** Expense total per day of the period, index 0 = the first day (US-REP-4 Scenario 4). */
+    val dailyCents: List<Long> = emptyList(),
 )
 
 /** Computes spend totals and top-5 category breakdown for a date range, given raw epoch bounds. */
@@ -50,6 +52,7 @@ class GenerateReportPeriodUseCase {
                 daysInPeriod = daysInPeriod,
                 categories = emptyList(),
                 empty = true,
+                dailyCents = List(daysInPeriod.coerceAtLeast(0)) { 0L },
             )
         }
 
@@ -92,6 +95,29 @@ class GenerateReportPeriodUseCase {
             categories = categories,
             empty = false,
             allUncategorized = inPeriod.all { it.categoryId.value == UNCATEGORIZED_CATEGORY_ID },
+            dailyCents = expenseTotalsPerDay(inPeriod, periodStartEpochMillis, daysInPeriod),
         )
     }
+}
+
+private const val DAY_MILLIS = 86_400_000L
+
+/**
+ * Expense total per day for [days] days from [periodStartEpochMillis] (US-REP-4 Scenario 4).
+ * Income and records outside the span are ignored.
+ */
+fun expenseTotalsPerDay(
+    records: List<FinanceRecord>,
+    periodStartEpochMillis: Long,
+    days: Int,
+): List<Long> {
+    val totals = LongArray(days.coerceAtLeast(0))
+    val end = periodStartEpochMillis + totals.size * DAY_MILLIS
+    records
+        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in periodStartEpochMillis until end }
+        .forEach { record ->
+            val index = ((record.recordedAtEpochMillis - periodStartEpochMillis) / DAY_MILLIS).toInt()
+            totals[index] += record.homeCurrencyMoney.amount.valueInCents
+        }
+    return totals.toList()
 }

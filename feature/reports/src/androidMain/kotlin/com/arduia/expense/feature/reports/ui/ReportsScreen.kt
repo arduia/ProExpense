@@ -8,15 +8,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -198,10 +201,14 @@ internal fun ReportsPeriodContent(
             )
             ReportsTipBanner()
         } else {
-            ReportsDonutLegendCard(
-                categories = state.categories,
-                totalLabel = state.totalLabel,
-            )
+            if (state.dailyBars.size == WEEK_BAR_COUNT) {
+                ReportsWeekBarsCard(state = state)
+            } else {
+                ReportsDonutLegendCard(
+                    categories = state.categories,
+                    totalLabel = state.totalLabel,
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
                 Text(
                     text = stringResource(R.string.reports_top_categories),
@@ -349,6 +356,80 @@ private fun ReportsDonutLegendCard(
                         color = colors.onSurfaceMuted,
                     )
                 }
+            }
+        }
+    }
+}
+
+private const val WEEK_BAR_COUNT = 7
+private val WeekBarChartHeight = 120.dp
+private val WeekBarMinHeight = 4.dp
+private val WeekBarShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
+
+/** Week total with one bar per day (canvas Reports-Week, US-REP-4 Scenario 4). */
+@Composable
+private fun ReportsWeekBarsCard(state: ReportsUiState) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    val letters =
+        java.text.DateFormatSymbols
+            .getInstance()
+            .shortWeekdays
+    val calendar =
+        java.util.Calendar
+            .getInstance()
+            .apply { timeInMillis = state.periodStartEpochMillis }
+    val dayLetters =
+        List(WEEK_BAR_COUNT) { offset ->
+            val day = (calendar.clone() as java.util.Calendar).apply { add(java.util.Calendar.DAY_OF_YEAR, offset) }
+            letters[day.get(java.util.Calendar.DAY_OF_WEEK)].take(1).uppercase()
+        }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .proCardShadow(shape)
+                .background(colors.surface, shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .padding(dimens.cardPadding),
+    ) {
+        Text(text = state.periodLabel.uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
+        Text(
+            text = state.totalLabel,
+            style = typography.summaryAmount,
+            color = colors.onSurface,
+            modifier = Modifier.padding(top = dimens.space4, bottom = dimens.space16),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth().height(WeekBarChartHeight),
+            horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            state.dailyBars.forEach { fraction ->
+                Box(
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = if (fraction > 0f) WeekBarMinHeight else 0.dp)
+                            .fillMaxHeight(fraction.coerceIn(0f, 1f))
+                            .background(colors.primary, WeekBarShape),
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = dimens.space6),
+            horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+        ) {
+            dayLetters.forEach { letter ->
+                Text(
+                    text = letter,
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

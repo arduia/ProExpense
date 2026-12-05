@@ -18,6 +18,8 @@ data class ReportsUiState(
     val empty: Boolean = false,
     val periodStartEpochMillis: Long = 0L,
     val periodEndEpochMillis: Long = 0L,
+    /** Seven bar heights (0..1) for a week; empty for a month (US-REP-4 Scenario 4). */
+    val dailyBars: List<Float> = emptyList(),
 )
 
 val previewReports =
@@ -66,6 +68,9 @@ val previewReportsWeekly =
                 ReportsCategoryUi("shopping", "Shopping", "20%", "$62", 0.20f),
                 ReportsCategoryUi("bills", "Bills", "15%", "$47", 0.15f),
             ),
+        // Noon UTC keeps the weekday letters stable whatever time zone the preview runs in.
+        periodStartEpochMillis = 1_779_105_600_000L,
+        dailyBars = listOf(0.5f, 0.75f, 0.3f, 1f, 0.58f, 0.25f, 0.83f),
     )
 
 val previewReportsUncategorized =

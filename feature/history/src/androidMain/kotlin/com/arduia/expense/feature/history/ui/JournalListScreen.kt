@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.history.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,17 +24,22 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +51,7 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalEmpty
 import com.arduia.expense.feature.history.ui.preview.previewJournalList
 import com.arduia.expense.feature.history.ui.preview.previewJournalLoading
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchEmpty
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.ui.design.DayHeader
 import com.arduia.expense.ui.design.EmptyStateContent
 import com.arduia.expense.ui.design.FilterChip
@@ -54,18 +60,22 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProGradientHeader
+import com.arduia.expense.ui.design.ProHeaderCircleButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProRowKind
+import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.ProTintHeader
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.TransactionRow
 import com.arduia.expense.ui.design.horizontalFadingEdge
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -84,11 +94,23 @@ fun JournalListScreen(
     onClearDateRange: () -> Unit = {},
     isLoadingMore: Boolean = false,
     onLoadMore: () -> Unit = {},
+    eyebrow: String? = null,
+    week: JournalWeekUi? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val listState = rememberLazyListState()
+    var searchOpen by rememberSaveable { mutableStateOf(false) }
+    val searchMode = searchOpen || state.searchActive
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searchOpen) {
+        if (searchOpen) searchFocus.requestFocus()
+    }
+    BackHandler(enabled = searchMode) {
+        onQueryChange("")
+        searchOpen = false
+    }
     val shouldLoadMore by remember {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
@@ -107,63 +129,43 @@ fun JournalListScreen(
                 .background(colors.paper)
                 .navigationBarsPadding(),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            ProGradientHeader {
-                Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
-                    // space2, not space8 — matches the canvas VBHeader's marginTop:2 between
-                    // eyebrow and title (Home's HeroGreeting already got this right).
-                    Column(verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
-                        if (!state.searchActive) {
-                            Text(
-                                text = stringResource(R.string.journal_eyebrow),
-                                style = typography.eyebrow,
-                                color = Color.White.copy(alpha = 0.7f),
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.journal_title),
-                                style = typography.profileScreenTitle,
-                                color = Color.White,
-                            )
-                            // No proIconClickable here — its 48dp minimum-size box reads as
-                            // oversized/misaligned next to a compact icon in a tight header row (same
-                            // class of defect as the date-range chip's clear icon). iconInline (not
-                            // iconNav) matches the icons.md spec's "list 16-18dp" category — this is
-                            // an inline header affordance, not a full-size bottom-nav icon.
-                            Box(
-                                // Clip + ripple sit on this outer box, not on the icon itself — the
-                                // calendar glyph's frame corners sit almost exactly at its own bounding
-                                // box edge (bottom corners measure ~12.04 units from center in a 24-unit
-                                // viewBox whose inscribed-circle radius is 12), so clipping the icon
-                                // directly to a same-size CircleShape shaves the corners off. Padding
-                                // before the clip gives the icon room inside the circle instead.
-                                modifier =
-                                    Modifier
-                                        .clip(CircleShape)
-                                        .proCircularRippleClickable(onClick = onDateRangeClick, role = Role.Button)
-                                        .padding(dimens.space4),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                ProIcon(
-                                    glyph = ProIconGlyph.Calendar,
-                                    contentDescription = stringResource(R.string.journal_date_range_cd),
-                                    tint = Color.White,
-                                    size = dimens.iconInline,
-                                )
-                            }
-                        }
-                    }
-
-                    SearchField(
-                        value = state.query,
-                        onValueChange = onQueryChange,
-                        placeholder = stringResource(R.string.journal_search_placeholder),
-                        active = state.searchActive,
+        Column(modifier = Modifier.fillMaxSize().proHeaderTint()) {
+            if (searchMode) {
+                ProTintHeader(title = stringResource(R.string.journal_search_title)) {
+                    ProTextAction(
+                        color = colors.primaryText,
+                        text = stringResource(R.string.journal_search_cancel),
+                        onClick = {
+                            onQueryChange("")
+                            searchOpen = false
+                        },
+                    )
+                }
+                SearchField(
+                    value = state.query,
+                    onValueChange = onQueryChange,
+                    placeholder = stringResource(R.string.journal_search_placeholder),
+                    active = true,
+                    modifier =
+                        Modifier
+                            .padding(horizontal = dimens.screenPadding)
+                            .padding(top = dimens.space12)
+                            .focusRequester(searchFocus),
+                )
+            } else {
+                ProTintHeader(
+                    title = stringResource(R.string.journal_title),
+                    eyebrow = eyebrow ?: stringResource(R.string.journal_eyebrow),
+                ) {
+                    ProHeaderCircleButton(
+                        glyph = ProIconGlyph.Search,
+                        contentDescription = stringResource(R.string.journal_search_open),
+                        onClick = { searchOpen = true },
+                    )
+                    ProHeaderCircleButton(
+                        glyph = ProIconGlyph.Calendar,
+                        contentDescription = stringResource(R.string.journal_date_range_cd),
+                        onClick = onDateRangeClick,
                     )
                 }
             }
@@ -172,54 +174,67 @@ fun JournalListScreen(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .fillMaxWidth()
-                        .offset(y = -JournalSheetOverlap)
-                        .clip(ProExpenseTheme.shapes.sheet)
-                        .background(colors.paper),
+                        .fillMaxWidth(),
             ) {
-                // Outside the sheet's padded content so the scrollable viewport spans the full
-                // width — chips scroll flush to both screen edges instead of stopping at an
-                // invisible wall inset by screenPadding on either side. Leading/trailing spacers
-                // reproduce that same inset only for the resting (unscrolled) position.
+                // A single picked day is shown by the week strip, so only a wider range gets a chip.
+                val rangeChipLabel = dateRangeLabel.takeIf { week?.selectedDay == null }
                 // The date-range chip stays visible during search — an active range still
-                // constrains results, and hiding it would make "no matches" misleading. Category
-                // chips still hide, since they'd otherwise crowd out the query results list.
-                if (dateRangeLabel != null || !state.searchActive) {
-                    val chipScroll = rememberScrollState()
-                    Row(
-                        modifier =
-                            Modifier
-                                .padding(top = dimens.space16)
-                                .fillMaxWidth()
-                                .horizontalFadingEdge(chipScroll)
-                                .horizontalScroll(chipScroll),
-                        horizontalArrangement = Arrangement.spacedBy(dimens.space6),
-                    ) {
-                        // spacedBy also gaps the leading/trailing Spacer from its neighboring chip,
-                        // so each Spacer is shortened by that gap to land the resting inset exactly
-                        // on screenPadding — matching the title/search field above.
-                        Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
-                        if (dateRangeLabel != null) {
-                            DateRangeChip(
-                                label = dateRangeLabel,
-                                onClick = onDateRangeClick,
-                                onClear = onClearDateRange,
+                // constrains results. Category chips hide so query results get the room.
+                // With rows on screen the strip and chips scroll away with the list, so short windows
+                // and large text still leave room for the entries.
+                val listMode = state.days.isNotEmpty()
+                val topControls: @Composable () -> Unit = {
+                    Column {
+                        if (!searchMode && week != null) {
+                            JournalWeekStrip(
+                                weekStart = week.weekStart,
+                                today = week.today,
+                                selectedDay = week.selectedDay,
+                                onDayClick = week.onDayClick,
+                                onWeekShift = week.onWeekShift,
+                                modifier =
+                                    Modifier
+                                        .padding(horizontal = dimens.screenPadding)
+                                        .padding(top = dimens.space16),
                             )
                         }
-                        if (!state.searchActive) {
-                            state.filters.forEach { filter ->
-                                FilterChip(
-                                    label = filter.label,
-                                    selected = filter.id == state.selectedFilterId,
-                                    onClick = { onFilterSelected(filter.id) },
-                                )
+                        if (rangeChipLabel != null || !searchMode) {
+                            val chipScroll = rememberScrollState()
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .padding(top = dimens.space16)
+                                        .fillMaxWidth()
+                                        .horizontalFadingEdge(chipScroll)
+                                        .horizontalScroll(chipScroll),
+                                horizontalArrangement = Arrangement.spacedBy(dimens.space6),
+                            ) {
+                                Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
+                                if (rangeChipLabel != null) {
+                                    DateRangeChip(
+                                        label = rangeChipLabel,
+                                        onClick = onDateRangeClick,
+                                        onClear = onClearDateRange,
+                                    )
+                                }
+                                if (!searchMode) {
+                                    state.filters.forEach { filter ->
+                                        FilterChip(
+                                            label = filter.label,
+                                            selected = filter.id == state.selectedFilterId,
+                                            onClick = { onFilterSelected(filter.id) },
+                                        )
+                                    }
+                                }
+                                Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
                             }
                         }
-                        Spacer(Modifier.width(dimens.screenPadding - dimens.space6))
                     }
                 }
+                if (!listMode) topControls()
 
                 val hasActiveFilter = dateRangeLabel != null || state.selectedFilterId != "all"
+                val pickedDayOnly = week?.selectedDay != null && state.selectedFilterId == "all"
                 if (state.isLoading && state.days.isEmpty()) {
                     // Records load asynchronously after first composition — without this, "no data
                     // yet" and "genuinely no records" render identically and the empty-state
@@ -234,6 +249,12 @@ fun JournalListScreen(
                             Modifier
                                 .weight(1f)
                                 .fillMaxWidth(),
+                    )
+                } else if (!state.searchActive && state.days.isEmpty() && pickedDayOnly && week != null) {
+                    JournalEmptyDay(
+                        dayLabel = week.selectedDayLabel.orEmpty(),
+                        onAdd = onAddClick,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 } else if (!state.searchActive && state.days.isEmpty() && hasActiveFilter) {
                     JournalFilteredEmpty(
@@ -263,17 +284,17 @@ fun JournalListScreen(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .fillMaxWidth()
-                                .padding(horizontal = dimens.screenPadding),
-                        contentPadding =
-                            PaddingValues(
-                                top = dimens.space12,
-                                bottom = dimens.navShellBottomInset,
-                            ),
+                                .fillMaxWidth(),
+                        contentPadding = PaddingValues(bottom = dimens.navShellBottomInset),
                     ) {
+                        item(key = "journal-top-controls") {
+                            Box(Modifier.padding(bottom = dimens.space12)) { topControls() }
+                        }
                         state.days.forEach { day ->
                             item(key = "header-${day.id}") {
-                                DayHeader(title = day.title, total = day.total)
+                                Box(Modifier.padding(horizontal = dimens.screenPadding)) {
+                                    DayHeader(title = day.title, total = day.total)
+                                }
                             }
                             itemsIndexed(
                                 items = day.rows,
@@ -286,15 +307,20 @@ fun JournalListScreen(
                                     row.rowKind == ProRowKind.EXPENSE || row.rowKind == ProRowKind.INCOME
                                 Box(
                                     modifier =
-                                        Modifier.combinedClickable(
-                                            onClick = { onRowClick(row) },
-                                            onLongClick =
-                                                if (supportsQuickNote) {
-                                                    { onRowLongPress(row) }
-                                                } else {
-                                                    null
-                                                },
-                                        ),
+                                        Modifier
+                                            .padding(horizontal = dimens.screenPadding)
+                                            .background(colors.surface, journalRowShape(index, day.rows.lastIndex))
+                                            .clip(journalRowShape(index, day.rows.lastIndex))
+                                            .padding(horizontal = dimens.space12)
+                                            .combinedClickable(
+                                                onClick = { onRowClick(row) },
+                                                onLongClick =
+                                                    if (supportsQuickNote) {
+                                                        { onRowLongPress(row) }
+                                                    } else {
+                                                        null
+                                                    },
+                                            ),
                                 ) {
                                     TransactionRow(
                                         categoryId = row.categoryId,
@@ -334,7 +360,7 @@ fun JournalListScreen(
             }
         }
 
-        if (!state.searchActive) {
+        if (!searchMode) {
             HomeBottomNav(
                 selectedTab = selectedTab,
                 onTabSelected = onTabSelected,
@@ -345,7 +371,82 @@ fun JournalListScreen(
     }
 }
 
-private val JournalSheetOverlap = 14.dp
+private val JournalRowRadius = 16.dp
+
+private fun journalRowShape(
+    index: Int,
+    lastIndex: Int,
+): RoundedCornerShape =
+    RoundedCornerShape(
+        topStart = if (index == 0) JournalRowRadius else 0.dp,
+        topEnd = if (index == 0) JournalRowRadius else 0.dp,
+        bottomStart = if (index == lastIndex) JournalRowRadius else 0.dp,
+        bottomEnd = if (index == lastIndex) JournalRowRadius else 0.dp,
+    )
+
+/** Week-strip wiring for [JournalListScreen]; null hides the strip (previews of other states). */
+data class JournalWeekUi(
+    val weekStart: LocalDate,
+    val today: LocalDate,
+    val selectedDay: LocalDate?,
+    val selectedDayLabel: String?,
+    val onDayClick: (LocalDate) -> Unit,
+    val onWeekShift: (Int) -> Unit,
+)
+
+@Composable
+private fun JournalEmptyDay(
+    dayLabel: String,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Box(modifier = modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space16)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .background(colors.surface, ProExpenseTheme.shapes.card)
+                    .padding(dimens.space20),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .background(colors.primaryTint, ProExpenseTheme.shapes.tile)
+                        .padding(dimens.space12),
+            ) {
+                ProIcon(
+                    glyph = ProIconGlyph.Note,
+                    contentDescription = null,
+                    tint = colors.primaryText,
+                    size = dimens.iconInline,
+                )
+            }
+            Text(
+                text = stringResource(R.string.journal_empty_day_title, dayLabel),
+                style = typography.bodySemiBold,
+                color = colors.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = stringResource(R.string.journal_empty_day_body),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+            )
+            ProButton(
+                text = stringResource(R.string.journal_empty_day_action),
+                onClick = onAdd,
+                fillMaxWidth = true,
+                modifier = Modifier.padding(top = dimens.space8),
+            )
+        }
+    }
+}
 
 @Composable
 private fun DateRangeChip(
@@ -498,6 +599,7 @@ private fun JournalListPreview() {
             selectedTab = HomeNavTab.Journal,
             onTabSelected = {},
             onAddClick = {},
+            week = previewJournalWeek,
         )
     }
 }
@@ -520,6 +622,7 @@ private fun JournalListDarkPreview() {
             selectedTab = HomeNavTab.Journal,
             onTabSelected = {},
             onAddClick = {},
+            week = previewJournalWeek,
         )
     }
 }
@@ -655,6 +758,30 @@ private fun JournalListLoadingMorePreview() {
             onTabSelected = {},
             onAddClick = {},
             isLoadingMore = true,
+        )
+    }
+}
+
+@Preview(
+    name = "Journal — picked day with nothing logged",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun JournalListEmptyDayPreview() {
+    ProExpenseTheme {
+        JournalListScreen(
+            state = previewJournalList.copy(days = emptyList()),
+            onQueryChange = {},
+            onFilterSelected = {},
+            onRowClick = {},
+            onRowLongPress = {},
+            selectedTab = HomeNavTab.Journal,
+            onTabSelected = {},
+            onAddClick = {},
+            dateRangeLabel = "May 22 – May 22",
+            week = com.arduia.expense.feature.history.ui.preview.previewJournalWeekEmptyDay,
         )
     }
 }

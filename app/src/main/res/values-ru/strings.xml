@@ -181,4 +181,6 @@
     <string name="home_nothing_logged">Ничего не записано</string>
     <string name="home_add_entry">Добавить</string>
     <string name="more_budget_save">Сохранить</string>
+    <string name="more_tools">ИНСТРУМЕНТЫ</string>
+    <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не включите синхронизацию.</string>
 </resources>

@@ -172,5 +172,7 @@
     <string name="home_nothing_logged">无记录</string>
     <string name="home_add_entry">添加</string>
     <string name="more_budget_save">保存</string>
+    <string name="more_tools">工具</string>
+    <string name="more_privacy_note">除非开启同步，你的数据只保存在这台设备上。</string>
 </resources>
 

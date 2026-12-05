@@ -18,6 +18,7 @@
     <ID>FunctionNaming:ReportsScreen.kt$@Composable private fun ReportsDonutLegendCard( categories: List&lt;ReportsCategoryUi&gt;, totalLabel: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsScreen.kt$@Composable private fun ReportsRankRow(category: ReportsCategoryUi)</ID>
     <ID>FunctionNaming:ReportsScreen.kt$@Composable private fun ReportsTipBanner()</ID>
+    <ID>FunctionNaming:ReportsScreen.kt$@Composable private fun ReportsWeekBarsCard(state: ReportsUiState)</ID>
     <ID>FunctionNaming:ReportsScreen.kt$@Preview( name = "Reports — all uncategorized", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ReportsUncategorizedPreview()</ID>
     <ID>FunctionNaming:ReportsScreen.kt$@Preview( name = "Reports — empty month (pill stays visible)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ReportsPeriodEmptyPreview()</ID>
     <ID>FunctionNaming:ReportsScreen.kt$@Preview( name = "Reports — monthly (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ReportsDarkPreview()</ID>
@@ -28,6 +29,7 @@
     <ID>LongMethod:ReportsFlow.kt$@Composable fun ReportsFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, periods: List&lt;ReportsUiState&gt; = listOf(previewReports, previewReportsUncategorized), initialPage: Int = 0, empty: Boolean = false, isLoading: Boolean = false, onLogFirstExpense: () -&gt; Unit = {}, granularityIndex: Int = 0, onGranularityChange: (index: Int, anchor: Pair&lt;Long, Long&gt;?) -&gt; Unit = { _, _ -&gt; }, )</ID>
     <ID>LongMethod:ReportsScreen.kt$@Composable internal fun ReportsPeriodContent( state: ReportsUiState, onLogFirstExpense: () -&gt; Unit, modifier: Modifier = Modifier, allPeriodsEmpty: Boolean = false, )</ID>
     <ID>LongMethod:ReportsScreen.kt$@Composable private fun ReportsDonut( categories: List&lt;ReportsCategoryUi&gt;, uncategorized: Boolean, modifier: Modifier = Modifier, // Non-null for the categorized donut+legend card, which shows the period total inside the // ring instead of the category count — the uncategorized caller leaves this null and keeps // its own "100% Uncategorized" center content. centerLabel: String? = null, size: Dp = 160.dp, strokeWidth: Dp = 22.dp, )</ID>
+    <ID>LongMethod:ReportsScreen.kt$@Composable private fun ReportsWeekBarsCard(state: ReportsUiState)</ID>
     <ID>LongParameterList:ReportsFeatureEntry.kt$( generateReportPeriod: GenerateReportPeriodUseCase, records: List&lt;com.arduia.expense.domain.FinanceRecord&gt;, window: PeriodWindow, categoryNames: Map&lt;String, String&gt;, otherCategoryLabel: String, currencySymbol: String, daysInLabel: (Int) -&gt; String, )</ID>
     <ID>LongParameterList:ReportsFlow.kt$( onBack: () -&gt; Unit, modifier: Modifier = Modifier, periods: List&lt;ReportsUiState&gt; = listOf(previewReports, previewReportsUncategorized), initialPage: Int = 0, empty: Boolean = false, isLoading: Boolean = false, onLogFirstExpense: () -&gt; Unit = {}, granularityIndex: Int = 0, onGranularityChange: (index: Int, anchor: Pair&lt;Long, Long&gt;?) -&gt; Unit = { _, _ -&gt; }, )</ID>
     <ID>LongParameterList:ReportsScreen.kt$( categories: List&lt;ReportsCategoryUi&gt;, uncategorized: Boolean, modifier: Modifier = Modifier, // Non-null for the categorized donut+legend card, which shows the period total inside the // ring instead of the category count — the uncategorized caller leaves this null and keeps // its own "100% Uncategorized" center content. centerLabel: String? = null, size: Dp = 160.dp, strokeWidth: Dp = 22.dp, )</ID>
@@ -46,7 +48,12 @@
     <ID>MagicNumber:ReportsPreviewData.kt$0.25f</ID>
     <ID>MagicNumber:ReportsPreviewData.kt$0.30f</ID>
     <ID>MagicNumber:ReportsPreviewData.kt$0.38f</ID>
+    <ID>MagicNumber:ReportsPreviewData.kt$0.3f</ID>
     <ID>MagicNumber:ReportsPreviewData.kt$0.40f</ID>
+    <ID>MagicNumber:ReportsPreviewData.kt$0.58f</ID>
+    <ID>MagicNumber:ReportsPreviewData.kt$0.5f</ID>
+    <ID>MagicNumber:ReportsPreviewData.kt$0.75f</ID>
+    <ID>MagicNumber:ReportsPreviewData.kt$0.83f</ID>
     <ID>MagicNumber:ReportsScreen.kt$180f</ID>
     <ID>MagicNumber:ReportsScreen.kt$360f</ID>
     <ID>MagicNumber:ReportsScreen.kt$4f</ID>

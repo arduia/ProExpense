@@ -51,4 +51,12 @@
 <string name="event_spent_label">ใช้ไป</string>
 <string name="event_budget_label">งบประมาณ</string>
 <string name="event_budget_of">จาก %1$s</string>
+    <string name="event_card_left">เหลือ %1$s</string>
+    <string name="event_card_over">เกิน %1$s</string>
+    <string name="event_card_closed">%1$s · ปิดแล้ว</string>
+    <string name="events_filter_active">กำลังใช้</string>
+    <string name="events_filter_past">ที่ผ่านมา</string>
+    <string name="events_filter_all">ทั้งหมด</string>
+    <string name="events_new_event">อีเวนต์ใหม่</string>
+    <string name="event_ring_final">สรุป</string>
 </resources>

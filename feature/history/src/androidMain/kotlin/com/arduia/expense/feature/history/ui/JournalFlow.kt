@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.JournalDetailUiState
@@ -38,6 +39,10 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 
 @Composable
 fun JournalFlow(
@@ -66,6 +71,7 @@ fun JournalFlow(
     onOpenSplit: (String) -> Unit = {},
     onOpenDebt: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -84,6 +90,28 @@ fun JournalFlow(
     var showDateRangeSheet by remember { mutableStateOf(false) }
 
     val searchActive = query.isNotBlank()
+    val selectedDay = JournalWeek.selectedDay(dateRangeStart, dateRangeEnd)
+    var weekStartEpochDays by rememberSaveable {
+        mutableStateOf(JournalWeek.weekStart(selectedDay ?: today).toEpochDays())
+    }
+    val week =
+        JournalWeekUi(
+            weekStart = LocalDate.fromEpochDays(weekStartEpochDays),
+            today = today,
+            selectedDay = selectedDay,
+            selectedDayLabel =
+                selectedDay?.let {
+                    PlatformDateFormatter.shortDateLabel(JournalWeek.utcMidnightMillis(it), DateZone.Utc, false)
+                },
+            onDayClick = { day ->
+                val range = JournalWeek.toggle(day, selectedDay)
+                onDateRangeChange(range?.first, range?.second)
+            },
+            onWeekShift = { weeks ->
+                weekStartEpochDays =
+                    JournalWeek.shiftWeeks(LocalDate.fromEpochDays(weekStartEpochDays), weeks).toEpochDays()
+            },
+        )
     // DateRangePickerState reports UTC-midnight millis, not device-local instants — must be
     // read back with the same UTC calendar or the label/filter drift by a day off UTC.
     val dateRangeLabel =
@@ -158,6 +186,7 @@ fun JournalFlow(
                     onClearDateRange = { onDateRangeChange(null, null) },
                     isLoadingMore = isLoadingMore,
                     onLoadMore = onLoadMore,
+                    week = week,
                 )
             } else if (days.flatMap { it.rows }.none { it.id == rowId }) {
                 // Records load asynchronously — a deep link straight into detail (e.g. from

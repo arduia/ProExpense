@@ -175,4 +175,6 @@
     <string name="home_nothing_logged">Nichts erfasst</string>
     <string name="home_add_entry">Hinzufügen</string>
     <string name="more_budget_save">Speichern</string>
+    <string name="more_tools">WERKZEUGE</string>
+    <string name="more_privacy_note">Deine Daten bleiben auf diesem Gerät, solange du die Synchronisierung nicht einschaltest.</string>
 </resources>

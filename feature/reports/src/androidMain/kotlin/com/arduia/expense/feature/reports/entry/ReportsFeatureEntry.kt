@@ -18,6 +18,7 @@ import com.arduia.expense.feature.reports.ReportPeriodResult
 import com.arduia.expense.feature.reports.ReportsPeriodBounds
 import com.arduia.expense.feature.reports.daysElapsedInPeriod
 import com.arduia.expense.feature.reports.daysElapsedInWeek
+import com.arduia.expense.feature.reports.expenseTotalsPerDay
 import com.arduia.expense.feature.reports.findGranularitySwitchTargetIndex
 import com.arduia.expense.feature.reports.selectInitialPeriodIndex
 import com.arduia.expense.feature.reports.ui.preview.ReportsCategoryUi
@@ -278,5 +279,21 @@ private fun buildPeriodState(
         uncategorized = result.allUncategorized,
         periodStartEpochMillis = window.startEpochMillis,
         periodEndEpochMillis = window.endEpochMillis,
+        dailyBars = weekBars(records, window),
     )
+}
+
+private const val DAY_MILLIS = 86_400_000L
+private const val WEEK_DAYS = 7
+
+/** Bar heights (0..1 of the busiest day) for a week window; empty for months. */
+private fun weekBars(
+    records: List<com.arduia.expense.domain.FinanceRecord>,
+    window: PeriodWindow,
+): List<Float> {
+    val spanDays = ((window.endEpochMillis - window.startEpochMillis + DAY_MILLIS / 2) / DAY_MILLIS).toInt()
+    val totals =
+        if (spanDays == WEEK_DAYS) expenseTotalsPerDay(records, window.startEpochMillis, WEEK_DAYS) else emptyList()
+    val max = totals.maxOrNull() ?: 0L
+    return if (max > 0L) totals.map { it.toFloat() / max } else emptyList()
 }

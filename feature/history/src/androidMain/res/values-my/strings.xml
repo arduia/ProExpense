@@ -37,4 +37,12 @@
     <string name="journal_filtered_empty_title">ဒီစစ်ထုတ်မှုနှင့် ကိုက်ညီသော အသုံးစရိတ် မရှိပါ</string>
     <string name="journal_filtered_empty_body">အခြားရက်စွဲအပိုင်းအခြား သို့မဟုတ် အမျိုးအစားဖြင့် စမ်းကြည့်ပါ၊ သို့မဟုတ် စစ်ထုတ်မှုကို ရှင်းလင်းပါ။</string>
     <string name="journal_filtered_empty_action">စစ်ထုတ်မှု ရှင်းလင်းရန်</string>
+    <string name="journal_week_previous">ယခင်အပတ်</string>
+    <string name="journal_week_next">နောက်အပတ်</string>
+    <string name="journal_search_open">ရှာရန်</string>
+    <string name="journal_search_title">ရှာရန်</string>
+    <string name="journal_search_cancel">မလုပ်တော့ပါ</string>
+    <string name="journal_empty_day_title">%1$s တွင် ဘာမှမမှတ်ထားပါ</string>
+    <string name="journal_empty_day_body">တစ်ခုခုမေ့သွားပါသလား။ ထည့်ပြီး ရက်စွဲသတ်မှတ်ပါ။</string>
+    <string name="journal_empty_day_action">စာရင်းထည့်ရန်</string>
 </resources>

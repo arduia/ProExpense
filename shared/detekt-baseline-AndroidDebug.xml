@@ -107,10 +107,12 @@
     <ID>FunctionNaming:EmptyState.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EmptyStateContentPreview()</ID>
     <ID>FunctionNaming:EmptyState.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EmptyStateIllustrationPreview()</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun EventBudgetCard( state: EventBudgetCardState, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun EventRingCard( state: EventBudgetCardState, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun EventBudgetHeaderTrailing( state: EventBudgetCardState, isWarning: Boolean, isDanger: Boolean, spentColor: Color, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun EventBudgetMetaTrailing( state: EventBudgetCardState, isWarning: Boolean, isDanger: Boolean, spentColor: Color, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetCardPreview()</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable private fun SummaryStatTile( caption: String, value: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetSummaryCardPreview()</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun FilterChip( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun PasswordField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, )</ID>
@@ -167,6 +169,9 @@
     <ID>FunctionNaming:OnboardingPageIndicator.kt$@Preview(showBackground = true, widthDp = 120) @Composable private fun OnboardingPageIndicatorPreview()</ID>
     <ID>FunctionNaming:PeopleStepper.kt$@Composable fun PeopleStepper( count: Int, onDecrement: () -&gt; Unit, onIncrement: () -&gt; Unit, modifier: Modifier = Modifier, min: Int = 2, max: Int = 20, )</ID>
     <ID>FunctionNaming:PeopleStepper.kt$@Composable private fun StepperButton( glyph: ProIconGlyph, enabled: Boolean, onClick: () -&gt; Unit, contentDescription: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:PercentRing.kt$@Composable fun ProPercentRing( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
+    <ID>FunctionNaming:PercentRing.kt$@Preview(name = "ProPercentRing — large with caption", showBackground = true) @Composable private fun ProPercentRingLargePreview()</ID>
+    <ID>FunctionNaming:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Composable fun PickerScreenShell( visible: Boolean, title: String, onClose: () -&gt; Unit, footer: @Composable () -&gt; Unit, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Composable private fun PickerScreenHeader( title: String, onClose: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
@@ -201,6 +206,10 @@
     <ID>FunctionNaming:ThemePreview.kt$@Composable fun ProExpenseThemeFoundation()</ID>
     <ID>FunctionNaming:ThemePreview.kt$@Composable private fun ProColorSwatch( color: androidx.compose.ui.graphics.Color, label: String, )</ID>
     <ID>FunctionNaming:ThemePreview.kt$@Preview( name = "Design system foundation (Pixel 9 Pro)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable fun ProExpenseThemeFoundationPreview()</ID>
+    <ID>FunctionNaming:TintHeader.kt$@Composable fun ProHeaderCircleButton( glyph: ProIconGlyph, contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:TintHeader.kt$@Composable fun ProTintHeader( title: String, modifier: Modifier = Modifier, eyebrow: String? = null, actions: @Composable RowScope.() -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:TintHeader.kt$@Preview( name = "ProTintHeader dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun ProTintHeaderDarkPreview()</ID>
+    <ID>FunctionNaming:TintHeader.kt$@Preview(name = "ProTintHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true) @Composable private fun ProTintHeaderPreview()</ID>
     <ID>FunctionNaming:Toast.kt$@Composable fun ProToast( message: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:Toast.kt$@Composable fun ProToastHost( message: String?, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, // Screens with a bottom nav bar (Home) need extra clearance — otherwise the toast lands // behind/under the bar instead of floating above it. Pass dimens.navBarHeight there. bottomBarInset: Dp = 0.dp, )</ID>
     <ID>FunctionNaming:TopBar.kt$@Composable fun ProTopBar( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
@@ -249,6 +258,7 @@
     <ID>LongParameterList:NoticeBanner.kt$( title: String, body: String, onClick: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph = ProIconGlyph.Fingerprint, dismissContentDescription: String = stringResource(R.string.close), )</ID>
     <ID>LongParameterList:NumericKeypad.kt$( actionsEnabled: Boolean, onKey: (String) -&gt; Unit, onBackspace: () -&gt; Unit, onSave: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, saveLabel: String = "Save", nextLabel: String = "Next", // Some flows (e.g. shared-cost split entry) have only one action — showing "Save"/"Next" // as two identical or one dead button reads as a bug, not a choice. showSaveAction: Boolean = true, showDecimalKey: Boolean = true, // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit. fitHeight: Boolean = false, )</ID>
     <ID>LongParameterList:PeopleStepper.kt$( count: Int, onDecrement: () -&gt; Unit, onIncrement: () -&gt; Unit, modifier: Modifier = Modifier, min: Int = 2, max: Int = 20, )</ID>
+    <ID>LongParameterList:PercentRing.kt$( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
     <ID>LongParameterList:PinKeypad.kt$( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>LongParameterList:ProfileStepHeader.kt$( step: Int, totalSteps: Int, eyebrow: String, title: String, subtitle: String, modifier: Modifier = Modifier, onSkip: (() -&gt; Unit)? = null, skipLabel: String = "Skip", )</ID>
     <ID>LongParameterList:QuickAccessTile.kt$( label: String, icon: ProIconGlyph, onClick: () -&gt; Unit, modifier: Modifier = Modifier, iconTint: Color? = null, iconBackground: Color? = null, )</ID>
@@ -616,6 +626,8 @@
     <ID>UnusedPrivateMember:NoticeBanner.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun NoticeBannerPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 280, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingPageIndicator.kt$@Preview(showBackground = true, widthDp = 120) @Composable private fun OnboardingPageIndicatorPreview()</ID>
+    <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing — large with caption", showBackground = true) @Composable private fun ProPercentRingLargePreview()</ID>
+    <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
     <ID>UnusedPrivateMember:PillButton.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProPillButtonPreview()</ID>
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
@@ -627,6 +639,8 @@
     <ID>UnusedPrivateMember:SegmentedToggle.kt$@Preview( name = "SegmentedToggle — default", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun SegmentedTogglePreview()</ID>
     <ID>UnusedPrivateMember:TagPickerContent.kt$@Preview(name = "No debts", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun TagPickerContentNoDebtsPreview()</ID>
     <ID>UnusedPrivateMember:TagPickerContent.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun TagPickerContentPreview()</ID>
+    <ID>UnusedPrivateMember:TintHeader.kt$@Preview( name = "ProTintHeader dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun ProTintHeaderDarkPreview()</ID>
+    <ID>UnusedPrivateMember:TintHeader.kt$@Preview(name = "ProTintHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true) @Composable private fun ProTintHeaderPreview()</ID>
     <ID>UnusedPrivateMember:TopBar.kt$@Preview( name = "ProTopBar — app bar title", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProTopBarPreview()</ID>
   </CurrentIssues>
 </SmellBaseline>

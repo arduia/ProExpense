@@ -37,4 +37,12 @@
     <string name="journal_filtered_empty_title">ไม่มีรายจ่ายที่ตรงกับตัวกรองนี้</string>
     <string name="journal_filtered_empty_body">ลองเปลี่ยนช่วงวันที่หรือหมวดหมู่ หรือล้างตัวกรอง</string>
     <string name="journal_filtered_empty_action">ล้างตัวกรอง</string>
+    <string name="journal_week_previous">สัปดาห์ก่อน</string>
+    <string name="journal_week_next">สัปดาห์ถัดไป</string>
+    <string name="journal_search_open">ค้นหา</string>
+    <string name="journal_search_title">ค้นหา</string>
+    <string name="journal_search_cancel">ยกเลิก</string>
+    <string name="journal_empty_day_title">ไม่มีรายการในวันที่ %1$s</string>
+    <string name="journal_empty_day_body">ลืมอะไรไปไหม เพิ่มรายการแล้วตั้งวันที่</string>
+    <string name="journal_empty_day_action">เพิ่มรายการ</string>
 </resources>

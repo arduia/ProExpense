@@ -75,4 +75,6 @@
     <string name="home_nothing_logged">မှတ်တမ်းမရှိ</string>
     <string name="home_add_entry">ထည့်ရန်</string>
     <string name="more_budget_save">သိမ်းရန်</string>
+    <string name="more_tools">ကိရိယာများ</string>
+    <string name="more_privacy_note">Sync ဖွင့်မထားသရွေ့ သင့်ဒေတာများသည် ဤဖုန်းပေါ်တွင်သာ ရှိနေပါသည်။</string>
 </resources>
