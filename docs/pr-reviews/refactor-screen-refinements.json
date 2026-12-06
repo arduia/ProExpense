@@ -1,6 +1,6 @@
 {
   "title": "refactor/screen-refinements",
-  "summary": "One shared flat header (36dp tile, canvas geometry, bottom rule) replaces the per-screen back controls, and system back follows the on-screen back action: non-Home tabs go to Home, More sub-steps to the hub, QuickLog steps back one. Option and list rows share one inset. Also closes the older gap where Reports, Debt, Split, Categories and Add/Edit expense drew above the PIN lock. Implements REQ-NAV-1 and REQ-UI-1 (TD-NAV-1, option A); 84 screenshot baselines re-recorded.",
+  "summary": "One shared flat header (44dp tile, canvas geometry, bottom rule) replaces the per-screen back controls, and system back follows the on-screen back action: non-Home tabs go to Home, More sub-steps to the hub, QuickLog steps back one. Option and list rows share one inset. Also closes the older gap where Reports, Debt, Split, Categories and Add/Edit expense drew above the PIN lock. Implements REQ-NAV-1 and REQ-UI-1 (TD-NAV-1, option A); 84 screenshot baselines re-recorded.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -43,7 +43,7 @@
       {
         "id": "REQ-NAV-1 / C1 (touch)",
         "scenario": "Touch target around the tile",
-        "summary": "A tap 5dp outside the 36dp tile still triggers back.",
+        "summary": "A tap 2dp outside the 44dp tile still triggers back.",
         "tests": [
           "ProFlatHeaderBoundsTest.tap_fiveDpOutsideTile_stillInvokesBack",
           "ProFlatHeaderBoundsTest.tap_onTile_invokesBack_once"
@@ -360,7 +360,7 @@
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
       "critical": true,
-      "review": "Shared by 28 screens: tile 36dp, 24dp inset, 2-line title cap, bottom rule, RTL mirror, BackHandler, outerInset bleed.",
+      "review": "Shared by 28 screens: tile 44dp (8dp above canvas, user decision), 24dp inset, 2-line title cap, bottom rule, RTL mirror, BackHandler, outerInset bleed.",
       "concerns": [
         "RTL header is covered by a preview and one baseline only (RTL was excluded from this pass)."
       ],
@@ -452,7 +452,7 @@
   ],
   "screens": {
     "app/src/test/screenshots/*.png": {
-      "description": "Back control is the shared 36dp tile with a bottom rule under the header; option rows slightly tighter."
+      "description": "Back control is the shared 44dp tile with a bottom rule under the header; option rows slightly tighter."
     }
   }
 }
