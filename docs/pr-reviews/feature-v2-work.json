@@ -282,7 +282,6 @@
         "All flows' stepTransition calls now pass rtl."
       ]
     },
-    "docs/pr-reviews/feature-v2-work.json": {},
     "app/detekt-baseline*.xml": {
       "critical": true,
       "review": "Only FunctionNaming / preview UnusedPrivateMember entries for ShellNavDisplay were added; no real finding is hidden."
