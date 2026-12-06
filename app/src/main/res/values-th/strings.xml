@@ -77,4 +77,13 @@
     <string name="more_budget_save">บันทึก</string>
     <string name="more_tools">เครื่องมือ</string>
     <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะเปิดการซิงค์</string>
+    <string name="quick_access_on_home">บนหน้าหลัก</string>
+    <string name="quick_access_available">ที่เลือกได้</string>
+    <string name="quick_access_count">%1$d จาก %2$d</string>
+    <string name="quick_access_keep_one">ต้องมีทางลัดอย่างน้อยหนึ่งรายการบนหน้าหลัก</string>
+    <string name="quick_access_all_on_home">ทางลัดทั้งหมดอยู่บนหน้าหลักแล้ว</string>
+    <string name="quick_access_move_top">ย้ายไปไว้บนสุด</string>
+    <string name="quick_access_position">%1$s ตำแหน่ง %2$d จาก %3$d</string>
+    <string name="quick_access_state_on">อยู่บนหน้าหลัก</string>
+    <string name="quick_access_state_off">ไม่อยู่บนหน้าหลัก</string>
 </resources>

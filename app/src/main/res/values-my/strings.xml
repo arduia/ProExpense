@@ -77,4 +77,13 @@
     <string name="more_budget_save">သိမ်းရန်</string>
     <string name="more_tools">ကိရိယာများ</string>
     <string name="more_privacy_note">Sync ဖွင့်မထားသရွေ့ သင့်ဒေတာများသည် ဤဖုန်းပေါ်တွင်သာ ရှိနေပါသည်။</string>
+    <string name="quick_access_on_home">ပင်မစာမျက်နှာတွင်</string>
+    <string name="quick_access_available">ထည့်နိုင်သည်များ</string>
+    <string name="quick_access_count">%2$d ခုအနက် %1$d</string>
+    <string name="quick_access_keep_one">ပင်မစာမျက်နှာတွင် အတိုကောက်တစ်ခုအနည်းဆုံး ရှိရမည်</string>
+    <string name="quick_access_all_on_home">အတိုကောက်အားလုံး ပင်မစာမျက်နှာတွင် ရှိပြီးဖြစ်သည်</string>
+    <string name="quick_access_move_top">အပေါ်ဆုံးသို့ ရွှေ့ပါ</string>
+    <string name="quick_access_position">%1$s၊ %3$d အနက် နေရာ %2$d</string>
+    <string name="quick_access_state_on">ပင်မစာမျက်နှာတွင်</string>
+    <string name="quick_access_state_off">ပင်မစာမျက်နှာတွင် မရှိပါ</string>
 </resources>
