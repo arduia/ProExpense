@@ -41,6 +41,11 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
+- **Run to completion** — after the plan/technical design is approved the agent runs implement →
+  verify → push → reports in one continuous turn and stops only at the manual audit (or a hard
+  blocker): no "should I continue?", no to-do hand-backs, long commands awaited in the background,
+  gate read from the command's own exit code (`RC=$?` before any pipe), push only after `RC=0`
+  (AGENTS.md "Run to completion"; `pipeline` skill).
 - **Workflow status follows completed changes** — the reply that completes a fix or update (a small fix,
   a review comment, an enhancement) shows the Workflow status for *that* change; intermediate,
   answer-only or partial-step replies omit it: the command run,

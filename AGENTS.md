@@ -175,6 +175,16 @@ pauses the run afterwards; from that approval to the manual audit the agent deci
 choice itself, logs it in the Decision log and flags it at the manual audit (see the `pipeline`
 skill, "No interruptions after stage 3").
 
+**Run to completion (mandatory, pipeline or not).** Once the scope is clear and any required plan or
+gate is approved, the agent runs Steps 4 → 7.5 in one continuous turn and delivers the **working
+feature or ready branch with its reports** (Step 7.2 review report, and in a pipeline run the
+Required verification and `audit-final.md`). It does not end the turn, ask "should I continue?" or
+hand back a to-do list while agent-doable work remains (audits, canvas compare, tracker, review
+notes, report build and publish). Long Gradle runs go to the background and are awaited within the
+turn. A gate is read from the command's **own** exit code (`RC=$?` captured before any pipe or
+`tail`) — never from a chained command's last status — and push happens only after that `RC=0`.
+Only a hard blocker, or the requester's own gate (plan approval, manual audit), ends a turn early.
+
 **Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
 to the session's `implementation.md` before implementation starts — see
 [Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
