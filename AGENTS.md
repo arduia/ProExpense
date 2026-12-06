@@ -175,6 +175,13 @@ pauses the run afterwards; from that approval to the manual audit the agent deci
 choice itself, logs it in the Decision log and flags it at the manual audit (see the `pipeline`
 skill, "No interruptions after stage 3").
 
+**Approval keyword (mandatory).** At every requester gate — plan/design approvals and the final
+manual audit — the agent waits until the requester's own message contains `approve` or `approved`.
+Feedback, "ok", silence, hook output, background notifications and comments are not approval. The
+**final** approval also authorizes the agent to do the cleanup, **open the PR together with its
+review report** (base `refactor/v2-migration`) and finish the close-out in the same run; without it no
+PR is opened.
+
 **Run to completion (mandatory, pipeline or not).** Once the scope is clear and any required plan or
 gate is approved, the agent runs Steps 4 → 7.5 in one continuous turn and delivers the **working
 feature or ready branch with its reports** (Step 7.2 review report, and in a pipeline run the
@@ -183,7 +190,7 @@ hand back a to-do list while agent-doable work remains (audits, canvas compare, 
 notes, report build and publish). Long Gradle runs go to the background and are awaited within the
 turn. A gate is read from the command's **own** exit code (`RC=$?` captured before any pipe or
 `tail`) — never from a chained command's last status — and push happens only after that `RC=0`.
-Only a hard blocker, or the requester's own gate (plan approval, manual audit), ends a turn early.
+Only a hard blocker, or the requester's own gate (waiting for `approved`), ends a turn early.
 
 **Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
 to the session's `implementation.md` before implementation starts — see
@@ -1048,7 +1055,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Compose UI:** `@Preview` on every touched UI composable file (`app/src/main`, `feature/*/androidMain`);
   screenshot verify green before push — see Step 6 UI change gate
 - When the requested changes are complete, end that reply with the **Workflow status** block (Step 7.5; not on intermediate replies) — flag Step 6 and push explicitly
-- **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
+- **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks **or says `approve`/`approved` at the final manual audit** (which authorizes the PR with its report)
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
 - **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
