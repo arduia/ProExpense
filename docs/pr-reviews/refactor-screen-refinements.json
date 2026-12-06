@@ -443,7 +443,37 @@
       "review": "autoMirrored: all 13 uses of ChevronRight now point inward in RTL."
     },
     "docs/work/refactor-screen-refinements--01J6dvJS/audit-final.md": {},
-    "docs/work/refactor-screen-refinements--01J6dvJS/verification.md": {}
+    "docs/work/refactor-screen-refinements--01J6dvJS/verification.md": {},
+    ".agents/skills/design-spec-refinement/SKILL.md": {},
+    ".agents/skills/design-spec-refinement/templates/design-report.md": {},
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "Check the 'No interruptions after stage 3' rules: what the agent may decide alone, the hard-blocker list, and that escalation no longer waits for the requester."
+    },
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-4-design-detail.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {},
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    ".agents/skills/pipeline/templates/decision-log.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {},
+    ".agents/skills/pipeline/templates/verification.md": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Shared by every agent (Claude Code and Cursor): check the no-pause rule after stage 3, the new Step 6 item 5 and the two new close-out lines.",
+      "impact": [
+        "Every agent that follows this file now decides open choices after stage 3 itself and reports them as Agent decisions."
+      ]
+    },
+    "CLAUDE.md": {},
+    "docs/feature_delivery_pipeline.md": {
+      "critical": true,
+      "review": "Design doc must match the skill: no-pause rule, model asked at the stage 3 approval, escalation without waiting."
+    }
   },
   "impact": [
     "28 header call sites in 10 modules: the header now owns its padding and bottom rule.",
