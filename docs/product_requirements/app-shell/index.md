@@ -6,6 +6,7 @@
 |----|-------|----------|--------|
 | [REQ-HOME-1](REQ-HOME-1.md) | Open the notification list from the Home bell | 🟡 Should | ✅ Approved |
 | [REQ-HOME-2](REQ-HOME-2.md) | Home shows a safe daily pace, a week chart and a "why over" view | 🔴 Must | 📝 Draft |
+| [REQ-HOME-3](REQ-HOME-3.md) | Customize Home quick access: easy to reorder, select and see | 🟡 Should | ✅ Approved |
 | [REQ-MORE-1](REQ-MORE-1.md) | More: switches first, tool grid, preferences, sub-screens | 🔴 Must | 📝 Draft |
 | [REQ-NAV-1](REQ-NAV-1.md) | Consistent back control and back navigation | 🔴 Must | ✅ Approved |
 | [REQ-UI-1](REQ-UI-1.md) | Common components share one alignment | 🔴 Must | ✅ Approved |

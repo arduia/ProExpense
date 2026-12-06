@@ -183,4 +183,15 @@
     <string name="more_budget_save">Сохранить</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
     <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не включите синхронизацию.</string>
+    <string name="quick_access_on_home">НА ГЛАВНОМ</string>
+    <string name="quick_access_available">ДОСТУПНО</string>
+    <string name="quick_access_count">%1$d из %2$d</string>
+    <string name="quick_access_keep_one">Хотя бы один ярлык остаётся на главном экране</string>
+    <string name="quick_access_all_on_home">Все ярлыки уже на главном экране</string>
+    <string name="quick_access_move_top">Переместить в начало</string>
+    <string name="quick_access_position">%1$s, позиция %2$d из %3$d</string>
+    <string name="quick_access_state_on">На главном экране</string>
+    <string name="quick_access_state_off">Не на главном экране</string>
+    <string name="quick_access_hide_action">Убрать «%1$s» с главного экрана</string>
+    <string name="quick_access_add_action">Добавить «%1$s» на главный экран</string>
 </resources>

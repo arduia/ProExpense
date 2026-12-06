@@ -1,7 +1,6 @@
 package com.arduia.expense.feature.categories.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -24,14 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -53,6 +46,7 @@ import com.arduia.expense.ui.design.categoryIcon
 import com.arduia.expense.ui.design.horizontalFadingEdge
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -217,39 +211,6 @@ fun CategoryNewSheetContent(
         )
     }
 }
-
-/**
- * Fades the top/bottom 24dp of a vertically-scrolling container while (and only while) it's
- * actually scrollable, so a clipped icon row reads as "scroll for more" instead of "that's all
- * the icons" — same principle as the horizontal chip-row edge affordance, applied vertically.
- * Must wrap the `verticalScroll` modifier (apply before it in the chain), not nest inside it, or
- * it measures the full unclipped content height instead of the visible viewport.
- */
-private fun Modifier.verticalFadingEdge(scrollState: ScrollState): Modifier =
-    this
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
-            if (scrollState.maxValue <= 0) return@drawWithContent
-            val fadeHeight = 24.dp.toPx()
-            if (scrollState.value > 0) {
-                drawRect(
-                    brush = Brush.verticalGradient(colors = listOf(Color.Transparent, Color.Black), endY = fadeHeight),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-            if (scrollState.value < scrollState.maxValue) {
-                drawRect(
-                    brush =
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Black, Color.Transparent),
-                            startY = size.height - fadeHeight,
-                            endY = size.height,
-                        ),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-        }
 
 @Composable
 private fun CategoryIconTile(

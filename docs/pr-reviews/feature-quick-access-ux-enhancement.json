@@ -1,0 +1,364 @@
+{
+  "title": "Customize quick access: drag to reorder, tap-anywhere select, bigger icons (REQ-HOME-3)",
+  "summary": "Reworks the Customize quick access sheet so the order is changed by dragging (handle at once, row after a long press) with move actions for TalkBack, a whole row toggles a shortcut with a clear selected state, ON HOME and AVAILABLE groups with a count, and bigger icons in the sheet and on the Home tiles. Shared reorder gesture, vertical fade and tokens are added to the design system; system back now closes every bottom sheet. The saved data format is unchanged.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "QuickAccessPrefs format unchanged; only order/visibility of four shortcuts, no personal data."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "Only claude-artifacts tools added to the project allow-list; no shell or file access widened."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "REQ-HOME-3 / C1",
+        "scenario": "Drag a row above its neighbour",
+        "summary": "Handle drag reorders, commits on drop and the order object matches.",
+        "tests": [
+          "QuickAccessOrderTest.move_dragsRowAboveItsNeighbour",
+          "QuickAccessPickerSheetTest.dragHandle_up_reordersAndCommitsOnDrop"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C2",
+        "scenario": "Drag past the edges",
+        "summary": "Row stays at the edge; no tile lost or duplicated.",
+        "tests": [
+          "QuickAccessOrderTest.move_pastTheEdges_clampsAndKeepsOrder",
+          "QuickAccessPickerSheetTest.dragHandle_pastTheTop_keepsTheRowAtTheEdge"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C3",
+        "scenario": "Long-press the row then drag",
+        "summary": "Row body drag behaves like the handle.",
+        "tests": [
+          "QuickAccessPickerSheetTest.longPressOnRow_thenDrag_reordersLikeTheHandle"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C4",
+        "scenario": "Finger leaves the row horizontally",
+        "summary": "A handle drag that wanders sideways still reorders and the sheet stays open.",
+        "tests": [
+          "QuickAccessPickerSheetTest.dragHandle_wanderingSideways_stillReordersAndKeepsTheSheetOpen"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C5-C6b",
+        "scenario": "Only the select control toggles; row body is inert",
+        "summary": "Tapping the check or + toggles; tapping the row, label or handle never changes the selection.",
+        "tests": [
+          "QuickAccessOrderTest.toggle_onAvailableTile_appendsItLast",
+          "QuickAccessOrderTest.toggle_onVisibleTile_hidesIt",
+          "QuickAccessPickerSheetTest.tapOnSelectControl_hidesAVisibleRowAndAddsAnAvailableOneLast",
+          "QuickAccessPickerSheetTest.tapOnRowBody_neverChangesTheSelection"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C7",
+        "scenario": "Last shortcut cannot be hidden",
+        "summary": "Toggle is a no-op and the caption is shown.",
+        "tests": [
+          "QuickAccessOrderTest.toggle_onTheLastVisibleTile_isANoOp",
+          "QuickAccessPickerSheetTest.lastVisibleRow_cannotBeHiddenAndShowsTheCaption"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C8",
+        "scenario": "TalkBack Move up/top/down",
+        "summary": "Custom actions move the row one step; the first row has no Move up.",
+        "tests": [
+          "QuickAccessOrderTest.moveBy_stepsOneRowAndStopsAtTheEdges",
+          "QuickAccessPickerSheetTest.accessibilityActions_moveRowWithoutDragging",
+          "QuickAccessPickerSheetTest.firstRow_hasNoMoveUpAction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C9",
+        "scenario": "Font scale 200%",
+        "summary": "Recorded sheet baseline at 200%; rows at least 64dp and equal height, handle 44dp wide.",
+        "tests": [
+          "QuickAccessScreenshotTest.sheet_font200",
+          "QuickAccessPickerSheetTest.rows_areAtLeast64dpEqualHeightAndHandlesAre44dpWide",
+          "QuickAccessScreenshotTest.sheet_dragging"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C10",
+        "scenario": "Order survives restart",
+        "summary": "Prefs round trip unchanged by this PR.",
+        "tests": [
+          "QuickAccessPrefsTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / C11",
+        "scenario": "Home tiles equal size at large font",
+        "summary": "Tile row baselines recorded; tile widths equal in a bounds test.",
+        "tests": [
+          "QuickAccessSheetBackTest.homeTiles_haveEqualSize",
+          "HomeScreenScreenshotTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-3 / Navigation",
+        "scenario": "System back closes the sheet to Home",
+        "summary": "Host closes the sheet once on system back.",
+        "tests": [
+          "QuickAccessSheetBackTest.systemBack_onCustomizeSheet_closesItOnce"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "New 'Run to completion after stage 3' section; confirm it matches 'No interruptions after stage 3' and the stage 7 manual audit stop."
+    },
+    "AGENTS.md": {
+      "critical": true,
+      "review": "New 'Approval keyword' and 'Run to completion' rules; the final 'approved' now authorizes opening the PR (check it does not conflict with 'do not create pull requests').",
+      "impact": [
+        "Every agent (Claude Code and Cursor) now runs Steps 4-7.5 in one turn and reads gates from the command's own exit code."
+      ]
+    },
+    "CLAUDE.md": {
+      "impact": [
+        "Mirrors the AGENTS.md Run-to-completion rule."
+      ]
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Picker wiring: live reorder, save on drop, restore from prefs on a cancelled drag, toggle saves at once.",
+      "concerns": [
+        "The cancel path reloads QuickAccessPrefs; a test of that wiring exists only for the pure order object, not ExpenseApp."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessOrder.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {
+      "critical": true,
+      "review": "Gesture ownership (handle = immediate drag, row = long-press drag, tap = toggle), the keep-one rule and the merged TalkBack semantics with Move up/top/down actions.",
+      "concerns": [
+        "Drag feel, haptics and edge auto-scroll while dragging a long list are only proven in Robolectric, not on a device.",
+        "The new vertical fade on the sheet cannot show in the screenshot harness (no height cap); it is the same helper Categories uses."
+      ]
+    },
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickAccessOrderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickAccessPickerSheetTest.kt": {
+      "resolved": [
+        "Scenario C4 had no test; added a sideways-wander drag test."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/home/QuickAccessScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickAccessSheetBackTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_all_on_home.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_one_left.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {},
+    "design-system-spec/screens/03a-home-quick-access-customize.md": {},
+    "design-system-spec/screenshots/screens/03a-sheet-all-on-home-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-dragging-dark.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-dragging-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-one-left-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-resting-annotated.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-resting-dark.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-resting-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-stress-130-compact-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-stress-200-light.png": {},
+    "design-system-spec/screenshots/screens/03a-sheet-stress-landscape-light.png": {},
+    "docs/feature_delivery_pipeline.md": {
+      "impact": [
+        "Pipeline design doc gains the Run-to-completion rule."
+      ]
+    },
+    "docs/product_requirements/app-shell/REQ-HOME-3.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-HOME-2.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "feature/categories/src/androidMain/kotlin/com/arduia/expense/feature/categories/ui/CategoryNewSheet.kt": {
+      "impact": [
+        "Private verticalFadingEdge replaced by the shared one; no visual change expected."
+      ]
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline entries added only for the new quick-access composables (FunctionNaming, LongMethod, TooManyFunctions, preview UnusedPrivateMember) and the shared reorderGesture LongParameterList."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
+      "critical": true,
+      "review": "New BackHandler(enabled = visible, onBack = onClose) in ProBottomSheetHost now applies to EVERY sheet in the app: check each caller's onClose is safe to run on system back (no unsaved form discarded, idempotent).",
+      "impact": [
+        "All screens using ProBottomSheetHost now close their sheet on system back instead of acting on the screen behind it."
+      ],
+      "resolved": [
+        "System back now closing every sheet was unaudited per caller; all 20+ production callers only clear a visibility flag (EventsFlow also clears editingEventId), the same as the header close, so none can lose unsaved data or fail on a repeat call."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FadingEdge.kt": {
+      "critical": true,
+      "review": "verticalFadingEdge extracted from Categories; confirm it is identical to the old private copy (24dp, offscreen layer, DstIn).",
+      "impact": [
+        "CategoryNewSheet now uses the shared helper; its rendering must be unchanged (baselines green)."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/QuickAccessTile.kt": {
+      "critical": true,
+      "review": "Home tiles use the new, larger chip and glyph tokens; every Home baseline changes.",
+      "impact": [
+        "All Home screenshot baselines show the larger tile icons."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Reorderable.kt": {
+      "critical": true,
+      "review": "Shared reorder state and gesture (second use of the Categories pattern); drag clamping, cancel vs commit, reduce-motion scale.",
+      "concerns": [
+        "The Categories list still carries its own drag code; migrating it to this helper was left out (logged decision) to keep its baselines untouched."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "Seven new quick-access tokens (tile chip 40/glyph 22, row min 64, badge 44/glyph 24, handle 44, indicator 28); existing quickAccessIconSize untouched because other screens use it."
+    },
+    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {},
+    ".claude/settings.json": {
+      "critical": true,
+      "review": "Adds pre-approval for more claude-artifacts tools (guide, comments, folders, pin); no Bash or file permissions widened.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "Permission allow-list grows by read/comment/folder artifact tools; delete_artifact was already allowed and still needs the server's own confirmation."
+        }
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {
+      "critical": true,
+      "review": "Stage 7 now waits for the approve keyword, then cleans up and opens the PR with the report in the same run."
+    },
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {},
+    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/implementation.md": {},
+    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/status.md": {}
+  },
+  "impact": [
+    "ProBottomSheetHost now handles system back for all sheets.",
+    "Home quick-access tiles are larger on every Home screenshot.",
+    "Workflow docs gain a Run-to-completion rule for every agent.",
+    "Every gate now needs the requester to say approve/approved; the final approval opens the PR with its report."
+  ],
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {
+      "description": "Larger tile icon chips and a pencil icon beside Customize."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {
+      "screen": "Customize quick access",
+      "description": "Hint now points to the check and + controls; row body no longer toggles."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {
+      "screen": "Customize quick access",
+      "description": "Dark theme version of the new sheet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_one_left.png": {
+      "screen": "Customize quick access",
+      "description": "Only one shortcut left: dimmed check and 'at least one stays' caption."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_all_on_home.png": {
+      "screen": "Customize quick access",
+      "description": "All four on Home: AVAILABLE says all shortcuts are on Home."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {
+      "screen": "Customize quick access",
+      "description": "200% font scale: rows grow, labels never clip."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {
+      "screen": "Customize quick access",
+      "description": "New state: a row lifted mid-drag, fully visible at both edges."
+    }
+  }
+}

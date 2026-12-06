@@ -62,6 +62,13 @@ cases, annotations) before implementation.
    - **Shared components** — a table of every UI role in the feature: the `ui/design/` component
      reused, a component to **extract** (a pattern about to exist twice) or a **new** one with why
      nothing fits, and every screen that will use it, so one change lands everywhere;
+   - **UX description** (UI/UX impact) — the detailed interaction in plain words, so the requester
+     approves how it behaves before it is built: goal and entry points; a table of every action
+     (where, what happens, feedback — visual, haptic, announcement — and whether it is reversible);
+     the **inert areas** that must not react to taps or drags (broad surfaces never change data by
+     accident: selection, deletion and reorder go through a named control); touch targets; states
+     and limits; non-gesture alternatives; back and exit; and an accidental-action check per action
+     (the worst a stray tap or drag can do, and the guard). Shown in `audit-stage-3.md` §5b;
    - **Engineering trade-offs** — one row per decision that needs alignment (state ownership,
      contract shape, sync vs async, caching, denormalisation, migration strategy, reuse vs new
      component, …): the options, what each costs, the recommendation and why.
@@ -80,7 +87,7 @@ The technical design document (from [`../templates/technical-design.md`](../temp
 has a header (ID, service, requirement IDs and screens covered, status `📝 Proposed → ✅ Approved →
 ✅ Implemented`) and: Scope; Current state (file paths); Options (each with pros/cons and the
 criteria comparison, the recommended one and why, one-line reasons for rejected ones); Chosen design
-(module impact, contracts, **class relationships**, **database schema** and migration, where each
+(module impact, contracts, **UX description**, **class relationships**, **database schema** and migration, where each
 business rule lives, UI architecture, platform seams and iOS, errors and edge handling, security and
 privacy); **Engineering trade-offs**; Impact analysis (every
 caller or consumer affected, behaviour that must not regress, how each is protected); Build plan;
@@ -103,6 +110,8 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 - [ ] The navigation table covers every screen touched; on-screen and system back agree; handler
       ownership and order are stated.
 - [ ] The shared-component table covers every UI role; repeats are extracted, not copied.
+- [ ] With UI/UX impact, the UX description covers every action, the inert areas, the states and
+      limits, the non-gesture alternatives and the accidental-action check.
 - [ ] The database schema lists every column change and its migration — or states "no schema change".
 - [ ] Every decision that needs an engineering trade-off has its options, costs and recommendation.
 - [ ] With UI/UX impact, the stage 2 mockups and report are attached (deviations first).
@@ -113,7 +122,7 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 ## Audit document — `audit-stage-3.md`
 
 Use [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md). Part A — technical solution
-(for approval): requirement → solution; options and recommendation; planned technical design;
+(for approval): requirement → solution; options and recommendation; planned technical design; **UX description**;
 class relationships; database schema and migration; engineering trade-offs; impact and side effects
 with caller-search evidence; build plan and size; test plan; risks, assumptions, open questions.
 Part B — mockup design (for approval): deviations from the approved sample, every state in both

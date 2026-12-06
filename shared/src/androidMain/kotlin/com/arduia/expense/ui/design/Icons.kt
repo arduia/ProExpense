@@ -19,6 +19,7 @@ enum class ProIconGlyph(
     Journal(R.drawable.ic_journal),
     More(R.drawable.ic_more),
     Plus(R.drawable.ic_plus),
+    DragHandle(R.drawable.ic_drag_handle),
     Minus(R.drawable.ic_minus),
     Back(R.drawable.ic_back),
     Backspace(R.drawable.ic_backspace),
