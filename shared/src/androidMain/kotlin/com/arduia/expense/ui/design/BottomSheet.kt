@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -192,6 +193,8 @@ fun ProBottomSheetHost(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+
+    BackHandler(enabled = visible, onBack = onClose)
 
     // Measure the real window height this host occupies rather than assuming the fixed design
     // artboard size — ProBottomSheet uses this to cap sheet height as a fraction of what's

@@ -17,7 +17,18 @@
       "mcp__claude-artifacts__list_assets",
       "mcp__claude-artifacts__read_file",
       "mcp__claude-artifacts__delete_artifact",
-      "mcp__claude-artifacts__delete_asset"
+      "mcp__claude-artifacts__delete_asset",
+      "mcp__claude-artifacts__guide",
+      "mcp__claude-artifacts__read_comments",
+      "mcp__claude-artifacts__read_all_comments",
+      "mcp__claude-artifacts__reply_comment",
+      "mcp__claude-artifacts__resolve_comment",
+      "mcp__claude-artifacts__read_shared_artifact",
+      "mcp__claude-artifacts__list_folders",
+      "mcp__claude-artifacts__create_folder",
+      "mcp__claude-artifacts__move_to_folder",
+      "mcp__claude-artifacts__pin_artifact",
+      "mcp__claude-artifacts__unpin_artifact"
     ]
   },
   "hooks": {

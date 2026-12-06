@@ -543,6 +543,25 @@ private fun HomeEventAmountRow(
 }
 
 @Composable
+private fun CustomizeAction(onClick: () -> Unit) {
+    val colors = ProExpenseTheme.colors
+    ProTextAction(
+        text = stringResource(R.string.customize),
+        onClick = onClick,
+        style = ProExpenseTheme.typography.caption,
+        color = colors.onSurfaceMuted,
+        leading = {
+            ProIcon(
+                glyph = ProIconGlyph.Edit,
+                contentDescription = null,
+                tint = colors.onSurfaceMuted,
+                size = ProExpenseTheme.dimensions.iconInline,
+            )
+        },
+    )
+}
+
+@Composable
 private fun HomeQuickAccessSection(
     showCustomize: Boolean,
     onCustomize: () -> Unit,
@@ -563,12 +582,7 @@ private fun HomeQuickAccessSection(
             trailing =
                 if (showCustomize) {
                     {
-                        ProTextAction(
-                            text = stringResource(R.string.customize),
-                            onClick = onCustomize,
-                            style = typography.caption,
-                            color = colors.onSurfaceMuted,
-                        )
+                        CustomizeAction(onClick = onCustomize)
                     }
                 } else {
                     null
