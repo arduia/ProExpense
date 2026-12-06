@@ -360,7 +360,7 @@
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
       "critical": true,
-      "review": "Shared by 28 screens: tile 44dp (8dp above canvas, user decision), 24dp inset, 2-line title cap, bottom rule, RTL mirror, BackHandler, outerInset bleed.",
+      "review": "Shared by 28 screens: tile 44dp (8dp above canvas, user decision), plus ProHeaderMenuButton (same tile for the trailing more action; replaced four hand-built menu boxes whose ripple was square), 24dp inset, 2-line title cap, bottom rule, RTL mirror, BackHandler, outerInset bleed.",
       "concerns": [
         "RTL header is covered by a preview and one baseline only (RTL was excluded from this pass)."
       ],
