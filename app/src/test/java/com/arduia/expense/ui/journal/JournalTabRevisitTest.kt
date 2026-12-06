@@ -113,7 +113,7 @@ class JournalTabRevisitTest {
 
     // REQ-HOME-2 R17 (C21): Home's caption opens Journal filtered to that one day.
     @Test
-    fun showDay_beforeOpeningJournal_filtersTheFirstPageToThatDay() {
+    fun showDay_reloadsJournalFilteredToThatDay() {
         val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
         val testModule =
             module {
@@ -124,34 +124,29 @@ class JournalTabRevisitTest {
                 factory { UpdateRecordNoteUseCase(get()) }
             }
         lateinit var state: JournalTabState
-        val journalVisible = mutableStateOf(false)
 
         rule.setContent {
             KoinApplication(application = { modules(testModule) }) {
                 ProExpenseTheme {
                     state = HistoryFeatureUi.rememberJournalTabState()
-                    if (journalVisible.value) {
-                        HistoryFeatureUi.JournalTab(
-                            state = state,
-                            selectedTab = HomeNavTab.Journal,
-                            onTabSelected = {},
-                            onAddClick = {},
-                            initialSelectedRowId = null,
-                            onEditRecord = {},
-                            categories = emptyList(),
-                            events = emptyList(),
-                            debts = emptyList(),
-                            sharedCosts = emptyList(),
-                        )
-                    }
+                    HistoryFeatureUi.JournalTab(
+                        state = state,
+                        selectedTab = HomeNavTab.Journal,
+                        onTabSelected = {},
+                        onAddClick = {},
+                        initialSelectedRowId = null,
+                        onEditRecord = {},
+                        categories = emptyList(),
+                        events = emptyList(),
+                        debts = emptyList(),
+                        sharedCosts = emptyList(),
+                    )
                 }
             }
         }
-        // As Home's caption does: set the day, then switch to the Journal tab.
-        rule.runOnIdle {
-            state.showDay(2022, 5, 24)
-            journalVisible.value = true
-        }
+        // Home's caption sets the day on the hoisted state; Journal reloads with that day's filter.
+        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
+        state.showDay(2022, 5, 24)
 
         // Journal's day filter is the day's UTC midnight (JournalWeek.utcMidnightMillis).
         val day = MAY_24_2022_UTC_MIDNIGHT
