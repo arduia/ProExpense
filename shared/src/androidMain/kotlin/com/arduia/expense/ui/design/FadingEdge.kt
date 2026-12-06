@@ -53,3 +53,37 @@ fun Modifier.horizontalFadingEdge(
                 )
             }
         }
+
+/**
+ * Vertical counterpart of [horizontalFadingEdge]: fades the top/bottom edge while there is more
+ * content past it, so a clipped list reads as "scroll for more". Apply it before `verticalScroll`
+ * in the chain (outside it).
+ */
+fun Modifier.verticalFadingEdge(
+    scrollState: ScrollState,
+    fadeHeight: Dp = DefaultFadeWidth,
+): Modifier =
+    this
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            if (scrollState.maxValue <= 0) return@drawWithContent
+            val fade = fadeHeight.toPx()
+            if (scrollState.value > 0) {
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = fade),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+            if (scrollState.value < scrollState.maxValue) {
+                drawRect(
+                    brush =
+                        Brush.verticalGradient(
+                            listOf(Color.Black, Color.Transparent),
+                            startY = size.height - fade,
+                            endY = size.height,
+                        ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }

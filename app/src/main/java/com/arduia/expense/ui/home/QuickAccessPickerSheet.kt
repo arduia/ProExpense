@@ -51,6 +51,7 @@ import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.design.reorderGesture
 import com.arduia.expense.ui.design.reorderItem
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -85,11 +86,13 @@ fun QuickAccessPickerSheetContent(
         }
     val available = QuickAccessOrder.hidden(order)
 
+    val scrollState = rememberScrollState()
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState(), enabled = !reorderState.isDragging),
+                .verticalFadingEdge(scrollState)
+                .verticalScroll(scrollState, enabled = !reorderState.isDragging),
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
         Text(
@@ -125,7 +128,7 @@ fun QuickAccessPickerSheetContent(
                 text = stringResource(R.string.quick_access_all_on_home),
                 style = typography.caption,
                 color = colors.onSurfaceMuted,
-                modifier = Modifier.padding(vertical = dimens.space10, horizontal = dimens.space4),
+                modifier = Modifier.padding(vertical = dimens.space10),
             )
         }
         available.forEach { tile -> AvailableRow(tile = tile, onToggle = { actions.onToggle(tile) }) }
