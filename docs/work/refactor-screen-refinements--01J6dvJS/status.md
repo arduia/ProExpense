@@ -29,7 +29,7 @@ Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 | S2 Mockup refinement | no | ✅ | design/design-report.md, canvas header renders light/dark, auditor planning pass run, no deviation |
 | S3 Technical solution & mockup review | yes | ✅ approved (option A; lock-gating overlays = separate fix; ProTopBar/DetailFieldCard unchanged) | docs/technical_designs/app-shell/TD-NAV-1.md (full review, option A); audit-stage-3.md |
 | S4 Design detail | no | ✅ | 4 stress variants, 6 annotations (`components/flat-header.md`), 1 open question, no deviation, images promoted |
-| S5 Implementation | no | 🔄 | WIP: tokens, ProFlatHeader, 24 call sites restructured; UNVERIFIED (not compiled: Maven 429). Remaining: back handlers, row surfaces, tests |
+| S5 Implementation | no | 🔄 | headers (28 sites), tab/More/QuickLog back handlers, option/list row padding (adopted in hub/language/theme; list-row adoption pending), tests ProFlatHeaderBounds/RowInsets/BackNavigation green; Notifications tests green. Remaining: Roborazzi re-record, verifyAll |
 | S6 Verification | no | ⬜ | |
 | S7 Working feature | yes | ⬜ | |
 

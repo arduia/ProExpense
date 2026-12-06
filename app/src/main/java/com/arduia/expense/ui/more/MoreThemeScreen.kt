@@ -27,6 +27,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -94,7 +95,7 @@ fun MoreThemeScreen(
                                 .proClickable(
                                     onClick = { onSelect(option.mode) },
                                     shape = ProExpenseTheme.shapes.searchField,
-                                ).padding(horizontal = dimens.space14, vertical = dimens.space14),
+                                ).proOptionRowPadding(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {

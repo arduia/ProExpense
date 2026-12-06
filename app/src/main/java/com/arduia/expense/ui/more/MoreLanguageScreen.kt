@@ -27,6 +27,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -101,7 +102,7 @@ private fun MoreLanguageRow(
                     ProExpenseTheme.shapes.searchField,
                 ).background(if (selected) colors.primaryTint else colors.surface)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.searchField)
-                .padding(horizontal = dimens.space14, vertical = dimens.space14),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
