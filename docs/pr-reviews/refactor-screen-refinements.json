@@ -66,7 +66,7 @@
         "scenario": "More > Language > system back returns to the hub",
         "summary": "MoreFlow handler is implemented but no test drives MoreFlow.",
         "tests": [
-          ""
+          "(none written)"
         ],
         "status": "gap"
       },
@@ -75,7 +75,7 @@
         "scenario": "Reports overlay > system back returns to Home",
         "summary": "No test of the real overlay wiring.",
         "tests": [
-          ""
+          "(none written)"
         ],
         "status": "gap"
       },
@@ -84,7 +84,7 @@
         "scenario": "Budget tab > back to Home, second back exits",
         "summary": "Implemented in ExpenseApp; only the model host test covers it, no device run.",
         "tests": [
-          ""
+          "(none written)"
         ],
         "status": "gap"
       },
@@ -93,7 +93,7 @@
         "scenario": "PIN entry has no back",
         "summary": "Tab handler is only composed when unlocked; not asserted by a test.",
         "tests": [
-          ""
+          "(none written)"
         ],
         "status": "gap"
       },
@@ -354,10 +354,6 @@
       "concerns": [
         "Other users of ProIconGlyph.Back (ProTopBar, DetailFieldCard, onboarding) now also mirror in RTL; not visually checked."
       ]
-    },
-    "app/src/test/screenshots/*.png": {
-      "critical": true,
-      "review": "86 baselines re-recorded for the header, rule and row insets; 5 sampled by eye plus a 200% font render, the rest are not individually reviewed."
     }
   },
   "impact": [
