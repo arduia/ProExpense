@@ -97,6 +97,24 @@ class QuickAccessPickerSheetTest {
     }
 
     @Test
+    fun dragHandle_wanderingSideways_stillReordersAndKeepsTheSheetOpen() { // R3 · C4
+        val node = rule.onNodeWithTag(reorderHandleTag(QuickAccessTileType.Events), useUnmergedTree = true)
+        val rowPx =
+            node
+                .fetchSemanticsNode()
+                .size.height
+                .toFloat()
+        node.performTouchInput {
+            down(center)
+            repeat(8) { moveBy(Offset(-40f, -1.2f * rowPx / 8)) }
+            up()
+        }
+
+        assertEquals(listOf(QuickAccessTileType.Split, QuickAccessTileType.Events, QuickAccessTileType.Reports), order)
+        assertEquals(listOf(true), finished)
+    }
+
+    @Test
     fun dragHandle_pastTheTop_keepsTheRowAtTheEdge() { // R1 · C2 · ①
         dragBy(reorderHandleTag(QuickAccessTileType.Split), rows = -2f)
 
