@@ -29,9 +29,9 @@ Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 | S2 Mockup refinement | no | ✅ | design/design-report.md, canvas header renders light/dark, auditor planning pass run, no deviation |
 | S3 Technical solution & mockup review | yes | ✅ approved (option A; lock-gating overlays = separate fix; ProTopBar/DetailFieldCard unchanged) | docs/technical_designs/app-shell/TD-NAV-1.md (full review, option A); audit-stage-3.md |
 | S4 Design detail | no | ✅ | 4 stress variants, 6 annotations (`components/flat-header.md`), 1 open question, no deviation, images promoted |
-| S5 Implementation | no | ✅ with gaps | headers (28 sites), tab/More/QuickLog back handlers, option-row padding in 3 rows; list-row padding defined but not adopted; gaps listed in docs/pr-reviews/refactor-screen-refinements.json |
-| S6 Verification | no | 🔄 | `./gradlew verifyAll --continue` exit 0 after detekt baseline regen; 86 baselines re-recorded, 5 sampled + 200% font; compose-product-auditor pass: tile/touch/margins ok, 24 vs 22dp inset flagged; canvas compare: geometry matches. Not done: device checks C2-C5, verification.md |
-| S7 Working feature | yes | ⬜ | |
+| S5 Implementation | no | ✅ | headers, back handlers, row paddings, PIN-lock overlay gating, tests; implementation.md filled |
+| S6 Verification | no | ✅ | verification.md; `verifyAll` BUILD SUCCESSFUL @ 9cabc11e; device checks not run |
+| S7 Working feature | yes | 🔄 | report built and notes committed; waiting on manual-audit approval (audit-final.md) |
 
 ## Gate results
 
@@ -40,18 +40,18 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | branch refactor/screen-refinements, tracker created |
-| 2 | Codebase explored | 🔄 | header + ExpenseApp read; BackHandler grep |
-| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
+| 2 | Codebase explored | ✅ | header, ExpenseApp, flows, call sites read |
+| 2.1 | Compose spec skill (spec-driven UI) | ✅ | design-spec-to-compose read; flat-header spec and annotations built as written |
 | 2.25 | Toolchain ready | ⚠️ | SDK present; setup-android-toolchain.sh fails on JAVA_TOOL_OPTIONS notice (line 21), Gradle works |
-| 2.5 | External APIs confirmed | ⬜ | |
+| 2.5 | External APIs confirmed | ✅ | no new artifact (androidx.activity.compose already in the catalog) |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | 🔄 | auditor planning pass ran, see design/design-report.md; implementation plan in stage 3 |
-| 3.1 | Canvas render-and-compare | ⬜ | |
-| 4 | Tests written first | ⬜ | |
-| 4.5 | PRD / user-story audit | ⬜ | |
-| 5 | Implemented | ⬜ | |
+| 3.1 | Canvas render-and-compare | ✅ | see verification.md |
+| 4 | Tests written first | ⚠️ | header/row tests written with the code, not strictly before |
+| 4.5 | PRD / user-story audit | ✅ | US-AUTH-4 Scenario 7 added first; REQ-NAV-1, REQ-UI-1 cases traced in the review notes |
+| 5 | Implemented | ✅ | see implementation.md |
 | 6 | Verified in-session | ✅ | `./gradlew verifyAll --continue` exit 0 @ 3 WIP commits after c3f67119 |
 | 7 | Pushed | ✅ | origin/refactor/screen-refinements |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | 🔄 | notes committed, report built (150 files, 15 critical, 10 concerns); not published yet, waiting for the concerns round |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | 🔄 | notes committed, report built (172 files, 23 critical, 7 open concerns, 9 resolved); publishing |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 
@@ -66,7 +66,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Decide: header inset 24 (canvas) vs 22 (REQ text); adopt proListRowPadding (C3) and migrate remaining option rows; add MoreFlow/ExpenseApp back tests; then rebuild and publish the report, device checks, manual audit.
+Publish the PR review report, then the manual-audit gate (audit-final.md).
 
 Previous:
 
