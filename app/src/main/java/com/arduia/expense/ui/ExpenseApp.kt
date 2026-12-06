@@ -97,6 +97,7 @@ import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
 private const val SPLASH_DURATION_MILLIS = 1800L
 private const val RECENT_HOME_LIMIT = 8
@@ -494,7 +495,11 @@ fun ExpenseApp(
                 override fun selectTab(tab: HomeNavTab) = onTabSelected(tab)
 
                 override fun setNotificationsVisible(visible: Boolean) {
-                    if (visible) shellStack.open(ShellRoute.Notifications) else shellStack.close(ShellRoute.Notifications)
+                    if (visible) {
+                        shellStack.open(ShellRoute.Notifications)
+                    } else {
+                        shellStack.close(ShellRoute.Notifications)
+                    }
                 }
             },
         )
@@ -775,9 +780,9 @@ fun ExpenseApp(
                                 deepLinkBackLabel =
                                     when (sharedCostDeepLinkOrigin) {
                                         HomeNavTab.Journal ->
-                                            stringResource(com.arduia.expense.feature.sharedcost.R.string.shared_back_journal)
+                                            stringResource(SharedCostR.string.shared_back_journal)
                                         HomeNavTab.Home ->
-                                            stringResource(com.arduia.expense.feature.sharedcost.R.string.shared_back_home)
+                                            stringResource(SharedCostR.string.shared_back_home)
                                         else -> null
                                     },
                                 onDeepLinkBack =

@@ -184,6 +184,8 @@
     <ID>FunctionNaming:PinKeypad.kt$@Composable fun PinKeypad( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>FunctionNaming:PinKeypad.kt$@Composable fun PinKeypadGrid( onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:PinKeypad.kt$@Composable private fun PinKey( label: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:ProSwitch.kt$@Composable fun ProSwitch( checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
     <ID>FunctionNaming:ProfileCurrencyRow.kt$@Composable fun ProfileCurrencyRow( code: String, label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>FunctionNaming:ProfileIdentityCard.kt$@Composable fun ProfileIdentityCard( eyebrow: String, greeting: String, trackingLabel: String, currencySymbol: String, modifier: Modifier = Modifier, )</ID>
@@ -641,6 +643,7 @@
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
     <ID>UnusedPrivateMember:PillButton.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProPillButtonPreview()</ID>
+    <ID>UnusedPrivateMember:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileIdentityCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileIdentityCardPreview()</ID>
     <ID>UnusedPrivateMember:ProfileStepHeader.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProfileStepHeaderPreview()</ID>

@@ -81,7 +81,10 @@ class HitAreaTest {
     }
 
     private fun assertCatalogClean() {
-        val entries = uiCatalogSections().flatMap { section -> section.entries.map { "${section.id}/${it.id}" to it.content } }
+        val entries =
+            uiCatalogSections().flatMap { section ->
+                section.entries.map { "${section.id}/${it.id}" to it.content }
+            }
         val findings = findingsFor(entries)
         assertTrue(
             "Interactive nodes under ${MIN_DP.toInt()}dp or without a label (${findings.size}):\n" +

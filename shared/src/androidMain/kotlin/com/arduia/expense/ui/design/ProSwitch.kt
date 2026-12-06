@@ -69,7 +69,11 @@ private fun ProSwitchRowPreview() {
         Column {
             listOf(true, false).forEach { on ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().proSwitchRow(checked = on, onCheckedChange = {}).proOptionRowPadding(),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .proSwitchRow(checked = on, onCheckedChange = {})
+                            .proOptionRowPadding(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {

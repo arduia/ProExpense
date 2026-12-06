@@ -103,6 +103,10 @@
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — all on Home", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetAllOnHomePreview()</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — customize sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetPreview()</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — one shortcut left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetOneLeftPreview()</ID>
+    <ID>FunctionNaming:ShellNavDisplay.kt$@Composable fun ShellNavDisplay( backStack: ShellBackStack, modifier: Modifier = Modifier, content: @Composable (ShellRoute) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ShellNavDisplay.kt$@Composable private fun PreviewRouteContent(route: ShellRoute)</ID>
+    <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
+    <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Composable fun SplashScreen(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashAccentLine(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SplashScreen.kt$@Composable private fun SplashTitle()</ID>
@@ -216,6 +220,8 @@
     <ID>UnusedPrivateMember:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — all on Home", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetAllOnHomePreview()</ID>
     <ID>UnusedPrivateMember:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — customize sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetPreview()</ID>
     <ID>UnusedPrivateMember:QuickAccessPickerSheet.kt$@Preview( name = "Quick access — one shortcut left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun QuickAccessPickerSheetOneLeftPreview()</ID>
+    <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
+    <ID>UnusedPrivateMember:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayRootPreview()</ID>
     <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash — dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenDarkPreview()</ID>
     <ID>UnusedPrivateMember:SplashScreen.kt$@Preview( name = "Splash", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SplashScreenPreview()</ID>
     <ID>UnusedPrivateMember:UiCatalogScreen.kt$@Preview( name = "UI catalog — index", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun UiCatalogIndexPreview()</ID>

@@ -3,6 +3,7 @@ package com.arduia.expense.ui.shell
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.tabTransition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-UI-2 R4, R6, R7 (C4, C7, C8, C11) on the Navigation 3 shell (TD-UI-2). */
+/** REQ-UI-2 R4–R7 (C4, C5, C7, C8, C11) on the Navigation 3 shell (TD-UI-2). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
@@ -115,6 +117,33 @@ class ShellNavDisplayTest {
         assertEquals(listOf(ShellRoute.Tabs), stack.entries.toList())
         rule.onNodeWithTag(ShellRoute.Tabs.id).assertIsDisplayed()
         rule.onNodeWithTag(ShellRoute.Reports.id).assertDoesNotExist()
+    }
+
+    @Test
+    fun c5_tabSwitch_crossFadesInPlace_withoutSliding() {
+        var tab by mutableStateOf("home")
+        rule.setContent {
+            ProExpenseTheme {
+                val motion = ProExpenseTheme.motion
+                AnimatedContent(targetState = tab, transitionSpec = { motion.tabTransition() }, label = "tabs") { t ->
+                    Box(Modifier.fillMaxSize().testTag(t)) { Text(t) }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { tab = "more" }
+        var frames = 0
+        while (rule.onAllNodes(hasTestTag("more")).fetchSemanticsNodes().isEmpty() && frames < MAX_FRAMES) {
+            rule.mainClock.advanceTimeByFrame()
+            frames++
+        }
+        rule.mainClock.advanceTimeBy(MID_STEP_MILLIS)
+
+        assertEquals(0f, leftOf("more").value, 0.5f)
+        assertEquals(0f, leftOf("home").value, 0.5f)
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertTrue(rule.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
