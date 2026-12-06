@@ -27,7 +27,7 @@ Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 |-------|--------|-------|----------|
 | S1 Requirement & design sample | yes | ✅ approved (user: approved; round Notifications back → common tile; 14dp option rows OK) | docs/product_requirements/app-shell/REQ-NAV-1.md, REQ-UI-1.md; audit-stage-1.md; canvas values review in §5a, no rendered sample yet |
 | S2 Mockup refinement | no | ✅ | design/design-report.md, canvas header renders light/dark, auditor planning pass run, no deviation |
-| S3 Technical solution & mockup review | yes | ⬜ | |
+| S3 Technical solution & mockup review | yes | ⏸ awaiting approval | docs/technical_designs/app-shell/TD-NAV-1.md (full review, option A); audit-stage-3.md |
 | S4 Design detail | no | ⬜ | |
 | S5 Implementation | no | ⬜ | |
 | S6 Verification | no | ⬜ | |
@@ -66,4 +66,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Stage 3: technical design (back-stack model, header/row components), then approval together with the mockups.
+Stage 3 approval (technical design + mockups), then stage 4.
