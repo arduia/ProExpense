@@ -23,7 +23,7 @@ Pipeline run for REQ-UI-2 (a11y tap targets/ripple + screen transition motion ac
 |---|---|
 | 1 Requirement & design sample | ✅ approved, option A |
 | 2 Mockup refinement | ✅ storyboards + spec 17, no deviation (no canvas available) |
-| 3 Technical solution | ⬜ |
+| 3 Technical solution | ⏸ awaiting approval |
 | 4 Design detail | ⬜ |
 | 5 Implementation | ⬜ |
 | 6 Verification | ⬜ |
