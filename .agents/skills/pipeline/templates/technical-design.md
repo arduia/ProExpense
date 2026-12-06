@@ -72,6 +72,27 @@ erDiagram
 
 **Migration:** <version N → N+1, steps, backfill, downgrade/compatibility, test> — or **No schema change:** <reason>.
 
+## UX description
+
+*Required with UI/UX impact; "No UI/UX impact" otherwise. Written for the requester, in plain words, so
+the interaction can be approved before anything is built.*
+
+- **Goal and entry points:** <what the user is trying to do; every way into the screen>
+- **Interaction, step by step:** one row per action the user can take.
+
+| Action | Where (control / area) | What happens | Feedback (visual · haptic · announcement) | Reversible? |
+|--------|------------------------|--------------|-------------------------------------------|-------------|
+
+- **Inert areas:** <every part of the screen that must NOT react to a tap or drag — and why, so
+  broad surfaces never change data by accident (selection, deletion, reorder happen only through a
+  named control)>
+- **Touch targets:** <control size vs 48dp target; spacing between neighbouring targets>
+- **States and limits:** <empty, one item, many items, last-item and other rules, errors, large
+  text, dark theme, long content — what the user sees in each>
+- **Non-gesture alternatives:** <how a drag, long-press or swipe is done by TalkBack / keyboard>
+- **Back and exit:** <what on-screen back, system back and outside-tap do, and whether changes are saved>
+- **Accidental-action check:** <for each action: the worst a stray tap or drag can do, and the guard>
+
 ## Navigation stack
 
 | Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |

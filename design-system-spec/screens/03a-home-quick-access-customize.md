@@ -24,7 +24,7 @@ Home tile: chip 40dp / glyph 22dp (`QuickAccessTile`), label unchanged.
 
 ## Behaviour
 
-Drag from handle (immediate) or long-press anywhere on the row; haptic on pick-up and drop; tap row toggles; showing appends to ON HOME; hiding returns to AVAILABLE; last visible cannot be hidden (R7). Order and visibility persist as today.
+Drag from handle (immediate) or long-press anywhere on the row; haptic on pick-up and drop; tap the select control toggles (the row body does not); showing appends to ON HOME; hiding returns to AVAILABLE; last visible cannot be hidden (R7). Order and visibility persist as today.
 
 ## Tokens
 
@@ -56,18 +56,18 @@ Marker image: `design-system-spec/screenshots/screens/03a-sheet-resting-annotate
 - **What happens:** When the handle is pressed and moved → the row lifts at once (no long-press). When the finger moves past half a row → neighbours swap live and the Home tiles behind update. When released → the order is saved; a light haptic fires on pick-up and on drop. For TalkBack the handle is not a gesture target; the row exposes "Move up", "Move down" and "Move to top" and announces "Reports, position 2 of 3" after a move.
 - **Not shown in the design because:** it happens during a gesture.
 
-### ② Row body — toggle vs long-press drag
+### ② Row body — inert to taps, long-press drags
 
 - **Concern:** behaviour
 - **Requirement:** R1, R4 · C3, C6
-- **What happens:** When tapped → the shortcut is hidden (moves to AVAILABLE). When held for the long-press time and moved → the same drag as the handle. A tap never starts a drag and a drag never toggles.
+- **What happens:** When tapped → nothing happens (selection changes only through the select control ③). When held for the long-press time and moved → the same drag as the handle. A tap never starts a drag or toggles, and a drag never toggles.
 - **Not shown in the design because:** two gestures share one surface.
 
 ### ③ Select control — state and the last-visible rule
 
 - **Concern:** rule · state
 - **Requirement:** R5, R7 · C5, C7
-- **What happens:** On Home → filled check; available → dashed "+". When only one shortcut is left on Home → its row is dimmed, shows "At least one shortcut stays on Home" and a tap does nothing.
+- **What happens:** On Home → filled check; available → dashed "+". When only one shortcut is left on Home → its row is dimmed, shows "At least one shortcut stays on Home" and a tap on the control does nothing. The control is the only toggle: a 28dp indicator inside a 48dp touch target.
 - **Not shown in the design because:** depends on how many tiles are visible.
 
 ### ④ Count — "n of 4"
@@ -86,4 +86,4 @@ Marker image: `design-system-spec/screenshots/screens/03a-sheet-resting-annotate
 
 - **Concern:** behaviour
 - **Requirement:** R6 · C5
-- **What happens:** When tapped → the shortcut is appended at the end of ON HOME and the Home tile row shows it last; the user can then drag it. When no shortcut is available → the group shows "All shortcuts are on Home".
+- **What happens:** When the "+" control is tapped (the rest of the row does nothing) → the shortcut is appended at the end of ON HOME and the Home tile row shows it last; the user can then drag it. When no shortcut is available → the group shows "All shortcuts are on Home".
