@@ -57,10 +57,10 @@ Read the default workflow's wording with these substitutions:
 - Agent decisions: <n> taken without asking — D1 <one line + why> · D2 … (full table in the manual audit) | — none
 ```
 
-The final message ends with the default **Links and summary** block (AGENTS.md Step 7.5): the PR
-review report link, the other documents published in the run, and the PR link with a short summary
-— so the requester can navigate without scrolling up. At a gate or manual-audit turn the same
-block carries the review artifact, the Design canvas and the audit document.
+The final message ends with the status block, which carries the links (AGENTS.md Step 7.5): the PR
+review report, the PR and the other documents published in the run (a **Documents** line). At a
+gate or manual-audit turn the same block carries the review artifact, the Design canvas and the
+audit document.
 
 The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The default block's
 **PR review report** line (Step 7.2) stays as is: the review report is built and published in stage

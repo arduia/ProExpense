@@ -696,24 +696,19 @@ from the `status.md` gate table:
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <one-line state>
-
-## Links and summary
-- **PR review report:** [`PR review — #<n> <branch>`](<artifact URL>)
-- **Documents:** [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts the user needs; one line each)
-- **Pull request:** [`<owner>/<repo>#<n>`](<PR URL>) — <2–3 line summary of the change> (or "not opened — manual")
+- Documents: [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts; one line each) | — none
 ```
 
 Rules:
-- **Links and summary block (mandatory, last thing in the final reply).** The final message of every
-  task ends with the **Workflow status** block followed by the **Links and summary** block, nothing
-  after them, so the user finds every link and the PR without scrolling up. It repeats (never
-  replaces) the links given earlier: the PR review report's artifact URL (Step 7.2 item 7), every
-  other document artifact published in the session (pipeline review, design canvas, release notes),
-  and the PR link with a short summary of the change — what it does and why in two or three lines,
-  not the PR description. Use the full URL as a markdown link; never a bare `#123`. No PR yet →
-  say "not opened — manual". A link the session does not have is omitted, never invented. These
-  links appear only in the reply — never in a committed file or in the PR description. Follow-up
-  turns that change anything repeat the block with the current links.
+- **Links live inside the Workflow status block (mandatory, last thing in the final reply).** The
+  final message of every task ends with the **Workflow status** block, nothing after it, and the
+  block itself carries every link the user needs — the **PR review report** line (artifact URL,
+  Step 7.2 item 7), the **PR** line (full PR URL) and a **Documents** line for other artifacts
+  published in the session — so the user finds them without scrolling up. No separate links
+  section and no PR summary: the PR description holds that. Use full URLs as markdown links, never a
+  bare `#123`; no PR yet → "manual (not opened by agent)"; a link the session does not have is
+  omitted, never invented. Links appear only in the reply — never in a committed file or the PR
+  description.
 - **Step 2.25 ✅** when SDK is configured and Gradle resolves dependencies, or after `setup-android-toolchain.sh` succeeds.
 - **Step 6 ✅** only after the matching command exits 0 in this session (preferred: `./gradlew verifyAll`), or **G1** is declared with reason and compensation.
 - **PRD/Story audit** line is required whenever the change touches business logic and its unit tests (Step 4.5) — cite the specific `US-<SERVICE>-<n>` story ID(s) the tests were checked against. If a requirement came from chat and wasn't in any story, the story must have been updated *first* (say so explicitly — "story updated first") before the audit counts as done; auditing against a requirement that only exists in chat is not a valid pass. **Omit this line entirely** (don't report n/a) for changes with zero logic/unit-test surface (pure UI, docs, config).
@@ -730,8 +725,7 @@ Rules:
   edit. The block describes the latest state, not the original delivery: Step 6 names the command run
   for *this* change, Push shows the new `origin/<branch>` @ `<short-sha>`, the Feedback fix line names
   what the user flagged and what changed, and the PR review report line says whether it was rebuilt
-  for the new `HEAD` (rebuild and republish it when the changed-file list or the notes changed). It
-  ends with the Links and summary block. The user reads it to decide whether the PR can be reviewed
+  for the new `HEAD` (rebuild and republish it when the changed-file list or the notes changed). The user reads it to decide whether the PR can be reviewed
   and merged, so a gate that no longer holds after the change is shown as ⚠️/❌, never carried over
   from the earlier delivery. A reply that changed nothing says so and may cite the prior block.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).

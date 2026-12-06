@@ -45,9 +45,9 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   a review comment, an enhancement) shows the Workflow status for *that* change: the command run,
   the new pushed SHA, the feedback fix, and whether the review report was rebuilt, so the PR can be
   judged for merge without reading back.
-- **Links at the end** — every final reply ends with the Workflow status and a **Links and summary**
-  block: the PR review report link, other published documents, and the PR link with a short summary
-  of the change (AGENTS.md Step 7.5), so nothing needs scrolling up for.
+- **Links inside the status** — every final reply ends with the Workflow status block, and the
+  block carries the PR review report link, the PR link and any other published documents
+  (AGENTS.md Step 7.5); no separate links section, no PR summary.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

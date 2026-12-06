@@ -745,11 +745,11 @@ The default workflow's wording is read with these substitutions:
 - Agent decisions: <n> taken without asking — D1 <one line + why> · D2 … (full table in the manual audit) | — none
 ```
 
-**Links at the end of every reply.** The last thing in a gate turn, an escalation turn and the final
-message is the status followed by a **Links and summary** block: the review artifact for the gate
-(or the PR review report at the end), the Design canvas, other published documents, and the PR link
-with a two or three line summary of the change. Links live only in the reply, never in a committed
-file or the PR description.
+**Links inside the status.** The last thing in a gate turn, an escalation turn and the final message
+is the status block, and it carries the links: the review artifact for the gate (or the PR review
+report at the end), the Design canvas, other published documents and the PR link. No separate links
+section and no PR summary. Links live only in the reply, never in a committed file or the PR
+description.
 
 ### Precedence
 
