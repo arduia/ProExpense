@@ -1,7 +1,7 @@
 # REQ-UI-1 — Common components share one alignment
 
 > **Service:** `app` (shell) + shared design system · **Screens:** every screen using the components below · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved  *(→ ✅ Approved → ✅ Implemented)*
 
 ## Summary
 

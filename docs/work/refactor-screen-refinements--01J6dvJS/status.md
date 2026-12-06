@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJSqmocNVngKYLUfQrR
 session_url: https://claude.ai/code/session_01J6dvJSqmocNVngKYLUfQrR
 continues: none
-state: awaiting-approval
+state: in-progress
 created: 2026-12-06T06:03Z
 updated: 2026-12-06T06:03Z
 last_commit: none
@@ -17,7 +17,7 @@ last_commit: none
 
 ## Session summary
 
-Pipeline run (audit: all) for: unify the back control alignment, and fix back navigation from nested screens to main screens. Stage 1 requirement REQ-NAV-1, REQ-UI-1 and audit-stage-1.md written; waiting for approval. Canvas read via design-sync; header values reviewed against `VBHeader flat` (audit-stage-1 §5a). Branch pushed.
+Pipeline run (audit: all) for: unify the back control alignment, and fix back navigation from nested screens to main screens. Stage 1 requirement REQ-NAV-1, REQ-UI-1 and audit-stage-1.md written; approved; stage 2 done. Canvas read via design-sync; header values reviewed against `VBHeader flat` (audit-stage-1 §5a). Branch pushed.
 
 ## Pipeline stages
 
@@ -25,8 +25,8 @@ Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| S1 Requirement & design sample | yes | ⏸ awaiting approval | docs/product_requirements/app-shell/REQ-NAV-1.md, REQ-UI-1.md; audit-stage-1.md; canvas values review in §5a, no rendered sample yet |
-| S2 Mockup refinement | no | ⬜ | |
+| S1 Requirement & design sample | yes | ✅ approved (user: approved; round Notifications back → common tile; 14dp option rows OK) | docs/product_requirements/app-shell/REQ-NAV-1.md, REQ-UI-1.md; audit-stage-1.md; canvas values review in §5a, no rendered sample yet |
+| S2 Mockup refinement | no | ✅ | design/design-report.md, canvas header renders light/dark, auditor planning pass run, no deviation |
 | S3 Technical solution & mockup review | yes | ⬜ | |
 | S4 Design detail | no | ⬜ | |
 | S5 Implementation | no | ⬜ | |
@@ -44,7 +44,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ⬜ | |
 | 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | 🔄 | auditor planning pass ran, see design/design-report.md; implementation plan in stage 3 |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
 | 4.5 | PRD / user-story audit | ⬜ | |
@@ -66,4 +66,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Stage 1 approval, then stage 2/3.
+Stage 3: technical design (back-stack model, header/row components), then approval together with the mockups.

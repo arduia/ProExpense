@@ -1,7 +1,7 @@
 # REQ-NAV-1 — Consistent back control and back navigation
 
 > **Service:** `app` (shell) + shared design system · **Screens:** every pushed sub-screen and overlay · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved  *(→ ✅ Approved → ✅ Implemented)*
 
 ## Summary
 
