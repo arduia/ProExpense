@@ -1,0 +1,53 @@
+# Audit — Stage 1: Requirement & design sample
+
+> Run: refactor/screen-refinements · Requirement: REQ-NAV-1 · Size: wider (shared component + app-wide navigation) · Canvas: not reachable from this session · Audit setting: default (all)
+
+## 1. Request → interpretation
+
+- **Original request:** "fix for the followings 1. common component alignment - such as back action button. 2. navigation stack - main screen - nested screen back navigations."
+- **Understood as:** (1) the shared back control is not positioned/shaped identically across pushed screens; (2) back (control and system) does not reliably step one level up from nested screens/overlays to the main screen.
+- **Classification:** behaviour bug / change to existing behaviour.
+
+## 2. Where it lives
+
+`app-shell` service. New `REQ-NAV-1` (`docs/product_requirements/app-shell/REQ-NAV-1.md`); related REQ-HOME-1 R2, US-AUTH-4.
+
+## 3. Change summary versus today
+
+| Kind | Behaviour |
+|------|-----------|
+| Changed | Back tile position unified at 22dp screen padding (EventDetail is 12dp today); one shape (Notifications is a circle today) |
+| Added | System back handling for overlays, More sub-steps, non-Home tabs (BackHandler exists on only 5 screens today) |
+| Unchanged but affected | PIN entry (no back), deep-link back-to-origin on Debt/Split |
+
+## 4. The requirement
+
+Seven requirements R1–R7 and seven cases C1–C7; full text in `REQ-NAV-1.md`. Required verification: system-back tests per case, Roborazzi + layout-bounds test for the header, auditor pass, canvas compare, emulator check.
+
+## 5. The design sample
+
+The Blue Banking canvas is not reachable from this session (it is a shared-link project, not listed by the design-sync tool), so **no canvas sample was drawn**. Substitute until you share it or approve code-first: the canvas `VBHeader flat` is the target, and the as-is facts are measured from code.
+
+| | Before (code) | After (proposed) |
+|---|---|---|
+| Back tile left edge | 22dp on most screens; **12dp on Event detail** | 22dp everywhere |
+| Shape | rounded tile; **circle on Notifications** | rounded tile everywhere |
+| Own back implementations | `ProTopBar` chevron, `DetailFieldCard`, onboarding, catalog | all via `ProFlatHeader` except onboarding/catalog |
+
+**Navigation (after):** nested step → parent → tab → Home → exit; overlays return to their tab.
+
+## 6. Design-system delta
+
+None new; `roundBackButton` removed or deprecated (decision needed, see questions).
+
+## 7. Assumptions & sources · Open questions
+
+See `REQ-NAV-1.md` Assumptions and Open questions. Code-only evidence: device behaviour of system back is not yet observed.
+
+## 8. Impact and stage 3 recommendation
+
+Stage 3 needed: overlay back handling touches `ExpenseApp` and every feature flow.
+
+## 9. Decision requested
+
+Approve REQ-NAV-1 and the before/after above, **or** share the canvas and name the screens that misbehave. Specifically: keep the round Notifications back button? (default: no).
