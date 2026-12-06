@@ -22,9 +22,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.backwardScreenExit
 import com.arduia.expense.ui.theme.forwardScreenEnter
-import com.arduia.expense.ui.theme.forwardScreenExit
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 
 /**
  * Full-screen counterpart to [ProBottomSheetHost] for pickers that need real screen space (a
@@ -42,14 +43,15 @@ fun PickerScreenShell(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
 
     AnimatedVisibility(
         visible = visible,
-        enter = motion.forwardScreenEnter(reduceMotion),
-        exit = motion.forwardScreenExit(reduceMotion),
+        enter = motion.forwardScreenEnter(reduceMotion, rtl),
+        exit = motion.backwardScreenExit(reduceMotion, rtl),
     ) {
         Column(
             modifier =

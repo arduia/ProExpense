@@ -63,6 +63,7 @@ import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -93,6 +94,7 @@ fun MoreFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val context = LocalContext.current
     val activity = context as? FragmentActivity
     val scope = rememberCoroutineScope()
@@ -112,7 +114,8 @@ fun MoreFlow(
     val themeDarkLabel = stringResource(R.string.theme_dark)
     val themeSystemLabel = stringResource(R.string.theme_system)
 
-    var step by remember { mutableStateOf(MoreStep.Hub) }
+    // Saveable: the More tab leaves composition while a pushed screen covers it (TD-UI-2 D2).
+    var step by rememberSaveable { mutableStateOf(MoreStep.Hub) }
     BackHandler(enabled = step != MoreStep.Hub) { step = MoreStep.Hub }
     var selectedCurrency by remember { mutableStateOf("USD") }
     var displayName by remember { mutableStateOf(initialDisplayName.orEmpty()) }
@@ -360,6 +363,7 @@ fun MoreFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "moreStep",

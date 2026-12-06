@@ -22,6 +22,7 @@ import com.arduia.expense.feature.auth.ResetPinUseCase
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -41,6 +42,7 @@ fun PinChangeFlow(
 ) {
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val resetPin: ResetPinUseCase = koinInject()
     val scope = rememberCoroutineScope()
 
@@ -65,6 +67,7 @@ fun PinChangeFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "pinChangeStep",

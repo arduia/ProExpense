@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.onboarding.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,6 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
+import com.arduia.expense.ui.theme.stepTransition
 
 enum class FirstLaunchStep {
     Onboarding,
@@ -36,28 +40,45 @@ fun FirstLaunchFlow(
             currencySearchQuery = currencySearchQuery,
         )
 
-    when (step) {
-        FirstLaunchStep.Onboarding -> {
-            OnboardingScreenContent(
-                modifier = modifier,
-                onGetStarted = { stepName = FirstLaunchStep.ProfileSetup.name },
-                onSkip = { stepName = FirstLaunchStep.ProfileSetup.name },
+    val motion = ProExpenseTheme.motion
+    val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
+    // REQ-UI-2 R4: Get started pushes the profile step like any other forward move.
+    AnimatedContent(
+        targetState = step,
+        transitionSpec = {
+            motion.stepTransition(
+                fromIndex = initialState.ordinal,
+                toIndex = targetState.ordinal,
+                reduceMotion = reduceMotion,
+                rtl = rtl,
             )
-        }
-        FirstLaunchStep.ProfileSetup -> {
-            ProfileSetupScreenContent(
-                modifier = modifier,
-                state = profileState,
-                onNameChange = { name = it },
-                onStartTracking = { onComplete(name.trim(), selectedCurrencyCode) },
-                onCurrencySelected = { selectedCurrencyCode = it },
-                onOpenCurrencySheet = { showCurrencySheet = true },
-                onCloseCurrencySheet = {
-                    showCurrencySheet = false
-                    currencySearchQuery = ""
-                },
-                onCurrencySearchChange = { currencySearchQuery = it },
-            )
+        },
+        label = "firstLaunchStep",
+    ) { target ->
+        when (target) {
+            FirstLaunchStep.Onboarding -> {
+                OnboardingScreenContent(
+                    modifier = modifier,
+                    onGetStarted = { stepName = FirstLaunchStep.ProfileSetup.name },
+                    onSkip = { stepName = FirstLaunchStep.ProfileSetup.name },
+                )
+            }
+            FirstLaunchStep.ProfileSetup -> {
+                ProfileSetupScreenContent(
+                    modifier = modifier,
+                    state = profileState,
+                    onNameChange = { name = it },
+                    onStartTracking = { onComplete(name.trim(), selectedCurrencyCode) },
+                    onCurrencySelected = { selectedCurrencyCode = it },
+                    onOpenCurrencySheet = { showCurrencySheet = true },
+                    onCloseCurrencySheet = {
+                        showCurrencySheet = false
+                        currencySearchQuery = ""
+                    },
+                    onCurrencySearchChange = { currencySearchQuery = it },
+                )
+            }
         }
     }
 }
