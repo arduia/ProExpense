@@ -36,6 +36,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TransactionRow
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -74,7 +75,7 @@ fun JournalQuickNoteSheetContent(
                     .border(BorderStroke(1.dp, borderColor), ProExpenseTheme.shapes.searchField)
                     .background(colors.surface)
                     .heightIn(min = dimens.space44 + dimens.space24)
-                    .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                    .proOptionRowPadding(),
             textStyle = typography.body.copy(color = colors.onSurface),
             cursorBrush = SolidColor(colors.primary),
             decorationBox = { inner ->

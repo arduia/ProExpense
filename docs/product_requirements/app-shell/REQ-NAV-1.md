@@ -40,7 +40,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The system shall draw the back control of every pushed screen at the same position: tile left edge on the screen padding (22dp), same size (48dp target), same shape, vertically centred on the title block. |
+| R1 | The system shall draw the back control of every pushed screen at the same position: tile left edge 24dp from the screen edge (header inset, canvas `VBHeader flat`), same size (48dp target), same shape, vertically centred on the title block. |
 | R2 | The system shall provide the back control from one shared component; screens shall not draw their own back control. |
 | R3 | The system shall treat system back exactly as the on-screen back control on every screen that shows one. |
 | R4 | The system shall return from a nested step (e.g. More sub-screen, Debt/Split detail, Journal detail) to its parent step, not to Home or out of the app. |
@@ -52,7 +52,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
-| C1 | Open any pushed screen from the list in Scope | Back tile left edge = 22dp from the screen edge, same size/shape as the others | R1, R2 |
+| C1 | Open any pushed screen from the list in Scope | Back tile left edge = 24dp from the screen edge, same size/shape as the others | R1, R2 |
 | C2 | More → Language → system back | Returns to More hub, not Home | R3, R4 |
 | C3 | Journal tab → row detail → back (control or system) | Returns to the Journal list, then to Home on the second back | R4, R6 |
 | C4 | Home → Reports → system back | Returns to Home, scroll/state intact | R3, R5 |

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -57,7 +56,7 @@ fun CurrencyPickerContent(
                             ProExpenseTheme.shapes.searchField,
                         ).background(if (selected) colors.primaryTint else colors.surface)
                         .proClickable(onClick = { onSelected(option.code) }, shape = ProExpenseTheme.shapes.searchField)
-                        .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                        .proOptionRowPadding(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {

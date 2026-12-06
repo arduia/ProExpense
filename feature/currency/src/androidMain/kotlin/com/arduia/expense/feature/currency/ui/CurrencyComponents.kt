@@ -22,6 +22,7 @@ import com.arduia.expense.feature.currency.ui.preview.MoreCurrencyItemUi
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
 
@@ -46,7 +47,7 @@ fun CurrencyCard(
                 .border(BorderStroke(1.dp, borderColor), ProExpenseTheme.shapes.card)
                 .background(background)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.card)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

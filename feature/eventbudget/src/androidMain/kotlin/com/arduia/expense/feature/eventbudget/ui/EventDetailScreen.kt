@@ -46,6 +46,7 @@ import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -293,7 +294,7 @@ private fun EventLinkedExpenseRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimens.space16, vertical = dimens.space12),
+                .proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

@@ -46,7 +46,7 @@ fun ProfileCurrencyRow(
                     shape = shape,
                 ).background(if (selected) colors.primaryTint.copy(alpha = 0.45f) else colors.surface)
                 .proClickable(onClick = onClick, shape = shape)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

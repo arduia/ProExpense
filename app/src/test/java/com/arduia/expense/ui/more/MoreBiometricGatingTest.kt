@@ -118,7 +118,7 @@ class MoreBiometricGatingTest {
     }
 }
 
-private class FakeProfileRepository : ProfileRepository {
+internal class FakeProfileRepository : ProfileRepository {
     override suspend fun setDisplayName(name: String): Result<Unit> = Result.Success(Unit)
 
     override suspend fun getDisplayName(): Result<String> = Result.Success("Maya")
@@ -128,37 +128,37 @@ private class FakeProfileRepository : ProfileRepository {
     override suspend fun setOnboardingComplete(): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeCurrencyRepository : CurrencyRepository {
+internal class FakeCurrencyRepository : CurrencyRepository {
     override suspend fun getSettings(): Result<CurrencySettings> = Result.Success(CurrencySettings(CurrencyCode("USD")))
 
     override suspend fun setHomeCurrency(currency: CurrencyCode): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeThemeRepository : ThemeRepository {
+internal class FakeThemeRepository : ThemeRepository {
     override suspend fun getThemeMode(): Result<ThemeMode> = Result.Success(ThemeMode.SYSTEM)
 
     override suspend fun setThemeMode(mode: ThemeMode): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeLocaleRepository : LocaleRepository {
+internal class FakeLocaleRepository : LocaleRepository {
     override suspend fun getLanguageTag(): Result<String> = Result.Success("en")
 
     override suspend fun setLanguageTag(languageTag: String): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeBudgetRepository : BudgetRepository {
+internal class FakeBudgetRepository : BudgetRepository {
     override suspend fun getMonthlyBudget(): Result<Money?> = Result.Success(null)
 
     override suspend fun setMonthlyBudget(money: Money?): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeDefaultCategoryRepository : DefaultCategoryRepository {
+internal class FakeDefaultCategoryRepository : DefaultCategoryRepository {
     override suspend fun getDefaultCategoryId(): Result<String?> = Result.Success("food")
 
     override suspend fun setDefaultCategoryId(categoryId: String?): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeSyncAccountRepository : SyncAccountRepository {
+internal class FakeSyncAccountRepository : SyncAccountRepository {
     override suspend fun getState(): Result<SyncAccountState> =
         Result.Success(
             SyncAccountState(isConnected = false, connectedAccountEmail = null, lastSyncAtEpochMillis = null),
@@ -172,7 +172,7 @@ private class FakeSyncAccountRepository : SyncAccountRepository {
 }
 
 /** Only the methods MoreFlow's initial load actually calls need real behavior. */
-private class FakeGatingPinAuthRepository(
+internal class FakeGatingPinAuthRepository(
     private val pinConfigured: Boolean,
 ) : PinAuthRepository {
     override suspend fun isPinConfigured(): Result<Boolean> = Result.Success(pinConfigured)

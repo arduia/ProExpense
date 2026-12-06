@@ -40,6 +40,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -336,7 +337,7 @@ private fun DebtLinkedExpenseSection(state: DebtDetailUiState) {
                     .clip(ProExpenseTheme.shapes.card)
                     .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
                     .background(colors.surface)
-                    .padding(horizontal = dimens.space16, vertical = dimens.space12),
+                    .proListRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {

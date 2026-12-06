@@ -1,5 +1,7 @@
 package com.arduia.expense.ui.notifications
 
+import com.arduia.expense.ui.isOverlayVisible
+
 data class NotificationItemUi(
     val id: String,
     val title: String,
@@ -34,4 +36,4 @@ fun isNotificationsOverlayVisible(
     requested: Boolean,
     pinConfigured: Boolean?,
     unlocked: Boolean,
-): Boolean = requested && !(pinConfigured == true && !unlocked)
+): Boolean = isOverlayVisible(requested, pinConfigured, unlocked)

@@ -43,6 +43,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
@@ -274,7 +275,7 @@ private fun DebtRecordRow(
                 .fillMaxWidth()
                 .alpha(rowAlpha)
                 .proClickable(onClick = onClick, shape = androidx.compose.ui.graphics.RectangleShape)
-                .padding(horizontal = dimens.space16, vertical = dimens.rowPaddingV),
+                .proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

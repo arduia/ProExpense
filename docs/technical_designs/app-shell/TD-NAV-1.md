@@ -121,3 +121,17 @@ Header geometry from canvas `VBHeader flat`; 14/16dp rows approved by the reques
 |----------|---------|
 | Lock-gate the overlays above PIN? | out of scope; raise as a separate fix |
 | Move `ProTopBar`/`DetailFieldCard` back to the header? | no, stage 4 decides |
+
+## Amendments made during implementation (stage 5)
+
+Items the implementation added beyond the approved text; recorded here so the design matches the code.
+
+| Change | Why | Where |
+|--------|-----|-------|
+| `androidx.activity.compose` added to `shared` and `feature:logging` | `ProFlatHeader` and `QuickLogFlow` register `BackHandler`; artifact is already in the version catalog and used by `feature:history` and `feature:sharedcost`, no new dependency | `shared/build.gradle.kts`, `feature/logging/build.gradle.kts` |
+| `ic_back` and `ic_chevron_right` set `autoMirrored` | The back arrow must point the reading direction in RTL (REQ-UI-1 R1a). `ChevronRight` mirrors too so the pair stays consistent in `JournalWeekStrip` (previous = Back, next = Chevron) and trailing row chevrons point inward in RTL | `shared/src/androidMain/res/drawable/` |
+| `ProFlatHeader.outerInset` parameter | Nine screens keep a padded parent column; the header bleeds back out through that padding so its edge lands on the 24dp header inset | `FlatHeader.kt` |
+| Header inset is 24dp, not 22dp | Canvas `VBHeader flat` uses 24px; REQ-NAV-1 R1/C1 updated to 24dp | `Dimensions.kt` (`headerPadding`) |
+| `HomeTabBackHandler` extracted | Makes the tab-back rule (REQ-NAV-1 R6) testable without hosting the whole `ExpenseApp` | `app/.../ui/HomeTabBackHandler.kt` |
+| `isOverlayVisible` generalised from the Notifications helper and applied to Reports, Debt, Split, Categories, Add/Edit expense | Closes the pre-existing gap where these overlays drew above the PIN lock (US-AUTH-4 Scenario 7) | `OverlayVisibility.kt`, `ExpenseApp.kt` |
+| `proOptionRowPadding` / `proListRowPadding` are padding modifiers, not surface composables | Callers keep their own fill, border and click; the shared part is the inset (REQ-UI-1 R2) | `ListRows.kt` |
