@@ -1,0 +1,41 @@
+# Implementation — feature/v2-work
+
+> The why and how for this session. Written once at planning time, then amended as decisions
+> change. Every plan produced in this session (including plan-mode output) is recorded here, on
+> the branch. Live progress goes in `status.md`, not here.
+
+## Goal and scope
+
+{{FILL}}
+
+**Non-goals:** {{FILL}}
+
+## Plan
+
+Approved by the user: {{FILL}} (date, and what was approved)
+
+{{FILL}} Ordered steps, in dependency order.
+
+## Design and decisions
+
+| Decision | Choice | Alternatives rejected and why |
+|----------|--------|-------------------------------|
+| | | |
+
+## Files and modules
+
+| Path | Change | Why |
+|------|--------|-----|
+| | | |
+
+## Story and test traceability
+
+| Story / scenario | Test or check |
+|------------------|---------------|
+| | |
+
+Write `n/a` for changes with no logic or unit-test surface (docs, config, build files).
+
+## Risks and unverified items
+
+- none
