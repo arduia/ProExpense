@@ -65,6 +65,7 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeShell
+import com.arduia.expense.ui.home.QuickAccessOrder
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
 import com.arduia.expense.ui.more.MoreBudgetScreen
@@ -782,35 +783,16 @@ fun ExpenseApp(
                 QuickAccessPickerSheetContent(
                     order = quickAccessVisible,
                     onToggle = { tile ->
-                        val updated =
-                            if (tile in quickAccessVisible) {
-                                if (quickAccessVisible.size > 1) quickAccessVisible - tile else quickAccessVisible
-                            } else {
-                                quickAccessVisible + tile
-                            }
+                        val updated = QuickAccessOrder.toggle(quickAccessVisible, tile)
                         quickAccessVisible = updated
                         QuickAccessPrefs.save(context, updated)
                     },
-                    onMoveUp = { tile ->
-                        val index = quickAccessVisible.indexOf(tile)
-                        if (index > 0) {
-                            val updated =
-                                quickAccessVisible.toMutableList().apply {
-                                    this[index] = this[index - 1].also { this[index - 1] = this[index] }
-                                }
-                            quickAccessVisible = updated
-                            QuickAccessPrefs.save(context, updated)
-                        }
-                    },
-                    onMoveDown = { tile ->
-                        val index = quickAccessVisible.indexOf(tile)
-                        if (index in 0 until quickAccessVisible.lastIndex) {
-                            val updated =
-                                quickAccessVisible.toMutableList().apply {
-                                    this[index] = this[index + 1].also { this[index + 1] = this[index] }
-                                }
-                            quickAccessVisible = updated
-                            QuickAccessPrefs.save(context, updated)
+                    onReorder = { from, to -> quickAccessVisible = QuickAccessOrder.move(quickAccessVisible, from, to) },
+                    onReorderFinished = { committed ->
+                        if (committed) {
+                            QuickAccessPrefs.save(context, quickAccessVisible)
+                        } else {
+                            quickAccessVisible = QuickAccessPrefs.load(context)
                         }
                     },
                 )
