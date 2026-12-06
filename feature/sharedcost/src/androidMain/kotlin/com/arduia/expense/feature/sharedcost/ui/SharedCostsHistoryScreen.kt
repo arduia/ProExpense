@@ -62,11 +62,8 @@ fun SharedCostsHistoryScreen(
             title = stringResource(R.string.shared_costs_heading),
             eyebrow = stringResource(R.string.shared_bill_splitter),
             onBack = onBack,
+            systemBack = false,
             backContentDescription = stringResource(R.string.shared_back_more),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
             trailing = {
                 ProButton(
                     text = stringResource(R.string.shared_new_split),

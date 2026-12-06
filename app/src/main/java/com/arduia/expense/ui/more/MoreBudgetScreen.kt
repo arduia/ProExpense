@@ -67,7 +67,7 @@ fun MoreBudgetScreen(
         ProFlatHeader(
             title = stringResource(R.string.more_monthly_budget),
             onBack = onBack,
-            modifier = Modifier.padding(vertical = dimens.space14),
+            outerInset = dimens.screenPadding,
         )
 
         MoreBudgetToggleRow(

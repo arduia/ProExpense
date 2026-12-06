@@ -20,6 +20,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
+/** Inset shared by every option row (REQ-UI-1 R2): 14dp horizontal, 12dp vertical. */
+@Composable
+fun Modifier.proOptionRowPadding(): Modifier {
+    val dimens = ProExpenseTheme.dimensions
+    return padding(horizontal = dimens.space14, vertical = dimens.space12)
+}
+
+/** Inset shared by every list row (REQ-UI-1 R2): 16dp horizontal, `rowPaddingV` vertical. */
+@Composable
+fun Modifier.proListRowPadding(): Modifier {
+    val dimens = ProExpenseTheme.dimensions
+    return padding(horizontal = dimens.space16, vertical = dimens.rowPaddingV)
+}
+
 @Composable
 fun MoreHubRow(
     title: String,
@@ -42,7 +56,7 @@ fun MoreHubRow(
                 .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.card)
-                .padding(dimens.space14),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

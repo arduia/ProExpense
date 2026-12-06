@@ -47,6 +47,14 @@ erDiagram
 
 **Migration:** <version, steps, backfill, compatibility, test> — or **No schema change:** <reason>.
 
+## 5a. Navigation stack and shared components
+
+| Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
+|--------|--------------|------------------|---------------|-----------------------------|
+
+| UI role | Reuse / extract / new | Component | Screens using it |
+|---------|-----------------------|-----------|------------------|
+
 ## 6. Engineering trade-offs
 
 | # | Decision | Options and their cost | Recommended | Why |
@@ -68,6 +76,9 @@ erDiagram
 
 | Question | Proposed default |
 |----------|------------------|
+
+*Approving this review approves every proposed default; after approval the agent applies them and
+any later decision without asking, and lists them at the manual audit.*
 
 # Part B — Mockup design (for approval)
 

@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.more
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -112,6 +113,7 @@ fun MoreFlow(
     val themeSystemLabel = stringResource(R.string.theme_system)
 
     var step by remember { mutableStateOf(MoreStep.Hub) }
+    BackHandler(enabled = step != MoreStep.Hub) { step = MoreStep.Hub }
     var selectedCurrency by remember { mutableStateOf("USD") }
     var displayName by remember { mutableStateOf(initialDisplayName.orEmpty()) }
     // Seeded from pinConfigured (never null on a real composition — ExpenseApp only renders

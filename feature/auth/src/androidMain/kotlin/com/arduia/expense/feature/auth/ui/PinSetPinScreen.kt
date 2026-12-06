@@ -63,7 +63,7 @@ fun PinSetPinScreen(
             title = stringResource(R.string.pin_set_appbar),
             onBack = onBack,
             backContentDescription = stringResource(R.string.pin_setup_back),
-            modifier = Modifier.padding(vertical = dimens.space14),
+            outerInset = dimens.screenPadding,
         )
 
         Text(

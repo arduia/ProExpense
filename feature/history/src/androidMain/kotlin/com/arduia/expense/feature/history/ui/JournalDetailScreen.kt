@@ -34,10 +34,11 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
-import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -67,32 +68,11 @@ fun JournalDetailScreen(
             title = "",
             onBack = onBack,
             backContentDescription = stringResource(R.string.journal_detail_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
             trailing = {
-                Box(
-                    modifier = Modifier.proIconClickable(onClick = onActions),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(dimens.buttonSmallHeight)
-                                .clip(ProExpenseTheme.shapes.tile)
-                                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tile)
-                                .background(colors.surface),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ProIcon(
-                            glyph = ProIconGlyph.More,
-                            contentDescription = stringResource(R.string.journal_more_action),
-                            tint = colors.onSurfaceVariant,
-                            size = dimens.iconInline,
-                        )
-                    }
-                }
+                ProHeaderMenuButton(
+                    onClick = onActions,
+                    contentDescription = stringResource(R.string.journal_more_action),
+                )
             },
         )
 
@@ -215,7 +195,7 @@ private fun JournalLinkedTagCard(
                 .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.card)
-                .padding(horizontal = dimens.space16, vertical = dimens.space12),
+                .proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

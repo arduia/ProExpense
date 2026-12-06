@@ -110,7 +110,7 @@ fun PinEntryScreen(
                 title = "",
                 onBack = onBack,
                 backContentDescription = backLabel,
-                modifier = Modifier.padding(vertical = dimens.space14),
+                outerInset = dimens.screenPadding,
             )
         }
         Spacer(Modifier.height(dimens.space44 + dimens.space44))

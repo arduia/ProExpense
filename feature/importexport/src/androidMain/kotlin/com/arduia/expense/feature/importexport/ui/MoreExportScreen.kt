@@ -63,10 +63,6 @@ fun MoreExportScreen(
             eyebrow = stringResource(R.string.more_export_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.more_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         Column(

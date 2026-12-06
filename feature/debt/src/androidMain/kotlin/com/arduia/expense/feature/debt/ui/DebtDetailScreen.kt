@@ -37,9 +37,10 @@ import com.arduia.expense.ui.design.ProButtonRow
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -69,32 +70,8 @@ fun DebtDetailScreen(
             title = "",
             onBack = onBack,
             backContentDescription = backLabel,
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
             trailing = {
-                Box(
-                    modifier = Modifier.proIconClickable(onClick = onMore),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(dimens.buttonSmallHeight)
-                                .clip(ProExpenseTheme.shapes.tile)
-                                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tile)
-                                .background(colors.surface),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ProIcon(
-                            glyph = ProIconGlyph.More,
-                            contentDescription = stringResource(R.string.debt_more_action),
-                            tint = colors.onSurfaceVariant,
-                            size = dimens.iconInline,
-                        )
-                    }
-                }
+                ProHeaderMenuButton(onClick = onMore, contentDescription = stringResource(R.string.debt_more_action))
             },
         )
 
@@ -340,7 +317,7 @@ private fun DebtLinkedExpenseSection(state: DebtDetailUiState) {
                     .clip(ProExpenseTheme.shapes.card)
                     .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
                     .background(colors.surface)
-                    .padding(horizontal = dimens.space16, vertical = dimens.space12),
+                    .proListRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {

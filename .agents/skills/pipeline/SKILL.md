@@ -37,7 +37,7 @@ fixes, tiny edits or docs changes — run the default workflow directly.
 | Business requirement | `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
 | Screen designs | the feature's Design canvas (named by title, never linked in the repo); specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
-| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`) | **Temporary** — deleted at cleanup |
+| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary** — deleted at cleanup |
 
 The requirement location is the only place it is defined; change it here if the project picks a
 different folder. Templates for every document are in [`templates/`](templates/).
@@ -149,7 +149,41 @@ work back. Do not ask the requester what the project can answer.
 
 **Hard blockers** stop the run even under `audit: none`: the request conflicts with a "never
 violate" product constraint, contradicts an approved requirement, or has no answer in any source
-and a wrong guess would be costly to reverse (data model, security, money handling).
+and a wrong guess would be costly to reverse (data model, security, money handling). Nothing else
+stops a run once stage 3 is approved — see "No interruptions after stage 3".
+
+## No interruptions after stage 3
+
+The requester's attention is spent at the gates (stage 1, stage 3) and at the manual audit. **From
+the moment stage 3 is approved until the working feature is presented at stage 7, the agent never
+pauses to ask a question.** A decision that would normally need the requester — two valid values
+(a 22dp or a 24dp inset), a spec that disagrees with the canvas, behaviour the requirement does not
+settle, an option that turned out better or worse than planned — is **taken by the agent** and
+**flagged**, not asked:
+
+1. **Decide.** Check the sources in the bypass order above (philosophy and `AGENTS.md` → PRD →
+   existing requirements and technical designs → `design-system-spec/` and the canvas → existing
+   code and neighbouring screens). If they settle it, that is the answer. If not, take the option
+   the agent recommends: consistent with what the other screens already do, reusing existing
+   components and tokens, and the cheapest to reverse. The stage 3 open questions already carry a
+   proposed default; approving stage 3 approved those defaults, so they are not asked again.
+2. **Record it at once** in the **Decision log** in `implementation.md` (template in
+   [`templates/decision-log.md`](templates/decision-log.md)): the question, the options, what was
+   chosen, why, and what changing it would cost (files touched, rough size). One row per decision;
+   a decision that changes an approved document also updates that document first (it is a
+   loop-back the agent performs itself: mark the stage `🔁 reopened`, fix the artifact, and carry
+   on — **no new approval wait**).
+3. **Keep going to stage 7.** The decision is applied everywhere it touches (all screens, tests,
+   baselines, docs) so a later reversal is one coherent change, not a half-applied one.
+4. **Flag at the end.** `audit-final.md` lists every decision in a **Decisions taken by the agent**
+   table and the final Workflow status block carries an **Agent decisions** line. At the manual
+   audit the requester can overrule any of them; an overruled decision is a normal changes-requested
+   loop-back to the stage that owns it.
+
+Only a **hard blocker** (above) still stops the run. A material deviation from the approved
+designs is no longer a stop: it is a decision (steps 1–4), with the approved documents updated to
+match. The model for implementation is asked **at the stage 3 approval message**, together with the
+approval; there is no separate pause afterwards, and no answer means the current model continues.
 
 **Loop-back:** if a later stage finds an earlier artifact wrong or incomplete, update that artifact
 first, mark the stage `🔁 reopened`, and re-request approval only if that stage is gated. The 5 ⇄ 6
@@ -160,17 +194,38 @@ fix loop is routine and is **not** a loop-back.
 Stage 6 returns each finding to stage 5 as a fix item (what failed, evidence, requirement or case
 ID); stage 5 fixes it test-first; stage 6 re-runs the affected checks. The **same failure gets at
 most 5 rounds**. On the fifth failed round: mark it `🚧 escalated` in `verification.md` with the
-attempts and evidence, stop working on that finding, **continue everything that does not depend on
-it**, and **ask the requester for a suggestion** (a direction, a constraint change, or a waiver).
-Their reply restarts that finding with its counter reset. If the escalated finding blocks all other
-progress, stop and wait. This applies under `audit: none` too.
+attempts and evidence, then **decide** (no waiting): take the agent's best remaining approach — a
+documented workaround, the narrowest safe fallback, or a proposed waiver — record it in the Decision
+log, **continue to stage 7**, and list the finding under "Escalated or waived items" in
+`audit-final.md` with the decision it needs from the requester. A finding that makes the feature
+unsafe to ship (data loss, money, security) is a hard blocker and stops the run. This applies under
+`audit: none` too.
 
 ## Required verification
 
 Every business requirement states a short **Required verification** list: what must be proven before
 it counts as done. It defaults from the change type (default Step 6 table) when the request names
-none. Later stages may add checks, never remove one. Stage 6 must prove every item; stage 7 cannot
-start until every item is ✅ or an escalated item is explicitly waived by the requester.
+none. Later stages may add checks, never remove one. Stage 6 must prove every item; stage 7 starts
+when every item is ✅ or an escalated item carries the agent's recorded fallback, shown to the
+requester at the manual audit as a proposed waiver (never self-waived silently).
+
+## Navigation and shared components (cross-cutting checks)
+
+Two properties are checked at every stage that touches them, because they were once found only by
+the requester at the end:
+
+- **Navigation stack.** Every screen in the feature has a stated place in the stack: where it is
+  entered from, where the on-screen back control goes, where system back goes (they must be the same
+  target), and what happens at the root (tab → Home → exit). Stage 2 draws it in the mockups' flow,
+  stage 3 states it in the technical design (back handlers, who owns each, their order, the PIN
+  lock), stage 5 builds it with tests, stage 6 proves every row.
+- **Shared components.** The same role on different screens is the same component with the same
+  tokens (header, back control, trailing action, option and list rows, sheets, pills, empty states).
+  Stage 2 inventories them, stage 3 lists each one as reuse, extract-to-`ui/design` or new, stage 5
+  builds only through them, stage 6 proves the same role measures the same across screens. A
+  pattern hand-built a second time is extracted first.
+
+Details sit in each stage's reference file.
 
 ## Hard rules
 
@@ -179,3 +234,5 @@ start until every item is ✅ or an escalated item is explicitly waived by the r
 - Record results actually observed; a gate is ✅ only with evidence beside it.
 - Nothing secret or personal in any document; the repository is public.
 - Keep the tracker accurate at every checkpoint, in the same commit as the work it describes.
+- After stage 3 is approved, never stop to ask: decide, log it in the Decision log, finish, flag it
+  at the manual audit (see "No interruptions after stage 3"). Only a hard blocker stops the run.

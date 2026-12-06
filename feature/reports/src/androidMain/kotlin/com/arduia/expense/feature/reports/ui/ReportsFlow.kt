@@ -89,10 +89,6 @@ fun ReportsFlow(
             eyebrow = stringResource(R.string.reports_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.reports_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         if (isLoading) {

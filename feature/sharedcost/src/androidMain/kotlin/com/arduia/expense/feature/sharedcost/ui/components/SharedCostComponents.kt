@@ -51,6 +51,7 @@ import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.proPressScale
 import com.arduia.expense.ui.design.proRippleClickable
 import com.arduia.expense.ui.theme.ProArtboard
@@ -87,7 +88,7 @@ fun SharedCostPeopleCard(
                     .clip(shape)
                     .border(BorderStroke(1.dp, colors.line), shape)
                     .background(colors.surface)
-                    .padding(horizontal = dimens.space16, vertical = dimens.rowPaddingV),
+                    .proListRowPadding(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

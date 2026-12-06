@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 data class ProShapes(
     val chip: Shape,
     val tile: Shape,
+    val tileSmall: Shape,
     val quickAccessChip: Shape,
     val card: Shape,
     val heroCard: Shape,
@@ -32,6 +33,7 @@ val ProDefaultShapes =
     ProShapes(
         chip = RoundedCornerShape(999.dp),
         tile = RoundedCornerShape(14.dp),
+        tileSmall = RoundedCornerShape(11.dp),
         quickAccessChip = RoundedCornerShape(11.dp),
         card = RoundedCornerShape(16.dp),
         // Home's floating hero cards (spend summary, active event) — canvas's vbCardBase uses

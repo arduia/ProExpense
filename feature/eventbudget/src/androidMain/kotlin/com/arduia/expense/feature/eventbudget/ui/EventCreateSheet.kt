@@ -43,6 +43,7 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -174,7 +175,7 @@ private fun EventNameField(
                 .clip(shape)
                 .border(BorderStroke(1.dp, borderColor), shape)
                 .background(colors.surface)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12)
+                .proOptionRowPadding()
                 .focusRequester(focusRequester),
         textStyle = typography.body.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -219,7 +220,7 @@ private fun EventDatePill(
                 .border(BorderStroke(1.dp, colors.lineStrong), shape)
                 .background(colors.surface)
                 .proClickable(onClick = onClick, shape = shape)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
@@ -254,7 +255,7 @@ private fun EventBudgetField(
                 .clip(shape)
                 .border(BorderStroke(1.dp, borderColor), shape)
                 .background(colors.surface)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

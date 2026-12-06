@@ -64,10 +64,6 @@ fun PinSecurityQuestionScreen(
         ProFlatHeader(
             title = stringResource(R.string.pin_recovery_appbar),
             onBack = onBack,
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         Column(

@@ -135,11 +135,29 @@ makes the privacy promise credible.
 * The app immediately re-locks — the next screen shown is the PIN entry screen, exactly as if the
   app had just resumed from background under the default (always re-lock) behavior.
 
+### Scenario 7 — Re-lock while a full-screen flow is open
+
+**Given**
+
+* PIN is on and I am inside a full-screen flow opened from a tab (Reports, Debt, Split a bill,
+  Categories, Add / Edit expense, Notifications, Monthly budget).
+
+**When**
+
+* The app re-locks (backgrounded without "Stay unlocked while switching apps", or "Lock now").
+
+**Then**
+
+* The PIN entry screen is shown — no part of the flow is visible above it. After the correct PIN
+  the flow is shown again where I left it.
+
 ---
 
 ## Functional Requirements
 
 * [ ] Lock screen has no back-navigation escape.
+* [ ] No full-screen flow (Reports, Debt, Split, Categories, Add/Edit expense, Notifications, Monthly
+  budget) draws above the lock screen; the flow returns after a correct PIN.
 * [ ] Correct PIN entry routes directly to Home.
 * [ ] Incorrect PIN entry shows danger-outline dots, a shake animation, and the retry message.
 * [ ] App re-locks on every `ON_STOP` lifecycle event, not only on process cold start — unless the

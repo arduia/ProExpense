@@ -56,6 +56,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -87,10 +88,6 @@ fun CategoryListScreen(
             eyebrow = stringResource(R.string.categories_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.categories_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         val defaults = state.categories.filter { !it.isCustom }
@@ -292,7 +289,7 @@ private fun CategoryRow(
                     } else {
                         Modifier
                     },
-                ).padding(horizontal = dimens.space14, vertical = dimens.space12),
+                ).proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

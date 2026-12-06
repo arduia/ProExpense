@@ -34,6 +34,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proBoundedRipple
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreProfileUi
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -231,7 +232,7 @@ fun MoreSettingRow(
                             )
                         else -> Modifier
                     },
-                ).padding(horizontal = dimens.space14, vertical = dimens.space12)
+                ).proOptionRowPadding()
                 .alpha(if (setting.enabled) 1f else 0.5f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),

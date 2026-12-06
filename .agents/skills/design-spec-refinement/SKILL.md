@@ -60,6 +60,18 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 3. **Inventory the components.** One row per UI component in the design: what it is, which existing
    `ui/design/` component and tokens it maps to, or that it is new (with why nothing existing fits).
    Reuse before inventing — a new component or token is a proposal the user must see.
+   **Cross-screen rule:** the same role on different screens is the *same* component with the same
+   tokens and sizes (header, back control, trailing action, option and list rows, sheets, pills,
+   empty states). For each row, list the other screens that show the same role and confirm they
+   match; when two screens draw one role differently, change the design (not the code) so they
+   agree, and when a role is drawn a second time, mark it **extract to `ui/design/`** so the
+   implementation builds it once.
+3a. **Map the navigation.** For every screen: where it is entered from, where the on-screen back
+   control goes, where system back goes (the same target), what the back stack holds after each
+   transition, how it behaves at the root (tab → Home → exit), what happens with a sheet, keyboard
+   or dialog open, and what the PIN lock covers. Compare it with the closest existing flows and
+   keep them consistent; a difference needs a reason in the report. This map is the source of the
+   technical design's navigation table and of the stage 6 navigation matrix.
 4. **Align with the project.** Change the design wherever it departs from the project without a
    reason: off-token colours, type and spacing; a one-off component where one exists; a pattern
    different from neighbouring screens; anything against the product principles (extra taps,
@@ -83,7 +95,10 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    requirement and the design system and needs no new product decision (the same idea as AGENTS.md
    Step 7.2's auto-resolve: in scope, no new decision, checkable — here by re-rendering — and not a
    security, privacy, PIN/lock or money change). Re-render to confirm each fix. Everything else
-   becomes an **open question with a proposed default** in the report. At most two rounds.
+   becomes an **open question with a proposed default** in the report. At most two rounds. Inside
+   a pipeline run the default is the agent's recommendation, and after the stage 3 approval no
+   open question is asked again: the agent applies the default (or a better-justified choice) and
+   records it in the pipeline's Decision log, flagged at the manual audit.
 8. **Annotate the product concerns.** Go through the components and ask, for each: *is there
    behaviour, an edge case, a state change, a failure, a rule or a privacy point here that the
    mockup and the UI spec can't show?* Only where the answer is yes, write an annotation in the
@@ -160,6 +175,10 @@ instead of drawing artboards:
 - Only design-system tokens and components, or proposals listed for the user.
 - Consistent with neighbouring screens: header, navigation, spacing rhythm, list and empty-state
   patterns.
+- Navigation map complete for every screen (entry, on-screen back, system back, stack, root rule,
+  open sheet/keyboard/dialog, PIN lock) and consistent with the neighbouring flows.
+- Every element names its shared component; the same role is identical on every screen that shows
+  it; any role drawn a second time is marked extract-to-`ui/design/`.
 - Touch targets ≥ 48dp, text contrast ≥ 4.5:1 (3:1 for large text), state never shown by colour
   alone, every icon-only control has a label.
 - No stress variant crops, overlaps or hides an action; scrollable overflow has an edge affordance.

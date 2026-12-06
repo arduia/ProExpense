@@ -49,7 +49,7 @@ fun MoreDefaultCategoryScreen(
             ProFlatHeader(
                 title = "Default Category",
                 onBack = onBack,
-                modifier = Modifier.padding(vertical = dimens.space14),
+                outerInset = dimens.screenPadding,
             )
             CategoryPicker(
                 defaultCategories = defaultExpenseCategories,

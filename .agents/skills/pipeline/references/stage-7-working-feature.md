@@ -23,12 +23,13 @@
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, the stage 4 design
    detail (stress results and annotations, each with its test), verification
-   evidence, deviations, any escalated or waived items, and how to review the change. Approved →
+   evidence, deviations, **every decision the agent took on its own** (with its reason and the cost
+   of changing it), any escalated or waived items, and how to review the change. Approved →
    cleanup. Changes requested → loop back to the affected stage; once the fix is pushed, rebuild and
    republish the report and update `audit-final.md` before presenting again.
 3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it (include the two pipeline lines from `default-workflow-fit.md`). Then delete the session
+   it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the session
    tracker folder in a final commit — removing its key from the PR notes
    (`docs/pr-reviews/<branch-slug>.json`) in the same commit, since the folder leaves the PR's diff
    and the build fails on a key that matches no changed file — and push.

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.centeredGlyph
@@ -181,7 +182,7 @@ private fun CatalogEntryRow(
             modifier
                 .fillMaxWidth()
                 .proClickable(onClick = { onOpen(entry.id) }, shape = RectangleShape)
-                .padding(horizontal = dimens.space16, vertical = dimens.rowPaddingV),
+                .proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

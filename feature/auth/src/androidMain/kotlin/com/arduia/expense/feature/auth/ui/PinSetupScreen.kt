@@ -45,6 +45,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -79,10 +80,6 @@ fun PinSetupScreen(
             title = stringResource(R.string.pin_setup_appbar),
             onBack = onBack,
             backContentDescription = stringResource(R.string.pin_setup_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         Column(
@@ -256,7 +253,7 @@ private fun PinSwitchRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {

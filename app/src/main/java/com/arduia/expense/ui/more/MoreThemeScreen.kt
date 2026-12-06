@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -70,7 +72,7 @@ fun MoreThemeScreen(
             ProFlatHeader(
                 title = stringResource(R.string.more_theme_title),
                 onBack = onBack,
-                modifier = Modifier.padding(vertical = dimens.space14),
+                outerInset = dimens.screenPadding,
             )
 
             Column(
@@ -94,17 +96,19 @@ fun MoreThemeScreen(
                                 .proClickable(
                                     onClick = { onSelect(option.mode) },
                                     shape = ProExpenseTheme.shapes.searchField,
-                                ).padding(horizontal = dimens.space14, vertical = dimens.space14),
+                                ).proOptionRowPadding(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(text = option.label, style = typography.bodySemiBold, color = colors.onSurface)
-                        if (selected) {
-                            ProIcon(
-                                glyph = ProIconGlyph.Check,
-                                contentDescription = null,
-                                tint = colors.primary,
-                            )
+                        Box(modifier = Modifier.size(dimens.iconNav)) {
+                            if (selected) {
+                                ProIcon(
+                                    glyph = ProIconGlyph.Check,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                )
+                            }
                         }
                     }
                 }

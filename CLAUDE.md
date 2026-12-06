@@ -36,6 +36,18 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   user-story scenario, with its tests and outcome). Built once all changes are complete and before the PR; the agent
   auto-resolves the concerns under its control first. Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
   `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
+- **No interruptions after stage 3 (pipeline)** — once the technical solution is approved the agent
+  never pauses to ask: it decides (sources first, then its recommendation), logs each choice in the
+  Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
+  the run. Navigation stack and shared components are checked at every stage (map → design →
+  build → verify); see the `pipeline` skill.
+- **Workflow status follows every change** — a reply that fixes or updates anything (a small fix,
+  a review comment, an enhancement) shows the Workflow status for *that* change: the command run,
+  the new pushed SHA, the feedback fix, and whether the review report was rebuilt, so the PR can be
+  judged for merge without reading back.
+- **Links inside the status** — every final reply ends with the Workflow status block, and the
+  block carries the PR review report link, the PR link and any other published documents
+  (AGENTS.md Step 7.5); no separate links section, no PR summary.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

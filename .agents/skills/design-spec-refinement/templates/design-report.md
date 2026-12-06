@@ -35,8 +35,15 @@ user must decide.>
 
 ## 5. Component inventory
 
-| Component | Maps to (`ui/design`, tokens) | New? (why) |
-|-----------|-------------------------------|------------|
+| Component | Maps to (`ui/design`, tokens) | Same role on other screens (identical?) | New / extract? (why) |
+|-----------|-------------------------------|------------------------------------------|----------------------|
+
+## 5-nav. Navigation map
+
+| Screen | Entered from | On-screen back → | System back → | Stack after | Open sheet / keyboard / dialog | PIN lock |
+|--------|--------------|------------------|---------------|-------------|--------------------------------|----------|
+
+Root rule (tab → Home → exit): <…> · Differences from neighbouring flows and why: <…>
 
 ## 5a. Annotations — product concerns the design can't show
 

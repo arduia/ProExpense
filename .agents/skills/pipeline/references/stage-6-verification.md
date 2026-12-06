@@ -28,6 +28,17 @@ before diagnosing any lint failure.
    by side; pixel-measure sibling sizes in repeated components and edge affordances on scrollable
    rows; run the `compose-product-auditor` skill in **post-implementation mode** on the rendered
    screens. State the result explicitly (clean, or findings fixed and re-verified).
+   - **Navigation matrix.** For every row of the technical design's navigation table prove, with a
+     test (or a recorded manual check where a test is infeasible), that on-screen back and system
+     back reach the same target and that the root rule holds (tab → Home → exit, no stale entry
+     left behind, nothing drawn above the PIN lock). A screen with no row, or a row with no proof,
+     is a finding.
+   - **Shared-component check.** For every shared role in the technical design's table: grep the
+     touched modules for hand-built copies of the component (`size` + `clip` + `border` tiles,
+     private headers, ad-hoc row paddings) and fail on any; then measure the same role on every
+     screen that uses it (tile size, inset, row height and padding, from the recorded screenshots
+     or a bounds test) and fail on any difference. One bounds test per shared component is the
+     permanent guard.
 4. **Regression check.** Run the tests of every module and screen in the technical design's impact
    analysis; confirm the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
@@ -35,13 +46,14 @@ before diagnosing any lint failure.
    the affected checks so a fix that unmasks a later failure is caught. Log each round in
    `verification.md`. If a finding traces to the design or requirement rather than the code, loop
    back to that stage instead.
-6. **Escalate, don't loop forever.** The **same failure** (same requirement, case or
-   required-verification item, same underlying cause) gets at most **5 fix rounds**. On the fifth
+6. **Escalate, don't loop forever, and don't stop.** The **same failure** (same requirement, case
+   or required-verification item, same underlying cause) gets at most **5 fix rounds**. On the fifth
    failed round: mark it `🚧 escalated` in `verification.md` with the five attempts, what each
-   tried and the evidence; stop working on that finding and continue everything that does not
-   depend on it; **ask the requester for a suggestion** (a direction, a constraint change, or a
-   waiver), presenting the attempts and your best remaining hypotheses. Their reply re-enters the
-   loop with the counter reset. If nothing else can proceed, stop and wait.
+   tried and the evidence; then **decide**: apply the best remaining approach (a documented
+   workaround, the narrowest safe fallback, or a proposed waiver), add it to the Decision log and
+   carry on to stage 7, where `audit-final.md` lists it under "Escalated or waived items" for the
+   requester's decision. A finding that makes the feature unsafe to ship (data loss, money,
+   security) is a hard blocker and stops the run.
 7. **Write `verification.md`.**
 
 ## Requirements for the output
@@ -51,9 +63,10 @@ before diagnosing any lint failure.
 - Every command run is listed with its outcome; the final full gate is green.
 - The UI audit verdict and design-conformance result are stated.
 - Deviations from the technical design are listed with reasons.
+- The navigation matrix and the shared-component check are complete and green.
 - Nothing is deferred as a follow-up except items the requester explicitly accepts or waives; any
-  escalated finding is listed with its attempts and the requester has been asked for a suggestion.
-  It is never silently dropped or marked ✅.
+  escalated finding is listed with its attempts, the fallback the agent applied and the decision it
+  needs. It is never silently dropped or marked ✅.
 
-Not gated, including under `audit: none`: the 5-round limit and the request for a suggestion still
-apply, because a failure that cannot be fixed is the one case where the agent must ask.
+Not gated, including under `audit: none`: the 5-round limit still applies, but reaching it never
+pauses the run; the agent decides, logs and flags (`SKILL.md`, "No interruptions after stage 3").

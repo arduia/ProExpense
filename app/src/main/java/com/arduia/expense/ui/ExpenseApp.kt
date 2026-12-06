@@ -479,6 +479,8 @@ fun ExpenseApp(
                         modifier = Modifier,
                     )
                 } else if (pinConfigured != null) {
+                    // Composed before the overlays below, so any open overlay's own handler wins.
+                    HomeTabBackHandler(selectedTab = selectedTab, onHome = { selectedTab = HomeNavTab.Home })
                     when (selectedTab) {
                         HomeNavTab.Budget ->
                             features.eventBudget.EventsTab(
@@ -621,7 +623,7 @@ fun ExpenseApp(
                 )
             }
 
-            if (showQuickLog && pendingDraftState == null) {
+            if (isOverlayVisible(showQuickLog, pinConfigured, unlocked) && pendingDraftState == null) {
                 features.logging.QuickLogFlow(
                     onDismiss = {
                         showQuickLog = false
@@ -639,7 +641,7 @@ fun ExpenseApp(
                 )
             }
 
-            editRecordId?.let { recordId ->
+            editRecordId?.takeIf { isOverlayVisible(true, pinConfigured, unlocked) }?.let { recordId ->
                 features.logging.EditExpenseFlow(
                     recordId = recordId,
                     onDismiss = { editRecordId = null },
@@ -652,11 +654,11 @@ fun ExpenseApp(
                 )
             }
 
-            if (showCategoryManager) {
+            if (isOverlayVisible(showCategoryManager, pinConfigured, unlocked)) {
                 features.categories.CategoryListFlow(onBack = { showCategoryManager = false })
             }
 
-            if (showSharedCosts) {
+            if (isOverlayVisible(showSharedCosts, pinConfigured, unlocked)) {
                 features.sharedCost.SharedCostsOverlay(
                     onDismiss = {
                         showSharedCosts = false
@@ -688,7 +690,7 @@ fun ExpenseApp(
                 )
             }
 
-            if (showDebt) {
+            if (isOverlayVisible(showDebt, pinConfigured, unlocked)) {
                 features.debt.DebtOverlay(
                     onDismiss = {
                         showDebt = false
@@ -736,7 +738,7 @@ fun ExpenseApp(
                 }
             }
 
-            if (showReports) {
+            if (isOverlayVisible(showReports, pinConfigured, unlocked)) {
                 features.reports.ReportsFlow(
                     onBack = { showReports = false },
                     empty = records.isEmpty(),

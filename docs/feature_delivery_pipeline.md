@@ -545,8 +545,27 @@ Rules:
 - Every inferred decision is written to an **Assumptions & sources** section of that stage's
   artifact: what was assumed, and which source justified it.
 - The agent does not ask the requester about things it can find in the project.
-- A failure that survives 5 fix rounds (stage 6, step 6) does **not** stop the run: the agent keeps
-  working on everything else and asks the requester for a suggestion about that one failure.
+- A failure that survives 5 fix rounds (stage 6, step 6) does **not** stop the run and is **not
+  asked about**: the agent applies its best remaining approach (workaround, narrowest safe fallback
+  or a proposed waiver), logs it in the Decision log and flags it at the manual audit. Only a
+  failure that makes the feature unsafe to ship is a hard blocker.
+- **No interruptions after stage 3.** From the stage 3 approval to the manual audit the agent never
+  pauses to ask. Every decision that would normally need the requester (two valid values, a spec
+  that disagrees with the canvas, behaviour the requirement does not settle, a material deviation
+  from an approved document) is taken by the agent — sources first, then its own recommendation:
+  consistent with neighbouring screens, reusing existing components and tokens, cheapest to
+  reverse — recorded in the **Decision log** (`implementation.md`; question, options, choice, why,
+  cost to change, documents updated), applied everywhere it touches, and flagged: `audit-final.md`
+  §6 "Decisions taken by the agent" and the **Agent decisions** line of the final Workflow status.
+  The requester overrules any of them at the manual audit, as a normal loop-back. The stage 3
+  review approves every proposed default, and the model for implementation is asked inside that
+  approval, so nothing pauses the run afterwards. Only a hard blocker stops it.
+- **Navigation stack and shared components are checked at every stage that touches them:**
+  stage 2 maps each screen's entry, on-screen back, system back, stack and root rule and names the
+  shared component for every element; stage 3 states them as the technical design's navigation and
+  shared-component tables; stage 5 builds only through shared components (a pattern needed a second
+  time is extracted to `ui/design/` first) and tests each navigation row; stage 6 proves every row
+  and measures every shared role equal across screens.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
@@ -573,7 +592,8 @@ Rules:
    decisions, assumptions, open questions, and the decision requested.
 4. Approval from the requester → row becomes ✅ with the approval reference, the review artifact is
    deleted; the next stage starts.
-   Changes requested → revise, re-commit, present again.
+   Changes requested → revise, re-commit, present again. **Gate 3 also asks the implementation
+   model**, and is the last time the run asks for anything before the manual audit (§3).
 
 **The 5 ⇄ 6 loop is routine, not a loop-back:** verification findings go to implementation and back
 (stage 6, step 5) without reopening any stage or requesting approval. Loop-back below is for
@@ -703,7 +723,7 @@ The default workflow's wording is read with these substitutions:
 |-----------------------|-------------------------|
 | "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
 | The plan is approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
-| After plan approval, pause to choose the model | The pause follows the **last audited gate before implementation**; there is none if every pre-implementation gate was bypassed, and it is re-asked if that approval came in an earlier session |
+| After plan approval, pause to choose the model | No pause: the model is asked inside the stage 3 approval message (or the last audited gate before implementation); no answer means the current model continues |
 | Session tracker is kept after merge | The tracker is **temporary** and deleted at stage 7 cleanup |
 | Step 6 "verify once before push" | Within the 5 ⇄ 6 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
@@ -722,7 +742,14 @@ The default workflow's wording is read with these substitutions:
 ```markdown
 - Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4 ⏭️ skipped (no UI impact) · S5⇄S6 ✅ <n> round(s) · S7 ✅ manual audit approved
 - Required verification: ✅ <n>/<n> items proven (see requirement <REQ-ID>)
+- Agent decisions: <n> taken without asking — D1 <one line + why> · D2 … (full table in the manual audit) | — none
 ```
+
+**Links inside the status.** The last thing in a gate turn, an escalation turn and the final message
+is the status block, and it carries the links: the review artifact for the gate (or the PR review
+report at the end), the Design canvas, other published documents and the PR link. No separate links
+section and no PR summary. Links live only in the reply, never in a committed file or the PR
+description.
 
 ### Precedence
 

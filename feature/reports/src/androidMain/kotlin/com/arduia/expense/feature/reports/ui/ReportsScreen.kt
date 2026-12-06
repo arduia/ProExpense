@@ -55,6 +55,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.categoryIcon
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -84,10 +85,6 @@ fun ReportsScreen(
             eyebrow = stringResource(R.string.reports_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.reports_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         // Global empty (never logged anything, ever) has no periods to switch between, so the
@@ -546,7 +543,7 @@ private fun ReportsRankRow(category: ReportsCategoryUi) {
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space10),
     ) {
