@@ -681,8 +681,10 @@ them in the `review-tooling` job of `build-test.yml`).
 Before reporting, set `state: done` in the session's `status.md`, confirm every gate row has a
 result, run `bash scripts/work-tracker.sh check`, and push it with the work.
 
-Every task completion **must** include a **Workflow status** block in the final message, copied
-from the `status.md` gate table:
+When the **requested changes are complete**, the final message **must** include a **Workflow status**
+block, copied from the `status.md` gate table. It is a completion report, not a per-reply footer:
+replies that only answer, explore, plan, ask, or do setup (e.g. branch checkout, a partial step of a
+multi-step request) **do not** show it. Show it once, after the last requested change is done:
 
 ```markdown
 ## Workflow status
@@ -700,8 +702,8 @@ from the `status.md` gate table:
 ```
 
 Rules:
-- **Links live inside the Workflow status block (mandatory, last thing in the final reply).** The
-  final message of every task ends with the **Workflow status** block, nothing after it, and the
+- **Links live inside the Workflow status block (mandatory, last thing in the reply that carries it).** The
+  completion message of every task ends with the **Workflow status** block, nothing after it, and the
   block itself carries every link the user needs — the **PR review report** line (artifact URL,
   Step 7.2 item 7), the **PR** line (full PR URL) and a **Documents** line for other artifacts
   published in the session — so the user finds them without scrolling up. No separate links
@@ -720,14 +722,14 @@ Rules:
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
-- **Every reply that changed something carries the Workflow status for those changes** — including a
+- **The reply that completes a requested change carries the Workflow status for those changes** — including a
   small fix or enhancement the user asked for after delivery, a review comment, or a workflow/doc
-  edit. The block describes the latest state, not the original delivery: Step 6 names the command run
+  edit. Intermediate replies (questions, plans, progress notes, partial steps) omit it. The block describes the latest state, not the original delivery: Step 6 names the command run
   for *this* change, Push shows the new `origin/<branch>` @ `<short-sha>`, the Feedback fix line names
   what the user flagged and what changed, and the PR review report line says whether it was rebuilt
   for the new `HEAD` (rebuild and republish it when the changed-file list or the notes changed). The user reads it to decide whether the PR can be reviewed
   and merged, so a gate that no longer holds after the change is shown as ⚠️/❌, never carried over
-  from the earlier delivery. A reply that changed nothing says so and may cite the prior block.
+  from the earlier delivery. A reply that changed nothing omits the block.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
 - **Never** claim Step 6/7 passed without evidence (command output or `git log` / `git status`).
 
@@ -1032,7 +1034,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - Run Step 6 verify once before pushing, not after every commit
 - **Compose UI:** `@Preview` on every touched UI composable file (`app/src/main`, `feature/*/androidMain`);
   screenshot verify green before push — see Step 6 UI change gate
-- End every implementation task with the **Workflow status** block (Step 7.5) — flag Step 6 and push explicitly
+- When the requested changes are complete, end that reply with the **Workflow status** block (Step 7.5; not on intermediate replies) — flag Step 6 and push explicitly
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)

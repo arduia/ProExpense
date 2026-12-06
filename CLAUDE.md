@@ -21,7 +21,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   `commonMain`) → `core:data` contracts → platform storage (Room/CoreData). Features never depend
   on other features. See `docs/module_structure.md`.
 - **Workflow** — Follow the 8-step gate system in AGENTS.md. Verify in-session before pushing;
-  end every implementation task with the **Workflow status** block (Step 7.5).
+  show the **Workflow status** block (Step 7.5) once the requested changes are complete — not on every reply.
 - **Toolchain** — Run `bash scripts/setup-android-toolchain.sh` once per fresh environment before
   any Gradle command (writes `local.properties`, installs SDK 36 / build-tools 36.0.0).
 - **Verify** — Default flavor `devDebug`. Preferred gate: `./gradlew verifyAll`. UI changes also
@@ -41,11 +41,12 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
-- **Workflow status follows every change** — a reply that fixes or updates anything (a small fix,
-  a review comment, an enhancement) shows the Workflow status for *that* change: the command run,
+- **Workflow status follows completed changes** — the reply that completes a fix or update (a small fix,
+  a review comment, an enhancement) shows the Workflow status for *that* change; intermediate,
+  answer-only or partial-step replies omit it: the command run,
   the new pushed SHA, the feedback fix, and whether the review report was rebuilt, so the PR can be
   judged for merge without reading back.
-- **Links inside the status** — every final reply ends with the Workflow status block, and the
+- **Links inside the status** — the completion reply ends with the Workflow status block, and the
   block carries the PR review report link, the PR link and any other published documents
   (AGENTS.md Step 7.5); no separate links section, no PR summary.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
