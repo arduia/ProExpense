@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}#root{display:inline-block}</style></head><body><div id="root"></div>
+<script src="node_modules/react/umd/react.development.js"></script>
+<script src="node_modules/react-dom/umd/react-dom.development.js"></script>
+<script src="node_modules/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" src="proto-ui.jsx"></script>
+<script type="text/babel" src="variant-blue-services.jsx"></script>
+<script type="text/babel" src="variant-blue-edgecases.jsx"></script>
+<script type="text/babel" src="variant-blue-app.jsx"></script>
+<script type="text/babel">
+const theme = new URLSearchParams(location.search).get('theme') || 'light';
+const C = theme === 'dark' ? D : L; const { VBHeader, VBSheet } = C;
+const TH = theme === 'dark' ? VBDark : VB;
+function Demo() { return (<div style={{ width: 390, background: TH.paper }}>
+  <VBHeader flat eyebrow="Loans &amp; IOUs" title="Debt" />
+  <div style={{ height: 24 }} />
+  <VBHeader flat eyebrow="Budget tracker" title="Birthday party" right={<span style={{ fontSize: 11, padding: '4px 9px', border: '1px solid #ccc', borderRadius: 99 }}>Closed</span>} />
+  <div style={{ height: 24 }} /></div>); }
+ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script></body></html>
