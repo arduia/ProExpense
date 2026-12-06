@@ -196,6 +196,21 @@ Areas not listed as scrolling are fixed and must fit in every variant. Stress ar
 | Long content / localisation | Maximum amount 999,999,999.99 in the ring card shrinks to fit (min 24sp) then ellipsises; long notes ellipsise on one line; long profile name ellipsises in the greeting. |
 | Expanded / landscape | Content max width 640dp centred; landscape stacks ring card and chart side by side. |
 
+### Interactive week card (REQ-HOME-2 R13–R21) — draft
+
+> Draft from pipeline stage 2; refined images, stress variants and `## Annotations` are added in stage 4. Canvas: none created (HTML artboard renders).
+
+| State | Case | Notes |
+|---|---|---|
+| Current week, selected day | C12, C15 | header: ‹ **THIS WEEK** › and the week total; › disabled; value label above the selected bar |
+| Pressing a day | C19, C22 | value label and "hold to add" while the finger is down; opens Quick log at the long-press time |
+| Past week | C14, C16, C18 | range label ("MAY 18 – 24"), **This week** pill, no pace line, no "why" |
+| Oldest week, empty | C17 | ‹ disabled, stub bars, caption "$0.00 · 0 entries" |
+
+**Components:** week stepper header (shared with Journal's week strip, to be extracted to `ui/design/`), `proIconClickable` controls (48dp), **This week** pill (`shapes.chip`, `primaryTint`, `primaryText`), caption row as a button (`proClickable`, chevron), bars as today with a reserved 16dp label row. **Tokens:** `ProExpenseTheme.colors / typography / dimensions / shapes / motion` only.
+
+**Behaviour:** swipe on the bars moves the selected day (never onto a future day; mirrored in RTL); ‹ › and the pill move weeks; a long-press (system time) on a day opens Quick log dated that day; the caption row opens Journal on that day; bars grow in about 280–300 ms unless reduce-motion is on.
+
 ### Annotations
 
 Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
