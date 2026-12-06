@@ -16,7 +16,8 @@
       "status": "untouched"
     },
     "permissions": {
-      "status": "untouched"
+      "status": "ok",
+      "note": "Only claude-artifacts tools added to the project allow-list; no shell or file access widened."
     },
     "secrets-config": {
       "status": "untouched"
@@ -302,7 +303,17 @@
       "critical": true,
       "review": "Seven new quick-access tokens (tile chip 40/glyph 22, row min 64, badge 44/glyph 24, handle 44, indicator 28); existing quickAccessIconSize untouched because other screens use it."
     },
-    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {}
+    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {},
+    ".claude/settings.json": {
+      "critical": true,
+      "review": "Adds pre-approval for more claude-artifacts tools (guide, comments, folders, pin); no Bash or file permissions widened.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "Permission allow-list grows by read/comment/folder artifact tools; delete_artifact was already allowed and still needs the server's own confirmation."
+        }
+      ]
+    }
   },
   "impact": [
     "ProBottomSheetHost now handles system back for all sheets.",
