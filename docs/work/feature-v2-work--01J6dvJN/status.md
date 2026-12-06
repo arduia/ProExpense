@@ -17,14 +17,14 @@ last_commit: none
 
 ## Session summary
 
-Pipeline run for REQ-UI-2 (a11y tap targets/ripple + screen transition motion across all screens). Stage 1 done: requirement + options in audit-stage-1.md, awaiting approval. Next: stage 2 on the approved option.
+Pipeline run for REQ-UI-2 (a11y tap targets/ripple + screen transition motion across all screens). Stages 1–3 approved (option A motion model, option C Nav3). Next: stage 4 design detail, then implementation.
 
 | Stage | Status |
 |---|---|
 | 1 Requirement & design sample | ✅ approved, option A |
 | 2 Mockup refinement | ✅ storyboards + spec 17, no deviation (no canvas available) |
-| 3 Technical solution | ⏸ awaiting approval |
-| 4 Design detail | ⬜ |
+| 3 Technical solution | ✅ approved, option C (Nav3) — TD updated in place (🔁 agent loop-back, D1–D6) |
+| 4 Design detail | ✅ 10 edge cases, 7 annotations, stress deferred to built screens (D7), no deviation |
 | 5 Implementation | ⬜ |
 | 6 Verification | ⬜ |
 | 7 Working feature | ⬜ |
@@ -36,10 +36,10 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | Step | Gate | Status | Result / evidence |
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | branch feature/v2-work from refactor/v2-migration @ bb9999d9; tracker created |
-| 2 | Codebase explored | ⬜ | |
-| 2.1 | Compose spec skill (spec-driven UI) | 🔄 | draft spec 17 written; annotations in stage 4 |
+| 2 | Codebase explored | ✅ | ExpenseApp overlays/tabs, NavMotion, Interaction, flows, shell tests mapped (TD-UI-2 Current state) |
+| 2.1 | Compose spec skill (spec-driven UI) | ✅ | spec 17 with annotations; skill re-read in stage 5 |
 | 2.25 | Toolchain ready | ⬜ | |
-| 2.5 | External APIs confirmed | ⬜ | |
+| 2.5 | External APIs confirmed | ✅ | navigation3 1.0.1 POMs (Compose 1.9.5, activity 1.12, lifecycle 2.10); NavDisplay transition specs via Context7 docs |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | 🔄 | auditor planning pass on mockups: no blocker, 10 advisory flags in design-report §6 |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |

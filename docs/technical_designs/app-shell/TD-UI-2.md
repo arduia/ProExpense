@@ -1,14 +1,17 @@
-# TD-UI-2 — Shared overlay host, tab fade and hit-area/press-feedback sweep
+# TD-UI-2 — Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep
 
 > **Service:** `app` (shell) + `shared` design system · **Requirements:** REQ-UI-2 (R1–R8) · **Screens:** all
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved — option C (Navigation 3), stage 3 review  *(→ ✅ Implemented)*
 
 ## Scope
 
-Covers REQ-UI-2: one animated host for every shell overlay, tab cross-fade, aligned step motion,
-48dp hit areas, shared press feedback, semantics, reduce motion. Not covered: layout/colour/type
-(REQ-UI-1), back-stack rules (REQ-NAV-1, must not regress), predictive back, any data, storage or
-domain change. **Schema: no change. No `commonMain` change, no new dependency, no new permission.**
+Covers REQ-UI-2: the shell's overlays move onto a Jetpack **Navigation 3** back stack (`NavDisplay`)
+whose transitions give every push/pop one motion; tab cross-fade; aligned step motion; 48dp hit
+areas, shared press feedback, semantics, reduce motion. Not covered: layout/colour/type (REQ-UI-1);
+feature-internal steps (Debt list → detail, More hub → sub-screen…) stay on their existing
+`AnimatedContent` + `stepTransition` (decision D1); back-stack *rules* of REQ-NAV-1 must not regress.
+**Schema: no change. No `commonMain` change. New dependency: `androidx.navigation3:navigation3-runtime`
++ `navigation3-ui` 1.0.1 in `:app` only (decision D3).**
 
 ## Current state
 
@@ -35,14 +38,15 @@ domain change. **Schema: no change. No `commonMain` change, no new dependency, n
 
 ## Chosen design
 
-- **Module impact (dependency order):** (1) `shared`: `ProOverlayHost` (new, `ui/design/OverlayHost.kt`), `ProTabHost` helper (new, same file or `TabHost.kt`), `Modifier.proSwitchRow` (new in `Interaction.kt`) if the five switch rows share code; test util `assertHitAreaAtLeast48dp`. (2) `app`: wrap overlays and tab `when` in `ExpenseApp.kt`; align `MoreFlow` step motion; `FirstLaunchFlow` gets `stepTransition`. (3) hit-area/press/semantics fixes at the sites the measuring test reports, in `app`, `feature:*`, `shared`.
-- **Contracts:** none public. `ProOverlayHost(visible: Boolean, locked: Boolean, modifier, content)`. The existing `isOverlayVisible(...)` stays the single source for `visible`; `locked = pinConfigured == true && !unlocked`.
+- **Module impact (dependency order):** (1) `gradle/libs.versions.toml` + `app/build.gradle.kts`: `navigation3-runtime`, `navigation3-ui` 1.0.1 (D3). (2) `app/.../ui/shell/`: `ShellRoute` (sealed route keys), `ShellBackStack` (open/close/pop rules + `Saver`), `ShellNavDisplay` (thin wrapper over `NavDisplay` with the project transitions), `ProTabHost` usage for tabs. (3) `ExpenseApp.kt`: the `if (isOverlayVisible(...))` overlays become entries of one `NavDisplay`; the tab `when` becomes the root entry, cross-faded. (4) `feature:logging`: `QuickLogFlow` entry state becomes `rememberSaveable` (D2). (5) `MoreFlow`: `step` becomes `rememberSaveable` (D2). (6) `FirstLaunchFlow`: `stepTransition`. (7) hit-area/press/semantics fixes the measuring test reports (`app`, `feature:*`, `shared`).
+- **Contracts:** none public. `ShellRoute` is app-internal: `Tabs` (root), `QuickLog`, `EditRecord(id)`, `Categories`, `SharedCosts`, `Debt`, `PinSetup`, `Reports`, `HomeBudget`, `Notifications`. Overlay parameters (deep-link origins, linked event, start-at-new-split) stay in their existing `rememberSaveable` vars.
+- **Back-stack rules (`ShellBackStack`, pure Kotlin, unit-tested):** root is always `Tabs`; `open(r)` is a no-op when `r` is already on top (rapid double tap → one entry), moves `r` to the top when it is deeper; `close(r)` removes `r` wherever it is (keeps today's `showX = false` semantics, e.g. Reports → "Log first expense" closes Reports and opens QuickLog); `pop()` never removes the root; saved/restored as a list of route ids (no kotlinx-serialization needed).
 - **Data:** none.
 - **Logic:** none in `commonMain`.
-- **UI architecture:** the host is `AnimatedVisibility(visible, enter = forwardScreenEnter(rm), exit = if (locked) ExitTransition.None else backwardScreenExit(rm))` inside a `Box(fillMaxSize)` that paints `colors.paper` and consumes pointer input for its lifetime (existing scrim idiom, `indication = null`). The below screen is a sibling, so its own slide (−25%, fade) comes from the host's `forwardScreenExit` equivalent applied via `Modifier.graphicsLayer` keyed on the transition progress; the first implementation animates only the entering/exiting overlay and the underlying screen (see trade-off 3). Tab host: `AnimatedContent(selectedTab, transitionSpec = { tabFadeEnter togetherWith tabFadeExit })`. Reduce motion uses `rememberProReduceMotion()` inside the helpers (already supported by the `reduced*` functions).
-- **Platform seams and iOS:** Android `androidMain` only; `verifyIosCompat` unaffected.
-- **Errors and edge handling:** back during a transition → handler flips the flag; `AnimatedVisibility` reverses/finishes; a re-open mid-exit re-enters. Locking while an overlay is visible → `locked = true` → exit is `None`, overlay disappears in the same frame the lock appears.
-- **Security and privacy:** no data, network or permission change. Lock rule preserved by composing the host with the unchanged `isOverlayVisible`; no overlay frame draws above the PIN screen (test C9).
+- **UI architecture:** `NavDisplay(backStack, onBack = pop, entryProvider, transitionSpec = forwardScreenEnter togetherWith forwardScreenExit, popTransitionSpec = backwardScreenEnter togetherWith backwardScreenExit, predictivePopTransitionSpec = same as pop)`, all from `NavMotion.kt` with `rememberProReduceMotion()`. Default entry decorators keep each entry's `rememberSaveable` state while it is covered. Root entry: `HomeTabBackHandler` + `AnimatedContent(selectedTab)` with `tabFadeEnter togetherWith tabFadeExit`. `NavDisplay` is composed only in the unlocked branch, beside `PinLockFlow`/`FirstLaunchFlow`/splash/draft-restore (Nav3 "conditional navigation" pattern); the back stack is hoisted above, so it survives a lock exactly as the old `showX` flags did.
+- **Platform seams and iOS:** Android `:app` only; `verifyIosCompat` unaffected.
+- **Errors and edge handling:** back during a transition → `NavDisplay` pops; a re-open is deduplicated by `open`. Locking → the `NavDisplay` leaves composition in the same frame `PinLockFlow` appears; no exit animation is drawn above the lock. Process death → the stack restores from its saver; `EditRecord(id)` restores with its id.
+- **Security and privacy:** no data, network or permission change; the PIN gate is structural (the `NavDisplay` is not composed while locked). Tests C9.
 
 ### Class relationships
 
@@ -51,35 +55,45 @@ classDiagram
   class ExpenseApp {
     <<changed>>
   }
-  class ProOverlayHost {
-    <<new>>
-    +visible: Boolean
-    +locked: Boolean
+  class ShellRoute {
+    <<new, sealed>>
   }
-  class ProTabHost {
+  class ShellBackStack {
     <<new>>
+    +open(route)
+    +close(route)
+    +pop() Boolean
+    +Saver
+  }
+  class ShellNavDisplay {
+    <<new>>
+  }
+  class NavDisplay {
+    <<library: navigation3-ui 1.0.1>>
   }
   class ProMotion {
     <<existing: NavMotion.kt>>
   }
-  class OverlayVisibility {
-    <<existing: isOverlayVisible>>
+  class HomeTabBackHandler {
+    <<existing, root entry>>
+  }
+  class QuickLogFlow {
+    <<changed: rememberSaveable state>>
   }
   class MoreFlow {
-    <<changed: align step motion>>
+    <<changed: rememberSaveable step>>
   }
   class FirstLaunchFlow {
     <<changed: stepTransition>>
   }
-  class Interaction {
-    <<changed: proSwitchRow, fixes>>
-  }
-  ExpenseApp --> ProOverlayHost
-  ExpenseApp --> ProTabHost
-  ExpenseApp --> OverlayVisibility
-  ProOverlayHost --> ProMotion
-  ProTabHost --> ProMotion
-  MoreFlow --> ProMotion
+  ExpenseApp --> ShellBackStack
+  ExpenseApp --> ShellNavDisplay
+  ShellBackStack --> ShellRoute
+  ShellNavDisplay --> NavDisplay
+  ShellNavDisplay --> ProMotion
+  ExpenseApp --> HomeTabBackHandler
+  ExpenseApp --> QuickLogFlow
+  ExpenseApp --> MoreFlow
   FirstLaunchFlow --> ProMotion
 ```
 
@@ -106,27 +120,29 @@ classDiagram
 - **States and limits:** font 130%/200%, short windows, dark theme, RTL (slide mirrors) covered in stage 4; reduce motion → fade only.
 - **Non-gesture alternatives:** all actions remain single taps with TalkBack labels.
 - **Back and exit:** unchanged targets (REQ-NAV-1); back mid-transition lands one level up.
-- **Accidental-action check:** a stray tap on a launcher during a transition cannot open a second overlay (state flag is boolean; host consumes touches); a stray tap on the underlying screen is swallowed.
+- **Accidental-action check:** a stray tap on a launcher during a transition cannot open a second overlay (`ShellBackStack.open` is a no-op when the route is already on top); the covered screen is not composed (single-pane `NavDisplay`), so it cannot be tapped.
 
 ## Navigation stack
 
 | Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
 |--------|--------------|------------------|---------------|-----------------------------|
-| Tabs Home/Journal/Budget/More | bottom nav | Home → exit | same | `HomeTabBackHandler` in `ExpenseApp`, composed first |
-| QuickLog / Edit | pill, FAB, row | previous tab | same | `QuickLogFlow`, composed after tabs |
-| Categories, Split, Debt, Reports | More / Home tools | step → list → tab | same | each Flow, composed in `ExpenseApp` order |
-| Home budget, Notifications | Home card / bell | Home | same | `MoreBudgetScreen` / `NotificationsScreen`, last composed |
-| More sub-screens | More hub | hub | same | `MoreFlow` |
-| PIN lock | start/resume | none | none | `PinLockFlow`; overlays hidden by `isOverlayVisible` |
+| Tabs Home/Journal/Budget/More (root entry `Tabs`) | bottom nav | Home → exit | same | `HomeTabBackHandler` in the root entry; `NavDisplay` handler disabled at root |
+| QuickLog / EditRecord | pill, FAB, row | previous entry | same | `NavDisplay.onBack` → `pop()`; the flow's own handlers (keyboard, sheets) are composed inside the entry and win while enabled |
+| Categories | More, QuickLog/Edit "add category" | previous entry (QuickLog keeps its typed state, D2) | same | `NavDisplay` |
+| SharedCosts, Debt, Reports | Home tiles / More / Journal deep link | step → list → previous entry; deep-link back → origin | same | inner steps: the flow's `BackHandler` (composed later, wins); last step: `NavDisplay` |
+| PinSetup | More security | More | same | `NavDisplay` |
+| HomeBudget, Notifications | Home card / bell / push | Home | same | `NavDisplay` |
+| More sub-screens | More hub | hub | same | `MoreFlow` (inside root entry) |
+| PIN lock, onboarding, splash, draft restore | app state | none / step back | same | outside `NavDisplay` (not composed together) |
 
-The host adds **no `BackHandler`**; handler ownership and order stay exactly as today (TD-NAV-1). Root rule: tab → Home → exit. PIN lock: covers everything; overlays never draw above it.
+Root rule: tab → Home → exit. PIN lock: `NavDisplay` is not composed while locked; the back stack is kept and shown again after unlock.
 
 ## Shared components
 
 | UI role | Reuse / extract / new | Component | Screens using it |
 |---------|-----------------------|-----------|------------------|
-| Animated overlay container | **new** (extract of the PickerScreenShell/scrim idiom) | `ProOverlayHost` | 8 shell overlays; `PickerScreenShell` migrates to it |
-| Tab content switch | **new** | `ProTabHost` | the 4 tabs |
+| Screen push/pop motion | **reuse** `NavMotion.kt` via `NavDisplay` specs | `ShellNavDisplay` (app) | 9 shell routes |
+| Tab content switch | reuse `tabFadeEnter/Exit` | `AnimatedContent` in the root entry | the 4 tabs |
 | Switch row | **extract** (5 hand-built rows) | `proSwitchRow` | More ×2, PIN setup, Debt add, Split summary |
 | Icon / text / tile / row / chip press | reuse | `proIconClickable`, `ProTextAction`, `proClickable`, `proSelectable` | all |
 
@@ -134,20 +150,24 @@ The host adds **no `BackHandler`**; handler ownership and order stay exactly as 
 
 | # | Decision | Options and their cost | Recommended | Why |
 |---|----------|------------------------|-------------|-----|
-| 1 | Where motion lives | A host / per-feature / Nav 3 — see Options | host | single source, small blast radius |
-| 2 | Exit when locking | animate / skip | skip (`ExitTransition.None`) | nothing may draw above the PIN screen |
-| 3 | Animate the screen below (parallax) | full (graphicsLayer on below content, needs tab host to expose a layer) / overlay-only slide+fade | overlay-only slide + fade over a paper background, below screen fades by scrim | cheaper, no recomposition of the tab, same perceived push; revisit if the auditor flags it at stage 6 |
-| 4 | Hit-area fix mechanism | enlarge visual / pad the hit area only | hit area only (`minimumInteractiveComponentSize` at top-level targets; padding-free `clip + ripple` for micro-targets) | REQ-UI-2 R1, AGENTS.md G5 |
-| 5 | Switch rows | keep per-screen code / `proSwitchRow` | `proSwitchRow` | R2/R3 one behaviour, one semantics |
-| 6 | Measuring hit areas | per-screen tests / one generic walker over the semantics tree | generic walker + one test per screen preview set | C1 for every screen without bespoke code |
+| 1 | Navigation model | A host / B per-feature / C Nav3 | **C (requester)** | approved at stage 3 |
+| 2 | How far Nav3 reaches (D1) | shell only / also every feature's inner steps (features would depend on nav3; KMP `androidMain` only) | shell only | inner steps already animate with `stepTransition`; keeps `feature:*` free of the dependency; smaller blast radius |
+| 3 | State of a covered entry (D2) | custom overlay scene keeping entries composed (unsupported territory in 1.0) / `rememberSaveable` for state that must survive | `rememberSaveable` | supported Nav3 path; also fixes losing a typed amount on rotation today |
+| 4 | Version (D3) | 1.0.1 (Compose 1.9.5) / 1.1.x–1.2.x (Compose 1.10, BOM bump) | 1.0.1 | smallest transitive bump; screenshots stay on Compose 1.9 |
+| 5 | Back-stack keys | `NavKey` + kotlinx-serialization (new plugin) / own sealed class + `Saver` of ids | own `Saver` | no serialization plugin; ids are trivial |
+| 6 | Tabs | Nav3 multiple back stacks / root entry + `AnimatedContent` fade | root entry | REQ-NAV-1 tab → Home → exit stays as approved |
+| 7 | Predictive back | off / `predictivePopTransitionSpec` = pop spec | set it | free with Nav3; only active if the manifest opts in (unchanged) |
+| 8 | Hit-area fix mechanism | enlarge visual / hit area only | hit area only | REQ-UI-2 R1, AGENTS.md G5 |
+| 9 | Measuring hit areas | per-screen tests / one generic walker | generic walker | C1 on every screen |
 
 ## Impact analysis
 
 | Changed symbol / contract / resource | Callers and consumers found (search used) | Must not regress | Protected by |
 |--------------------------------------|-------------------------------------------|------------------|--------------|
-| `if (isOverlayVisible…)` call sites → host | `grep isOverlayVisible app/src/main`: 7 in `ExpenseApp.kt`; `isNotificationsOverlayVisible`: 2 | lock gate, back order, deep-link flags kept while locked | `OverlayVisibilityTest`, `NotificationsOverlayVisibilityTest` + new host test C8/C9 |
-| `when (selectedTab)` → `ProTabHost` | `ExpenseApp.kt` only; `HomeTabBackHandler` | tab back → Home → exit; tab state saved | existing `HomeTabBackHandler` tests + C5 |
-| `PickerScreenShell` → host | `grep PickerScreenShell`: date pickers, range picker, currency | slide-in unchanged | existing Roborazzi baselines |
+| `if (isOverlayVisible…)` call sites → `NavDisplay` entries | `grep isOverlayVisible app/src/main`: 7 in `ExpenseApp.kt`; `isNotificationsOverlayVisible`: 2 | lock gate, back order, deep-link origins, notification routing (`applyNotificationRoute.closeOverlays`) | `OverlayVisibilityTest`, `NotificationsNavigationTest`, new `ShellBackStackTest`, `ShellNavDisplayTest` |
+| `when (selectedTab)` → root entry with fade | `ExpenseApp.kt`; `HomeTabBackHandler` | tab back → Home → exit | `TabBackNavigationTest` + C5 |
+| `QuickLogFlow` state saveable | `QuickLogFlow` callers: `ExpenseApp` (2), `EditExpenseFlow` | entry behaviour, draft restore | existing logging tests + new restore test |
+| Dependencies | `:app` only; transitive activity 1.12 / lifecycle 2.10 / Compose 1.9.5 | `BackHandler` order, Robolectric, screenshots | full `verifyAll` |
 | `MoreFlow` step motion | `MoreFlow.kt` only | step order, hub state | existing tests |
 | `Interaction.kt` modifiers | ≈110 call sites across `app`, `feature:*`, `shared` | no visual size change; baselines identical | full `verifyRoborazziDevDebug` (C10) |
 | Roborazzi baselines | `app/src/test/screenshots/` | rest states identical | motion not captured in stills; test idles animations |
@@ -158,15 +178,13 @@ The host adds **no `BackHandler`**; handler ownership and order stay exactly as 
 
 | # | Step (dependency order) | Files | Verified by |
 |---|-------------------------|-------|-------------|
-| 1 | Hit-area test utility + failing measurement tests per screen | `app/src/test/.../testing/HitArea.kt`, per-screen tests | tests red where sub-48dp exists |
-| 2 | `ProOverlayHost`, `ProTabHost`, reduce-motion paths + unit/UI tests | `shared/.../ui/design/OverlayHost.kt` | host tests C4–C8 |
-| 3 | Wire host/tab host into `ExpenseApp`; migrate `PickerScreenShell` | `ExpenseApp.kt`, `PickerScreenShell.kt` | back-stack + lock tests C8, C9 |
-| 4 | Align `MoreFlow`, add `FirstLaunchFlow` step motion | `MoreFlow.kt`, `FirstLaunchFlow.kt` | step tests |
-| 5 | `proSwitchRow` + semantics, replace hand-built clickables | `Interaction.kt`, 5 switch screens | C2, C3 |
-| 6 | Fix every site step 1 reported | per report | step 1 tests green |
-| 7 | Previews for new composables; Roborazzi verify; auditor; canvas compare | — | `verifyAll` |
-
-Size: ≈25–40 files, mostly small edits; 3 new shared files; ≈12 new tests.
+| 1 | Add Nav3 1.0.1 to the catalog and `:app` | `libs.versions.toml`, `app/build.gradle.kts` | `:app:compileDevDebugKotlin` |
+| 2 | `ShellRoute`, `ShellBackStack` + unit tests first | `app/.../ui/shell/` | `ShellBackStackTest` |
+| 3 | `ShellNavDisplay` + UI tests (push/pop motion, reduce motion, nested handler wins) | `app/.../ui/shell/` | `ShellNavDisplayTest` |
+| 4 | Rewire `ExpenseApp`: root entry (tabs + fade), overlay entries, notification routing | `ExpenseApp.kt` | existing nav tests |
+| 5 | `QuickLogFlow` + `MoreFlow` saveable state; `FirstLaunchFlow` step motion | 3 files | restore tests |
+| 6 | Hit-area walker + per-screen tests, then fix every reported site; `proSwitchRow` | tests + call sites | `HitAreaTest` green |
+| 7 | Previews, Roborazzi, auditor, canvas compare, `verifyAll` | — | `verifyAll` |
 
 ## Test plan
 
@@ -175,10 +193,10 @@ Size: ≈25–40 files, mostly small edits; 3 new shared files; ≈12 new tests.
 | R1, C1 hit area ≥48dp on every screen | Compose UI test (`@Category(ComposeUiTests)`) walking nodes with click actions | `app/src/test/.../ui/HitAreaTest.kt` |
 | R2, C2 press feedback via shared modifiers | UI test: press → state / grep guard test for raw `clickable` | `.../InteractionFeedbackTest.kt` |
 | R3, C3 semantics role/state/description | UI test on semantics (`SemanticsProperties.Role`) | same |
-| R4, C4 forward/back motion | UI test with a manual clock | `.../OverlayHostTest.kt` |
-| R5, C5, C6 tab fade, sheet rise | UI test | `.../OverlayHostTest.kt`, existing sheet tests |
-| R6, C7 reduce motion → fade | UI test with animator scale 0 | `.../OverlayHostTest.kt` |
-| R7, C8, C9 back mid-transition, lock | host + `ExpenseApp` host test; existing visibility tests | `.../OverlayHostTest.kt`, `OverlayVisibilityTest` |
+| R4, C4 forward/back motion | UI test with a manual clock | `.../shell/ShellNavDisplayTest.kt` |
+| R5, C5, C6 tab fade, sheet rise | UI test | `.../shell/ShellNavDisplayTest.kt`, existing sheet tests |
+| R6, C7 reduce motion → fade | unit test on the spec choice | `.../shell/ShellNavDisplayTest.kt` |
+| R7, C8, C9 back mid-transition, lock | `ShellBackStackTest` (dedupe, close, root) + `ShellNavDisplayTest`; existing visibility tests | `.../shell/`, `OverlayVisibilityTest` |
 | R8, C10 baselines unchanged | Roborazzi | `:app:verifyRoborazziDevDebug` |
 | Navigation table, one test per row | UI back-stack test | `.../NavigationStackTest.kt` |
 | Shared role measured equal | bounds test | `.../InteractionFeedbackTest.kt` |
@@ -186,18 +204,20 @@ Size: ≈25–40 files, mostly small edits; 3 new shared files; ≈12 new tests.
 
 ## Risks and mitigations
 
-- Host wrapping changes z-order or leaves an overlay composed during exit → `locked` skip + tests C8/C9.
-- 48dp floors inflate compact parents → only top-level targets use `proSelectable`/`proIconClickable`; sibling-size bounds tests.
-- Mid-transition frames reveal an unpainted background → host paints `paper`; checked on a recorded mid-frame.
-- Merge conflicts in `ExpenseApp.kt` with TD-HOME-3 → edits kept at call-site boundaries.
-- Rollback: remove the wrapper; no data or contract change.
+- A covered entry loses `remember` state (Nav3 disposes it) → D2 makes the state that matters saveable; tests restore a typed amount after Categories → back.
+- `BackHandler` order changes with activity 1.12 (bridged to NavigationEvent) → nested-handler-wins test; full nav test suite.
+- Transitive bumps change rendering → Compose stays 1.9.x; full Roborazzi verify.
+- Root entry recomposes after a pop (Home `LaunchedEffect`s re-run) → data flows are hoisted above `NavDisplay`; checked in the auditor pass.
+- 48dp floors inflate compact parents → top-level targets only; sibling-size bounds tests.
+- Merge conflicts in `ExpenseApp.kt` with TD-HOME-3 → edits kept to the overlay/tab section.
+- Rollback: revert the shell commit and the dependency; no data or contract change.
 
 ## Assumptions & sources
 
 | Assumption | Source |
 |------------|--------|
-| Animate overlay only, parallax of the lower screen is faded not shifted (trade-off 3) | cost vs benefit; `NavMotion.kt` helpers |
-| No Navigation 3 migration | scope of REQ-UI-2; TD-NAV-1 owns back chain |
+| Option C chosen by the requester | stage 3 approval message |
+| Nav3 1.0.1 pulls Compose 1.9.5, activity 1.12.0, lifecycle 2.10.0 | Google Maven POMs, checked 2026-12-06 |
 | Reduce motion = animator scale 0 | `MotionAccessibility.kt` |
 
 ## Open questions

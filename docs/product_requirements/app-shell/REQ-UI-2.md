@@ -1,7 +1,7 @@
 # REQ-UI-2 — Accessible tap targets, press feedback and meaningful screen transitions
 
 > **Service:** `app` (shell) + shared design system · **Screens:** every implemented screen, sheet and overlay · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved  *(→ ✅ Implemented)*
 
 ## Summary
 
@@ -20,7 +20,7 @@ applied everywhere, and most shell overlays appear with no motion at all.
 
 **Out of scope**
 - Colour, type or layout changes — Blue Banking canvas / `tokens.md`; REQ-UI-1 owns insets.
-- Back-stack behaviour — REQ-NAV-1. Predictive-back animation (stays a later pass).
+- Back-stack *rules* — REQ-NAV-1 (unchanged; the shell now implements them on a Navigation 3 back stack, TD-UI-2 option C). Predictive-back animation is enabled only where the app already opts in.
 - Intentionally rippleless surfaces: PIN/numeric keypads (discrete press fill, `proNoRippleClickable`) and touch-swallowing scrims.
 
 ## Current behaviour
@@ -43,7 +43,7 @@ Read from code only (not yet measured on rendered screens):
 | R4 | The system shall animate a forward navigation (overlay, flow step, sub-screen) with `forwardScreenEnter/Exit` and a backward one with `backwardScreenEnter/Exit`, both 280ms, standard easing. |
 | R5 | The system shall switch main tabs with the `tabFade` cross-fade and open/close sheets and dialogs with `sheetEnter/Exit`. |
 | R6 | The system shall replace every transition with a fade of `fadeDurationMillis` when the system animation scale is 0 / reduce-motion is on. |
-| R7 | The system shall keep transitions non-blocking: input stays responsive, system back during a transition goes one level up, and nothing draws above the PIN lock. |
+| R7 | The system shall keep transitions non-blocking: input stays responsive, system back during a transition goes one level up, nothing draws above the PIN lock, and a screen covered by another keeps what the user typed when they come back. |
 | R8 | The system shall keep every screen's content, order and behaviour unchanged. |
 
 ## Cases
@@ -60,10 +60,11 @@ Read from code only (not yet measured on rendered screens):
 | C8 | Back during a running Reports transition | Lands on Home; no stuck overlay | R7 |
 | C9 | Locked app, deep-link to an overlay | PIN lock shown; overlay not drawn above | R7 |
 | C10 | Existing screenshot baselines | Unchanged (motion does not alter rest state) | R8 |
+| C11 | Type 12.50 in Add expense, open "add category", go back | 12.50 still entered | R7 |
 
 ## Non-functional constraints
 
-- Offline, no new dependencies, no new permissions.
+- Offline, no new permissions. One new dependency (Navigation 3, `:app` only) — chosen at the stage 3 review.
 - Text at font scale 1.3 must not shrink a hit area below 48dp.
 - Transitions add no jank on a mid-range device (no layout-heavy work per frame).
 
@@ -79,8 +80,8 @@ Read from code only (not yet measured on rendered screens):
 ## Impact
 
 - **Screens:** all (`app/ui/*`, `feature/*/ui`, `shared/ui/design`) · **Modules:** `app`, `shared`, every `feature:*` UI · **Other requirements:** REQ-NAV-1 (back), REQ-UI-1 (insets)
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — motion model and press feedback are user-visible · approved option: filled on approval
-- **Stage 3 (technical design):** needed — shared overlay host touches `ExpenseApp` back-handler order and PIN-lock gating (caller search: `isOverlayVisible` used by all overlays)
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — motion model and press feedback are user-visible · approved option: **A** (stage 1, push motion model) — implemented with **Navigation 3** (stage 3 technical option C, requester choice)
+- **Stage 3 (technical design):** done — TD-UI-2, option C (Navigation 3) approved
 
 ## Assumptions & sources
 

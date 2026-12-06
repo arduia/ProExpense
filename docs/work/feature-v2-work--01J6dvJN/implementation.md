@@ -6,15 +6,15 @@
 
 ## Goal and scope
 
-{{FILL}}
+REQ-UI-2: 48dp hit areas, shared press feedback, semantics and meaningful motion on every screen; shell navigation moved to Navigation 3 (TD-UI-2 option C).
 
-**Non-goals:** {{FILL}}
+**Non-goals:** layout/colour changes (REQ-UI-1), feature-internal navigation rewrite, data changes.
 
 ## Plan
 
-Approved by the user: {{FILL}} (date, and what was approved)
+Approved by the user: 2026-12-06 — stage 1 (REQ-UI-2, option A motion model) and stage 3 ("approved - option C Nav3").
 
-{{FILL}} Ordered steps, in dependency order.
+The plan is the approved technical design `docs/technical_designs/app-shell/TD-UI-2.md` (Build plan section).
 
 ## Design and decisions
 
@@ -39,3 +39,17 @@ Write `n/a` for changes with no logic or unit-test surface (docs, config, build 
 ## Risks and unverified items
 
 - none
+
+## Decision log
+
+> Decisions the agent took without asking after stage 3 was approved. The requester can overrule any row at the manual audit.
+
+| # | Stage | Question | Options considered | Chosen | Why | Cost to change | Docs updated |
+|---|-------|----------|--------------------|--------|-----|----------------|--------------|
+| D1 | 3→5 | How far Nav3 reaches | shell only / also every feature's inner steps | shell only | inner steps already animate with `stepTransition`; keeps `feature:*` free of the dependency | each feature flow rewritten (≈9 modules) | TD-UI-2 |
+| D2 | 3→5 | Keep a covered entry's typed state | custom overlay scene / `rememberSaveable` | `rememberSaveable` (QuickLog state, More step) | supported Nav3 path; also fixes rotation losing a typed amount | revert 2 files | TD-UI-2, REQ-UI-2 R7/C11 |
+| D3 | 3→5 | Nav3 version | 1.0.1 / 1.1.x–1.2.x | 1.0.1 | Compose stays 1.9.x (1.9.5); smallest transitive bump | version bump + baselines | TD-UI-2 |
+| D4 | 3→5 | Back-stack keys | `NavKey` + serialization plugin / sealed routes + id `Saver` | own `Saver` | no new plugin | add plugin, annotate keys | TD-UI-2 |
+| D5 | 3→5 | Tabs on Nav3 | multiple back stacks / root entry + fade | root entry | REQ-NAV-1 tab → Home → exit unchanged | per-tab stacks | TD-UI-2 |
+| D6 | 1 loop-back | REQ-UI-2 said "no new dependencies" and "predictive back out of scope" | keep / amend | amended to match option C | requester chose Nav3 | — | REQ-UI-2 |
+| D7 | 4 | Stress variants without a canvas | draw artboards / stress the built screens | stress the built screens in stage 6 | resting layouts are unchanged; the hit-area walker measures every node at each scale | — | design report §8 |

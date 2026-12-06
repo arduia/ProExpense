@@ -46,6 +46,7 @@ sit beside the state images in `../screenshots/screens/`.
 | 14 | [PIN Setup](14-pin-setup.md) | Security | 4 |
 | 15 | [PIN Entry](15-pin-entry.md) | Security | 3 |
 | 16 | [Notifications](16-notifications.md) | Home · inbox | 2 (× light/dark) |
+| 17 | [Motion and interaction](17-motion-and-interaction.md) | cross-screen · push/pop, tabs, hit areas | 0 (behaviour only) |
 
 _17 screens · 60 states & edge cases total._
 

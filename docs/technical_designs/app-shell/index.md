@@ -6,4 +6,4 @@
 | [TD-NAV-1](TD-NAV-1.md) | One shared back control and one back chain | REQ-NAV-1, REQ-UI-1 | 📝 Proposed |
 | [TD-HOME-2](TD-HOME-2.md) | Drag-and-drop reorder for the Customize quick access sheet | REQ-HOME-3 | ✅ Approved |
 | [TD-HOME-3](TD-HOME-3.md) | Interactive Home week card (swipe, week navigation, long-press add, open in Journal) | REQ-HOME-2 R13–R21 | 📝 Proposed |
-| [TD-UI-2](TD-UI-2.md) | Shared overlay host, tab fade and hit-area/press-feedback sweep | REQ-UI-2 | 📝 Proposed |
+| [TD-UI-2](TD-UI-2.md) | Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep | REQ-UI-2 | ✅ Approved (option C) |

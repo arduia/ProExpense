@@ -1,6 +1,6 @@
 # Design report — REQ-UI-2 (mockup part, stage 2)
 
-Approved option: **A — one shared overlay host with push motion** (stage 1 approved). Canvas: none
+Approved option: **A — push motion model** (stage 1), built on **Navigation 3** (stage 3 option C). Canvas: none
 available in this session; motion cannot be drawn as static artboards, so the mockups are
 **storyboards in text** (start / mid / end) plus the draft spec `design-system-spec/screens/17-motion-and-interaction.md`.
 No screen layout, colour or type changes: every resting state equals today's Roborazzi baseline
@@ -98,3 +98,12 @@ No blocker. Concerns under control are fixed in this spec; the rest are stage 3/
 | Should a tab switch keep each tab's scroll position? | Unchanged (not in scope) |
 | TalkBack focus target on overlay open | the screen title |
 | Overlay below-screen parallax (−25%) on low-end devices | keep; reduce-motion disables |
+
+## 8. Stage 4 — design detail
+
+- **Stress variants:** no canvas, and resting layouts do not change, so stress is checked on the **implemented** screens in stage 6 (`design-spec-refinement` "Stress-rendering an implemented screen"): hit-area walker at font 1.0/1.3/2.0 and the Robolectric sizes 360×640 and 844×390. Decision D7.
+- **Edge cases:** 10 settled in spec 17 "Stress and edge behaviour".
+- **Annotations:** 7 in spec 17 `## Annotations` (no marker images — no canvas).
+- **Auditor (planning, stress):** the edge table adds back-with-sheet-open, rotation/process death and covered-entry state — all now traced to R7/C11. No new concern beyond those resolved by D2.
+- **Deviation check:** none.
+- **Open questions:** none new.
