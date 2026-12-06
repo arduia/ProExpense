@@ -148,7 +148,7 @@
     },
     "AGENTS.md": {
       "critical": true,
-      "review": "New 'Run to completion' rule applies to every agent session; check the wording does not conflict with the plan-approval and manual-audit gates.",
+      "review": "New 'Approval keyword' and 'Run to completion' rules; the final 'approved' now authorizes opening the PR (check it does not conflict with 'do not create pull requests').",
       "impact": [
         "Every agent (Claude Code and Cursor) now runs Steps 4-7.5 in one turn and reads gates from the command's own exit code."
       ]
@@ -313,12 +313,18 @@
           "point": "Permission allow-list grows by read/comment/folder artifact tools; delete_artifact was already allowed and still needs the server's own confirmation."
         }
       ]
-    }
+    },
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {
+      "critical": true,
+      "review": "Stage 7 now waits for the approve keyword, then cleans up and opens the PR with the report in the same run."
+    },
+    ".agents/skills/pipeline/templates/audit-final.md": {}
   },
   "impact": [
     "ProBottomSheetHost now handles system back for all sheets.",
     "Home quick-access tiles are larger on every Home screenshot.",
-    "Workflow docs gain a Run-to-completion rule for every agent."
+    "Workflow docs gain a Run-to-completion rule for every agent.",
+    "Every gate now needs the requester to say approve/approved; the final approval opens the PR with its report."
   ],
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {
