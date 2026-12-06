@@ -12,9 +12,19 @@ Interactive Home week card per REQ-HOME-2 R13–R21.
 
 ## Plan
 
-Approved by the user: not yet (stage 1 gate pending).
+Approved by the user: yes — stage 1 (2026-12-06, `approved`) and stage 3 (2026-12-06, `approved`).
 
-The approved technical design (stage 3) becomes the plan.
+**The plan is the approved technical design `docs/technical_designs/app-shell/TD-HOME-3.md`** (build plan steps 1–8, test plan). Stage 4 added the stress rules and annotations ⑧–⑮ in `design-system-spec/screens/03-home.md`.
+
+## Decision log
+
+Decisions the agent took without asking after the stage 3 approval; the requester can overrule any row at the manual audit.
+
+| # | Stage | Question | Options considered | Chosen | Why | Cost to change | Docs updated |
+|---|-------|----------|--------------------|--------|-----|----------------|--------------|
+| D1 | 4 | How a value label that is wider than its cell is shown (R18) | ellipsis; always compact; ladder full → whole units → short form, clamped inside the card | the ladder, rounded down, centred and clamped | keeps the exact figure whenever it fits, never overstates, never leaves the card at 200% font | one formatter + one layout | REQ-HOME-2 R18, C28; 03-home ⑪ |
+| D2 | 4 | Header at 200% font / compact (S1) | truncate the range label; shrink type; wrap pill + total under the stepper | wrap, pill beside the total | the range label keeps its meaning; same FlowRow pattern as the caption row | a header layout change | 03-home layout rules |
+| D3 | 4 | Label row height | fixed 16dp (stage 2); follows the label line height | follows the line height | a fixed row clips the label at 200% font | one modifier | 03-home layout rules |
 
 ## Design and decisions
 

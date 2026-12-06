@@ -1,7 +1,7 @@
 # TD-HOME-3 — Interactive Home week card
 
 > **Service:** `app` (Home) with small additive contracts in `feature:history`, `feature:logging` and `shared` · **Requirements:** REQ-HOME-2 R13–R21, C12–C26 · **Screens:** 03 Home (week card); Quick log and Journal are opened, not changed
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)* · **Review:** light (UI/UX impact, small, no repository / storage / dependency change)
+> **Status:** ✅ Approved (stage 3 review, 2026-12-06)  *(→ ✅ Implemented)* · **Review:** light (UI/UX impact, small, no repository / storage / dependency change)
 
 ## Scope
 
@@ -255,9 +255,9 @@ Bounds tests: the extracted header measures identically on Home and Journal (tou
 
 | Question | Proposed default |
 |----------|------------------|
-| Q10 Empty-day Add on a past day | creates the entry on the selected day (REQ-HOME-2 R9/R16 amended on approval) |
-| Q11 Journal day filter after leaving Journal | cleared when the user leaves Journal for another tab |
-| Q12 When the value bubble appears | after ~120 ms of holding |
+| Q10 Empty-day Add on a past day | ✅ approved: creates the entry on the selected day (REQ-HOME-2 R9, C27) |
+| Q11 Journal day filter after leaving Journal | ✅ approved: cleared when the user leaves Journal for another tab (R17) |
+| Q12 When the value bubble appears | ✅ approved: after ~120 ms of holding (R18) |
 | Q6–Q9 (stage 1) | as in `audit-stage-1.md` |
 
 ## As-built notes *(filled at stage 7)*

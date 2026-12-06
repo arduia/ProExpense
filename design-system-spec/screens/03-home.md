@@ -196,20 +196,45 @@ Areas not listed as scrolling are fixed and must fit in every variant. Stress ar
 | Long content / localisation | Maximum amount 999,999,999.99 in the ring card shrinks to fit (min 24sp) then ellipsises; long notes ellipsise on one line; long profile name ellipsises in the greeting. |
 | Expanded / landscape | Content max width 640dp centred; landscape stacks ring card and chart side by side. |
 
-### Interactive week card (REQ-HOME-2 R13–R21) — draft
+### Interactive week card (REQ-HOME-2 R13–R21)
 
-> Draft from pipeline stage 2; refined images, stress variants and `## Annotations` are added in stage 4. Canvas: none created (HTML artboard renders).
+> Final design (pipeline stages 2 and 4, technical design TD-HOME-3). Canvas: none created — HTML artboard renders. Stress variants are drawn on the card, which sits in Home's scrolling list (`LazyColumn`), so its height never clips.
 
-| State | Case | Notes |
+| State | Case | Light | Dark | Annotated |
+|---|---|---|---|---|
+| Current week, selected day over pace | C12, C15 | ![](../screenshots/screens/v2/Home-WeekCard-current-over-light.png) | ![](../screenshots/screens/v2/Home-WeekCard-current-over-dark.png) | ![](../screenshots/screens/v2/Home-WeekCard-current-over-annotated.png) |
+| Current week, selected day on pace | C12 | ![](../screenshots/screens/v2/Home-WeekCard-current-onpace-light.png) | ![](../screenshots/screens/v2/Home-WeekCard-current-onpace-dark.png) | — |
+| Pressing a day (label + "hold to add") | C19, C22 | ![](../screenshots/screens/v2/Home-WeekCard-current-pressed-light.png) | ![](../screenshots/screens/v2/Home-WeekCard-current-pressed-dark.png) | ![](../screenshots/screens/v2/Home-WeekCard-current-pressed-annotated.png) |
+| Past week | C14, C16, C18 | ![](../screenshots/screens/v2/Home-WeekCard-past-week-light.png) | ![](../screenshots/screens/v2/Home-WeekCard-past-week-dark.png) | ![](../screenshots/screens/v2/Home-WeekCard-past-week-annotated.png) |
+| Oldest week, empty | C17, C27 | ![](../screenshots/screens/v2/Home-WeekCard-past-oldest-empty-light.png) | ![](../screenshots/screens/v2/Home-WeekCard-past-oldest-empty-dark.png) | ![](../screenshots/screens/v2/Home-WeekCard-past-oldest-empty-annotated.png) |
+
+**Components:** `ProWeekStepperHeader` (extracted from Journal's week strip into `ui/design/`; ‹ › are 48dp `proIconClickable` controls), **This week** pill (`shapes.chip`, `primaryTint`, `primaryText`), day cells with `proSelectableLongClickable`, the caption row as a 48dp `proClickable` button with a chevron. **Tokens:** `ProExpenseTheme.colors / typography / dimensions / shapes / motion` only.
+
+**Layout rules (stress-tested):**
+
+| Area | Scrolls? | When content outgrows the space |
 |---|---|---|
-| Current week, selected day | C12, C15 | header: ‹ **THIS WEEK** › and the week total; › disabled; value label above the selected bar |
-| Pressing a day | C19, C22 | value label and "hold to add" while the finger is down; opens Quick log at the long-press time |
-| Past week | C14, C16, C18 | range label ("MAY 18 – 24"), **This week** pill, no pace line, no "why" |
-| Oldest week, empty | C17 | ‹ disabled, stub bars, caption "$0.00 · 0 entries" |
+| Header | no | the trailing group (This week pill + week total) wraps under ‹ label ›, aligned to the end (compact + 200% font); the label never truncates |
+| Value label row | no | its height follows the label's line height (grows with font scale); the label is centred over its day and moved inward to stay inside the card; when wider than its cell it is abbreviated: full → whole units → short form ("$999.9M") |
+| Press bubble | no | centred over the pressed day, kept inside the card, may cover the header while held (transient, F3) |
+| Caption row | no | the total and entry count wrap under the date (`FlowRow`) |
+| Pace line | no | its text wraps; Why? keeps its 48dp target |
+| Card | yes (Home list) | grows in height; Home scrolls |
 
-**Components:** week stepper header (shared with Journal's week strip, to be extracted to `ui/design/`), `proIconClickable` controls (48dp), **This week** pill (`shapes.chip`, `primaryTint`, `primaryText`), caption row as a button (`proClickable`, chevron), bars as today with a reserved 16dp label row. **Tokens:** `ProExpenseTheme.colors / typography / dimensions / shapes / motion` only.
+| Variant | Image | Result |
+|---|---|---|
+| compact 360 | ![](../screenshots/screens/v2/Home-WeekCard-current-over-compact.png) | clean |
+| 130% font | ![](../screenshots/screens/v2/Home-WeekCard-current-over-font130.png) | clean |
+| 200% font | ![](../screenshots/screens/v2/Home-WeekCard-current-over-font200.png) | label abbreviated to whole units; pace text wraps |
+| 200% font, pressed | ![](../screenshots/screens/v2/Home-WeekCard-current-pressed-font200.png) | bubble over the header while held (accepted) |
+| 200% font, compact, past week | ![](../screenshots/screens/v2/Home-WeekCard-past-week-font200-compact.png) | pill + total wrap under the stepper |
+| landscape 844 | ![](../screenshots/screens/v2/Home-WeekCard-current-over-landscape.png) | wide cells, clean |
+| RTL | ![](../screenshots/screens/v2/Home-WeekCard-past-week-rtl.png) | days, chevrons and caption chevron mirrored |
+| longest amount | ![](../screenshots/screens/v2/Home-WeekCard-past-week-long.png) | label "$999.9M"; header total and caption full |
+| longest amount, 200% font | ![](../screenshots/screens/v2/Home-WeekCard-past-week-long-font200.png) | header wraps; label stays in the card |
+| longest amount, pressed | ![](../screenshots/screens/v2/Home-WeekCard-current-pressed-long.png) | bubble kept inside the card |
 
-**Behaviour:** swipe on the bars moves the selected day (never onto a future day; mirrored in RTL); ‹ › and the pill move weeks; a long-press (system time) on a day opens Quick log dated that day; the caption row opens Journal on that day; bars grow in about 280–300 ms unless reduce-motion is on.
+**Behaviour:** see annotations ⑧–⑮.
 
 ### Annotations
 
@@ -292,3 +317,91 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Currency rules and the remove path are not visible.
 
 <!-- v2-redesign:end -->
+
+#### ⑧ Week header
+
+- **State:** Home · every week-card state
+- **Concern:** behaviour · rule · edge case
+- **Requirement:** REQ-HOME-2 R14, C15–C17
+- **What happens:**
+  - When › is tapped on the current week → nothing (disabled, 38% alpha, announced as disabled).
+  - When ‹ is tapped → the previous week shows with the same weekday selected, clamped to the last selectable day; at the week of the oldest record (or with no records) ‹ is disabled.
+  - When another week is shown → the label reads the range ("MAY 18 – 24"), the **This week** pill appears; tapping it shows the current week with today selected.
+  - The header total is the displayed week's total; a week change is announced ("May 18 – 24") to screen readers.
+- **Not shown in the design because:** limits and the clamped selection depend on the data and the date.
+
+#### ⑨ Bars area — swipe and selection
+
+- **State:** Home · current or past week
+- **Concern:** behaviour · edge case · state change
+- **Requirement:** REQ-HOME-2 R13, R17, R20, R21, C12–C14
+- **What happens:**
+  - When a horizontal drag on the bars passes the threshold → the selection moves one day (toward the start = earlier; mirrored in RTL), one step per gesture, with a tick haptic; crossing the week start shows the previous week with its last day selected; never onto a day after today.
+  - When the drag is mostly vertical → Home scrolls; the selection is unchanged.
+  - A drag that starts at the screen edge belongs to the system back gesture (exits from Home); the bars sit inside the card, and ‹ › and tapping a day are the non-gesture routes.
+  - Screen readers get "Previous day" / "Next day" actions on the bars.
+  - The selection (one date) survives tab switches, rotation and process death, and follows the date: at midnight "today" moves and nothing selected becomes a future day.
+- **Not shown in the design because:** gestures and persistence have no still picture.
+
+#### ⑩ Day cell — press and long-press
+
+- **State:** Home · pressing a day
+- **Concern:** behaviour · state change · failure
+- **Requirement:** REQ-HOME-2 R16, R18, R20, C19, C20, C22
+- **What happens:**
+  - When a day is held for about 120 ms → the bubble "$8.00 · hold to add" shows above it; a quick tap only selects (Q12).
+  - When the hold reaches the system long-press time → long-press haptic, Quick log opens dated that day at the current time of day (today = now); the bubble goes away.
+  - When Quick log is saved or cancelled → Home returns to the same week and day; a saved entry updates bars, caption, totals and list; Cancel saves nothing.
+  - Days after today ignore press and long-press. Quick log opens only behind the PIN gate; nothing draws above the lock.
+  - Screen readers get an "Add entry on {date}" action on each selectable day.
+- **Not shown in the design because:** timing, haptics and the opened flow are not visible in one frame.
+
+#### ⑪ Value label
+
+- **State:** Home · selected day
+- **Concern:** rule · edge case
+- **Requirement:** REQ-HOME-2 R18, C28
+- **What happens:**
+  - The selected day shows its total above its bar; while another day is pressed, only the pressed day's label shows.
+  - When the full amount is wider than the day cell → whole units ("$62"), then the short form ("$1.2K", "$999.9M", rounded down); the full amount stays in the caption.
+  - The label stays centred over its day and is moved inward so it never leaves the card; a day with no spend shows no label.
+- **Not shown in the design because:** abbreviation depends on the amount, the font scale and the cell width.
+
+#### ⑫ Caption row — open the day in Journal
+
+- **State:** Home · any selected day
+- **Concern:** behaviour · navigation
+- **Requirement:** REQ-HOME-2 R17, C21
+- **What happens:**
+  - When tapped → Journal opens filtered to that day (the same state as picking it in Journal's week strip).
+  - Back (system or the Home tab) → Home with the same week and day; Home stays the root (tab → Home → exit).
+  - When the user leaves Journal for another tab → the day filter is cleared (Q11); a filter the user set in Journal itself is kept as today.
+  - Announced as a button "Open {date} in Journal".
+- **Not shown in the design because:** it is a navigation outcome.
+
+#### ⑬ Bar motion and haptics
+
+- **State:** Home · week card
+- **Concern:** behaviour · accessibility
+- **Requirement:** REQ-HOME-2 R19, R20, C23
+- **What happens:**
+  - When the card first appears or the displayed week changes → bars grow from the baseline over `motion.screenDurationMillis`; the selected fill and cell tint change over `motion.fadeDurationMillis`.
+  - When reduce motion is on (animator duration scale 0) → every change applies immediately.
+  - Haptics follow the system touch-feedback setting.
+- **Not shown in the design because:** motion and haptics are not visible in a still image.
+
+#### ⑭ Empty day — add for that day
+
+- **State:** Home · selected day with no entries
+- **Concern:** rule
+- **Requirement:** REQ-HOME-2 R9, C27
+- **What happens:** When the empty-day **Add** under the card is tapped → Quick log opens dated the selected day (the same date rule as ⑩), not today.
+- **Not shown in the design because:** the date the action uses is invisible.
+
+#### ⑮ Pace line and Why? only on the current week
+
+- **State:** Home · current vs past week
+- **Concern:** rule
+- **Requirement:** REQ-HOME-2 R15, C18
+- **What happens:** When a past week is shown → no pace line and no Why? (safe-to-spend is a current-month figure); the card is shorter. Returning to the current week brings them back, collapsed.
+- **Not shown in the design because:** the rule is about when the element is absent.

@@ -2,7 +2,7 @@
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (4 states: over pace, on pace, why over, over budget) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
-> **Amended 2026-12-06 (proposed):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); stage 1 of the delivery pipeline, awaiting approval
+> **Amended 2026-12-06 (✅ approved):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); approved at pipeline stage 1, with Q10–Q12 settled at the stage 3 review (TD-HOME-3)
 > **Builds on:** REQ-HOME-1 (bell → Notifications), US-HOME-1…4, US-MORE-2 (monthly budget)
 
 ## Summary
@@ -49,7 +49,7 @@ existing spending-only header (US-HOME-1 S1).
 | R6 | Tapping a day selects it (default: today); the caption below shows the day's date, total and entry count ("1 entry" / "N entries"). Tapping the selected day again keeps it selected. |
 | R7 | Under the caption a pace line compares the selected day's total with the safe pace: **over** ("$X over your $Y/day safe pace", amber), **on pace** (total ≤ safe pace: "Right on your $Y/day safe pace", green). With no budget or no safe pace the pace line is hidden. |
 | R8 | For a day over pace, a "why" affordance shall expand a callout naming the day's biggest entry — "{note or category} {amount} is {n}% of today" — and re-sort that day's list biggest-first with a "Biggest first" label. Collapsing restores time order. |
-| R9 | The entries list below shall show the selected day's entries (note or category, category, time, signed amount), most recent first; an empty selected day shows "Nothing logged" with an add action *(wording as Journal empty day, REQ-HIS-1 R11)*. |
+| R9 | The entries list below shall show the selected day's entries (note or category, category, time, signed amount), most recent first; an empty selected day shows "Nothing logged" with an add action *(wording as Journal empty day, REQ-HIS-1 R11)*; the add action opens Quick log dated the selected day, by the same date rule as R16 *(amended 2026-12-06, Q10)*. |
 | R10 | Every amount on Home shall use the home currency's minor units (or whole units only where R1/R2 say so) in the home currency, and a day's total shall equal the sum of its listed entries. |
 | R11 | Quick-access tiles shall keep their destinations: Events, Reports, Debt list, Split → New Split; Events opens the event budget tracker. |
 | R12 | Editing, adding or deleting an entry from any screen shall update the ring, week chart, pace line and list without a manual refresh. |
@@ -70,7 +70,7 @@ existing spending-only header (US-HOME-1 S1).
 | C10 | Delete an entry from Journal, return to Home | Totals, chart and pace update | R12 |
 | C11 | Spent exactly equals budget | 100% ring, "Over budget" not shown; safe to spend $0 | R1, R3 |
 
-## Interactive week card (amendment, proposed 2026-12-06)
+## Interactive week card (amendment, approved 2026-12-06)
 
 Intent: make the week card something the user *drives* — move through days and weeks with a thumb,
 add an entry for a day without leaving Home, see a day's number the moment it is touched, and jump to
@@ -82,8 +82,8 @@ that day in Journal. The rules R1–R12 above stay as they are unless a row belo
 | R14 | **Week navigation.** The card header carries previous (‹) and next (›) week controls. The label reads "This week" for the current week, otherwise the date range ("MAY 18 – 24"). › is disabled on the current week; ‹ is disabled at the week containing the oldest record (the current week when there are no records). While another week is shown, a **This week** pill returns to the current week and selects today. The header total is the displayed week's total. Chevrons keep the same weekday position, clamped to the last selectable day. |
 | R15 | **Past weeks.** A past week shows its bars, caption, entries and total from recorded entries. The pace line and the "why" callout appear only for the current week, because safe-to-spend is a current-month figure (R2). |
 | R16 | **Long-press to add.** Holding a selectable day for the system long-press time opens Quick log with the entry's date set to that day (that date at the current time of day; today = now) and a long-press haptic. Days after today do nothing. Saving or dismissing returns to Home with the same week and day selected; a saved entry updates bars, caption, totals and list (R12). |
-| R17 | **Open the day in Journal.** The day caption row is a button ("Wed · May 25 ›"). Tapping it opens Journal showing only that day, the same state as picking that day in Journal's week strip. Back (system and on-screen) returns to Home with its week and day selection kept; Home stays the root (tab → Home → exit). |
-| R18 | **Value on touch.** The selected day's bar shows its total as a label above the bar; pressing any selectable day shows that day's label (and, until the long-press fires, the hint "hold to add") while the finger is down. A label that cannot fit one line over its cell is abbreviated; the full amount stays in the caption. |
+| R17 | **Open the day in Journal.** The day caption row is a button ("Wed · May 25 ›"). Tapping it opens Journal showing only that day, the same state as picking that day in Journal's week strip; that day filter is cleared when the user leaves Journal for another tab (Q11). Back (system and on-screen) returns to Home with its week and day selection kept; Home stays the root (tab → Home → exit). |
+| R18 | **Value on touch.** The selected day's bar shows its total as a label above the bar; pressing any selectable day shows that day's label (and, until the long-press fires, the hint "hold to add") while the finger is down. A label that cannot fit one line over its cell is abbreviated — whole units first ("$62"), then a short form ("$1.2K", "$999.9M", rounded down) — and stays centred over its cell, kept inside the card; the full amount stays in the caption. The label appears after about 120 ms of holding, so a quick tap only selects (Q12). |
 | R19 | **Motion.** Bars grow from the baseline when the card first appears and when the displayed week changes (about 300 ms); the selected fill transitions with the selection. With reduce-motion on, every change applies immediately. Motion values come from `ProExpenseTheme.motion`. |
 | R20 | **Haptics.** A light tick when the selected day changes by swipe or tap; the long-press haptic of R16. Both follow the system touch-feedback setting. |
 | R21 | **Accessibility.** Every gesture has a non-gesture route: swipe ↔ tapping a day, the week controls, and accessibility actions "Previous day" / "Next day"; long-press ↔ an accessibility action "Add entry on {date}" on each day (an empty day also keeps its Add action, R9); the caption row is a button named "Open {date} in Journal". Labels do not collide at 200% font scale. |
@@ -107,6 +107,8 @@ that day in Journal. The rules R1–R12 above stay as they are unless a row belo
 | C24 | TalkBack on | Previous/Next day and Add entry actions are offered; caption row announced as a button | R21 |
 | C25 | RTL, 200% font | Swipe direction mirrored; header and caption row wrap without overlap | R13, R21 |
 | C26 | Delete an entry in Journal, return to Home on a past week | That week's bars and totals reflect it | R12, R15 |
+| C27 | Past day with no entries selected, tap the empty-day Add | Quick log opens dated that day | R9, R16 |
+| C28 | Selected day total $999,999,999.99 | Value label "$999.9M" centred over the day inside the card; caption shows the full amount | R18 |
 
 ### Required verification (amendment)
 

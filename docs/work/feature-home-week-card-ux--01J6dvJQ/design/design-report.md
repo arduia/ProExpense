@@ -76,3 +76,63 @@ Other dimensions (empty and zero-spend week, dark theme, RTL mirroring of swipe 
 | Q10 Empty-day Add on a past day | creates the entry on the selected day (extends R9/R16) |
 | Q11 Journal day filter after returning to Home | cleared on return to Home |
 | Q12 When the value bubble appears | after about 120 ms of holding; a quick tap only selects |
+
+---
+
+## Stage 4 — design detail (after the stage 3 approval)
+
+Built on the approved mockups and TD-HOME-3; Q10–Q12 defaults were approved with stage 3.
+
+### Stress results
+
+Every approved state (5) drawn at compact 360, expanded 800, landscape 844, 130% and 200% font, 200% font + compact, and RTL (35 renders, `home-week-<state>-<variant>.png`), plus the longest amount 999,999,999.99 at 100%, 200% and compact, and pressed (4 renders). Every baseline element (‹ › label, pill, total, bars, letters, label, caption, total + count, pace line, Why?) is present in every variant; nothing crops or hides an action.
+
+| # | Found | Fix (inside the approved direction) |
+|---|-------|-------------------------------------|
+| S1 | 200% font + compact: ‹ label › + pill + total cannot share one row | header is two groups; the trailing group (pill + total) wraps under the stepper, aligned to the end; the pill moves from after › to beside the total (D2) |
+| S2 | 200% font: a full label ("$62.90") is wider than a 44dp cell | abbreviation ladder full → whole units → short form, rounded down, centred and clamped inside the card (D1, REQ-HOME-2 R18 wording settled, C28) |
+| S3 | 200% font: a fixed 16dp label row would clip the label | label row height follows the label's line height (D3) |
+| S4 | longest amount: bubble wider than its cell | bubble centred and kept inside the card |
+| S5 | landscape / expanded | cells grow to ~110dp; no change needed |
+| S6 | RTL | order, chevrons and caption chevron mirror; swipe sign mirrored (R13) |
+
+The card lives in Home's `LazyColumn`, so height growth scrolls; every non-scrolling area's overflow rule is written into `03-home.md`.
+
+### Component and content edge cases
+
+| Case | Settled as | Trace |
+|------|-----------|-------|
+| No records at all | ‹ disabled on the current week; stub bars; caption "$0.00 · 0 entries" | R14 |
+| Week with no entries | stub bars, no label, "Nothing logged" + Add dated the selected day | R9, C27 |
+| Maximum amount / week total above the per-entry maximum | label short form; header and caption show the full amount and wrap | R18, C28 |
+| Midnight while Home is open | selection is a date; "today" moves forward; no stale index | TD-HOME-3 trade-off 1 |
+| Entry deleted elsewhere | `observeAll` refreshes the displayed week | R12, C26 |
+| Rapid repeated swipes | one step per gesture; each step bounded by today and the oldest week | R13 |
+| Locale week start (Sunday-first) | weeks and offsets follow `Calendar.firstDayOfWeek` | R5 |
+| Offline | nothing is loaded; no network | product guard |
+
+### Navigation edge cases
+
+| Case | Outcome |
+|------|---------|
+| Back while Quick log (from a long-press) is open | the overlay's handler closes it to Home; selection kept |
+| Back in a Journal day opened from Home | `HomeTabBackHandler` → Home; selection kept; day filter cleared |
+| Back on Home (any week) | exits the app — week navigation is never a back-stack entry |
+| Rotation / process death | selection restored (`rememberSaveable` in `ExpenseApp`) |
+| PIN lock while Quick log or Journal day is open | the lock covers everything; the overlay re-shows after unlock as today |
+
+### Auditor planning pass on the stress variants (`compose-product-auditor`, planning mode)
+
+Clean after S1–S4. Checked: clip vs scroll (the card scrolls with Home; every fixed area has a rule), elements missing in stress renders (none), touch targets (header controls 48dp, caption row 48dp, cells ≥ 44dp × 100dp — as today), RTL, contrast (tokens unchanged), the bubble covering the header (F3, transient), no repeated-component size differences (seven equal cells). No open question remains.
+
+### Annotations
+
+⑧ week header · ⑨ bars swipe and selection · ⑩ day cell press and long-press · ⑪ value label · ⑫ caption row → Journal · ⑬ motion and haptics · ⑭ empty-day Add date · ⑮ pace only on the current week — in `design-system-spec/screens/03-home.md`, markers on `home-week-*-annotated.png`.
+
+### Deviation check
+
+None. S1–S4 are wrapping, a clamp and an abbreviation rule inside the approved direction; R18's abbreviation wording was made exact, which the requirement already called for.
+
+### Promoted images
+
+`design-system-spec/screenshots/screens/v2/Home-WeekCard-*.png` (10 states light/dark, 4 annotated, 10 stress).
