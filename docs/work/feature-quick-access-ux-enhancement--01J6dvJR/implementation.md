@@ -1,41 +1,13 @@
 # Implementation — feature/quick-access-ux-enhancement
 
-> The why and how for this session. Written once at planning time, then amended as decisions
-> change. Every plan produced in this session (including plan-mode output) is recorded here, on
-> the branch. Live progress goes in `status.md`, not here.
+## Scope
+REQ-HOME-3: Customize quick access — drag reorder, tap-anywhere select, larger icons. Plan = `docs/technical_designs/app-shell/TD-HOME-2.md` once approved.
 
-## Goal and scope
+## Decision log
+| # | Stage | Decision | Why | Cost to change |
+|---|-------|----------|-----|----------------|
+| D0 | 2 | Drop the Done button; keep the host's close × | `ProBottomSheetHost` already closes the sheet; changes save live | trivial (one composable) |
+| D0b | 3 | New tile/row tokens instead of changing `quickAccessIconSize` | 12 other call sites use it | trivial |
 
-{{FILL}}
-
-**Non-goals:** {{FILL}}
-
-## Plan
-
-Approved by the user: {{FILL}} (date, and what was approved)
-
-{{FILL}} Ordered steps, in dependency order.
-
-## Design and decisions
-
-| Decision | Choice | Alternatives rejected and why |
-|----------|--------|-------------------------------|
-| | | |
-
-## Files and modules
-
-| Path | Change | Why |
-|------|--------|-----|
-| | | |
-
-## Story and test traceability
-
-| Story / scenario | Test or check |
-|------------------|---------------|
-| | |
-
-Write `n/a` for changes with no logic or unit-test surface (docs, config, build files).
-
-## Risks and unverified items
-
-- none
+## Risks
+Drag vs scroll interference; haptic feel needs a device check.

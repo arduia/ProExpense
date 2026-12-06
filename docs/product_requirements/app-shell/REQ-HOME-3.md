@@ -1,7 +1,7 @@
 # REQ-HOME-3 — Customize Home quick access: easy to reorder, easy to select, easy to see
 
 > **Service:** `app` (Home) · **Screens:** Customize quick access sheet; Home quick-access row · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved (stage 1, with the icon-size change below)  *(→ ✅ Implemented)*
 > **Builds on:** REQ-HOME-2 R11 (tile destinations), US-HOME-4
 
 ## Summary
@@ -46,7 +46,7 @@ icons large enough to recognize at a glance.
 | R5 | Selection shall be shown by a 28dp control at the row's trailing edge: a filled check when on Home, a dashed "+" when available. |
 | R6 | Rows shall be grouped under "ON HOME" (ordered, with a "n of 4" count) and "AVAILABLE" (hidden shortcuts, no handle). Showing a hidden shortcut appends it to the end of "ON HOME"; hiding one moves it to "AVAILABLE". |
 | R7 | At least one shortcut shall stay on Home: when only one remains, its row cannot be hidden and shows the caption "At least one shortcut stays on Home". |
-| R8 | Row icons shall be 26dp glyphs in 48dp badges (from 16dp / 38dp), and Home tile icons 24dp glyphs in 44dp chips (from 18dp / 36dp); the tile label and tap target stay readable at large font sizes. |
+| R8 | Row icons shall be 24dp glyphs in 44dp badges (from 16dp / 38dp), and Home tile icons 22dp glyphs in 40dp chips (from 18dp / 36dp) — a modest step up, per the stage 1 review; the tile label and tap target stay readable at large font sizes. |
 | R9 | Each visible row shall expose accessibility actions "Move up" and "Move down" (and "Move to top"), and the order shall be announced after a move ("Reports, position 2 of 3"); the drag handle shall have the content description "Reorder <name>". |
 | R10 | Order and visibility shall persist exactly as today (`QuickAccessPrefs`; no new storage and no data migration). |
 
@@ -85,7 +85,7 @@ icons large enough to recognize at a glance.
 ## Impact
 
 - **Screens:** Customize quick access sheet (updated), Home quick-access row (icon size only) · **Modules:** `app`, `shared` (`QuickAccessTile`, theme tokens) · **Other requirements:** REQ-HOME-2 R11 unchanged.
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — approved option: *(filled on approval)*
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — approved: single sample (stage 1), with icons "a little smaller" than first drawn (44dp/24dp rows, 40dp/22dp tiles); the sheet keeps its existing header close control (no Done button)
 - **Stage 3 (technical design):** light review only — one module pair, no repository/contract/data change; the reorder state moves from `ExpenseApp` into a testable holder.
 
 ## Assumptions & sources
@@ -101,5 +101,5 @@ icons large enough to recognize at a glance.
 
 | Question | Proposed default |
 |----------|------------------|
-| Should the user also be able to drag tiles directly on Home (edit mode)? | No — keep customization in the sheet; Home stays a calm screen. |
-| Enlarge the Home tile icons too, or only the sheet? | Both (R8); tile chip 44dp keeps four tiles on a 360dp-wide phone. |
+| ~~Drag tiles directly on Home?~~ | Resolved: no (approved as proposed). |
+| ~~Enlarge the Home tile icons too?~~ | Resolved at the stage 1 review: yes, both, modestly (R8). |
