@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,14 +71,6 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlin.math.roundToInt
 
-/** Home's hoisted week selection (REQ-HOME-2 R17): the selected cell of the shown week and the card's actions. */
-@Immutable
-data class HomeWeekControl(
-    val selectedIndex: Int,
-    val onSelectDay: (Int) -> Unit,
-    val actions: HomeWeekActions,
-)
-
 private val HomeHeaderTintHeight = 140.dp
 private const val HOME_HEADER_TINT_MID = 0.6f
 
@@ -119,7 +110,11 @@ fun HomeScreenContent(
     val selectedDay = week?.days?.getOrNull(selectedIndex)
     val whyExpanded = selectedDay != null && selectedDay.why != null && whyExpandedFor == selectedDay.caption
     val onSelectDay: (Int) -> Unit = { index ->
-        if (weekControl != null) weekControl.onSelectDay(index) else week?.let { selectedCaption = it.days[index].caption }
+        if (weekControl != null) {
+            weekControl.onSelectDay(index)
+        } else {
+            week?.let { selectedCaption = it.days[index].caption }
+        }
     }
     val weekActions =
         weekControl?.actions ?: HomeWeekActions(
@@ -211,7 +206,9 @@ fun HomeScreenContent(
                         biggestFirst = whyExpanded,
                         onRowClick = onRowClick,
                         // R9 (Q10): on a selected day with no entries, Add is dated that day.
-                        onAddClick = { if (weekControl != null) weekActions.onAddForDay(selectedIndex) else onLogFirstExpense() },
+                        onAddClick = {
+                            if (weekControl != null) weekActions.onAddForDay(selectedIndex) else onLogFirstExpense()
+                        },
                         modifier =
                             Modifier
                                 .padding(horizontal = dimens.screenPadding)

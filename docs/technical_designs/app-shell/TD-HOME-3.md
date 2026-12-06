@@ -1,7 +1,7 @@
 # TD-HOME-3 — Interactive Home week card
 
 > **Service:** `app` (Home) with small additive contracts in `feature:history`, `feature:logging` and `shared` · **Requirements:** REQ-HOME-2 R13–R21, C12–C26 · **Screens:** 03 Home (week card); Quick log and Journal are opened, not changed
-> **Status:** ✅ Approved (stage 3 review, 2026-12-06)  *(→ ✅ Implemented)* · **Review:** light (UI/UX impact, small, no repository / storage / dependency change)
+> **Status:** ✅ Implemented (approved at the stage 3 review, 2026-12-06) · **Review:** light (UI/UX impact, small, no repository / storage / dependency change)
 
 ## Scope
 
@@ -262,4 +262,11 @@ Bounds tests: the extracted header measures identically on Home and Journal (tou
 
 ## As-built notes *(filled at stage 7)*
 
-- Final option: — · Deviations folded in from `implementation.md`: —
+- Final option: A (extend what exists) as approved: selection hoisted as one day in `ExpenseApp` (`HomeWeekNavigation`), `JournalTabState.showDay` / `clearDateRange`, `QuickLogFlow(initialRecordedAtEpochMillis)`, `ProWeekStepperHeader` extracted from Journal, `Modifier.proSelectableLongClickable`.
+- Folded-in decisions (`implementation.md` Decision log):
+  - D1–D3 (stage 4): value label ladder clamped inside the card; header pill + total wrap under the stepper; label row follows the line height.
+  - D6: `initialBarGrowth(reduceMotion)` holds the R19 rule so it is tested where it is decided.
+  - D7: `DatePickerScreen` / `DateRangePickerScreen` gain an optional `initialDisplayedMonthEpochMillis` (default unchanged) so their empty screenshot tests no longer follow the real clock — requested during this run.
+  - D8: the week range label follows the existing day caption's `Locale.US` format; localising both is left for the requester.
+- Fixes found in verification: a bar's press effect no longer clears another day's held label on first composition; the This week pill has a 48dp touch target (`minimumInteractiveComponentSize`); the value label is hidden from TalkBack because the bar announces it.
+- Tests: `HomeWeekNavigationTest`, `HomeDashboardTest` additions, `HomeWeekCardInteractionTest`, `WeekStepperHeaderBoundsTest`, C27 in `HomeScreenNavigationWiringTest`, `showDay` in `JournalTabRevisitTest`; 8 new Roborazzi baselines. Journal baselines unchanged.

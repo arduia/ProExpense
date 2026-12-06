@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
@@ -99,6 +100,14 @@ data class HomeWeekActions(
     val onBackToThisWeek: () -> Unit = {},
     val onAddForDay: (index: Int) -> Unit = {},
     val onOpenDay: (index: Int) -> Unit = {},
+)
+
+/** Home's hoisted week selection (REQ-HOME-2 R17): the selected cell of the shown week and the card's actions. */
+@Immutable
+data class HomeWeekControl(
+    val selectedIndex: Int,
+    val onSelectDay: (Int) -> Unit,
+    val actions: HomeWeekActions,
 )
 
 /**
@@ -230,30 +239,14 @@ private fun HomeWeekBars(
             actions.onStepDay(direction)
         }
     }
-    val currentStep by rememberUpdatedState(step)
-    val swipeThreshold = with(LocalDensity.current) { dimens.space24.toPx() }
+    val stepActions = rememberStepActions(week, selectedIndex, step)
 
     Column(
         modifier =
-            Modifier.fillMaxWidth().padding(top = dimens.space6).pointerInput(isRtl) {
-                var travelled = 0f
-                var stepped = false
-                detectHorizontalDragGestures(
-                    onDragStart = {
-                        travelled = 0f
-                        stepped = false
-                    },
-                ) { change, dragAmount ->
-                    travelled += dragAmount
-                    if (!stepped && abs(travelled) > swipeThreshold) {
-                        stepped = true
-                        // A drag toward the start side moves to the previous day (mirrored in RTL).
-                        val towardStart = if (isRtl) travelled > 0f else travelled < 0f
-                        currentStep(if (towardStart) -1 else 1)
-                    }
-                    change.consume()
-                }
-            },
+            Modifier
+                .fillMaxWidth()
+                .padding(top = dimens.space6)
+                .daySwipe(isRtl = isRtl, threshold = dimens.space24, onStep = step),
     ) {
         val label = heldIndex?.let { week.days.getOrNull(it) }
         HomeWeekValueLabel(
@@ -281,20 +274,56 @@ private fun HomeWeekBars(
                         actions.onAddForDay(index)
                     },
                     onHeld = { held -> heldIndex = if (held) index else heldIndex.takeUnless { it == index } },
-                    stepActions =
-                        listOfNotNull(
-                            stringResource(R.string.home_week_previous_day)
-                                .takeIf { week.canStep(selectedIndex, -1) }
-                                ?.let { CustomAccessibilityAction(it) { step(-1).let { true } } },
-                            stringResource(R.string.home_week_next_day)
-                                .takeIf { week.canStep(selectedIndex, 1) }
-                                ?.let { CustomAccessibilityAction(it) { step(1).let { true } } },
-                        ),
+                    stepActions = stepActions,
                     modifier = Modifier.weight(1f),
                 )
             }
         }
     }
+}
+
+/** R13: one day step per horizontal drag past [threshold]; a drag toward the start side steps back. */
+@Composable
+private fun Modifier.daySwipe(
+    isRtl: Boolean,
+    threshold: Dp,
+    onStep: (Int) -> Unit,
+): Modifier {
+    val currentStep by rememberUpdatedState(onStep)
+    val thresholdPx = with(LocalDensity.current) { threshold.toPx() }
+    return pointerInput(isRtl) {
+        var travelled = 0f
+        var stepped = false
+        detectHorizontalDragGestures(
+            onDragStart = {
+                travelled = 0f
+                stepped = false
+            },
+        ) { change, dragAmount ->
+            travelled += dragAmount
+            if (!stepped && abs(travelled) > thresholdPx) {
+                stepped = true
+                val towardStart = if (isRtl) travelled > 0f else travelled < 0f
+                currentStep(if (towardStart) -1 else 1)
+            }
+            change.consume()
+        }
+    }
+}
+
+/** R21: "Previous day" / "Next day" accessibility actions, offered only where a step can land. */
+@Composable
+private fun rememberStepActions(
+    week: HomeWeekState,
+    selectedIndex: Int,
+    step: (Int) -> Unit,
+): List<CustomAccessibilityAction> {
+    val previous = stringResource(R.string.home_week_previous_day)
+    val next = stringResource(R.string.home_week_next_day)
+    return listOfNotNull(
+        CustomAccessibilityAction(previous) { step(-1).let { true } }.takeIf { week.canStep(selectedIndex, -1) },
+        CustomAccessibilityAction(next) { step(1).let { true } }.takeIf { week.canStep(selectedIndex, 1) },
+    )
 }
 
 /**
@@ -387,20 +416,7 @@ private fun HomeWeekBar(
             stringResource(R.string.home_week_bar_description, day.caption, day.totalLabel)
         }
     val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    // Only a bar that reported a hold reports its release, so its first run cannot clear another
-    // day's label.
-    var reportedHeld by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed) {
-        if (pressed) {
-            delay(HOLD_LABEL_DELAY_MILLIS)
-            reportedHeld = true
-            onHeld(true)
-        } else if (reportedHeld) {
-            reportedHeld = false
-            onHeld(false)
-        }
-    }
+    ReportHold(interactionSource, onHeld)
     val tintSpec = tween<Color>(if (reduceMotion) 0 else ProExpenseTheme.motion.fadeDurationMillis)
     val cellColor by animateColorAsState(if (selected) colors.primaryTint else colors.surface, tintSpec)
     val hasSpend = day.totalCents > 0L
@@ -432,29 +448,57 @@ private fun HomeWeekBar(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimens.space6),
     ) {
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth().height(BarTrackHeight),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            val barHeight =
-                if (hasSpend) {
-                    (BarTrackHeight * day.barFraction * growth).coerceAtLeast(BarMinHeight)
-                } else {
-                    BarStubHeight
-                }
-            Box(
-                modifier =
-                    Modifier
-                        .width(minOf(maxWidth * BAR_WIDTH_FRACTION, BarMaxWidth))
-                        .height(barHeight)
-                        .clip(cellShape)
-                        .background(barColor),
-            )
-        }
+        val barHeight =
+            if (hasSpend) (BarTrackHeight * day.barFraction * growth).coerceAtLeast(BarMinHeight) else BarStubHeight
+        HomeWeekBarTrack(height = barHeight, color = barColor)
         Text(
             text = day.letter,
             style = if (selected) selectedLetterStyle else typography.caption,
             color = if (selected) colors.onPrimaryTint else colors.onSurfaceMuted,
+        )
+    }
+}
+
+/** R18: reports a hold after [HOLD_LABEL_DELAY_MILLIS] of pressing, and its release. */
+@Composable
+private fun ReportHold(
+    interactionSource: MutableInteractionSource,
+    onHeld: (Boolean) -> Unit,
+) {
+    val pressed by interactionSource.collectIsPressedAsState()
+    // Only a bar that reported a hold reports its release, so its first run cannot clear another
+    // day's label.
+    var reportedHeld by remember { mutableStateOf(false) }
+    LaunchedEffect(pressed) {
+        if (pressed) {
+            delay(HOLD_LABEL_DELAY_MILLIS)
+            reportedHeld = true
+            onHeld(true)
+        } else if (reportedHeld) {
+            reportedHeld = false
+            onHeld(false)
+        }
+    }
+}
+
+/** The bar inside its 64dp track, bottom-aligned, 60% of the cell up to [BarMaxWidth] wide. */
+@Composable
+private fun HomeWeekBarTrack(
+    height: Dp,
+    color: Color,
+) {
+    val shape = ProExpenseTheme.shapes.chip
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().height(BarTrackHeight),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .width(minOf(maxWidth * BAR_WIDTH_FRACTION, BarMaxWidth))
+                    .height(height)
+                    .clip(shape)
+                    .background(color),
         )
     }
 }
@@ -667,7 +711,11 @@ private fun HomeWeekCardPreviewHost(
     }
 }
 
-@Preview(name = "Week card — this week, over pace, why open", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Preview(
+    name = "Week card — this week, over pace, why open",
+    showBackground = true,
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+)
 @Composable
 private fun HomeWeekCardPreview() {
     HomeWeekCardPreviewHost(previewHomeWeek, previewHomeWeek.todayIndex, whyExpanded = true)

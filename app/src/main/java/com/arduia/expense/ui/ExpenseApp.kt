@@ -318,7 +318,12 @@ fun ExpenseApp(
                     },
                     onShiftWeek = { delta ->
                         homeSelectedDayMillis =
-                            HomeWeekNavigation.shiftWeek(homeSelectedDayMillis, delta, Calendar.getInstance(), oldestRecordMillis)
+                            HomeWeekNavigation.shiftWeek(
+                                homeSelectedDayMillis,
+                                delta,
+                                Calendar.getInstance(),
+                                oldestRecordMillis,
+                            )
                     },
                     onBackToThisWeek = { homeSelectedDayMillis = null },
                     onAddForDay = { index ->

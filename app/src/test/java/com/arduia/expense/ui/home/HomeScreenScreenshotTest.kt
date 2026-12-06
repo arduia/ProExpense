@@ -307,6 +307,7 @@ class HomeScreenScreenshotTest {
         }
     }
 
+    @Suppress("LongParameterList")
     private fun captureWeekCard(
         week: HomeWeekState,
         selectedIndex: Int,
@@ -332,7 +333,9 @@ class HomeScreenScreenshotTest {
     fun home_weekCard_held() = captureWeekCard(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1)
 
     @Test
-    fun home_weekCard_held_dark() = captureWeekCard(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1, darkTheme = true)
+    fun home_weekCard_held_dark() {
+        captureWeekCard(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1, darkTheme = true)
+    }
 
     @Test
     fun home_weekCard_oldestEmpty() = captureWeekCard(previewHomeWeekOldestEmpty, selectedIndex = 6)
@@ -341,7 +344,9 @@ class HomeScreenScreenshotTest {
     fun home_weekCard_pastWeek_font200() = captureWeekCard(previewHomeWeekPast, selectedIndex = 2, fontScale = 2f)
 
     @Test
-    fun home_weekCard_pastWeek_rtl() = captureWeekCard(previewHomeWeekPast, selectedIndex = 2, layoutDirection = LayoutDirection.Rtl)
+    fun home_weekCard_pastWeek_rtl() {
+        captureWeekCard(previewHomeWeekPast, selectedIndex = 2, layoutDirection = LayoutDirection.Rtl)
+    }
 
     // C28: the largest amount is shortened to "$999.9M" over its bar, the caption keeps it in full.
     @Test

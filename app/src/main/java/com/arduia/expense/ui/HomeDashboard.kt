@@ -78,6 +78,7 @@ internal fun buildHomePace(
  * one entry per day with its total, entries in time order and biggest-first, and — for the current
  * week only — the pace line against [safePerDayCents].
  */
+@Suppress("LongParameterList") // independent inputs; bundling them would add a type only for the linter
 internal fun buildHomeWeek(
     records: List<FinanceRecord>,
     symbol: String,
@@ -89,7 +90,7 @@ internal fun buildHomeWeek(
     val todayKey = PlatformDateFormatter.dayKey(now.timeInMillis)
     val weekStart =
         (now.clone() as Calendar).apply {
-            timeInMillis = HomeWeekNavigation.weekStartOf(now.timeInMillis, now)
+            timeInMillis = homeWeekStartOf(now.timeInMillis, now)
             add(Calendar.DAY_OF_YEAR, weekOffset * DAYS_IN_WEEK)
         }
     val letterFormat = SimpleDateFormat("EEEEE", Locale.getDefault())
@@ -98,17 +99,7 @@ internal fun buildHomeWeek(
     // R15: safe-to-spend is a current-month figure, so past weeks carry no pace line or "why".
     val weekSafePerDay = safePerDayCents.takeIf { weekOffset == 0 }
 
-    var reachedToday = false
-    val raw =
-        (0 until DAYS_IN_WEEK).map { index ->
-            val day = (weekStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, index) }
-            val key = PlatformDateFormatter.dayKey(day.timeInMillis)
-            val isToday = key == todayKey
-            val isFuture = reachedToday && !isToday
-            if (isToday) reachedToday = true
-            val dayRecords = byDay[key].orEmpty().sortedByDescending { it.recordedAtEpochMillis }
-            Triple(day, isToday to isFuture, dayRecords)
-        }
+    val raw = homeWeekDays(weekStart, todayKey, byDay)
     val dayTotals = raw.map { (_, _, dayRecords) -> dayRecords.expenseCents() }
     val maxTotal = dayTotals.maxOrNull()?.takeIf { it > 0L }
 
@@ -190,7 +181,10 @@ private fun weekRangeLabel(
 
 private const val CENTS_PER_UNIT = 100L
 private const val TENTHS = 10L
-private val SHORT_SCALES = listOf(1_000L to "K", 1_000_000L to "M", 1_000_000_000L to "B")
+private const val THOUSAND = 1_000L
+private const val MILLION = 1_000_000L
+private const val BILLION = 1_000_000_000L
+private val SHORT_SCALES = listOf(THOUSAND to "K", MILLION to "M", BILLION to "B")
 
 private fun List<FinanceRecord>.expenseCents(): Long =
     filter { it.type == RecordType.EXPENSE }.sumOf { it.homeCurrencyMoney.amount.valueInCents }

@@ -2,7 +2,7 @@
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (4 states: over pace, on pace, why over, over budget) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
-> **Amended 2026-12-06 (✅ approved):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); approved at pipeline stage 1, with Q10–Q12 settled at the stage 3 review (TD-HOME-3)
+> **Amended 2026-12-06 (✅ approved, ✅ implemented on `feature/home-week-card-ux`, TD-HOME-3):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); approved at pipeline stage 1, with Q10–Q12 settled at the stage 3 review (TD-HOME-3)
 > **Builds on:** REQ-HOME-1 (bell → Notifications), US-HOME-1…4, US-MORE-2 (monthly budget)
 
 ## Summary
