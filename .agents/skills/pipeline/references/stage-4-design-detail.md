@@ -27,7 +27,10 @@ and offline cases, empty and long data) follow the solution that will actually b
 4. **Component and content edge cases.** For each component and each piece of content: what happens
    with the longest, shortest, empty, missing and invalid value; while loading or failing; offline;
    on the first use and with many items. Settle each in the design or in the spec's behaviour and
-   edge-state sections, traced to a requirement, case or technical-design decision.
+   edge-state sections, traced to a requirement, case or technical-design decision. Include the
+   navigation edge cases: back while a sheet, keyboard or dialog is open, back during loading or an
+   unsaved edit, rotation and process death with the stack intact, back at the root, and the PIN lock
+   covering the screen. Each is settled in the spec (and annotated where the picture cannot show it).
 5. **Audit and resolve — skill steps 6–7.** Run the `compose-product-auditor` planning pass on the
    stress variants; fix the concerns under control in the design and re-render (at most two
    rounds); the rest become open questions with proposed defaults.

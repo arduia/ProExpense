@@ -35,7 +35,7 @@ Read the default workflow's wording with these substitutions:
 |-----------------------|-------------------------|
 | "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
 | Plan approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
-| After plan approval, pause to choose the model | The pause follows the **last audited gate before implementation**; none if every pre-implementation gate was bypassed; re-ask if that approval came in an earlier session |
+| After plan approval, pause to choose the model | No pause: the model is asked **inside the stage 3 approval message** (or the last audited gate before implementation); no answer means the current model continues. From approval to the manual audit nothing pauses the run |
 | Session tracker kept after merge | The tracker is **temporary** and deleted at stage 7 cleanup |
 | Step 6 "verify once before push" | Within the 5 ⇄ 6 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
@@ -54,6 +54,7 @@ Read the default workflow's wording with these substitutions:
 ```markdown
 - Delivery pipeline: S1 ✅ approved · S2 ⏭️ skipped (no UI impact) · S3 ✅ approved · S4 ⏭️ skipped (no UI impact) · S5⇄S6 ✅ <n> round(s) · S7 ✅ manual audit approved
 - Required verification: ✅ <n>/<n> items proven (see requirement <REQ-ID>)
+- Agent decisions: <n> taken without asking — D1 <one line + why> · D2 … (full table in the manual audit) | — none
 ```
 
 The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The default block's

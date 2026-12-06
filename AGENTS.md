@@ -170,6 +170,11 @@ When a task requires planning:
 
 This pattern ensures you have explicit control over which model handles each phase of work and can match model capability to task complexity.
 
+**Inside a `/pipeline` run** the model is asked in the stage 3 approval message itself and nothing
+pauses the run afterwards; from that approval to the manual audit the agent decides every open
+choice itself, logs it in the Decision log and flags it at the manual audit (see the `pipeline`
+skill, "No interruptions after stage 3").
+
 **Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
 to the session's `implementation.md` before implementation starts — see
 [Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
@@ -444,7 +449,14 @@ resolving a lint failure, add a row there if the rule/situation isn't already co
    affordance). State the audit's finding in-session (clean, or defects found + fixed) before
    moving to Step 7 — don't silently skip the pass. Treat any finding this pass surfaces as a
    required fix before push, not a follow-up task.
-5. **Any screen with a canvas counterpart:** re-run the Step 3.1 render-and-compare against
+5. **Navigation and shared components (any UI change):** (a) every screen touched has its place in
+   the back stack stated and tested — on-screen back and system back reach the same target, the
+   root rule holds (tab → Home → exit), nothing draws above the PIN lock; (b) the same role on
+   different screens is one shared `ui/design/` component — grep the touched modules for hand-built
+   copies (tiles, headers, trailing actions, row paddings), measure the same role across screens
+   and fail on any difference; a pattern needed a second time is extracted first and guarded by a
+   bounds test. Report both in the close-out.
+6. **Any screen with a canvas counterpart:** re-run the Step 3.1 render-and-compare against
    `scripts/canvas-render/` on the changed screen and confirm visually, not just by re-reading the
    token values that were changed — a token fix can be numerically correct and still not be the
    layout-level thing the canvas actually shows.
@@ -679,6 +691,8 @@ from the `status.md` gate table:
 - PRD/Story audit: ✅ traced — `<story ID(s)>` | ✅ traced — `<story ID>` updated first (new/extended scenario) | ⚠️ gap found — `<what, and fix>` | ❌ not run (reason)
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
+- Navigation & shared components: ✅ `<screens>` back stack proven, `<n>` shared roles measured equal | ⚠️ `<what is not>` (reason) — omit for changes with no UI
+- Agent decisions (pipeline runs): `<n>` taken without asking — `<D1 one line + why>` … | — none
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent)
@@ -690,6 +704,8 @@ Rules:
 - **PRD/Story audit** line is required whenever the change touches business logic and its unit tests (Step 4.5) — cite the specific `US-<SERVICE>-<n>` story ID(s) the tests were checked against. If a requirement came from chat and wasn't in any story, the story must have been updated *first* (say so explicitly — "story updated first") before the audit counts as done; auditing against a requirement that only exists in chat is not a valid pass. **Omit this line entirely** (don't report n/a) for changes with zero logic/unit-test surface (pure UI, docs, config).
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
+- **Navigation & shared components** line is required whenever the change touches Compose UI (Step 6 UI change gate, item 5) — state which back stacks were proven and how many shared roles were measured equal across screens. **Omit this line entirely** for changes with zero UI surface.
+- **Agent decisions** line is required in a `/pipeline` run: every choice the agent took after stage 3 without asking, copied from the Decision log; `— none` when there were none. The agent never stops to ask for these; the user overrules them at the manual audit.
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.

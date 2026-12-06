@@ -33,6 +33,16 @@ project** so the repo holds the durable record.
 4. **Refine — `design-spec-refinement` steps 1–4** on the canvas and draft spec(s), with the
    requirement as context: take in the design, gather the project context, inventory the components,
    align every state with the project (tokens, neighbouring screens, product principles).
+   - **Navigation map (mandatory for every screen).** Draw or list, per screen: where it is entered
+     from, where the on-screen back control goes, where system back goes (the same target), what the
+     back stack holds after each transition, and the root rule (tab → Home → exit). Compare it with
+     the closest existing flows; a screen that behaves differently from its neighbours needs a
+     reason. Overlays above the PIN lock and sheets-before-screens ordering are stated explicitly.
+   - **Shared-component alignment (mandatory).** For every element, name the existing `ui/design/`
+     component it uses (back tile, flat header, trailing action, option/list row, sheet, pill, empty
+     state). The same role on another screen must be the *same* component with the same tokens: if
+     two screens draw one role differently, fix the design, do not copy the difference. A component
+     the design needs a second time is marked **extract to `ui/design/`**.
 5. **Audit the mockups.** Run the `compose-product-auditor` skill in planning mode on the states;
    fix the concerns under control in the design and re-render (at most two rounds); list the rest as
    open questions with proposed defaults.
@@ -62,6 +72,10 @@ project** so the repo holds the durable record.
       tokens, nothing hardcoded.
 - [ ] Updated screens still match the Blue Banking canvas and `tokens.md`; affected screens checked
       for regressions; navigation in and out defined.
+- [ ] Navigation map complete: entry, on-screen back, system back (same target), back stack and root
+      rule for every screen, consistent with neighbouring flows.
+- [ ] Every element names its shared component; the same role is drawn identically across screens;
+      repeats are marked extract-to-`ui/design/`.
 - [ ] The planning-mode `compose-product-auditor` pass ran on the states; concerns under control
       fixed and re-rendered, the rest listed with defaults.
 - [ ] Deviation check done and recorded.

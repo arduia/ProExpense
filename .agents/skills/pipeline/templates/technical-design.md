@@ -72,6 +72,18 @@ erDiagram
 
 **Migration:** <version N → N+1, steps, backfill, downgrade/compatibility, test> — or **No schema change:** <reason>.
 
+## Navigation stack
+
+| Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
+|--------|--------------|------------------|---------------|-----------------------------|
+
+Root rule: tab → Home → exit. PIN lock: <what covers what>.
+
+## Shared components
+
+| UI role | Reuse / extract / new | Component (`ui/design/`) | Screens using it |
+|---------|-----------------------|--------------------------|------------------|
+
 ## Engineering trade-offs
 
 | # | Decision | Options and their cost | Recommended | Why |

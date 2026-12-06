@@ -36,6 +36,11 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   user-story scenario, with its tests and outcome). Built once all changes are complete and before the PR; the agent
   auto-resolves the concerns under its control first. Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
   `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
+- **No interruptions after stage 3 (pipeline)** — once the technical solution is approved the agent
+  never pauses to ask: it decides (sources first, then its recommendation), logs each choice in the
+  Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
+  the run. Navigation stack and shared components are checked at every stage (map → design →
+  build → verify); see the `pipeline` skill.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

@@ -55,6 +55,13 @@ cases, annotations) before implementation.
      added, changed or removed (type, nullability, default, index, key), the migration (version,
      steps, backfill, downgrade/compatibility) and how amounts (×100) and currencies are stored —
      or "no schema change" with the reason;
+   - **Navigation stack** — a table of every screen touched: entry point, on-screen back target,
+     system back target (must match), which composable owns each `BackHandler` and the order they
+     are composed in (the last enabled one wins; an overlay composed later beats a tab), what the
+     PIN lock does, and the tab → Home → exit rule — checked against the neighbouring flows;
+   - **Shared components** — a table of every UI role in the feature: the `ui/design/` component
+     reused, a component to **extract** (a pattern about to exist twice) or a **new** one with why
+     nothing fits, and every screen that will use it, so one change lands everywhere;
    - **Engineering trade-offs** — one row per decision that needs alignment (state ownership,
      contract shape, sync vs async, caching, denormalisation, migration strategy, reuse vs new
      component, …): the options, what each costs, the recommendation and why.
@@ -77,8 +84,11 @@ criteria comparison, the recommended one and why, one-line reasons for rejected 
 business rule lives, UI architecture, platform seams and iOS, errors and edge handling, security and
 privacy); **Engineering trade-offs**; Impact analysis (every
 caller or consumer affected, behaviour that must not regress, how each is protected); Build plan;
-Test plan (covers **every item of the requirement's Required verification**); Risks and
-mitigations; Assumptions & sources; Open questions with defaults.
+Test plan (covers **every item of the requirement's Required verification**, one navigation test
+per row of the navigation table and one measure-the-same check per shared role); Risks and
+mitigations; Assumptions & sources; Open questions with defaults. Every open question's default is
+the agent's recommendation: approving the review approves the defaults, and after approval the
+agent applies them without asking (`SKILL.md`, "No interruptions after stage 3").
 
 ## Definition of ready
 
@@ -90,6 +100,9 @@ mitigations; Assumptions & sources; Open questions with defaults.
       no unnecessary network).
 - [ ] Data changes include migration and compatibility handling.
 - [ ] The class diagram covers every class added or changed and its direct neighbours.
+- [ ] The navigation table covers every screen touched; on-screen and system back agree; handler
+      ownership and order are stated.
+- [ ] The shared-component table covers every UI role; repeats are extracted, not copied.
 - [ ] The database schema lists every column change and its migration — or states "no schema change".
 - [ ] Every decision that needs an engineering trade-off has its options, costs and recommendation.
 - [ ] With UI/UX impact, the stage 2 mockups and report are attached (deviations first).
@@ -105,7 +118,8 @@ class relationships; database schema and migration; engineering trade-offs; impa
 with caller-search evidence; build plan and size; test plan; risks, assumptions, open questions.
 Part B — mockup design (for approval): deviations from the approved sample, every state in both
 themes, design-system delta, auditor verdict, design open questions. Stress variants, edge cases and
-annotations are not here — stage 4 adds them after approval. Decision requested — *approve the
+annotations are not here — stage 4 adds them after approval. Decision requested — together with the
+model to use for implementation (no separate pause follows) — *approve the
 solution and the mockups*, *approve a different option*, or *changes requested* (to the solution or
 the mockups).
 

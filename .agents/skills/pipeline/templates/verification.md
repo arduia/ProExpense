@@ -10,6 +10,18 @@
 | Item (from the requirement) | How proven | Result |
 |-----------------------------|------------|--------|
 
+## Navigation matrix
+
+| Screen | Entered from | On-screen back → | System back → | Same? | Proof |
+|--------|--------------|------------------|---------------|-------|-------|
+
+Root rule (tab → Home → exit): <proof>
+
+## Shared components
+
+| Role | Shared component | Screens using it | Measured (size / inset) | Hand-built copies | Result |
+|------|------------------|------------------|-------------------------|-------------------|--------|
+
 ## Commands
 
 | Command | Outcome |
@@ -27,8 +39,8 @@
 
 ## Escalations
 
-| Finding | Attempts and evidence | Suggestion requested | Reply |
-|---------|-----------------------|----------------------|-------|
+| Finding | Attempts and evidence | Fallback applied (Decision log #) | Decision needed from the requester |
+|---------|-----------------------|-----------------------------------|------------------------------------|
 
 ## Deviations from the technical design
 

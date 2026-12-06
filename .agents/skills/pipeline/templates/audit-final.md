@@ -40,17 +40,33 @@
 
 <List with reasons, or "none". Folded into the technical design.>
 
-## 6. Escalated or waived items
+## 6. Decisions taken by the agent
 
-<Items that hit the 5-round limit or were waived by the requester, or "none".>
+*From stage 3 approval to here the agent did not pause; each choice below is the agent's
+recommendation, applied everywhere it touches. Overrule any row under §9 and it is changed as one
+coherent edit.*
+
+| # | Question | Chosen | Why | Cost to change |
+|---|----------|--------|-----|----------------|
+
+<Or "none".>
+
+### Escalated or waived items
+
+<Items that hit the 5-round limit, with the fallback the agent applied and the decision it needs, or "none".>
 
 ## 7. How to review
 
 - **PR review report:** `PR review — <branch> (no PR yet)` — tabs Code changes, Changed screens, Test cases (link in the session message, never here)
 - <Branch, what to run or open, where to look.>
 
-## 8. Decision requested
+## 8. Navigation and shared components
 
-☐ **Approve — working feature**  ☐ **Changes requested:** <…>
+- Navigation matrix: <n>/<n> rows proven (on-screen and system back reach the same target; root rule)
+- Shared roles: <n> measured equal across screens; hand-built copies found: <none / fixed>
+
+## 9. Decision requested
+
+☐ **Approve — working feature**  ☐ **Changes requested / overrule decision(s):** <D#, …>
 
 *After approval the agent runs the close-out, deletes the tracker folder and pushes.*

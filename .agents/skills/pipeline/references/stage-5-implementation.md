@@ -28,10 +28,21 @@ were checked in the earlier stages they belong to, if those stages ran.
    stage 4 is binding: build it and give it a test traced to its annotation number. Reuse design-system components and tokens
    (no hardcoded styling; add a missing token first), add a `@Preview` for every distinct state of
    every touched UI composable file, and pair each designed state with a Roborazzi screenshot test.
+   - **Reuse, never re-build.** Build each UI role through the shared component the technical
+     design names. Before writing a header, back control, trailing action, row, sheet or pill, search
+     `ui/design/` for it; a pattern needed a second time is extracted into `ui/design/` first (with
+     its `@Preview`s and a bounds test), then both screens use it. A hand-built copy of an existing
+     component is a defect, not a shortcut.
+   - **Navigation.** Build the navigation table as designed: one owner per `BackHandler`, on-screen
+     back and system back call the same code, flows that order back themselves opt the header out
+     (`systemBack = false`), and each table row gets a test (on-screen back and system back reach
+     the same target; the root rule).
 4. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
    reason; stage 7 folds it into the technical design. *Material* (a contract, data model,
-   behaviour, scope or screen design differing from the approved ones): stop and loop back to the
-   stage that owns it.
+   behaviour, scope or screen design differing from the approved ones): **decide and continue** —
+   take the agent's recommended option, update the owning approved document first, and add a row to
+   the Decision log ([`../templates/decision-log.md`](../templates/decision-log.md)). Never wait for
+   an answer; the requester sees it at the manual audit. Only a hard blocker stops the run.
 5. **Hand to verification** when every build-plan step is done and the project compiles and its unit
    tests pass locally.
 6. **Re-entry from verification.** For each returned finding: write a failing test that reproduces
@@ -48,4 +59,5 @@ were checked in the earlier stages they belong to, if those stages ran.
 - `implementation.md` lists steps done, commits, and every deviation with its reason.
 - No pull request opened.
 
-Not gated, including under `audit: none`. A hard blocker or a material deviation stops the run.
+Not gated, including under `audit: none`. Only a hard blocker stops the run; every other decision is
+taken, logged and flagged (`SKILL.md`, "No interruptions after stage 3").
