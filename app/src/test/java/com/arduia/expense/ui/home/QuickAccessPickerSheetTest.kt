@@ -71,7 +71,7 @@ class QuickAccessPickerSheetTest {
         rows: Float,
         longPress: Boolean = false,
     ) {
-        val node = rule.onNodeWithTag(tag)
+        val node = rule.onNodeWithTag(tag, useUnmergedNode = true)
         val rowPx = node.fetchSemanticsNode().size.height.toFloat()
         node.performTouchInput {
             down(center)
@@ -169,6 +169,6 @@ class QuickAccessPickerSheetTest {
 
         tiles.forEach { rule.onNodeWithTag(quickAccessRowTag(it)).assertHeightIsAtLeast(64.dp) }
         assertEquals(1, heights.distinct().size)
-        tiles.forEach { rule.onNodeWithTag(reorderHandleTag(it)).assertWidthIsEqualTo(44.dp).assertHeightIsAtLeast(48.dp) }
+        tiles.forEach { rule.onNodeWithTag(reorderHandleTag(it), useUnmergedNode = true).assertWidthIsEqualTo(44.dp).assertHeightIsAtLeast(48.dp) }
     }
 }
