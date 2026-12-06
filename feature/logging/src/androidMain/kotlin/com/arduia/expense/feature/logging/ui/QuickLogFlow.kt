@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.logging.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -146,6 +147,9 @@ fun QuickLogFlow(
         }
 
     val currentStep = QuickLogStep.valueOf(step)
+    BackHandler {
+        if (currentStep == QuickLogStep.Details) step = QuickLogStep.Amount.name else onDismiss()
+    }
 
     // Persist the in-progress entry as a resumable draft so it survives process death or an
     // accidental close — cleared only on an explicit save or discard, never on backing out.

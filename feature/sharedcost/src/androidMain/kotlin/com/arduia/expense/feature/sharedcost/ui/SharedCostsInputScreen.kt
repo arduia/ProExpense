@@ -140,6 +140,7 @@ fun SharedCostsInputScreen(
                 title = stringResource(R.string.shared_costs_title),
                 eyebrow = stringResource(R.string.shared_expenses_eyebrow),
                 onBack = onBack,
+                systemBack = false,
                 backContentDescription = stringResource(R.string.shared_back_more),
                 outerInset = dimens.screenPadding,
             )

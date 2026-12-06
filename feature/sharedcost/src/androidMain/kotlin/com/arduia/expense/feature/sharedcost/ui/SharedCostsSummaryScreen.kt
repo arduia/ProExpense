@@ -103,6 +103,7 @@ fun SharedCostsSummaryScreen(
             title = stringResource(R.string.shared_summary_title),
             eyebrow = stringResource(R.string.shared_expenses_eyebrow),
             onBack = onBack,
+            systemBack = false,
             backContentDescription = backLabel,
             outerInset = dimens.screenPadding,
             trailing = {

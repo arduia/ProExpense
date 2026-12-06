@@ -1,5 +1,6 @@
 package com.arduia.expense.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -479,6 +480,8 @@ fun ExpenseApp(
                         modifier = Modifier,
                     )
                 } else if (pinConfigured != null) {
+                    // Composed before the overlays below, so any open overlay's own handler wins.
+                    BackHandler(enabled = selectedTab != HomeNavTab.Home) { selectedTab = HomeNavTab.Home }
                     when (selectedTab) {
                         HomeNavTab.Budget ->
                             features.eventBudget.EventsTab(

@@ -62,6 +62,7 @@ fun SharedCostsHistoryScreen(
             title = stringResource(R.string.shared_costs_heading),
             eyebrow = stringResource(R.string.shared_bill_splitter),
             onBack = onBack,
+            systemBack = false,
             backContentDescription = stringResource(R.string.shared_back_more),
             trailing = {
                 ProButton(
