@@ -30,14 +30,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -47,7 +50,7 @@ import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.ReorderState
 import com.arduia.expense.ui.design.proCardShadow
-import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.design.reorderGesture
 import com.arduia.expense.ui.design.reorderItem
@@ -58,6 +61,19 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 fun reorderHandleTag(tile: QuickAccessTileType): String = "quick-access-handle-${tile.name}"
 
 fun quickAccessRowTag(tile: QuickAccessTileType): String = "quick-access-row-${tile.name}"
+
+fun quickAccessToggleTag(tile: QuickAccessTileType): String = "quick-access-toggle-${tile.name}"
+
+// Widens the scroll viewport past the sheet padding so a lifted row's shadow and scale are not clipped.
+private fun Modifier.widenBy(gutter: Dp): Modifier =
+    layout { measurable, constraints ->
+        val extra = (gutter * 2).roundToPx()
+        val placeable =
+            measurable.measure(
+                constraints.copy(minWidth = constraints.maxWidth + extra, maxWidth = constraints.maxWidth + extra),
+            )
+        layout(constraints.maxWidth, placeable.height) { placeable.place(-gutter.roundToPx(), 0) }
+    }
 
 @Immutable
 private class RowActions(
@@ -91,8 +107,10 @@ fun QuickAccessPickerSheetContent(
         modifier =
             modifier
                 .fillMaxWidth()
+                .widenBy(dimens.space12)
                 .verticalFadingEdge(scrollState)
-                .verticalScroll(scrollState, enabled = !reorderState.isDragging),
+                .verticalScroll(scrollState, enabled = !reorderState.isDragging)
+                .padding(horizontal = dimens.space12, vertical = dimens.space4),
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
         Text(
@@ -124,15 +142,20 @@ fun QuickAccessPickerSheetContent(
             modifier = Modifier.padding(top = dimens.space8),
         )
         if (available.isEmpty()) {
-            Text(
-                text = stringResource(R.string.quick_access_all_on_home),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-                modifier = Modifier.padding(vertical = dimens.space10),
-            )
+            AllOnHomeNote()
         }
         available.forEach { tile -> AvailableRow(tile = tile, onToggle = { actions.onToggle(tile) }) }
     }
+}
+
+@Composable
+private fun AllOnHomeNote() {
+    Text(
+        text = stringResource(R.string.quick_access_all_on_home),
+        style = ProExpenseTheme.typography.caption,
+        color = ProExpenseTheme.colors.onSurfaceMuted,
+        modifier = Modifier.padding(vertical = ProExpenseTheme.dimensions.space10),
+    )
 }
 
 @Immutable
@@ -178,12 +201,7 @@ private fun VisibleRow(
                 .border(BorderStroke(1.dp, if (dragging) colors.primary else colors.line), shape)
                 .background(colors.surface)
                 .alpha(if (onlyOne) 1f - ProExpenseTheme.motion.disabledOpacity / 2f else 1f)
-                .proClickable(
-                    onClick = { actions.onToggle(tile) },
-                    shape = shape,
-                    role = Role.Switch,
-                    scaleOnPress = false,
-                ).reorderGesture(
+                .reorderGesture(
                     state = reorderState,
                     index = index,
                     count = position.count,
@@ -241,8 +259,14 @@ private fun VisibleRow(
                 )
             }
         }
-        SelectIndicator(selected = true)
-        Box(Modifier.width(dimens.space14))
+        SelectControl(
+            tile = tile,
+            label = label,
+            selected = true,
+            enabled = !onlyOne,
+            onClick = { actions.onToggle(tile) },
+        )
+        Box(Modifier.width(dimens.space4))
     }
 }
 
@@ -265,7 +289,6 @@ private fun AvailableRow(
                 .clip(shape)
                 .border(BorderStroke(1.dp, colors.line), shape)
                 .background(colors.surface)
-                .proClickable(onClick = onToggle, shape = shape, role = Role.Switch, scaleOnPress = false)
                 .semantics(mergeDescendants = true) { stateDescription = stateOff }
                 .heightIn(min = dimens.quickAccessRowMinHeight),
         verticalAlignment = Alignment.CenterVertically,
@@ -278,8 +301,13 @@ private fun AvailableRow(
             color = colors.onSurface,
             modifier = Modifier.weight(1f).padding(horizontal = dimens.space12, vertical = dimens.space8),
         )
-        SelectIndicator(selected = false)
-        Box(Modifier.width(dimens.space14))
+        SelectControl(
+            tile = tile,
+            label = stringResource(labelRes),
+            selected = false,
+            onClick = onToggle,
+        )
+        Box(Modifier.width(dimens.space4))
     }
 }
 
@@ -305,6 +333,31 @@ private fun TileBadge(
             tint = if (isGoals) colors.highlightDeep else colors.onPrimaryTint,
             size = dimens.quickAccessRowGlyph,
         )
+    }
+}
+
+@Composable
+private fun SelectControl(
+    tile: QuickAccessTileType,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val description =
+        stringResource(if (selected) R.string.quick_access_hide_action else R.string.quick_access_add_action, label)
+    Box(
+        modifier =
+            Modifier
+                .testTag(quickAccessToggleTag(tile))
+                .size(dimens.touchTargetMin)
+                .clip(CircleShape)
+                .proCircularRippleClickable(onClick = onClick, enabled = enabled, role = Role.Switch)
+                .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        SelectIndicator(selected = selected)
     }
 }
 

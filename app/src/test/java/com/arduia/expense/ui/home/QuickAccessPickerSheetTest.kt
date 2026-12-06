@@ -128,14 +128,28 @@ class QuickAccessPickerSheetTest {
         assertEquals(listOf(QuickAccessTileType.Split, QuickAccessTileType.Events, QuickAccessTileType.Reports), order)
     }
 
+    private fun toggle(tile: QuickAccessTileType) = rule.onNodeWithTag(quickAccessToggleTag(tile), useUnmergedTree = true)
+
     @Test
-    fun tapOnVisibleRow_hidesItAndAvailableRowAddsItLast() { // R4, R6 · C5, C6 · ②⑥
-        rule.onNodeWithTag(quickAccessRowTag(QuickAccessTileType.Reports)).performClick()
+    fun tapOnSelectControl_hidesAVisibleRowAndAddsAnAvailableOneLast() { // R4, R6 · C5, C6 · ③⑥
+        toggle(QuickAccessTileType.Reports).performClick()
         assertEquals(listOf(QuickAccessTileType.Split, QuickAccessTileType.Events), order)
         assertTrue(finished.isEmpty())
 
-        rule.onNodeWithTag(quickAccessRowTag(QuickAccessTileType.Debt)).performClick()
+        toggle(QuickAccessTileType.Debt).performClick()
         assertEquals(listOf(QuickAccessTileType.Split, QuickAccessTileType.Events, QuickAccessTileType.Debt), order)
+    }
+
+    @Test
+    fun tapOnRowBody_neverChangesTheSelection() { // R4 · C6b · ②
+        val before = order
+        rule.onNodeWithTag(quickAccessRowTag(QuickAccessTileType.Reports)).performClick()
+        rule.onNodeWithTag(quickAccessRowTag(QuickAccessTileType.Debt)).performClick()
+        rule.onNodeWithText("Reports").performClick()
+        rule.onNodeWithTag(reorderHandleTag(QuickAccessTileType.Split), useUnmergedTree = true).performClick()
+
+        assertEquals(before, order)
+        assertTrue(finished.isEmpty())
     }
 
     @Test
@@ -143,7 +157,7 @@ class QuickAccessPickerSheetTest {
         order = listOf(QuickAccessTileType.Reports)
         rule.waitForIdle()
 
-        rule.onNodeWithTag(quickAccessRowTag(QuickAccessTileType.Reports)).performClick()
+        toggle(QuickAccessTileType.Reports).performClick()
 
         assertEquals(listOf(QuickAccessTileType.Reports), order)
         rule.onNodeWithText("At least one shortcut stays on Home").assertIsDisplayed()

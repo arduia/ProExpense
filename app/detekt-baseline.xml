@@ -16,6 +16,7 @@
     <ID>FunctionNaming:HomeDashboardCards.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeDayEntriesPreview()</ID>
     <ID>FunctionNaming:HomeDashboardCards.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeNoBudgetCardPreview()</ID>
     <ID>FunctionNaming:HomeScreen.kt$@Composable fun HomeScreenContent( state: HomeUiState, onReportsClick: () -&gt; Unit, onDebtClick: () -&gt; Unit, onSplitClick: () -&gt; Unit, onEventsClick: () -&gt; Unit, modifier: Modifier = Modifier, showPinSetupBanner: Boolean = false, onPinBannerTap: () -&gt; Unit = {}, onPinBannerDismiss: () -&gt; Unit = {}, onActiveEventClick: (String) -&gt; Unit = {}, onLogFirstExpense: () -&gt; Unit = {}, onSetBudget: () -&gt; Unit = {}, onCustomizeQuickAccess: () -&gt; Unit = {}, onNotificationsClick: () -&gt; Unit = {}, onRowClick: (ProTransactionRowModel) -&gt; Unit = {}, visibleTiles: List&lt;QuickAccessTileType&gt; = QuickAccessPrefs.defaultVisible, )</ID>
+    <ID>FunctionNaming:HomeScreen.kt$@Composable private fun CustomizeAction(onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:HomeScreen.kt$@Composable private fun HomeActiveEventCard( event: HomeActiveEventState, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeScreen.kt$@Composable private fun HomeEmptyContent( onLogFirstExpense: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeScreen.kt$@Composable private fun HomeEventAmountRow( event: HomeActiveEventState, accent: HomeEventAccent, )</ID>
@@ -81,8 +82,10 @@
     <ID>FunctionNaming:NotificationsScreen.kt$@Preview( name = "Notifications — populated (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun NotificationsPopulatedDarkPreview()</ID>
     <ID>FunctionNaming:NotificationsScreen.kt$@Preview( name = "Notifications — populated", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun NotificationsPopulatedPreview()</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable fun QuickAccessPickerSheetContent( // Order carries both visibility (present = visible) and display order; the missing tiles are // the available ones, listed below in their enum declaration order. order: List&lt;QuickAccessTileType&gt;, onToggle: (QuickAccessTileType) -&gt; Unit, onReorder: (from: Int, to: Int) -&gt; Unit, onReorderFinished: (committed: Boolean) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun AllOnHomeNote()</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun AvailableRow( tile: QuickAccessTileType, onToggle: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun QuickAccessSheetPreviewHost(order: List&lt;QuickAccessTileType&gt;)</ID>
+    <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun SelectControl( tile: QuickAccessTileType, label: String, selected: Boolean, onClick: () -&gt; Unit, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun SelectIndicator(selected: Boolean)</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun TileBadge( tile: QuickAccessTileType, glyph: ProIconGlyph, )</ID>
     <ID>FunctionNaming:QuickAccessPickerSheet.kt$@Composable private fun VisibleRow( tile: QuickAccessTileType, position: RowPosition, reorderState: ReorderState, actions: RowActions, )</ID>
@@ -144,6 +147,7 @@
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("currency", ProIconGlyph.Budget, "Currency", value = "USD", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("language", ProIconGlyph.Note, "Language", value = "English", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("pin", ProIconGlyph.Eye, "PIN authentication", value = "Off", kind = MoreSettingKind.Nav)</ID>
+    <ID>MaxLineLength:QuickAccessPickerSheetTest.kt$QuickAccessPickerSheetTest$private fun toggle(tile: QuickAccessTileType)</ID>
     <ID>ReturnCount:QuickAccessPrefs.kt$QuickAccessPrefs$fun load(context: Context): List&lt;QuickAccessTileType&gt;</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MoreFlow.kt$e: Exception</ID>

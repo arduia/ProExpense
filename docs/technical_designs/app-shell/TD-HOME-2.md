@@ -98,6 +98,22 @@ classDiagram
 
 **No schema change:** order and visibility stay in the `quick_access_prefs` SharedPreferences string (`tile_order`); no Room entity is involved.
 
+## UX description
+
+- **Goal and entry points:** choose which of the four shortcuts sit on Home and in what order; entered from "Customize" (pencil icon) in the Quick access header on Home.
+
+| Action | Where | What happens | Feedback | Reversible? |
+|--------|-------|--------------|----------|-------------|
+| Reorder | Drag handle (immediate) or long-press the row, then drag | Row lifts, neighbours swap live, Home tiles update; saved on drop | lifted card with outline; haptic on pick-up and drop | yes, drag again |
+| Hide a shortcut | Check control at the row's right (48dp target) | Row moves to AVAILABLE; count drops | row moves, count updates; announced "Hide X from Home" | yes, tap + |
+| Add a shortcut | "+" control of an AVAILABLE row | Appended last in ON HOME | row moves, count updates | yes, tap the check |
+| Close | Header ×, scrim tap, system back | Sheet closes to Home; everything already saved | sheet slides away | n/a |
+| Reorder with TalkBack | Row actions | Move up / Move to top / Move down | position announced | yes |
+
+- **Inert areas:** the label, the icon badge, the empty space of a row and the AVAILABLE row body do nothing when tapped. Only the check / "+" control changes the selection, and only the handle or a long-press starts a drag (a stray tap on a draggable list must never change what is on Home).
+- **States and limits:** one shortcut left → its check is inert, the row is dimmed with "At least one shortcut stays on Home"; none available → "All shortcuts are on Home"; 200% text → rows grow, the sheet scrolls with a fade at the clipped edge.
+- **Accidental-action check:** a stray tap on a row does nothing; a stray tap on the control toggles one shortcut and is undone with one more tap; a drag only reorders.
+
 ## Navigation stack
 
 | Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |

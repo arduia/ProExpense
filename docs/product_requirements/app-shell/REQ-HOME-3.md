@@ -9,8 +9,9 @@
 The user chooses which shortcuts sit on Home and in what order. Today the sheet makes this slow:
 ordering means tapping tiny up/down chevrons one step at a time, selecting means hitting a small
 check on a text-sized row, the icons are small, and a row cannot be dragged. Customizing should feel
-direct: grab a row and drop it where it belongs, tap anywhere on a row to show or hide it, with
-icons large enough to recognize at a glance.
+direct: grab a row and drop it where it belongs, change what is shown with one clear control, with
+icons large enough to recognize at a glance. (Amended after the manual audit: tapping the row body
+must not change the selection — an accidental tap on a list that is also dragged is a bad surprise.)
 
 ## Scope
 
@@ -42,7 +43,7 @@ icons large enough to recognize at a glance.
 | R1 | The Customize sheet shall let the user reorder visible shortcuts by dragging a row's handle (a 48dp-wide target at the row's leading edge) up or down; dragging a row also works from a long press anywhere on it. |
 | R2 | While dragging, the row shall appear lifted (elevation + slight scale), the other rows shall move aside live, and the new order shall be applied on drop and persisted at once; the Home tile row shall behind the sheet reflect the new order. |
 | R3 | A drag shall give a light haptic tick on pick-up and on drop, and shall not scroll the sheet or dismiss it. |
-| R4 | Every row shall be at least 64dp tall; tapping anywhere on a row (except the handle) shall show or hide it. |
+| R4 | Every row shall be at least 64dp tall. Only the trailing select control (check / "+", with a 48dp touch target) shall show or hide a shortcut; tapping any other part of the row (label, icon, handle) shall not change the selection. |
 | R5 | Selection shall be shown by a 28dp control at the row's trailing edge: a filled check when on Home, a dashed "+" when available. |
 | R6 | Rows shall be grouped under "ON HOME" (ordered, with a "n of 4" count) and "AVAILABLE" (hidden shortcuts, no handle). Showing a hidden shortcut appends it to the end of "ON HOME"; hiding one moves it to "AVAILABLE". |
 | R7 | At least one shortcut shall stay on Home: when only one remains, its row cannot be hidden and shows the caption "At least one shortcut stays on Home". |
@@ -58,9 +59,10 @@ icons large enough to recognize at a glance.
 | C2 | Drag the first row up past the top / the last row down past the bottom | Row stays at the edge; order unchanged | R1 |
 | C3 | Long-press Reports and drag it to the end | Same as handle drag; haptic on pick-up and drop | R1, R3 |
 | C4 | Drag starts, finger leaves the row horizontally | Drag continues; sheet does not close | R3 |
-| C5 | Tap an Available row (Debt) | Debt appears last in ON HOME, count "4 of 4", AVAILABLE empty | R4, R5, R6 |
-| C6 | Tap the label area of a visible row | Row moves to AVAILABLE; count decreases | R4, R6 |
-| C7 | Only one shortcut left on Home, user taps it | Nothing is hidden; caption shown | R7 |
+| C5 | Tap the "+" control of an Available row (Debt) | Debt appears last in ON HOME, count "4 of 4", AVAILABLE empty | R4, R5, R6 |
+| C6 | Tap the check control of a visible row | Row moves to AVAILABLE; count decreases | R4, R6 |
+| C6b | Tap the label, icon or empty area of any row | Nothing changes (no toggle, no reorder) | R4 |
+| C7 | Only one shortcut left on Home, user taps its check | Nothing is hidden; caption shown | R7 |
 | C8 | TalkBack on a visible row, choose "Move down" | Row moves one step; position announced | R9 |
 | C9 | Font scale 200 % | Rows grow, labels never clip; targets stay ≥ 48dp | R4, R8 |
 | C10 | App restart after reorder | Same order and visibility on Home | R10 |
@@ -76,7 +78,7 @@ icons large enough to recognize at a glance.
 ## Required verification
 
 - Unit tests for reorder and toggle rules R1, R2, R6, R7, R10 (pure list logic extracted from `ExpenseApp`).
-- Compose UI test: drag a row (handle and long press) reorders; tap toggles; accessibility actions work (C1–C8).
+- Compose UI test: drag a row (handle and long press) reorders; tap on the control toggles and tap on the row body does not; accessibility actions work (C1–C8).
 - Roborazzi baselines for the sheet (resting, dragging, one-left, hidden-only-one) and the Home quick-access row, light and dark.
 - Layout-bounds test: all rows ≥ 64dp and equal height; handle and toggle targets ≥ 48dp.
 - `compose-product-auditor` pass; Step 3.1 canvas render-and-compare of the Home tile row; `./gradlew verifyAll`.

@@ -549,6 +549,9 @@ Rules:
   asked about**: the agent applies its best remaining approach (workaround, narrowest safe fallback
   or a proposed waiver), logs it in the Decision log and flags it at the manual audit. Only a
   failure that makes the feature unsafe to ship is a hard blocker.
+- **UX description at stage 3.** With UI/UX impact the technical design and `audit-stage-3.md` §5b
+  describe the interaction in detail (every action, inert areas, feedback, states, non-gesture
+  alternatives, back and exit, accidental-action check) so the requester approves behaviour before build.
 - **Approval keyword.** The run passes a gate (stage 1, stage 3, manual audit) only after the
   requester's own message contains `approve`/`approved`; feedback, hook output or notifications never
   count. The final approval authorizes cleanup, opening the PR and publishing the report in one run.

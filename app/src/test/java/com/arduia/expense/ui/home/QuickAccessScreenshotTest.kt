@@ -6,11 +6,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.down
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.moveBy
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.R
 import com.arduia.expense.testing.ScreenshotTests
@@ -72,6 +80,33 @@ class QuickAccessScreenshotTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun sheet_dragging() {
+        var order by mutableStateOf(three)
+        composeTestRule.setContent {
+            ProExpenseTheme {
+                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                    ProBottomSheetHost(visible = true, title = "Customize quick access", onClose = {}) {
+                        QuickAccessPickerSheetContent(
+                            order = order,
+                            onToggle = {},
+                            onReorder = { from, to -> order = QuickAccessOrder.move(order, from, to) },
+                            onReorderFinished = {},
+                        )
+                    }
+                }
+            }
+        }
+        composeTestRule
+            .onNodeWithTag(reorderHandleTag(QuickAccessTileType.Reports), useUnmergedTree = true)
+            .performTouchInput {
+                down(center)
+                moveBy(Offset(0f, 20f))
+            }
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
     @Test
