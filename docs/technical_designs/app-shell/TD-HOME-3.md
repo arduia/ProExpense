@@ -263,10 +263,12 @@ Bounds tests: the extracted header measures identically on Home and Journal (tou
 ## As-built notes *(filled at stage 7)*
 
 - Final option: A (extend what exists) as approved: selection hoisted as one day in `ExpenseApp` (`HomeWeekNavigation`), `JournalTabState.showDay` / `clearDateRange`, `QuickLogFlow(initialRecordedAtEpochMillis)`, `ProWeekStepperHeader` extracted from Journal, `Modifier.proSelectableLongClickable`.
-- Folded-in decisions (`implementation.md` Decision log):
+- Folded-in decisions (the run's Decision log, removed with its tracker):
   - D1–D3 (stage 4): value label ladder clamped inside the card; header pill + total wrap under the stepper; label row follows the line height.
   - D6: `initialBarGrowth(reduceMotion)` holds the R19 rule so it is tested where it is decided.
   - D7: `DatePickerScreen` / `DateRangePickerScreen` gain an optional `initialDisplayedMonthEpochMillis` (default unchanged) so their empty screenshot tests no longer follow the real clock — requested during this run.
   - D8: the week range label follows the existing day caption's `Locale.US` format; localising both is left for the requester.
+  - D4: the header bounds test renders `ProWeekStepperHeader` with Journal's arguments rather than the whole Journal strip, so the app tests need no `kotlinx-datetime`.
+  - D9: detekt findings on the new code were fixed (line length, magic numbers, function count); Compose naming, previews, parameter lists and the changed signatures are in the `app`, `shared` and `feature:logging` baselines.
 - Fixes found in verification: a bar's press effect no longer clears another day's held label on first composition; the This week pill has a 48dp touch target (`minimumInteractiveComponentSize`); the value label is hidden from TalkBack because the bar announces it.
 - Tests: `HomeWeekNavigationTest`, `HomeDashboardTest` additions, `HomeWeekCardInteractionTest`, `WeekStepperHeaderBoundsTest`, C27 in `HomeScreenNavigationWiringTest`, `showDay` in `JournalTabRevisitTest`; 8 new Roborazzi baselines. Journal baselines unchanged.
