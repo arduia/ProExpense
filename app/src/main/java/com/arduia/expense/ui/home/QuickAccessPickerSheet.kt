@@ -144,7 +144,7 @@ fun QuickAccessPickerSheetContent(
         if (available.isEmpty()) {
             AllOnHomeNote()
         }
-        available.forEach { tile -> AvailableRow(tile = tile, onToggle = { actions.onToggle(tile) }) }
+        available.forEach { tile -> key(tile) { AvailableRow(tile = tile, onToggle = { actions.onToggle(tile) }) } }
     }
 }
 
