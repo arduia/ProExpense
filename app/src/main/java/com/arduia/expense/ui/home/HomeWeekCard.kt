@@ -217,7 +217,7 @@ private fun HomeWeekBars(
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var heldIndex by remember(week.weekOffset) { mutableStateOf(previewPressedIndex) }
     // R19: bars grow from the baseline when the card appears and whenever the shown week changes.
-    val growth = remember(week.weekOffset) { Animatable(if (reduceMotion) 1f else 0f) }
+    val growth = remember(week.weekOffset) { Animatable(initialBarGrowth(reduceMotion)) }
     LaunchedEffect(growth) {
         growth.animateTo(1f, tween(motion.screenDurationMillis, easing = motion.standardEasing))
     }
@@ -439,6 +439,9 @@ private fun HomeWeekBar(
         )
     }
 }
+
+/** R19: bars start at the baseline and grow; with reduce motion they start at full height. */
+internal fun initialBarGrowth(reduceMotion: Boolean): Float = if (reduceMotion) 1f else 0f
 
 /** Whether a step of [direction] from [index] lands on a selectable day (R13, R14). */
 private fun HomeWeekState.canStep(

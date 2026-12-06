@@ -3,8 +3,10 @@ package com.arduia.expense.ui.design
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.arduia.expense.testing.ComposeUiTests
@@ -62,11 +64,13 @@ class WeekStepperHeaderBoundsTest {
         }
 
         listOf("Previous week", "Next week").forEach { label ->
-            val controls = rule.onAllNodesWithContentDescription(label).fetchSemanticsNodes()
+            // The click target, not the 16dp glyph inside it.
+            val control = hasClickAction() and (hasContentDescription(label) or hasAnyDescendant(hasContentDescription(label)))
+            val controls = rule.onAllNodes(control, useUnmergedTree = true).fetchSemanticsNodes()
             assertEquals("$label on Home and Journal", 2, controls.size)
             val sizes =
                 controls.indices.map { index ->
-                    rule.onAllNodesWithContentDescription(label)[index].getUnclippedBoundsInRoot()
+                    rule.onAllNodes(control, useUnmergedTree = true)[index].getUnclippedBoundsInRoot()
                 }
             sizes.forEach { bounds ->
                 assertEquals("$label width", TARGET_DP, bounds.width.value, TOLERANCE_DP)

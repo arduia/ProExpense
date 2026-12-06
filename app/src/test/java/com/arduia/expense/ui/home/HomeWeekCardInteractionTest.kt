@@ -1,18 +1,15 @@
 package com.arduia.expense.ui.home
 
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -31,7 +28,6 @@ import com.arduia.expense.ui.preview.previewHomeWeekPast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -248,36 +244,19 @@ class HomeWeekCardInteractionTest {
         rule.onNodeWithContentDescription("Previous week").assertIsNotEnabled()
     }
 
+    // A paused test clock draws no frame, so the growth rule is checked where it is decided.
     @Test
-    fun reduceMotion_barsAppearAtFullHeightImmediately_C23() {
-        Settings.Global.putFloat(rule.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
-        rule.mainClock.autoAdvance = false
-        render()
-        rule.mainClock.advanceTimeByFrame()
-
-        val first = bar(0).captureToImage().asAndroidBitmap()
-        rule.mainClock.advanceTimeBy(ANIMATION_DONE_MILLIS)
-        val settled = bar(0).captureToImage().asAndroidBitmap()
-
-        assertTrue("bar was still growing with reduce motion on", first.sameAs(settled))
+    fun reduceMotion_barsStartAtFullHeight_C23() {
+        assertEquals(1f, initialBarGrowth(reduceMotion = true))
     }
 
     @Test
     fun withMotion_barsGrowFromTheBaseline_R19() {
-        rule.mainClock.autoAdvance = false
-        render()
-        rule.mainClock.advanceTimeByFrame()
-
-        val first = bar(0).captureToImage().asAndroidBitmap()
-        rule.mainClock.advanceTimeBy(ANIMATION_DONE_MILLIS)
-        val settled = bar(0).captureToImage().asAndroidBitmap()
-
-        assertFalse("bar did not grow", first.sameAs(settled))
+        assertEquals(0f, initialBarGrowth(reduceMotion = false))
     }
 
     private companion object {
         const val HOLD_BEFORE_LABEL_MILLIS = 60L
         const val HOLD_PAST_LABEL_MILLIS = 120L
-        const val ANIMATION_DONE_MILLIS = 1_000L
     }
 }

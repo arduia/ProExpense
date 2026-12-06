@@ -153,10 +153,10 @@ class JournalTabRevisitTest {
             journalVisible.value = true
         }
 
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
         // Journal's day filter is the day's UTC midnight (JournalWeek.utcMidnightMillis).
         val day = MAY_24_2022_UTC_MIDNIGHT
-        assert(fakeHistory.lastFilter?.fromEpochMillis == day && fakeHistory.lastFilter?.toEpochMillis == day) {
+        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.lastFilter?.fromEpochMillis == day }
+        assert(fakeHistory.lastFilter?.toEpochMillis == day) {
             "Expected Journal filtered to May 24 2022, got ${fakeHistory.lastFilter}"
         }
     }
@@ -183,7 +183,10 @@ class JournalTabRevisitTest {
             private set
         private val signal = MutableStateFlow(RecordChangeSignal(page.size.toLong(), 1L))
 
-        override suspend fun getRecords(filter: RecordHistoryFilter): Result<List<FinanceRecord>> = Result.Success(page)
+        override suspend fun getRecords(filter: RecordHistoryFilter): Result<List<FinanceRecord>> {
+            lastFilter = filter
+            return Result.Success(page)
+        }
 
         override suspend fun getSummary(
             period: SummaryPeriod,

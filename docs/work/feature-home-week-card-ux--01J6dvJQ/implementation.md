@@ -27,6 +27,7 @@ Decisions the agent took without asking after the stage 3 approval; the requeste
 | D3 | 4 | Label row height | fixed 16dp (stage 2); follows the label line height | follows the line height | a fixed row clips the label at 200% font | one modifier | 03-home layout rules |
 | D4 | 5 | Tests that need a Journal date (`kotlinx-datetime` is not on the app test classpath) | add `testImplementation(libs.kotlinx.datetime)`; use the UTC-midnight millis literal and render the shared header with Journal's arguments | no new dependency: millis literal + shared header | TD-HOME-3 approved no dependency change; the header is one shared component, so its arguments are what Journal draws | the bounds test measures the shared header, not the whole Journal strip | TD-HOME-3 Assumptions |
 | D5 | 5 | Maven Central answered 429 for a Robolectric jar | wait; resolve through Google's mirror of Maven Central via a container-only Gradle init script | the mirror, not committed | same artifacts, unblocks the test run; nothing in the repository changes | none for the project | environment only |
+| D6 | 5 | How to test bar growth and reduce motion (R19, C23) | capture images under a paused clock (no frame is drawn, times out); add a test tag (cleared by the cell's semantics); test the growth start value | extract `initialBarGrowth(reduceMotion)` and test both branches | the only branch that differs is the start value; the animation itself is the platform's | the animation curve is seen only in previews and on device | REQ-HOME-2 R19, C23 |
 
 ## Design and decisions
 
