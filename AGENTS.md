@@ -649,7 +649,10 @@ checklist where that is true).
      One call takes at most 256 files: past that, send the first 256 with `replace` and the rest in
      later `patch` republishes.
    - The claude-artifacts tools this needs (list, get, read, publish, declare, delete) are
-     pre-approved in `.claude/settings.json`, so publishing never waits on a permission prompt.
+     pre-approved in `.claude/settings.json` (add any new artifact tool there at once), so publishing never waits on a
+     permission prompt. The one exception is `delete_artifact`: the server asks the human to confirm each
+     delete and no settings rule can pre-approve that, so never delete an artifact in a run — republish
+     over it, and list stale artifacts for the manual audit instead.
    - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
    - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
      still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
