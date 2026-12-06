@@ -290,6 +290,10 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {
       "critical": true,
       "review": "New shared ‹ label › header used by Home and Journal; 48dp targets, disabled alpha, previews."
+    },
+    "*/detekt-baseline-Android*.xml": {
+      "critical": true,
+      "review": "shared and feature:logging baselines only re-key existing entries for the new optional parameters and add the shared week header's Compose idioms (naming, parameter list, preview)."
     }
   },
   "screens": {
