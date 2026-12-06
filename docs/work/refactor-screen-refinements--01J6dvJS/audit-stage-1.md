@@ -1,6 +1,6 @@
 # Audit — Stage 1: Requirement & design sample
 
-> Run: refactor/screen-refinements · Requirements: REQ-NAV-1 (back navigation + back control), REQ-UI-1 (other common components) · Size: wider (shared component + app-wide navigation) · Canvas: not reachable from this session · Audit setting: default (all)
+> Run: refactor/screen-refinements · Requirements: REQ-NAV-1 (back navigation + back control), REQ-UI-1 (other common components) · Size: wider (shared component + app-wide navigation) · Canvas: Hi-Fi Variant - Blue Banking (read via design-sync) · Audit setting: default (all)
 
 ## 1. Request → interpretation
 
@@ -28,7 +28,7 @@ Seven requirements R1–R7 and seven cases C1–C7; full text in `REQ-NAV-1.md`.
 
 ## 5. The design sample
 
-The Blue Banking canvas is not reachable from this session (it is a shared-link project, not listed by the design-sync tool), so **no canvas sample was drawn**. Substitute until you share it or approve code-first: the canvas `VBHeader flat` is the target, and the as-is facts are measured from code.
+The Blue Banking canvas is not reachable from this session (it is a shared-link project, not listed by the design-sync tool), so **no new canvas artboard was drawn**. Substitute until you share it or approve code-first: the canvas `VBHeader flat` is the target, and the as-is facts are measured from code.
 
 | | Before (code) | After (proposed) |
 |---|---|---|
@@ -38,9 +38,25 @@ The Blue Banking canvas is not reachable from this session (it is a shared-link 
 
 **Navigation (after):** nested step → parent → tab → Home → exit; overlays return to their tab.
 
+## 5a. Design review (canvas `Hi-Fi Variant - Blue Banking`, `VBHeader flat`, read via design-sync)
+
+| Item | Canvas | Code today | Verdict |
+|------|--------|------------|---------|
+| Header horizontal padding | 24px | `screenPadding` 22dp; Event detail 12dp | drift (2dp everywhere, 12dp on one screen) |
+| Back tile visual size | 36×36, radius 11 | 48dp (`buttonSmallHeight`/`backButtonRound` = 48), tile radius from `shapes.tile` | **mismatch**: tile is 12dp too big; the 48dp should be the touch target only |
+| Back icon | 17px, stroke 1.8 | `iconInline` 16dp | minor |
+| Tile-to-title gap | 12 | `space12` | ok |
+| Title / eyebrow | Prompt 22 / 12 | `sheetTitle`, `eyebrow` tokens | check in stage 2 |
+| Header top / bottom | 16px under the status bar / 20px | `space14` vertical | drift |
+| Bottom rule | 1px `line` under the flat header | not drawn in `ProFlatHeader` | **missing** |
+| Notifications back | spec 16 says 40dp circle | 48dp circle (token is 48) | spec and code disagree |
+| Row padding | mixed `14/16`, `13/16`, `12/14` in the canvas itself | 14 / 16 / 18 | the canvas has no single row inset: stage 2 must choose one per row type |
+
+This is a values review. The rendered render-and-compare (AGENTS.md Step 3.1) runs in stage 2.
+
 ## 6. Design-system delta
 
-None new; `roundBackButton` removed or deprecated (decision needed, see questions).
+Likely new tokens: back-tile visual size 36dp, back-icon size, header bottom rule; `roundBackButton` removed or deprecated (decision needed, see questions).
 
 ## 7. Assumptions & sources · Open questions
 
