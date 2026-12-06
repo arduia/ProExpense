@@ -159,6 +159,13 @@
     <string name="home_this_week">本周</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · 长按添加</string>
+    <string name="home_week_add_on_day">在 %1$s 添加记录</string>
+    <string name="home_week_open_in_journal">在日记中打开 %1$s</string>
+    <string name="home_week_previous_day">前一天</string>
+    <string name="home_week_next_day">后一天</string>
+    <string name="home_week_previous">上一周</string>
+    <string name="home_week_next">下一周</string>
     <plurals name="home_entries">
         <item quantity="other">%1$d 条记录</item>
     </plurals>

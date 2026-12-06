@@ -52,6 +52,8 @@ interface LoggingFeatureEntry {
         customCategories: List<Pair<String, String>> = emptyList(),
         categoryTypes: Map<String, RecordType> = emptyMap(),
         onAddCategory: () -> Unit = {},
+        // A new entry's date when it is not "now" (REQ-HOME-2 R16: long-press on a Home week day).
+        initialRecordedAtEpochMillis: Long? = null,
     )
 
     @Composable
@@ -86,6 +88,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         customCategories: List<Pair<String, String>>,
         categoryTypes: Map<String, RecordType>,
         onAddCategory: () -> Unit,
+        initialRecordedAtEpochMillis: Long?,
     ) {
         val scope = rememberCoroutineScope()
         val viewModel = rememberLoggingViewModel()
@@ -126,7 +129,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                     linkedTagLabel = linkedEvent?.title,
                     // recordedAtEpochMillis default is a fixed preview/screenshot fixture (US-LOG
                     // baselines need a deterministic date) — a brand-new entry must start at "now".
-                    recordedAtEpochMillis = System.currentTimeMillis(),
+                    recordedAtEpochMillis = initialRecordedAtEpochMillis ?: System.currentTimeMillis(),
                 ),
             showDraftPrompt = initialDraftState != null,
             draftAmountLabel = initialDraftState?.let { homeCurrencySymbol + AmountInput.formatDisplay(it.rawAmount) },

@@ -317,6 +317,13 @@
     <string name="home_this_week">This week</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · hold to add</string>
+    <string name="home_week_add_on_day">Add entry on %1$s</string>
+    <string name="home_week_open_in_journal">Open %1$s in Journal</string>
+    <string name="home_week_previous_day">Previous day</string>
+    <string name="home_week_next_day">Next day</string>
+    <string name="home_week_previous">Previous week</string>
+    <string name="home_week_next">Next week</string>
     <plurals name="home_entries">
         <item quantity="one">%1$d entry</item>
         <item quantity="other">%1$d entries</item>

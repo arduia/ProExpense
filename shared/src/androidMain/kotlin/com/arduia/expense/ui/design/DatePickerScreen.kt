@@ -36,13 +36,18 @@ fun DatePickerScreen(
     onApply: (Long) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
+    initialDisplayedMonthEpochMillis: Long? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
 
     // See DateTimePickerScreen for why this keys on the initial value, not `visible`.
     val datePickerState =
         key(initialEpochMillis) {
-            rememberDatePickerState(initialSelectedDateMillis = initialEpochMillis?.let(::startOfDay))
+            val initialSelected = initialEpochMillis?.let(::startOfDay)
+            rememberDatePickerState(
+                initialSelectedDateMillis = initialSelected,
+                initialDisplayedMonthMillis = initialDisplayedMonthEpochMillis ?: initialSelected,
+            )
         }
     val selected = datePickerState.selectedDateMillis
 
@@ -100,6 +105,7 @@ private fun DatePickerScreenEmptyPreview() {
             onApply = {},
             onClear = {},
             onDismiss = {},
+            initialDisplayedMonthEpochMillis = PREVIEW_DISPLAYED_MONTH_MILLIS,
         )
     }
 }
@@ -164,3 +170,6 @@ private fun DatePickerFooter(
         )
     }
 }
+
+// A fixed month (May 2024) keeps the empty preview free of the real "today" ring.
+private const val PREVIEW_DISPLAYED_MONTH_MILLIS = 1_716_600_000_000L

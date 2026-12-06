@@ -56,6 +56,8 @@ class PickerScreenshotTest {
                 onApply = {},
                 onClear = {},
                 onDismiss = {},
+                // Material's picker rings the real today; a fixed month keeps it out of view.
+                initialDisplayedMonthEpochMillis = DISPLAYED_MONTH_MILLIS,
             )
         }
     }
@@ -86,6 +88,7 @@ class PickerScreenshotTest {
                 initialEndEpochMillis = null,
                 onApply = { _, _ -> },
                 onDismiss = {},
+                initialDisplayedMonthEpochMillis = DISPLAYED_MONTH_MILLIS,
             )
         }
     }
@@ -103,5 +106,10 @@ class PickerScreenshotTest {
                 onDismiss = {},
             )
         }
+    }
+
+    private companion object {
+        // May 2024: a month the real "today" never falls in again.
+        const val DISPLAYED_MONTH_MILLIS = 1_716_600_000_000L
     }
 }

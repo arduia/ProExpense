@@ -65,6 +65,8 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeShell
+import com.arduia.expense.ui.home.HomeWeekActions
+import com.arduia.expense.ui.home.HomeWeekControl
 import com.arduia.expense.ui.home.QuickAccessOrder
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
@@ -148,6 +150,12 @@ fun ExpenseApp(
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSelectedEventId by rememberSaveable { mutableStateOf<String?>(null) }
     var quickLogLinkedEventId by rememberSaveable { mutableStateOf<String?>(null) }
+    // REQ-HOME-2 R13–R17: Home's selected day (local start of day, null = today), kept above the
+    // tab switch so the week and day survive a trip to Journal; the date a long-press adds for;
+    // and whether Journal's day filter was set from Home (cleared when Journal is left, Q11).
+    var homeSelectedDayMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var quickLogRecordedAtMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var journalDayFromHome by rememberSaveable { mutableStateOf(false) }
     var pendingDraftState by remember { mutableStateOf<ExpenseEntryState?>(null) }
     var editRecordId by rememberSaveable { mutableStateOf<String?>(null) }
     var userName by rememberSaveable { mutableStateOf("") }
@@ -289,6 +297,60 @@ fun ExpenseApp(
     // does that.
     val visibleDebts = remember(debts) { debts.filter { !it.recordAsTransaction } }
 
+    val homeWeekOffset = HomeWeekNavigation.weekOffsetOf(homeSelectedDayMillis, Calendar.getInstance())
+    val oldestRecordMillis = remember(records) { records.minOfOrNull { it.recordedAtEpochMillis } }
+    val homeWeekControl =
+        HomeWeekControl(
+            selectedIndex = HomeWeekNavigation.dayIndexOf(homeSelectedDayMillis, Calendar.getInstance()),
+            onSelectDay = { index ->
+                homeSelectedDayMillis = HomeWeekNavigation.dayAt(homeWeekOffset, index, Calendar.getInstance())
+            },
+            actions =
+                HomeWeekActions(
+                    onStepDay = { direction ->
+                        homeSelectedDayMillis =
+                            HomeWeekNavigation.stepDay(
+                                homeSelectedDayMillis,
+                                direction,
+                                Calendar.getInstance(),
+                                oldestRecordMillis,
+                            )
+                    },
+                    onShiftWeek = { delta ->
+                        homeSelectedDayMillis =
+                            HomeWeekNavigation.shiftWeek(
+                                homeSelectedDayMillis,
+                                delta,
+                                Calendar.getInstance(),
+                                oldestRecordMillis,
+                            )
+                    },
+                    onBackToThisWeek = { homeSelectedDayMillis = null },
+                    onAddForDay = { index ->
+                        val now = Calendar.getInstance()
+                        val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now)
+                        quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(day, now)
+                        showQuickLog = true
+                    },
+                    onOpenDay = { index ->
+                        val now = Calendar.getInstance()
+                        val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now) ?: now.timeInMillis
+                        val (year, month, dayOfMonth) = HomeWeekNavigation.calendarDate(day, now)
+                        journalTabState.showDay(year, month, dayOfMonth)
+                        journalDayFromHome = true
+                        homeSelectedRecordId = null
+                        selectedTab = HomeNavTab.Journal
+                    },
+                ),
+        )
+    // Q11: a day filter Home set in Journal does not outlive the visit.
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != HomeNavTab.Journal && journalDayFromHome) {
+            journalTabState.clearDateRange()
+            journalDayFromHome = false
+        }
+    }
+
     val homeState =
         if (records.isEmpty() && visibleDebts.isEmpty()) {
             previewHomeEmpty.copy(
@@ -333,7 +395,16 @@ fun ExpenseApp(
                 )
             // The week chart walks every record; rebuild it only when its inputs change, not per recomposition.
             val (pace, week) =
-                remember(records, monthlyBudget, homeSymbol, eventNames, debtNames, sharedCostNames, categoryNames) {
+                remember(
+                    records,
+                    monthlyBudget,
+                    homeSymbol,
+                    eventNames,
+                    debtNames,
+                    sharedCostNames,
+                    categoryNames,
+                    homeWeekOffset,
+                ) {
                     val now = Calendar.getInstance()
                     val pace =
                         buildHomePace(
@@ -343,9 +414,16 @@ fun ExpenseApp(
                             symbol = homeSymbol,
                         )
                     val week =
-                        buildHomeWeek(records, homeSymbol, pace?.safePerDayCents, now) { record ->
-                            record.toHomeTransactionItem(eventNames, debtNames, sharedCostNames, categoryNames)
-                        }
+                        buildHomeWeek(
+                            records = records,
+                            symbol = homeSymbol,
+                            safePerDayCents = pace?.safePerDayCents,
+                            now = now,
+                            toItem = { record ->
+                                record.toHomeTransactionItem(eventNames, debtNames, sharedCostNames, categoryNames)
+                            },
+                            weekOffset = homeWeekOffset,
+                        )
                     pace to week
                 }
             previewHomeEmpty.copy(
@@ -371,6 +449,7 @@ fun ExpenseApp(
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { _ ->
         showQuickLog = false
         quickLogLinkedEventId = null
+        quickLogRecordedAtMillis = null
         pendingDraftState = null
         // Shown here (post-dismiss) rather than inside QuickLogFlow itself — that composable
         // unmounts as soon as the save completes, before its own toast could ever render.
@@ -568,6 +647,7 @@ fun ExpenseApp(
                                 onCustomizeQuickAccess = { showQuickAccessPicker = true },
                                 onNotificationsClick = { showNotifications = true },
                                 visibleTiles = quickAccessVisible,
+                                weekControl = homeWeekControl,
                                 onRowClick = { row ->
                                     when (row.rowKind) {
                                         ProRowKind.SPLIT ->
@@ -629,11 +709,13 @@ fun ExpenseApp(
                     onDismiss = {
                         showQuickLog = false
                         quickLogLinkedEventId = null
+                        quickLogRecordedAtMillis = null
                     },
                     onSaved = onExpenseSaved,
                     currencyCode = homeCurrencyCode,
                     defaultCategoryId = defaultCategoryId,
                     initialLinkedEventId = quickLogLinkedEventId,
+                    initialRecordedAtEpochMillis = quickLogRecordedAtMillis,
                     homeCurrencySymbol = homeSymbol,
                     defaultCategories = defaultCategoryChips,
                     customCategories = customCategoryChips,
