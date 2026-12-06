@@ -33,7 +33,7 @@
 | Compose UI tests: swipe, long-press, caption, future day; Home → Journal day → back; header bounds | `HomeWeekCardInteractionTest`, `JournalTabRevisitTest`, `TabBackNavigationTest`, `WeekStepperHeaderBoundsTest` | ✅ |
 | Roborazzi baselines: value label, past week, large font, dark, RTL | 8 new baselines in `HomeScreenScreenshotTest`; existing Home baselines re-recorded | ✅ |
 | `compose-product-auditor` post-implementation; navigation and shared components | see below | ✅ |
-| `./gradlew verifyAll` green incl. `verifyIosCompat` | see Commands | see Commands |
+| `./gradlew verifyAll` green incl. `verifyIosCompat` | Commands, run 4 | ✅ RC=0 |
 | Manual: haptic and gesture feel on a device | no device in this environment | ⏭️ at the manual audit |
 
 ## Navigation matrix
@@ -61,7 +61,9 @@ Root rule (tab → Home → exit): `TabBackNavigationTest.c5_budgetTab_backGoesH
 | `./gradlew :app:testDevDebugUnitTest` (targeted classes, rounds 1–4) | round 1: 7 failing (test-side, see Rounds); final: green |
 | `./gradlew :app:recordRoborazziDevDebug` | RC=0; 8 new Home baselines, Home baselines re-recorded, 2 picker baselines pinned (D7) |
 | `./gradlew verifyAll` (run 1) | RC=1 — transient `:app:packageDevDebug` splitter failure; the task passed on its own re-run |
-| `./gradlew verifyAll` (run 2) | _filled below_ |
+| `./gradlew verifyAll` (run 2) | RC=1 — `:app:detekt` on the new code; fixed and re-baselined (D9) |
+| `./gradlew verifyAll --continue` (run 3) | RC=1 — only `:shared:detekt` / `:feature:logging:detekt` signature churn; every other group green (unit, Roborazzi, release, Android lint, iOS compat, module tests); baselines regenerated (D9) |
+| `./gradlew verifyAll` (run 4) | RC=0 — BUILD SUCCESSFUL (groups unchanged since run 3 reused from its green run; detekt re-ran clean) |
 
 ## UI audits
 
@@ -75,6 +77,7 @@ Root rule (tab → Home → exit): `TabBackNavigationTest.c5_budgetTab_backGoesH
 | 1 | bounds test measured the glyph; capture under a paused clock timed out; Journal test never loaded; Robolectric jar 429 | `1b98a0ed`, `ea8fb61e`, D5 mirror | targeted classes green | bounds 2, capture 1, Journal 3, 429 1 |
 | 2 | held label cleared on first composition | `7a81f942` | re-recorded, image checked | 1 |
 | 3 | auditor F1, F2 | `72513053` | targeted classes green, baselines unchanged | 1 |
+| 4 | detekt on new code (app, shared, logging) | `2cc033e8`, `41a0d7de` | `verifyAll` run 4 | 2 |
 
 Journal test note: in this harness a `JournalTab` first composed after a state change never issues its first load (reproduced without `showDay` too), so the test shows Journal first and then calls `showDay`, which proves the filter reaches the repository. The app's tab path is unchanged.
 
