@@ -287,7 +287,6 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
       "critical": true,
       "review": "New BackHandler(enabled = visible, onBack = onClose) in ProBottomSheetHost now applies to EVERY sheet in the app: check each caller's onClose is safe to run on system back (no unsaved form discarded, idempotent).",
-      "concerns": [],
       "impact": [
         "All screens using ProBottomSheetHost now close their sheet on system back instead of acting on the screen behind it."
       ],
@@ -321,7 +320,8 @@
       "critical": true,
       "review": "Seven new quick-access tokens (tile chip 40/glyph 22, row min 64, badge 44/glyph 24, handle 44, indicator 28); existing quickAccessIconSize untouched because other screens use it."
     },
-    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {}
+    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {},
+    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/audit-final.md": {}
   },
   "impact": [
     "ProBottomSheetHost now handles system back for all sheets.",
