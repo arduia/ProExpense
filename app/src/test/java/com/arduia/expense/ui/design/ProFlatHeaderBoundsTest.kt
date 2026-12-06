@@ -2,11 +2,15 @@ package com.arduia.expense.ui.design
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.arduia.expense.testing.ComposeUiTests
@@ -65,6 +69,20 @@ class ProFlatHeaderBoundsTest {
             }
         }
         rule.onNodeWithContentDescription("back").performClick()
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun tap_fiveDpOutsideTile_stillInvokesBack() {
+        var calls = 0
+        rule.setContent {
+            ProExpenseTheme {
+                ProFlatHeader(title = "T", onBack = { calls++ }, backContentDescription = "back")
+            }
+        }
+        rule.onNodeWithContentDescription("back").performTouchInput {
+            click(Offset(-5.dp.toPx(), center.y))
+        }
         assertEquals(1, calls)
     }
 
