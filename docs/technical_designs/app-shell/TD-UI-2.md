@@ -1,7 +1,7 @@
 # TD-UI-2 — Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep
 
 > **Service:** `app` (shell) + `shared` design system · **Requirements:** REQ-UI-2 (R1–R8) · **Screens:** all
-> **Status:** ✅ Approved — option C (Navigation 3), stage 3 review  *(→ ✅ Implemented)*
+> **Status:** ✅ Implemented — option C (Navigation 3), approved at the stage 3 review
 
 ## Scope
 
@@ -211,6 +211,16 @@ Root rule: tab → Home → exit. PIN lock: `NavDisplay` is not composed while l
 - 48dp floors inflate compact parents → top-level targets only; sibling-size bounds tests.
 - Merge conflicts in `ExpenseApp.kt` with TD-HOME-3 → edits kept to the overlay/tab section.
 - Rollback: revert the shell commit and the dependency; no data or contract change.
+
+## As built
+
+What changed from the plan while building it (each was an agent decision, flagged at the final review):
+
+- **Hit-area measure.** The walker (`HitAreaTest`) measures Compose touch bounds, since Compose already extends a small clickable to 48dp; it also fails any interactive node without a label, and skips targets cut off at the viewport edge (they scroll into full view). It runs at 100 %, 130 %, 200 % text and on a 360×640 phone.
+- **Switch rows.** Extracted as `proSwitchRow` + `ProSwitch` in `shared/.../ui/design/ProSwitch.kt` and used by six rows (More toggles, monthly budget, PIN setup, debt add, split summary). The three rows without inner padding keep their layout, so their ripple runs to the text edge.
+- **Category tiles.** Icon and colour tiles read "<Name> icon" / "<Name> color" from the catalogue id, with `selected` state; translated names are a follow-up.
+- **Journal rows** use the shared bounded ripple across the full row.
+- **`PickerScreenShell`** pops with the backward exit (RTL-mirrored), like every other screen.
 
 ## Assumptions & sources
 

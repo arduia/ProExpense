@@ -27,7 +27,7 @@ Pipeline run for REQ-UI-2 (a11y tap targets/ripple + screen transition motion ac
 | 4 Design detail | ✅ 10 edge cases, 7 annotations, stress deferred to built screens (D7), no deviation |
 | 5 Implementation | ✅ Nav3 shell, switch rows, labels, hit-area walker (D8–D11) |
 | 6 Verification | ✅ `verifyAll` RC=0 @ ea3ab349; auditor clean (2 Low deferred, D10/D12) |
-| 7 Working feature | 🔄 review report + manual audit |
+| 7 Working feature | ⏸ awaiting approval (manual audit) |
 
 ## Gate results
 
@@ -47,7 +47,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 5 | Implemented | ✅ | 58747d3d, ea3ab349 |
 | 6 | Verified in-session | ✅ | `./gradlew verifyAll` RC=0 @ ea3ab349; auditor post pass clean |
 | 7 | Pushed | ✅ | origin/feature/v2-work |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | `PR review — feature/v2-work (no PR yet)` |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | no gate missed |
 

@@ -1,0 +1,300 @@
+{
+  "title": "Navigation 3 shell, meaningful transitions and accessible tap targets (REQ-UI-2)",
+  "summary": "Moves the app shell's overlays onto a Navigation 3 back stack so every screen pushes and pops with the shared slide motion (cross-fade for tabs, fade only under reduce motion), keeps a covered screen's input, and keeps the PIN lock structural. Sweeps tap targets and press feedback: one shared switch row, labelled category tiles, full-row Journal ripple, and a walker test that measures every interactive node on every catalog screen at three text sizes and a compact phone.",
+  "impact": [
+    "New dependency androidx.navigation3 1.0.1 in :app (transitive Compose 1.9.5 / activity 1.12 / lifecycle 2.10).",
+    "Every flow's step motion now mirrors in RTL.",
+    "Open work touching ExpenseApp.kt (TD-HOME-3) will need to open/close ShellRoutes instead of boolean flags."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Lock is structural: NavDisplay is composed only when ShellGate is Shell; the back stack is kept and shown again after unlock (ShellGateTest)."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "QuickLog entry state goes to saved-instance state on device; no new persistent storage."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "No logging added; category labels expose only catalogue ids to TalkBack."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "androidx.navigation3 1.0.1 (Google, Apache-2.0), :app only, offline library."
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "REQ-UI-2 / C1",
+        "scenario": "Every interactive node ≥48dp",
+        "summary": "All 65 catalog states measured at 100/130/200 % text and 360×640; each interactive node has a 48dp touch area and a label.",
+        "tests": [
+          "HitAreaTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C2",
+        "scenario": "Press feedback via shared modifiers",
+        "summary": "Switch rows toggle from anywhere on the row with one ripple; disabled rows do not toggle.",
+        "tests": [
+          "SwitchRowTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C3",
+        "scenario": "Screen reader role and state",
+        "summary": "Switch rows read as one Switch with its state; every control has a label (walker).",
+        "tests": [
+          "SwitchRowTest",
+          "HitAreaTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C4",
+        "scenario": "Push and pop slide",
+        "summary": "A pushed screen slides in from the end edge (mirrored in RTL) and system back pops it.",
+        "tests": [
+          "ShellNavDisplayTest.c4_push_slidesInFromTheEndEdge_thenRests",
+          "ShellNavDisplayTest.c4_rtl_pushComesFromTheLeft",
+          "ShellNavDisplayTest.c4_systemBack_popsToTheScreenBelow"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C5",
+        "scenario": "Tab cross-fade",
+        "summary": "Switching tabs cross-fades in place with no horizontal offset.",
+        "tests": [
+          "ShellNavDisplayTest.c5_tabSwitch_crossFadesInPlace_withoutSliding"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C7",
+        "scenario": "Reduce motion",
+        "summary": "With animations off a push only fades.",
+        "tests": [
+          "ShellNavDisplayTest.c7_reduceMotion_fadesWithoutSliding"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C8",
+        "scenario": "Back during a transition",
+        "summary": "Back mid-push lands on the screen below; nested handlers still win; root back is left to the tabs.",
+        "tests": [
+          "ShellNavDisplayTest.c8_backDuringPush_landsOnTheScreenBelow",
+          "ShellNavDisplayTest.nestedBackHandler_insideAnEntry_winsOverThePop",
+          "ShellNavDisplayTest.atTheRoot_backIsLeftToTheRootEntry",
+          "ShellBackStackTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C9",
+        "scenario": "Nothing above the PIN lock",
+        "summary": "The gate shows the lock whenever a PIN is set and locked, whatever route is open; draft comes before lock.",
+        "tests": [
+          "ShellGateTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C10",
+        "scenario": "Rest states unchanged",
+        "summary": "Roborazzi baselines verify unchanged.",
+        "tests": [
+          "verifyRoborazziDevDebug"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C11",
+        "scenario": "Covered screen keeps input",
+        "summary": "A covered entry keeps saveable state; QuickLog keeps a typed amount across restore.",
+        "tests": [
+          "ShellNavDisplayTest.c11_coveredEntry_keepsItsSaveableState",
+          "QuickLogStateRestoreTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C3 device",
+        "scenario": "TalkBack walk and transition feel",
+        "summary": "Needs a device; left for the manual audit.",
+        "tests": [
+          "manual"
+        ],
+        "status": "not-run"
+      }
+    ]
+  },
+  "files": {
+    "app/build.gradle.kts": {
+      "critical": true,
+      "review": "Adds navigation3 runtime/ui to :app only; no feature module depends on it."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Every overlay flag is now a ShellBackStack route; check the gate order (splash → onboarding → draft → PIN lock → shell), the draft-restore Categories flag, and notification routing that opens/closes routes.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "PIN lock now depends on ShellGate: NavDisplay is only composed in ShellGate.Shell. Covered by ShellGateTest at the logic level; no test composes the whole ExpenseApp locked with a route open."
+        }
+      ],
+      "concerns": [
+        "The draft-restore path keeps Categories off the back stack with a local `draftCategoriesOpen` flag; it has no dedicated test (only existing draft tests)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/OverlayVisibility.kt": {
+      "critical": true,
+      "review": "Deleted: its rule (overlay hidden while locked) is now ShellGate; its tests moved to ShellGateTest."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreBudgetScreen.kt": {
+      "concerns": [
+        "The row has no inner padding, so the new full-row ripple runs to the text edge while pressed (D12; padding would change the rest layout)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreComponents.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationItemUi.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellBackStack.kt": {
+      "critical": true,
+      "review": "Root Tabs entry is never removed; open() moves an existing route to the top; Saver restores by id."
+    },
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellGate.kt": {
+      "critical": true,
+      "review": "Pure function deciding what may draw; PIN lock must win over any open route."
+    },
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellNavDisplay.kt": {
+      "critical": true,
+      "review": "NavDisplay transition specs incl. predictive pop; onBack only pops above the root."
+    },
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/OverlayVisibilityTest.kt": {
+      "critical": true,
+      "review": "Deleted with OverlayVisibility; coverage replaced by ShellGateTest / ShellBackStackTest."
+    },
+    "app/src/test/java/com/arduia/expense/ui/a11y/HitAreaTest.kt": {
+      "resolved": [
+        "Size check measured layout size, flagging viewport-cut rows; now uses touch bounds and skips cut-off targets, with a negative control for labels."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/a11y/SwitchRowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/QuickLogStateRestoreTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/notifications/NotificationsOverlayVisibilityTest.kt": {
+      "critical": true,
+      "review": "Deleted with isNotificationsOverlayVisible; NotificationsNavigationTest still covers routing."
+    },
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellBackStackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellGateTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt": {},
+    "design-system-spec/screens/17-motion-and-interaction.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-2.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-2.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinChangeFlow.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinLockFlow.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSetupFlow.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSetupScreen.kt": {},
+    "feature/categories/src/androidMain/kotlin/com/arduia/expense/feature/categories/ui/CategoryNewSheet.kt": {
+      "concerns": [
+        "Tile labels come from English catalogue ids (\"Coffee icon\"); translated names need string resources (D10)."
+      ]
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtAddSheet.kt": {
+      "concerns": [
+        "The row has no inner padding, so the new full-row ripple runs to the text edge while pressed (D12; padding would change the rest layout)."
+      ]
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventsFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {
+      "resolved": [
+        "Row used a bare combinedClickable with the default ripple inset by padding; now the shared bounded ripple covers the whole row."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {
+      "critical": true,
+      "review": "Saves all 16 entry fields so a covered QuickLog keeps the amount.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "The in-progress note and amount now go into the activity's saved-instance state (on device only, same as any text field); nothing is logged or sent."
+        }
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {
+      "critical": true,
+      "review": "Entry state is rememberSaveable; draft restore and edit start states still seed it."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {
+      "concerns": [
+        "The row has no inner padding, so the new full-row ripple runs to the text edge while pressed (D12; padding would change the rest layout)."
+      ]
+    },
+    "gradle/libs.versions.toml": {
+      "critical": true,
+      "review": "navigation3 1.0.1 — pulls Compose 1.9.5, activity 1.12, lifecycle 2.10 transitively; check nothing else bumps.",
+      "impact": [
+        "Transitive activity/lifecycle bump applies to every module that runs inside :app."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PickerScreenShell.kt": {
+      "review": "Exit motion changed to the backward exit (D11).",
+      "critical": true
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProSwitch.kt": {
+      "critical": true,
+      "review": "New shared switch row used by six rows; the Switch itself has no click so the row is one TalkBack stop.",
+      "impact": [
+        "Any new switch row should use proSwitchRow + ProSwitch."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/MotionAccessibility.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt": {
+      "critical": true,
+      "review": "Shared motion tokens: forward/backward now take rtl; push/pop/tab helpers added. Used by every flow.",
+      "impact": [
+        "All flows' stepTransition calls now pass rtl."
+      ]
+    },
+    "docs/pr-reviews/feature-v2-work.json": {},
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Only FunctionNaming / preview UnusedPrivateMember entries for ShellNavDisplay were added; no real finding is hidden."
+    },
+    "shared/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "Only FunctionNaming / preview UnusedPrivateMember entries for ProSwitch were added."
+    },
+    "docs/work/feature-v2-work--01J6dvJN/*": {
+      "impact": [
+        "Temporary pipeline tracker; deleted in the cleanup commit before the PR is merged."
+      ]
+    }
+  }
+}

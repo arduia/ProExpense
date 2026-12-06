@@ -1,7 +1,7 @@
 # REQ-UI-2 — Accessible tap targets, press feedback and meaningful screen transitions
 
 > **Service:** `app` (shell) + shared design system · **Screens:** every implemented screen, sheet and overlay · **Priority:** 🔴 Must
-> **Status:** ✅ Approved  *(→ ✅ Implemented)*
+> **Status:** ✅ Implemented
 
 ## Summary
 
