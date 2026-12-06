@@ -1,6 +1,6 @@
 # Audit — Stage 1: Requirement & design sample
 
-> Run: refactor/screen-refinements · Requirement: REQ-NAV-1 · Size: wider (shared component + app-wide navigation) · Canvas: not reachable from this session · Audit setting: default (all)
+> Run: refactor/screen-refinements · Requirements: REQ-NAV-1 (back navigation + back control), REQ-UI-1 (other common components) · Size: wider (shared component + app-wide navigation) · Canvas: not reachable from this session · Audit setting: default (all)
 
 ## 1. Request → interpretation
 
@@ -21,6 +21,8 @@
 | Unchanged but affected | PIN entry (no back), deep-link back-to-origin on Debt/Split |
 
 ## 4. The requirement
+
+**Scope widened on your feedback:** "the fix should include other common components" → new `REQ-UI-1` (headers, option/list rows, section headers, banners, empty states). Inventory of the as-is drift: option rows 14dp, list rows 16dp, picker footer 18dp, Home cards 18dp; Event detail header 12dp vs 22dp; header top padding 14/16/8dp. Five requirements R1–R5, five cases C1–C5 in `REQ-UI-1.md`.
 
 Seven requirements R1–R7 and seven cases C1–C7; full text in `REQ-NAV-1.md`. Required verification: system-back tests per case, Roborazzi + layout-bounds test for the header, auditor pass, canvas compare, emulator check.
 
@@ -50,4 +52,4 @@ Stage 3 needed: overlay back handling touches `ExpenseApp` and every feature flo
 
 ## 9. Decision requested
 
-Approve REQ-NAV-1 and the before/after above, **or** share the canvas and name the screens that misbehave. Specifically: keep the round Notifications back button? (default: no).
+Approve REQ-NAV-1 and REQ-UI-1 and the before/after above, **or** share the canvas and name the screens that misbehave. Specifically: keep the round Notifications back button? (default: no).

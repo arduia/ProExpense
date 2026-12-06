@@ -17,15 +17,15 @@ last_commit: none
 
 ## Session summary
 
-Pipeline run (audit: all) for: unify the back control alignment, and fix back navigation from nested screens to main screens. Stage 1 requirement REQ-NAV-1 and audit-stage-1.md written; waiting for approval. Canvas not reachable, so the design sample is a code-measured before/after.
+Pipeline run (audit: all) for: unify the back control alignment, and fix back navigation from nested screens to main screens. Stage 1 requirement REQ-NAV-1, REQ-UI-1 and audit-stage-1.md written; waiting for approval. Canvas not reachable, so the design sample is a code-measured before/after.
 
 ## Pipeline stages
 
-Audit setting: default (all) · Requirement: REQ-NAV-1
+Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| S1 Requirement & design sample | yes | ⏸ awaiting approval | docs/product_requirements/app-shell/REQ-NAV-1.md; audit-stage-1.md; no canvas sample (canvas unreachable) |
+| S1 Requirement & design sample | yes | ⏸ awaiting approval | docs/product_requirements/app-shell/REQ-NAV-1.md, REQ-UI-1.md; audit-stage-1.md; no canvas sample (canvas unreachable) |
 | S2 Mockup refinement | no | ⬜ | |
 | S3 Technical solution & mockup review | yes | ⬜ | |
 | S4 Design detail | no | ⬜ | |
