@@ -2,6 +2,7 @@
 
 > **Service:** `app` (Home) · **Screens:** 03 Home (4 states: over pace, on pace, why over, over budget) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
+> **Amended 2026-12-06 (proposed):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); stage 1 of the delivery pipeline, awaiting approval
 > **Builds on:** REQ-HOME-1 (bell → Notifications), US-HOME-1…4, US-MORE-2 (monthly budget)
 
 ## Summary
@@ -68,6 +69,53 @@ existing spending-only header (US-HOME-1 S1).
 | C9 | Selected day has 1 entry | Caption reads "1 entry" | R6 |
 | C10 | Delete an entry from Journal, return to Home | Totals, chart and pace update | R12 |
 | C11 | Spent exactly equals budget | 100% ring, "Over budget" not shown; safe to spend $0 | R1, R3 |
+
+## Interactive week card (amendment, proposed 2026-12-06)
+
+Intent: make the week card something the user *drives* — move through days and weeks with a thumb,
+add an entry for a day without leaving Home, see a day's number the moment it is touched, and jump to
+that day in Journal. The rules R1–R12 above stay as they are unless a row below says otherwise.
+
+| ID | Requirement |
+|----|-------------|
+| R13 | **Swipe between days.** A horizontal swipe on the card's bar area moves the selection to the previous (swipe toward the start side) or next day, never onto a day after today. Swiping before the first day of the displayed week shows the previous week with its last day selected; swiping after today in the current week does nothing. In right-to-left layouts the direction is mirrored. Vertical scrolling of Home is not affected. |
+| R14 | **Week navigation.** The card header carries previous (‹) and next (›) week controls. The label reads "This week" for the current week, otherwise the date range ("MAY 18 – 24"). › is disabled on the current week; ‹ is disabled at the week containing the oldest record (the current week when there are no records). While another week is shown, a **This week** pill returns to the current week and selects today. The header total is the displayed week's total. Chevrons keep the same weekday position, clamped to the last selectable day. |
+| R15 | **Past weeks.** A past week shows its bars, caption, entries and total from recorded entries. The pace line and the "why" callout appear only for the current week, because safe-to-spend is a current-month figure (R2). |
+| R16 | **Long-press to add.** Holding a selectable day for the system long-press time opens Quick log with the entry's date set to that day (that date at the current time of day; today = now) and a long-press haptic. Days after today do nothing. Saving or dismissing returns to Home with the same week and day selected; a saved entry updates bars, caption, totals and list (R12). |
+| R17 | **Open the day in Journal.** The day caption row is a button ("Wed · May 25 ›"). Tapping it opens Journal showing only that day, the same state as picking that day in Journal's week strip. Back (system and on-screen) returns to Home with its week and day selection kept; Home stays the root (tab → Home → exit). |
+| R18 | **Value on touch.** The selected day's bar shows its total as a label above the bar; pressing any selectable day shows that day's label (and, until the long-press fires, the hint "hold to add") while the finger is down. A label that cannot fit one line over its cell is abbreviated; the full amount stays in the caption. |
+| R19 | **Motion.** Bars grow from the baseline when the card first appears and when the displayed week changes (about 300 ms); the selected fill transitions with the selection. With reduce-motion on, every change applies immediately. Motion values come from `ProExpenseTheme.motion`. |
+| R20 | **Haptics.** A light tick when the selected day changes by swipe or tap; the long-press haptic of R16. Both follow the system touch-feedback setting. |
+| R21 | **Accessibility.** Every gesture has a non-gesture route: swipe ↔ tapping a day, the week controls, and accessibility actions "Previous day" / "Next day"; long-press ↔ an accessibility action "Add entry on {date}" on each day (an empty day also keeps its Add action, R9); the caption row is a button named "Open {date} in Journal". Labels do not collide at 200% font scale. |
+
+### Cases (amendment)
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C12 | Wed selected (today), swipe toward the start | Tue selected; caption, list and pace follow; tick haptic | R13, R20 |
+| C13 | Wed selected (today), swipe toward the end | Nothing (Thu is a future day) | R13 |
+| C14 | Monday of the current week selected, swipe toward the start | Previous week shown, its last day selected, header reads the range, no pace line | R13, R14, R15 |
+| C15 | Current week | › is disabled; ‹ opens the previous week; no This week pill | R14 |
+| C16 | Previous week shown, tap **This week** | Current week, today selected | R14 |
+| C17 | Week containing the oldest record shown | ‹ disabled | R14 |
+| C18 | Past day with entries | Bars, caption, total and entries shown; no pace line, no "why" | R15 |
+| C19 | Long-press Tue (past day of the current week) | Quick log opens dated Tue; save → Tue's bar, total and list update; Home still on Tue | R16, R12 |
+| C20 | Long-press a day after today | Nothing happens | R16 |
+| C21 | Tap the caption row of Tue | Journal opens filtered to Tue; back returns to Home on Tue | R17 |
+| C22 | Press and hold Tue without releasing | Label with Tue's total and "hold to add" shows; long-press then opens Quick log | R16, R18 |
+| C23 | Reduce motion on, change week | New week appears without animation; state correct | R19 |
+| C24 | TalkBack on | Previous/Next day and Add entry actions are offered; caption row announced as a button | R21 |
+| C25 | RTL, 200% font | Swipe direction mirrored; header and caption row wrap without overlap | R13, R21 |
+| C26 | Delete an entry in Journal, return to Home on a past week | That week's bars and totals reflect it | R12, R15 |
+
+### Required verification (amendment)
+
+- Unit tests (`app`, JVM): week building for an offset (bounds, totals, no pace for past weeks, oldest-week limit), the selection/week reducer for swipe, chevron and This week (C12–C18), the Quick log start date (C19).
+- Compose UI tests: swipe, long-press, caption tap, disabled future day (C12–C14, C19–C22); Home → Journal day → back wiring (C21); touch-target and sibling-size bounds for the header controls.
+- Roborazzi baselines for the new states: current week with value label, past week, large font, dark, RTL.
+- `compose-product-auditor` post-implementation pass; navigation back-stack and shared-component checks.
+- `./gradlew verifyAll` green, including `verifyIosCompat`.
+- Manual at the audit: haptic feel and gesture feel on a device.
 
 ## Added states (design review round 2)
 
