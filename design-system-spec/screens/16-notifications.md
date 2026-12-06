@@ -24,7 +24,7 @@
 ## Behavior & interactions
 
 - Opened by tapping the Home header bell (R1). Single-top: a rapid double tap never stacks two copies (R2).
-- Back control (40dp visual, ≥48dp target, label "Back to Home") and system back return to Home with its prior state intact (R2). Bottom nav is hidden, as on other pushed screens.
+- Back control (shared 36dp tile, ≥48dp target, label "Back to Home"; REQ-UI-1) and system back return to Home with its prior state intact (R2). Bottom nav is hidden, as on other pushed screens.
 - Header: `ProFlatHeader` — mono eyebrow "Home", title "Notifications" (R3).
 - Empty: tinted 96dp bell disc, title "No notifications yet", one line "Anything that needs your attention will show up here." No button (R4).
 - Populated: day-grouped lazy list, newest first (R5). Row = 38dp tinted bell tile · title (≤ 2 lines) · optional body (≤ 3 lines) · mono timestamp. Rows are display-only: no chevron, no ripple, no pressed state.
@@ -55,4 +55,4 @@ Long title/body truncate with an ellipsis (shown in Populated). A single-item li
 | Sample row copy is placeholder data for previews and tests, not product copy | REQ-HOME-1 |
 | Empty-state line makes no promise of a specific feature | auditor finding 2 |
 | Canvas is built from `tokens.md` (no design-system artifact exists in the account) | `design-system-spec/tokens.md` |
-| The header is the shared `ProFlatHeader` with `roundBackButton = true`: a 40dp circle back button (48dp target) as drawn here. Eyebrow case and title size follow the shared header (mixed-case eyebrow, 22sp title), not the PNGs' uppercase eyebrow and 17sp title | `design-system-spec/screens/README.md`, design-spec-to-compose audit |
+| The header is the shared `ProFlatHeader`: the common 36dp rounded back tile (REQ-UI-1, decided 2026-12; the round button in the PNGs is superseded). Eyebrow case and title size follow the shared header (mixed-case eyebrow, 22sp title), not the PNGs' uppercase eyebrow and 17sp title | `design-system-spec/screens/README.md`, design-spec-to-compose audit |

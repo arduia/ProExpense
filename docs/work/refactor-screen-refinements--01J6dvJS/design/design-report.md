@@ -31,3 +31,11 @@ No deviation from the approved sample. The header geometry matches §5a of `audi
 |----------|---------|
 | Header inset 24 vs content 22/20: the canvas itself differs per layer | follow the canvas: 24 header, content unchanged |
 | Back on Add-expense with an unsaved amount | keep the draft, close without a prompt |
+
+## Stage 4 — design detail
+
+Stress variants (light, `canvas-flat-header-{long,narrow,landscape,rtl}.png`, promoted as `design-system-spec/screenshots/screens/flat-header-*.png`) and 6 annotations are in `design-system-spec/components/flat-header.md`.
+
+Results: 320dp wide and landscape are clean for short titles; a 60-character title wraps to 3 lines (rule: 2 lines then ellipsis); the canvas does not mirror the back glyph in right-to-left (rule: mirror it); the fixed 66dp top inset would be wrong in landscape (rule: status-bar inset + 16dp).
+
+Auditor planning pass on the stress variants: ran; concerns fixed in the spec (title cap, trailing slot, RTL, inset). Open: whether 200% font scale should allow a 3rd title line (default: no, 2 lines + ellipsis, full title for screen readers). Deviation check: none (all inside the approved direction).
