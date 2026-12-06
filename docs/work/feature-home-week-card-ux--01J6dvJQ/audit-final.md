@@ -1,6 +1,6 @@
 # Audit — Stage 7: Working feature (manual audit)
 
-> Run: feature/home-week-card-ux · Requirement: REQ-HOME-2 (amended R13–R21) · Branch pushed at: `origin/feature/home-week-card-ux` @ `PUSHSHA`
+> Run: feature/home-week-card-ux · Requirement: REQ-HOME-2 (amended R13–R21) · Branch pushed at: `origin/feature/home-week-card-ux` @ `5fc24cee`
 
 ## 1. Requirements delivered
 
