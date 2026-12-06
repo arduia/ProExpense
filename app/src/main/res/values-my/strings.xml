@@ -62,6 +62,13 @@
     <string name="home_this_week">ဤအပတ်</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · ထည့်ရန် ဖိထားပါ</string>
+    <string name="home_week_add_on_day">%1$s တွင် စာရင်းထည့်ရန်</string>
+    <string name="home_week_open_in_journal">%1$s ကို Journal တွင်ဖွင့်ရန်</string>
+    <string name="home_week_previous_day">ယခင်နေ့</string>
+    <string name="home_week_next_day">နောက်နေ့</string>
+    <string name="home_week_previous">ယခင်အပတ်</string>
+    <string name="home_week_next">နောက်အပတ်</string>
     <plurals name="home_entries">
         <item quantity="other">မှတ်တမ်း %1$d ခု</item>
     </plurals>

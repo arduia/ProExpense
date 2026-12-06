@@ -17,6 +17,7 @@ import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.preview.previewHomeBudget
 import com.arduia.expense.ui.preview.previewHomeEmpty
 import com.arduia.expense.ui.preview.previewHomeMixedKinds
+import com.arduia.expense.ui.preview.previewHomeWeekOldestEmpty
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -53,6 +54,8 @@ class HomeScreenNavigationWiringTest {
         onDebtClick: () -> Unit = {},
         onSplitClick: () -> Unit = {},
         onEventsClick: () -> Unit = {},
+        onLogFirstExpense: () -> Unit = {},
+        weekControl: HomeWeekControl? = null,
     ) {
         rule.setContent {
             ProExpenseTheme {
@@ -64,6 +67,8 @@ class HomeScreenNavigationWiringTest {
                     onEventsClick = onEventsClick,
                     onSetBudget = onSetBudget,
                     onRowClick = onRowClick,
+                    onLogFirstExpense = onLogFirstExpense,
+                    weekControl = weekControl,
                 )
             }
         }
@@ -174,5 +179,28 @@ class HomeScreenNavigationWiringTest {
             "Expected each tile to fire its own callback exactly once, got " +
                 "reports=$reportsCalls debt=$debtCalls split=$splitCalls events=$eventsCalls"
         }
+    }
+
+    // REQ-HOME-2 R9, R16 (C27): on a selected past day with no entries, Add is dated that day.
+    @Test
+    fun emptyPastDayAdd_addsForThatDay_notToday_C27() {
+        val added = mutableListOf<Int>()
+        var firstExpense = 0
+        render(
+            state = previewHomeBudget.copy(week = previewHomeWeekOldestEmpty),
+            onLogFirstExpense = { firstExpense++ },
+            weekControl =
+                HomeWeekControl(
+                    selectedIndex = 6,
+                    onSelectDay = {},
+                    actions = HomeWeekActions(onAddForDay = { added += it }),
+                ),
+        )
+
+        scrollTo("Nothing logged")
+        rule.onNodeWithText("Add").performClick()
+
+        assert(added == listOf(6)) { "Expected Add dated the selected day (index 6), got $added" }
+        assert(firstExpense == 0) { "Add fell back to the undated first-expense action" }
     }
 }

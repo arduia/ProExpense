@@ -26,11 +26,9 @@ import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.ui.design.DateZone
 import com.arduia.expense.ui.design.PlatformDateFormatter
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProWeekStepperHeader
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
-import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.datetime.LocalDate
@@ -65,36 +63,14 @@ fun JournalWeekStrip(
                 .background(colors.surface, shape)
                 .padding(horizontal = dimens.space8, vertical = dimens.space8),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.proIconClickable(onClick = { onWeekShift(-1) }), contentAlignment = Alignment.Center) {
-                ProIcon(
-                    glyph = ProIconGlyph.Back,
-                    contentDescription = stringResource(R.string.journal_week_previous),
-                    tint = colors.onSurfaceMuted,
-                    size = dimens.iconInline,
-                )
-            }
-            Text(
-                text = rangeLabel.uppercase(),
-                style = typography.eyebrow,
-                color = colors.onSurfaceMuted,
-                modifier = Modifier.weight(1f),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-            Box(
-                Modifier
-                    .alpha(if (canGoForward) 1f else DISABLED_ALPHA)
-                    .proIconClickable(enabled = canGoForward, onClick = { onWeekShift(1) }),
-                contentAlignment = Alignment.Center,
-            ) {
-                ProIcon(
-                    glyph = ProIconGlyph.ChevronRight,
-                    contentDescription = stringResource(R.string.journal_week_next),
-                    tint = colors.onSurfaceMuted,
-                    size = dimens.iconInline,
-                )
-            }
-        }
+        ProWeekStepperHeader(
+            label = rangeLabel,
+            previousContentDescription = stringResource(R.string.journal_week_previous),
+            nextContentDescription = stringResource(R.string.journal_week_next),
+            onPrevious = { onWeekShift(-1) },
+            onNext = { onWeekShift(1) },
+            canGoNext = canGoForward,
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             days.forEach { day ->
                 val isSelected = day == selectedDay

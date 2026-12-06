@@ -25,6 +25,8 @@ Decisions the agent took without asking after the stage 3 approval; the requeste
 | D1 | 4 | How a value label that is wider than its cell is shown (R18) | ellipsis; always compact; ladder full → whole units → short form, clamped inside the card | the ladder, rounded down, centred and clamped | keeps the exact figure whenever it fits, never overstates, never leaves the card at 200% font | one formatter + one layout | REQ-HOME-2 R18, C28; 03-home ⑪ |
 | D2 | 4 | Header at 200% font / compact (S1) | truncate the range label; shrink type; wrap pill + total under the stepper | wrap, pill beside the total | the range label keeps its meaning; same FlowRow pattern as the caption row | a header layout change | 03-home layout rules |
 | D3 | 4 | Label row height | fixed 16dp (stage 2); follows the label line height | follows the line height | a fixed row clips the label at 200% font | one modifier | 03-home layout rules |
+| D4 | 5 | Tests that need a Journal date (`kotlinx-datetime` is not on the app test classpath) | add `testImplementation(libs.kotlinx.datetime)`; use the UTC-midnight millis literal and render the shared header with Journal's arguments | no new dependency: millis literal + shared header | TD-HOME-3 approved no dependency change; the header is one shared component, so its arguments are what Journal draws | the bounds test measures the shared header, not the whole Journal strip | TD-HOME-3 Assumptions |
+| D5 | 5 | Maven Central answered 429 for a Robolectric jar | wait; resolve through Google's mirror of Maven Central via a container-only Gradle init script | the mirror, not committed | same artifacts, unblocks the test run; nothing in the repository changes | none for the project | environment only |
 
 ## Design and decisions
 

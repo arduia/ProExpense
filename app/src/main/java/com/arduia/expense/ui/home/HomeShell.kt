@@ -37,6 +37,7 @@ fun HomeShell(
     onCustomizeQuickAccess: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
+    weekControl: HomeWeekControl? = null,
 ) {
     val colors = ProExpenseTheme.colors
 
@@ -65,6 +66,7 @@ fun HomeShell(
             onCustomizeQuickAccess = onCustomizeQuickAccess,
             onNotificationsClick = onNotificationsClick,
             visibleTiles = visibleTiles,
+            weekControl = weekControl,
         )
 
         if (selectedTab == HomeNavTab.Home) {

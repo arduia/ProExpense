@@ -145,4 +145,69 @@ class HomeDashboardTest {
         val today = buildHomeWeek(listOf(record("t", 800, 25)), "$", null, at(25), toItem).days[2]
         assertNull(today.pace)
     }
+
+    // REQ-HOME-2 C14, C18 / R14, R15
+    @Test
+    fun pastWeek_showsItsDaysAndTotals_withoutPaceOrWhy() {
+        val records = listOf(record("p", 4_830, 18), record("q", 9_000, 20), record("t", 6_290, 25))
+        val week = buildHomeWeek(records, "$", 800L, at(25), toItem, weekOffset = -1)
+
+        assertEquals(-1, week.weekOffset)
+        assertEquals("May 16 – 22", week.rangeLabel)
+        assertEquals("$138.30", week.weekTotalLabel)
+        assertEquals("$48.30", week.days[2].totalLabel)
+        assertEquals(1, week.days[2].entries.size)
+        assertTrue(week.days.none { it.isToday || it.isFuture })
+        assertTrue(week.days.all { it.pace == null && it.why == null })
+    }
+
+    // REQ-HOME-2 C17 / R14
+    @Test
+    fun oldestWeek_cannotGoPrevious() {
+        val records = listOf(record("p", 4_830, 18), record("t", 6_290, 25))
+
+        assertTrue(buildHomeWeek(records, "$", 800L, at(25), toItem).canGoPrevious)
+        assertFalse(buildHomeWeek(records, "$", 800L, at(25), toItem, weekOffset = -1).canGoPrevious)
+        assertFalse(buildHomeWeek(emptyList(), "$", 800L, at(25), toItem).canGoPrevious)
+    }
+
+    // REQ-HOME-2 R14: a range across two months names both
+    @Test
+    fun rangeLabel_acrossMonths_namesBothMonths() {
+        val week = buildHomeWeek(listOf(record("p", 100, 2)), "$", null, at(2), toItem, weekOffset = -1)
+
+        assertEquals("Apr 25 – May 1", week.rangeLabel)
+    }
+
+    // REQ-HOME-2 C26 / R12: the week is rebuilt from the records, so a deleted entry is gone
+    @Test
+    fun pastWeek_afterDelete_reflectsTheRemainingEntries() {
+        val before = listOf(record("p", 4_830, 18), record("x", 1_000, 18))
+        val after = before.filterNot { it.id.value == "x" }
+
+        assertEquals("$58.30", buildHomeWeek(before, "$", null, at(25), toItem, weekOffset = -1).days[2].totalLabel)
+        assertEquals("$48.30", buildHomeWeek(after, "$", null, at(25), toItem, weekOffset = -1).days[2].totalLabel)
+    }
+
+    // REQ-HOME-2 R18, C28: full → whole units → short form, rounded down
+    @Test
+    fun barValueLabels_shortenFromFullToShortForm() {
+        assertEquals(listOf("$62.90", "$62"), barValueLabels(6_290, "$"))
+        assertEquals(listOf("$8"), barValueLabels(800, "$"))
+        assertEquals(listOf("$1,240.50", "$1,240", "$1.2K"), barValueLabels(124_050, "$"))
+        assertEquals(
+            listOf("$999,999,999.99", "$999,999,999", "$999.9M"),
+            barValueLabels(99_999_999_999, "$"),
+        )
+        assertEquals(listOf("$2,000", "$2K"), barValueLabels(200_000, "$"))
+        assertTrue(barValueLabels(0, "$").isEmpty())
+    }
+
+    // REQ-HOME-2 R16: every day carries its own date for long-press and Journal
+    @Test
+    fun week_daysCarryTheirStartOfDay() {
+        val week = buildHomeWeek(emptyList(), "$", null, at(25), toItem, weekOffset = -1)
+
+        assertEquals(at(18, hour = 0).timeInMillis, week.days[2].dayStartMillis)
+    }
 }

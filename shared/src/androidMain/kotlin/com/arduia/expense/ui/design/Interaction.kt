@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -27,6 +28,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProArtboard
@@ -157,6 +160,32 @@ fun Modifier.proSelectableClickable(
         interactionSource = interactionSource,
         indication = proBoundedRipple(),
     )
+
+/**
+ * [proSelectableClickable] with a long-press: the same bounded ripple and selected semantics, plus
+ * [onLongClick] (with the system long-press haptic). [onLongClickLabel] names the action for
+ * screen readers.
+ */
+@Composable
+fun Modifier.proSelectableLongClickable(
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onLongClickLabel: String?,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    enabled: Boolean = true,
+    role: Role = Role.Tab,
+): Modifier =
+    semantics { this.selected = selected }
+        .combinedClickable(
+            interactionSource = interactionSource,
+            indication = proBoundedRipple(),
+            enabled = enabled,
+            role = role,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
 
 /** [proClickable]'s selected-state counterpart — same press-scale + clip bundle, but selectable. */
 @Composable

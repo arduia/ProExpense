@@ -165,6 +165,13 @@
     <string name="home_this_week">Эта неделя</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · удерживайте, чтобы добавить</string>
+    <string name="home_week_add_on_day">Добавить запись на %1$s</string>
+    <string name="home_week_open_in_journal">Открыть %1$s в журнале</string>
+    <string name="home_week_previous_day">Предыдущий день</string>
+    <string name="home_week_next_day">Следующий день</string>
+    <string name="home_week_previous">Предыдущая неделя</string>
+    <string name="home_week_next">Следующая неделя</string>
     <plurals name="home_entries">
         <item quantity="one">%1$d запись</item>
         <item quantity="few">%1$d записи</item>

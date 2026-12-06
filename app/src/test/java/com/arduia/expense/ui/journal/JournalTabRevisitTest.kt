@@ -24,6 +24,7 @@ import com.arduia.expense.feature.history.RecordSummary
 import com.arduia.expense.feature.history.SummaryPeriod
 import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.entry.HistoryFeatureUi
+import com.arduia.expense.feature.history.entry.JournalTabState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -110,6 +111,56 @@ class JournalTabRevisitTest {
         }
     }
 
+    // REQ-HOME-2 R17 (C21): Home's caption opens Journal filtered to that one day.
+    @Test
+    fun showDay_beforeOpeningJournal_filtersTheFirstPageToThatDay() {
+        val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
+        val testModule =
+            module {
+                single<HistoryRepository> { fakeHistory }
+                single<FinanceRecordRepository> { UnusedFinanceRecordRepository() }
+                factory { LoadJournalPageUseCase(get()) }
+                factory { DeleteRecordUseCase(get()) }
+                factory { UpdateRecordNoteUseCase(get()) }
+            }
+        lateinit var state: JournalTabState
+        val journalVisible = mutableStateOf(false)
+
+        rule.setContent {
+            KoinApplication(application = { modules(testModule) }) {
+                ProExpenseTheme {
+                    state = HistoryFeatureUi.rememberJournalTabState()
+                    if (journalVisible.value) {
+                        HistoryFeatureUi.JournalTab(
+                            state = state,
+                            selectedTab = HomeNavTab.Journal,
+                            onTabSelected = {},
+                            onAddClick = {},
+                            initialSelectedRowId = null,
+                            onEditRecord = {},
+                            categories = emptyList(),
+                            events = emptyList(),
+                            debts = emptyList(),
+                            sharedCosts = emptyList(),
+                        )
+                    }
+                }
+            }
+        }
+        // As Home's caption does: set the day, then switch to the Journal tab.
+        rule.runOnIdle {
+            state.showDay(2022, 5, 24)
+            journalVisible.value = true
+        }
+
+        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
+        // Journal's day filter is the day's UTC midnight (JournalWeek.utcMidnightMillis).
+        val day = MAY_24_2022_UTC_MIDNIGHT
+        assert(fakeHistory.lastFilter?.fromEpochMillis == day && fakeHistory.lastFilter?.toEpochMillis == day) {
+            "Expected Journal filtered to May 24 2022, got ${fakeHistory.lastFilter}"
+        }
+    }
+
     private fun record(
         id: String,
         note: String,
@@ -128,6 +179,8 @@ class JournalTabRevisitTest {
     ) : HistoryRepository {
         var pageLoads = 0
             private set
+        var lastFilter: RecordHistoryFilter? = null
+            private set
         private val signal = MutableStateFlow(RecordChangeSignal(page.size.toLong(), 1L))
 
         override suspend fun getRecords(filter: RecordHistoryFilter): Result<List<FinanceRecord>> = Result.Success(page)
@@ -143,6 +196,7 @@ class JournalTabRevisitTest {
             limit: Int,
         ): Result<List<FinanceRecord>> {
             if (cursor == null) pageLoads++
+            lastFilter = filter
             return Result.Success(page)
         }
 
@@ -173,5 +227,9 @@ class JournalTabRevisitTest {
         override suspend fun existsByCategory(categoryId: CategoryId): Result<Boolean> = error("unused in this test")
 
         override fun observeChangeSignal(): Flow<RecordChangeSignal> = error("unused in this test")
+    }
+
+    private companion object {
+        const val MAY_24_2022_UTC_MIDNIGHT = 1_653_350_400_000L
     }
 }

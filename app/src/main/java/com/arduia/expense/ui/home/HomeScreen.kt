@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -71,6 +72,14 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlin.math.roundToInt
 
+/** Home's hoisted week selection (REQ-HOME-2 R17): the selected cell of the shown week and the card's actions. */
+@Immutable
+data class HomeWeekControl(
+    val selectedIndex: Int,
+    val onSelectDay: (Int) -> Unit,
+    val actions: HomeWeekActions,
+)
+
 private val HomeHeaderTintHeight = 140.dp
 private const val HOME_HEADER_TINT_MID = 0.6f
 
@@ -92,20 +101,33 @@ fun HomeScreenContent(
     onNotificationsClick: () -> Unit = {},
     onRowClick: (ProTransactionRowModel) -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
+    weekControl: HomeWeekControl? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val week = state.week
-    // Keyed by the day's caption, not its index: the week rolls over at midnight and on the first
-    // day of the week, and a saved index would then point at a different day.
+    // Without a hoisted selection (previews, tests) the day is kept here. Keyed by the day's
+    // caption, not its index: the week rolls over at midnight and on the first day of the week,
+    // and a saved index would then point at a different day.
     var selectedCaption by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedIndex =
-        week
-            ?.days
-            ?.indexOfFirst { it.caption == selectedCaption && !it.isFuture }
-            ?.takeIf { it >= 0 } ?: week?.todayIndex ?: 0
+        weekControl?.selectedIndex?.takeIf { week != null && it in week.days.indices }
+            ?: week
+                ?.days
+                ?.indexOfFirst { it.caption == selectedCaption && !it.isFuture }
+                ?.takeIf { it >= 0 } ?: week?.todayIndex ?: 0
     var whyExpandedFor by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedDay = week?.days?.getOrNull(selectedIndex)
     val whyExpanded = selectedDay != null && selectedDay.why != null && whyExpandedFor == selectedDay.caption
+    val onSelectDay: (Int) -> Unit = { index ->
+        if (weekControl != null) weekControl.onSelectDay(index) else week?.let { selectedCaption = it.days[index].caption }
+    }
+    val weekActions =
+        weekControl?.actions ?: HomeWeekActions(
+            onStepDay = { direction ->
+                val target = selectedIndex + direction
+                if (week != null && target in week.days.indices && !week.days[target].isFuture) onSelectDay(target)
+            },
+        )
 
     val header: @Composable () -> Unit = {
         HomeHeaderContent(
@@ -128,15 +150,12 @@ fun HomeScreenContent(
                         HomeWeekCard(
                             week = week,
                             selectedIndex = selectedIndex,
-                            onSelectDay = { index ->
-                                val caption = week.days[index].caption
-                                if (caption != selectedCaption) whyExpandedFor = null
-                                selectedCaption = caption
-                            },
+                            onSelectDay = onSelectDay,
                             whyExpanded = whyExpanded,
                             onToggleWhy = {
                                 whyExpandedFor = if (whyExpanded) null else selectedDay?.caption
                             },
+                            actions = weekActions,
                         )
                     }
                 } else {
@@ -191,7 +210,8 @@ fun HomeScreenContent(
                         day = selectedDay,
                         biggestFirst = whyExpanded,
                         onRowClick = onRowClick,
-                        onAddClick = onLogFirstExpense,
+                        // R9 (Q10): on a selected day with no entries, Add is dated that day.
+                        onAddClick = { if (weekControl != null) weekActions.onAddForDay(selectedIndex) else onLogFirstExpense() },
                         modifier =
                             Modifier
                                 .padding(horizontal = dimens.screenPadding)

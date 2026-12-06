@@ -25,7 +25,7 @@ Audit setting: `default (all gates)` · Requirement: `REQ-HOME-2 (amended R13–
 | S2 Mockup refinement | no (approved at S3) | ✅ | 5 states x light/dark in `design/`; `design/design-report.md`; draft section in `design-system-spec/screens/03-home.md`; deviation check: none; auditor planning pass F1–F10 |
 | S3 Technical solution & mockup review | yes (light) | ✅ approved | option A (extend what exists), TD-HOME-3 ✅ Approved; Q10–Q12 defaults approved; approval: requester message `approved` (2026-12-06); implementation model chosen by the requester (Opus) |
 | S4 Design detail | no | ✅ | 39 stress renders (5 states x 7 variants + 4 longest-amount); 8 annotations ⑧–⑮ on 4 annotated images; 0 open questions; deviation check: none; images promoted to `design-system-spec/screenshots/screens/v2/Home-WeekCard-*` |
-| S5 Implementation | no | ⬜ | |
+| S5 Implementation | no | 🔄 | build plan steps 1–7 done (`:app:compileDevDebugKotlin` RC=0); tests: `HomeWeekNavigationTest`, `HomeDashboardTest` additions, `HomeWeekCardInteractionTest`, C27 wiring, Journal `showDay`, `WeekStepperHeaderBoundsTest`, 8 screenshot tests |
 | S6 Verification | no | ⬜ | |
 | S7 Working feature | yes (manual audit) | ⬜ | |
 
@@ -33,7 +33,7 @@ Audit setting: `default (all gates)` · Requirement: `REQ-HOME-2 (amended R13–
 
 Goal: make the Home "This week" card interactive (REQ-HOME-2 R13–R21): swipe days/weeks, long-press add, value on touch + animation, caption opens Journal.
 Stages 1 and 3 approved; stage 4 design detail done. Now stage 5 implementation (TD-HOME-3 build plan).
-Next: build plan steps 1–8, then stage 6 verification.
+Next: run the targeted tests, record baselines, then stage 6 verification.
 
 ## Gate results
 
@@ -43,8 +43,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | |
 | 2 | Codebase explored | ✅ | callers searched; see TD-HOME-3 impact table |
-| 2.1 | Compose spec skill (spec-driven UI) | 🔄 | spec `03-home.md` interactive week card + annotations ⑧–⑮ final (S4); skill re-read in S5 |
-| 2.25 | Toolchain ready | ⬜ | |
+| 2.1 | Compose spec skill (spec-driven UI) | ✅ | spec `03-home.md` interactive week card + annotations ⑧–⑮ (S4) implemented as binding; previews per state in `HomeWeekCard.kt`, `WeekStepperHeader.kt` |
+| 2.25 | Toolchain ready | ✅ | SDK at `android-sdk/` (SessionStart hook); Maven Central 429 worked around with a container-only mirror (D5) |
 | 2.5 | External APIs confirmed | ✅ | no new dependency; every API already used in the codebase (TD-HOME-3 Assumptions) |
 | 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | UX lens on the S1 sample; auditor planning pass S2 (F1–F10) and S4 (stress, clean); plan = TD-HOME-3 approved |
 | 3.1 | Canvas render-and-compare | ⬜ | |
@@ -72,4 +72,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Stage 5, build plan step 1 (shared header + long-click modifier).
+Stage 5: targeted tests green, record Roborazzi baselines, detekt baselines, commit; then stage 6 `verifyAll`.
