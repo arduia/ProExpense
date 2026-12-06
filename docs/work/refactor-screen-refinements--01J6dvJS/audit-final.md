@@ -3,7 +3,7 @@
 For the manual audit gate. Review: the PR review report (`PR review — refactor/screen-refinements (no PR yet)` artifact) and the files below.
 
 ## What changed for the user
-- Every pushed screen has the same back tile (36dp, 24dp from the edge) and a rule under the header; Notifications no longer has a round back button.
+- Every pushed screen has the same back tile (44dp, 24dp from the edge) and a rule under the header; Notifications no longer has a round back button.
 - System back: tabs go to Home then exit; More steps return to the hub; QuickLog steps back; overlays close first.
 - Reports, Debt, Split, Categories and Add/Edit expense no longer show above the PIN lock.
 

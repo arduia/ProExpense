@@ -25,8 +25,8 @@ Approved by the user: 2026-12-06 — stage 1 (REQ-NAV-1, REQ-UI-1; round Notific
 
 | Decision | Choice | Alternatives rejected and why |
 |----------|--------|-------------------------------|
-| Header geometry | Canvas `VBHeader flat`: 24dp inset, 36dp tile, 1px rule | 22dp (`screenPadding`) as first written in REQ-NAV-1; requirement changed to 24 |
-| Touch target | 36dp tile with the 48dp hit area from Compose's minimum touch target, tested 5dp outside the tile | Padding the tile to 48dp (would grow every header) |
+| Header geometry | Canvas `VBHeader flat`: 24dp inset, 44dp tile (user-chosen, canvas 36), 1px rule | 22dp (`screenPadding`) as first written in REQ-NAV-1; requirement changed to 24 |
+| Touch target | 44dp tile; the 48dp minimum touch target adds 2dp per side, tested 2dp outside | Padding the tile to 48dp (would grow every header) |
 | Back ownership | Header registers `BackHandler`; flows that order back themselves pass `systemBack = false` | One global handler (would fight sheet-first back in Shared Costs) |
 | Padded parents | `outerInset` lets the header bleed out of a parent's padding | Restructuring all nine screens' columns |
 | Row surfaces | Padding modifiers, callers keep fill/border/click | Full surface composables (would force call-site rewrites) |

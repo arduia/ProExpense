@@ -35,7 +35,7 @@ Read from code only (not yet compared on rendered screens):
 | ID | Requirement |
 |----|-------------|
 | R1 | The system shall inset every screen header's leading edge by `screenPadding` and use one shared vertical header padding per header type. |
-| R1a | The system shall draw the back tile 36dp square (touch target 48dp) with the canvas radius, and the flat header's 1px bottom rule, as in the canvas `VBHeader flat`. |
+| R1a | The system shall draw the back tile 44dp square (touch target 48dp; the user chose 8dp larger than the canvas 36dp) with the canvas radius, and the flat header's 1px bottom rule, as in the canvas `VBHeader flat`. |
 | R2 | The system shall inset equivalent rows (option rows, list rows) by one shared horizontal and vertical value per row type, set by the component, not the call site. |
 | R3 | The system shall let a call site change a shared component's inset only through a named parameter; ad-hoc `padding` that moves a header or row off the shared inset shall be removed. |
 | R4 | The system shall define each inset as a theme token (`Dimensions.kt`); components shall use no literal `dp` for these insets. |

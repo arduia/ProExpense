@@ -101,8 +101,8 @@ fun ProFlatHeader(
                 horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // The tile stays 36dp in layout; Compose's built-in 48dp minimum touch target
-                // extends the hit area past it without inflating the header (REQ-UI-1 R1a).
+                // 44dp tile (user decision, wider than the canvas 36dp); the 48dp minimum touch target
+                // adds only 2dp per side without inflating the header (REQ-UI-1 R1a).
                 Box(
                     modifier =
                         Modifier

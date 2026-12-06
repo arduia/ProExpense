@@ -25,7 +25,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-UI-1 R1/R1a: every screen's back tile is the same 36dp tile at the same inset. */
+/** REQ-UI-1 R1/R1a: every screen's back tile is the same 44dp tile at the same inset. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -73,7 +73,7 @@ class ProFlatHeaderBoundsTest {
     }
 
     @Test
-    fun tap_fiveDpOutsideTile_stillInvokesBack() {
+    fun tap_twoDpOutsideTile_stillInvokesBack() {
         var calls = 0
         rule.setContent {
             ProExpenseTheme {
@@ -81,7 +81,7 @@ class ProFlatHeaderBoundsTest {
             }
         }
         rule.onNodeWithContentDescription("back").performTouchInput {
-            click(Offset(-5.dp.toPx(), center.y))
+            click(Offset(-2.dp.toPx(), center.y))
         }
         assertEquals(1, calls)
     }
