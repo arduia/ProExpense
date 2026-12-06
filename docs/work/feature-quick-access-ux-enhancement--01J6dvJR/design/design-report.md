@@ -59,3 +59,11 @@ Verdict: no blocker; no concern left open for the requester.
 | Question | Proposed default |
 |----------|------------------|
 | Rename the "Events" tile to "Goals" as `03-home.md` says? | Out of scope; keep the current "Events" label (strings unchanged). |
+
+## Stage 4 — design detail
+
+**Stress variants (4):** 200 % font (390×844), 130 % font compact (360×640), landscape (844×390), plus the annotated resting state. Results: the title wraps, rows grow (min 64dp), the label may wrap to two lines, the handle and select control keep their size, the sheet content scrolls under the host's height cap and AVAILABLE sits below the fold at 200 %. In the 200 % mock the select control was pushed past the card edge because a label did not wrap — resolved in the spec: the label takes the remaining width and wraps, trailing controls are fixed-size (written into "Stress and edge behaviour").
+**Edge cases:** ten rows in the spec table (edges, cancel, rotation/process death, back while dragging, PIN lock, corrupt prefs, 200 % Home row).
+**Annotations:** 6, on the annotated resting image.
+**Auditor (planning pass on the stress variants):** no blocker; concern fixed (trailing controls must not shrink) — re-rendered, clean. Open questions: none new.
+**Deviation check:** no deviation from the approved mockups. Images promoted to `design-system-spec/screenshots/screens/03a-*.png`.

@@ -1,7 +1,7 @@
 # TD-HOME-2 — Drag-and-drop reorder for the Customize quick access sheet
 
 > **Service:** `app` (Home) · **Requirements:** REQ-HOME-3 · **Screens:** 03a Customize quick access, 03 Home quick-access row
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)* · **Review:** light (UI impact, one module pair, no contract or storage change)
+> **Status:** ✅ Approved (stage 3)  *(→ ✅ Implemented)* · **Review:** light (UI impact, one module pair, no contract or storage change)
 
 ## Scope
 
