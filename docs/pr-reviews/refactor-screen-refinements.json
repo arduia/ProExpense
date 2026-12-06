@@ -441,7 +441,9 @@
     "shared/src/androidMain/res/drawable/ic_chevron_right.xml": {
       "critical": true,
       "review": "autoMirrored: all 13 uses of ChevronRight now point inward in RTL."
-    }
+    },
+    "docs/work/refactor-screen-refinements--01J6dvJS/audit-final.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/verification.md": {}
   },
   "impact": [
     "28 header call sites in 10 modules: the header now owns its padding and bottom rule.",
