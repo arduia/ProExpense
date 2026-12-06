@@ -70,13 +70,14 @@
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-3 / C5-C6",
-        "scenario": "Tap a row to add or hide it",
-        "summary": "Tapping an available row appends it; tapping a visible row hides it.",
+        "id": "REQ-HOME-3 / C5-C6b",
+        "scenario": "Only the select control toggles; row body is inert",
+        "summary": "Tapping the check or + toggles; tapping the row, label or handle never changes the selection.",
         "tests": [
           "QuickAccessOrderTest.toggle_onAvailableTile_appendsItLast",
           "QuickAccessOrderTest.toggle_onVisibleTile_hidesIt",
-          "QuickAccessPickerSheetTest.tapOnVisibleRow_hidesItAndAvailableRowAddsItLast"
+          "QuickAccessPickerSheetTest.tapOnSelectControl_hidesAVisibleRowAndAddsAnAvailableOneLast",
+          "QuickAccessPickerSheetTest.tapOnRowBody_neverChangesTheSelection"
         ],
         "status": "pass"
       },
@@ -107,7 +108,8 @@
         "summary": "Recorded sheet baseline at 200%; rows at least 64dp and equal height, handle 44dp wide.",
         "tests": [
           "QuickAccessScreenshotTest.sheet_font200",
-          "QuickAccessPickerSheetTest.rows_areAtLeast64dpEqualHeightAndHandlesAre44dpWide"
+          "QuickAccessPickerSheetTest.rows_areAtLeast64dpEqualHeightAndHandlesAre44dpWide",
+          "QuickAccessScreenshotTest.sheet_dragging"
         ],
         "status": "pass"
       },
@@ -318,7 +320,11 @@
       "critical": true,
       "review": "Stage 7 now waits for the approve keyword, then cleans up and opens the PR with the report in the same run."
     },
-    ".agents/skills/pipeline/templates/audit-final.md": {}
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {},
+    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/implementation.md": {},
+    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/status.md": {}
   },
   "impact": [
     "ProBottomSheetHost now handles system back for all sheets.",
@@ -328,11 +334,11 @@
   ],
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {
-      "description": "Home quick-access tiles use a larger icon chip."
+      "description": "Larger tile icon chips and a pencil icon beside Customize."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {
       "screen": "Customize quick access",
-      "description": "New sheet: ON HOME rows with drag handle and check, AVAILABLE group."
+      "description": "Hint now points to the check and + controls; row body no longer toggles."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {
       "screen": "Customize quick access",
@@ -349,6 +355,10 @@
     "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {
       "screen": "Customize quick access",
       "description": "200% font scale: rows grow, labels never clip."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {
+      "screen": "Customize quick access",
+      "description": "New state: a row lifted mid-drag, fully visible at both edges."
     }
   }
 }

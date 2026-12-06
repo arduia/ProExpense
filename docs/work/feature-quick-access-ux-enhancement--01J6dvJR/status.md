@@ -17,7 +17,7 @@ last_commit: none
 
 ## Session summary
 
-{{FILL}} 3–6 lines: the goal, what is done, what is in flight, what comes next.
+Manual-audit changes for PR 190: only the check / + control toggles, lifted row no longer clipped, edit icon on Customize, UX description required at stage 3. All done and verified (`verifyAll` RC=0); waiting for approval.
 
 ## Gate results
 
@@ -43,7 +43,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Planned work
 
-- [ ] {{FILL}} one line per work item, in dependency order
+- [x] Amend REQ-HOME-3, spec 03a, TD-HOME-2 · sheet control, viewport, Home icon · tests and baselines · pipeline templates · verifyAll · report
 
 ## Blockers and open questions
 
@@ -51,4 +51,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-{{FILL}} one line: the very next thing to do.
+Wait for the requester's `approved`; then delete this tracker, rebuild the report and push.
