@@ -41,6 +41,10 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
+- **Workflow status follows every change** — a reply that fixes or updates anything (a small fix,
+  a review comment, an enhancement) shows the Workflow status for *that* change: the command run,
+  the new pushed SHA, the feedback fix, and whether the review report was rebuilt, so the PR can be
+  judged for merge without reading back.
 - **Links at the end** — every final reply ends with the Workflow status and a **Links and summary**
   block: the PR review report link, other published documents, and the PR link with a short summary
   of the change (AGENTS.md Step 7.5), so nothing needs scrolling up for.

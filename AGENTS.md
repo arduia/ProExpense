@@ -725,6 +725,15 @@ Rules:
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
+- **Every reply that changed something carries the Workflow status for those changes** — including a
+  small fix or enhancement the user asked for after delivery, a review comment, or a workflow/doc
+  edit. The block describes the latest state, not the original delivery: Step 6 names the command run
+  for *this* change, Push shows the new `origin/<branch>` @ `<short-sha>`, the Feedback fix line names
+  what the user flagged and what changed, and the PR review report line says whether it was rebuilt
+  for the new `HEAD` (rebuild and republish it when the changed-file list or the notes changed). It
+  ends with the Links and summary block. The user reads it to decide whether the PR can be reviewed
+  and merged, so a gate that no longer holds after the change is shown as ⚠️/❌, never carried over
+  from the earlier delivery. A reply that changed nothing says so and may cite the prior block.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
 - **Never** claim Step 6/7 passed without evidence (command output or `git log` / `git status`).
 
