@@ -104,7 +104,7 @@ fun SharedCostsSummaryScreen(
             eyebrow = stringResource(R.string.shared_expenses_eyebrow),
             onBack = onBack,
             backContentDescription = backLabel,
-            modifier = Modifier.padding(vertical = dimens.space14),
+            outerInset = dimens.screenPadding,
             trailing = {
                 if (onMore != null) {
                     Box(

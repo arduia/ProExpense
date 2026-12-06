@@ -79,10 +79,6 @@ fun PinSetupScreen(
             title = stringResource(R.string.pin_setup_appbar),
             onBack = onBack,
             backContentDescription = stringResource(R.string.pin_setup_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         Column(

@@ -141,7 +141,7 @@ fun SharedCostsInputScreen(
                 eyebrow = stringResource(R.string.shared_expenses_eyebrow),
                 onBack = onBack,
                 backContentDescription = stringResource(R.string.shared_back_more),
-                modifier = Modifier.padding(vertical = dimens.space14),
+                outerInset = dimens.screenPadding,
             )
 
             val editAmountDescription = stringResource(R.string.shared_edit_amount_cd)

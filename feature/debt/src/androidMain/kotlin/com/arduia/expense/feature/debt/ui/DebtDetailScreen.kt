@@ -69,10 +69,6 @@ fun DebtDetailScreen(
             title = "",
             onBack = onBack,
             backContentDescription = backLabel,
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
             trailing = {
                 Box(
                     modifier = Modifier.proIconClickable(onClick = onMore),

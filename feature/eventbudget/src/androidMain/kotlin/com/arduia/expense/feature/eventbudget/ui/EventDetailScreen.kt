@@ -75,10 +75,6 @@ fun EventDetailScreen(
             title = "",
             onBack = onBack,
             backContentDescription = stringResource(R.string.events_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.space12)
-                    .padding(vertical = dimens.space14),
             trailing = {
                 Box(
                     modifier = Modifier.proIconClickable(onClick = onMore),

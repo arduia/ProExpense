@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -8,27 +9,56 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
+private const val TITLE_MAX_LINES = 2
+
+private fun Modifier.bleedHorizontally(inset: Dp): Modifier =
+    if (inset == 0.dp) {
+        this
+    } else {
+        layout { measurable, constraints ->
+            val extra = inset.roundToPx() * 2
+            val placeable =
+                measurable.measure(
+                    constraints.copy(
+                        minWidth = constraints.minWidth + extra,
+                        maxWidth = constraints.maxWidth + extra,
+                    ),
+                )
+            layout(constraints.maxWidth, placeable.height) { placeable.placeRelative(-extra / 2, 0) }
+        }
+    }
+
 /**
- * Flat (non-gradient) sub-screen header — back button + eyebrow/title stack + optional trailing
- * slot, directly on [ProColors.paper]. Matches the Blue Banking canvas's `VBHeader flat` variant,
- * used by every pushed screen that isn't one of the four bottom-nav tabs (which use
- * [ProGradientHeader] instead).
+ * Flat (non-gradient) sub-screen header — back tile + eyebrow/title stack + optional trailing
+ * slot, directly on [ProColors.paper]. Matches the Blue Banking canvas's `VBHeader flat` variant
+ * (spec: design-system-spec/components/flat-header.md), used by every pushed screen that isn't
+ * one of the four bottom-nav tabs (which use [ProGradientHeader] instead).
+ *
+ * The header owns its own insets and bottom rule, so callers place it edge to edge (below the
+ * status bar) and must not pad it. It is also the one place system back is wired to [onBack]
+ * (REQ-NAV-1 R3); a flow that orders back itself passes `systemBack = false`.
  */
 @Composable
 fun ProFlatHeader(
@@ -41,34 +71,42 @@ fun ProFlatHeader(
     // announce that destination — see SharedCostsSummaryScreen — since the icon alone can't.
     backContentDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
-    // Spec 16 (Notifications) draws a 40dp circle instead of the default rounded tile.
-    roundBackButton: Boolean = false,
+    systemBack: Boolean = true,
+    // Horizontal padding of a parent that still wraps the header: the header bleeds back out
+    // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge.
+    outerInset: Dp = 0.dp,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val backShape = if (roundBackButton) CircleShape else ProExpenseTheme.shapes.tile
+    val backShape = ProExpenseTheme.shapes.tileSmall
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
+    if (systemBack) BackHandler(onBack = onBack)
+
+    Column(modifier = modifier.fillMaxWidth().bleedHorizontally(outerInset)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = dimens.headerPadding,
+                        end = dimens.headerPadding,
+                        top = dimens.headerPaddingTop,
+                        bottom = dimens.headerPaddingBottom,
+                    ),
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // The tile stays 36dp in layout; Compose's built-in 48dp minimum touch target
+                // extends the hit area past it without inflating the header (REQ-UI-1 R1a).
                 Box(
-                    // Background/border/ripple share one node, in that paint order, so the
-                    // ripple renders on top of the tile fill instead of being hidden underneath
-                    // a separate opaque child Box (the previous nesting only let the ripple show
-                    // through the ~6dp margin outside the tile, not across its visible surface).
                     modifier =
                         Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(if (roundBackButton) dimens.backButtonRound else dimens.buttonSmallHeight)
+                            .size(dimens.backTileSize)
                             .clip(backShape)
                             .background(colors.surface)
                             .border(BorderStroke(1.dp, colors.line), backShape)
@@ -79,19 +117,26 @@ fun ProFlatHeader(
                         glyph = ProIconGlyph.Back,
                         contentDescription = backContentDescription ?: stringResource(R.string.back),
                         tint = colors.onSurfaceVariant,
-                        size = dimens.iconInline,
+                        size = dimens.backTileIcon,
                     )
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     if (eyebrow != null) {
                         Text(text = eyebrow, style = typography.eyebrow, color = colors.onSurfaceMuted)
                     }
-                    Text(text = title, style = typography.sheetTitle, color = colors.onSurface)
+                    Text(
+                        text = title,
+                        style = typography.sheetTitle,
+                        color = colors.onSurface,
+                        maxLines = TITLE_MAX_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
+                trailing?.invoke()
             }
-            trailing?.invoke()
+            content?.invoke()
         }
-        content?.invoke()
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.line))
     }
 }
 
@@ -128,18 +173,36 @@ private fun ProFlatHeaderDarkPreview() {
 }
 
 @Preview(
-    name = "ProFlatHeader — round back button",
+    name = "ProFlatHeader — long title, trailing pill",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     showBackground = true,
 )
 @Composable
-private fun ProFlatHeaderRoundBackPreview() {
+private fun ProFlatHeaderLongTitlePreview() {
     ProExpenseTheme {
         ProFlatHeader(
-            title = "Notifications",
-            eyebrow = "Home",
+            title = "Weekend trip to the mountains with the whole extended family",
+            eyebrow = "Budget tracker",
             onBack = {},
-            roundBackButton = true,
+            trailing = { Text(text = "Closed", style = ProExpenseTheme.typography.eyebrow) },
         )
+    }
+}
+
+@Preview(
+    name = "ProFlatHeader — RTL",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProFlatHeaderRtlPreview() {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        ProExpenseTheme {
+            ProFlatHeader(
+                title = "Debt",
+                eyebrow = "Loans & IOUs",
+                onBack = {},
+            )
+        }
     }
 }

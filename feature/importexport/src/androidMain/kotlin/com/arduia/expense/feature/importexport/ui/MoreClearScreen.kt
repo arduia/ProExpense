@@ -52,10 +52,6 @@ fun MoreClearScreen(
             eyebrow = stringResource(R.string.more_clear_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.more_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         Column(

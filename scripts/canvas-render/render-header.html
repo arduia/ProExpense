@@ -10,8 +10,15 @@
 const theme = new URLSearchParams(location.search).get('theme') || 'light';
 const C = theme === 'dark' ? D : L; const { VBHeader, VBSheet } = C;
 const TH = theme === 'dark' ? VBDark : VB;
-function Demo() { return (<div style={{ width: 390, background: TH.paper }}>
-  <VBHeader flat eyebrow="Loans &amp; IOUs" title="Debt" />
+const q = new URLSearchParams(location.search);
+const variant = q.get('variant') || 'default';
+const W = variant === 'narrow' ? 320 : variant === 'landscape' ? 780 : 390;
+const zoom = variant === 'font130' ? 1.3 : variant === 'font200' ? 2 : 1;
+const long = 'Weekend trip to the mountains with the whole extended family';
+function Demo() { return (<div dir={variant === 'rtl' ? 'rtl' : 'ltr'} style={{ width: W, background: TH.paper, zoom: 1 }}>
+  <div style={{ fontSize: 16 * zoom }}>
+  <VBHeader flat eyebrow="Loans &amp; IOUs" title={variant === 'long' || variant === 'font200' ? long : 'Debt'} />
+  </div>
   <div style={{ height: 24 }} />
   <VBHeader flat eyebrow="Budget tracker" title="Birthday party" right={<span style={{ fontSize: 11, padding: '4px 9px', border: '1px solid #ccc', borderRadius: 99 }}>Closed</span>} />
   <div style={{ height: 24 }} /></div>); }

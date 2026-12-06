@@ -85,8 +85,7 @@ fun NotificationsScreen(
             eyebrow = stringResource(R.string.home),
             onBack = onBack,
             backContentDescription = stringResource(R.string.notifications_back_to_home),
-            roundBackButton = true,
-            modifier = Modifier.padding(vertical = dimens.space14),
+            outerInset = dimens.screenPadding,
         )
         if (groups.isEmpty()) {
             NotificationsEmptyState(

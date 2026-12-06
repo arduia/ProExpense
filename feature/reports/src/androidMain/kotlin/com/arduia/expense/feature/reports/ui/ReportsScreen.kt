@@ -84,10 +84,6 @@ fun ReportsScreen(
             eyebrow = stringResource(R.string.reports_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.reports_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         // Global empty (never logged anything, ever) has no periods to switch between, so the

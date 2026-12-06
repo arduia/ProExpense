@@ -38,6 +38,7 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.material3)
             api(libs.compose.ui.tooling.preview)
+            implementation(libs.androidx.activity.compose)
         }
         val androidUnitTest by getting {
             dependencies {

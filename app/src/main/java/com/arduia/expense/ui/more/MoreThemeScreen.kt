@@ -70,7 +70,7 @@ fun MoreThemeScreen(
             ProFlatHeader(
                 title = stringResource(R.string.more_theme_title),
                 onBack = onBack,
-                modifier = Modifier.padding(vertical = dimens.space14),
+                outerInset = dimens.screenPadding,
             )
 
             Column(

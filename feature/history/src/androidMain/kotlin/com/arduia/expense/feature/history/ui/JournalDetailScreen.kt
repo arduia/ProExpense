@@ -67,10 +67,6 @@ fun JournalDetailScreen(
             title = "",
             onBack = onBack,
             backContentDescription = stringResource(R.string.journal_detail_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
             trailing = {
                 Box(
                     modifier = Modifier.proIconClickable(onClick = onActions),

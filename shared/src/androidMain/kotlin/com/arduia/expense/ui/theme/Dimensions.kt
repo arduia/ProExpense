@@ -52,7 +52,11 @@ data class ProDimens(
     val buttonOutlinedHeight: Dp,
     val buttonSmallHeight: Dp,
     /** Round back button some flat headers use (Notifications, spec 16). */
-    val backButtonRound: Dp,
+    val backTileSize: Dp,
+    val backTileIcon: Dp,
+    val headerPadding: Dp,
+    val headerPaddingTop: Dp,
+    val headerPaddingBottom: Dp,
     val buttonSm: ProButtonSize,
     val buttonMd: ProButtonSize,
     val buttonLg: ProButtonSize,
@@ -131,7 +135,11 @@ val ProDefaultDimens =
         buttonFilledHeight = 52.dp,
         buttonOutlinedHeight = 48.dp,
         buttonSmallHeight = 48.dp,
-        backButtonRound = 48.dp,
+        backTileSize = 36.dp,
+        backTileIcon = 17.dp,
+        headerPadding = 24.dp,
+        headerPaddingTop = 16.dp,
+        headerPaddingBottom = 20.dp,
         buttonSm =
             ProButtonSize(
                 height = 36.dp,

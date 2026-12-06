@@ -87,10 +87,6 @@ fun CategoryListScreen(
             eyebrow = stringResource(R.string.categories_eyebrow),
             onBack = onBack,
             backContentDescription = stringResource(R.string.categories_back),
-            modifier =
-                Modifier
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(vertical = dimens.space14),
         )
 
         val defaults = state.categories.filter { !it.isCustom }

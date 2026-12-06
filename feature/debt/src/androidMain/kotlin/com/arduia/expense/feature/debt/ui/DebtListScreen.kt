@@ -71,7 +71,6 @@ fun DebtListScreen(
             title = stringResource(R.string.debt_title),
             eyebrow = stringResource(R.string.debt_eyebrow),
             onBack = onBack,
-            modifier = Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space14),
             trailing = {
                 Box(
                     modifier =

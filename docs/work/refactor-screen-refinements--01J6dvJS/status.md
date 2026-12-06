@@ -29,7 +29,7 @@ Audit setting: default (all) · Requirements: REQ-NAV-1, REQ-UI-1
 | S2 Mockup refinement | no | ✅ | design/design-report.md, canvas header renders light/dark, auditor planning pass run, no deviation |
 | S3 Technical solution & mockup review | yes | ✅ approved (option A; lock-gating overlays = separate fix; ProTopBar/DetailFieldCard unchanged) | docs/technical_designs/app-shell/TD-NAV-1.md (full review, option A); audit-stage-3.md |
 | S4 Design detail | no | ✅ | 4 stress variants, 6 annotations (`components/flat-header.md`), 1 open question, no deviation, images promoted |
-| S5 Implementation | no | ⬜ | |
+| S5 Implementation | no | 🔄 | WIP: tokens, ProFlatHeader, 24 call sites restructured; UNVERIFIED (not compiled: Maven 429). Remaining: back handlers, row surfaces, tests |
 | S6 Verification | no | ⬜ | |
 | S7 Working feature | yes | ⬜ | |
 
@@ -66,4 +66,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Stage 5: tokens + ProFlatHeader first, tests first (toolchain check, `compose-product-auditor` etc. at stage 6).
+Stage 5 WIP pushed unverified: compile, then back handlers/row surfaces/tests. Original note: tokens + ProFlatHeader first, tests first (toolchain check, `compose-product-auditor` etc. at stage 6).
