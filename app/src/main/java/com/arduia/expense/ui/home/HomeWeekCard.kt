@@ -378,9 +378,18 @@ private fun HomeWeekBar(
         }
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    // Only a bar that reported a hold reports its release, so its first run cannot clear another
+    // day's label.
+    var reportedHeld by remember { mutableStateOf(false) }
     LaunchedEffect(pressed) {
-        if (pressed) delay(HOLD_LABEL_DELAY_MILLIS)
-        onHeld(pressed)
+        if (pressed) {
+            delay(HOLD_LABEL_DELAY_MILLIS)
+            reportedHeld = true
+            onHeld(true)
+        } else if (reportedHeld) {
+            reportedHeld = false
+            onHeld(false)
+        }
     }
     val tintSpec = tween<Color>(if (reduceMotion) 0 else ProExpenseTheme.motion.fadeDurationMillis)
     val cellColor by animateColorAsState(if (selected) colors.primaryTint else colors.surface, tintSpec)
