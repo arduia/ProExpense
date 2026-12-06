@@ -45,6 +45,7 @@ fun DateRangePickerScreen(
     initialEndEpochMillis: Long?,
     onApply: (start: Long, end: Long) -> Unit,
     onDismiss: () -> Unit,
+    initialDisplayedMonthEpochMillis: Long? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -55,6 +56,7 @@ fun DateRangePickerScreen(
             rememberDateRangePickerState(
                 initialSelectedStartDateMillis = initialStartEpochMillis,
                 initialSelectedEndDateMillis = initialEndEpochMillis,
+                initialDisplayedMonthMillis = initialDisplayedMonthEpochMillis ?: initialStartEpochMillis,
             )
         }
     val start = rangeState.selectedStartDateMillis
@@ -191,6 +193,7 @@ private fun DateRangePickerScreenEmptyPreview() {
             initialEndEpochMillis = null,
             onApply = { _, _ -> },
             onDismiss = {},
+            initialDisplayedMonthEpochMillis = PREVIEW_DISPLAYED_MONTH_MILLIS,
         )
     }
 }
@@ -214,3 +217,6 @@ private fun DateRangePickerScreenSetPreview() {
         )
     }
 }
+
+// A fixed month (May 2024) keeps the empty preview free of the real "today" ring.
+private const val PREVIEW_DISPLAYED_MONTH_MILLIS = 1_716_600_000_000L

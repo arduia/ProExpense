@@ -5,11 +5,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -238,6 +240,26 @@ class HomeWeekCardInteractionTest {
     }
 
     @Test
+    fun thisWeekPill_acceptsATapOutsideThePill_on48dpTarget_R21() {
+        render(week = previewHomeWeekPast, selectedIndex = 2)
+
+        rule.onNodeWithText("This week").performTouchInput {
+            // 20dp below the centre: outside the ~32dp pill, inside the 48dp target.
+            click(Offset(center.x, center.y + OUTSIDE_PILL_DP.dp.toPx()))
+        }
+
+        assertEquals(1, backToThisWeek)
+    }
+
+    @Test
+    fun valueLabel_isNotReadTwice_R21() {
+        render()
+
+        // The selected bar announces "Wed · May 25, $62.90"; the label over it stays silent.
+        rule.onNodeWithText(previewHomeWeek.days[previewHomeWeek.todayIndex].totalLabel).assertDoesNotExist()
+    }
+
+    @Test
     fun oldestWeek_previousIsDisabled_C17() {
         render(week = previewHomeWeekOldestEmpty, selectedIndex = 6)
 
@@ -258,5 +280,6 @@ class HomeWeekCardInteractionTest {
     private companion object {
         const val HOLD_BEFORE_LABEL_MILLIS = 60L
         const val HOLD_PAST_LABEL_MILLIS = 120L
+        const val OUTSIDE_PILL_DP = 20
     }
 }

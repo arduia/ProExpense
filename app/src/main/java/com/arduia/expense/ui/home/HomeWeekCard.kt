@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -187,6 +188,8 @@ private fun HomeWeekHeader(
                     color = colors.primaryText,
                     modifier =
                         Modifier
+                            // 48dp touch target around the pill; the pill and its ripple keep their size.
+                            .minimumInteractiveComponentSize()
                             .clip(ProExpenseTheme.shapes.chip)
                             .background(colors.primaryTint)
                             .proClickable(
@@ -320,7 +323,14 @@ private fun HomeWeekValueLabel(
             }
         Layout(
             content = {
-                Text(text = value ?: " ", style = style, color = colors.primaryText, maxLines = 1)
+                // The selected bar already announces its value; read it once.
+                Text(
+                    text = value ?: " ",
+                    style = style,
+                    color = colors.primaryText,
+                    maxLines = 1,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
                 if (bubble != null) {
                     Text(
                         text = bubble,
