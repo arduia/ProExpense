@@ -165,7 +165,7 @@ class QuickAccessPickerSheetTest {
     @Test
     fun rows_areAtLeast64dpEqualHeightAndHandlesAre44dpWide() { // R4, R8 same-role measurement
         val tiles = listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events)
-        val heights = tiles.map { rule.onNodeWithTag(quickAccessRowTag(it)).getUnclippedBoundsInRoot().height }
+        val heights = tiles.map { rule.onNodeWithTag(quickAccessRowTag(it)).getUnclippedBoundsInRoot().let { r -> r.bottom - r.top } }
 
         tiles.forEach { rule.onNodeWithTag(quickAccessRowTag(it)).assertHeightIsAtLeast(64.dp) }
         assertEquals(1, heights.distinct().size)
