@@ -53,7 +53,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 7 | Pushed | ✅ | origin/refactor/screen-refinements |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ✅ | notes committed, published as artifact `PR review — refactor/screen-refinements (no PR yet)` (174 files, 23 critical, 7 open concerns, 9 auto-resolved), single-file page with inlined images |
 | 7.5 | Close-out reported | ✅ | close-out reported |
-| 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
+| 8 | Retrospective (only if large change and a gate was missed) | ⏭️ | not triggered: no gate was missed |
 
 ## Planned work
 
