@@ -1,0 +1,372 @@
+{
+  "title": "refactor/screen-refinements",
+  "summary": "One shared flat header (36dp tile, canvas geometry, bottom rule) replaces the per-screen back controls, and system back now follows the on-screen back action: non-Home tabs go to Home, More sub-steps to the hub, QuickLog steps back one. Option rows share one inset. Implements REQ-NAV-1 and REQ-UI-1 (TD-NAV-1, option A); 86 screenshot baselines re-recorded.",
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The tab back handler is composed only in the unlocked branch and PIN entry keeps no back; back cannot reach content behind the lock. The older gap (Reports/Debt/Split/Categories/QuickLog overlays not behind the lock) is untouched and still open."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "Adds androidx.activity.compose (already in the version catalog and used by history/sharedcost) to shared and feature:logging; no new artifact."
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "REQ-NAV-1 / C1",
+        "scenario": "Back tile at the same place on every pushed screen",
+        "summary": "Tile size and left inset are equal with and without an eyebrow; 24dp inset per canvas (requirement text says 22).",
+        "tests": [
+          "ProFlatHeaderBoundsTest.backTile_sameSizeAndInset_withAndWithoutEyebrow"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-NAV-1 / C1 (touch)",
+        "scenario": "Touch target around the tile",
+        "summary": "A tap 5dp outside the 36dp tile still triggers back.",
+        "tests": [
+          "ProFlatHeaderBoundsTest.tap_fiveDpOutsideTile_stillInvokesBack",
+          "ProFlatHeaderBoundsTest.tap_onTile_invokesBack_once"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-NAV-1 / C3",
+        "scenario": "System back equals the on-screen back",
+        "summary": "System back runs the header action; a flow that owns back overrides it with systemBack = false; nested step then tab then Home order on a model host.",
+        "tests": [
+          "BackNavigationTest.systemBack_onHeaderScreen_runsHeaderBack",
+          "BackNavigationTest.systemBack_whenHeaderDefers_flowHandlerOwnsBack",
+          "BackNavigationTest.nestedStep_backGoesToParent_thenTab_thenHome"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-NAV-1 / C2",
+        "scenario": "More > Language > system back returns to the hub",
+        "summary": "MoreFlow handler is implemented but no test drives MoreFlow.",
+        "tests": [
+          ""
+        ],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-NAV-1 / C4",
+        "scenario": "Reports overlay > system back returns to Home",
+        "summary": "No test of the real overlay wiring.",
+        "tests": [
+          ""
+        ],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-NAV-1 / C5",
+        "scenario": "Budget tab > back to Home, second back exits",
+        "summary": "Implemented in ExpenseApp; only the model host test covers it, no device run.",
+        "tests": [
+          ""
+        ],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-NAV-1 / C7",
+        "scenario": "PIN entry has no back",
+        "summary": "Tab handler is only composed when unlocked; not asserted by a test.",
+        "tests": [
+          ""
+        ],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-UI-1 / R1a",
+        "scenario": "2-line title cap",
+        "summary": "A 150-character title stops at two lines.",
+        "tests": [
+          "ProFlatHeaderBoundsTest.longTitle_isCappedAtTwoLines"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-1 / C2",
+        "scenario": "Option rows share one inset",
+        "summary": "proOptionRowPadding gives 14dp horizontal and 12dp vertical; only partly adopted.",
+        "tests": [
+          "RowInsetsTest.optionRow_insets14Horizontal12Vertical"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-1 / C3",
+        "scenario": "List rows share one inset",
+        "summary": "proListRowPadding is tested but not used by any screen.",
+        "tests": [
+          "RowInsetsTest.listRow_insets16Horizontal"
+        ],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-UI-1 / C5",
+        "scenario": "Only intended baselines change",
+        "summary": "verifyAll exits 0 with 86 re-recorded baselines; 5 sampled by eye.",
+        "tests": [
+          "verifyAll (verifyRoborazziDevDebug)"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check the tab BackHandler is composed before the overlays (so they win), only when unlocked, and that Home is the only exit.",
+      "concerns": [
+        "The handler is covered only by a model host in BackNavigationTest, not by a test of the real ExpenseApp or a device run (REQ-NAV-1 C5).",
+        "No @Preview in this file; it had none on the base branch either."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreBudgetScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreDefaultCategoryScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "critical": true,
+      "review": "Back from any More step returns to the hub; check steps with their own back (Reports, Categories) still win.",
+      "concerns": [
+        "No test drives MoreFlow itself (REQ-NAV-1 C2)."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreLanguageScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreThemeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationsScreen.kt": {
+      "review": "Round back button replaced by the common tile; approved at stage 1."
+    },
+    "app/src/test/java/com/arduia/expense/ui/design/BackNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/ProFlatHeaderBoundsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/RowInsetsTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.categories.CategoryListScreenshotTest.cat_actions.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.categories.CategoryListScreenshotTest.cat_edit.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.categories.CategoryListScreenshotTest.categories.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.categories.CategoryListScreenshotTest.categories_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.categories.CategoryListScreenshotTest.edge_cat_dup.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_add.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_lent.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_lent_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_lent_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_owe.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_owe_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.edge_debt_conflict.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.edge_debt_settled.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.edge_debt_settled_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_picker_empty_clearable.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_actions.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_set.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_clear.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_clear_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_currency.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_currency_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_default_category.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_default_category_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_export.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_export_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_export_json_format.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_export_password_set.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_import_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_import_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_import_error.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_import_locked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_import_picked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_language.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_language_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_theme.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_theme_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.notifications_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.notifications_empty_light.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.notifications_populated_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.notifications_populated_font_scale_200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.notifications.NotificationsScreenshotTest.notifications_populated_light.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.edge_pin_mismatch.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.edge_pin_recovery.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.edge_pin_verify_disable.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.edge_pin_verify_disable_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_security.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_set_revealed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup_revealed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_all_periods_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_other_rollup.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_period_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_unc.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_monthly.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_monthly_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_limits.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_zero.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_history.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_history_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input_confirmed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_custom.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_saved.png": {},
+    "design-system-spec/components/flat-header.md": {},
+    "design-system-spec/screens/16-notifications.md": {},
+    "design-system-spec/screenshots/screens/flat-header-dark.png": {},
+    "design-system-spec/screenshots/screens/flat-header-landscape.png": {},
+    "design-system-spec/screenshots/screens/flat-header-light.png": {},
+    "design-system-spec/screenshots/screens/flat-header-long.png": {},
+    "design-system-spec/screenshots/screens/flat-header-narrow.png": {},
+    "design-system-spec/screenshots/screens/flat-header-rtl.png": {},
+    "docs/product_requirements/app-shell/REQ-NAV-1.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-1.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-NAV-1.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/audit-stage-1.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/audit-stage-3.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-dark.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-landscape.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-light.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-long.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-narrow.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/canvas-flat-header-rtl.png": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/design/design-report.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/implementation.md": {},
+    "docs/work/refactor-screen-refinements--01J6dvJS/status.md": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinEntryScreen.kt": {
+      "critical": true,
+      "review": "PIN entry must stay free of back (R7); header is shown only when onBack is non-null."
+    },
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinRecoveryScreen.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSecurityQuestionScreen.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSetPinScreen.kt": {},
+    "feature/auth/src/androidMain/kotlin/com/arduia/expense/feature/auth/ui/PinSetupScreen.kt": {},
+    "feature/categories/src/androidMain/kotlin/com/arduia/expense/feature/categories/ui/CategoryListScreen.kt": {},
+    "feature/currency/src/androidMain/kotlin/com/arduia/expense/feature/currency/ui/MoreCurrencyScreen.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtDetailScreen.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtListScreen.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventDetailScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreClearScreen.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreExportScreen.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreImportScreen.kt": {},
+    "feature/logging/build.gradle.kts": {
+      "critical": true,
+      "review": "Adds androidx.activity.compose for the QuickLog BackHandler (not listed in TD-NAV-1)."
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {
+      "critical": true,
+      "review": "Back on Details goes to Amount, on Amount or the draft prompt dismisses; check the draft is kept.",
+      "concerns": [
+        "Draft retention on back is not asserted by a test."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsFlow.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsHistoryScreen.kt": {
+      "critical": true,
+      "review": "systemBack = false so SharedCostsFlow's sheet-first back order is kept; check the header tap and system back agree."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsInputScreen.kt": {
+      "critical": true,
+      "review": "systemBack = false so SharedCostsFlow's sheet-first back order is kept; check the header tap and system back agree."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {
+      "critical": true,
+      "review": "systemBack = false so SharedCostsFlow's sheet-first back order is kept; check the header tap and system back agree."
+    },
+    "scripts/canvas-render/render-header.html": {},
+    "shared/build.gradle.kts": {
+      "critical": true,
+      "review": "Adds androidx.activity.compose to shared (not listed in TD-NAV-1)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only FlatHeader entries changed (new signature and previews); confirm nothing else was whitelisted."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Same FlatHeader-only change as the debug baseline."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "critical": true,
+      "review": "Shared by 28 screens: tile 36dp, inset 24dp, 2-line title cap, bottom rule, RTL mirror, BackHandler, outerInset bleed.",
+      "concerns": [
+        "Header inset is 24dp (canvas) while REQ-NAV-1 R1/C1 says 22dp and body content sits at 22dp, so the tile edge is 2dp off the body edge. Needs a decision: align the header to 22 or update the requirement.",
+        "Content sits only 12-16px under the header rule on Split, Budget and Language; tight but consistent."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ListRows.kt": {
+      "critical": true,
+      "review": "proOptionRowPadding changes the More hub row from 14 to 12dp vertical.",
+      "concerns": [
+        "proListRowPadding is defined and tested but no screen uses it, so REQ-UI-1 R2/C3 (list rows) is not met.",
+        "Option-row padding is adopted only in the More hub, Language and Theme rows; Debt add sheet and PIN setup rows (C2) are not migrated.",
+        "No @Preview in this file; it had none on the base branch either."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "New header and back-tile tokens replace backButtonRound; used beyond this PR."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {},
+    "shared/src/androidMain/res/drawable/ic_back.xml": {
+      "critical": true,
+      "review": "autoMirrored=true flips the back glyph in RTL for every other use of ic_back too.",
+      "concerns": [
+        "Other users of ProIconGlyph.Back (ProTopBar, DetailFieldCard, onboarding) now also mirror in RTL; not visually checked."
+      ]
+    },
+    "app/src/test/screenshots/*.png": {
+      "critical": true,
+      "review": "86 baselines re-recorded for the header, rule and row insets; 5 sampled by eye plus a 200% font render, the rest are not individually reviewed."
+    }
+  },
+  "impact": [
+    "Every screen with a pushed header (28 call sites in 10 modules) changes layout slightly: header owns its padding and bottom rule.",
+    "System back behaviour changes app-wide for tabs, More and QuickLog; flows that own back (Shared Costs) opt out with systemBack = false."
+  ],
+  "screens": {
+    "app/src/test/screenshots/*.png": {
+      "description": "Back control is the shared 36dp tile with a bottom rule under the header; option rows slightly tighter."
+    }
+  }
+}
