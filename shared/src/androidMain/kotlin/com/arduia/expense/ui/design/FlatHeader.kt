@@ -140,6 +140,35 @@ fun ProFlatHeader(
     }
 }
 
+/** Header trailing action: same tile as the back control, with the more glyph (REQ-UI-1 R1). */
+@Composable
+fun ProHeaderMenuButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.tileSmall
+    Box(
+        modifier =
+            modifier
+                .size(dimens.backTileSize)
+                .clip(shape)
+                .background(colors.surface)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .proRippleClickable(onClick = onClick, role = Role.Button),
+        contentAlignment = Alignment.Center,
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.More,
+            contentDescription = contentDescription,
+            tint = colors.onSurfaceVariant,
+            size = dimens.backTileIcon,
+        )
+    }
+}
+
 @Preview(
     name = "ProFlatHeader",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
@@ -204,5 +233,21 @@ private fun ProFlatHeaderRtlPreview() {
                 onBack = {},
             )
         }
+    }
+}
+
+@Preview(
+    name = "ProFlatHeader — menu button",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProFlatHeaderMenuPreview() {
+    ProExpenseTheme {
+        ProFlatHeader(
+            title = "",
+            onBack = {},
+            trailing = { ProHeaderMenuButton(onClick = {}, contentDescription = "More") },
+        )
     }
 }

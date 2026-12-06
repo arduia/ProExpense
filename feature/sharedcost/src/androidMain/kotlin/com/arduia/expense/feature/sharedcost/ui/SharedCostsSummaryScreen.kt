@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,10 +37,8 @@ import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProTextAction
-import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -108,27 +105,10 @@ fun SharedCostsSummaryScreen(
             outerInset = dimens.screenPadding,
             trailing = {
                 if (onMore != null) {
-                    Box(
-                        modifier = Modifier.proIconClickable(onClick = onMore),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(dimens.buttonSmallHeight)
-                                    .clip(ProExpenseTheme.shapes.tile)
-                                    .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.tile)
-                                    .background(colors.surface),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            ProIcon(
-                                glyph = ProIconGlyph.More,
-                                contentDescription = stringResource(R.string.shared_more_action),
-                                tint = colors.onSurfaceVariant,
-                                size = dimens.iconInline,
-                            )
-                        }
-                    }
+                    ProHeaderMenuButton(
+                        onClick = onMore,
+                        contentDescription = stringResource(R.string.shared_more_action),
+                    )
                 }
             },
         )

@@ -87,6 +87,22 @@ class ProFlatHeaderBoundsTest {
     }
 
     @Test
+    fun menuButton_tap_invokesOnClick_once() {
+        var calls = 0
+        rule.setContent {
+            ProExpenseTheme {
+                ProFlatHeader(
+                    title = "T",
+                    onBack = {},
+                    trailing = { ProHeaderMenuButton(onClick = { calls++ }, contentDescription = "menu") },
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("menu").performClick()
+        assertEquals(1, calls)
+    }
+
+    @Test
     fun longTitle_isCappedAtTwoLines() {
         rule.setContent {
             ProExpenseTheme {
