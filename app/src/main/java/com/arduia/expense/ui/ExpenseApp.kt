@@ -787,7 +787,9 @@ fun ExpenseApp(
                         quickAccessVisible = updated
                         QuickAccessPrefs.save(context, updated)
                     },
-                    onReorder = { from, to -> quickAccessVisible = QuickAccessOrder.move(quickAccessVisible, from, to) },
+                    onReorder = { from, to ->
+                        quickAccessVisible = QuickAccessOrder.move(quickAccessVisible, from, to)
+                    },
                     onReorderFinished = { committed ->
                         if (committed) {
                             QuickAccessPrefs.save(context, quickAccessVisible)

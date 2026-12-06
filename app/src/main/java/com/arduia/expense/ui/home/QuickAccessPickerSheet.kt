@@ -48,9 +48,9 @@ import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.ReorderState
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.design.reorderGesture
 import com.arduia.expense.ui.design.reorderItem
-import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -79,7 +79,10 @@ fun QuickAccessPickerSheetContent(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val reorderState = rememberReorderState()
-    val actions = remember(onToggle, onReorder, onReorderFinished) { RowActions(onToggle, onReorder, onReorderFinished) }
+    val actions =
+        remember(onToggle, onReorder, onReorderFinished) {
+            RowActions(onToggle, onReorder, onReorderFinished)
+        }
     val available = QuickAccessOrder.hidden(order)
 
     Column(
@@ -177,8 +180,7 @@ private fun VisibleRow(
                     shape = shape,
                     role = Role.Switch,
                     scaleOnPress = false,
-                )
-                .reorderGesture(
+                ).reorderGesture(
                     state = reorderState,
                     index = index,
                     count = position.count,
@@ -377,7 +379,9 @@ private fun QuickAccessSheetPreviewHost(order: List<QuickAccessTileType>) {
 )
 @Composable
 private fun QuickAccessPickerSheetPreview() {
-    QuickAccessSheetPreviewHost(listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events))
+    QuickAccessSheetPreviewHost(
+        listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events),
+    )
 }
 
 @Preview(

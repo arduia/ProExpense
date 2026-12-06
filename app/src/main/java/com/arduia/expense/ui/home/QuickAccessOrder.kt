@@ -1,7 +1,10 @@
 package com.arduia.expense.ui.home
 
 object QuickAccessOrder {
-    fun hidden(order: List<QuickAccessTileType>): List<QuickAccessTileType> = QuickAccessTileType.entries.filterNot { it in order }
+    fun hidden(order: List<QuickAccessTileType>): List<QuickAccessTileType> {
+        val shown = order.toSet()
+        return QuickAccessTileType.entries.filterNot { it in shown }
+    }
 
     fun canHide(order: List<QuickAccessTileType>): Boolean = order.size > 1
 

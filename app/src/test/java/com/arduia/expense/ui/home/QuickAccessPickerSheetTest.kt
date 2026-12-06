@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -47,7 +47,9 @@ class QuickAccessPickerSheetTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private var order by mutableStateOf(listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events))
+    private var order by mutableStateOf(
+        listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events),
+    )
     private val finished = mutableListOf<Boolean>()
 
     @Before
@@ -71,8 +73,12 @@ class QuickAccessPickerSheetTest {
         rows: Float,
         longPress: Boolean = false,
     ) {
-        val node = rule.onNodeWithTag(tag, useUnmergedNode = true)
-        val rowPx = node.fetchSemanticsNode().size.height.toFloat()
+        val node = rule.onNodeWithTag(tag, useUnmergedTree = true)
+        val rowPx =
+            node
+                .fetchSemanticsNode()
+                .size.height
+                .toFloat()
         node.performTouchInput {
             down(center)
             if (longPress) advanceEventTime(1_000)
@@ -165,10 +171,18 @@ class QuickAccessPickerSheetTest {
     @Test
     fun rows_areAtLeast64dpEqualHeightAndHandlesAre44dpWide() { // R4, R8 same-role measurement
         val tiles = listOf(QuickAccessTileType.Split, QuickAccessTileType.Reports, QuickAccessTileType.Events)
-        val heights = tiles.map { rule.onNodeWithTag(quickAccessRowTag(it)).getUnclippedBoundsInRoot().let { r -> r.bottom - r.top } }
+        val heights =
+            tiles.map {
+                rule.onNodeWithTag(quickAccessRowTag(it)).getUnclippedBoundsInRoot().let { r -> r.bottom - r.top }
+            }
 
         tiles.forEach { rule.onNodeWithTag(quickAccessRowTag(it)).assertHeightIsAtLeast(64.dp) }
         assertEquals(1, heights.distinct().size)
-        tiles.forEach { rule.onNodeWithTag(reorderHandleTag(it), useUnmergedNode = true).assertWidthIsEqualTo(44.dp).assertHeightIsAtLeast(48.dp) }
+        tiles.forEach {
+            rule
+                .onNodeWithTag(reorderHandleTag(it), useUnmergedTree = true)
+                .assertWidthIsEqualTo(44.dp)
+                .assertHeightIsAtLeast(48.dp)
+        }
     }
 }
