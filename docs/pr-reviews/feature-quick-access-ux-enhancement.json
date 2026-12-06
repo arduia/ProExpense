@@ -253,24 +253,6 @@
     "docs/product_requirements/app-shell/index.md": {},
     "docs/technical_designs/app-shell/TD-HOME-2.md": {},
     "docs/technical_designs/app-shell/index.md": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/audit-stage-1.md": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/audit-stage-3.md": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/a-quick-access-dragging.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/a-quick-access-sheet.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/asis-quick-access-sheet.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/design-report.md": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-all-on-home-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-dragging-dark.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-dragging-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-one-left-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-resting-annotated.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-resting-dark.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-resting-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-stress-130-compact-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-stress-200-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/design/sheet-stress-landscape-light.png": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/implementation.md": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/status.md": {},
     "feature/categories/src/androidMain/kotlin/com/arduia/expense/feature/categories/ui/CategoryNewSheet.kt": {
       "impact": [
         "Private verticalFadingEdge replaced by the shared one; no visual change expected."
@@ -320,8 +302,7 @@
       "critical": true,
       "review": "Seven new quick-access tokens (tile chip 40/glyph 22, row min 64, badge 44/glyph 24, handle 44, indicator 28); existing quickAccessIconSize untouched because other screens use it."
     },
-    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {},
-    "docs/work/feature-quick-access-ux-enhancement--01J6dvJR/audit-final.md": {}
+    "shared/src/androidMain/res/drawable/ic_drag_handle.xml": {}
   },
   "impact": [
     "ProBottomSheetHost now handles system back for all sheets.",
