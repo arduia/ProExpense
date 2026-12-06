@@ -41,6 +41,9 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
+- **Links at the end** — every final reply ends with the Workflow status and a **Links and summary**
+  block: the PR review report link, other published documents, and the PR link with a short summary
+  of the change (AGENTS.md Step 7.5), so nothing needs scrolling up for.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Never open pull requests unless explicitly asked.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

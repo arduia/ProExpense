@@ -695,10 +695,25 @@ from the `status.md` gate table:
 - Agent decisions (pipeline runs): `<n>` taken without asking — `<D1 one line + why>` … | — none
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
-- PR: manual (not opened by agent)
+- PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <one-line state>
+
+## Links and summary
+- **PR review report:** [`PR review — #<n> <branch>`](<artifact URL>)
+- **Documents:** [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts the user needs; one line each)
+- **Pull request:** [`<owner>/<repo>#<n>`](<PR URL>) — <2–3 line summary of the change> (or "not opened — manual")
 ```
 
 Rules:
+- **Links and summary block (mandatory, last thing in the final reply).** The final message of every
+  task ends with the **Workflow status** block followed by the **Links and summary** block, nothing
+  after them, so the user finds every link and the PR without scrolling up. It repeats (never
+  replaces) the links given earlier: the PR review report's artifact URL (Step 7.2 item 7), every
+  other document artifact published in the session (pipeline review, design canvas, release notes),
+  and the PR link with a short summary of the change — what it does and why in two or three lines,
+  not the PR description. Use the full URL as a markdown link; never a bare `#123`. No PR yet →
+  say "not opened — manual". A link the session does not have is omitted, never invented. These
+  links appear only in the reply — never in a committed file or in the PR description. Follow-up
+  turns that change anything repeat the block with the current links.
 - **Step 2.25 ✅** when SDK is configured and Gradle resolves dependencies, or after `setup-android-toolchain.sh` succeeds.
 - **Step 6 ✅** only after the matching command exits 0 in this session (preferred: `./gradlew verifyAll`), or **G1** is declared with reason and compensation.
 - **PRD/Story audit** line is required whenever the change touches business logic and its unit tests (Step 4.5) — cite the specific `US-<SERVICE>-<n>` story ID(s) the tests were checked against. If a requirement came from chat and wasn't in any story, the story must have been updated *first* (say so explicitly — "story updated first") before the audit counts as done; auditing against a requirement that only exists in chat is not a valid pass. **Omit this line entirely** (don't report n/a) for changes with zero logic/unit-test surface (pure UI, docs, config).
