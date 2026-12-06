@@ -21,8 +21,8 @@ Pipeline run for REQ-UI-2 (a11y tap targets/ripple + screen transition motion ac
 
 | Stage | Status |
 |---|---|
-| 1 Requirement & design sample | ⏸ awaiting approval |
-| 2 Mockup refinement | ⬜ |
+| 1 Requirement & design sample | ✅ approved, option A |
+| 2 Mockup refinement | ✅ storyboards + spec 17, no deviation (no canvas available) |
 | 3 Technical solution | ⬜ |
 | 4 Design detail | ⬜ |
 | 5 Implementation | ⬜ |
@@ -37,10 +37,10 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 |------|------|--------|-------------------|
 | 1 | Scope & branch settled | ✅ | branch feature/v2-work from refactor/v2-migration @ bb9999d9; tracker created |
 | 2 | Codebase explored | ⬜ | |
-| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
+| 2.1 | Compose spec skill (spec-driven UI) | 🔄 | draft spec 17 written; annotations in stage 4 |
 | 2.25 | Toolchain ready | ⬜ | |
 | 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | 🔄 | auditor planning pass on mockups: no blocker, 10 advisory flags in design-report §6 |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
 | 4.5 | PRD / user-story audit | ⬜ | |
