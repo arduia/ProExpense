@@ -22,4 +22,12 @@
 <string name="reports_window_empty_subtitle">အထက်ရှိ လနှင့် အပတ်ကြား ပြောင်းကြည့်ပါ (သို့) အသုံးစရိတ်အသစ် မှတ်တမ်းတင်ပါ။</string>
 <string name="reports_granularity_month">လ</string>
 <string name="reports_granularity_week">အပတ်</string>
+    <string name="reports_this_week">ဤအပတ်</string>
+    <string name="reports_week_bar_description">%1$s, %2$s</string>
+    <string name="reports_day_total_entries">%1$s · %2$s</string>
+    <string name="reports_no_entries">မှတ်တမ်းမရှိပါ</string>
+    <string name="reports_open_in_journal">%1$s ကို Journal တွင်ဖွင့်ရန်</string>
+    <plurals name="reports_entries">
+    <item quantity="other">မှတ်တမ်း %1$d ခု</item>
+    </plurals>
 </resources>

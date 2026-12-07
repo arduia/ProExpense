@@ -47,6 +47,7 @@ fun ReportsFlow(
     onLogFirstExpense: () -> Unit = {},
     granularityIndex: Int = 0,
     onGranularityChange: (index: Int, anchor: Pair<Long, Long>?) -> Unit = { _, _ -> },
+    onOpenDay: (startEpochMillis: Long) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -173,6 +174,8 @@ fun ReportsFlow(
                 state = periods[page % periods.size],
                 onLogFirstExpense = onLogFirstExpense,
                 allPeriodsEmpty = allPeriodsEmpty,
+                onThisWeek = if (page > 0) ({ scope.launch { pagerState.animateScrollToPage(0) } }) else null,
+                onOpenDay = onOpenDay,
             )
         }
     }

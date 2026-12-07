@@ -181,4 +181,22 @@ class GenerateReportPeriodUseCaseTest {
 
         assertEquals(listOf(400L, 600L, 200L), totals)
     }
+
+    // REQ-UI-3 R4 / C7 / C11: per-day entry counts count expenses only and keep empty days at zero.
+    @Test
+    fun expenseCountsPerDay_countsExpensesPerDay_ignoringIncomeAndOutsideRecords() {
+        val day = 86_400_000L
+        val records =
+            listOf(
+                record("r1", "food", 400, recordedAtEpochMillis = 10),
+                record("r2", "food", 600, recordedAtEpochMillis = 20),
+                record("r3", "food", 900, recordedAtEpochMillis = 20, type = RecordType.INCOME),
+                record("r4", "food", 200, recordedAtEpochMillis = 2 * day + 5),
+                record("r5", "food", 200, recordedAtEpochMillis = 9 * day),
+            )
+
+        val counts = expenseCountsPerDay(records, periodStartEpochMillis = 0L, days = 7)
+
+        assertEquals(listOf(2, 0, 1, 0, 0, 0, 0), counts)
+    }
 }

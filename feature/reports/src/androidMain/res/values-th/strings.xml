@@ -22,4 +22,12 @@
 <string name="reports_window_empty_subtitle">ลองสลับระหว่างเดือนและสัปดาห์ด้านบน หรือบันทึกรายจ่ายใหม่</string>
 <string name="reports_granularity_month">เดือน</string>
 <string name="reports_granularity_week">สัปดาห์</string>
+    <string name="reports_this_week">สัปดาห์นี้</string>
+    <string name="reports_week_bar_description">%1$s, %2$s</string>
+    <string name="reports_day_total_entries">%1$s · %2$s</string>
+    <string name="reports_no_entries">ไม่มีรายการ</string>
+    <string name="reports_open_in_journal">เปิด %1$s ในบันทึก</string>
+    <plurals name="reports_entries">
+    <item quantity="other">%1$d รายการ</item>
+    </plurals>
 </resources>

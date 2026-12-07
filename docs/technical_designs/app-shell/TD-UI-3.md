@@ -1,7 +1,7 @@
 # TD-UI-3 — Weekly widgets: shared week gestures on Home, Journal and Reports
 
 > **Service:** `app` + `feature:history` + `feature:reports` + `shared` · **Requirements:** REQ-UI-3 (R1–R8, C1–C15) · **Screens:** 03 Home week card (code only), 05 Journal week strip, 12 Reports Week view
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)* · **Review:** full (new shared components, two feature contracts change, new back-stack row)
+> **Status:** ✅ Approved  *(→ ✅ Approved → ✅ Implemented)* · **Review:** full (new shared components, two feature contracts change, new back-stack row)
 
 ## Scope
 

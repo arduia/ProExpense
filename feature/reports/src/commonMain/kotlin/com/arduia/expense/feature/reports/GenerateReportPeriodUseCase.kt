@@ -136,3 +136,29 @@ fun expenseTotalsPerDay(
         }
     return totals.toList()
 }
+
+/** Number of expense entries per day for [days] days from [periodStartEpochMillis]; same span rules as the totals. */
+fun expenseCountsPerDay(
+    records: List<FinanceRecord>,
+    periodStartEpochMillis: Long,
+    days: Int,
+): List<Int> =
+    expenseCountsPerDay(
+        records = records,
+        dayStartsEpochMillis = List(days.coerceAtLeast(0)) { periodStartEpochMillis + it * DAY_MILLIS },
+        endEpochMillis = periodStartEpochMillis + days.coerceAtLeast(0) * DAY_MILLIS,
+    )
+
+/** Expense entry counts per day, where each day starts at the matching [dayStartsEpochMillis] entry. */
+fun expenseCountsPerDay(
+    records: List<FinanceRecord>,
+    dayStartsEpochMillis: List<Long>,
+    endEpochMillis: Long,
+): List<Int> {
+    val counts = IntArray(dayStartsEpochMillis.size)
+    val start = dayStartsEpochMillis.firstOrNull() ?: return emptyList()
+    records
+        .filter { it.type == RecordType.EXPENSE && it.recordedAtEpochMillis in start until endEpochMillis }
+        .forEach { record -> counts[dayStartsEpochMillis.indexOfLast { it <= record.recordedAtEpochMillis }]++ }
+    return counts.toList()
+}
