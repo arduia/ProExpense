@@ -1,0 +1,101 @@
+{
+  "title": "Workflow: state verification — prove every UI state and transition before the final stage",
+  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07.",
+  "impact": [
+    "Every agent following AGENTS.md (Claude Code and Cursor) must write a state matrix and transition tests for UI changes from the next change on; this adds test work to filter, selection and paging screens.",
+    "Tracker folders created on or after 2026-12-07 need gate row 6.1; changes with no UI mark it ⏭️ with a reason. Older folders are exempt.",
+    "Only the workflow changes here. The Journal empty-state flash that prompted it is still in the app and needs its own fix."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "docs/work README / gate rows",
+        "scenario": "New trackers carry the state-verification gate row 6.1",
+        "summary": "A new status.md has row 6.1; check fails when a folder created on or after 2026-12-07 lacks it, and allows the missing row in an older folder.",
+        "tests": [
+          "StateVerificationGateTest.test_newStatus_hasTheStateVerificationRow",
+          "StateVerificationGateTest.test_check_fails_whenANewFolderLacksTheStateVerificationRow",
+          "StateVerificationGateTest.test_check_allowsTheMissingRow_inAFolderCreatedBeforeTheGateExisted"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "docs/work README / local folders",
+        "scenario": "Session folders stay local (regression after the test refactor)",
+        "summary": "The existing local-folder tests still pass after their setup moved into a shared base class.",
+        "tests": [
+          "LocalSessionFolderTest.test_newSessionFolder_isIgnoredByGit",
+          "LocalSessionFolderTest.test_check_passesTheTrackedGuard_forALocalFolder",
+          "LocalSessionFolderTest.test_check_fails_whenTheSessionFolderIsCommitted"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check Step 3 (state matrix), Step 4, Step 6 item 7, Testing Contract rule 10, the G5 bullet and the State verification close-out line. Is the scope rule ('a screen whose data changes on a user action') clear enough to apply consistently?",
+      "concerns": [
+        "The test recipe in rule 10 (UnconfinedTestDispatcher + toList, mainClock.autoAdvance = false + advanceTimeByFrame) is illustrative and was not compiled in this PR. Both are existing coroutines-test and compose-ui-test APIs, and the repo already uses mainClock.autoAdvance = false."
+      ],
+      "impact": [
+        "Every UI change from now on needs a state matrix and transition tests before push. Cursor follows the same file."
+      ]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/compose-product-auditor/SKILL.md": {
+      "impact": [
+        "Both auditor modes now ask for the state matrix and flag a state model that clears the list before the new result is ready."
+      ]
+    },
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "The cross-cutting checks are now three (navigation, shared components, state matrix), and the matrix is always part of a UI requirement's Required verification."
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    ".agents/skills/pipeline/templates/requirement.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {},
+    ".agents/skills/pipeline/templates/verification.md": {},
+    "docs/feature_delivery_pipeline.md": {},
+    "docs/work/_templates/status.md": {},
+    "scripts/work-tracker.sh": {
+      "critical": true,
+      "review": "Gate 6.1 is added to GATES with GATE_SINCE 2026-12-07, so trackers created earlier are exempt. Any tracker created today before this merge (e.g. on another branch from the old template) will fail check until it adds the row.",
+      "concerns": [
+        "A tracker created on 2026-12-07 from the old template fails `check` for the missing 6.1 row until it is added by hand. The fix is one table row."
+      ]
+    },
+    "scripts/tests/test_work_tracker.py": {}
+  }
+}
