@@ -66,7 +66,7 @@ audit document.
 The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The default block's
 **PR review report** line (Step 7.2) stays as is: the review report is built and published in stage
 7, after the push and before the manual audit, so the requester can audit from it — titled
-`PR review — <branch> (no PR yet)`, as PRs are opened by hand — and rebuilt and republished after
+`PR Report: <branch> (no PR yet)`, as PRs are opened by hand — and rebuilt and republished after
 any fix from the manual audit and after cleanup, so the final block reports the
 report as it matches the pushed branch.
 

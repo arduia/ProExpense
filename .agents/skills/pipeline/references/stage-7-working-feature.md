@@ -17,7 +17,7 @@
    technical design status → `✅ Implemented`; requirements, cases, screen specs and the **technical
    design** match what was actually built (fold in the deviations logged in `implementation.md` and
    note the final option chosen); promote anything durable that lives only in the tracker. Build and
-   publish the **PR review report** (default Step 7.2), titled `PR review — <branch> (no PR yet)`, since PRs are opened by hand (`PR review — #<n> <branch>` only if a PR is already open), and give its link in the session.
+   publish the **PR review report** (default Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open), and give its link in the session.
    Write `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md); its
    "How to review" names the report by title (the link is never committed).
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
@@ -35,7 +35,7 @@
 4. **Open the PR with the report (auto, same run).** After cleanup, open the PR against
    `refactor/v2-migration` (`gh api repos/<owner>/<repo>/pulls`, short description, no claude.ai links),
    rebuild the report with `--pr <URL>` and republish it to the artifact renamed
-   `PR review — #<n> <branch>`.
+   `#<n> PR Report: <branch>`.
 5. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` (`python3 scripts/pr-review-sheet.py`) and republish it to the same artifact
    (still `(no PR yet)` unless a PR exists). Then report the block in the final message; its **PR
    review report** line carries the rebuilt report's title, link and counts. Append a

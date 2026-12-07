@@ -538,7 +538,7 @@ committed with the UI diff — not in a follow-up.
 ### Step 7.2 — PR review report (mandatory for every PR)
 
 **Gate:** The PR's review report is published as a **private Claude artifact** — one artifact per
-PR, titled `PR review — #<n> <branch>` once the PR exists and `PR review — <branch> (no PR yet)`
+PR, titled `#<n> PR Report: <branch>` once the PR exists and `PR Report: <branch> (no PR yet)`
 before that — built from the committed notes file `docs/pr-reviews/<branch-slug>.json`, covering
 **every** file the PR changes (added, modified, deleted, renamed) against its base, and current with
 the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx` is
@@ -676,14 +676,17 @@ checklist where that is true).
 5. Publish that folder with the claude-artifacts tools. **One artifact per PR**, so a merged PR keeps
    its own review when the branch carries on into the next PR. The script prints the title to use
    (`artifact title: …`; pass `--pr <URL>` once the PR exists):
-   - **No PR yet:** look for `PR review — <branch> (no PR yet)` (`list_artifacts` with that
+   - **No PR yet:** look for `PR Report: <branch> (no PR yet)` (`list_artifacts` with that
      `query`). None → `publish_files` with no slug, that `title`, `icon` = `checklist`, the files listed in
      `publish-files.txt` (`as` = the listed path, `path` = its absolute path under the build
      folder); then `declare_capabilities` with `{"downloads": {}}` so the download button
      works. Found → republish it (below).
-   - **PR open:** look for `PR review — #<n> <branch>`. Found → republish it. Not found but a
-     `(no PR yet)` artifact exists → republish that one with `title` = `PR review — #<n> <branch>`
+   - **PR open:** look for `#<n> PR Report: <branch>`. Found → republish it. Not found but a
+     `(no PR yet)` artifact exists → republish that one with `title` = `#<n> PR Report: <branch>`
      (this renames it to the PR). Neither → create it as above.
+   - **Older title:** an artifact published before the rename is titled `PR review — #<n> <branch>`
+     (or `PR review — <branch> (no PR yet)`); when the lookup above finds none, search for that and
+     republish it with the new `title`, so the PR still has one report.
    - **Republish:** `publish_files` with its `slug`, `base_version` from `get_artifact`, the
      files in `publish-files.txt`, `mode: "replace"` (drops the images of screens no longer changed).
      One call takes at most 256 files: past that, send the first 256 with `replace` and the rest in
@@ -750,8 +753,8 @@ multi-step request) **do not** show it. Show it once, after the last requested c
 - State verification: ✅ `<screens>` — `<s>` states and `<t>` transitions proven, no forbidden intermediate state | ⚠️ `<what is unproven>` (reason) — omit for changes with no UI
 - Agent decisions (pipeline runs): `<n>` taken without asking — `<D1 one line + why>` … | — none
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
-- PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
-- PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <one-line state>
+- PR review report: ✅ [`#<n> PR Report: <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
+- PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <state: open / draft / merged / closed> against `<target branch>` from `<branch>`
 - Documents: [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts; one line each) | — none
 ```
 
@@ -775,7 +778,7 @@ Rules:
 - **Agent decisions** line is required in a `/pipeline` run: every choice the agent took after stage 3 without asking, copied from the Decision log; `— none` when there were none. The agent never stops to ask for these; the user overrules them at the manual audit.
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
-- **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
+- **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn. For an existing PR, state it, its target (base) branch and the branch it comes from, e.g. open against `refactor/v2-migration` from `workflow-enhancement`.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
 - **The reply that completes a requested change carries the Workflow status for those changes** — including a
   small fix or enhancement the user asked for after delivery, a review comment, or a workflow/doc
@@ -1105,7 +1108,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks **or says `approve`/`approved` at the final manual audit** (which authorizes the PR with its report)
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
+- **Every PR has a review report:** a private Claude artifact `#<n> PR Report: <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine

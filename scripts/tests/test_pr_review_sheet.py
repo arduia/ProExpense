@@ -323,9 +323,9 @@ class ChangedScreensTest(unittest.TestCase):
 
 class ArtifactTitleTest(unittest.TestCase):
     def test_before_and_after_the_pr_exists(self):
-        self.assertEqual(prs.artifact_title("feature/x"), "PR review — feature/x (no PR yet)")
+        self.assertEqual(prs.artifact_title("feature/x"), "PR Report: feature/x (no PR yet)")
         self.assertEqual(
-            prs.artifact_title("feature/x", "https://github.com/o/r/pull/42"), "PR review — #42 feature/x"
+            prs.artifact_title("feature/x", "https://github.com/o/r/pull/42"), "#42 PR Report: feature/x"
         )
 
 

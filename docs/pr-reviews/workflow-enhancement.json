@@ -1,6 +1,6 @@
 {
-  "title": "Workflow: state verification, and pipeline review tabs named after their gates",
-  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is.",
+  "title": "Workflow: state verification, gate-named pipeline review tabs, and the PR Report title",
+  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is. Finally, the PR review artifact is now titled '#<n> PR Report: <branch>' ('PR Report: <branch> (no PR yet)' before the PR exists). An artifact published under the old 'PR review — …' title is found and renamed on its next republish. The Workflow status PR line now names the target branch and the source branch.",
   "impact": [
     "Every agent following AGENTS.md (Claude Code and Cursor) must write a state matrix and transition tests for UI changes from the next change on; this adds test work to filter, selection and paging screens.",
     "Tracker folders created on or after 2026-12-07 need gate row 6.1; changes with no UI mark it ⏭️ with a reason. Older folders are exempt.",
@@ -65,6 +65,15 @@
           "CollectTest.test_tabs_are_named_after_their_gate"
         ],
         "status": "pass"
+      },
+      {
+        "id": "AGENTS.md Step 7.2 / item 5",
+        "scenario": "The report artifact is titled '#<n> PR Report: <branch>'",
+        "summary": "artifact_title gives 'PR Report: <branch> (no PR yet)' without a PR and '#<n> PR Report: <branch>' with a PR URL.",
+        "tests": [
+          "ArtifactTitleTest.test_before_and_after_the_pr_exists"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -112,11 +121,20 @@
     "scripts/tests/test_pipeline_review.py": {},
     "scripts/pipeline-review.py": {
       "concerns": [
-        "The final tab is now called PR Report, but it still presents the stage 7 manual audit (audit-final.md). The PR review report itself is a separate artifact, PR review — #<n> <branch>. Reviewers may confuse the two."
+        "The final tab is now called PR Report, but it still presents the stage 7 manual audit (audit-final.md). The PR review report itself is a separate artifact, #<n> PR Report: <branch>. Reviewers may confuse the two."
       ],
       "impact": [
         "Pipeline review artifacts that are already published keep the old tab names until they are rebuilt."
       ]
-    }
+    },
+    "scripts/pr-review-sheet.py": {
+      "impact": [
+        "Every agent's next publish uses the new title. Old 'PR review — …' artifacts are renamed through the older-title lookup in AGENTS.md Step 7.2 item 5, so a PR never ends up with two reports."
+      ]
+    },
+    "scripts/tests/test_pr_review_sheet.py": {},
+    "docs/pr-reviews/README.md": {},
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {}
   }
 }

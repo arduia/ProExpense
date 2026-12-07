@@ -450,7 +450,7 @@ approval, and leave only the durable documents behind.
    requirement and technical design status → `✅ Implemented`; requirements, cases, screen specs
    and the **technical design** match what was actually built (fold in the deviations logged in
    `implementation.md`, and note the final option chosen); promote anything durable that lives only
-   in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR review — <branch> (no PR yet)`, since PRs are opened by hand (`PR review — #<n> <branch>` only if a PR is already open),
+   in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open),
    and give its link in the session. Write `audit-final.md`; its "How to review" names the report
    by title (the link is never committed).
 2. **Manual audit (gate).** A human reviews the working feature; the agent never self-approves. Set the stage to `⏸ awaiting approval` and present `audit-final.md`:

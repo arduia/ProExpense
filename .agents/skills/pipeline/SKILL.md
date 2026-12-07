@@ -172,7 +172,7 @@ stops a run once stage 3 is approved — see "No interruptions after stage 3".
 - **Final gate unlocks the PR.** The stage 7 manual audit is the last pause. Once the requester says
   `approve`/`approved` there, the agent in the same run does the cleanup, rebuilds the PR review
   report, **opens the PR against `refactor/v2-migration`** (short description, no claude.ai links) and
-  republishes the report as `PR review — #<n> <branch>`, then ends with the Workflow status block.
+  republishes the report as `#<n> PR Report: <branch>`, then ends with the Workflow status block.
   Without that keyword no PR is opened. A PR is also opened when the requester asks for it
   explicitly in their own words.
 

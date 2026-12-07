@@ -38,7 +38,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 6 | Verified in-session | ⬜ | |
 | 6.1 | State verification (UI: every state and transition of the state matrix proven) | ⬜ | |
 | 7 | Pushed | ⬜ | |
-| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
+| 7.2 | PR review report published (artifact `#<n> PR Report: <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
 

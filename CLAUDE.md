@@ -29,7 +29,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **iOS compatibility** — every KMP module must declare `iosArm64()` + `iosSimulatorArm64()`;
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
-- **PR review report** — every PR gets one private Claude artifact (`PR review — #<n> <branch>`,
+- **PR review report** — every PR gets one private Claude artifact (`#<n> PR Report: <branch>`,
   AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
   concerns for the fix, every changed file), **changed screens** (each created/updated/removed
   screenshot baseline with a short description and before → after) and **test cases** (one row per
