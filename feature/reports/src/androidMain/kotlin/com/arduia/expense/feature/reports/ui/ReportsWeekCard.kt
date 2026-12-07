@@ -15,7 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +36,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
 import com.arduia.expense.feature.reports.ui.preview.ReportsWeekDayUi
@@ -55,6 +58,7 @@ private val WeekBarMaxWidth = 28.dp
 private const val WEEK_BAR_WIDTH_FRACTION = 0.6f
 private const val WEEK_BAR_REST_ALPHA = 0.45f
 private const val WEEK_FUTURE_ALPHA = 0.38f
+private const val WEEK_LABEL_MIN_SP = 8f
 
 /** The day selected when a week opens: today on the current week, else the last day (REQ-UI-3 Q2). */
 internal fun defaultWeekDayIndex(days: List<ReportsWeekDayUi>): Int = days.indexOfLast { !it.isFuture }.coerceAtLeast(0)
@@ -189,13 +193,16 @@ private fun ReportsWeekBar(
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                Text(
+                val labelStyle = typography.caption.copy(fontWeight = FontWeight.SemiBold, color = colors.primaryText)
+                // The caption row below always carries the full figure, so a huge amount shrinks here instead
+                // of spilling past the cell.
+                BasicText(
                     text = day.totalLabel,
-                    style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.primaryText,
+                    style = labelStyle.copy(textAlign = TextAlign.Center),
                     maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.wrapContentWidth(unbounded = true),
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = WEEK_LABEL_MIN_SP.sp, maxFontSize = labelStyle.fontSize),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             } else {
                 Text(text = " ", style = typography.caption, maxLines = 1)

@@ -114,6 +114,15 @@ class ReportsWeekSelectionTest {
         rule.onNodeWithText("May 18 – May 24").assertIsDisplayed()
     }
 
+    // REQ-UI-3 R4 (C8 boundary): the maximum amount still reads in full in the caption row.
+    @Test
+    fun theMaximumDayTotal_readsInFullInTheCaptionRow() {
+        val days = past.weekDays.mapIndexed { i, d -> if (i == 6) d.copy(totalLabel = "$999,999,999.99") else d }
+        render(listOf(past.copy(weekDays = days)))
+
+        rule.onNodeWithText("$999,999,999.99 · 4 entries").assertIsDisplayed()
+    }
+
     private companion object {
         const val SWIPE_PX = 400f
     }
