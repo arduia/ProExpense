@@ -75,7 +75,7 @@ cases, annotations) before implementation.
      the **inert areas** that must not react to taps or drags (broad surfaces never change data by
      accident: selection, deletion and reorder go through a named control); touch targets; states
      and limits; non-gesture alternatives; back and exit; and an accidental-action check per action
-     (the worst a stray tap or drag can do, and the guard). Shown in `audit-stage-3.md` §5b;
+     (the worst a stray tap or drag can do, and the guard). Shown in the UI/UX Design Audit (`audit-stage-3-design.md` §5);
    - **Engineering trade-offs** — one row per decision that needs alignment (state ownership,
      contract shape, sync vs async, caching, denormalisation, migration strategy, reuse vs new
      component, …): the options, what each costs, the recommendation and why.
@@ -83,8 +83,9 @@ cases, annotations) before implementation.
    UI → wiring), and write the test plan mapping every requirement, case and Required verification
    item to a test type and location.
 9. **Self-review** against the Definition of ready.
-10. **Present or proceed.** Gated: write `audit-stage-3.md` — the technical solution first, then the
-    mockups from stage 2 (deviations first), kept local — commit and push the technical design, publish the review artifact
+10. **Present or proceed.** Gated: write the two stage 3 pages — `audit-stage-3.md` (Technical
+    Solution Audit) and `audit-stage-3-design.md` (UI/UX Design Audit: the stage 2 mockups, deviations
+    first), both kept local, one approval for both — commit and push the technical design, publish the review artifact
     (`SKILL.md`, "Review artifact"), and stop. Bypassed: continue with the recommended option,
     keeping alternatives and reasoning in the technical design.
 
@@ -128,18 +129,28 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 - [ ] No scope beyond the approved requirement.
 - [ ] Assumptions sourced; open questions have defaults.
 
-## Audit document — `audit-stage-3.md`
+## Audit documents — `audit-stage-3.md` and `audit-stage-3-design.md`
 
-Use [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md). Part A — technical solution
-(for approval): requirement → solution; options and recommendation; planned technical design; **UX description**;
-class relationships; database schema and migration; engineering trade-offs; impact and side effects
-with caller-search evidence; build plan and size; test plan; risks, assumptions, open questions.
-Part B — mockup design (for approval): deviations from the approved sample, every state in both
-themes, design-system delta, auditor verdict, design open questions. Stress variants, edge cases and
-annotations are not here — stage 4 adds them after approval. Decision requested — together with the
-model to use for implementation (no separate pause follows) — *approve the
-solution and the mockups*, *approve a different option*, or *changes requested* (to the solution or
-the mockups).
+Two pages, **one approval**: the agent prepares both, publishes them together and the run continues on
+a single `approved`.
+
+- **Technical Solution Audit** — [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md): the
+  technical challenges and how the implementation solves them. Solution per requirement (one line each
+  for a wider or new change: what is done, where it lives); **new dependencies** (only when a library or
+  SDK is added — stability, community support, security, market feedback); options and recommendation;
+  engineering trade-offs; planned technical design; class relationships; database schema and
+  migration; shared components; impact and side effects with caller-search evidence; build plan and
+  test plan (planned scenarios as short bullets by area, and a flagged list of what cannot be tested
+  in-session); risks, assumptions, technical open questions.
+- **UI/UX Design Audit** — [`../templates/audit-stage-3-design.md`](../templates/audit-stage-3-design.md):
+  the product design for a non-technical reader. Deviations from the approved sample; every state in
+  both themes; navigation and each meaningful screen transition with what it affects (new and updated
+  screens); the states the user sees and what shows while a change settles; the **UX description**;
+  suggestions and alternatives; design-system delta, auditor verdict, design open questions. Stress
+  variants, edge cases and annotations are not here — stage 4 adds them after approval. It ends with
+  the **decision requested** for both pages — together with the model to use for implementation (no
+  separate pause follows) — *approve the technical solution and the UI/UX design*, *approve a
+  different option*, or *changes requested* (on either page).
 
 On approval: stage row ✅ with the chosen option and approval reference, the review artifact
 deleted; **the approved technical design is the plan** for implementation and the approved mockups

@@ -4,10 +4,11 @@ Pipeline review — build the artifact page for a /pipeline run's approval gates
 "Gates and bypass"), the same way scripts/pr-review-sheet.py builds the PR review report.
 
 The committed source is the run's audit documents in its session folder
-(docs/work/<branch-slug>--<session-id>/audit-stage-1.md, audit-stage-3.md, audit-final.md) and the design images they embed (design/*.png). This script copies them into
+(docs/work/<branch-slug>--<session-id>/audit-stage-1.md, audit-stage-3.md, audit-stage-3-design.md,
+audit-final.md) and the design images they embed (design/*.png). This script copies them into
 build/pipeline-reviews/<branch-slug>/ (gitignored) and writes index.html: one tab per audit
-document, the latest gate open first, named Requirement Audit (stage 1), Technical Solution and
-Design Audit (stage 3) and PR Report (the final manual audit). The agent publishes that folder as one private Claude
+document, the latest gate open first, named Requirement Audit (stage 1), Technical Solution
+Audit and UI/UX Design Audit (stage 3, one approval for both) and PR Report (the final manual audit). The agent publishes that folder as one private Claude
 artifact per pipeline run, titled "Pipeline review — <REQ-ID> <branch>", and republishes it at every
 gate. The markdown is rendered in the page (marked + DOMPurify, pinned from cdnjs), and ```mermaid
 blocks — the class diagram and database schema of the technical solution — are drawn with Mermaid,
@@ -35,7 +36,8 @@ WORK_DIR = ROOT / "docs" / "work"
 BUILD_DIR = ROOT / "build" / "pipeline-reviews"
 AUDITS = [
     ("audit-stage-1.md", "Requirement Audit"),
-    ("audit-stage-3.md", "Technical Solution and Design Audit"),
+    ("audit-stage-3.md", "Technical Solution Audit"),
+    ("audit-stage-3-design.md", "UI/UX Design Audit"),
     ("audit-final.md", "PR Report"),
 ]
 MARKED = "https://cdnjs.cloudflare.com/ajax/libs/marked/18.3.0/lib/marked.umd.min.js"

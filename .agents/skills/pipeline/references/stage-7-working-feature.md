@@ -58,7 +58,7 @@ after verification is green.
 | Kept (permanent, committed) | Deleted at cleanup (temporary, local only — never committed) |
 |------------------|-------------------------------|
 | Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
-| Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`, draft `design/` images |
+| Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-stage-3-design.md`, `audit-final.md`, draft `design/` images |
 | Technical design (updated to as-built, `✅ Implemented`) | |
 | Code, tests, `@Preview`s, Roborazzi baselines | |
 

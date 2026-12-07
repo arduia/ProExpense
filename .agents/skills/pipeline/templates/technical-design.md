@@ -7,6 +7,20 @@
 
 <Requirement IDs and screens covered. Explicitly not covered: …>
 
+## Solution per requirement
+
+*Wider or new change: one line per requirement. Copied into the Technical Solution Audit.*
+
+| Requirement | Solution | Where (module · storage · component) |
+|-------------|----------|---------------------------------------|
+
+## New dependencies
+
+*Only when a new library or SDK is needed; otherwise "No new dependency — existing <libraries> cover it."*
+
+| Dependency · version | Why it is needed | Stability | Community support | Security | Market feedback |
+|----------------------|------------------|-----------|-------------------|----------|-----------------|
+
 ## Current state
 
 <As-is code relevant to the change, with file paths.>
@@ -142,6 +156,8 @@ Root rule: tab → Home → exit. PIN lock: <what covers what>.
 | Requirement / case / Required-verification item | Test type | Location |
 |--------------------------------------------------|-----------|----------|
 | | | |
+
+**Cannot test in-session:** <area or scenario — why — manual check proposed>, or "none".
 
 ## Risks and mitigations
 

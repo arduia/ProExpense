@@ -66,7 +66,8 @@ project** so the repo holds the durable record.
    deviation.
 9. **Self-review** against the Definition of ready.
 10. **Hand over to stage 3** — no approval is asked here. The mockups and the report (deviations
-    first) are presented with the technical solution in `audit-stage-3.md`, Part B. A deviation that
+    first) are presented in the UI/UX Design Audit (`audit-stage-3-design.md`), approved together with the
+    technical solution. A deviation that
     changes a requirement is the exception: loop back and reopen stage 1 before stage 3.
 
 ## Definition of ready
@@ -91,7 +92,7 @@ project** so the repo holds the durable record.
 
 ## Where the result is reviewed
 
-At the stage 3 review (`audit-stage-3.md`, Part B "Mockup design"): deviations from the approved
+At the stage 3 review (the UI/UX Design Audit, `audit-stage-3-design.md`): deviations from the approved
 sample before → after, every state in both themes, the design-system delta, the auditor verdict and
 the open questions. Its approval covers the mockups and the technical solution together; a design
 change requested there is made here and presented again.
