@@ -38,6 +38,12 @@ project** so the repo holds the durable record.
      back stack holds after each transition, and the root rule (tab → Home → exit). Compare it with
      the closest existing flows; a screen that behaves differently from its neighbours needs a
      reason. Overlays above the PIN lock and sheets-before-screens ordering are stated explicitly.
+   - **State transitions (mandatory for every screen whose data changes on a user action).** List
+     each transition (filter, select, search, clear, page or week swipe, add, delete, undo): the
+     state before, the trigger, what is shown while it settles (the previous content kept, a loading
+     indicator) and the state after — and name the forbidden intermediate states (an empty or "no
+     results" state before the new data has settled). Draw the in-between frame when it is visible
+     for more than an instant. This is the seed of the technical design's state matrix.
    - **Shared-component alignment (mandatory).** For every element, name the existing `ui/design/`
      component it uses (back tile, flat header, trailing action, option/list row, sheet, pill, empty
      state). The same role on another screen must be the *same* component with the same tokens: if
@@ -68,6 +74,8 @@ project** so the repo holds the durable record.
 - [ ] Built on the approved option; nothing from a rejected option leaked in.
 - [ ] Every screen to implement is refined; every user-visible requirement and case maps to a
       designed state; empty, error and validation states exist; light and dark.
+- [ ] Every transition a user action triggers is listed with its in-between state and its
+      forbidden intermediate states.
 - [ ] Existing components and tokens reused; each addition justified; styling intent expressed as
       tokens, nothing hardcoded.
 - [ ] Updated screens still match the Blue Banking canvas and `tokens.md`; affected screens checked

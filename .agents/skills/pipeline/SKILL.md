@@ -257,9 +257,9 @@ none. Later stages may add checks, never remove one. Stage 6 must prove every it
 when every item is ✅ or an escalated item carries the agent's recorded fallback, shown to the
 requester at the manual audit as a proposed waiver (never self-waived silently).
 
-## Navigation and shared components (cross-cutting checks)
+## Navigation, shared components and states (cross-cutting checks)
 
-Two properties are checked at every stage that touches them, because they were once found only by
+Three properties are checked at every stage that touches them, because they were once found only by
 the requester at the end:
 
 - **Navigation stack.** Every screen in the feature has a stated place in the stack: where it is
@@ -272,6 +272,16 @@ the requester at the end:
   Stage 2 inventories them, stage 3 lists each one as reuse, extract-to-`ui/design` or new, stage 5
   builds only through them, stage 6 proves the same role measures the same across screens. A
   pattern hand-built a second time is extracted first.
+- **State matrix.** Every screen in the feature lists each state it can show with the condition that
+  produces it, and each transition a user action triggers (filter, select, search, clear, page or
+  week swipe, add, delete, undo) with the states allowed while it settles and the **forbidden
+  intermediate states**. The rule every transition holds: an empty, error or "no results" state
+  appears only once the data for the current query has settled as empty — never between the action
+  and the new data (the Journal filter once flashed its empty state this way). Stage 2 designs every
+  state and lists the transitions, stage 3 states the matrix and the state model that guarantees it
+  in the technical design, stage 5 tests each transition by recording every intermediate state
+  (`AGENTS.md` Testing Contract rule 10), stage 6 proves every row (Step 6 item 7). For a UI change
+  the matrix is always part of the **Required verification**.
 
 Details sit in each stage's reference file.
 

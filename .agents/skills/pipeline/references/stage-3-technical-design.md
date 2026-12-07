@@ -62,6 +62,13 @@ cases, annotations) before implementation.
    - **Shared components** — a table of every UI role in the feature: the `ui/design/` component
      reused, a component to **extract** (a pattern about to exist twice) or a **new** one with why
      nothing fits, and every screen that will use it, so one change lands everywhere;
+   - **State matrix** (UI/UX impact) — a table of every state each touched screen can show with the
+     exact condition that produces it (from the UI state model, e.g. `isLoading`, `days`, the
+     active filter), and a table of every transition: before, trigger, allowed while settling,
+     after, **forbidden intermediate states**, and the test that will prove it. State how the
+     state model rules out the forbidden states — e.g. keep the
+     previous result until the new one arrives, or derive "empty" from a settled result rather than
+     from an empty list that is also the loading value;
    - **UX description** (UI/UX impact) — the detailed interaction in plain words, so the requester
      approves how it behaves before it is built: goal and entry points; a table of every action
      (where, what happens, feedback — visual, haptic, announcement — and whether it is reversible);
@@ -110,6 +117,8 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 - [ ] The navigation table covers every screen touched; on-screen and system back agree; handler
       ownership and order are stated.
 - [ ] The shared-component table covers every UI role; repeats are extracted, not copied.
+- [ ] With UI/UX impact, the state matrix covers every state with its condition and every
+      transition with its forbidden intermediate states and the test that proves it.
 - [ ] With UI/UX impact, the UX description covers every action, the inert areas, the states and
       limits, the non-gesture alternatives and the accidental-action check.
 - [ ] The database schema lists every column change and its migration — or states "no schema change".

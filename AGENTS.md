@@ -345,6 +345,18 @@ This script:
   screen, a flow that leaves stale state visible. Pick the approach the audit lens supports and
   note the choice in the plan; this is a general UI/UX check, not limited to any one kind of
   defect.
+- **State matrix (mandatory whenever a touched screen shows data that changes on a user action):**
+  before finalizing scope, list in the plan (and in `implementation.md`) every state each touched
+  screen can show — content, empty, filtered-empty, search-empty, loading, error, selected,
+  partial — **with the exact condition that produces it**, and every **transition** a user action
+  triggers (filter, select, search, clear, swipe a week or page, add, edit, delete, undo, back):
+  the state before, the trigger, the states allowed while it settles (keep the previous content,
+  a loading indicator) and the settled state after. Name the **forbidden intermediate states** for
+  each transition. The one rule every transition holds: **an empty, error or "no results" state is
+  shown only once the data for the current query/selection has settled as empty** — never because
+  the previous result was cleared or the new one has not arrived yet. (Real defect this guards:
+  changing the Journal filter or selection briefly showed the empty state before the filtered
+  records loaded.) The matrix is what Step 4 tests and Step 6 item 7 proves.
 
 ### Step 3.1 — Visual verification against the design canvas (mandatory for every canvas-sourced UI implementation)
 
@@ -380,6 +392,9 @@ pass; don't silently skip it or substitute a values-only comparison.
 - **Logic:** document rules per method/class, write tests 1-to-1
 - **Backbone-first (mandatory):** success path + key invariant + primary failure mode
 - **G3:** confirm edge input reaches asserted code path before writing test
+- **State transitions (UI with a Step 3 state matrix):** one test per transition row that records
+  **every** state between the trigger and the settled result — not only the final one — and fails
+  on a forbidden intermediate state (see Testing Contract rule 10)
 - **PRD/user-story traceability (mandatory for logic changes — see Step 4.5):** the "rules" tests
   are written against must trace to a documented user story's Acceptance Criteria or Functional
   Requirements, not just the agent's own informal read of the task. Don't defer this to Step 6 —
@@ -484,6 +499,17 @@ resolving a lint failure, add a row there if the rule/situation isn't already co
    `scripts/canvas-render/` on the changed screen and confirm visually, not just by re-reading the
    token values that were changed — a token fix can be numerically correct and still not be the
    layout-level thing the canvas actually shows.
+7. **State verification (any touched screen with a Step 3 state matrix):** prove every row of the
+   state matrix before push, not only the settled screenshots: (a) each settled state renders from
+   its stated condition and has a `@Preview` and a Roborazzi baseline; (b) each transition has a
+   passing test that records every intermediate UI state (ViewModel `StateFlow` emissions collected
+   on a test dispatcher, or Compose frames stepped with `mainClock.autoAdvance = false`) and shows
+   no forbidden state — above all no empty/"no results" state before the new data has settled;
+   (c) exercise the transitions on the rendered screen during the `compose-product-auditor` pass
+   (item 4) — change filter, selection, search and week in sequence and back — and look for flicker,
+   stale content and a state that does not match its condition. A matrix row without proof, or a
+   transient empty/error flash, is a defect fixed before push. Report it in the close-out
+   (**State verification** line) and record the matrix with its proofs in `status.md` gate row 6.1.
 
 **Step 7 is blocked for UI work until this gate is ✅** (or G1 is declared with compensation).
 
@@ -721,6 +747,7 @@ multi-step request) **do not** show it. Show it once, after the last requested c
 - UI audit — compose-product-auditor: ✅ clean | ⚠️ `<n>` finding(s) — fixed | ⚠️ `<n>` finding(s) — deferred (reason) | ❌ not run (reason)
 - Feedback fix: ✅ `<design/fidelity mismatch the user flagged → what changed>` | — none this session
 - Navigation & shared components: ✅ `<screens>` back stack proven, `<n>` shared roles measured equal | ⚠️ `<what is not>` (reason) — omit for changes with no UI
+- State verification: ✅ `<screens>` — `<s>` states and `<t>` transitions proven, no forbidden intermediate state | ⚠️ `<what is unproven>` (reason) — omit for changes with no UI
 - Agent decisions (pipeline runs): `<n>` taken without asking — `<D1 one line + why>` … | — none
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`PR review — #<n> <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
@@ -744,6 +771,7 @@ Rules:
 - **UI audit** line is required whenever the change touches Compose UI (Step 6's UI change gate / G5) — report the `compose-product-auditor` pass's actual verdict, not a self-assessment of "does my diff render." **Omit this line entirely** (don't report n/a) for changes with zero UI surface (pure logic, tests, docs, config). A finding logged as "fixed" must have been re-verified (re-screenshot/re-audit), not just edited and assumed fixed.
 - **Feedback fix** line is required whenever the user pointed out a design/fidelity/behavior mismatch after something was already delivered — name the specific thing that was wrong and what changed, so drift between "shipped" and "actually matches" stays visible in the close-out instead of buried in chat history. Use `— none this session` when nothing was corrected on user feedback (this line always stays, unlike the two audit lines above).
 - **Navigation & shared components** line is required whenever the change touches Compose UI (Step 6 UI change gate, item 5) — state which back stacks were proven and how many shared roles were measured equal across screens. **Omit this line entirely** for changes with zero UI surface.
+- **State verification** line is required whenever the change touches a screen with a Step 3 state matrix (Step 6 UI change gate, item 7) — count the settled states and the transitions proven by a test that records the in-between states, and name any transition left unproven. **Omit this line entirely** for changes with zero UI surface.
 - **Agent decisions** line is required in a `/pipeline` run: every choice the agent took after stage 3 without asking, copied from the Decision log; `— none` when there were none. The agent never stops to ask for these; the user overrules them at the manual audit.
 - **Step 7 ✅** only after `git push` succeeds and local `HEAD` matches `origin/<branch>`.
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
@@ -869,6 +897,17 @@ bash scripts/setup-android-toolchain.sh
    the rule — pure-logic classes in the same file don't need it. `verifyAll` runs
    `:app:testDevReleaseUnitTest` specifically so an untagged test surfaces immediately instead of
    silently rotting until someone runs the bare `./gradlew test`.
+
+10. **Test the transition, not just the destination** — a UI state that changes on a user action
+    (filter, selection, search, paging, add/delete) is tested by collecting **every** emitted
+    state from the trigger to the settled result and asserting the sequence holds the Step 3 state
+    matrix: no forbidden intermediate state (an empty or error state while the new data is still
+    loading, the previous selection's content under the new selection's header). Collect ViewModel
+    state with `backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(seen) }`
+    in `runTest`, or step Compose frames with `composeRule.mainClock.autoAdvance = false` and
+    `advanceTimeByFrame()`. Fakes that answer instantly hide this defect — give the fake repository a
+    controllable delay (a `CompletableDeferred`/`MutableStateFlow` the test completes) so the
+    in-between state actually exists in the test.
 
 ### Tools
 
@@ -1156,6 +1195,10 @@ declare verification impossible. Treat all code as **unverified**. Compensate pe
   affordances. Confirming that your own code change rendered as intended is not the same check as
   this audit — running the former is not a substitute for running the latter. A wrong baseline is
   self-consistent, so `verifyRoborazzi` alone will never flag it; this pass is what catches it.
+- **State verification, not just settled screenshots:** every Roborazzi baseline is a *settled*
+  state, so a screen that flashes its empty state for a few frames between a filter or selection
+  change and the new data passes every screenshot. Prove each transition of the Step 3 state
+  matrix with a test that records the in-between states (Testing Contract rule 10, Step 6 item 7).
 
 ### Recording
 

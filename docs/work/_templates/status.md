@@ -36,6 +36,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4.5 | PRD / user-story audit | ⬜ | |
 | 5 | Implemented | ⬜ | |
 | 6 | Verified in-session | ⬜ | |
+| 6.1 | State verification (UI: every state and transition of the state matrix proven) | ⬜ | |
 | 7 | Pushed | ⬜ | |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |

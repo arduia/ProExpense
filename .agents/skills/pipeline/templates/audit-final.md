@@ -64,6 +64,7 @@ coherent edit.*
 
 - Navigation matrix: <n>/<n> rows proven (on-screen and system back reach the same target; root rule)
 - Shared roles: <n> measured equal across screens; hand-built copies found: <none / fixed>
+- State matrix: <s> states and <t> transitions proven; transient empty/error states found: <none / fixed>
 
 ## 9. Decision requested
 

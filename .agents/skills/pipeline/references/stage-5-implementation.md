@@ -37,6 +37,11 @@ were checked in the earlier stages they belong to, if those stages ran.
      back and system back call the same code, flows that order back themselves opt the header out
      (`systemBack = false`), and each table row gets a test (on-screen back and system back reach
      the same target; the root rule).
+   - **States and transitions.** Build the state model the technical design's state matrix names,
+     and give each transition row a test that records every intermediate state between the trigger
+     and the settled result (`AGENTS.md` Testing Contract rule 10) and fails on a forbidden one. Give
+     the fake repository a controllable delay so the in-between state exists in the test; a fake
+     that answers instantly cannot catch an empty-state flash.
 4. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
    reason; stage 7 folds it into the technical design. *Material* (a contract, data model,
    behaviour, scope or screen design differing from the approved ones): **decide and continue** —
@@ -55,6 +60,7 @@ were checked in the earlier stages they belong to, if those stages ran.
   named so it can be traced.
 - Every touched UI composable file has `@Preview`s; every designed state has a screenshot test and
   recorded baseline.
+- Every transition in the state matrix has a test that records its intermediate states.
 - Lint, formatting and detekt rules respected (`kotlin-lint-style`).
 - `implementation.md` lists steps done, commits, and every deviation with its reason.
 - No pull request opened.

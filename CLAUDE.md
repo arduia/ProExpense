@@ -49,6 +49,11 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   blocker): no "should I continue?", no to-do hand-backs, long commands awaited in the background,
   gate read from the command's own exit code (`RC=$?` before any pipe), push only after `RC=0`
   (AGENTS.md "Run to completion"; `pipeline` skill).
+- **State verification** — for UI whose data changes on a user action, the plan lists a state
+  matrix (every state with its condition, every transition with its forbidden intermediate states);
+  each transition gets a test that records every in-between state, so an empty state never flashes
+  between a filter/selection change and the new data. Proven before push (AGENTS.md Step 6 item 7,
+  Testing Contract rule 10, tracker gate 6.1).
 - **Workflow status follows completed changes** — the reply that completes a fix or update (a small fix,
   a review comment, an enhancement) shows the Workflow status for *that* change; intermediate,
   answer-only or partial-step replies omit it: the command run,

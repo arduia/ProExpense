@@ -389,6 +389,10 @@ and causes no regression — not merely that it compiles.
    screenshots of every designed state against the approved screen images, side by side. Check sibling sizes in repeated
    components and edge affordances on scrollable rows. Run the `compose-product-auditor`
    post-implementation pass on the rendered screens.
+   **State verification:** prove every row of the technical design's state matrix — each settled
+   state from its condition, and each transition by a test that records every intermediate state
+   and finds no forbidden one (no empty or "no results" state before the new data has settled) —
+   and exercise the transitions on the rendered screen during the auditor pass.
 4. **Regression check.** Run the tests of every module and screen listed in the technical design's
    impact analysis, and confirm that the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
@@ -576,6 +580,14 @@ Rules:
   shared-component tables; stage 5 builds only through shared components (a pattern needed a second
   time is extracted to `ui/design/` first) and tests each navigation row; stage 6 proves every row
   and measures every shared role equal across screens.
+- **The state matrix is checked at every stage that touches UI:** stage 2 designs every state and
+  lists each transition a user action triggers (filter, select, search, clear, page or week swipe,
+  add, delete) with its in-between state; stage 3 states the technical design's state matrix — each
+  state with its condition, each transition with its forbidden intermediate states and the state
+  model that rules them out; stage 5 tests each transition by recording every intermediate state
+  (`AGENTS.md` Testing Contract rule 10); stage 6 proves every row (`AGENTS.md` Step 6 item 7). The
+  rule every transition holds: an empty, error or "no results" state appears only once the data for
+  the current query has settled as empty — a settled screenshot cannot catch the flash in between.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
@@ -666,6 +678,7 @@ un-audited.
 | Escalations | Failures that hit 5 rounds: attempts, evidence, the suggestion requested, and the reply |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
 | UI audits | `compose-product-auditor` verdict; screenshot-vs-approved-design comparison result |
+| State matrix | Each state → condition → preview/baseline; each transition → forbidden intermediate states → test that records every state → result |
 | Deviations | Differences from the technical design and why |
 | Findings | Issues found, fix commit, re-verification evidence |
 
