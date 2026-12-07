@@ -37,6 +37,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
 
@@ -76,6 +77,7 @@ fun DebtFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val scope = rememberCoroutineScope()
 
     var side by remember { mutableStateOf(DebtSide.Lent) }
@@ -141,6 +143,7 @@ fun DebtFlow(
                     fromIndex = if (initialState == null) 0 else 1,
                     toIndex = if (targetState == null) 0 else 1,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "debtStep",

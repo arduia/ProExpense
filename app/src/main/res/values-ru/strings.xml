@@ -165,6 +165,13 @@
     <string name="home_this_week">Эта неделя</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · удерживайте, чтобы добавить</string>
+    <string name="home_week_add_on_day">Добавить запись на %1$s</string>
+    <string name="home_week_open_in_journal">Открыть %1$s в журнале</string>
+    <string name="home_week_previous_day">Предыдущий день</string>
+    <string name="home_week_next_day">Следующий день</string>
+    <string name="home_week_previous">Предыдущая неделя</string>
+    <string name="home_week_next">Следующая неделя</string>
     <plurals name="home_entries">
         <item quantity="one">%1$d запись</item>
         <item quantity="few">%1$d записи</item>
@@ -183,4 +190,15 @@
     <string name="more_budget_save">Сохранить</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
     <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не включите синхронизацию.</string>
+    <string name="quick_access_on_home">НА ГЛАВНОМ</string>
+    <string name="quick_access_available">ДОСТУПНО</string>
+    <string name="quick_access_count">%1$d из %2$d</string>
+    <string name="quick_access_keep_one">Хотя бы один ярлык остаётся на главном экране</string>
+    <string name="quick_access_all_on_home">Все ярлыки уже на главном экране</string>
+    <string name="quick_access_move_top">Переместить в начало</string>
+    <string name="quick_access_position">%1$s, позиция %2$d из %3$d</string>
+    <string name="quick_access_state_on">На главном экране</string>
+    <string name="quick_access_state_off">Не на главном экране</string>
+    <string name="quick_access_hide_action">Убрать «%1$s» с главного экрана</string>
+    <string name="quick_access_add_action">Добавить «%1$s» на главный экран</string>
 </resources>

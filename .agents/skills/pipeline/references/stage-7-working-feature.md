@@ -6,14 +6,14 @@
 | | |
 |---|---|
 | **IN** | Green verification (stage 6) |
-| **OUT** | Pushed branch, finalised permanent documents, `audit-final.md`, and — after approval — the tracker deleted in a final commit |
+| **OUT** | Pushed branch, finalised permanent documents, `audit-final.md`, and — after approval — the local tracker deleted |
 | **Gate** | **Manual audit** by the requester (final approval): a human reviews the working feature; never self-approve. Skipped only when the request explicitly says `audit: none` |
 | **Default gates attached** | Steps 7 (push), 7.2 (PR review report), 7.5 (close-out), 8 (retrospective) |
 
 ## Process
 
 1. **Prepare.** Run default Step 7: verify the full gate is green, then push (`git push -u origin
-   <branch>`; never open a PR unless asked). Finalise the permanent documents: requirement and
+   <branch>`; the PR is opened only after the requester says `approved` at the manual audit, or when asked). Finalise the permanent documents: requirement and
    technical design status → `✅ Implemented`; requirements, cases, screen specs and the **technical
    design** match what was actually built (fold in the deviations logged in `implementation.md` and
    note the final option chosen); promote anything durable that lives only in the tracker. Build and
@@ -27,14 +27,16 @@
    of changing it), any escalated or waived items, and how to review the change. Approved →
    cleanup. Changes requested → loop back to the affected stage; once the fix is pushed, rebuild and
    republish the report and update `audit-final.md` before presenting again.
-3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
+3. **Cleanup (auto, only after the requester says `approve`/`approved`).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
    it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the session
-   tracker folder in a final commit — removing its key from the PR notes
-   (`docs/pr-reviews/<branch-slug>.json`) in the same commit, since the folder leaves the PR's diff
-   and the build fails on a key that matches no changed file — and push.
-4. **Final report rebuild.** The cleanup commit changes the diff, so rebuild the PR review report on
-   the pushed `HEAD` (`python3 scripts/pr-review-sheet.py`) and republish it to the same artifact
+   tracker folder locally (it was never committed, so the PR's diff and its notes never list it)
+   and push any remaining commits.
+4. **Open the PR with the report (auto, same run).** After cleanup, open the PR against
+   `refactor/v2-migration` (`gh api repos/<owner>/<repo>/pulls`, short description, no claude.ai links),
+   rebuild the report with `--pr <URL>` and republish it to the artifact renamed
+   `PR review — #<n> <branch>`.
+5. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` (`python3 scripts/pr-review-sheet.py`) and republish it to the same artifact
    (still `(no PR yet)` unless a PR exists). Then report the block in the final message; its **PR
    review report** line carries the rebuilt report's title, link and counts. Append a
    Step 8 retrospective entry only if the gate (large change and an unexpected failure) applies.
@@ -47,13 +49,13 @@ after verification is green.
 - The branch is pushed and local `HEAD` matches `origin/<branch>`.
 - Permanent documents are final; nothing durable exists only in the tracker.
 - `audit-final.md` lets the requester approve without opening other files.
-- After cleanup the tracker folder no longer exists and the working tree is clean.
+- After cleanup the local tracker folder no longer exists, nothing under `docs/work/<session>/` was ever committed, and the working tree is clean.
 - The PR review report was rebuilt on the pushed `HEAD` after cleanup, and its link is in the final
   message.
 
 ## What is kept and what is deleted
 
-| Kept (permanent) | Deleted at cleanup (temporary) |
+| Kept (permanent, committed) | Deleted at cleanup (temporary, local only — never committed) |
 |------------------|-------------------------------|
 | Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
 | Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`, draft `design/` images |

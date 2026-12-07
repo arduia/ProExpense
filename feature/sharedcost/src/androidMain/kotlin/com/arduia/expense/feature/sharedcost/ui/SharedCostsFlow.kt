@@ -35,6 +35,7 @@ import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 
 private enum class SharedCostStep {
@@ -229,6 +230,7 @@ fun SharedCostsFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val nameTemplate = stringResource(R.string.shared_default_person_name)
     val firstPersonName = stringResource(R.string.shared_default_person_you)
 
@@ -382,6 +384,7 @@ fun SharedCostsFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "sharedCostStep",

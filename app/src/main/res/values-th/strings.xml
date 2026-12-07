@@ -62,6 +62,13 @@
     <string name="home_this_week">สัปดาห์นี้</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · กดค้างเพื่อเพิ่ม</string>
+    <string name="home_week_add_on_day">เพิ่มรายการวันที่ %1$s</string>
+    <string name="home_week_open_in_journal">เปิด %1$s ในบันทึก</string>
+    <string name="home_week_previous_day">วันก่อนหน้า</string>
+    <string name="home_week_next_day">วันถัดไป</string>
+    <string name="home_week_previous">สัปดาห์ก่อนหน้า</string>
+    <string name="home_week_next">สัปดาห์ถัดไป</string>
     <plurals name="home_entries">
         <item quantity="other">%1$d รายการ</item>
     </plurals>
@@ -77,4 +84,15 @@
     <string name="more_budget_save">บันทึก</string>
     <string name="more_tools">เครื่องมือ</string>
     <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะเปิดการซิงค์</string>
+    <string name="quick_access_on_home">บนหน้าหลัก</string>
+    <string name="quick_access_available">ที่เลือกได้</string>
+    <string name="quick_access_count">%1$d จาก %2$d</string>
+    <string name="quick_access_keep_one">ต้องมีทางลัดอย่างน้อยหนึ่งรายการบนหน้าหลัก</string>
+    <string name="quick_access_all_on_home">ทางลัดทั้งหมดอยู่บนหน้าหลักแล้ว</string>
+    <string name="quick_access_move_top">ย้ายไปไว้บนสุด</string>
+    <string name="quick_access_position">%1$s ตำแหน่ง %2$d จาก %3$d</string>
+    <string name="quick_access_state_on">อยู่บนหน้าหลัก</string>
+    <string name="quick_access_state_off">ไม่อยู่บนหน้าหลัก</string>
+    <string name="quick_access_hide_action">ซ่อน %1$s จากหน้าหลัก</string>
+    <string name="quick_access_add_action">เพิ่ม %1$s ไปที่หน้าหลัก</string>
 </resources>

@@ -74,41 +74,32 @@ internal fun buildHomePace(
 }
 
 /**
- * REQ-HOME-2 R5–R9: the current week (locale week start), one entry per day with its total,
- * entries in time order and biggest-first, and the pace line against [safePerDayCents].
+ * REQ-HOME-2 R5–R9, R14, R15: the week [weekOffset] weeks from the current one (locale week start),
+ * one entry per day with its total, entries in time order and biggest-first, and — for the current
+ * week only — the pace line against [safePerDayCents].
  */
+@Suppress("LongParameterList") // independent inputs; bundling them would add a type only for the linter
 internal fun buildHomeWeek(
     records: List<FinanceRecord>,
     symbol: String,
     safePerDayCents: Long?,
     now: Calendar,
     toItem: (FinanceRecord) -> HomeTransactionItem,
+    weekOffset: Int = 0,
 ): HomeWeekState {
     val todayKey = PlatformDateFormatter.dayKey(now.timeInMillis)
     val weekStart =
         (now.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            val offset = (get(Calendar.DAY_OF_WEEK) - firstDayOfWeek + DAYS_IN_WEEK) % DAYS_IN_WEEK
-            add(Calendar.DAY_OF_YEAR, -offset)
+            timeInMillis = homeWeekStartOf(now.timeInMillis, now)
+            add(Calendar.DAY_OF_YEAR, weekOffset * DAYS_IN_WEEK)
         }
     val letterFormat = SimpleDateFormat("EEEEE", Locale.getDefault())
     val captionFormat = SimpleDateFormat("EEE · MMM d", Locale.US)
     val byDay = records.groupBy { PlatformDateFormatter.dayKey(it.recordedAtEpochMillis) }
+    // R15: safe-to-spend is a current-month figure, so past weeks carry no pace line or "why".
+    val weekSafePerDay = safePerDayCents.takeIf { weekOffset == 0 }
 
-    var reachedToday = false
-    val raw =
-        (0 until DAYS_IN_WEEK).map { index ->
-            val day = (weekStart.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, index) }
-            val key = PlatformDateFormatter.dayKey(day.timeInMillis)
-            val isToday = key == todayKey
-            val isFuture = reachedToday && !isToday
-            if (isToday) reachedToday = true
-            val dayRecords = byDay[key].orEmpty().sortedByDescending { it.recordedAtEpochMillis }
-            Triple(day, isToday to isFuture, dayRecords)
-        }
+    val raw = homeWeekDays(weekStart, todayKey, byDay)
     val dayTotals = raw.map { (_, _, dayRecords) -> dayRecords.expenseCents() }
     val maxTotal = dayTotals.maxOrNull()?.takeIf { it > 0L }
 
@@ -119,7 +110,7 @@ internal fun buildHomeWeek(
             val visible = dayRecords.filter { it.kind().isVisibleInHomeRecents() }
             val entries = visible.map(toItem)
             val biggestFirst = visible.sortedByDescending { it.homeCurrencyMoney.amount.valueInCents }
-            val dayPace = safePerDayCents?.let { SpendPace.day(totalCents, it) }
+            val dayPace = weekSafePerDay?.let { SpendPace.day(totalCents, it) }
             HomeWeekDay(
                 letter = letterFormat.format(day.time),
                 caption = captionFormat.format(day.time),
@@ -130,20 +121,70 @@ internal fun buildHomeWeek(
                 isFuture = isFuture,
                 entries = entries,
                 biggestFirst = biggestFirst.map(toItem),
-                pace = dayPace?.toState(safePerDayCents, totalCents, symbol),
+                pace = dayPace?.toState(weekSafePerDay, totalCents, symbol),
                 why =
                     (dayPace as? DayPace.Over)
                         ?.let {
                             biggestFirst.firstOrNull { record -> record.type == RecordType.EXPENSE }
                         }?.let { biggest -> whyFor(biggest, totalCents, isToday, symbol, toItem(biggest).note) },
+                valueLabels = barValueLabels(totalCents, symbol),
+                dayStartMillis = day.timeInMillis,
             )
         }
     return HomeWeekState(
         days = days,
         weekTotalLabel = AmountInput.formatMoney(dayTotals.sum(), symbol),
         todayIndex = raw.indexOfFirst { it.second.first }.coerceAtLeast(0),
+        weekOffset = weekOffset,
+        rangeLabel = weekRangeLabel(raw.first().first, raw.last().first),
+        canGoPrevious =
+            HomeWeekNavigation.canGoPrevious(
+                selectedDay = weekStart.timeInMillis,
+                now = now,
+                oldestRecordMillis = records.minOfOrNull { it.recordedAtEpochMillis },
+            ),
     )
 }
+
+/**
+ * REQ-HOME-2 R18: the bar's value label, longest first — the full amount, then whole units, then a
+ * short form ("$1.2K", "$999.9M") rounded down so it never overstates. The card shows the first one
+ * that fits its cell. Empty for a day with no spend.
+ */
+internal fun barValueLabels(
+    totalCents: Long,
+    symbol: String,
+): List<String> {
+    if (totalCents <= 0L) return emptyList()
+    val whole = totalCents / CENTS_PER_UNIT
+    val labels = mutableListOf(AmountInput.formatMoney(totalCents, symbol))
+    labels += AmountInput.formatMoney(whole * CENTS_PER_UNIT, symbol)
+    val scale = SHORT_SCALES.lastOrNull { (unit, _) -> whole >= unit }
+    if (scale != null) {
+        val (unit, suffix) = scale
+        val tenths = whole * TENTHS / unit
+        val shortValue = if (tenths % TENTHS == 0L) "${tenths / TENTHS}" else "${tenths / TENTHS}.${tenths % TENTHS}"
+        labels += symbol + shortValue + suffix
+    }
+    return labels.distinct()
+}
+
+private fun weekRangeLabel(
+    first: Calendar,
+    last: Calendar,
+): String {
+    val start = SimpleDateFormat("MMM d", Locale.US).format(first.time)
+    val sameMonth = first.get(Calendar.MONTH) == last.get(Calendar.MONTH)
+    val end = SimpleDateFormat(if (sameMonth) "d" else "MMM d", Locale.US).format(last.time)
+    return "$start – $end"
+}
+
+private const val CENTS_PER_UNIT = 100L
+private const val TENTHS = 10L
+private const val THOUSAND = 1_000L
+private const val MILLION = 1_000_000L
+private const val BILLION = 1_000_000_000L
+private val SHORT_SCALES = listOf(THOUSAND to "K", MILLION to "M", BILLION to "B")
 
 private fun List<FinanceRecord>.expenseCents(): Long =
     filter { it.type == RecordType.EXPENSE }.sumOf { it.homeCurrencyMoney.amount.valueInCents }

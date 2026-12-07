@@ -159,6 +159,13 @@
     <string name="home_this_week">本周</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · 长按添加</string>
+    <string name="home_week_add_on_day">在 %1$s 添加记录</string>
+    <string name="home_week_open_in_journal">在日记中打开 %1$s</string>
+    <string name="home_week_previous_day">前一天</string>
+    <string name="home_week_next_day">后一天</string>
+    <string name="home_week_previous">上一周</string>
+    <string name="home_week_next">下一周</string>
     <plurals name="home_entries">
         <item quantity="other">%1$d 条记录</item>
     </plurals>
@@ -174,5 +181,16 @@
     <string name="more_budget_save">保存</string>
     <string name="more_tools">工具</string>
     <string name="more_privacy_note">除非开启同步，你的数据只保存在这台设备上。</string>
+    <string name="quick_access_on_home">首页显示</string>
+    <string name="quick_access_available">可添加</string>
+    <string name="quick_access_count">%1$d / %2$d</string>
+    <string name="quick_access_keep_one">首页至少保留一个快捷方式</string>
+    <string name="quick_access_all_on_home">所有快捷方式都已在首页</string>
+    <string name="quick_access_move_top">移到顶部</string>
+    <string name="quick_access_position">%1$s，第 %2$d 项，共 %3$d 项</string>
+    <string name="quick_access_state_on">在首页</string>
+    <string name="quick_access_state_off">不在首页</string>
+    <string name="quick_access_hide_action">从首页隐藏%1$s</string>
+    <string name="quick_access_add_action">将%1$s添加到首页</string>
 </resources>
 

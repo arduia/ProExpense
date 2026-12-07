@@ -4,6 +4,8 @@ import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 
 @Composable
 fun rememberProReduceMotion(): Boolean {
@@ -18,3 +20,7 @@ fun rememberProReduceMotion(): Boolean {
         }.getOrDefault(false)
     }
 }
+
+/** True in a right-to-left layout, so horizontal screen motion mirrors (REQ-UI-2 R4). */
+@Composable
+fun rememberProRtl(): Boolean = LocalLayoutDirection.current == LayoutDirection.Rtl

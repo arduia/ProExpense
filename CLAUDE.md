@@ -21,7 +21,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   `commonMain`) → `core:data` contracts → platform storage (Room/CoreData). Features never depend
   on other features. See `docs/module_structure.md`.
 - **Workflow** — Follow the 8-step gate system in AGENTS.md. Verify in-session before pushing;
-  end every implementation task with the **Workflow status** block (Step 7.5).
+  show the **Workflow status** block (Step 7.5) once the requested changes are complete — not on every reply.
 - **Toolchain** — Run `bash scripts/setup-android-toolchain.sh` once per fresh environment before
   any Gradle command (writes `local.properties`, installs SDK 36 / build-tools 36.0.0).
 - **Verify** — Default flavor `devDebug`. Preferred gate: `./gradlew verifyAll`. UI changes also
@@ -41,18 +41,28 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
-- **Workflow status follows every change** — a reply that fixes or updates anything (a small fix,
-  a review comment, an enhancement) shows the Workflow status for *that* change: the command run,
+- **Approval keyword** — at every gate (stages 1, 3 and the final manual audit) the agent waits until
+  the requester's own message says `approve`/`approved`; nothing else counts. The final approval lets
+  the agent clean up and open the PR with the review report in the same run (AGENTS.md).
+- **Run to completion** — after the plan/technical design is approved the agent runs implement →
+  verify → push → reports in one continuous turn and stops only at the manual audit (or a hard
+  blocker): no "should I continue?", no to-do hand-backs, long commands awaited in the background,
+  gate read from the command's own exit code (`RC=$?` before any pipe), push only after `RC=0`
+  (AGENTS.md "Run to completion"; `pipeline` skill).
+- **Workflow status follows completed changes** — the reply that completes a fix or update (a small fix,
+  a review comment, an enhancement) shows the Workflow status for *that* change; intermediate,
+  answer-only or partial-step replies omit it: the command run,
   the new pushed SHA, the feedback fix, and whether the review report was rebuilt, so the PR can be
   judged for merge without reading back.
-- **Links inside the status** — every final reply ends with the Workflow status block, and the
+- **Links inside the status** — the completion reply ends with the Workflow status block, and the
   block carries the PR review report link, the PR link and any other published documents
   (AGENTS.md Step 7.5); no separate links section, no PR summary.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
-  branch per session. Never open pull requests unless explicitly asked.
+  branch per session. Open a pull request only when explicitly asked or after `approved` at the final manual audit.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and
   `implementation.md` (approved plan, decisions) in `docs/work/<branch-slug>--<session-id>/`,
-  committed on the branch. Start with `bash scripts/work-tracker.sh new`; resume with
+  **local only** — the folder is gitignored and never committed (pipeline audit documents, review
+  frames and prototype patches live there too). Start with `bash scripts/work-tracker.sh new`; resume with
   `bash scripts/work-tracker.sh show`. See `docs/work/README.md`.
 
 ## Common commands

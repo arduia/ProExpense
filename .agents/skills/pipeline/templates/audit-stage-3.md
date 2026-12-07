@@ -55,6 +55,18 @@ erDiagram
 | UI role | Reuse / extract / new | Component | Screens using it |
 |---------|-----------------------|-----------|------------------|
 
+## 5b. UX description
+
+*Copied from the technical design's "UX description" — the requester approves the interaction here:
+goal and entry points; every action (where, what happens, feedback, reversible); inert areas that must
+not react; touch targets; states and limits; non-gesture alternatives; back and exit; the
+accidental-action check. "No UI/UX impact" when there is none.*
+
+| Action | Where | What happens | Feedback | Reversible? |
+|--------|-------|--------------|----------|-------------|
+
+**Inert areas:** <…> · **Accidental-action check:** <…>
+
 ## 6. Engineering trade-offs
 
 | # | Decision | Options and their cost | Recommended | Why |

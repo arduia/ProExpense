@@ -175,15 +175,35 @@ pauses the run afterwards; from that approval to the manual audit the agent deci
 choice itself, logs it in the Decision log and flags it at the manual audit (see the `pipeline`
 skill, "No interruptions after stage 3").
 
-**Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
-to the session's `implementation.md` before implementation starts — see
-[Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
-lost when the container is reclaimed.
+**Approval keyword (mandatory).** At every requester gate — plan/design approvals and the final
+manual audit — the agent waits until the requester's own message contains `approve` or `approved`.
+Feedback, "ok", silence, hook output, background notifications and comments are not approval. The
+**final** approval also authorizes the agent to do the cleanup, **open the PR together with its
+review report** (base `refactor/v2-migration`) and finish the close-out in the same run; without it no
+PR is opened.
+
+**Run to completion (mandatory, pipeline or not).** Once the scope is clear and any required plan or
+gate is approved, the agent runs Steps 4 → 7.5 in one continuous turn and delivers the **working
+feature or ready branch with its reports** (Step 7.2 review report, and in a pipeline run the
+Required verification and `audit-final.md`). It does not end the turn, ask "should I continue?" or
+hand back a to-do list while agent-doable work remains (audits, canvas compare, tracker, review
+notes, report build and publish). Long Gradle runs go to the background and are awaited within the
+turn. A gate is read from the command's **own** exit code (`RC=$?` captured before any pipe or
+`tail`) — never from a chained command's last status — and push happens only after that `RC=0`.
+Only a hard blocker, or the requester's own gate (waiting for `approved`), ends a turn early.
+
+**Every plan is recorded in the session tracker.** The approved plan (and any plan-mode output) is
+written to the session's local `implementation.md` before implementation starts — see
+[Session work tracker](#session-work-tracker-mandatory) below. What must outlive the session goes
+into the permanent documents (requirement, technical design, user stories, PR review notes), never
+into the tracker.
 
 ### Session work tracker (mandatory)
 
-Every session keeps its working memory in its own folder, committed on the working branch:
-`docs/work/<branch-slug>--<session-id>/`. Full standard: [`docs/work/README.md`](docs/work/README.md).
+Every session keeps its working memory in its own folder, **local only — never committed**:
+`docs/work/<branch-slug>--<session-id>/` is gitignored, so it stays in the working tree (untracked)
+and never reaches the branch, the PR or its review report. Full standard:
+[`docs/work/README.md`](docs/work/README.md).
 
 | File | Holds |
 |------|-------|
@@ -197,12 +217,16 @@ Rules:
   earlier one with `continues:`.
 - **Track every gate's result** in `status.md`: ✅ with evidence (command and outcome, SHA, story
   ID), ⏭️ with a reason, ⚠️ flagged, or ❌ failed. A gate is ✅ only with evidence beside it.
-- **Update at every checkpoint**, in the same commit as the code it describes — a session that
-  ends mid-task must leave an accurate `status.md` on the pushed branch.
+- **Update at every checkpoint** (locally) — `status.md` always describes the current state of the
+  work, so a session resumed in the same container picks up from it.
+- **Never commit it.** Do not `git add -f` a session folder, and do not commit pipeline scratch
+  files elsewhere (prototype patches, audit documents, review frames) — they belong in the session
+  folder. A container that is reclaimed loses the tracker; anything that must survive goes into a
+  permanent document or the pushed code.
 - **The Step 7.5 Workflow status block is copied from the gate table**, not written from memory.
 - **Resume from it.** At session start, `bash scripts/work-tracker.sh show` prints the latest
   `status.md` for the current branch (the SessionStart hooks run it). Read it before acting.
-- Session folders are kept after merge; cleanup is manual.
+- Session folders live only in the working tree; delete them locally when the work is done.
 
 ### Step 1 — Understand Intention & Scope
 
@@ -394,8 +418,8 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 
 **Gate:** Full change surface implemented following project patterns.
 
-**Else:** Edit in dependency order. Commit at logical checkpoints, updating the session's
-`status.md` (gate rows, planned-work checklist, next action) in the same commit.
+**Else:** Edit in dependency order. Commit at logical checkpoints, and update the session's local
+`status.md` (gate rows, planned-work checklist, next action) at each one — it is not part of the commit.
 
 ### Step 6 — Verify In-Session
 
@@ -639,7 +663,10 @@ checklist where that is true).
      One call takes at most 256 files: past that, send the first 256 with `replace` and the rest in
      later `patch` republishes.
    - The claude-artifacts tools this needs (list, get, read, publish, declare, delete) are
-     pre-approved in `.claude/settings.json`, so publishing never waits on a permission prompt.
+     pre-approved in `.claude/settings.json` (add any new artifact tool there at once), so publishing never waits on a
+     permission prompt. The one exception is `delete_artifact`: the server asks the human to confirm each
+     delete and no settings rule can pre-approve that, so never delete an artifact in a run — republish
+     over it, and list stale artifacts for the manual audit instead.
    - Never republish the artifact of a merged or closed PR; start the next PR's artifact instead.
    - **No artifact tools in this agent** (e.g. Cursor, which has no claude-artifacts connector):
      still build the report, tell the user the local folder (`build/pr-reviews/<branch-slug>/`,
@@ -679,10 +706,12 @@ them in the `review-tooling` job of `build-test.yml`).
 **Else:** Do not end the session. Run missing verification or push, then report.
 
 Before reporting, set `state: done` in the session's `status.md`, confirm every gate row has a
-result, run `bash scripts/work-tracker.sh check`, and push it with the work.
+result and run `bash scripts/work-tracker.sh check` (the tracker stays local; only the work is pushed).
 
-Every task completion **must** include a **Workflow status** block in the final message, copied
-from the `status.md` gate table:
+When the **requested changes are complete**, the final message **must** include a **Workflow status**
+block, copied from the `status.md` gate table. It is a completion report, not a per-reply footer:
+replies that only answer, explore, plan, ask, or do setup (e.g. branch checkout, a partial step of a
+multi-step request) **do not** show it. Show it once, after the last requested change is done:
 
 ```markdown
 ## Workflow status
@@ -700,8 +729,8 @@ from the `status.md` gate table:
 ```
 
 Rules:
-- **Links live inside the Workflow status block (mandatory, last thing in the final reply).** The
-  final message of every task ends with the **Workflow status** block, nothing after it, and the
+- **Links live inside the Workflow status block (mandatory, last thing in the reply that carries it).** The
+  completion message of every task ends with the **Workflow status** block, nothing after it, and the
   block itself carries every link the user needs — the **PR review report** line (artifact URL,
   Step 7.2 item 7), the **PR** line (full PR URL) and a **Documents** line for other artifacts
   published in the session — so the user finds them without scrolling up. No separate links
@@ -720,14 +749,14 @@ Rules:
 - **PR review report ✅** only when all changes were complete when it was built, `scripts/pr-review-sheet.py` succeeded on the pushed `HEAD`'s diff, the auto-resolve pass ran (Step 7.2 item 4), its output is published to the PR's artifact, the notes `.json` is in that push, and the artifact URL is given in the session reply (Step 7.2).
 - **PR:** always report `manual (not opened by agent)` unless the user explicitly requested PR creation in that turn.
 - If Step 6 is ✅ and commits exist, **push before close-out** — do not leave verified work only on disk.
-- **Every reply that changed something carries the Workflow status for those changes** — including a
+- **The reply that completes a requested change carries the Workflow status for those changes** — including a
   small fix or enhancement the user asked for after delivery, a review comment, or a workflow/doc
-  edit. The block describes the latest state, not the original delivery: Step 6 names the command run
+  edit. Intermediate replies (questions, plans, progress notes, partial steps) omit it. The block describes the latest state, not the original delivery: Step 6 names the command run
   for *this* change, Push shows the new `origin/<branch>` @ `<short-sha>`, the Feedback fix line names
   what the user flagged and what changed, and the PR review report line says whether it was rebuilt
   for the new `HEAD` (rebuild and republish it when the changed-file list or the notes changed). The user reads it to decide whether the PR can be reviewed
   and merged, so a gate that no longer holds after the change is shown as ⚠️/❌, never carried over
-  from the earlier delivery. A reply that changed nothing says so and may cite the prior block.
+  from the earlier delivery. A reply that changed nothing omits the block.
 - On follow-up turns where nothing changed since push, cite the prior Step 6 command and confirm `git status` clean + branch up to date; do not re-run Gradle unless the gate broke (new commits, CI failure, user request).
 - **Never** claim Step 6/7 passed without evidence (command output or `git log` / `git status`).
 
@@ -1032,8 +1061,8 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - Run Step 6 verify once before pushing, not after every commit
 - **Compose UI:** `@Preview` on every touched UI composable file (`app/src/main`, `feature/*/androidMain`);
   screenshot verify green before push — see Step 6 UI change gate
-- End every implementation task with the **Workflow status** block (Step 7.5) — flag Step 6 and push explicitly
-- **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks
+- When the requested changes are complete, end that reply with the **Workflow status** block (Step 7.5; not on intermediate replies) — flag Step 6 and push explicitly
+- **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks **or says `approve`/`approved` at the final manual audit** (which authorizes the PR with its report)
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
 - **Every PR has a review report:** a private Claude artifact `PR review — #<n> <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
@@ -1240,7 +1269,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.agents/skills/` | Agent skills — Android (`install-android-skills.sh`) + project Compose workflow (`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) + `kotlin-lint-style` |
 | `.cursor/context/project_codebase.md` | Live codebase snapshot |
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
-| `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
+| `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, deleted after approval) from the run's audit documents and design images into `build/pipeline-reviews/`; tests in `scripts/tests/` |

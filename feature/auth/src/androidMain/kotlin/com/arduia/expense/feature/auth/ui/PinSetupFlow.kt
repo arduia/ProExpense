@@ -28,6 +28,7 @@ import com.arduia.expense.feature.auth.ui.preview.pinSecurityQuestions
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -46,6 +47,7 @@ fun PinSetupFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val setupPin: SetupPinUseCase = koinInject()
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? FragmentActivity
@@ -81,6 +83,7 @@ fun PinSetupFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "pinSetupStep",

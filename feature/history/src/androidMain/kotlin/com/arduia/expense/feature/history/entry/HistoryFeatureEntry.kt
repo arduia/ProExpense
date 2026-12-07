@@ -34,6 +34,7 @@ import com.arduia.expense.domain.splitRowTitle
 import com.arduia.expense.domain.tagLabel
 import com.arduia.expense.feature.history.DeleteRecordUseCase
 import com.arduia.expense.feature.history.HistoryRepository
+import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.feature.history.LoadJournalPageUseCase
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.RecordHistoryFilter
@@ -52,6 +53,7 @@ import com.arduia.expense.ui.design.expenseCategoryLabel
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import org.koin.compose.koinInject
 
 /** Debounce between the user's last keystroke and the search query reaching the DB (US-HIS §Journal search). */
@@ -76,7 +78,17 @@ private fun RecordHistoryFilter.includesUnrecordedDebts(): Boolean =
  * switching (the app shell), so reselecting the Journal tab resumes where the user left off
  * instead of reloading from scratch.
  */
-interface JournalTabState
+interface JournalTabState {
+    /** Shows only that calendar day, the same filter as picking it in Journal's week strip (REQ-HOME-2 R17). */
+    fun showDay(
+        year: Int,
+        month: Int,
+        dayOfMonth: Int,
+    )
+
+    /** Drops the date filter, keeping the other filters (REQ-HOME-2 R17, Q11). */
+    fun clearDateRange()
+}
 
 interface HistoryFeatureEntry {
     @Composable
@@ -326,6 +338,21 @@ private class JournalTabStateImpl(
     var dateRangeStart by mutableStateOf<Long?>(null)
     var dateRangeEnd by mutableStateOf<Long?>(null)
     var hasUncategorized by mutableStateOf(false)
+
+    override fun showDay(
+        year: Int,
+        month: Int,
+        dayOfMonth: Int,
+    ) {
+        val millis = JournalWeek.utcMidnightMillis(LocalDate(year, month, dayOfMonth))
+        dateRangeStart = millis
+        dateRangeEnd = millis
+    }
+
+    override fun clearDateRange() {
+        dateRangeStart = null
+        dateRangeEnd = null
+    }
 
     // Effect bookkeeping, never read in composition: the filter the pager's records belong to,
     // and the last change signal acted on — both let tab revisits skip redundant reloads.

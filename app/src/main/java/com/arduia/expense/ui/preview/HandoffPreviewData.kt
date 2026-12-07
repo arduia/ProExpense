@@ -82,12 +82,19 @@ data class HomeWeekDay(
     val biggestFirst: List<HomeTransactionItem>,
     val pace: HomeDayPaceState?,
     val why: HomeWhyState?,
+    // REQ-HOME-2 R18: the value label, longest first; the card shows the first that fits its cell.
+    val valueLabels: List<String> = listOf(totalLabel).filter { totalCents > 0L },
+    val dayStartMillis: Long = 0L,
 )
 
 data class HomeWeekState(
     val days: List<HomeWeekDay>,
     val weekTotalLabel: String,
     val todayIndex: Int,
+    // REQ-HOME-2 R14: 0 = this week, -1 = last week, …; the range label shows on past weeks.
+    val weekOffset: Int = 0,
+    val rangeLabel: String = "",
+    val canGoPrevious: Boolean = true,
 )
 
 data class HomeBudgetSummaryState(
@@ -165,6 +172,9 @@ private fun previewDay(
     biggestFirst = biggestFirst,
     pace = pace,
     why = why,
+    valueLabels =
+        com.arduia.expense.ui
+            .barValueLabels(cents, "$"),
 )
 
 val previewHomeWeek =
@@ -226,6 +236,38 @@ val previewHomeWeek =
     )
 
 // No budget: the week chart still shows, without a pace line or "why" (REQ-HOME-2 R7).
+// REQ-HOME-2 R14, R15: last week — range label, no today, no pace line.
+val previewHomeWeekPast =
+    HomeWeekState(
+        days =
+            listOf(
+                previewDay("M", "Mon · May 16", 2_400, 0.5f),
+                previewDay("T", "Tue · May 17", 1_450, 0.3f),
+                previewDay("W", "Wed · May 18", 4_830, 1f, entries = previewWednesdayEntries.take(3)),
+                previewDay("T", "Thu · May 19", 1_800, 0.37f),
+                previewDay("F", "Fri · May 20", 700, 0.15f),
+                previewDay("S", "Sat · May 21", 2_660, 0.55f),
+                previewDay("S", "Sun · May 22", 0, 0f),
+            ),
+        weekTotalLabel = "$138.40",
+        todayIndex = 0,
+        weekOffset = -1,
+        rangeLabel = "May 16 – 22",
+    )
+
+// REQ-HOME-2 C17: the week of the oldest record, nothing spent — ‹ disabled.
+val previewHomeWeekOldestEmpty =
+    previewHomeWeekPast.copy(
+        days =
+            previewHomeWeekPast.days.mapIndexed { index, day ->
+                previewDay(day.letter, "${day.caption.substringBefore(" · ")} · May ${2 + index}", 0, 0f)
+            },
+        weekTotalLabel = "$0",
+        weekOffset = -3,
+        rangeLabel = "May 2 – 8",
+        canGoPrevious = false,
+    )
+
 val previewHomeWeekNoBudget =
     previewHomeWeek.copy(days = previewHomeWeek.days.map { it.copy(pace = null, why = null) })
 

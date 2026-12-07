@@ -161,6 +161,13 @@
     <string name="home_this_week">Diese Woche</string>
     <string name="home_week_bar_description">%1$s, %2$s</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
+    <string name="home_week_hold_to_add">%1$s · halten zum Hinzufügen</string>
+    <string name="home_week_add_on_day">Eintrag am %1$s hinzufügen</string>
+    <string name="home_week_open_in_journal">%1$s im Journal öffnen</string>
+    <string name="home_week_previous_day">Vorheriger Tag</string>
+    <string name="home_week_next_day">Nächster Tag</string>
+    <string name="home_week_previous">Vorherige Woche</string>
+    <string name="home_week_next">Nächste Woche</string>
     <plurals name="home_entries">
         <item quantity="one">%1$d Eintrag</item>
         <item quantity="other">%1$d Einträge</item>
@@ -177,4 +184,15 @@
     <string name="more_budget_save">Speichern</string>
     <string name="more_tools">WERKZEUGE</string>
     <string name="more_privacy_note">Deine Daten bleiben auf diesem Gerät, solange du die Synchronisierung nicht einschaltest.</string>
+    <string name="quick_access_on_home">AUF DER STARTSEITE</string>
+    <string name="quick_access_available">VERFÜGBAR</string>
+    <string name="quick_access_count">%1$d von %2$d</string>
+    <string name="quick_access_keep_one">Mindestens eine Verknüpfung bleibt auf der Startseite</string>
+    <string name="quick_access_all_on_home">Alle Verknüpfungen sind auf der Startseite</string>
+    <string name="quick_access_move_top">Nach oben verschieben</string>
+    <string name="quick_access_position">%1$s, Position %2$d von %3$d</string>
+    <string name="quick_access_state_on">Auf der Startseite</string>
+    <string name="quick_access_state_off">Nicht auf der Startseite</string>
+    <string name="quick_access_hide_action">%1$s von der Startseite ausblenden</string>
+    <string name="quick_access_add_action">%1$s zur Startseite hinzufügen</string>
 </resources>

@@ -72,7 +72,7 @@ sample and stage 2 are skipped together (see `SKILL.md`). When in doubt, size up
    (named `<option>-<screen>.png`, e.g. `a-budget-setup.png`; `asis-<screen>.png` for the current
    screen of a small change).
 9. **Self-review** against the Definition of ready.
-10. **Present or proceed.** Gated: write `audit-stage-1.md`, commit and push it, publish the review
+10. **Present or proceed.** Gated: write `audit-stage-1.md` (local), commit and push the requirement, publish the review
     artifact (`SKILL.md`, "Review artifact"), give its link and the canvas link in the session
     message, and stop. Bypassed: take the recommended option, record the choice and
     the other options under Assumptions & sources, and continue.

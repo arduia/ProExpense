@@ -1,0 +1,337 @@
+{
+  "title": "Home week card: swipe, long-press add, value on touch, open day in Journal",
+  "summary": "Makes Home's This week card interactive (REQ-HOME-2 R13–R21, TD-HOME-3): swipe steps between days and into earlier weeks, a shared ‹ week › header steps weeks with a This week pill back, long-press on a day opens Quick log dated that day, holding a day shows its value, bars grow in (static with reduce motion), and the caption opens that day in Journal. Journal's week header becomes the same shared component. Also pins the empty date-picker baselines to a fixed month, as requested in the session.",
+  "impact": [
+    "JournalTabState and LoggingFeatureEntry gain members/parameters; all defaults keep old behaviour for other callers.",
+    "Journal's week strip now draws the shared ProWeekStepperHeader; its baselines are unchanged."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Quick log from a long-press uses the same showQuickLog overlay gated by isOverlayVisible; nothing new draws above the lock."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "No schema change; a long-press only pre-fills the new record's date, saved through the existing Quick log path."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "REQ-HOME-2 / C12",
+        "scenario": "Swipe toward the start steps to the previous day",
+        "summary": "stepDay and the card's swipe both move one day back.",
+        "tests": [
+          "HomeWeekNavigationTest.stepDay_towardStart_selectsYesterday_C12",
+          "HomeWeekCardInteractionTest.swipeTowardStart_stepsToPreviousDay_C12"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C13",
+        "scenario": "Swipe toward the end from today does nothing",
+        "summary": "No step past today.",
+        "tests": [
+          "HomeWeekNavigationTest.stepDay_towardEndFromToday_staysOnToday_C13",
+          "HomeWeekCardInteractionTest.swipeTowardEndFromToday_doesNothing_C13"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C14",
+        "scenario": "Swipe before Monday opens the previous week",
+        "summary": "Stepping back from Monday lands on the previous Sunday.",
+        "tests": [
+          "HomeWeekNavigationTest.stepDay_beforeMonday_showsPreviousWeekSunday_C14",
+          "HomeWeekCardInteractionTest.swipeFromMonday_stillStepsIntoThePreviousWeek_C14"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C15",
+        "scenario": "Current week: next disabled, previous shifts back",
+        "summary": "Next week disabled, no This week pill, previous shifts −1.",
+        "tests": [
+          "HomeWeekCardInteractionTest.currentWeek_nextIsDisabled_previousShiftsBack_noThisWeekPill_C15",
+          "HomeWeekNavigationTest.canGoNext_onlyOnPastWeeks_C15"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C16",
+        "scenario": "This week pill returns to the current week",
+        "summary": "Past week shows the range; the pill (48dp target) returns.",
+        "tests": [
+          "HomeWeekCardInteractionTest.pastWeek_showsRange_andThisWeekPillReturns_C16",
+          "HomeWeekCardInteractionTest.thisWeekPill_acceptsATapOutsideThePill_on48dpTarget_R21"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C17",
+        "scenario": "Oldest week: previous disabled",
+        "summary": "No navigation before the oldest record's week.",
+        "tests": [
+          "HomeWeekCardInteractionTest.oldestWeek_previousIsDisabled_C17",
+          "HomeWeekNavigationTest.canGoPrevious_falseAtOldestWeek_C17"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C18",
+        "scenario": "Past week shows its bars, totals and entries",
+        "summary": "No pace or why line; range label and total of that week.",
+        "tests": [
+          "HomeDashboardTest (past-week tests)",
+          "HomeScreenScreenshotTest.home_budget_pastWeek"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C19",
+        "scenario": "Long-press a past day adds for that day",
+        "summary": "Quick log opens dated that day at the current time.",
+        "tests": [
+          "HomeWeekCardInteractionTest.longPressPastDay_addsForThatDay_C19",
+          "HomeWeekNavigationTest.dateAtCurrentTime_pastDay_keepsTimeOfDay_C19"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C20",
+        "scenario": "Future days are inert",
+        "summary": "Tap and long-press do nothing after today.",
+        "tests": [
+          "HomeWeekCardInteractionTest.futureDay_ignoresTapAndLongPress_C20"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C21",
+        "scenario": "Caption opens that day in Journal",
+        "summary": "Caption tap opens the day; Journal reloads filtered to it.",
+        "tests": [
+          "HomeWeekCardInteractionTest.tapCaption_opensSelectedDayInJournal_C21",
+          "JournalTabRevisitTest.showDay_reloadsJournalFilteredToThatDay"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C22",
+        "scenario": "Holding a day shows its value",
+        "summary": "After ~120 ms the value and hint show; release hides them; a short hold only selects.",
+        "tests": [
+          "HomeWeekCardInteractionTest.holdingADay_showsItsValueAndHint_afterTheDelay_C22",
+          "HomeScreenScreenshotTest.home_weekCard_held"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C23",
+        "scenario": "Reduce motion: bars appear at full height",
+        "summary": "Growth starts at 1 with reduce motion, 0 otherwise.",
+        "tests": [
+          "HomeWeekCardInteractionTest.reduceMotion_barsStartAtFullHeight_C23",
+          "HomeWeekCardInteractionTest.withMotion_barsGrowFromTheBaseline_R19"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C24",
+        "scenario": "Accessibility actions and labels",
+        "summary": "Previous-day custom action, add-entry long-click label, open-in-Journal label; value not read twice.",
+        "tests": [
+          "HomeWeekCardInteractionTest.accessibility_offersStepAndAddActions_C24",
+          "HomeWeekCardInteractionTest.accessibilityPreviousDay_stepsLikeASwipe_C24",
+          "HomeWeekCardInteractionTest.valueLabel_isNotReadTwice_R21"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C25",
+        "scenario": "RTL and 200% font",
+        "summary": "Swipe mirrors in RTL; layout holds at 200%.",
+        "tests": [
+          "HomeWeekCardInteractionTest.rtl_mirrorsTheSwipe_C25",
+          "HomeScreenScreenshotTest.home_weekCard_pastWeek_rtl",
+          "HomeScreenScreenshotTest.home_weekCard_pastWeek_font200"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C26",
+        "scenario": "Delete in Journal refreshes the past week",
+        "summary": "Rebuilt week drops the deleted record.",
+        "tests": [
+          "HomeDashboardTest (delete refresh)"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C27",
+        "scenario": "Empty past day: Add is dated that day",
+        "summary": "Add on an empty past day opens Quick log for that day, not today.",
+        "tests": [
+          "HomeScreenNavigationWiringTest.emptyPastDayAdd_addsForThatDay_notToday_C27"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / C28",
+        "scenario": "Largest amount fits",
+        "summary": "Value ladder shortens to $999.9M inside the card.",
+        "tests": [
+          "HomeDashboardTest (barValueLabels)",
+          "HomeScreenScreenshotTest.home_weekCard_maxAmount"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / R14",
+        "scenario": "Week stepper shared with Journal",
+        "summary": "Same bounds on Home and Journal; 48dp targets.",
+        "tests": [
+          "WeekStepperHeaderBoundsTest.weekControls_measureTheSameOnHomeAndJournal",
+          "WeekStepperHeaderBoundsTest.weekControls_acceptATapOutsideTheGlyph_on48dpTargets"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HOME-2 / R20",
+        "scenario": "Haptics on step, select and long-press",
+        "summary": "Code path only (TextHandleMove, combinedClickable haptic); the feel needs a device at the manual audit.",
+        "tests": [
+          "manual device check"
+        ],
+        "status": "not-run"
+      }
+    ]
+  },
+  "files": {
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Only this PR's functions are added or re-keyed (composable naming, previews, parameter lists, HomeScreenContent/HomeShell signature churn); check no unrelated finding was swept in."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Selected day is rememberSaveable above the tab switch; long-press sets the Quick log date and resets it on close; Journal day filter is cleared when Journal is left (Q11). Quick log still opens only through isOverlayVisible (PIN lock)."
+    },
+    "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {
+      "critical": true,
+      "review": "buildHomeWeek with weekOffset: past weeks drop pace/why and use the range label; totals must equal the records of that week."
+    },
+    "app/src/main/java/com/arduia/expense/ui/HomeWeekNavigation.kt": {
+      "critical": true,
+      "review": "Pure date math: stepDay/shiftWeek bounds (today, oldest record week), week start across month/year boundaries, and dateAtCurrentTime for the Quick log date (money is logged on the date chosen here)."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {
+      "critical": true,
+      "review": "Gesture handling: swipe threshold and RTL mirroring, long-press disabled on future days, held-label release logic (ReportHold), reduce-motion start value, a11y custom actions."
+    },
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+    "app/src/main/res/values*/strings.xml": {
+      "concerns": [
+        "Translated strings for the new labels (hold to add, previous/next day, open in Journal, This week) were written by the agent; a native speaker should check cn/de/my/ru/th."
+      ]
+    },
+    "app/src/test/java/**": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabRevisitTest.kt": {
+      "concerns": [
+        "In this Robolectric harness a JournalTab first composed after a state change never issues its first load, so the test shows Journal first and then calls showDay. The real tab path (filter set, then tab switch) is covered only by code reading and the manual device check."
+      ]
+    },
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/**": {},
+    "docs/**": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {
+      "critical": true,
+      "review": "JournalTabState (a public feature contract) gains showDay and clearDateRange; showDay sets the same UTC-midnight start/end Journal's week strip uses."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {
+      "critical": true,
+      "review": "Journal's private week header is replaced by the shared ProWeekStepperHeader; Journal baselines are unchanged and the bounds test measures both equal."
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {
+      "critical": true,
+      "review": "New optional initialRecordedAtEpochMillis on the Quick log contract; null keeps 'now', so every other caller is unchanged."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DatePickerScreen.kt": {
+      "critical": true,
+      "review": "Optional initialDisplayedMonthEpochMillis (default null = old behaviour), added so the empty picker baselines stop following the real clock (D7)."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerScreen.kt": {
+      "critical": true,
+      "review": "Same optional displayed-month parameter as DatePickerScreen (D7)."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Interaction.kt": {
+      "critical": true,
+      "review": "New shared proSelectableLongClickable (combinedClickable + bounded ripple + selected semantics); existing modifiers untouched."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {
+      "critical": true,
+      "review": "New shared ‹ label › header used by Home and Journal; 48dp targets, disabled alpha, previews."
+    },
+    "*/detekt-baseline-Android*.xml": {
+      "critical": true,
+      "review": "shared and feature:logging baselines only re-key existing entries for the new optional parameters and add the shared week header's Compose idioms (naming, parameter list, preview)."
+    }
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {
+      "screen": "Home",
+      "description": "This week card gains the week stepper header (‹ THIS WEEK ›), the selected day's value over its bar and the caption chevron."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_pastWeek.png": {
+      "screen": "Home",
+      "description": "A past week: date range header, This week pill, bars and entries of that week; no pace or why line."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_held.png": {
+      "screen": "Home · week card",
+      "description": "Holding a day shows its value and \"hold to add\" in a bubble over the bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_held_dark.png": {
+      "screen": "Home · week card",
+      "description": "Dark theme of the held-day bubble."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_maxAmount.png": {
+      "screen": "Home · week card",
+      "description": "Largest amount: value labels shorten to $999.9M and stay inside the card."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_oldestEmpty.png": {
+      "screen": "Home · week card",
+      "description": "Oldest week with an empty day: previous week disabled, empty-day caption with Add."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_pastWeek_font200.png": {
+      "screen": "Home · week card",
+      "description": "Past week at 200% font: range label and pill wrap without clipping."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_pastWeek_rtl.png": {
+      "screen": "Home · week card",
+      "description": "Past week right-to-left: chevrons, bars and pill mirror."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.*.png": {
+      "screen": "Date pickers",
+      "description": "Empty pickers now open on a fixed month (May 2024) so the baseline no longer changes with today's date."
+    }
+  }
+}

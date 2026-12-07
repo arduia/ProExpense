@@ -37,6 +37,7 @@ import com.arduia.expense.ui.design.defaultExpenseCategories
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -89,6 +90,7 @@ fun QuickLogFlow(
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val context = LocalContext.current
 
     var step by rememberSaveable {
@@ -96,7 +98,8 @@ fun QuickLogFlow(
             if (showDraftPrompt) QuickLogStep.DraftPrompt.name else QuickLogStep.Amount.name,
         )
     }
-    var state by remember { mutableStateOf(startState) }
+    // Saveable: Add expense stays on the back stack under Categories and across rotation (REQ-UI-2 C11).
+    var state by rememberSaveable(stateSaver = ExpenseEntryStateSaver) { mutableStateOf(startState) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var showDateTimePicker by remember { mutableStateOf(false) }
     var showCurrencySheet by remember { mutableStateOf(false) }
@@ -172,6 +175,7 @@ fun QuickLogFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "quickLogStep",

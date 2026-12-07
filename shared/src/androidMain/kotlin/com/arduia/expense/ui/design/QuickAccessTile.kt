@@ -59,7 +59,7 @@ fun QuickAccessTile(
         Box(
             modifier =
                 Modifier
-                    .size(dimens.quickAccessIconSize)
+                    .size(dimens.quickAccessTileChip)
                     .clip(shapes.quickAccessChip)
                     .background(resolvedIconBackground),
             contentAlignment = Alignment.Center,
@@ -68,7 +68,7 @@ fun QuickAccessTile(
                 glyph = icon,
                 contentDescription = null,
                 tint = resolvedIconTint,
-                size = dimens.quickAccessIconGlyph,
+                size = dimens.quickAccessTileGlyph,
             )
         }
         // One line that shrinks to fit the quarter-width tile, so large text never breaks "Reports"

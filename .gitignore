@@ -22,3 +22,7 @@ __pycache__/
 # Real Firebase configs (REQ-NOTIF-1 R1) go per variant and are never committed; app/google-services.json stays the dummy.
 app/src/*/google-services.json
 app/src/*/*/google-services.json
+
+# Session work trackers are local working memory (AGENTS.md "Session work tracker"): never committed.
+docs/work/*/
+!docs/work/_templates/
