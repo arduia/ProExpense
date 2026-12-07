@@ -113,6 +113,8 @@ interface HistoryFeatureEntry {
         // the generic Journal Detail sheet — see ProRowKind.
         onOpenSplit: (String) -> Unit = {},
         onOpenDebt: (String) -> Unit = {},
+        /** REQ-UI-3 R3: a Journal day was held; month is 1–12. The Journal has already selected that day. */
+        onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
     )
 }
 
@@ -140,6 +142,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         onOpenLinkedEvent: (String) -> Unit,
         onOpenSplit: (String) -> Unit,
         onOpenDebt: (String) -> Unit,
+        onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ) {
         state as JournalTabStateImpl
         val scope = rememberCoroutineScope()
@@ -317,6 +320,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             onOpenLinkedEvent = onOpenLinkedEvent,
             onOpenSplit = onOpenSplit,
             onOpenDebt = onOpenDebt,
+            onAddForDay = onAddForDay,
             modifier = modifier,
         )
     }

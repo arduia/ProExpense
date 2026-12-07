@@ -71,6 +71,7 @@ fun JournalFlow(
     // Split/Debt-kind rows open their own feature's detail screen instead of the sheet below.
     onOpenSplit: (String) -> Unit = {},
     onOpenDebt: (String) -> Unit = {},
+    onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
     today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) {
@@ -111,7 +112,18 @@ fun JournalFlow(
             },
             onWeekShift = { weeks ->
                 weekStartEpochDays =
-                    JournalWeek.shiftWeeks(LocalDate.fromEpochDays(weekStartEpochDays), weeks).toEpochDays()
+                    JournalWeek
+                        .stepWeek(LocalDate.fromEpochDays(weekStartEpochDays), weeks.coerceIn(-1, 1), today)
+                        .toEpochDays()
+            },
+            onThisWeek = {
+                weekStartEpochDays = JournalWeek.weekStart(today).toEpochDays()
+                onDateRangeChange(JournalWeek.utcMidnightMillis(today), JournalWeek.utcMidnightMillis(today))
+            },
+            onAddForDay = { day ->
+                val millis = JournalWeek.utcMidnightMillis(day)
+                onDateRangeChange(millis, millis)
+                onAddForDay(day.year, day.monthNumber, day.dayOfMonth)
             },
         )
     // DateRangePickerState reports UTC-midnight millis, not device-local instants — must be

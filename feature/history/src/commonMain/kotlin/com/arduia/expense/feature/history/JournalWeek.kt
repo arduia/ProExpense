@@ -43,8 +43,7 @@ object JournalWeek {
         weekStart: LocalDate,
         direction: Int,
         today: LocalDate,
-    ): LocalDate =
-        if (direction > 0 && !canGoForward(weekStart, today)) weekStart else shiftWeeks(weekStart, direction)
+    ): LocalDate = if (direction > 0 && !canGoForward(weekStart, today)) weekStart else shiftWeeks(weekStart, direction)
 
     fun utcMidnightMillis(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 

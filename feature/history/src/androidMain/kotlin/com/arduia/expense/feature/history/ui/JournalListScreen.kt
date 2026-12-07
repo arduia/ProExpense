@@ -194,6 +194,8 @@ fun JournalListScreen(
                                 selectedDay = week.selectedDay,
                                 onDayClick = week.onDayClick,
                                 onWeekShift = week.onWeekShift,
+                                onDayLongClick = week.onAddForDay,
+                                onThisWeek = week.onThisWeek,
                                 modifier =
                                     Modifier
                                         .padding(horizontal = dimens.screenPadding)
@@ -255,7 +257,7 @@ fun JournalListScreen(
                 } else if (!state.searchActive && state.days.isEmpty() && pickedDayOnly && week != null) {
                     JournalEmptyDay(
                         dayLabel = week.selectedDayLabel.orEmpty(),
-                        onAdd = onAddClick,
+                        onAdd = { week.selectedDay?.let(week.onAddForDay) ?: onAddClick() },
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 } else if (!state.searchActive && state.days.isEmpty() && hasActiveFilter) {
@@ -395,6 +397,8 @@ data class JournalWeekUi(
     val selectedDayLabel: String?,
     val onDayClick: (LocalDate) -> Unit,
     val onWeekShift: (Int) -> Unit,
+    val onThisWeek: () -> Unit = {},
+    val onAddForDay: (LocalDate) -> Unit = {},
 )
 
 @Composable
