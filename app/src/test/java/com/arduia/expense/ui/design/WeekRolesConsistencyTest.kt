@@ -48,7 +48,8 @@ class WeekRolesConsistencyTest {
 
     private val openInJournal =
         SemanticsMatcher("content description starts with Open") {
-            it.config.getOrNull(SemanticsProperties.ContentDescription)?.any { text -> text.startsWith("Open ") } == true
+            val descriptions = it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+            descriptions.any { text -> text.startsWith("Open ") }
         }
 
     @Test

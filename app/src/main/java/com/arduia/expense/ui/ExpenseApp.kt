@@ -681,7 +681,8 @@ fun ExpenseApp(
                                                                 set(year, month - 1, dayOfMonth, 0, 0, 0)
                                                                 set(Calendar.MILLISECOND, 0)
                                                             }.timeInMillis
-                                                    quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(dayStart, now)
+                                                    quickLogRecordedAtMillis =
+                                                        HomeWeekNavigation.dateAtCurrentTime(dayStart, now)
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
                                             )

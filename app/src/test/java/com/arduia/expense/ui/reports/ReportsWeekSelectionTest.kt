@@ -106,7 +106,9 @@ class ReportsWeekSelectionTest {
     fun aHorizontalDragStartingOnABar_stillMovesThePeriod() {
         render(listOf(current, past))
 
-        rule.onNodeWithContentDescription("Wed · May 20, $23").performTouchInput { swipe(center, Offset(center.x - SWIPE_PX, center.y)) }
+        rule.onNodeWithContentDescription("Wed · May 20, $23").performTouchInput {
+            swipe(center, Offset(center.x - SWIPE_PX, center.y))
+        }
         rule.waitForIdle()
 
         rule.onNodeWithText("May 18 – May 24").assertIsDisplayed()

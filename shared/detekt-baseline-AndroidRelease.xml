@@ -220,6 +220,11 @@
     <ID>FunctionNaming:TopBar.kt$@Composable fun ProTopBar( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:TopBar.kt$@Composable private fun TopBarAction( action: ProTopBarAction, onAction: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:TopBar.kt$@Preview( name = "ProTopBar — app bar title", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProTopBarPreview()</ID>
+    <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProDayCaptionRow( caption: String, openLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProHoldBubble( text: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProHoldReporter( interactionSource: MutableInteractionSource, onHeld: (Boolean) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProThisWeekPill( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:WeekGestures.kt$@Preview(name = "Week gestures — pill, bubble, caption row", showBackground = true) @Composable private fun WeekGesturesPreview()</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@Composable fun ProWeekStepperHeader( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, )</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@Composable private fun WeekStepperControl( glyph: ProIconGlyph, contentDescription: String, enabled: Boolean, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@Preview(name = "Week stepper — centred label", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProWeekStepperHeaderPreview()</ID>
@@ -656,6 +661,7 @@
     <ID>UnusedPrivateMember:TintHeader.kt$@Preview( name = "ProTintHeader dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun ProTintHeaderDarkPreview()</ID>
     <ID>UnusedPrivateMember:TintHeader.kt$@Preview(name = "ProTintHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true) @Composable private fun ProTintHeaderPreview()</ID>
     <ID>UnusedPrivateMember:TopBar.kt$@Preview( name = "ProTopBar — app bar title", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProTopBarPreview()</ID>
+    <ID>UnusedPrivateMember:WeekGestures.kt$@Preview(name = "Week gestures — pill, bubble, caption row", showBackground = true) @Composable private fun WeekGesturesPreview()</ID>
     <ID>UnusedPrivateMember:WeekStepperHeader.kt$@Preview(name = "Week stepper — centred label", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProWeekStepperHeaderPreview()</ID>
   </CurrentIssues>
 </SmellBaseline>

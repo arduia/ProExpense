@@ -257,7 +257,7 @@ fun JournalListScreen(
                 } else if (!state.searchActive && state.days.isEmpty() && pickedDayOnly && week != null) {
                     JournalEmptyDay(
                         dayLabel = week.selectedDayLabel.orEmpty(),
-                        onAdd = { week.selectedDay?.let(week.onAddForDay) ?: onAddClick() },
+                        onAdd = { week.onAddForDay(week.selectedDay) },
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 } else if (!state.searchActive && state.days.isEmpty() && hasActiveFilter) {
