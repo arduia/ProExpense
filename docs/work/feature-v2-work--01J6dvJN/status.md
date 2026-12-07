@@ -16,7 +16,7 @@ last_commit: none
 
 ## Session summary
 
-Pipeline run for REQ-UI-2 amendment A1: the blue blink between screens (Home → Journal). Root cause: the outgoing screen fades out while the new one fades in, so the blue window background shows through. A prototype fix is uncommitted in the working tree; it waits for the stage 1 approval.
+Pipeline run for REQ-UI-2 amendment A1: the blue blink between screens (Home → Journal). Root cause: the outgoing screen fades out while the new one fades in, so the blue window background shows through. The prototype fix and its pixel tests are parked as `prototype-option-a.patch` in this folder, not applied to the code; they are applied in stage 5 after approval.
 
 Audit setting: default (all) — gates at stage 1, stage 3 and the manual audit.
 
