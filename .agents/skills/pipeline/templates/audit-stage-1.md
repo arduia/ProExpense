@@ -1,4 +1,4 @@
-# Requirement Audit — Stage 1: Requirement & design sample
+# Stage 1: Requirement & design sample
 
 ## 1. Description
 
