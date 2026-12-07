@@ -1,10 +1,11 @@
 {
   "title": "Navigation 3 shell, meaningful transitions and accessible tap targets (REQ-UI-2)",
-  "summary": "Moves the app shell's overlays onto a Navigation 3 back stack so every screen pushes and pops with the shared slide motion (cross-fade for tabs, fade only under reduce motion), keeps a covered screen's input, and keeps the PIN lock structural. Sweeps tap targets and press feedback: one shared switch row, labelled category tiles, full-row Journal ripple, and a walker test that measures every interactive node on every catalog screen at three text sizes and a compact phone.",
+  "summary": "Moves the app shell's overlays onto a Navigation 3 back stack so every screen pushes and pops with the shared slide motion (cross-fade for tabs, fade only under reduce motion), keeps a covered screen's input, and keeps the PIN lock structural. Sweeps tap targets and press feedback: one shared switch row, labelled category tiles, full-row Journal ripple, and a walker test that measures every interactive node on every catalog screen at three text sizes and a compact phone. Amendment A1 removes the blue flash between screens (e.g. Home → Journal): every transition keeps one opaque screen underneath — tabs fade in over the held old tab, push and pop are pure slides with the leaving screen on top on back, reduce motion fades over — and the shell paints paper under every entry and tab as a backstop.",
   "impact": [
     "New dependency androidx.navigation3 1.0.1 in :app (transitive Compose 1.9.5 / activity 1.12 / lifecycle 2.10).",
     "Every flow's step motion now mirrors in RTL.",
-    "Open work touching ExpenseApp.kt (TD-HOME-3) will need to open/close ShellRoutes instead of boolean flags."
+    "Open work touching ExpenseApp.kt (TD-HOME-3) will need to open/close ShellRoutes instead of boolean flags.",
+    "A1: every flow's step motion (10 flows, PickerScreenShell) loses its cross-fade and becomes a pure slide over an opaque screen; a future step screen must paint its own background or the previous step shows through mid-slide."
   ],
   "security": {
     "pin-lock": {
@@ -143,6 +144,28 @@
           "manual"
         ],
         "status": "not-run"
+      },
+      {
+        "id": "REQ-UI-2 / C12",
+        "scenario": "Home → Journal tab, sampled every frame: no window blue; Journal fades in over Home",
+        "summary": "Every frame of a tab switch over a blue window behind black screens is free of blue; an entry that paints nothing still shows paper (backstop). Both tests fail on the old code / without the backstop.",
+        "tests": [
+          "ShellNavDisplayTest.c5_tabSwitch_neverShowsTheWindowBehind",
+          "ShellNavDisplayTest.c12_entryWithoutABackground_stillHidesTheWindow"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-2 / C13",
+        "scenario": "Home → Reports → back and the same with animations off: no window blue; on back the leaving screen stays on top",
+        "summary": "Push, pop and the reduce-motion fade show no blue in any frame; on back the leaving screen is drawn above the one below, in the Nav3 shell and in flow steps (the flow test fails with the wrong z-order).",
+        "tests": [
+          "ShellNavDisplayTest.c4_pushAndPop_neverShowTheWindowBehind",
+          "ShellNavDisplayTest.c4_pop_theLeavingScreenSlidesOffAboveTheOneBelow",
+          "ShellNavDisplayTest.c13_flowStepBack_theLeavingStepSlidesOffAboveTheOneBelow",
+          "ShellNavDisplayTest.c13_reduceMotion_fadeOver_neverShowsTheWindowBehind"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -153,7 +176,7 @@
     },
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
-      "review": "Every overlay flag is now a ShellBackStack route; check the gate order (splash → onboarding → draft → PIN lock → shell), the draft-restore Categories flag, and notification routing that opens/closes routes.",
+      "review": "Every overlay flag is now a ShellBackStack route; check the gate order (splash → onboarding → draft → PIN lock → shell), the draft-restore Categories flag, and notification routing that opens/closes routes. A1: the tab AnimatedContent body is wrapped in a paper Box (re-indented block — review with whitespace ignored).",
       "security": [
         {
           "severity": "medium",
@@ -161,7 +184,8 @@
         }
       ],
       "concerns": [
-        "The draft-restore path keeps Categories off the back stack with a local `draftCategoriesOpen` flag; it has no dedicated test (only existing draft tests)."
+        "The draft-restore path keeps Categories off the back stack with a local `draftCategoriesOpen` flag; it has no dedicated test (only existing draft tests).",
+        "A1: the Quick Log draft prompt (a translucent scrim step) now dims paper instead of the window blue at rest; no screenshot covers that state inside the shell (Decision D2)."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/OverlayVisibility.kt": {
@@ -186,7 +210,7 @@
     },
     "app/src/main/java/com/arduia/expense/ui/shell/ShellNavDisplay.kt": {
       "critical": true,
-      "review": "NavDisplay transition specs incl. predictive pop; onBack only pops above the root."
+      "review": "NavDisplay transition specs incl. predictive pop; onBack only pops above the root. A1: paper backdrop under each NavEntry; NavDisplay sets its own z-order, so the NavMotion z-index only matters for AnimatedContent users."
     },
     "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
     "app/src/test/java/com/arduia/expense/ui/OverlayVisibilityTest.kt": {
@@ -277,9 +301,10 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/MotionAccessibility.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt": {
       "critical": true,
-      "review": "Shared motion tokens: forward/backward now take rtl; push/pop/tab helpers added. Used by every flow.",
+      "review": "Shared motion tokens: forward/backward now take rtl; push/pop/tab helpers added. Used by every flow. A1: outgoing screens never fade (held with a delayed snap); push z +1, pop z −1, tab and reduce motion fade in over a held opaque screen.",
       "impact": [
-        "All flows' stepTransition calls now pass rtl."
+        "All flows' stepTransition calls now pass rtl.",
+        "A1: the slide helpers lost their fades, which also changes PickerScreenShell's slide-in."
       ]
     },
     "app/detekt-baseline*.xml": {

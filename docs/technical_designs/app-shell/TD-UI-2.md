@@ -1,7 +1,7 @@
 # TD-UI-2 — Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep
 
 > **Service:** `app` (shell) + `shared` design system · **Requirements:** REQ-UI-2 (R1–R8) · **Screens:** all
-> **Status:** ✅ Implemented — option C (Navigation 3), approved at the stage 3 review · amendment A1 (no window bleed) 📝 Proposed
+> **Status:** ✅ Implemented — option C (Navigation 3), approved at the stage 3 review · amendment A1 (no window bleed) ✅ Implemented
 
 ## Scope
 
@@ -243,7 +243,9 @@ What changed from the plan while building it (each was an agent decision, flagge
 
 **Tests (written first).** `ShellNavDisplayTest`: tab, push, pop and reduce-motion sampled every frame over a blue window behind black screens (C12, C13); pop draw order sampled early, proven to fail with the wrong z-order; existing C4–C8, C11 and nav tests stay green; Roborazzi unchanged (rest states).
 
-**Risks.** Predictive back uses the pop spec — its draw order is covered by the same z-index, to be confirmed by the pop test. Removing the fades makes the screen below no dimmer during a push; it was never visibly dimmed (the "dim" was the window).
+**As built (A1).** `NavDisplay` (Navigation 3 1.0.1) replaces the `targetContentZIndex` of the specs it is given with its own: the incoming scene gets the outgoing scene's z + 1 on push and z − 1 on pop **and predictive back** (read from the library bytecode). So inside the shell the leaving screen is always on top on back, whatever `NavMotion` says, and the `NavMotion` z-index governs the plain `AnimatedContent` users — the tab switch and the flows' `stepTransition`. The pop order is therefore proven twice: `c4_pop_theLeavingScreenSlidesOffAboveTheOneBelow` guards Navigation 3's order in the shell, and `c13_flowStepBack_theLeavingStepSlidesOffAboveTheOneBelow` guards `NavMotion`'s (it fails with `targetContentZIndex = 1`). `c12_entryWithoutABackground_stillHidesTheWindow` proves the backstop (it fails without the wrapper).
+
+**Risks.** Removing the fades makes the screen below no dimmer during a push; it was never visibly dimmed (the "dim" was the window). A future Navigation 3 release could stop overriding z-order; the shell pop test would catch it.
 
 ## Assumptions & sources
 
