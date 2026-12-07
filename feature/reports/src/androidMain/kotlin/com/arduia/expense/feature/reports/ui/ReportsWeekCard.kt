@@ -201,7 +201,11 @@ private fun ReportsWeekBar(
                     style = labelStyle.copy(textAlign = TextAlign.Center),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = WEEK_LABEL_MIN_SP.sp, maxFontSize = labelStyle.fontSize),
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = WEEK_LABEL_MIN_SP.sp,
+                            maxFontSize = labelStyle.fontSize,
+                        ),
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
