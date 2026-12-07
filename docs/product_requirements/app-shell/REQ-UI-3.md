@@ -1,7 +1,7 @@
 # REQ-UI-3 — Weekly widgets: the same fast gestures on Home, Journal and Reports
 
 > **Service:** `app` (shell) + `feature:history` + `feature:reports` + shared design system · **Screens:** 03 Home (week card), 05 Journal (week strip), Reports (Week view) · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved (option A)  *(→ ✅ Implemented)*
 
 ## Summary
 
@@ -94,7 +94,7 @@ the fewest taps wherever the week is shown.
 ## Impact
 
 - **Screens:** 03 Home (code only, options A/B), 05 Journal, Reports Week · **Modules:** `app`, `feature:history`, `feature:reports`, `shared` (`ui/design`) · **Other requirements:** REQ-HOME-2 (R13–R21 stay as specified), REQ-HIS-1 (week strip), REQ-REP-1 (Week view), REQ-UI-2 (hit areas, press feedback), REQ-NAV-1 (back)
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — three screens change look and behaviour · approved option: *(filled on approval)*
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — three screens change look and behaviour · approved option: **A** (Same gestures everywhere, no new chrome)
 - **Stage 3 (technical design):** needed — shared `ui/design` helpers, a new callback contract on two feature modules and a new back-stack row (Reports → Journal day)
 
 ## Assumptions & sources
