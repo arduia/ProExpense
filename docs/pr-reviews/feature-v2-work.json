@@ -289,11 +289,6 @@
     "shared/detekt-baseline-*.xml": {
       "critical": true,
       "review": "Only FunctionNaming / preview UnusedPrivateMember entries for ProSwitch were added."
-    },
-    "docs/work/feature-v2-work--01J6dvJN/*": {
-      "impact": [
-        "Temporary pipeline tracker; deleted in the cleanup commit before the PR is merged."
-      ]
     }
   }
 }
