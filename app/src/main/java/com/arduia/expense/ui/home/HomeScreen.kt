@@ -88,6 +88,7 @@ fun HomeScreenContent(
     onActiveEventClick: (String) -> Unit = {},
     onLogFirstExpense: () -> Unit = {},
     onSetBudget: () -> Unit = {},
+    onDismissBudgetInvite: () -> Unit = {},
     onCustomizeQuickAccess: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     onRowClick: (ProTransactionRowModel) -> Unit = {},
@@ -117,6 +118,7 @@ fun HomeScreenContent(
             onNotificationsClick = onNotificationsClick,
             onCustomizeQuickAccess = onCustomizeQuickAccess,
             onSetBudget = onSetBudget,
+            onDismissBudgetInvite = onDismissBudgetInvite,
             onReportsClick = onReportsClick,
             onDebtClick = onDebtClick,
             onSplitClick = onSplitClick,
@@ -213,6 +215,7 @@ private fun HomeHeaderContent(
     onNotificationsClick: () -> Unit,
     onCustomizeQuickAccess: () -> Unit,
     onSetBudget: () -> Unit,
+    onDismissBudgetInvite: () -> Unit,
     onReportsClick: () -> Unit,
     onDebtClick: () -> Unit,
     onSplitClick: () -> Unit,
@@ -275,6 +278,8 @@ private fun HomeHeaderContent(
                     monthLabel = state.monthLabel,
                     monthSpend = state.monthSpend,
                     onSetBudget = onSetBudget.takeUnless { state.isEmpty },
+                    dismissed = state.budgetInviteDismissed,
+                    onDismiss = onDismissBudgetInvite,
                 )
             }
         }

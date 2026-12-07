@@ -49,6 +49,7 @@ class HomeScreenNavigationWiringTest {
         state: HomeUiState = previewHomeMixedKinds,
         onRowClick: (ProTransactionRowModel) -> Unit = {},
         onSetBudget: () -> Unit = {},
+        onDismissBudgetInvite: () -> Unit = {},
         onReportsClick: () -> Unit = {},
         onDebtClick: () -> Unit = {},
         onSplitClick: () -> Unit = {},
@@ -63,6 +64,7 @@ class HomeScreenNavigationWiringTest {
                     onSplitClick = onSplitClick,
                     onEventsClick = onEventsClick,
                     onSetBudget = onSetBudget,
+                    onDismissBudgetInvite = onDismissBudgetInvite,
                     onRowClick = onRowClick,
                 )
             }
@@ -118,6 +120,60 @@ class HomeScreenNavigationWiringTest {
         rule.onNodeWithText("Set budget").performClick()
 
         assert(calls == 1) { "Expected onSetBudget to fire once, got $calls" }
+    }
+
+    // REQ-HOME-2 A3 (C13): the invitation card carries a close control next to Set budget.
+    @Test
+    fun noBudgetCard_showsDismissControl_andSetBudget() {
+        render()
+
+        rule.onNodeWithContentDescription("Dismiss").assertExists()
+        rule.onNodeWithText("Set budget").assertExists()
+    }
+
+    // REQ-HOME-2 A4 (C14): × reports the dismissal to the caller.
+    @Test
+    fun tappingDismiss_invokesOnDismissBudgetInvite() {
+        var calls = 0
+        render(onDismissBudgetInvite = { calls++ })
+
+        rule.onNodeWithContentDescription("Dismiss").performClick()
+
+        assert(calls == 1) { "Expected onDismissBudgetInvite to fire once, got $calls" }
+    }
+
+    // REQ-HOME-2 A4 (C14, C15): dismissed → single line, no card; the line opens the editor.
+    @Test
+    fun dismissed_showsSingleLine_withoutCard_andLineOpensEditor() {
+        var calls = 0
+        render(
+            state = previewHomeMixedKinds.copy(budgetInviteDismissed = true),
+            onSetBudget = { calls++ },
+        )
+
+        rule.onNodeWithText("Set budget").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Dismiss").assertDoesNotExist()
+        rule.onNodeWithText("Set a monthly budget").performClick()
+
+        assert(calls == 1) { "Expected the line to open the editor once, got $calls" }
+    }
+
+    // REQ-HOME-2 A6 (C19): first run shows neither the card nor the line, dismissed or not.
+    @Test
+    fun firstRun_showsNeitherCardNorLine_evenWhenDismissed() {
+        render(state = previewHomeEmpty.copy(budgetInviteDismissed = true))
+
+        rule.onNodeWithText("Set a monthly budget").assertDoesNotExist()
+        rule.onNodeWithText("Set budget").assertDoesNotExist()
+    }
+
+    // REQ-HOME-2 A6 (C17): with a budget set, neither the card nor the line shows.
+    @Test
+    fun withBudget_showsNeitherCardNorLine() {
+        render(state = previewHomeBudget.copy(budgetInviteDismissed = true))
+
+        rule.onNodeWithText("Set a monthly budget").assertDoesNotExist()
+        rule.onNodeWithText("Set budget").assertDoesNotExist()
     }
 
     // US-HOME-5 Scenario 12: first run keeps one primary action.

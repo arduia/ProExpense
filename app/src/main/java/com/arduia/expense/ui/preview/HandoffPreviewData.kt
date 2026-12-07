@@ -35,6 +35,7 @@ data class HomeUiState(
     val week: HomeWeekState? = null,
     val budgetLoaded: Boolean = true,
     val isLoading: Boolean = false,
+    val budgetInviteDismissed: Boolean = false,
 ) {
     val isEmpty: Boolean get() = dayGroups.isEmpty() && showEmptyHint && !isLoading
     val greetingPrefixRes: String get() = if (isEmpty) "welcome" else "hi"

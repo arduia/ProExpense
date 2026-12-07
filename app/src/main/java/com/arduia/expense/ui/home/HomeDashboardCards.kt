@@ -34,7 +34,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
-import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTransactionRowModel
@@ -181,58 +180,6 @@ private fun budgetDetail(pace: HomePaceState): String {
     return stringResource(R.string.home_detail_joiner, amounts, days)
 }
 
-/** REQ-HOME-2 R4: month total only, with an invitation to set a budget (no ring, no pace). */
-@Composable
-internal fun HomeNoBudgetCard(
-    monthLabel: String,
-    monthSpend: String,
-    onSetBudget: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        Text(text = monthLabel.uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
-        Text(
-            text = monthSpend,
-            style = typography.summaryAmount,
-            color = colors.onSurface,
-            modifier = Modifier.padding(top = dimens.space6),
-        )
-        Text(
-            text = stringResource(R.string.home_spent_this_month_caption),
-            style = typography.body,
-            color = colors.onSurfaceMuted,
-            modifier = Modifier.padding(top = dimens.space2),
-        )
-        // First run has its own "Log your first expense" action; a second primary button competes with it.
-        if (onSetBudget == null) return@Column
-        ProCard(modifier = Modifier.fillMaxWidth().padding(top = dimens.space20)) {
-            Column {
-                Text(
-                    text = stringResource(R.string.home_set_budget_title),
-                    style = typography.sectionHead,
-                    color = colors.onSurface,
-                )
-                Text(
-                    text = stringResource(R.string.home_set_budget_body),
-                    style = typography.body,
-                    color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(top = dimens.space6),
-                )
-                ProButton(
-                    text = stringResource(R.string.home_set_budget_action),
-                    onClick = onSetBudget,
-                    fillMaxWidth = true,
-                    modifier = Modifier.padding(top = dimens.space14),
-                )
-            }
-        }
-    }
-}
-
 /** REQ-HOME-2 R8–R9: the selected day's entries, or "Nothing logged" with an add action. */
 @Composable
 internal fun HomeDayEntries(
@@ -342,19 +289,6 @@ private fun HomeBudgetRingCardPreview() {
             HomeBudgetRingCard(pace = previewHomePace)
             HomeBudgetRingCard(pace = previewHomeOverBudgetPace)
         }
-    }
-}
-
-@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
-@Composable
-private fun HomeNoBudgetCardPreview() {
-    ProExpenseTheme {
-        HomeNoBudgetCard(
-            monthLabel = "May",
-            monthSpend = "$482.50",
-            onSetBudget = {},
-            modifier = Modifier.padding(16.dp),
-        )
     }
 }
 

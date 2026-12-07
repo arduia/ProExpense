@@ -64,6 +64,7 @@ import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.resolveCategoryLabel
+import com.arduia.expense.ui.home.HomePrefs
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
@@ -159,6 +160,7 @@ fun ExpenseApp(
     var showQuickAccessPicker by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     var quickAccessVisible by remember { mutableStateOf(QuickAccessPrefs.load(context)) }
+    var budgetInviteDismissed by remember { mutableStateOf(HomePrefs.loadBudgetInviteDismissed(context)) }
     val coroutineScope = rememberCoroutineScope()
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
@@ -551,7 +553,7 @@ fun ExpenseApp(
                             )
                         else ->
                             HomeShell(
-                                state = homeState,
+                                state = homeState.copy(budgetInviteDismissed = budgetInviteDismissed),
                                 selectedTab = selectedTab,
                                 onTabSelected = onTabSelected,
                                 onAddClick = { showQuickLog = true },
@@ -564,6 +566,10 @@ fun ExpenseApp(
                                 onEventsClick = { onTabSelected(HomeNavTab.Budget) },
                                 onLogFirstExpense = { showQuickLog = true },
                                 onSetBudget = { showHomeBudget = true },
+                                onDismissBudgetInvite = {
+                                    budgetInviteDismissed = true
+                                    HomePrefs.saveBudgetInviteDismissed(context, true)
+                                },
                                 onCustomizeQuickAccess = { showQuickAccessPicker = true },
                                 onNotificationsClick = { showNotifications = true },
                                 visibleTiles = quickAccessVisible,
