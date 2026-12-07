@@ -331,8 +331,8 @@
     "scripts/work-tracker.sh": {
       "critical": true,
       "review": "`check` now fails when the session folder has any tracked file (`git ls-files`).",
-      "concerns": [
-        "The guard has no automated test (scripts/tests covers the Python scripts only); it was exercised by hand on a committed and a local folder."
+      "resolved": [
+        "The tracked-folder guard had no automated test; added scripts/tests/test_work_tracker.py (ignored new folder, guard passes locally, fails once committed — shown to fail without the guard)."
       ]
     },
     "CLAUDE.md": {},
@@ -340,6 +340,7 @@
     "docs/work/README.md": {},
     ".agents/skills/pipeline/SKILL.md": {},
     ".agents/skills/pipeline/references/*.md": {},
-    ".agents/skills/pipeline/templates/*.md": {}
+    ".agents/skills/pipeline/templates/*.md": {},
+    "scripts/tests/test_work_tracker.py": {}
   }
 }
