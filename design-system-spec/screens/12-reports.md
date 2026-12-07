@@ -230,3 +230,43 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** A sheet's dismissal and data rules are not visible.
 
 <!-- v2-redesign:end -->
+
+### REQ-UI-3 — Week view day selection (draft, stage 2)
+
+> Stage 2 draft for the approved option A. States and behaviour only; annotations, stress variants and the promoted images come in stage 4. Canvas: none (drawn over the Roborazzi baselines).
+
+| State | Behaviour | Requirement |
+|-------|-----------|-------------|
+| Current week | Today selected on open: its bar emphasised, the others muted, its amount above the bar, a caption row "Mon · May 25 ›" with "$38 · 2 entries" below the bars. Days after today are stubs and inert. No **This week** pill. | R4 · C7 |
+| Past week | Last day selected on open; a **This week** pill (`ProThisWeekPill`) sits in the card header at the end; tap returns to the current week. | R2 · R4 · C10 |
+| Tap a bar | Selects that day (hit area is the whole day cell, ≥ 48dp wide); bars do not respond to horizontal drag, so the period swipe keeps working. | R4 · C7 · C8 |
+| Empty day | Stub bar, "$0" above it, caption "Sat · May 23 ›" with "$0 · No entries". | C11 |
+| Caption row | A button (`ProDayCaptionRow`) opening Journal on that day only; back returns to Home (Reports closes). | R5 · C9 |
+
+Components: `ReportsPeriodPill` (unchanged), `ProThisWeekPill` (extract), `ProDayCaptionRow` (extract), the bar value label (shared with Home, extract). Tokens: as Home's week card.
+
+
+#### REQ-UI-3 annotations (stage 4)
+
+Images: `requi3-reports-current-{light,dark}.png`, `requi3-reports-pastweek-{light,dark}.png`, `requi3-reports-emptyday-{light,dark}.png`, `requi3-reports-pastweek-annotated.png`, stress `requi3-reports-pastweek-rtl-light.png`.
+
+**① Week bars — tap selects a day** (R4 · C7 · C8 · C11)
+- When a bar cell is tapped (day up to today) → that day is selected: the bar is emphasised, its amount shows above it, the caption row shows "Thu · May 21" with the day's total and entry count.
+- When the day has no spending → "$0 · No entries" and the bar is a stub; the caption row still opens that day.
+- When a day after today is tapped → nothing (inert, muted).
+- Selection is per period and resets on leaving Reports. Default: today (current week) or the last day (past week) — Q2.
+- Bars carry no drag modifier: a horizontal drag that starts on a bar moves the period (pager wins). The hit area is the full day column (≥ 48 dp wide), not the 41 dp bar.
+
+**② Caption row — open the day in Journal** (R5 · C9)
+- When the row is tapped → Reports closes and Journal opens with only that day shown. Back goes to Home (Q3). The day filter clears when the user leaves Journal for another tab.
+- Row label: "Open {date} in Journal".
+
+**③ This week pill** (R2 · C10)
+- When the shown period is not the current week → the pill sits in the card header; tap → pager returns to the current week. Hidden on the current week; at 200% it wraps under the eyebrow.
+
+**④ Entry count** (new data, no schema change)
+- The count is the expense entries of that local day (income excluded, same rule as the day totals); computed in memory from the loaded records.
+- Maximum value: a 999,999,999.99 day total shortens like Home's bar labels and must not touch the headline total.
+
+**RTL:** bars order, chevrons and the pill mirror (see `rtl` image); the amount labels stay left-to-right.
+**Motion / reduce motion** (R7): selection change cross-fades in about 150 ms; immediate with reduce-motion.

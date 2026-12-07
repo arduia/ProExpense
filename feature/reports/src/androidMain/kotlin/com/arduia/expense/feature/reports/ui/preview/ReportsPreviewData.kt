@@ -8,6 +8,17 @@ data class ReportsCategoryUi(
     val fraction: Float,
 )
 
+/** One day of a Reports week (REQ-UI-3 R4): its bar, value label, caption and whether it is after today. */
+data class ReportsWeekDayUi(
+    val startEpochMillis: Long,
+    val letter: String,
+    val barFraction: Float,
+    val totalLabel: String,
+    val entryCount: Int,
+    val isFuture: Boolean,
+    val captionLabel: String,
+)
+
 data class ReportsUiState(
     val periodLabel: String,
     val totalLabel: String,
@@ -20,6 +31,8 @@ data class ReportsUiState(
     val periodEndEpochMillis: Long = 0L,
     /** Seven bar heights (0..1) for a week; empty for a month (US-REP-4 Scenario 4). */
     val dailyBars: List<Float> = emptyList(),
+    /** Seven selectable days for a week, parallel to [dailyBars]; empty for a month (REQ-UI-3 R4). */
+    val weekDays: List<ReportsWeekDayUi> = emptyList(),
 )
 
 val previewReports =
@@ -55,6 +68,28 @@ val previewReportsWithOtherRollup =
             ),
     )
 
+private val previewWeekDays =
+    listOf(
+        Triple("M", "Mon · May 18", "$38" to 2),
+        Triple("T", "Tue · May 19", "$57" to 3),
+        Triple("W", "Wed · May 20", "$23" to 1),
+        Triple("T", "Thu · May 21", "$78" to 3),
+        Triple("F", "Fri · May 22", "$44" to 2),
+        Triple("S", "Sat · May 23", "$0" to 0),
+        Triple("S", "Sun · May 24", "$63" to 4),
+    ).mapIndexed { index, (letter, caption, value) ->
+        val bars = listOf(0.5f, 0.75f, 0.3f, 1f, 0.58f, 0f, 0.83f)
+        ReportsWeekDayUi(
+            startEpochMillis = 1_779_105_600_000L + index * 86_400_000L,
+            letter = letter,
+            barFraction = bars[index],
+            totalLabel = value.first,
+            entryCount = value.second,
+            isFuture = false,
+            captionLabel = caption,
+        )
+    }
+
 val previewReportsWeekly =
     ReportsUiState(
         periodLabel = "May 18 – May 24",
@@ -71,6 +106,7 @@ val previewReportsWeekly =
         // Noon UTC keeps the weekday letters stable whatever time zone the preview runs in.
         periodStartEpochMillis = 1_779_105_600_000L,
         dailyBars = listOf(0.5f, 0.75f, 0.3f, 1f, 0.58f, 0.25f, 0.83f),
+        weekDays = previewWeekDays,
     )
 
 val previewReportsUncategorized =

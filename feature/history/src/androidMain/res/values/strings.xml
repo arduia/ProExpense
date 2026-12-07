@@ -46,4 +46,7 @@
     <string name="journal_empty_day_title">Nothing logged on %1$s</string>
     <string name="journal_empty_day_body">Forgot something? Add it and set its date.</string>
     <string name="journal_empty_day_action">Add entry</string>
+    <string name="journal_this_week">This week</string>
+    <string name="journal_week_hold_to_add">%1$s · hold to add</string>
+    <string name="journal_week_add_on_day">Add entry on %1$s</string>
 </resources>

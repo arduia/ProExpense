@@ -142,4 +142,25 @@ class ShellBackStackTest {
 
         assertEquals(stack.entries.toList(), restored.entries.toList())
     }
+
+    // REQ-UI-3 R5 / Q3: opening a Reports day in Journal closes Reports, so back from Journal lands on Home.
+    @Test
+    fun reportsOpenDay_closesReports_leavingOnlyTheTabsRoot() {
+        val stack = ShellBackStack(listOf(ShellRoute.Tabs, ShellRoute.Reports))
+
+        stack.close(ShellRoute.Reports)
+
+        assertEquals(listOf(ShellRoute.Tabs), stack.entries)
+    }
+
+    // REQ-UI-3 R3: Quick log opened from a Journal day sits above the tabs; closing it returns to Journal.
+    @Test
+    fun quickLogFromAJournalDay_closesBackToTheTabs() {
+        val stack = ShellBackStack()
+
+        stack.open(ShellRoute.QuickLog)
+        stack.close(ShellRoute.QuickLog)
+
+        assertEquals(listOf(ShellRoute.Tabs), stack.entries)
+    }
 }

@@ -1,10 +1,11 @@
 {
-  "title": "Dismissible Home budget invitation",
-  "summary": "The Home \"Set a monthly budget\" card gets a close (×) icon. Dismissing it replaces the card with a single-line \"+ Set a monthly budget\" action under the month total, so the invitation stops taking a large block of Home. The choice is stored on the device only and is not reset when a budget is set or removed. First run (no entries) still shows neither.",
+  "title": "Same fast week gestures on Home, Journal and Reports (REQ-UI-3)",
+  "summary": "Home's week swipe, This-week pill, hold bubble and day caption row move into shared ui/design components; the Journal week strip gains swipe between weeks, the This-week pill and hold-a-day to open Quick log on that day; the Reports Week view gains tappable day bars, a caption row that opens the day in Journal and the This-week pill. No storage change.",
   "impact": [
-    "Only the no-budget Home changes; the ring card, week chart and Monthly budget editor are untouched.",
-    "HomeScreenContent and HomeShell gained one defaulted parameter, so every other caller keeps compiling; 8 existing no-budget Home screenshot baselines changed (the card now shows ×).",
-    "Detekt baselines re-key the Home signatures; the lint retrospective records the plain `:app:detekt` baseline lesson for other agents (Cursor and Claude Code)."
+    "REQ-UI-3 changes two feature contracts with defaulted callbacks (JournalTab.onAddForDay, ReportsFlow.onOpenDay); the shell wires them, so features still never depend on each other.",
+    "Home's week card now draws four pieces through shared ui/design components; its Roborazzi baselines were unchanged by the extraction (pixel-identical).",
+    "Journal and Reports week baselines changed (This-week pill, tappable bars, caption row); new strings exist in en, my and th for both feature modules.",
+    "commonMain additions (JournalWeek.isCurrentWeek/stepWeek, expenseCountsPerDay) are pure Kotlin and compile for the iOS klibs (verifyIosCompat is part of verifyAll)."
   ],
   "security": {
     "pin-lock": {
@@ -30,88 +31,109 @@
       "status": "untouched"
     },
     "dependencies": {
-      "status": "untouched"
+      "status": "ok",
+      "note": "Only a test-scope dependency was added to :app (kotlinx-datetime, already used by feature:history); no runtime dependency change."
     }
   },
   "tests": {
     "scenarios": [
       {
-        "id": "REQ-HOME-2 A3 / C13",
-        "scenario": "Card shows × and Set budget",
-        "summary": "With no budget and entries logged, the card shows a Dismiss control next to Set budget.",
+        "id": "REQ-UI-3 / C1–C3",
+        "scenario": "Journal swipe between weeks",
+        "summary": "A swipe toward the start steps back, toward the end steps forward; none past the current week; arithmetic clamps.",
         "tests": [
-          "HomeScreenNavigationWiringTest.noBudgetCard_showsDismissControl_andSetBudget",
-          "HomeScreenScreenshotTest.home_casual"
+          "JournalWeekStripGestureTest.swipeTowardTheStart_onAPastWeek_stepsBack_andTowardTheEnd_stepsForward",
+          "JournalWeekStripGestureTest.swipeTowardTheEnd_onTheCurrentWeek_doesNothing",
+          "JournalWeekTest.stepWeek_backwardMovesOneWeek_forwardStopsAtTheCurrentWeek"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A4 / C14",
-        "scenario": "× dismisses the card",
-        "summary": "Tapping × reports the dismissal; with the flag set, the card is gone and the single line shows.",
+        "id": "REQ-UI-3 / C4, C10",
+        "scenario": "This week pill",
+        "summary": "Shown only away from the current week on Journal and Reports; tap returns to it.",
         "tests": [
-          "HomeScreenNavigationWiringTest.tappingDismiss_invokesOnDismissBudgetInvite",
-          "HomeScreenNavigationWiringTest.dismissed_showsSingleLine_withoutCard_andLineOpensEditor",
-          "HomeScreenScreenshotTest.home_casual_dismissed"
+          "JournalWeekStripGestureTest.thisWeekPill_isShownOnlyAwayFromTheCurrentWeek_andJumpsBack",
+          "JournalWeekStripGestureTest.thisWeekPill_isAbsentOnTheCurrentWeek",
+          "ReportsWeekSelectionTest.thisWeekPill_appearsOnPastWeeks_andReturnsToTheCurrentWeek",
+          "JournalWeekTest.isCurrentWeek_trueOnlyForTheWeekHoldingToday"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A4 / C15",
-        "scenario": "The single line opens the editor",
-        "summary": "Tapping the dismissed line fires the same callback as Set budget, once.",
+        "id": "REQ-UI-3 / C5, C6",
+        "scenario": "Journal hold a day",
+        "summary": "Holding a past day selects it and reports its date; a day after today is inert.",
         "tests": [
-          "HomeScreenNavigationWiringTest.dismissed_showsSingleLine_withoutCard_andLineOpensEditor"
+          "JournalWeekStripGestureTest.holdingAPastDay_reportsThatDay_andATapStillSelectsIt",
+          "JournalWeekStripGestureTest.holdingADayAfterToday_doesNothing",
+          "JournalTabRevisitTest.holdingADay_selectsItAndReportsItsDate",
+          "ShellBackStackTest.quickLogFromAJournalDay_closesBackToTheTabs"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A5 / C16",
-        "scenario": "Dismissal persists",
-        "summary": "The flag defaults to false, round-trips through SharedPreferences and can be reset.",
+        "id": "REQ-UI-3 / C7, C8, C11",
+        "scenario": "Reports bar selection",
+        "summary": "Tapping a bar selects the day with its total and entry count; an empty day reads No entries; a drag from a bar still moves the period.",
         "tests": [
-          "HomePrefsTest.load_withNothingStored_isNotDismissed",
-          "HomePrefsTest.save_then_load_roundTripsDismissed",
-          "HomePrefsTest.save_false_restoresNotDismissed"
+          "ReportsWeekSelectionTest.aWeekOpensOnItsLastDay_andTappingABarSelectsThatDay",
+          "ReportsWeekSelectionTest.aDayWithNoSpending_readsNoEntries_andStillOpensInJournal",
+          "ReportsWeekSelectionTest.aDayAfterToday_isInert",
+          "ReportsWeekSelectionTest.aHorizontalDragStartingOnABar_stillMovesThePeriod",
+          "GenerateReportPeriodUseCaseTest.expenseCountsPerDay_countsExpensesPerDay_ignoringIncomeAndOutsideRecords"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A6 / C17",
-        "scenario": "A budget replaces the invitation",
-        "summary": "With a budget set, neither the card nor the line is shown, even if dismissed.",
+        "id": "REQ-UI-3 / C9",
+        "scenario": "Reports caption opens the day in Journal",
+        "summary": "The caption row reports the day; Reports closes so back lands on Home.",
         "tests": [
-          "HomeScreenNavigationWiringTest.withBudget_showsNeitherCardNorLine"
+          "ReportsWeekSelectionTest.aDayWithNoSpending_readsNoEntries_andStillOpensInJournal",
+          "ShellBackStackTest.reportsOpenDay_closesReports_leavingOnlyTheTabsRoot"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A5 / C18",
-        "scenario": "Clearing the budget keeps the line",
-        "summary": "With the dismissal flag set, the UI moving from a budget to no budget shows the line, not the card; the flag itself is written only by the dismiss callback (code read).",
+        "id": "REQ-UI-3 / C14",
+        "scenario": "200% font on all three",
+        "summary": "No clipped label, pill or caption row in the recorded baselines.",
         "tests": [
-          "HomeScreenNavigationWiringTest.dismissed_thenBudgetCleared_showsLine_notCard"
+          "ReportsScreenshotTest.edge_reports_flow_weekly_past_font200",
+          "JournalScreenshotTest.edge_journal_week_strip_font200",
+          "HomeScreenScreenshotTest.home_casual_font200"
         ],
         "status": "pass"
       },
       {
-        "id": "REQ-HOME-2 A6 / C19",
-        "scenario": "First run shows neither",
-        "summary": "With no entries, neither the card nor the line appears, dismissed or not; the first-expense action stays.",
+        "id": "REQ-UI-3 / C15",
+        "scenario": "One component, same size",
+        "summary": "The This-week pill and the caption row measure the same on Home, Journal and Reports.",
         "tests": [
-          "HomeScreenNavigationWiringTest.firstRun_showsNeitherCardNorLine_evenWhenDismissed",
-          "HomeScreenNavigationWiringTest.firstRun_hidesSetBudgetInvitation"
+          "WeekRolesConsistencyTest.thisWeekPill_measuresTheSameOnHomeJournalAndReports",
+          "WeekRolesConsistencyTest.thisWeekPill_onReports_matchesHome",
+          "WeekRolesConsistencyTest.dayCaptionRow_hasTheSameHeightOnHomeAndReports"
         ],
         "status": "pass"
+      },
+      {
+        "id": "REQ-UI-3 / C12, C13",
+        "scenario": "TalkBack actions and reduce-motion",
+        "summary": "Long-click label \"Add entry on {date}\" and bar descriptions exist; the week change itself has no cross-fade in this build, so reduce-motion has nothing to switch off.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "REQ-UI-3 / C3",
+        "scenario": "RTL mirror of the swipe",
+        "summary": "The swipe reducer is mirrored by isRtl (same code as Home); no RTL test of the Journal strip was written.",
+        "tests": [],
+        "status": "gap"
       }
     ]
   },
   "files": {
-    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
-    "app/detekt-baseline*.xml": {
-      "critical": true,
-      "review": "Only the Home signature keys should change (HomeScreenContent, HomeHeaderContent, HomeShell, HomeNoBudgetCard); nothing else re-keyed."
-    },
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
       "review": "The dismissal flag is read once from prefs and written only by the dismiss callback; check it is never touched by budget set/clear (A5).",
@@ -119,83 +141,154 @@
         "A5/C18 was proven by code reading only; added dismissed_thenBudgetCleared_showsLine_notCard, which drives the budget → no-budget transition with the flag set (the flag-is-never-reset part still rests on the dismiss callback being its only writer)."
       ]
     },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeBudgetInvite.kt": {
+    "docs/technical_designs/app-shell/index.md": {},
+    "app/build.gradle.kts": {
       "critical": true,
-      "review": "Check the × (48 dp target pulled 12 dp into the corner stays inside the card, title reserves space), the wrap at 200% font and the reduce-motion path.",
+      "review": "One test-scope line only (kotlinx-datetime) so tests can build LocalDate; no runtime dependency."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {
+      "critical": true,
+      "review": "Refactor only: confirm no behaviour change in swipe, hold bubble (120 ms delay) and caption row; Home baselines must be unchanged."
+    },
+    "app/src/test/java/com/arduia/expense/ui/design/WeekRolesConsistencyTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabRevisitTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalWeekStripGestureTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsWeekSelectionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellBackStackTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_strip_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past_dark.png": {},
+    "design-system-spec/screens/05-journal.md": {},
+    "design-system-spec/screens/12-reports.md": {},
+    "design-system-spec/screenshots/screens/requi3-journal-held-annotated.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-held-dark.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-held-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-pastweek-dark.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-pastweek-fs200-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-pastweek-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-journal-pastweek-rtl-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-current-dark.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-current-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-emptyday-dark.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-emptyday-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-pastweek-annotated.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-pastweek-dark.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-pastweek-light.png": {},
+    "design-system-spec/screenshots/screens/requi3-reports-pastweek-rtl-light.png": {},
+    "docs/product_requirements/app-shell/REQ-UI-3.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-3.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {
+      "critical": true,
+      "review": "Public contract: JournalTab gains onAddForDay(year, month 1–12, day), defaulted, so other callers compile."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {
+      "critical": true,
+      "review": "Swipe now sits on the whole card; confirm vertical list scroll and the chip row are not hijacked, and that holding a future day does nothing.",
       "concerns": [
-        "The × and the line use clickable helpers that set no Role, so TalkBack will not announce \"button\" (same as every ProTextAction/proIconClickable)."
+        "The hold bubble is drawn over the week label while a finger is down (transient, as on Home); not checked on a device."
       ]
     },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeDashboardCards.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/home/HomePrefs.kt": {
+    "feature/history/src/androidMain/res/values-my/strings.xml": {},
+    "feature/history/src/androidMain/res/values-th/strings.xml": {},
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalWeek.kt": {
       "critical": true,
-      "review": "Device-local storage of the dismissal; confirm nothing else reads or exports it."
+      "review": "commonMain: isCurrentWeek/stepWeek; forward stepping never passes the current week."
     },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomePrefsTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenScreenshotTest.kt": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {},
-    "design-system-spec/screens/03-home.md": {},
-    "design-system-spec/screenshots/screens/v2/*.png": {},
-    "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
-    "docs/technical_designs/app-shell/TD-HOME-4.md": {},
-    "docs/technical_designs/app-shell/index.md": {}
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalWeekTest.kt": {},
+    "feature/reports/detekt-baseline-AndroidDebug.xml": {},
+    "feature/reports/detekt-baseline-AndroidRelease.xml": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {
+      "critical": true,
+      "review": "Public contract: ReportsFlow gains onOpenDay; per-day totals, counts and captions use local-midnight day starts (DST-safe). Check days after today are flagged isFuture.",
+      "concerns": [
+        "ReportsUiState keeps the old dailyBars next to the new weekDays; dailyBars is now redundant for the Week card and could be removed in a follow-up."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsFlow.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsScreen.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsWeekCard.kt": {
+      "concerns": [
+        "Selection is remembered per period but not across leaving Reports (by design, Q2); it resets to today / the last day."
+      ],
+      "resolved": [
+        "A maximum-amount day label (999,999,999.99) spilled past its 48dp cell; it now shrinks to 8sp and ellipsizes, and the caption row carries the full figure (ReportsWeekSelectionTest.theMaximumDayTotal_readsInFullInTheCaptionRow)."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportsPreviewData.kt": {},
+    "feature/reports/src/androidMain/res/values-my/strings.xml": {},
+    "feature/reports/src/androidMain/res/values-th/strings.xml": {},
+    "feature/reports/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCase.kt": {
+      "critical": true,
+      "review": "commonMain: expenseCountsPerDay counts expenses only and uses the same day-start rules as the totals."
+    },
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCaseTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "New entries only for the new shared composables (FunctionNaming); no suppression of a real defect."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Same as the debug baseline."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekGestures.kt": {
+      "critical": true,
+      "review": "Four shared components extracted verbatim from Home (swipe, pill, bubble, caption row) now used by three screens; check Home is behaviour-identical and that the pill/caption touch targets stay 48dp.",
+      "concerns": [
+        "ProDayCaptionRow and the day cells clear child semantics (as Home did), so a TalkBack user gets the content description but not a separate \"selected\" state on Reports bars."
+      ],
+      "impact": [
+        "Home, Journal and Reports all depend on these; a change here moves three screens."
+      ]
+    }
   },
   "screens": {
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {
-      "screen": "Home",
-      "description": "No-budget card now shows a close (×) icon at its top-right."
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_*.png": {
+      "description": "Journal week strip away from this week: This week pill, and the Hold to add bubble over a held day."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {
-      "screen": "Home",
-      "description": "Dark theme: no-budget card with the close (×) icon."
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_strip_font200.png": {
+      "description": "Journal week strip at 200% font: the This week pill wraps under the week label."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {
-      "screen": "Home",
-      "description": "Compact phone: card title wraps beside the × and nothing is cropped."
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list*.png": {
+      "description": "Journal list: the week strip is unchanged on the current week (card edge re-recorded)."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {
-      "screen": "Home",
-      "description": "RTL: the × moves to the card's top-left."
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {
+      "description": "Journal empty day on a past week: the strip now shows the This week pill."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {
-      "screen": "Home",
-      "description": "Tablet: no-budget card with the close (×) icon."
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.*.png": {
+      "description": "Journal and Reports Week stress renders re-recorded with the new strip and tappable week card."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {
-      "screen": "Home",
-      "description": "PIN banner above the no-budget card, which now has the ×."
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly.png": {
+      "description": "Reports Week: tappable day bars with the last day selected and its caption row."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {
-      "screen": "Home",
-      "description": "Home content without the shell: card with the × icon."
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past*.png": {
+      "description": "Reports Week on a past week: This week pill in the card header and a day selected."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {
-      "screen": "Home",
-      "description": "Mixed-entry Home: no-budget card with the × icon."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed.png": {
-      "screen": "Home · dismissed",
-      "description": "Dismissed: the card is replaced by one \"+ Set a monthly budget\" line."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_dark.png": {
-      "screen": "Home · dismissed",
-      "description": "Dark theme: the single-line budget invitation."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_font200.png": {
-      "screen": "Home · dismissed",
-      "description": "200% font: the line stays on one row and its + icon scales."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_rtl.png": {
-      "screen": "Home · dismissed",
-      "description": "RTL: the line and its + icon sit on the right margin."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_font200.png": {
-      "screen": "Home",
-      "description": "200% font: card title wraps beside the ×, Set budget stays full width."
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {
+      "description": "Reports Week past week at 200% font: pill under the eyebrow, caption row wraps cleanly."
     }
   }
 }

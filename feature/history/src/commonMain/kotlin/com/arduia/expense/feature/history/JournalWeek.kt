@@ -33,6 +33,18 @@ object JournalWeek {
         today: LocalDate,
     ): Boolean = weekStart < weekStart(today)
 
+    fun isCurrentWeek(
+        weekStart: LocalDate,
+        today: LocalDate,
+    ): Boolean = weekStart == weekStart(today)
+
+    /** One week toward [direction] (-1 back, +1 forward); forward never passes the week holding [today]. */
+    fun stepWeek(
+        weekStart: LocalDate,
+        direction: Int,
+        today: LocalDate,
+    ): LocalDate = if (direction > 0 && !canGoForward(weekStart, today)) weekStart else shiftWeeks(weekStart, direction)
+
     fun utcMidnightMillis(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
     fun dateOfUtcMillis(epochMillis: Long): LocalDate {

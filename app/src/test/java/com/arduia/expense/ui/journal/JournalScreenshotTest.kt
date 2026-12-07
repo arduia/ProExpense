@@ -4,17 +4,23 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDateRangeSheet
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListScreen
 import com.arduia.expense.feature.history.ui.JournalQuickNoteSheetContent
+import com.arduia.expense.feature.history.ui.JournalWeekStrip
 import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
 import com.arduia.expense.feature.history.ui.preview.previewJournalEmpty
 import com.arduia.expense.feature.history.ui.preview.previewJournalList
@@ -30,6 +36,7 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -332,4 +339,39 @@ class JournalScreenshotTest {
                 }
             }
         }
+
+    // REQ-UI-3 R2/R3: the week strip away from the current week (This week pill) and while a day is held.
+    @Composable
+    private fun strip(
+        held: LocalDate? = null,
+        fontScale: Float = 1f,
+    ) {
+        val density = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            JournalWeekStrip(
+                weekStart = LocalDate(2026, 5, 18),
+                today = LocalDate(2026, 5, 27),
+                selectedDay = LocalDate(2026, 5, 19),
+                onDayClick = {},
+                onWeekShift = {},
+                previewHeldDay = held,
+                modifier = Modifier.padding(16.dp),
+            )
+        }
+    }
+
+    @Test
+    fun journal_week_strip_past() = capture { strip() }
+
+    @Test
+    fun journal_week_strip_past_dark() = capture(darkTheme = true) { strip() }
+
+    @Test
+    fun journal_week_strip_held() = capture { strip(held = LocalDate(2026, 5, 20)) }
+
+    @Test
+    fun journal_week_strip_held_dark() = capture(darkTheme = true) { strip(held = LocalDate(2026, 5, 20)) }
+
+    @Test
+    fun edge_journal_week_strip_font200() = capture { strip(fontScale = 2f) }
 }

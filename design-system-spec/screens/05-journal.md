@@ -281,3 +281,41 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Open question:** Q2: where the applied range is shown.
 
 <!-- v2-redesign:end -->
+
+### REQ-UI-3 — week strip gestures (draft, stage 2)
+
+> Stage 2 draft for the approved option A. States and behaviour only; annotations, stress variants and the promoted images come in stage 4. Canvas: none (drawn over the Roborazzi baselines).
+
+| State | Behaviour | Requirement |
+|-------|-----------|-------------|
+| Past week | A **This week** pill (`ProThisWeekPill`) sits at the end of the header row; tap returns to the current week with today selected. Absent on the current week. | R2 · C4 |
+| Swipe | A horizontal swipe on the strip card moves one week (toward the start side → previous), mirrored in RTL; no week after the current one; light haptic; the list below keeps scrolling vertically. | R1 · C1–C3 |
+| Held day | Holding a day (not after today) highlights its cell and shows the hold bubble "Hold to add · Wed, May 20"; releasing after the long-press time opens Quick log dated that day (that date at the current time of day; today = now). Days after today are inert. | R3 · C5 · C6 |
+
+Components: `ProWeekStepperHeader`, `ProThisWeekPill` (extract), `Modifier.weekSwipe` (extract), `proSelectableLongClickable`, `ProHoldBubble` (extract). Tokens: as Home's week card (`primary`, `primaryTint`, `shapes.chip`, `motion`).
+
+
+#### REQ-UI-3 annotations (stage 4)
+
+Images: `requi3-journal-pastweek-{light,dark}.png`, `requi3-journal-held-{light,dark}.png`, `requi3-journal-held-annotated.png`, stress `requi3-journal-pastweek-fs200-light.png` (200% font) and `requi3-journal-pastweek-rtl-light.png` (RTL).
+
+**① Week strip card — swipe** (R1 · C1–C3)
+- When the user swipes toward the start side → previous week; toward the end side → next week; mirrored in RTL.
+- When the shown week is the current week and the user swipes to the future → nothing, no haptic.
+- A drag that is mostly vertical is not claimed: the list keeps scrolling. A swipe never changes the day filter beyond what a week change does today.
+- Stress: nothing in the strip is cropped at 200% — the pill wraps under the label and the cells grow (see `fs200`).
+
+**② Day cell — long-press** (R3 · C5 · C6)
+- When a day up to today is held past the long-press time → the day is selected and Quick log opens dated that day (that date at the current time of day; today = now). Back or Save returns to Journal on the same week with the day selected.
+- When a day after today is held or tapped → nothing.
+- Quick log never saves by itself; dismissing it saves nothing.
+- Accessibility: every selectable day exposes the custom action "Add entry on {date}"; a tap still toggles the filter.
+
+**③ This week pill** (R2 · C4)
+- When the shown week is not the current week → the pill is visible; tap → current week, today selected.
+- When it is the current week → no pill (the header does not reserve its space).
+
+**④ Empty day Add entry** (Q5 default)
+- When a day with no entries is open and the user taps Add entry → Quick log opens dated that day (same callback as ②).
+
+**Motion / reduce motion** (R7): week change cross-fades in about 150 ms; with reduce-motion it is immediate. The step haptic fires only when the week actually changes.

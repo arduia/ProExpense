@@ -4,7 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
@@ -18,6 +21,7 @@ import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.history.DeleteRecordUseCase
 import com.arduia.expense.feature.history.HistoryRepository
+import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.feature.history.LoadJournalPageUseCase
 import com.arduia.expense.feature.history.RecordHistoryFilter
 import com.arduia.expense.feature.history.RecordSummary
@@ -26,11 +30,16 @@ import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.entry.HistoryFeatureUi
 import com.arduia.expense.feature.history.entry.JournalTabState
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.DateZone
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.todayIn
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -154,6 +163,50 @@ class JournalTabRevisitTest {
         assert(fakeHistory.lastFilter?.toEpochMillis == day) {
             "Expected Journal filtered to May 24 2022, got ${fakeHistory.lastFilter}"
         }
+    }
+
+    // REQ-UI-3 R3 (C5): holding a day selects it (the list filters to it) and reports its date.
+    @Test
+    fun holdingADay_selectsItAndReportsItsDate() {
+        val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
+        val testModule =
+            module {
+                single<HistoryRepository> { fakeHistory }
+                single<FinanceRecordRepository> { UnusedFinanceRecordRepository() }
+                factory { LoadJournalPageUseCase(get()) }
+                factory { DeleteRecordUseCase(get()) }
+                factory { UpdateRecordNoteUseCase(get()) }
+            }
+        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val reported = mutableListOf<Triple<Int, Int, Int>>()
+
+        rule.setContent {
+            KoinApplication(application = { modules(testModule) }) {
+                ProExpenseTheme {
+                    HistoryFeatureUi.JournalTab(
+                        state = HistoryFeatureUi.rememberJournalTabState(),
+                        selectedTab = HomeNavTab.Journal,
+                        onTabSelected = {},
+                        onAddClick = {},
+                        initialSelectedRowId = null,
+                        onEditRecord = {},
+                        categories = emptyList(),
+                        events = emptyList(),
+                        debts = emptyList(),
+                        sharedCosts = emptyList(),
+                        onAddForDay = { year, month, day -> reported += Triple(year, month, day) },
+                    )
+                }
+            }
+        }
+        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
+        val label = PlatformDateFormatter.shortDateLabel(JournalWeek.utcMidnightMillis(today), DateZone.Utc, false)
+
+        rule.onNodeWithContentDescription(label).performTouchInput { longClick() }
+
+        assert(reported == listOf(Triple(today.year, today.monthNumber, today.dayOfMonth))) { "Reported $reported" }
+        val day = JournalWeek.utcMidnightMillis(today)
+        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.lastFilter?.fromEpochMillis == day }
     }
 
     private fun record(

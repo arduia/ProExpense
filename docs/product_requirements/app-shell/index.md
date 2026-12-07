@@ -11,3 +11,4 @@
 | [REQ-NAV-1](REQ-NAV-1.md) | Consistent back control and back navigation | 🔴 Must | ✅ Approved |
 | [REQ-UI-1](REQ-UI-1.md) | Common components share one alignment | 🔴 Must | ✅ Approved |
 | [REQ-UI-2](REQ-UI-2.md) | Accessible tap targets, press feedback and meaningful screen transitions | 🔴 Must | ✅ Implemented · A1 ✅ Implemented |
+| [REQ-UI-3](REQ-UI-3.md) | Weekly widgets: the same fast gestures on Home, Journal and Reports | 🟡 Should | ✅ Approved (option A) |

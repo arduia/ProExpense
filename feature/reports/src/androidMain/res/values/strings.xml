@@ -35,4 +35,13 @@
 <string name="search_currency_placeholder">Search currency...</string>
 <string name="start_tracking">Start tracking</string>
 <string name="continue_label">Continue</string>
+    <string name="reports_this_week">This week</string>
+    <string name="reports_week_bar_description">%1$s, %2$s</string>
+    <string name="reports_day_total_entries">%1$s · %2$s</string>
+    <string name="reports_no_entries">No entries</string>
+    <string name="reports_open_in_journal">Open %1$s in Journal</string>
+    <plurals name="reports_entries">
+    <item quantity="one">%1$d entry</item>
+    <item quantity="other">%1$d entries</item>
+    </plurals>
 </resources>

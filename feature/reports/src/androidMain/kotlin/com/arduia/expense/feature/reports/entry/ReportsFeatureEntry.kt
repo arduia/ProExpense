@@ -18,14 +18,17 @@ import com.arduia.expense.feature.reports.ReportPeriodResult
 import com.arduia.expense.feature.reports.ReportsPeriodBounds
 import com.arduia.expense.feature.reports.daysElapsedInPeriod
 import com.arduia.expense.feature.reports.daysElapsedInWeek
+import com.arduia.expense.feature.reports.expenseCountsPerDay
 import com.arduia.expense.feature.reports.expenseTotalsPerDay
 import com.arduia.expense.feature.reports.findGranularitySwitchTargetIndex
 import com.arduia.expense.feature.reports.selectInitialPeriodIndex
 import com.arduia.expense.feature.reports.ui.preview.ReportsCategoryUi
 import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
+import com.arduia.expense.feature.reports.ui.preview.ReportsWeekDayUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import org.koin.compose.koinInject
+import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -42,6 +45,8 @@ interface ReportsFeatureEntry {
         empty: Boolean = false,
         onLogFirstExpense: () -> Unit = {},
         homeCurrencySymbol: String = "$",
+        /** REQ-UI-3 R5: the caption row was tapped; month is 1–12 (the same triple as the Journal day filter). */
+        onOpenDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
     )
 }
 
@@ -53,6 +58,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         empty: Boolean,
         onLogFirstExpense: () -> Unit,
         homeCurrencySymbol: String,
+        onOpenDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
     ) {
         val financeRecordRepository: FinanceRecordRepository = koinInject()
         val categoryRepository: CategoryRepository = koinInject()
@@ -132,6 +138,10 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
             onGranularityChange = { index, anchor ->
                 granularityIndex = index
                 switchAnchor = anchor
+            },
+            onOpenDay = { startEpochMillis ->
+                val day = Calendar.getInstance().apply { timeInMillis = startEpochMillis }
+                onOpenDay(day.get(Calendar.YEAR), day.get(Calendar.MONTH) + 1, day.get(Calendar.DAY_OF_MONTH))
             },
         )
     }
@@ -280,6 +290,7 @@ private fun buildPeriodState(
         periodStartEpochMillis = window.startEpochMillis,
         periodEndEpochMillis = window.endEpochMillis,
         dailyBars = weekBars(records, window),
+        weekDays = weekDays(records, window, currencySymbol),
     )
 }
 
@@ -312,4 +323,34 @@ private fun weekBars(
         }
     val max = totals.maxOrNull() ?: 0L
     return if (max > 0L) totals.map { it.toFloat() / max } else emptyList()
+}
+
+/** Seven selectable days for a week window; empty for months (REQ-UI-3 R4). Days after today are inert. */
+private fun weekDays(
+    records: List<com.arduia.expense.domain.FinanceRecord>,
+    window: PeriodWindow,
+    currencySymbol: String,
+): List<ReportsWeekDayUi> {
+    val spanDays = ((window.endEpochMillis - window.startEpochMillis + DAY_MILLIS / 2) / DAY_MILLIS).toInt()
+    if (spanDays != WEEK_DAYS) return emptyList()
+    val starts = localDayStarts(window.startEpochMillis, WEEK_DAYS)
+    val totals = expenseTotalsPerDay(records, starts, window.endEpochMillis)
+    val counts = expenseCountsPerDay(records, starts, window.endEpochMillis)
+    val max = totals.maxOrNull() ?: 0L
+    val letters = DateFormatSymbols.getInstance().shortWeekdays
+    val captionFormat = SimpleDateFormat("EEE · MMM d", Locale.US)
+    val calendar = Calendar.getInstance()
+    val now = calendar.timeInMillis
+    return starts.mapIndexed { index, start ->
+        calendar.timeInMillis = start
+        ReportsWeekDayUi(
+            startEpochMillis = start,
+            letter = letters[calendar.get(Calendar.DAY_OF_WEEK)].take(1).uppercase(),
+            barFraction = if (max > 0L) totals[index].toFloat() / max else 0f,
+            totalLabel = AmountInput.formatMoney(totals[index], currencySymbol),
+            entryCount = counts[index],
+            isFuture = start > now,
+            captionLabel = captionFormat.format(calendar.time),
+        )
+    }
 }

@@ -4,9 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,21 +21,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -45,7 +40,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -60,12 +54,16 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProDayCaptionRow
+import com.arduia.expense.ui.design.ProHoldBubble
+import com.arduia.expense.ui.design.ProHoldReporter
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.ProThisWeekPill
 import com.arduia.expense.ui.design.ProWeekStepperHeader
-import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proSelectableLongClickable
+import com.arduia.expense.ui.design.weekSwipe
 import com.arduia.expense.ui.preview.HomeDayPaceState
 import com.arduia.expense.ui.preview.HomeWeekDay
 import com.arduia.expense.ui.preview.HomeWeekState
@@ -76,8 +74,6 @@ import com.arduia.expense.ui.preview.previewHomeWeekPast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
-import kotlinx.coroutines.delay
-import kotlin.math.abs
 
 // Bar geometry follows the canvas: 64dp bar track, bars 60% of the cell up to 22dp wide.
 private val BarTrackHeight = 64.dp
@@ -88,9 +84,6 @@ private val PaceBarHeight = 6.dp
 private const val BAR_WIDTH_FRACTION = 0.6f
 private const val BAR_REST_ALPHA = 0.45f
 private const val DAYS_IN_WEEK = 7
-
-// Q12: the value bubble waits this long, so a quick tap only selects.
-private const val HOLD_LABEL_DELAY_MILLIS = 120L
 
 /** The week card's actions beyond picking a day (REQ-HOME-2 R13–R17). Indexes are cells of the shown week. */
 @Immutable
@@ -191,22 +184,7 @@ private fun HomeWeekHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isPastWeek) {
-                Text(
-                    text = thisWeek,
-                    style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.primaryText,
-                    modifier =
-                        Modifier
-                            // 48dp touch target around the pill; the pill and its ripple keep their size.
-                            .minimumInteractiveComponentSize()
-                            .clip(ProExpenseTheme.shapes.chip)
-                            .background(colors.primaryTint)
-                            .proClickable(
-                                onClick = actions.onBackToThisWeek,
-                                shape = ProExpenseTheme.shapes.chip,
-                                role = Role.Button,
-                            ).padding(horizontal = dimens.space12, vertical = dimens.space8),
-                )
+                ProThisWeekPill(text = thisWeek, onClick = actions.onBackToThisWeek)
             }
             Text(text = week.weekTotalLabel, style = typography.caption, color = colors.onSurfaceMuted)
         }
@@ -246,7 +224,7 @@ private fun HomeWeekBars(
             Modifier
                 .fillMaxWidth()
                 .padding(top = dimens.space6)
-                .daySwipe(isRtl = isRtl, threshold = dimens.space24, onStep = step),
+                .weekSwipe(isRtl = isRtl, threshold = dimens.space24, onStep = step),
     ) {
         val label = heldIndex?.let { week.days.getOrNull(it) }
         HomeWeekValueLabel(
@@ -278,35 +256,6 @@ private fun HomeWeekBars(
                     modifier = Modifier.weight(1f),
                 )
             }
-        }
-    }
-}
-
-/** R13: one day step per horizontal drag past [threshold]; a drag toward the start side steps back. */
-@Composable
-private fun Modifier.daySwipe(
-    isRtl: Boolean,
-    threshold: Dp,
-    onStep: (Int) -> Unit,
-): Modifier {
-    val currentStep by rememberUpdatedState(onStep)
-    val thresholdPx = with(LocalDensity.current) { threshold.toPx() }
-    return pointerInput(isRtl) {
-        var travelled = 0f
-        var stepped = false
-        detectHorizontalDragGestures(
-            onDragStart = {
-                travelled = 0f
-                stepped = false
-            },
-        ) { change, dragAmount ->
-            travelled += dragAmount
-            if (!stepped && abs(travelled) > thresholdPx) {
-                stepped = true
-                val towardStart = if (isRtl) travelled > 0f else travelled < 0f
-                currentStep(if (towardStart) -1 else 1)
-            }
-            change.consume()
         }
     }
 }
@@ -361,15 +310,7 @@ private fun HomeWeekValueLabel(
                     modifier = Modifier.clearAndSetSemantics {},
                 )
                 if (bubble != null) {
-                    Text(
-                        text = bubble,
-                        style = style,
-                        color = colors.surface,
-                        modifier =
-                            Modifier
-                                .background(colors.onSurface, ProExpenseTheme.shapes.card)
-                                .padding(horizontal = dimens.space8, vertical = dimens.space4),
-                    )
+                    ProHoldBubble(text = bubble)
                 }
             },
         ) { measurables, constraints ->
@@ -416,7 +357,7 @@ private fun HomeWeekBar(
             stringResource(R.string.home_week_bar_description, day.caption, day.totalLabel)
         }
     val interactionSource = remember { MutableInteractionSource() }
-    ReportHold(interactionSource, onHeld)
+    ProHoldReporter(interactionSource, onHeld)
     val tintSpec = tween<Color>(if (reduceMotion) 0 else ProExpenseTheme.motion.fadeDurationMillis)
     val cellColor by animateColorAsState(if (selected) colors.primaryTint else colors.surface, tintSpec)
     val hasSpend = day.totalCents > 0L
@@ -456,28 +397,6 @@ private fun HomeWeekBar(
             style = if (selected) selectedLetterStyle else typography.caption,
             color = if (selected) colors.onPrimaryTint else colors.onSurfaceMuted,
         )
-    }
-}
-
-/** R18: reports a hold after [HOLD_LABEL_DELAY_MILLIS] of pressing, and its release. */
-@Composable
-private fun ReportHold(
-    interactionSource: MutableInteractionSource,
-    onHeld: (Boolean) -> Unit,
-) {
-    val pressed by interactionSource.collectIsPressedAsState()
-    // Only a bar that reported a hold reports its release, so its first run cannot clear another
-    // day's label.
-    var reportedHeld by remember { mutableStateOf(false) }
-    LaunchedEffect(pressed) {
-        if (pressed) {
-            delay(HOLD_LABEL_DELAY_MILLIS)
-            reportedHeld = true
-            onHeld(true)
-        } else if (reportedHeld) {
-            reportedHeld = false
-            onHeld(false)
-        }
     }
 }
 
@@ -541,28 +460,12 @@ private fun HomeDaySummary(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             // R17: the date is a button into Journal on that day.
-            Row(
-                modifier =
-                    Modifier
-                        .padding(end = dimens.space8)
-                        .heightIn(min = dimens.touchTargetMin)
-                        .proClickable(onClick = onOpenDay, shape = ProExpenseTheme.shapes.chip, role = Role.Button)
-                        .clearAndSetSemantics { contentDescription = openLabel },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.space2),
-            ) {
-                Text(
-                    text = day.caption,
-                    style = typography.captionMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.primaryText,
-                )
-                ProIcon(
-                    glyph = ProIconGlyph.ChevronRight,
-                    contentDescription = null,
-                    tint = colors.primaryText,
-                    size = dimens.iconInline,
-                )
-            }
+            ProDayCaptionRow(
+                caption = day.caption,
+                openLabel = openLabel,
+                onClick = onOpenDay,
+                modifier = Modifier.padding(end = dimens.space8),
+            )
             Text(
                 text =
                     stringResource(

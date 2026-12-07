@@ -55,4 +55,22 @@ class JournalWeekTest {
         assertFalse(JournalWeek.canGoForward(thisWeek, today = wednesday))
         assertTrue(JournalWeek.canGoForward(JournalWeek.shiftWeeks(thisWeek, -1), today = wednesday))
     }
+
+    // REQ-UI-3 R2 / C4: the This-week pill shows only away from the current week.
+    @Test
+    fun isCurrentWeek_trueOnlyForTheWeekHoldingToday() {
+        val thisWeek = JournalWeek.weekStart(wednesday)
+        assertTrue(JournalWeek.isCurrentWeek(thisWeek, today = wednesday))
+        assertFalse(JournalWeek.isCurrentWeek(JournalWeek.shiftWeeks(thisWeek, -1), today = wednesday))
+    }
+
+    // REQ-UI-3 R1 / C1–C3: a swipe moves one week and never passes the current week.
+    @Test
+    fun stepWeek_backwardMovesOneWeek_forwardStopsAtTheCurrentWeek() {
+        val thisWeek = JournalWeek.weekStart(wednesday)
+        val lastWeek = JournalWeek.shiftWeeks(thisWeek, -1)
+        assertEquals(lastWeek, JournalWeek.stepWeek(thisWeek, direction = -1, today = wednesday))
+        assertEquals(thisWeek, JournalWeek.stepWeek(lastWeek, direction = 1, today = wednesday))
+        assertEquals(thisWeek, JournalWeek.stepWeek(thisWeek, direction = 1, today = wednesday))
+    }
 }
