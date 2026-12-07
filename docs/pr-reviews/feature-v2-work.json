@@ -315,11 +315,6 @@
       "critical": true,
       "review": "Only FunctionNaming / preview UnusedPrivateMember entries for ProSwitch were added."
     },
-    "docs/work/feature-v2-work--01J6dvJN/*": {
-      "concerns": [
-        "Temporary pipeline tracker for amendment A1; it is removed at cleanup after the manual audit, before PR #192 is updated."
-      ]
-    },
     ".agents/skills/kotlin-lint-style/lint-retrospective.md": {}
   }
 }
