@@ -1,6 +1,6 @@
 # Audit — Stage 7: Working feature (manual audit)
 
-> Run: feature/v2-work · Requirement: REQ-UI-2 amendment A1 (no blue flash between screens) · Branch pushed at: `origin/feature/v2-work` @ `SHA_PLACEHOLDER`
+> Run: feature/v2-work · Requirement: REQ-UI-2 amendment A1 (no blue flash between screens) · Branch pushed at: `origin/feature/v2-work` @ `9c03b30a` (verified code; tracker commits follow)
 
 ## 1. Requirements delivered
 
@@ -39,16 +39,16 @@ Animations off and dark: ![](design/a-home-to-reports-reduce-motion.png) ![](des
 
 ## 4. Verification evidence
 
-- Full gate: `./gradlew verifyAll` → RESULT_PLACEHOLDER
+- Full gate: `./gradlew verifyAll` → ✅ RC=0 (3rd run; runs 1–2 failed on detekt and Android lint in the new code, fixed)
 - Required verification: 2/2 proven
 - UI audit (`compose-product-auditor`, post-implementation): clean — 1 low (D2, accepted), 1 nit
 - Design conformance: frames rendered from the shipped code; no canvas counterpart for motion
-- 5 ⇄ 6 rounds: 1 (pop order test made discriminating)
+- 5 ⇄ 6 rounds: 3 (pop order test made discriminating; 2 lint fixes)
 
 | Required verification item | How proven | Result |
 |----------------------------|------------|--------|
 | Frame-by-frame pixel test of tab, push, pop and reduce-motion over a coloured window | 5 tests, mutation-checked | ✅ |
-| Full gate | `verifyAll` | RESULT_PLACEHOLDER |
+| Full gate | `verifyAll` | ✅ RC=0 |
 
 ## 5. Deviations from the approved designs
 

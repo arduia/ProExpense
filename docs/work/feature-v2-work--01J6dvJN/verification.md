@@ -19,7 +19,7 @@
 | *(A1)* Frame-by-frame pixel test of tab, push, pop and reduce-motion transitions over a coloured window (R9, C12–C13) | the five tests above, each mutation-checked | ✅ |
 | Full gate | `./gradlew verifyAll` (1st) | ❌ RC=1 — `:app:detekt` `MaxLineLength` ×2 |
 | `./gradlew verifyAll --continue` (2nd) | ❌ RC=1 — `:app:lintDevDebug` `UnusedContentLambdaTargetStateParameter` ×2 in the new tests (everything else green) |
-| `./gradlew verifyAll --continue` (3rd) | RESULT_PLACEHOLDER |
+| `./gradlew verifyAll --continue` (3rd) | ✅ RC=0 — BUILD SUCCESSFUL (style, Android lint, app tests incl. Roborazzi verify, release, module tests, iOS klibs) |
 
 ## Navigation matrix
 
@@ -41,7 +41,7 @@ No route, back handler or stack rule changed in A1; only the motion and the back
 | `…c12*` without the `ShellNavDisplay` paper wrapper (mutant) | ❌ (expected) |
 | `./gradlew verifyAll` (1st) | ❌ RC=1 — `:app:detekt` `MaxLineLength` ×2 |
 | `./gradlew verifyAll --continue` (2nd) | ❌ RC=1 — `:app:lintDevDebug` `UnusedContentLambdaTargetStateParameter` ×2 in the new tests (everything else green) |
-| `./gradlew verifyAll --continue` (3rd) | RESULT_PLACEHOLDER |
+| `./gradlew verifyAll --continue` (3rd) | ✅ RC=0 — BUILD SUCCESSFUL (style, Android lint, app tests incl. Roborazzi verify, release, module tests, iOS klibs) |
 
 ## UI audits
 

@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJNvJYZMwUQm5tiUCeC
 session_url: https://claude.ai/code/session_01J6dvJNvJYZMwUQm5tiUCeC
 continues: none
-state: verifying
+state: review
 created: 2026-12-07T04:16Z
 updated: 2026-12-07T04:16Z
 last_commit: none
@@ -27,8 +27,8 @@ Audit setting: default (all) — gates at stage 1, stage 3 and the manual audit.
 | 3 Technical solution | ✅ approved (`approve`), current model |
 | 4 Design detail | ✅ motion-only: edge cases listed in audit-final §3, no stress variants (rest layout unchanged) |
 | 5 Implementation | ✅ 7838f508 — NavMotion, shell paper backstop, 5 pixel tests |
-| 6 Verification | 🔄 verifyAll re-run after a detekt fix |
-| 7 Working feature | ⬜ manual audit next |
+| 6 Verification | ✅ `verifyAll` RC=0 (3 rounds: pop test, detekt, Android lint) |
+| 7 Working feature | ⏸ awaiting manual audit |
 
 ## Gate results
 
@@ -46,8 +46,8 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 4 | Tests written first | ✅ | pixel tests failed on the old code (tab frames 3–12, push frame 3+); pop-order and backstop tests mutation-proven |
 | 4.5 | PRD / user-story audit | ✅ | REQ-UI-2 R9, C12, C13 (amended first at stage 1); every new test traced |
 | 5 | Implemented | ✅ | 7838f508 |
-| 6 | Verified in-session | ⬜ | |
-| 7 | Pushed | ⬜ | |
+| 6 | Verified in-session | ✅ | `./gradlew verifyAll --continue` RC=0; UI audit clean (1 low accepted D2, 1 nit) |
+| 7 | Pushed | ✅ | origin/feature/v2-work (SHA in audit-final) |
 | 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
 | 7.5 | Close-out reported | ⬜ | |
 | 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
@@ -65,4 +65,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Green `verifyAll` → push → rebuild PR #192 review report → manual audit.
+Wait for `approved` at the manual audit; then remove the tracker, push, update PR #192 and republish its review report.
