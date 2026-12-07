@@ -43,7 +43,7 @@ Service `app` (Home). Extends REQ-HOME-2 A1 (no-budget state) and A2 (editor). S
 
 | Before (today) | After — card with × | After — dismissed (single line) |
 |----------------|---------------------|---------------------------------|
-| ![](design/asis-home.png) | ![](design/a-home-card-dismissible.png) | ![](design/a-home-dismissed.png) |
+| ![](design/asis-home.png) | ![](design/home-card-dismissible-light.png) | ![](design/home-dismissed-light.png) |
 
 - **How it works:** the card is unchanged except for a quiet × (muted, circular). × collapses it into one accent-colored text line directly under "spent this month", sized as body text; the week chart and everything below move up by about 120 dp.
 - **Strengths:** reclaims the largest low-value block on Home; the budget stays one tap away; no new screens or tokens.

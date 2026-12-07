@@ -25,9 +25,9 @@ Audit setting: `default` (gates S1, S3, manual audit) · Requirement: `REQ-HOME-
 
 | Stage | Gated? | State | Evidence |
 |-------|--------|-------|----------|
-| S1 Requirement & design sample | yes | ⏸ awaiting approval | `docs/product_requirements/app-shell/REQ-HOME-2.md` A3–A6; `audit-stage-1.md`; before → after in `design/` |
-| S2 Mockup refinement | no (approved at S3) | ⬜ | |
-| S3 Technical solution & mockup review | yes | ⬜ | |
+| S1 Requirement & design sample | yes | ✅ approved by the requester in chat (2026-12-07) | `docs/product_requirements/app-shell/REQ-HOME-2.md` A3–A6; `audit-stage-1.md`; before → after in `design/` |
+| S2 Mockup refinement | no (approved at S3) | ✅ | `design/design-report.md`; 4 states light+dark; spec `03-home.md` ⑥; no deviation |
+| S3 Technical solution & mockup review | yes | ⏸ awaiting approval | `TD-HOME-2` (light), `audit-stage-3.md` |
 | S4 Design detail | no | ⬜ | |
 | S5 Implementation | no | ⬜ | |
 | S6 Verification | no | ⬜ | |
@@ -44,7 +44,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ⬜ | |
 | 2.5 | External APIs confirmed | ⬜ | |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | planning pass clean, 4 flags in `design/design-report.md` |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | ⬜ | |
 | 4.5 | PRD / user-story audit | ⬜ | |
@@ -65,4 +65,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Wait for the stage 1 approval (requirement + before → after sample).
+Wait for the stage 3 approval (solution + mockups).

@@ -264,6 +264,9 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - When no monthly budget is set → Home shows spent-this-month only; no ring, no safe-per-day, no pace line.
   - Set budget opens Monthly budget; saving returns to Home with the ring and pace.
   - The card is not a nag: it never shows a badge or notification.
+  - The card has a × at its top-right (≥ 48 dp target, "Dismiss") — REQ-HOME-2 A3.
+  - × hides the card and shows a single-line "+ Set a monthly budget" text action under the month total; tapping it opens Monthly budget (A4). The choice persists on the device and survives setting or clearing a budget (A5).
+  - First run (no entries) shows neither the card nor the line (A6).
 - **Not shown in the design because:** Budget is optional; the absence of a budget is a normal state, not an error.
 
 #### ⑦ Monthly budget amount
