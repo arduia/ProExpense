@@ -131,6 +131,18 @@ class HomeScreenScreenshotTest {
     }
 
     @Test
+    fun home_casual_dismissed_rtl() {
+        captureHome(layoutDirection = LayoutDirection.Rtl) {
+            HomeShell(
+                state = previewHomeCasual.copy(budgetInviteDismissed = true),
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
     fun home_casual_dismissed_font200() {
         captureHome(fontScale = 2f) {
             HomeShell(

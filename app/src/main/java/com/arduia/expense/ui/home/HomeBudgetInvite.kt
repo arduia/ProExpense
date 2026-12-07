@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -132,20 +133,21 @@ private fun HomeBudgetInviteCard(
 private fun HomeBudgetInviteLine(onClick: () -> Unit) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
 
     // ProTextAction insets its label by space8; pull it back so the line shares the screen margin.
     ProTextAction(
         text = stringResource(R.string.home_set_budget_title),
         onClick = onClick,
         modifier = Modifier.offset(x = -dimens.space8).padding(top = dimens.space6),
-        style = ProExpenseTheme.typography.bodySemiBold,
+        style = typography.bodySemiBold,
         color = colors.primaryText,
         leading = {
             ProIcon(
                 glyph = ProIconGlyph.Plus,
                 contentDescription = null,
                 tint = colors.primaryText,
-                size = dimens.iconInline,
+                size = with(LocalDensity.current) { typography.bodySemiBold.fontSize.toDp() },
             )
         },
     )
