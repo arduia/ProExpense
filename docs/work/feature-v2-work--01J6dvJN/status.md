@@ -22,9 +22,9 @@ Audit setting: default (all) — gates at stage 1, stage 3 and the manual audit.
 
 | Stage | Status |
 |---|---|
-| 1 Requirement & design sample | ⏸ awaiting approval |
-| 2 Mockup refinement | ⬜ |
-| 3 Technical solution | ⬜ light review |
+| 1 Requirement & design sample | ✅ approved, option A |
+| 2 Mockup refinement | ✅ pop, reduce-motion, dark frames; no deviation |
+| 3 Technical solution | ⏸ awaiting approval (TD-UI-2 A1) |
 | 4 Design detail | ⬜ |
 | 5 Implementation | ⬜ |
 | 6 Verification | ⬜ |
@@ -41,7 +41,7 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 | 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
 | 2.25 | Toolchain ready | ✅ | SDK at android-sdk/, Gradle resolves |
 | 2.5 | External APIs confirmed | ✅ | no new API; `ExitTransition.KeepUntilTransitionsFinished` is internal in Compose 1.9 → delayed `snap` exit |
-| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ✅ | planning pass: approach right; opaque-root flag → shell paper backstop; pop z-order + predictive back checks |
 | 3.1 | Canvas render-and-compare | ⬜ | |
 | 4 | Tests written first | 🔄 | failing pixel tests reproduce the bleed (tab frames 3–12, push frame 3+) |
 | 4.5 | PRD / user-story audit | ⬜ | |
@@ -65,4 +65,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Wait for `approved` on stage 1.
+Wait for `approved` on stage 3.

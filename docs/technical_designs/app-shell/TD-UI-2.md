@@ -1,7 +1,7 @@
 # TD-UI-2 — Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep
 
 > **Service:** `app` (shell) + `shared` design system · **Requirements:** REQ-UI-2 (R1–R8) · **Screens:** all
-> **Status:** ✅ Implemented — option C (Navigation 3), approved at the stage 3 review
+> **Status:** ✅ Implemented — option C (Navigation 3), approved at the stage 3 review · amendment A1 (no window bleed) 📝 Proposed
 
 ## Scope
 
@@ -221,6 +221,29 @@ What changed from the plan while building it (each was an agent decision, flagge
 - **Category tiles.** Icon and colour tiles read "<Name> icon" / "<Name> color" from the catalogue id, with `selected` state; translated names are a follow-up.
 - **Journal rows** use the shared bounded ripple across the full row.
 - **`PickerScreenShell`** pops with the backward exit (RTL-mirrored), like every other screen.
+
+## Amendment A1 — no frame shows the window (REQ-UI-2 R9)
+
+**Cause.** The window background is blue (`theme.xml` `windowBackground = blue_light_500`). The original transitions faded the outgoing screen out while the incoming one faded in (tabs), or faded both while sliding (push, pop, flow steps, reduce motion). For a few frames neither screen was opaque and the window showed through — the "blue blink".
+
+**Rule.** At every frame of a transition one screen is fully opaque and covers the whole viewport; the other moves or fades **on top of it**. The outgoing screen never fades.
+
+| Transition | Incoming | Outgoing | Drawn on top |
+|------------|----------|----------|--------------|
+| Tab switch (`tabTransition`) | fades in 200ms | held opaque, removed when the fade ends (`fadeOut(snap(delay = 200ms))`) | incoming (`targetContentZIndex = 1`) |
+| Push / forward step (`pushTransition`) | slides in from the end edge, 280ms, no fade | shifts back ¼ width, no fade | incoming (`1`) |
+| Pop / back step / predictive back (`popTransition`) | shifts in from ¼ width, no fade | slides off to the end edge, no fade | **outgoing** (`targetContentZIndex = -1`) |
+| Reduce motion (push and pop) | fades in 200ms | held opaque, then removed | incoming (`1`) |
+
+`ExitTransition.KeepUntilTransitionsFinished` would express "held" directly but is internal in Compose 1.9, hence the delayed `snap`.
+
+**Backstop.** Every tab child of the root `AnimatedContent` and every `NavEntry` body in `ShellNavDisplay` is wrapped in an opaque `paper` background, so a future screen with a transparent root cannot reintroduce the bleed. Today all four tab roots and the shell routes already paint `paper`; the wrapper changes no pixel at rest.
+
+**Files.** `shared/.../ui/theme/NavMotion.kt` (push, pop, tab, reduce-motion transforms; the slide helpers lose their fades); `app/.../ui/shell/ShellNavDisplay.kt` and `ExpenseApp.kt` (paper backstop). Flows keep calling `stepTransition`, which delegates to push/pop — no flow file changes.
+
+**Tests (written first).** `ShellNavDisplayTest`: tab, push, pop and reduce-motion sampled every frame over a blue window behind black screens (C12, C13); pop draw order sampled early, proven to fail with the wrong z-order; existing C4–C8, C11 and nav tests stay green; Roborazzi unchanged (rest states).
+
+**Risks.** Predictive back uses the pop spec — its draw order is covered by the same z-index, to be confirmed by the pop test. Removing the fades makes the screen below no dimmer during a push; it was never visibly dimmed (the "dim" was the window).
 
 ## Assumptions & sources
 
