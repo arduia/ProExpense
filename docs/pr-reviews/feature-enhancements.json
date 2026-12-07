@@ -143,8 +143,7 @@
     "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
     "docs/technical_designs/app-shell/TD-HOME-2.md": {},
     "docs/technical_designs/app-shell/index.md": {},
-    "docs/work/feature-enhancements--01J6dvJQ/**": {},
-    "docs/pr-reviews/feature-enhancements.json": {}
+    "docs/work/feature-enhancements--01J6dvJQ/**": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {
