@@ -12,22 +12,15 @@ in scope and, if it helps, what is not.>
 
 ## 2. Impact areas
 
-**Service / module**
-- <owning `feature:*`>
-- <any other module touched>
+*One row per area; each cell is a bullet list (`<ul><li>…</li></ul>`, one `<li>` per item).*
 
-**Screens**
-- Changed: <screen>
-- Affected without changing: <screen — how>
-
-**Existing requirements**
-- <ID — what it extends or relates to>
-
-**Shared components**
-- <`ui/design/` component — reused / changed>
-
-**Data**
-- <stored data or schema it touches — or "none">
+| Area | Affected |
+|------|----------|
+| Service / module | <ul><li>{owning `feature:*`}</li><li>{any other module touched}</li></ul> |
+| Screens | <ul><li>Changed: {screen}</li><li>Affected without changing: {screen — how}</li></ul> |
+| Existing requirements | <ul><li>{ID — what it extends or relates to}</li></ul> |
+| Shared components | <ul><li>{`ui/design/` component — reused / changed}</li></ul> |
+| Data | <ul><li>{stored data or schema it touches — or "none"}</li></ul> |
 
 ## 3. Change summary versus today
 

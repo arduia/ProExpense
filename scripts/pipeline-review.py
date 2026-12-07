@@ -151,6 +151,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .doc th, .doc td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
   .doc th { background: var(--alt); }
   .doc td img { min-width: 180px; max-width: 320px; }
+  .doc td ul { margin: 0; padding-left: 1.2em; }
   .doc blockquote { margin: 0; padding: 4px 14px; border-left: 4px solid var(--navy); background: var(--alt); }
   .doc code { background: var(--alt); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
   .doc pre { overflow-x: auto; background: var(--alt); padding: 12px; border-radius: 8px; }
