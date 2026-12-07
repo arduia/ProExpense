@@ -1,10 +1,7 @@
 {
-  "title": "Home budget invitation, and the same fast week gestures on Home, Journal and Reports",
-  "summary": "The Home \"Set a monthly budget\" card gets a close (×) icon. Dismissing it replaces the card with a single-line \"+ Set a monthly budget\" action under the month total, so the invitation stops taking a large block of Home. The choice is stored on the device only and is not reset when a budget is set or removed. First run (no entries) still shows neither. The branch also carries REQ-UI-3: Home's week swipe, This-week pill, hold bubble and day caption row move into shared ui/design components; the Journal week strip gains swipe between weeks, the This-week pill and hold-a-day to open Quick log on that day; the Reports Week view gains tappable day bars, a caption row that opens the day in Journal and the This-week pill. No storage change.",
+  "title": "Same fast week gestures on Home, Journal and Reports (REQ-UI-3)",
+  "summary": "Home's week swipe, This-week pill, hold bubble and day caption row move into shared ui/design components; the Journal week strip gains swipe between weeks, the This-week pill and hold-a-day to open Quick log on that day; the Reports Week view gains tappable day bars, a caption row that opens the day in Journal and the This-week pill. No storage change.",
   "impact": [
-    "Only the no-budget Home changes; the ring card, week chart and Monthly budget editor are untouched.",
-    "HomeScreenContent and HomeShell gained one defaulted parameter, so every other caller keeps compiling; 8 existing no-budget Home screenshot baselines changed (the card now shows ×).",
-    "Detekt baselines re-key the Home signatures; the lint retrospective records the plain `:app:detekt` baseline lesson for other agents (Cursor and Claude Code).",
     "REQ-UI-3 changes two feature contracts with defaulted callbacks (JournalTab.onAddForDay, ReportsFlow.onOpenDay); the shell wires them, so features still never depend on each other.",
     "Home's week card now draws four pieces through shared ui/design components; its Roborazzi baselines were unchanged by the extraction (pixel-identical).",
     "Journal and Reports week baselines changed (This-week pill, tappable bars, caption row); new strings exist in en, my and th for both feature modules.",
@@ -40,75 +37,6 @@
   },
   "tests": {
     "scenarios": [
-      {
-        "id": "REQ-HOME-2 A3 / C13",
-        "scenario": "Card shows × and Set budget",
-        "summary": "With no budget and entries logged, the card shows a Dismiss control next to Set budget.",
-        "tests": [
-          "HomeScreenNavigationWiringTest.noBudgetCard_showsDismissControl_andSetBudget",
-          "HomeScreenScreenshotTest.home_casual"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A4 / C14",
-        "scenario": "× dismisses the card",
-        "summary": "Tapping × reports the dismissal; with the flag set, the card is gone and the single line shows.",
-        "tests": [
-          "HomeScreenNavigationWiringTest.tappingDismiss_invokesOnDismissBudgetInvite",
-          "HomeScreenNavigationWiringTest.dismissed_showsSingleLine_withoutCard_andLineOpensEditor",
-          "HomeScreenScreenshotTest.home_casual_dismissed"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A4 / C15",
-        "scenario": "The single line opens the editor",
-        "summary": "Tapping the dismissed line fires the same callback as Set budget, once.",
-        "tests": [
-          "HomeScreenNavigationWiringTest.dismissed_showsSingleLine_withoutCard_andLineOpensEditor"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A5 / C16",
-        "scenario": "Dismissal persists",
-        "summary": "The flag defaults to false, round-trips through SharedPreferences and can be reset.",
-        "tests": [
-          "HomePrefsTest.load_withNothingStored_isNotDismissed",
-          "HomePrefsTest.save_then_load_roundTripsDismissed",
-          "HomePrefsTest.save_false_restoresNotDismissed"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A6 / C17",
-        "scenario": "A budget replaces the invitation",
-        "summary": "With a budget set, neither the card nor the line is shown, even if dismissed.",
-        "tests": [
-          "HomeScreenNavigationWiringTest.withBudget_showsNeitherCardNorLine"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A5 / C18",
-        "scenario": "Clearing the budget keeps the line",
-        "summary": "With the dismissal flag set, the UI moving from a budget to no budget shows the line, not the card; the flag itself is written only by the dismiss callback (code read).",
-        "tests": [
-          "HomeScreenNavigationWiringTest.dismissed_thenBudgetCleared_showsLine_notCard"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "REQ-HOME-2 A6 / C19",
-        "scenario": "First run shows neither",
-        "summary": "With no entries, neither the card nor the line appears, dismissed or not; the first-expense action stays.",
-        "tests": [
-          "HomeScreenNavigationWiringTest.firstRun_showsNeitherCardNorLine_evenWhenDismissed",
-          "HomeScreenNavigationWiringTest.firstRun_hidesSetBudgetInvitation"
-        ],
-        "status": "pass"
-      },
       {
         "id": "REQ-UI-3 / C1–C3",
         "scenario": "Journal swipe between weeks",
@@ -206,11 +134,6 @@
     ]
   },
   "files": {
-    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
-    "app/detekt-baseline*.xml": {
-      "critical": true,
-      "review": "Only the Home signature keys should change (HomeScreenContent, HomeHeaderContent, HomeShell, HomeNoBudgetCard); nothing else re-keyed."
-    },
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
       "review": "The dismissal flag is read once from prefs and written only by the dismiss callback; check it is never touched by budget set/clear (A5).",
@@ -218,29 +141,6 @@
         "A5/C18 was proven by code reading only; added dismissed_thenBudgetCleared_showsLine_notCard, which drives the budget → no-budget transition with the flag set (the flag-is-never-reset part still rests on the dismiss callback being its only writer)."
       ]
     },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeBudgetInvite.kt": {
-      "critical": true,
-      "review": "Check the × (48 dp target pulled 12 dp into the corner stays inside the card, title reserves space), the wrap at 200% font and the reduce-motion path.",
-      "concerns": [
-        "The × and the line use clickable helpers that set no Role, so TalkBack will not announce \"button\" (same as every ProTextAction/proIconClickable)."
-      ]
-    },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeDashboardCards.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/home/HomePrefs.kt": {
-      "critical": true,
-      "review": "Device-local storage of the dismissal; confirm nothing else reads or exports it."
-    },
-    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
-    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomePrefsTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenScreenshotTest.kt": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.*.png": {},
-    "design-system-spec/screens/03-home.md": {},
-    "design-system-spec/screenshots/screens/v2/*.png": {},
-    "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
-    "docs/technical_designs/app-shell/TD-HOME-4.md": {},
     "docs/technical_designs/app-shell/index.md": {},
     "app/build.gradle.kts": {
       "critical": true,
@@ -366,58 +266,6 @@
     }
   },
   "screens": {
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {
-      "screen": "Home",
-      "description": "No-budget card now shows a close (×) icon at its top-right."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {
-      "screen": "Home",
-      "description": "Dark theme: no-budget card with the close (×) icon."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {
-      "screen": "Home",
-      "description": "Compact phone: card title wraps beside the × and nothing is cropped."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {
-      "screen": "Home",
-      "description": "RTL: the × moves to the card's top-left."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {
-      "screen": "Home",
-      "description": "Tablet: no-budget card with the close (×) icon."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {
-      "screen": "Home",
-      "description": "PIN banner above the no-budget card, which now has the ×."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {
-      "screen": "Home",
-      "description": "Home content without the shell: card with the × icon."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {
-      "screen": "Home",
-      "description": "Mixed-entry Home: no-budget card with the × icon."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed.png": {
-      "screen": "Home · dismissed",
-      "description": "Dismissed: the card is replaced by one \"+ Set a monthly budget\" line."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_dark.png": {
-      "screen": "Home · dismissed",
-      "description": "Dark theme: the single-line budget invitation."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_font200.png": {
-      "screen": "Home · dismissed",
-      "description": "200% font: the line stays on one row and its + icon scales."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_rtl.png": {
-      "screen": "Home · dismissed",
-      "description": "RTL: the line and its + icon sit on the right margin."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_font200.png": {
-      "screen": "Home",
-      "description": "200% font: card title wraps beside the ×, Set budget stays full width."
-    },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_*.png": {
       "description": "Journal week strip away from this week: This week pill, and the Hold to add bubble over a held day."
     },
