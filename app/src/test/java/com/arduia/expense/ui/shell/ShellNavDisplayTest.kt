@@ -161,7 +161,11 @@ class ShellNavDisplayTest {
             Box(Modifier.fillMaxSize().background(WINDOW_BLUE)) {
                 ProExpenseTheme {
                     val motion = ProExpenseTheme.motion
-                    AnimatedContent(targetState = tab, transitionSpec = { motion.tabTransition() }, label = "tabs") { t ->
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = { motion.tabTransition() },
+                        label = "tabs",
+                    ) { _ ->
                         Box(Modifier.fillMaxSize().background(Color.Black))
                     }
                 }

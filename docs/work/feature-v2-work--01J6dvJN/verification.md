@@ -17,7 +17,8 @@
 | Item (from the requirement) | How proven | Result |
 |-----------------------------|------------|--------|
 | *(A1)* Frame-by-frame pixel test of tab, push, pop and reduce-motion transitions over a coloured window (R9, C12–C13) | the five tests above, each mutation-checked | ✅ |
-| Full gate | `./gradlew verifyAll` | RESULT_PLACEHOLDER |
+| Full gate | `./gradlew verifyAll` (1st) | ❌ RC=1 — `:app:detekt` `MaxLineLength` ×2 |
+| `./gradlew verifyAll --continue` (2nd) | RESULT_PLACEHOLDER |
 
 ## Navigation matrix
 
@@ -37,7 +38,8 @@ No route, back handler or stack rule changed in A1; only the motion and the back
 | `./gradlew :app:testDevDebugUnitTest --tests '…ShellNavDisplayTest'` | 15/15 ✅ |
 | same, with pop `targetContentZIndex = 1` (mutant) | ❌ `c13_flowStepBack…` — "was Color(1.0, 0.0, 0.0)" (expected) |
 | `…c12*` without the `ShellNavDisplay` paper wrapper (mutant) | ❌ (expected) |
-| `./gradlew verifyAll` | RESULT_PLACEHOLDER |
+| `./gradlew verifyAll` (1st) | ❌ RC=1 — `:app:detekt` `MaxLineLength` ×2 |
+| `./gradlew verifyAll --continue` (2nd) | RESULT_PLACEHOLDER |
 
 ## UI audits
 
@@ -49,6 +51,7 @@ No route, back handler or stack rule changed in A1; only the motion and the back
 | Round | Findings returned | Fix commit | Re-verification | Count per failure (max 5) |
 |-------|-------------------|------------|-----------------|---------------------------|
 | 1 | Pop z-order test not discriminating (sampled at ¾ width, frames not drawn so the animation did not advance) | in 7838f508 | mutant now fails | 1 |
+| 2 | `verifyAll` RC=1: detekt `MaxLineLength` in `ShellNavDisplay.kt` KDoc and a test call | lint fix commit | `verifyAll` re-run | 1 (lint-retrospective row added) |
 
 ## Escalations
 

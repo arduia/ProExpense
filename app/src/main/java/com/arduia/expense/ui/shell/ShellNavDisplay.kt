@@ -22,7 +22,8 @@ import com.arduia.expense.ui.theme.rememberProReduceMotion
 /**
  * The app shell's Navigation 3 display (TD-UI-2): one back stack, one push/pop motion for every
  * screen (REQ-UI-2 R4), predictive back included, a fade when the system turns animations off
- * (R6), and an opaque paper backdrop under each entry (R9). Back at the root is left to the root entry's own handler (tabs → Home → exit).
+ * (R6), and an opaque paper backdrop under each entry (R9). Back at the root is left to the root
+ * entry's own handler (tabs → Home → exit).
  */
 @Composable
 fun ShellNavDisplay(
