@@ -192,15 +192,18 @@ turn. A gate is read from the command's **own** exit code (`RC=$?` captured befo
 `tail`) — never from a chained command's last status — and push happens only after that `RC=0`.
 Only a hard blocker, or the requester's own gate (waiting for `approved`), ends a turn early.
 
-**Every plan is recorded on the branch.** The approved plan (and any plan-mode output) is written
-to the session's `implementation.md` before implementation starts — see
-[Session work tracker](#session-work-tracker-mandatory) below. A plan that exists only in chat is
-lost when the container is reclaimed.
+**Every plan is recorded in the session tracker.** The approved plan (and any plan-mode output) is
+written to the session's local `implementation.md` before implementation starts — see
+[Session work tracker](#session-work-tracker-mandatory) below. What must outlive the session goes
+into the permanent documents (requirement, technical design, user stories, PR review notes), never
+into the tracker.
 
 ### Session work tracker (mandatory)
 
-Every session keeps its working memory in its own folder, committed on the working branch:
-`docs/work/<branch-slug>--<session-id>/`. Full standard: [`docs/work/README.md`](docs/work/README.md).
+Every session keeps its working memory in its own folder, **local only — never committed**:
+`docs/work/<branch-slug>--<session-id>/` is gitignored, so it stays in the working tree (untracked)
+and never reaches the branch, the PR or its review report. Full standard:
+[`docs/work/README.md`](docs/work/README.md).
 
 | File | Holds |
 |------|-------|
@@ -214,12 +217,16 @@ Rules:
   earlier one with `continues:`.
 - **Track every gate's result** in `status.md`: ✅ with evidence (command and outcome, SHA, story
   ID), ⏭️ with a reason, ⚠️ flagged, or ❌ failed. A gate is ✅ only with evidence beside it.
-- **Update at every checkpoint**, in the same commit as the code it describes — a session that
-  ends mid-task must leave an accurate `status.md` on the pushed branch.
+- **Update at every checkpoint** (locally) — `status.md` always describes the current state of the
+  work, so a session resumed in the same container picks up from it.
+- **Never commit it.** Do not `git add -f` a session folder, and do not commit pipeline scratch
+  files elsewhere (prototype patches, audit documents, review frames) — they belong in the session
+  folder. A container that is reclaimed loses the tracker; anything that must survive goes into a
+  permanent document or the pushed code.
 - **The Step 7.5 Workflow status block is copied from the gate table**, not written from memory.
 - **Resume from it.** At session start, `bash scripts/work-tracker.sh show` prints the latest
   `status.md` for the current branch (the SessionStart hooks run it). Read it before acting.
-- Session folders are kept after merge; cleanup is manual.
+- Session folders live only in the working tree; delete them locally when the work is done.
 
 ### Step 1 — Understand Intention & Scope
 
@@ -411,8 +418,8 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 
 **Gate:** Full change surface implemented following project patterns.
 
-**Else:** Edit in dependency order. Commit at logical checkpoints, updating the session's
-`status.md` (gate rows, planned-work checklist, next action) in the same commit.
+**Else:** Edit in dependency order. Commit at logical checkpoints, and update the session's local
+`status.md` (gate rows, planned-work checklist, next action) at each one — it is not part of the commit.
 
 ### Step 6 — Verify In-Session
 
@@ -699,7 +706,7 @@ them in the `review-tooling` job of `build-test.yml`).
 **Else:** Do not end the session. Run missing verification or push, then report.
 
 Before reporting, set `state: done` in the session's `status.md`, confirm every gate row has a
-result, run `bash scripts/work-tracker.sh check`, and push it with the work.
+result and run `bash scripts/work-tracker.sh check` (the tracker stays local; only the work is pushed).
 
 When the **requested changes are complete**, the final message **must** include a **Workflow status**
 block, copied from the `status.md` gate table. It is a completion report, not a per-reply footer:
@@ -1262,7 +1269,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.agents/skills/` | Agent skills — Android (`install-android-skills.sh`) + project Compose workflow (`design-spec-to-compose`, `compose-motion-polish`, `compose-product-auditor`) + `kotlin-lint-style` |
 | `.cursor/context/project_codebase.md` | Live codebase snapshot |
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
-| `docs/work/` | Session work tracker standard + one `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
+| `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, deleted after approval) from the run's audit documents and design images into `build/pipeline-reviews/`; tests in `scripts/tests/` |

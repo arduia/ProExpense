@@ -13,7 +13,7 @@ Legend: ⬜ pending · 🔄 in progress · ⏸ awaiting approval · ✅ done · 
 | S4 Design detail | no (shown at the manual audit) | ⬜ | stress variants, annotations and open questions (counts), promoted images, deviation check result |
 | S5 Implementation | no | ⬜ | commit SHAs |
 | S6 Verification | no | ⬜ | `verification.md`, commands, rounds |
-| S7 Working feature | yes/no (manual audit) | ⬜ | `origin/<branch>` @ SHA, `audit-final.md`, approval reference, cleanup commit |
+| S7 Working feature | yes/no (manual audit) | ⬜ | `origin/<branch>` @ SHA, `audit-final.md` (local), approval reference |
 
 The default workflow's step rows (1 … 8) stay below this table. A step attached to a skipped stage is
 `⏭️ pipeline stage skipped`; the row is never deleted.

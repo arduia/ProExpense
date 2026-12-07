@@ -37,7 +37,7 @@ fixes, tiny edits or docs changes — run the default workflow directly.
 | Business requirement | `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
 | Screen designs | the feature's Design canvas (named by title, never linked in the repo); specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
-| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary** — deleted at cleanup |
+| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary and local** — gitignored, never committed; deleted locally at cleanup |
 
 The requirement location is the only place it is defined; change it here if the project picks a
 different folder. Templates for every document are in [`templates/`](templates/).
@@ -110,12 +110,13 @@ or did touch UI, stop, run the skipped stage, and apply the audit configuration 
 ## Gates and bypass
 
 **At a gated stage:** write the stage's audit document (`templates/audit-stage-N.md`) into the
-session folder, commit and **push** it (docs-only commits are safe to push), set the stage row in
+session folder (local only — it is never committed; the review artifact is how the requester sees
+it), commit and **push** the stage's permanent documents (requirement, specs, technical design), set the stage row in
 `status.md` to `⏸ awaiting approval`, **publish the review artifact** (below), and end the turn with
 a short **pipeline status** — the stage table, the pending decision, the review artifact's link and
 the Design canvas link — not the full Workflow status block. Approval → ✅ with the approval
-reference, **delete the review artifact**, next stage. Changes requested → revise, re-commit,
-rebuild and republish, present again.
+reference, **delete the review artifact**, next stage. Changes requested → revise, re-commit the
+permanent documents, rebuild and republish, present again.
 
 **Review artifact — presentation only** (the same method as the PR review report, AGENTS.md
 Step 7.2). The requester reviews a gate from one private Claude artifact page:
@@ -132,8 +133,8 @@ Step 7.2). The requester reviews a gate from one private Claude artifact page:
    `base_version` from `get_artifact`, the same files, `mode: "replace"`.
 3. Give its URL in the session message, beside the Design canvas link. Neither link is committed.
 4. **After approval, delete it** with `delete_artifact`. It only presents the gate: the permanent
-   record is the committed requirement, the screen specs and images, the technical design and the
-   audit document, and the **Design canvas is kept** — it is the design source for the next stages.
+   record is the committed requirement, the screen specs and images and the technical design (the
+   audit document stays local), and the **Design canvas is kept** — it is the design source for the next stages.
    The next gate publishes a fresh review artifact.
 
 The artifact tools (publish, read, delete) are pre-approved in `.claude/settings.json`. An agent
@@ -282,7 +283,9 @@ Details sit in each stage's reference file.
   audit, or when the requester explicitly asks for it.
 - Record results actually observed; a gate is ✅ only with evidence beside it.
 - Nothing secret or personal in any document; the repository is public.
-- Keep the tracker accurate at every checkpoint, in the same commit as the work it describes.
+- Keep the tracker accurate at every checkpoint. It is local: never commit the session folder, a
+  prototype patch, an audit document or a review frame — park unapproved code as a patch inside the
+  session folder.
 - After stage 3 is approved, never stop to ask: decide, log it in the Decision log, finish, flag it
   at the manual audit (see "No interruptions after stage 3"). Only a hard blocker stops the run.
 - Run stages 5–7 to the manual audit in one continuous turn, reports included (see "Run to completion

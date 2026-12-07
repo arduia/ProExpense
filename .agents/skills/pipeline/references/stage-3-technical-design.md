@@ -77,7 +77,7 @@ cases, annotations) before implementation.
    item to a test type and location.
 9. **Self-review** against the Definition of ready.
 10. **Present or proceed.** Gated: write `audit-stage-3.md` — the technical solution first, then the
-    mockups from stage 2 (deviations first) — commit, push, publish the review artifact
+    mockups from stage 2 (deviations first), kept local — commit and push the technical design, publish the review artifact
     (`SKILL.md`, "Review artifact"), and stop. Bypassed: continue with the recommended option,
     keeping alternatives and reasoning in the technical design.
 

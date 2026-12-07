@@ -69,4 +69,4 @@ coherent edit.*
 
 ☐ **Approve — working feature**  ☐ **Changes requested / overrule decision(s):** <D#, …>
 
-*Reply `approved` (or `approve`) to continue. Nothing proceeds without that keyword. After it the agent runs the close-out, deletes the tracker folder, pushes, opens the PR and publishes the report.*
+*Reply `approved` (or `approve`) to continue. Nothing proceeds without that keyword. After it the agent runs the close-out, deletes the local tracker folder, pushes, opens the PR and publishes the report.*

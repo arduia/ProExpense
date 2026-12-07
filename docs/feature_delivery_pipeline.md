@@ -27,8 +27,8 @@ feature. It has seven stages:
 - Stage 7 is a **manual audit** of the working feature; once approved, the working tracking is
   deleted.
 
-The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary**: it runs the process
-and is deleted at the end. Three things are **permanent** and kept for later reference: the
+The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary and local**: it runs the
+process, is gitignored and never committed, and is deleted locally at the end. Three things are **permanent** and kept for later reference: the
 **business requirement**, the **screen designs**, and the **technical design**.
 
 Every stage is defined the same way: **IN**, **OUT**, **gate**, **process**, **requirements for the
@@ -45,7 +45,7 @@ bypassed stage runs the same process without the pause.
 
 ## 1. Stages
 
-| # | Stage | IN | OUT (committed on the working branch) | Gate |
+| # | Stage | IN | OUT (committed on the working branch; `audit-*.md` stay local) | Gate |
 |---|-------|----|----------------------------------------|------|
 | 1 | **Requirement & design sample** | Change request (summary or document) | Business requirement `REQ-<SERVICE>-<n>` (or summary + amendment for a small change) + service `index.md`; design sample of every screen to implement on a Design canvas, with alternative options; `audit-stage-1.md` when gated | audit → approval of both, option picked |
 | 2 | **Mockup refinement** | Approved requirement + approved option | Mockups of every screen in every state, both themes; fetched images; draft screen specs; mockup report for stage 3 | none — approved at stage 3 (skippable §2.1) |
@@ -333,7 +333,7 @@ to, if those stages ran.
    - write the tests first, each traced to a requirement or case ID;
    - implement to make them pass, following project patterns;
    - run the narrowest meaningful check (compile or the module's tests);
-   - commit at the checkpoint with a why-focused message, updating `status.md` in the same commit.
+   - commit at the checkpoint with a why-focused message and update the local `status.md` (never committed).
 3. **UI work.** Use the approved screen images as the target. Reuse design-system components and
    tokens (no hardcoded styling), add a `@Preview` for every distinct state of every touched UI
    composable file, and pair each designed state with a Roborazzi screenshot test.
@@ -437,7 +437,7 @@ approval, and leave only the durable documents behind.
 | | |
 |---|---|
 | **IN** | Green verification (stage 6) |
-| **OUT** | Pushed branch, finalised durable documents (§5), `audit-final.md`, and — after approval — the tracking deleted in a final commit |
+| **OUT** | Pushed branch, finalised durable documents (§5), `audit-final.md` (local), and — after approval — the local tracking deleted |
 | **Gate** | **Manual audit** by the requester (final approval), unless the request explicitly says `audit: none` (§2) |
 
 #### Process
@@ -456,8 +456,8 @@ approval, and leave only the durable documents behind.
    rebuilt and republished before the audit is presented again.
 3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it. Then delete the session tracking folder in a final commit — removing its key from the PR
-   notes in the same commit, as the folder leaves the PR's diff — and push.
+   it. Then delete the session tracking folder locally (it was never committed, so neither the PR's
+   diff nor its notes list it) and push any remaining commits.
 4. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` and republish it to
    the same artifact, then report the block in the final message; its **PR review report** line
    carries the rebuilt report's title, link and counts.
@@ -588,15 +588,16 @@ Rules:
 ## 4. Gate protocol and loop-back
 
 **At a gated stage (1, 3 and the final approval):**
-1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`), commit it with the stage's artifacts on the working
-   branch, and **push** (documentation-only commits are always safe to push, and a reclaimed
-   container must not lose a pending approval).
+1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`)
+   into the local session folder — it is **never committed**. Commit and **push** the stage's
+   permanent artifacts (requirement, specs, images, technical design); documentation-only commits
+   are always safe to push.
 2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
 2a. **Publish the review artifact** — the audit documents of the run rendered as one private Claude
    artifact page (`scripts/pipeline-review.py`, the same method as the PR review report). It is for
    presentation only: its link is given in the session (never committed) and it is **deleted after
-   approval**. The committed requirement, specs, images, technical design and audit documents, and
-   the Design canvas, are the record kept for the next stages and for documentation.
+   approval**. The committed requirement, specs, images and technical design, and the Design canvas,
+   are the record kept for the next stages and for documentation; the audit documents stay local.
 3. End the turn with a short summary that points to the review artifact and the audit document (an interim **pipeline
    status**: the stage table and the pending decision — not the full Workflow status block): what was produced, key
    decisions, assumptions, open questions, and the decision requested.
@@ -685,7 +686,7 @@ One row per stage, plus the existing 8-step rows beneath it:
 | 4 Design detail | no (shown at the manual audit) | … | counts, promoted images |
 | 5 Implementation | no | … | commit SHAs |
 | 6 Verification | no | … | `verification.md`, commands |
-| 7 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, `audit-final.md`, approval ref, cleanup commit |
+| 7 Working feature | yes/no (final approval) | … | `origin/<branch>` @ SHA, `audit-final.md` (local), approval ref |
 
 ---
 
@@ -734,12 +735,13 @@ The default workflow's wording is read with these substitutions:
 | "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
 | The plan is approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
 | After plan approval, pause to choose the model | No pause: the model is asked inside the stage 3 approval message (or the last audited gate before implementation); no answer means the current model continues |
-| Session tracker is kept after merge | The tracker is **temporary** and deleted at stage 7 cleanup |
+| Session tracker (local, never committed) | The tracker is **temporary**: deleted locally at stage 7 cleanup |
 | Step 6 "verify once before push" | Within the 5 ⇄ 6 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
 ### Push, interim status and close-out
 
-- **Push:** documentation-only commits are pushed at every gate. Code is pushed under the default
+- **Push:** a gate's permanent documents are pushed at that gate (the tracker and audit documents
+  are never committed). Code is pushed under the default
   Step 7 rule — after Step 6 is green, and never UI changes before screenshot verification passes.
   Stage 5 work is therefore committed locally during a long 5 ⇄ 6 loop; push it as soon as the
   first fully green verification allows.
@@ -790,10 +792,9 @@ and one-line fixes use the default workflow directly.
   checks the 8-step gate rows. It needs per-run folders, stage rows with the new states, scaffolding
   and checks for the extra tracking files, and a way to tell a closed feature from one never
   started. See the tracker review.
-- Conflict to resolve on adoption: `AGENTS.md` (Step 7.5) and `docs/work/README.md` say session
-  folders are kept after merge and require `state: done` pushed. The pipeline sets `done`, runs
-  `check` and reports the block *before* deleting the folder in the cleanup commit, so the sequence
-  is respected, but both documents would need amending to allow the deletion.
+- Resolved: session folders are local and gitignored (`AGENTS.md`, `docs/work/README.md`), so the
+  pipeline sets `done`, runs `check`, reports the block and then deletes the folder locally — no
+  cleanup commit, and the tracker never appears in a PR's diff.
 - Step 3.1 compares against the Blue Banking canvas source. If the new Design canvas becomes the
   design source of truth, Step 3.1 and `scripts/canvas-render/` need updating to match; until then
   stage 2 designs must conform to the Blue Banking canvas and tokens.

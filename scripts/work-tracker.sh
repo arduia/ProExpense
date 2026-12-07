@@ -138,6 +138,14 @@ cmd_check() {
     fi
   done
 
+  # Session folders are local working memory (AGENTS.md): none of their files may be tracked.
+  local tracked
+  tracked="$(git -C "${ROOT}" ls-files -- "${folder#"${ROOT}/"}" 2>/dev/null || true)"
+  if [ -n "${tracked}" ]; then
+    echo "FAIL ${folder#"${ROOT}/"}: committed to git — session folders stay local (git rm -r --cached it)"
+    failed=1
+  fi
+
   local status="${folder}/status.md" gate state
   if [ -f "${status}" ]; then
     state="$(header_value "${status}" state)"
