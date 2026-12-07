@@ -165,8 +165,8 @@ class ShellNavDisplayTest {
                         targetState = tab,
                         transitionSpec = { motion.tabTransition() },
                         label = "tabs",
-                    ) { _ ->
-                        Box(Modifier.fillMaxSize().background(Color.Black))
+                    ) { t ->
+                        Box(Modifier.fillMaxSize().testTag(t).background(Color.Black))
                     }
                 }
             }
@@ -275,8 +275,8 @@ class ShellNavDisplayTest {
                         targetState = step,
                         transitionSpec = { motion.stepTransition(initialState, targetState, reduceMotion = true) },
                         label = "steps",
-                    ) { _ ->
-                        Box(Modifier.fillMaxSize().background(Color.Black))
+                    ) { s ->
+                        Box(Modifier.fillMaxSize().testTag("step$s").background(Color.Black))
                     }
                 }
             }
