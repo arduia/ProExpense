@@ -182,6 +182,8 @@ _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at
 | Home · over budget | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-light.png) | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-dark.png) | ![](../screenshots/screens/v2/Home-B3a2c-OverBudget-annotated.png) |
 | Home · fresh user | ![](../screenshots/screens/v2/Home-Empty-light.png) | ![](../screenshots/screens/v2/Home-Empty-dark.png) | — |
 | Home · NoBudget | ![](../screenshots/screens/v2/Home-NoBudget-light.png) | ![](../screenshots/screens/v2/Home-NoBudget-dark.png) | ![](../screenshots/screens/v2/Home-NoBudget-annotated.png) |
+| Home · NoBudget · dismissible card | ![](../screenshots/screens/v2/Home-NoBudget-dismissible-light.png) | ![](../screenshots/screens/v2/Home-NoBudget-dismissible-dark.png) | — |
+| Home · NoBudget · dismissed (single line) | ![](../screenshots/screens/v2/Home-NoBudget-dismissed-light.png) | ![](../screenshots/screens/v2/Home-NoBudget-dismissed-dark.png) | — |
 | Budget · Monthly | ![](../screenshots/screens/v2/Budget-Monthly-light.png) | ![](../screenshots/screens/v2/Budget-Monthly-dark.png) | ![](../screenshots/screens/v2/Budget-Monthly-annotated.png) |
 
 ### Scrolling and stress behaviour
@@ -194,6 +196,10 @@ Areas not listed as scrolling are fixed and must fit in every variant. Stress ar
 | Compact 360×640 | Ring card stays full; week chart bars shrink to a minimum 36dp column; the entries list is below the fold and reachable by scroll. |
 | Font 200% | Ring-card figures wrap under their labels; week day cells stay ≥ 48dp wide by letting the chart scroll horizontally only if 7 × 48dp > width (it is not at ≥ 360dp). |
 | Long content / localisation | Maximum amount 999,999,999.99 in the ring card shrinks to fit (min 24sp) then ellipsises; long notes ellipsise on one line; long profile name ellipsises in the greeting. |
+| No-budget card · font 130% / 200% | The title wraps in its row and never runs under the × (title takes the remaining width); the × keeps its 48dp target; *Set budget* stays full width. |
+| Dismissed line · font 200% / long locale | The single line wraps to a second line instead of truncating; the action keeps a ≥ 48dp tall hit area and its ripple hugs the text. |
+| Dismiss · motion | The card collapses (and the line appears) with the Home motion tokens; with reduce-motion on, it switches instantly. Content below moves up, never overlaps. |
+| No-budget · RTL | The × sits at the top-left, the add glyph leads on the right; layout mirrors. |
 | Expanded / landscape | Content max width 640dp centred; landscape stacks ring card and chart side by side. |
 
 ### Annotations

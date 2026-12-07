@@ -4,7 +4,7 @@ base: refactor/v2-migration
 session: cse_01J6dvJQojTNTAk5RFR9KMts
 session_url: https://claude.ai/code/session_01J6dvJQojTNTAk5RFR9KMts
 continues: none
-state: awaiting-approval
+state: implementing
 created: 2026-12-07T07:25Z
 updated: 2026-12-07T07:25Z
 last_commit: none
@@ -27,8 +27,8 @@ Audit setting: `default` (gates S1, S3, manual audit) · Requirement: `REQ-HOME-
 |-------|--------|-------|----------|
 | S1 Requirement & design sample | yes | ✅ approved by the requester in chat (2026-12-07) | `docs/product_requirements/app-shell/REQ-HOME-2.md` A3–A6; `audit-stage-1.md`; before → after in `design/` |
 | S2 Mockup refinement | no (approved at S3) | ✅ | `design/design-report.md`; 4 states light+dark; spec `03-home.md` ⑥; no deviation |
-| S3 Technical solution & mockup review | yes | ⏸ awaiting approval | `TD-HOME-2` (light), `audit-stage-3.md` |
-| S4 Design detail | no | ⬜ | |
+| S3 Technical solution & mockup review | yes | ✅ approved by the requester in chat | `TD-HOME-2` (light), `audit-stage-3.md` |
+| S4 Design detail | no | ✅ | stress contract (4 rows) + annotation ⑥ extended in `03-home.md`; 4 images promoted to `screenshots/screens/v2/`; 0 open questions; no deviation |
 | S5 Implementation | no | ⬜ | |
 | S6 Verification | no | ⬜ | |
 | S7 Working feature | yes (manual audit) | ⬜ | |
@@ -65,4 +65,4 @@ Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) �
 
 ## Next action
 
-Wait for the stage 3 approval (solution + mockups).
+Implement: toolchain check, tests first, then code (S5).
