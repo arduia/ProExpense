@@ -3,6 +3,7 @@ package com.arduia.expense.ui.theme
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,7 +11,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 
 fun ProMotion.reducedEnter(): EnterTransition = fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
 
@@ -27,7 +27,7 @@ fun ProMotion.forwardScreenEnter(
         slideInHorizontally(
             initialOffsetX = { fullWidth -> fullWidth.mirrored(rtl) },
             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
-        ) + fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
+        )
     }
 
 fun ProMotion.forwardScreenExit(
@@ -40,7 +40,7 @@ fun ProMotion.forwardScreenExit(
         slideOutHorizontally(
             targetOffsetX = { fullWidth -> (-fullWidth / PARALLAX_DIVISOR).mirrored(rtl) },
             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
-        ) + fadeOut(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
+        )
     }
 
 fun ProMotion.backwardScreenEnter(
@@ -53,7 +53,7 @@ fun ProMotion.backwardScreenEnter(
         slideInHorizontally(
             initialOffsetX = { fullWidth -> (-fullWidth / PARALLAX_DIVISOR).mirrored(rtl) },
             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
-        ) + fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
+        )
     }
 
 fun ProMotion.backwardScreenExit(
@@ -66,7 +66,7 @@ fun ProMotion.backwardScreenExit(
         slideOutHorizontally(
             targetOffsetX = { fullWidth -> fullWidth.mirrored(rtl) },
             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
-        ) + fadeOut(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
+        )
     }
 
 fun ProMotion.tabFadeEnter(reduceMotion: Boolean = false): EnterTransition =
@@ -107,20 +107,57 @@ fun ProMotion.stepTransition(
         popTransition(reduceMotion, rtl)
     }
 
-/** A screen pushed on top: it comes in from the end edge, the one below shifts back and fades (REQ-UI-2 R4). */
+// Every screen transition keeps one opaque screen under the moving one. Fading both at once let
+// the window behind (blue) show through mid-transition — the "blue blink" on Home → Journal.
+
+/** A screen pushed on top: it slides in from the end edge over the one below, which shifts back (REQ-UI-2 R4). */
 fun ProMotion.pushTransition(
     reduceMotion: Boolean = false,
     rtl: Boolean = false,
-): ContentTransform = forwardScreenEnter(reduceMotion, rtl) togetherWith forwardScreenExit(reduceMotion, rtl)
+): ContentTransform =
+    if (reduceMotion) {
+        fadeOverTransition()
+    } else {
+        ContentTransform(
+            targetContentEnter = forwardScreenEnter(rtl = rtl),
+            initialContentExit = forwardScreenExit(rtl = rtl),
+            targetContentZIndex = 1f,
+        )
+    }
 
-/** The reverse of [pushTransition], for back — on-screen, system or predictive (REQ-UI-2 R4). */
+/** The reverse of [pushTransition], for back: the top screen slides off over the one below (REQ-UI-2 R4). */
 fun ProMotion.popTransition(
     reduceMotion: Boolean = false,
     rtl: Boolean = false,
-): ContentTransform = backwardScreenEnter(reduceMotion, rtl) togetherWith backwardScreenExit(reduceMotion, rtl)
+): ContentTransform =
+    if (reduceMotion) {
+        fadeOverTransition()
+    } else {
+        ContentTransform(
+            targetContentEnter = backwardScreenEnter(rtl = rtl),
+            initialContentExit = backwardScreenExit(rtl = rtl),
+            targetContentZIndex = -1f,
+        )
+    }
 
-/** Main tabs are peers: a cross-fade in place, never a slide (REQ-UI-2 R5). */
-fun ProMotion.tabTransition(): ContentTransform = tabFadeEnter() togetherWith tabFadeExit()
+/** Main tabs are peers: the new tab fades in over the old one, never a slide (REQ-UI-2 R5). */
+fun ProMotion.tabTransition(): ContentTransform =
+    ContentTransform(
+        targetContentEnter = tabFadeEnter(),
+        initialContentExit = holdUntilCovered(),
+        targetContentZIndex = 1f,
+    )
+
+// Keeps the outgoing screen fully opaque until the incoming fade has finished, then drops it.
+private fun ProMotion.holdUntilCovered(): ExitTransition = fadeOut(snap(delayMillis = fadeDurationMillis))
+
+// The new screen fades in on top while the old one stays fully opaque underneath (R6).
+private fun ProMotion.fadeOverTransition(): ContentTransform =
+    ContentTransform(
+        targetContentEnter = reducedEnter(),
+        initialContentExit = holdUntilCovered(),
+        targetContentZIndex = 1f,
+    )
 
 private const val PARALLAX_DIVISOR = 4
 

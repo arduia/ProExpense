@@ -22,7 +22,7 @@ import com.arduia.expense.ui.theme.rememberProReduceMotion
 /**
  * The app shell's Navigation 3 display (TD-UI-2): one back stack, one push/pop motion for every
  * screen (REQ-UI-2 R4), predictive back included, a fade when the system turns animations off
- * (R6). Back at the root is left to the root entry's own handler (tabs → Home → exit).
+ * (R6), and an opaque paper backdrop under each entry (R9). Back at the root is left to the root entry's own handler (tabs → Home → exit).
  */
 @Composable
 fun ShellNavDisplay(
@@ -40,7 +40,12 @@ fun ShellNavDisplay(
         transitionSpec = { motion.pushTransition(reduceMotion, rtl) },
         popTransitionSpec = { motion.popTransition(reduceMotion, rtl) },
         predictivePopTransitionSpec = { motion.popTransition(reduceMotion, rtl) },
-        entryProvider = { route -> NavEntry(key = route, contentKey = route.id) { content(it) } },
+        entryProvider = { route ->
+            NavEntry(key = route, contentKey = route.id) {
+                // R9 backstop: every entry is opaque, so a transition never shows the window behind.
+                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) { content(it) }
+            }
+        },
     )
 }
 

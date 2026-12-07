@@ -1,6 +1,7 @@
 package com.arduia.expense.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -620,118 +621,121 @@ fun ExpenseApp(
                                 transitionSpec = { motion.tabTransition() },
                                 label = "shellTabs",
                             ) { tab ->
-                                when (tab) {
-                                    HomeNavTab.Budget ->
-                                        features.eventBudget.EventsTab(
-                                            events = events,
-                                            onTabSelected = onTabSelected,
-                                            onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                            records = records,
-                                            spentByEvent = spentByEvent,
-                                            categoryNames = categoryNames,
-                                            initialSelectedEventId = homeSelectedEventId,
-                                            onAddTaggedExpense = { eventId ->
-                                                quickLogLinkedEventId = eventId
-                                                shellStack.open(ShellRoute.QuickLog)
-                                            },
-                                            onExpenseClick = { recordId ->
-                                                homeSelectedRecordId = recordId
-                                                selectedTab = HomeNavTab.Journal
-                                            },
-                                            homeCurrencySymbol = homeSymbol,
-                                            isLoading = eventsLoading,
-                                        )
-                                    HomeNavTab.Journal ->
-                                        features.history.JournalTab(
-                                            state = journalTabState,
-                                            selectedTab = tab,
-                                            onTabSelected = onTabSelected,
-                                            onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                            initialSelectedRowId = homeSelectedRecordId,
-                                            onEditRecord = { shellStack.open(ShellRoute.EditRecord(it)) },
-                                            categories = categories,
-                                            events = events,
-                                            debts = debts,
-                                            sharedCosts = sharedCosts,
-                                            homeCurrencySymbol = homeSymbol,
-                                            onOpenLinkedEvent = { eventId ->
-                                                homeSelectedEventId = eventId
-                                                selectedTab = HomeNavTab.Budget
-                                            },
-                                            onOpenSplit = { splitId ->
-                                                sharedCostInitialViewingId = splitId
-                                                sharedCostDeepLinkOrigin = HomeNavTab.Journal
-                                                shellStack.open(ShellRoute.SharedCosts)
-                                            },
-                                            onOpenDebt = { debtId ->
-                                                debtInitialSelectedRecordId = debtId
-                                                debtDeepLinkOrigin = HomeNavTab.Journal
-                                                shellStack.open(ShellRoute.Debt)
-                                            },
-                                        )
-                                    HomeNavTab.More ->
-                                        MoreFlow(
-                                            features = features,
-                                            selectedTab = tab,
-                                            onTabSelected = onTabSelected,
-                                            onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                            onDebtClick = { shellStack.open(ShellRoute.Debt) },
-                                            onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
-                                            onPinClick = { shellStack.open(ShellRoute.PinSetup) },
-                                            pinConfigured = pinConfigured,
-                                            initialDisplayName = userName.ifBlank { null },
-                                            onCurrencyChanged = { homeCurrencyCode = it.code },
-                                            onBudgetChanged = { monthlyBudget = it },
-                                            onDefaultCategoryChanged = { defaultCategoryId = it },
-                                            onThemeModeChanged = onThemeModeChanged,
-                                            onLanguageChanged = onLanguageChanged,
-                                            onLockNowClick = { unlocked = false },
-                                            onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
-                                        )
-                                    else ->
-                                        HomeShell(
-                                            state = homeState,
-                                            selectedTab = tab,
-                                            onTabSelected = onTabSelected,
-                                            onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                            onReportsClick = { shellStack.open(ShellRoute.Reports) },
-                                            onDebtClick = { shellStack.open(ShellRoute.Debt) },
-                                            onSplitClick = {
-                                                sharedCostStartAtNewSplit = true
-                                                shellStack.open(ShellRoute.SharedCosts)
-                                            },
-                                            onEventsClick = { onTabSelected(HomeNavTab.Budget) },
-                                            onLogFirstExpense = { shellStack.open(ShellRoute.QuickLog) },
-                                            onSetBudget = { shellStack.open(ShellRoute.HomeBudget) },
-                                            onCustomizeQuickAccess = { showQuickAccessPicker = true },
-                                            onNotificationsClick = { shellStack.open(ShellRoute.Notifications) },
-                                            visibleTiles = quickAccessVisible,
-                                            weekControl = homeWeekControl,
-                                            onRowClick = { row ->
-                                                when (row.rowKind) {
-                                                    ProRowKind.SPLIT ->
-                                                        row.linkedId?.let {
-                                                            sharedCostInitialViewingId = it
-                                                            sharedCostDeepLinkOrigin = HomeNavTab.Home
-                                                            shellStack.open(ShellRoute.SharedCosts)
+                                // R9 backstop: the held outgoing tab is opaque even if a tab root is not.
+                                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                                    when (tab) {
+                                        HomeNavTab.Budget ->
+                                            features.eventBudget.EventsTab(
+                                                events = events,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                records = records,
+                                                spentByEvent = spentByEvent,
+                                                categoryNames = categoryNames,
+                                                initialSelectedEventId = homeSelectedEventId,
+                                                onAddTaggedExpense = { eventId ->
+                                                    quickLogLinkedEventId = eventId
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
+                                                onExpenseClick = { recordId ->
+                                                    homeSelectedRecordId = recordId
+                                                    selectedTab = HomeNavTab.Journal
+                                                },
+                                                homeCurrencySymbol = homeSymbol,
+                                                isLoading = eventsLoading,
+                                            )
+                                        HomeNavTab.Journal ->
+                                            features.history.JournalTab(
+                                                state = journalTabState,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                initialSelectedRowId = homeSelectedRecordId,
+                                                onEditRecord = { shellStack.open(ShellRoute.EditRecord(it)) },
+                                                categories = categories,
+                                                events = events,
+                                                debts = debts,
+                                                sharedCosts = sharedCosts,
+                                                homeCurrencySymbol = homeSymbol,
+                                                onOpenLinkedEvent = { eventId ->
+                                                    homeSelectedEventId = eventId
+                                                    selectedTab = HomeNavTab.Budget
+                                                },
+                                                onOpenSplit = { splitId ->
+                                                    sharedCostInitialViewingId = splitId
+                                                    sharedCostDeepLinkOrigin = HomeNavTab.Journal
+                                                    shellStack.open(ShellRoute.SharedCosts)
+                                                },
+                                                onOpenDebt = { debtId ->
+                                                    debtInitialSelectedRecordId = debtId
+                                                    debtDeepLinkOrigin = HomeNavTab.Journal
+                                                    shellStack.open(ShellRoute.Debt)
+                                                },
+                                            )
+                                        HomeNavTab.More ->
+                                            MoreFlow(
+                                                features = features,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                onDebtClick = { shellStack.open(ShellRoute.Debt) },
+                                                onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
+                                                onPinClick = { shellStack.open(ShellRoute.PinSetup) },
+                                                pinConfigured = pinConfigured,
+                                                initialDisplayName = userName.ifBlank { null },
+                                                onCurrencyChanged = { homeCurrencyCode = it.code },
+                                                onBudgetChanged = { monthlyBudget = it },
+                                                onDefaultCategoryChanged = { defaultCategoryId = it },
+                                                onThemeModeChanged = onThemeModeChanged,
+                                                onLanguageChanged = onLanguageChanged,
+                                                onLockNowClick = { unlocked = false },
+                                                onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
+                                            )
+                                        else ->
+                                            HomeShell(
+                                                state = homeState,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                onReportsClick = { shellStack.open(ShellRoute.Reports) },
+                                                onDebtClick = { shellStack.open(ShellRoute.Debt) },
+                                                onSplitClick = {
+                                                    sharedCostStartAtNewSplit = true
+                                                    shellStack.open(ShellRoute.SharedCosts)
+                                                },
+                                                onEventsClick = { onTabSelected(HomeNavTab.Budget) },
+                                                onLogFirstExpense = { shellStack.open(ShellRoute.QuickLog) },
+                                                onSetBudget = { shellStack.open(ShellRoute.HomeBudget) },
+                                                onCustomizeQuickAccess = { showQuickAccessPicker = true },
+                                                onNotificationsClick = { shellStack.open(ShellRoute.Notifications) },
+                                                visibleTiles = quickAccessVisible,
+                                                weekControl = homeWeekControl,
+                                                onRowClick = { row ->
+                                                    when (row.rowKind) {
+                                                        ProRowKind.SPLIT ->
+                                                            row.linkedId?.let {
+                                                                sharedCostInitialViewingId = it
+                                                                sharedCostDeepLinkOrigin = HomeNavTab.Home
+                                                                shellStack.open(ShellRoute.SharedCosts)
+                                                            }
+                                                        ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED ->
+                                                            row.linkedId?.let {
+                                                                debtInitialSelectedRecordId = it
+                                                                debtDeepLinkOrigin = HomeNavTab.Home
+                                                                shellStack.open(ShellRoute.Debt)
+                                                            }
+                                                        ProRowKind.EXPENSE, ProRowKind.INCOME -> {
+                                                            homeSelectedRecordId = row.id
+                                                            selectedTab = HomeNavTab.Journal
                                                         }
-                                                    ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED ->
-                                                        row.linkedId?.let {
-                                                            debtInitialSelectedRecordId = it
-                                                            debtDeepLinkOrigin = HomeNavTab.Home
-                                                            shellStack.open(ShellRoute.Debt)
-                                                        }
-                                                    ProRowKind.EXPENSE, ProRowKind.INCOME -> {
-                                                        homeSelectedRecordId = row.id
-                                                        selectedTab = HomeNavTab.Journal
                                                     }
-                                                }
-                                            },
-                                            onActiveEventClick = { eventId ->
-                                                homeSelectedEventId = eventId
-                                                selectedTab = HomeNavTab.Budget
-                                            },
-                                        )
+                                                },
+                                                onActiveEventClick = { eventId ->
+                                                    homeSelectedEventId = eventId
+                                                    selectedTab = HomeNavTab.Budget
+                                                },
+                                            )
+                                    }
                                 }
                             }
                         }
