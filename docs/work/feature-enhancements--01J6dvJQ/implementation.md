@@ -47,3 +47,8 @@ Write `n/a` for changes with no logic or unit-test surface (docs, config, build 
 | # | Question | Options | Chosen | Why | Cost to change |
 |---|----------|---------|--------|-----|----------------|
 | D1 | Draw stress artboards at stage 4? | draw mockups / contract + real renders | contract + real Roborazzi renders | see Design and decisions | none |
+| D2 | Where do the invite composables live? | keep in `HomeDashboardCards.kt` / new `HomeBudgetInvite.kt` | new file | detekt `TooManyFunctions` (13 > 11) in the old file; baselining it would hide a real smell | one file move |
+| D3 | Fix detekt for the plain `:app:detekt` task | regenerate its baseline / restructure | regenerate `app/detekt-baseline.xml` (signature-only diff reviewed) | same Home signatures as the variant baselines; documented in the lint retrospective | revert the baseline file |
+| D4 | The 2 unrelated date-picker baselines `recordRoborazzi` re-recorded | keep / revert | revert | outside this change | none |
+| D5 | "+" glyph at large font | fixed 16 dp / scale with the label | scale | auditor finding; the fixed size looked detached at 200% | one line |
+| D6 | Maven Central 429 workaround | wait ~2 h / Google mirror | mirror (user approved) | container-local `~/.gradle/init.d` script, not in the repo | delete the file |

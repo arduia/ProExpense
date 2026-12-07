@@ -1,7 +1,14 @@
 # TD-HOME-2 — Dismissible budget invitation on Home
 
 > **Service:** `app` (Home) · **Requirements:** REQ-HOME-2 A3–A6 · **Screens:** 03 Home (no-budget state)
-> **Status:** 📝 Proposed  *(light review: UI-only, one local preference)*
+> **Status:** ✅ Implemented  *(light review: UI-only, one local preference)*
+
+## As built
+
+- The invite composables (`HomeNoBudgetCard`, the card and the single line) live in `HomeBudgetInvite.kt`, not `HomeDashboardCards.kt` — the latter would have exceeded detekt's function-count limit.
+- The flag is `HomePrefs.loadBudgetInviteDismissed` / `saveBudgetInviteDismissed` (SharedPreferences `home_prefs`), carried to the UI as `HomeUiState.budgetInviteDismissed`.
+- The × is a 48 dp `proIconClickable` pulled 12 dp into the card's corner; the title reserves 48 dp so it never runs under it. The "+" glyph is sized from the label's font size so it scales with large text.
+- Collapse uses `animateContentSize` with `motion.fadeDurationMillis`, or `snap()` when reduce-motion is on.
 
 ## Scope
 
