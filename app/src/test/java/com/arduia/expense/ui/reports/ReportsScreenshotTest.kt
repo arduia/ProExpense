@@ -5,9 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReports
@@ -137,5 +140,42 @@ class ReportsScreenshotTest {
                 periods = List(3) { previewReportsPeriodEmpty },
                 granularityIndex = 1,
             )
+        }
+
+    // REQ-UI-3 R2/R4: a past week — a day selected, the This week pill in the card header.
+    @Test
+    fun reports_flow_weekly_past() =
+        capture {
+            ReportsFlow(
+                onBack = {},
+                periods = listOf(previewReportsWeekly.copy(periodLabel = "May 25 – May 31"), previewReportsWeekly),
+                initialPage = 1,
+                granularityIndex = 1,
+            )
+        }
+
+    @Test
+    fun reports_flow_weekly_past_dark() =
+        capture(darkTheme = true) {
+            ReportsFlow(
+                onBack = {},
+                periods = listOf(previewReportsWeekly.copy(periodLabel = "May 25 – May 31"), previewReportsWeekly),
+                initialPage = 1,
+                granularityIndex = 1,
+            )
+        }
+
+    @Test
+    fun edge_reports_flow_weekly_past_font200() =
+        capture {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                ReportsFlow(
+                    onBack = {},
+                    periods = listOf(previewReportsWeekly.copy(periodLabel = "May 25 – May 31"), previewReportsWeekly),
+                    initialPage = 1,
+                    granularityIndex = 1,
+                )
+            }
         }
 }
