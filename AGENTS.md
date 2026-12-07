@@ -903,8 +903,9 @@ bash scripts/setup-android-toolchain.sh
     state from the trigger to the settled result and asserting the sequence holds the Step 3 state
     matrix: no forbidden intermediate state (an empty or error state while the new data is still
     loading, the previous selection's content under the new selection's header). Collect ViewModel
-    state with `backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(seen) }`
-    in `runTest`, or step Compose frames with `composeRule.mainClock.autoAdvance = false` and
+    state in `runTest` with `val job = launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.toList(seen) }`
+    and `job.cancel()` at the end (the project's coroutines-test 1.6.4 has no `backgroundScope`), or
+    step Compose frames with `composeRule.mainClock.autoAdvance = false` and
     `advanceTimeByFrame()`. Fakes that answer instantly hide this defect — give the fake repository a
     controllable delay (a `CompletableDeferred`/`MutableStateFlow` the test completes) so the
     in-between state actually exists in the test.

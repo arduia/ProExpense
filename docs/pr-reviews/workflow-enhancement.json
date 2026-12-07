@@ -62,11 +62,11 @@
     "AGENTS.md": {
       "critical": true,
       "review": "Check Step 3 (state matrix), Step 4, Step 6 item 7, Testing Contract rule 10, the G5 bullet and the State verification close-out line. Is the scope rule ('a screen whose data changes on a user action') clear enough to apply consistently?",
-      "concerns": [
-        "The test recipe in rule 10 (UnconfinedTestDispatcher + toList, mainClock.autoAdvance = false + advanceTimeByFrame) is illustrative and was not compiled in this PR. Both are existing coroutines-test and compose-ui-test APIs, and the repo already uses mainClock.autoAdvance = false."
-      ],
       "impact": [
         "Every UI change from now on needs a state matrix and transition tests before push. Cursor follows the same file."
+      ],
+      "resolved": [
+        "Rule 10's recipe used `backgroundScope`, which the project's coroutines-test 1.6.4 lacks (it was added in 1.7). It now uses `launch(UnconfinedTestDispatcher(testScheduler))` plus `job.cancel()`. That form compiled and passed in a throwaway :feature:history commonTest run, which was then deleted."
       ]
     },
     "CLAUDE.md": {},
