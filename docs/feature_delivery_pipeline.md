@@ -25,7 +25,9 @@ feature. It has seven stages:
 - Stages 5–6 (implementation, verification) are always automatic and **loop**: verification
   findings go back to implementation, and the pair repeats until verification is green.
 - Stage 7 is a **manual audit** of the working feature; once approved, the working tracking is
-  deleted.
+  deleted. Nothing is deleted before that: audit documents and the review artifact stay through
+  every gate, and when the intended changes ship in more than one PR they stay until the last one is
+  merged.
 
 The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary and local**: it runs the
 process, is gitignored and never committed, and is deleted locally at the end. Three things are **permanent** and kept for later reference: the
@@ -471,9 +473,11 @@ approval, and leave only the durable documents behind.
    evidence, deviations, any escalated or waived items, and how to review the change. The requester approves the working feature
    or requests changes (loop-back to the affected stage, §4); after the fix is pushed the report is
    rebuilt and republished before the audit is presented again.
-3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
+3. **Cleanup (auto, after approval; with more than one PR for the intended changes, after the last
+   is merged).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it. Then delete the session tracking folder locally (it was never committed, so neither the PR's
+   it. Then delete the pipeline review artifact and the session tracking folder (audit documents
+   included) locally (it was never committed, so neither the PR's
    diff nor its notes list it) and push any remaining commits.
 4. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` and republish it to
    the same artifact, then report the block in the final message; its **PR review report** line
@@ -622,14 +626,15 @@ Rules:
    artifact page (`scripts/pipeline-review.py`, the same method as the PR review report), one tab per
    gate: **Requirement Audit**, **Technical Solution Audit** and **UI/UX Design Audit** (stage 3, one approval) and
    **PR Report**. It is for
-   presentation only: its link is given in the session (never committed) and it is **deleted after
-   approval**. The committed requirement, specs, images and technical design, and the Design canvas,
+   presentation only: its link is given in the session (never committed). It is **kept through every
+   gate** — each gate republishes it with its tab added — and deleted only at cleanup, after the final
+   approval (or once the last PR of the intended changes is merged). The committed requirement, specs, images and technical design, and the Design canvas,
    are the record kept for the next stages and for documentation; the audit documents stay local.
 3. End the turn with a short summary that points to the review artifact and the audit document (an interim **pipeline
    status**: the stage table and the pending decision — not the full Workflow status block): what was produced, key
    decisions, assumptions, open questions, and the decision requested.
-4. Approval from the requester → row becomes ✅ with the approval reference, the review artifact is
-   deleted; the next stage starts.
+4. Approval from the requester → row becomes ✅ with the approval reference; the review artifact and
+   the audit document are kept; the next stage starts.
    Changes requested → revise, re-commit, present again. **Gate 3 also asks the implementation
    model**, and is the last time the run asks for anything before the manual audit (§3).
 
@@ -651,7 +656,7 @@ is closed and there is nothing to resume.
 
 Details of each document live in its stage section; this table is the index.
 
-| Stage | Artifact | Location | Fate at cleanup |
+| Stage | Artifact | Location | Fate at cleanup (never earlier) |
 |-------|----------|----------|-----------------|
 | 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `pipeline` skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |

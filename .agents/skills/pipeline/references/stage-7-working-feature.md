@@ -27,10 +27,11 @@
    of changing it), any escalated or waived items, and how to review the change. Approved →
    cleanup. Changes requested → loop back to the affected stage; once the fix is pushed, rebuild and
    republish the report and update `audit-final.md` before presenting again.
-3. **Cleanup (auto, only after the requester says `approve`/`approved`).** Run the default close-out (Step 7.5): set `state: done` in
+3. **Cleanup (auto, only after the requester says `approve`/`approved`; when the intended changes
+   ship in more than one PR, only once the last of them is merged — until then nothing is deleted).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the session
-   tracker folder locally (it was never committed, so the PR's diff and its notes never list it)
+   it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the pipeline review artifact (`delete_artifact`; the requester confirms) and the session
+   tracker folder locally, audit documents included — the first deletion of the run (it was never committed, so the PR's diff and its notes never list it)
    and push any remaining commits.
 4. **Open the PR with the report (auto, same run).** After cleanup, open the PR against
    `refactor/v2-migration` (`gh api repos/<owner>/<repo>/pulls`, short description, no claude.ai links),
@@ -55,11 +56,11 @@ after verification is green.
 
 ## What is kept and what is deleted
 
-| Kept (permanent, committed) | Deleted at cleanup (temporary, local only — never committed) |
+| Kept (permanent, committed) | Deleted at cleanup — never earlier (temporary, local only — never committed) |
 |------------------|-------------------------------|
 | Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
 | Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-stage-3-design.md`, `audit-final.md`, draft `design/` images |
-| Technical design (updated to as-built, `✅ Implemented`) | |
+| Technical design (updated to as-built, `✅ Implemented`) | The pipeline review artifact (Requirement, Technical Solution, UI/UX Design and PR Report tabs) |
 | Code, tests, `@Preview`s, Roborazzi baselines | |
 
 Before deleting, check nothing durable lives only in the tracker: decisions future contributors need

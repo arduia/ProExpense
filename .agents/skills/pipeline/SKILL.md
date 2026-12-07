@@ -37,7 +37,7 @@ fixes, tiny edits or docs changes — run the default workflow directly.
 | Business requirement | `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
 | Screen designs | the feature's Design canvas (named by title, never linked in the repo); specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
-| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary and local** — gitignored, never committed; deleted locally at cleanup |
+| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary and local** — gitignored, never committed; kept through every gate and deleted locally only at cleanup (after the final approval, or once the last PR of the intended changes is merged) |
 
 The requirement location is the only place it is defined; change it here if the project picks a
 different folder. Templates for every document are in [`templates/`](templates/).
@@ -115,7 +115,7 @@ it), commit and **push** the stage's permanent documents (requirement, specs, te
 `status.md` to `⏸ awaiting approval`, **publish the review artifact** (below), and end the turn with
 a short **pipeline status** — the stage table, the pending decision, the review artifact's link and
 the Design canvas link — not the full Workflow status block. Approval → ✅ with the approval
-reference, **delete the review artifact**, next stage. Changes requested → revise, re-commit the
+reference, **keep the review artifact** (the next gate republishes it with its tab added), next stage. Changes requested → revise, re-commit the
 permanent documents, rebuild and republish, present again.
 
 **Review artifact — presentation only** (the same method as the PR review report, AGENTS.md
@@ -134,10 +134,15 @@ Step 7.2). The requester reviews a gate from one private Claude artifact page:
    lists (`index.html` and each `design/…` image); found → republish with its `slug`,
    `base_version` from `get_artifact`, the same files, `mode: "replace"`.
 3. Give its URL in the session message, beside the Design canvas link. Neither link is committed.
-4. **After approval, delete it** with `delete_artifact`. It only presents the gate: the permanent
-   record is the committed requirement, the screen specs and images and the technical design (the
-   audit document stays local), and the **Design canvas is kept** — it is the design source for the next stages.
-   The next gate publishes a fresh review artifact.
+4. **Keep it until cleanup — never delete it at an intermediate gate.** One artifact serves the whole
+   run: each gate republishes it, so earlier tabs (the approved requirement, the approved stage 3
+   pages) stay readable beside the current one. It and the local audit documents are deleted only
+   at **cleanup** (`references/stage-7-working-feature.md`): after the final approval, or — when the
+   intended changes ship in more than one PR — once the last of those PRs is merged. Delete it then
+   with `delete_artifact` (the server asks the requester to confirm; declined or unavailable → name
+   it as stale in the final message). The permanent record is still the committed requirement, the
+   screen specs and images and the technical design, and the **Design canvas is kept** — it is the
+   design source for the next stages.
 
 The artifact tools (publish, read, delete) are pre-approved in `.claude/settings.json`. An agent
 without them (e.g. Cursor) builds the folder, tells the requester to open its `index.html` locally,

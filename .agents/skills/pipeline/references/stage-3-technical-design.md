@@ -154,7 +154,7 @@ a single `approved`.
   separate pause follows) — *approve the technical solution and the UI/UX design*, *approve a
   different option*, or *changes requested* (on either page).
 
-On approval: stage row ✅ with the chosen option and approval reference, the review artifact
-deleted; **the approved technical design is the plan** for implementation and the approved mockups
+On approval: stage row ✅ with the chosen option and approval reference, the review artifact and
+both audit documents kept until cleanup; **the approved technical design is the plan** for implementation and the approved mockups
 are what stage 4 details. A mockup change requested in the review is made in stage 2 and presented
 again; a requirement change loops back to stage 1.

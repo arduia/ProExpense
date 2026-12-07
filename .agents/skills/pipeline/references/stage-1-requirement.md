@@ -131,6 +131,7 @@ assumptions & sources and open questions; impact and the stage 3 recommendation;
 document or as comments on the canvas.
 
 On approval: stage row ✅ with the chosen option, requirement status `✅ Approved`, the chosen option
-recorded in the requirement's Impact section and in `status.md`, and the review artifact deleted
-(the requirement, the audit document and the Design canvas are kept). On changes: revise requirement
+recorded in the requirement's Impact section and in `status.md`. The review artifact and the audit
+document are **kept** (deleted only at cleanup, `SKILL.md` "Review artifact"), as are the requirement
+and the Design canvas. On changes: revise requirement
 and/or sample, re-run the self-review, present again.
