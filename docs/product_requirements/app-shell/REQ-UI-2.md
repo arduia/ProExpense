@@ -1,7 +1,7 @@
 # REQ-UI-2 — Accessible tap targets, press feedback and meaningful screen transitions
 
 > **Service:** `app` (shell) + shared design system · **Screens:** every implemented screen, sheet and overlay · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented
+> **Status:** ✅ Implemented · amendment A1 (no frame shows the window behind) 📝 Proposed
 
 ## Summary
 
@@ -45,6 +45,7 @@ Read from code only (not yet measured on rendered screens):
 | R6 | The system shall replace every transition with a fade of `fadeDurationMillis` when the system animation scale is 0 / reduce-motion is on. |
 | R7 | The system shall keep transitions non-blocking: input stays responsive, system back during a transition goes one level up, nothing draws above the PIN lock, and a screen covered by another keeps what the user typed when they come back. |
 | R8 | The system shall keep every screen's content, order and behaviour unchanged. |
+| R9 *(A1)* | The system shall keep an opaque screen under every moving or fading screen for the whole of a transition — tab switch, push, pop, flow step and the reduce-motion fade — so no frame shows the window background (the blue `windowBackground`) through the app. |
 
 ## Cases
 
@@ -61,6 +62,8 @@ Read from code only (not yet measured on rendered screens):
 | C9 | Locked app, deep-link to an overlay | PIN lock shown; overlay not drawn above | R7 |
 | C10 | Existing screenshot baselines | Unchanged (motion does not alter rest state) | R8 |
 | C11 | Type 12.50 in Add expense, open "add category", go back | 12.50 still entered | R7 |
+| C12 *(A1)* | Home → Journal tab, sampled every frame | No frame contains the window blue; Journal fades in over Home | R5, R9 |
+| C13 *(A1)* | Home → Reports → back, sampled every frame; same with animations off | No frame contains the window blue; on back the leaving screen stays above the one below | R4, R6, R9 |
 
 ## Non-functional constraints
 
@@ -76,6 +79,7 @@ Read from code only (not yet measured on rendered screens):
 - `./gradlew :app:verifyRoborazziDevDebug` green, baselines unchanged (R8, C10); `compose-product-auditor` pass; canvas render-and-compare of one changed screen.
 - iOS compile (`verifyIosCompat`) if `commonMain` changes — none expected.
 - Device check (manual audit): TalkBack walk of Home/More/Reports and feel of the transitions.
+- *(A1)* Frame-by-frame pixel test of tab, push, pop and reduce-motion transitions over a coloured window (R9, C12–C13).
 
 ## Impact
 

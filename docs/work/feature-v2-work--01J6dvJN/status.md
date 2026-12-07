@@ -1,0 +1,68 @@
+---
+branch: feature/v2-work
+base: refactor/v2-migration
+session: cse_01J6dvJNvJYZMwUQm5tiUCeC
+session_url: https://claude.ai/code/session_01J6dvJNvJYZMwUQm5tiUCeC
+continues: none
+state: planning
+created: 2026-12-07T04:16Z
+updated: 2026-12-07T04:16Z
+last_commit: none
+---
+
+# Status — feature/v2-work
+
+> Working memory for this session. Standard: `docs/work/README.md`. Detail: `implementation.md`.
+
+## Session summary
+
+Pipeline run for REQ-UI-2 amendment A1: the blue blink between screens (Home → Journal). Root cause: the outgoing screen fades out while the new one fades in, so the blue window background shows through. A prototype fix is uncommitted in the working tree; it waits for the stage 1 approval.
+
+Audit setting: default (all) — gates at stage 1, stage 3 and the manual audit.
+
+| Stage | Status |
+|---|---|
+| 1 Requirement & design sample | ⏸ awaiting approval |
+| 2 Mockup refinement | ⬜ |
+| 3 Technical solution | ⬜ light review |
+| 4 Design detail | ⬜ |
+| 5 Implementation | ⬜ |
+| 6 Verification | ⬜ |
+| 7 Working feature | ⬜ |
+
+## Gate results
+
+Legend: ⬜ todo · 🔄 doing · ✅ done · ⏭️ skipped (give the reason) · ⚠️ flagged · ❌ failed
+
+| Step | Gate | Status | Result / evidence |
+|------|------|--------|-------------------|
+| 1 | Scope & branch settled | ✅ | feature/v2-work (PR #192 open); tracker created |
+| 2 | Codebase explored | ✅ | `theme.xml` windowBackground, `NavMotion.kt` push/pop/tab, `stepTransition` callers (10 flows), `PickerScreenShell` |
+| 2.1 | Compose spec skill (spec-driven UI) | ⬜ | |
+| 2.25 | Toolchain ready | ✅ | SDK at android-sdk/, Gradle resolves |
+| 2.5 | External APIs confirmed | ✅ | no new API; `ExitTransition.KeepUntilTransitionsFinished` is internal in Compose 1.9 → delayed `snap` exit |
+| 3 | Plan (UX lens, `compose-product-auditor` planning pass) | ⬜ | |
+| 3.1 | Canvas render-and-compare | ⬜ | |
+| 4 | Tests written first | 🔄 | failing pixel tests reproduce the bleed (tab frames 3–12, push frame 3+) |
+| 4.5 | PRD / user-story audit | ⬜ | |
+| 5 | Implemented | ⬜ | |
+| 6 | Verified in-session | ⬜ | |
+| 7 | Pushed | ⬜ | |
+| 7.2 | PR review report published (artifact `PR review — #<n> <branch>`) | ⬜ | |
+| 7.5 | Close-out reported | ⬜ | |
+| 8 | Retrospective (only if large change and a gate was missed) | ⬜ | |
+
+## Planned work
+
+- [ ] Stage 1 approval (REQ-UI-2 A1, option A)
+- [ ] Stage 2–4 light: pop, reduce-motion and dark frames; TD-UI-2 amendment
+- [ ] Stage 5: NavMotion push/pop/tab fix + pixel tests (C12, C13); prove pop z-order
+- [ ] Stage 6–7: verifyAll, update PR #192 and its review report
+
+## Blockers and open questions
+
+- none
+
+## Next action
+
+Wait for `approved` on stage 1.
