@@ -1,4 +1,4 @@
-# Audit — Stage 3: Technical solution and mockup review
+# Technical Solution and Design Audit — Stage 3: Technical solution and mockup review
 
 > Run: <branch> · Requirement: <REQ-ID> · Technical design: `<path to TD file>` · Review: full / light · Approved design option: <A/B/C, canvas title — link given in the session, never committed>
 

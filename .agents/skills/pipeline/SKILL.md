@@ -122,8 +122,9 @@ permanent documents, rebuild and republish, present again.
 Step 7.2). The requester reviews a gate from one private Claude artifact page:
 
 1. Build it: `python3 scripts/pipeline-review.py` (session folder defaults to the branch's latest;
-   `--session docs/work/<folder>` to choose). It renders every audit document of the run as a tab,
-   the current gate open first, with the design images it embeds, into
+   `--session docs/work/<folder>` to choose). It renders every audit document of the run as a tab —
+   **Requirement Audit** (stage 1), **Technical Solution and Design Audit** (stage 3) and **PR Report**
+   (the final manual audit) — the current gate open first, with the design images it embeds, into
    `build/pipeline-reviews/<branch-slug>/` (gitignored). It fails on a missing or remote image or a
    claude.ai link in a committed document — fix the documents, never the output.
 2. Publish with the claude-artifacts tools, one artifact per run, titled as the script prints

@@ -1,4 +1,4 @@
-# Audit — Stage 1: Requirement & design sample
+# Requirement Audit — Stage 1: Requirement & design sample
 
 > Run: <branch> · Requirement: <REQ-ID> · Size: small / wider-new · Canvas: <Design canvas title — link given in the session, never committed> · Audit setting: <default / all / …>
 

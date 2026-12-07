@@ -1,4 +1,4 @@
-# Audit — Stage 7: Working feature (manual audit)
+# PR Report — Stage 7: Working feature (manual audit)
 
 > Run: <branch> · Requirement: <REQ-ID> · Branch pushed at: `origin/<branch>` @ `<sha>`
 

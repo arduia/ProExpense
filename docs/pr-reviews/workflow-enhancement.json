@@ -1,6 +1,6 @@
 {
-  "title": "Workflow: state verification — prove every UI state and transition before the final stage",
-  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07.",
+  "title": "Workflow: state verification, and pipeline review tabs named after their gates",
+  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is.",
   "impact": [
     "Every agent following AGENTS.md (Claude Code and Cursor) must write a state matrix and transition tests for UI changes from the next change on; this adds test work to filter, selection and paging screens.",
     "Tracker folders created on or after 2026-12-07 need gate row 6.1; changes with no UI mark it ⏭️ with a reason. Older folders are exempt.",
@@ -55,6 +55,16 @@
           "LocalSessionFolderTest.test_check_fails_whenTheSessionFolderIsCommitted"
         ],
         "status": "pass"
+      },
+      {
+        "id": "pipeline skill / Review artifact",
+        "scenario": "Review page tabs are named after their gate",
+        "summary": "The three audit documents are collected in gate order and labelled Requirement Audit, Technical Solution and Design Audit and PR Report.",
+        "tests": [
+          "CollectTest.test_audit_documents_are_collected_in_gate_order",
+          "CollectTest.test_tabs_are_named_after_their_gate"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -96,6 +106,17 @@
         "A tracker created on 2026-12-07 from the old template fails `check` for the missing 6.1 row until it is added by hand. The fix is one table row."
       ]
     },
-    "scripts/tests/test_work_tracker.py": {}
+    "scripts/tests/test_work_tracker.py": {},
+    ".agents/skills/pipeline/templates/audit-stage-1.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    "scripts/tests/test_pipeline_review.py": {},
+    "scripts/pipeline-review.py": {
+      "concerns": [
+        "The final tab is now called PR Report, but it still presents the stage 7 manual audit (audit-final.md). The PR review report itself is a separate artifact, PR review — #<n> <branch>. Reviewers may confuse the two."
+      ],
+      "impact": [
+        "Pipeline review artifacts that are already published keep the old tab names until they are rebuilt."
+      ]
+    }
   }
 }

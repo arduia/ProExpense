@@ -606,7 +606,8 @@ Rules:
    are always safe to push.
 2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
 2a. **Publish the review artifact** — the audit documents of the run rendered as one private Claude
-   artifact page (`scripts/pipeline-review.py`, the same method as the PR review report). It is for
+   artifact page (`scripts/pipeline-review.py`, the same method as the PR review report), one tab per
+   gate: **Requirement Audit**, **Technical Solution and Design Audit** and **PR Report**. It is for
    presentation only: its link is given in the session (never committed) and it is **deleted after
    approval**. The committed requirement, specs, images and technical design, and the Design canvas,
    are the record kept for the next stages and for documentation; the audit documents stay local.
