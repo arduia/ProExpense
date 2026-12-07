@@ -1,6 +1,9 @@
 package com.arduia.expense.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
@@ -173,6 +176,29 @@ class HomeScreenNavigationWiringTest {
         render(state = previewHomeBudget.copy(budgetInviteDismissed = true))
 
         rule.onNodeWithText("Set a monthly budget").assertDoesNotExist()
+        rule.onNodeWithText("Set budget").assertDoesNotExist()
+    }
+
+    // REQ-HOME-2 A5 (C18): a dismissed user who later clears the budget sees the line, not the card.
+    @Test
+    fun dismissed_thenBudgetCleared_showsLine_notCard() {
+        var state by mutableStateOf(previewHomeBudget.copy(budgetInviteDismissed = true))
+        rule.setContent {
+            ProExpenseTheme {
+                HomeScreenContent(
+                    state = state,
+                    onReportsClick = {},
+                    onDebtClick = {},
+                    onSplitClick = {},
+                    onEventsClick = {},
+                )
+            }
+        }
+        rule.onNodeWithText("Set a monthly budget").assertDoesNotExist()
+
+        state = previewHomeMixedKinds.copy(budgetInviteDismissed = true)
+
+        rule.onNodeWithText("Set a monthly budget").assertExists()
         rule.onNodeWithText("Set budget").assertDoesNotExist()
     }
 

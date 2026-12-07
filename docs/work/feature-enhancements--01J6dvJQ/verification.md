@@ -8,7 +8,7 @@
 | A4 / C14 — × invokes the dismissal | `tappingDismiss_invokesOnDismissBudgetInvite` | ✅ pass |
 | A4 / C14, C15 — dismissed: single line, no card; line opens the editor | `dismissed_showsSingleLine_withoutCard_andLineOpensEditor`; baselines `home_casual_dismissed`, `_dark`, `_font200`, `_rtl` | ✅ pass |
 | A5 / C16 — persists across restart | `HomePrefsTest` (default false, round trip, reset) — the flag is read from SharedPreferences when `ExpenseApp` first composes | ✅ pass |
-| A5 / C18 — not reset by clearing the budget | the flag is only ever written by the dismissal; nothing in budget set/clear touches it (code read: `ExpenseApp.kt` `onBudgetChanged`/`monthlyBudget` paths) | ✅ by construction — no dedicated test (⚠️ see Deviations) |
+| A5 / C18 — not reset by clearing the budget | `dismissed_thenBudgetCleared_showsLine_notCard`; the flag is only ever written by the dismissal; nothing in budget set/clear touches it (code read: `ExpenseApp.kt` `onBudgetChanged`/`monthlyBudget` paths) | ✅ pass (UI transition) + code read (flag has one writer) |
 | A6 / C19 — first run shows neither | `firstRun_showsNeitherCardNorLine_evenWhenDismissed`, existing `firstRun_hidesSetBudgetInvitation` | ✅ pass |
 | A6 / C17 — budget set shows neither | `withBudget_showsNeitherCardNorLine` | ✅ pass |
 
@@ -17,7 +17,7 @@
 | Item | How proven | Result |
 |------|------------|--------|
 | Unit tests for the dismissal state | `HomePrefsTest` 3/3 | ✅ |
-| Home wiring tests | `HomeScreenNavigationWiringTest` 13/13 (5 new) | ✅ |
+| Home wiring tests | `HomeScreenNavigationWiringTest` 14/14 (6 new) | ✅ |
 | Roborazzi baseline per designed state, plus dark and large font | 5 new baselines, 8 existing no-budget baselines re-recorded; `verifyAll` includes verify | ✅ |
 | `compose-product-auditor` pass | see UI audits | ✅ |
 | Navigation check | see matrix | ✅ |
@@ -44,7 +44,7 @@ Root rule: unchanged code path; nothing new draws above the PIN lock.
 | Command | Outcome |
 |---------|---------|
 | `./gradlew :app:compileDevDebugKotlin` | ✅ |
-| `./gradlew :app:testDevDebugUnitTest --tests *HomePrefsTest --tests *HomeScreenNavigationWiringTest` | ✅ 16/16 |
+| `./gradlew :app:testDevDebugUnitTest --tests *HomePrefsTest --tests *HomeScreenNavigationWiringTest` | ✅ 17/17 |
 | `./gradlew :app:recordRoborazziDevDebug` | ✅ (2 unrelated date-picker baselines it also changed were reverted) |
 | `./gradlew verifyAll` | ✅ BUILD SUCCESSFUL, exit 0 (3m 44s, on the pushed code) |
 
@@ -59,6 +59,7 @@ Root rule: unchanged code path; nothing new draws above the PIN lock.
 |-------|-------------------|------------|-----------------|-------|
 | 1 | detekt: plain `:app:detekt` unbaselined (found by `verifyAll`) | `e80a74dd` | `verifyAll` ✅ | 1 |
 | 1 | auditor: "+" glyph size, RTL baseline | `e80a74dd` | re-rendered, `verifyAll` ✅ | 1 |
+| 2 | review report: C18 proven by reading only | this commit | wiring tests 14/14 ✅ | 1 |
 
 ## Escalations
 
@@ -67,4 +68,4 @@ none
 ## Deviations from the technical design
 
 - The invite composables moved to a new file `HomeBudgetInvite.kt` instead of staying in `HomeDashboardCards.kt` (detekt `TooManyFunctions`).
-- A6/C18 has no dedicated test; covered by code reading only.
+- none other.
