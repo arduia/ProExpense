@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,6 +71,7 @@ import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.SearchField
 import com.arduia.expense.ui.design.TransactionRow
 import com.arduia.expense.ui.design.horizontalFadingEdge
+import com.arduia.expense.ui.design.proBoundedRipple
 import com.arduia.expense.ui.design.proCircularRippleClickable
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proHeaderTint
@@ -311,8 +313,9 @@ fun JournalListScreen(
                                             .padding(horizontal = dimens.screenPadding)
                                             .background(colors.surface, journalRowShape(index, day.rows.lastIndex))
                                             .clip(journalRowShape(index, day.rows.lastIndex))
-                                            .padding(horizontal = dimens.space12)
                                             .combinedClickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = proBoundedRipple(),
                                                 onClick = { onRowClick(row) },
                                                 onLongClick =
                                                     if (supportsQuickNote) {
@@ -320,7 +323,7 @@ fun JournalListScreen(
                                                     } else {
                                                         null
                                                     },
-                                            ),
+                                            ).padding(horizontal = dimens.space12),
                                 ) {
                                     TransactionRow(
                                         categoryId = row.categoryId,

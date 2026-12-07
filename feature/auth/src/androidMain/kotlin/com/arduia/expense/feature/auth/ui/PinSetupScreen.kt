@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,9 +41,11 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -253,6 +253,7 @@ private fun PinSwitchRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .proSwitchRow(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -274,18 +275,9 @@ private fun PinSwitchRow(
                 )
             }
         }
-        Switch(
+        ProSwitch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
             enabled = enabled,
-            colors =
-                SwitchDefaults.colors(
-                    checkedThumbColor = colors.onPrimaryWarm,
-                    checkedTrackColor = colors.primary,
-                    uncheckedThumbColor = colors.surface,
-                    uncheckedTrackColor = colors.lineStrong,
-                    uncheckedBorderColor = colors.lineStrong,
-                ),
         )
     }
 }

@@ -36,12 +36,13 @@ Read the default workflow's wording with these substitutions:
 | "user story", `US-<…>`, "PRD/Story audit" | "business requirement", `REQ-<…>`, **Requirement audit** (including the Required verification) |
 | Plan approved in plan mode and recorded in `implementation.md` | The plan is the **approved technical design**; stage 3's audit approval is the plan approval. `implementation.md` logs progress and deviations only |
 | After plan approval, pause to choose the model | No pause: the model is asked **inside the stage 3 approval message** (or the last audited gate before implementation); no answer means the current model continues. From approval to the manual audit nothing pauses the run |
-| Session tracker kept after merge | The tracker is **temporary** and deleted at stage 7 cleanup |
+| Session tracker (local, never committed) | The tracker is **temporary**: deleted locally at stage 7 cleanup |
 | Step 6 "verify once before push" | Within the 5 ⇄ 6 loop, rounds re-run only the affected checks; the **full gate runs once** when no finding remains, before the push |
 
 ## Push, interim status, close-out
 
-- **Push:** documentation-only commits are pushed at every gate. Code follows default Step 7: after
+- **Push:** the permanent documents of a gate (requirement, specs, technical design) are pushed at
+  that gate; the tracker and audit documents are never committed. Code follows default Step 7: after
   Step 6 is green, never UI changes before screenshot verification passes. Stage 5 work is
   committed locally during the 5 ⇄ 6 loop and pushed as soon as the first fully green verification
   allows.
@@ -66,7 +67,7 @@ The "PRD/Story audit" line becomes **Requirement audit**, citing `REQ-` IDs. The
 **PR review report** line (Step 7.2) stays as is: the review report is built and published in stage
 7, after the push and before the manual audit, so the requester can audit from it — titled
 `PR review — <branch> (no PR yet)`, as PRs are opened by hand — and rebuilt and republished after
-any fix from the manual audit and after the cleanup commit, so the final block reports the
+any fix from the manual audit and after cleanup, so the final block reports the
 report as it matches the pushed branch.
 
 - **Notes file:** `docs/pr-reviews/<branch-slug>.json` is a permanent, committed record and is

@@ -38,6 +38,7 @@ import com.arduia.expense.ui.design.expenseCategoryLabel
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
@@ -76,6 +77,7 @@ fun JournalFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
 
     // days/query/filter/date-range are hoisted to the caller (which owns the DB-backed pager) —
     // only transient sheet/dialog/detail-selection state stays local here.
@@ -160,6 +162,7 @@ fun JournalFlow(
                     fromIndex = if (initialState == null) 0 else 1,
                     toIndex = if (targetState == null) 0 else 1,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "journalStep",

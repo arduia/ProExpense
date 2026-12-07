@@ -1,5 +1,7 @@
 package com.arduia.expense.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -75,14 +77,19 @@ import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
-import com.arduia.expense.ui.notifications.isNotificationsOverlayVisible
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.previewHomeEmpty
+import com.arduia.expense.ui.shell.ShellGate
+import com.arduia.expense.ui.shell.ShellNavDisplay
+import com.arduia.expense.ui.shell.ShellRoute
+import com.arduia.expense.ui.shell.rememberShellBackStack
+import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.ui.theme.tabTransition
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -91,6 +98,7 @@ import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.arduia.expense.feature.sharedcost.R as SharedCostR
 
 private const val SPLASH_DURATION_MILLIS = 1800L
 private const val RECENT_HOME_LIMIT = 8
@@ -127,9 +135,6 @@ fun ExpenseApp(
     // Opt-in (Settings > "Stay unlocked while switching apps", default off) — loaded alongside
     // pinConfigured below and kept live by MoreFlow's onStayUnlockedInBackgroundChanged callback.
     var stayUnlockedInBackground by remember { mutableStateOf(false) }
-    var showQuickLog by rememberSaveable { mutableStateOf(false) }
-    var showSharedCosts by rememberSaveable { mutableStateOf(false) }
-    var showDebt by rememberSaveable { mutableStateOf(false) }
     // Set when a Split/Debt-kind Recents/Journal row is tapped, so the overlay opens straight to
     // that record's own detail screen instead of its default list/history step.
     var sharedCostInitialViewingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -142,10 +147,8 @@ fun ExpenseApp(
     // Set by Home's Split quick-access tile so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
-    var showPinSetup by rememberSaveable { mutableStateOf(false) }
-    var showReports by rememberSaveable { mutableStateOf(false) }
-    var showNotifications by rememberSaveable { mutableStateOf(false) }
-    var showCategoryManager by rememberSaveable { mutableStateOf(false) }
+    // TD-UI-2: tabs are the root entry; every full-screen flow is a route pushed above them.
+    val shellStack = rememberShellBackStack()
     var selectedTab by rememberSaveable { mutableStateOf(HomeNavTab.Home) }
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSelectedEventId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -157,13 +160,12 @@ fun ExpenseApp(
     var quickLogRecordedAtMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var journalDayFromHome by rememberSaveable { mutableStateOf(false) }
     var pendingDraftState by remember { mutableStateOf<ExpenseEntryState?>(null) }
-    var editRecordId by rememberSaveable { mutableStateOf<String?>(null) }
+    var draftCategoriesOpen by rememberSaveable { mutableStateOf(false) }
     var userName by rememberSaveable { mutableStateOf("") }
     var userCurrency by rememberSaveable { mutableStateOf("") }
     var homeCurrencyCode by rememberSaveable { mutableStateOf("USD") }
     var monthlyBudget by remember { mutableStateOf<Money?>(null) }
     var monthlyBudgetLoaded by remember { mutableStateOf(false) }
-    var showHomeBudget by rememberSaveable { mutableStateOf(false) }
     var defaultCategoryId by rememberSaveable { mutableStateOf("food") }
     var showQuickAccessPicker by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
@@ -268,7 +270,7 @@ fun ExpenseApp(
         if (onboardingComplete == true) {
             ExpenseDraftPrefs.load(context)?.let { draft ->
                 pendingDraftState = draft
-                showQuickLog = true
+                shellStack.open(ShellRoute.QuickLog)
             }
         }
     }
@@ -330,7 +332,7 @@ fun ExpenseApp(
                         val now = Calendar.getInstance()
                         val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now)
                         quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(day, now)
-                        showQuickLog = true
+                        shellStack.open(ShellRoute.QuickLog)
                     },
                     onOpenDay = { index ->
                         val now = Calendar.getInstance()
@@ -447,7 +449,7 @@ fun ExpenseApp(
     var actionToastMessage by remember { mutableStateOf<String?>(null) }
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { _ ->
-        showQuickLog = false
+        shellStack.close(ShellRoute.QuickLog)
         quickLogLinkedEventId = null
         quickLogRecordedAtMillis = null
         pendingDraftState = null
@@ -485,16 +487,20 @@ fun ExpenseApp(
             destination,
             object : NotificationRouteHost {
                 override fun closeOverlays() {
-                    showReports = false
-                    showDebt = false
-                    showSharedCosts = false
-                    showCategoryManager = false
+                    shellStack.close(ShellRoute.Reports)
+                    shellStack.close(ShellRoute.Debt)
+                    shellStack.close(ShellRoute.SharedCosts)
+                    shellStack.close(ShellRoute.Categories)
                 }
 
                 override fun selectTab(tab: HomeNavTab) = onTabSelected(tab)
 
                 override fun setNotificationsVisible(visible: Boolean) {
-                    showNotifications = visible
+                    if (visible) {
+                        shellStack.open(ShellRoute.Notifications)
+                    } else {
+                        shellStack.close(ShellRoute.Notifications)
+                    }
                 }
             },
         )
@@ -531,156 +537,30 @@ fun ExpenseApp(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val gate =
+        shellGate(
+            showSplash = showSplash,
+            onboardingComplete = onboardingComplete,
+            hasPendingDraft = pendingDraftState != null,
+            pinConfigured = pinConfigured,
+            unlocked = unlocked,
+        )
+    val motion = ProExpenseTheme.motion
+
+    val pinSetupOpen = ShellRoute.PinSetup in shellStack
+    LaunchedEffect(pinSetupOpen) {
+        if (!pinSetupOpen && onboardingComplete == true) {
+            when (val result = pinAuthRepository.isPinConfigured()) {
+                is Result.Success -> pinConfigured = result.data
+                is Result.Error -> Unit
+            }
+        }
+    }
+
     Box(modifier.fillMaxSize()) {
-        if (showSplash || onboardingComplete == null) {
-            SplashScreen()
-        } else {
-            if (onboardingComplete == true) {
-                if (pendingDraftState != null) {
-                    // A restorable draft is never gated behind PIN (US-LOG-7) — resolve it first.
-                    features.logging.QuickLogFlow(
-                        onDismiss = {
-                            showQuickLog = false
-                            pendingDraftState = null
-                        },
-                        onSaved = onExpenseSaved,
-                        currencyCode = homeCurrencyCode,
-                        defaultCategoryId = defaultCategoryId,
-                        initialDraftState = pendingDraftState,
-                        homeCurrencySymbol = homeSymbol,
-                        defaultCategories = defaultCategoryChips,
-                        customCategories = customCategoryChips,
-                        categoryTypes = categoryTypeById,
-                        onAddCategory = { showCategoryManager = true },
-                    )
-                } else if (pinConfigured == true && !unlocked) {
-                    features.auth.PinLockFlow(
-                        onUnlocked = { unlocked = true },
-                        modifier = Modifier,
-                    )
-                } else if (pinConfigured != null) {
-                    // Composed before the overlays below, so any open overlay's own handler wins.
-                    HomeTabBackHandler(selectedTab = selectedTab, onHome = { selectedTab = HomeNavTab.Home })
-                    when (selectedTab) {
-                        HomeNavTab.Budget ->
-                            features.eventBudget.EventsTab(
-                                events = events,
-                                onTabSelected = onTabSelected,
-                                onAddClick = { showQuickLog = true },
-                                records = records,
-                                spentByEvent = spentByEvent,
-                                categoryNames = categoryNames,
-                                initialSelectedEventId = homeSelectedEventId,
-                                onAddTaggedExpense = { eventId ->
-                                    quickLogLinkedEventId = eventId
-                                    showQuickLog = true
-                                },
-                                onExpenseClick = { recordId ->
-                                    homeSelectedRecordId = recordId
-                                    selectedTab = HomeNavTab.Journal
-                                },
-                                homeCurrencySymbol = homeSymbol,
-                                isLoading = eventsLoading,
-                            )
-                        HomeNavTab.Journal ->
-                            features.history.JournalTab(
-                                state = journalTabState,
-                                selectedTab = selectedTab,
-                                onTabSelected = onTabSelected,
-                                onAddClick = { showQuickLog = true },
-                                initialSelectedRowId = homeSelectedRecordId,
-                                onEditRecord = { editRecordId = it },
-                                categories = categories,
-                                events = events,
-                                debts = debts,
-                                sharedCosts = sharedCosts,
-                                homeCurrencySymbol = homeSymbol,
-                                onOpenLinkedEvent = { eventId ->
-                                    homeSelectedEventId = eventId
-                                    selectedTab = HomeNavTab.Budget
-                                },
-                                onOpenSplit = { splitId ->
-                                    sharedCostInitialViewingId = splitId
-                                    sharedCostDeepLinkOrigin = HomeNavTab.Journal
-                                    showSharedCosts = true
-                                },
-                                onOpenDebt = { debtId ->
-                                    debtInitialSelectedRecordId = debtId
-                                    debtDeepLinkOrigin = HomeNavTab.Journal
-                                    showDebt = true
-                                },
-                            )
-                        HomeNavTab.More ->
-                            MoreFlow(
-                                features = features,
-                                selectedTab = selectedTab,
-                                onTabSelected = onTabSelected,
-                                onAddClick = { showQuickLog = true },
-                                onDebtClick = { showDebt = true },
-                                onSharedClick = { showSharedCosts = true },
-                                onPinClick = { showPinSetup = true },
-                                pinConfigured = pinConfigured,
-                                initialDisplayName = userName.ifBlank { null },
-                                onCurrencyChanged = { homeCurrencyCode = it.code },
-                                onBudgetChanged = { monthlyBudget = it },
-                                onDefaultCategoryChanged = { defaultCategoryId = it },
-                                onThemeModeChanged = onThemeModeChanged,
-                                onLanguageChanged = onLanguageChanged,
-                                onLockNowClick = { unlocked = false },
-                                onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
-                            )
-                        else ->
-                            HomeShell(
-                                state = homeState,
-                                selectedTab = selectedTab,
-                                onTabSelected = onTabSelected,
-                                onAddClick = { showQuickLog = true },
-                                onReportsClick = { showReports = true },
-                                onDebtClick = { showDebt = true },
-                                onSplitClick = {
-                                    sharedCostStartAtNewSplit = true
-                                    showSharedCosts = true
-                                },
-                                onEventsClick = { onTabSelected(HomeNavTab.Budget) },
-                                onLogFirstExpense = { showQuickLog = true },
-                                onSetBudget = { showHomeBudget = true },
-                                onCustomizeQuickAccess = { showQuickAccessPicker = true },
-                                onNotificationsClick = { showNotifications = true },
-                                visibleTiles = quickAccessVisible,
-                                weekControl = homeWeekControl,
-                                onRowClick = { row ->
-                                    when (row.rowKind) {
-                                        ProRowKind.SPLIT ->
-                                            row.linkedId?.let {
-                                                sharedCostInitialViewingId = it
-                                                sharedCostDeepLinkOrigin = HomeNavTab.Home
-                                                showSharedCosts = true
-                                            }
-                                        ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED ->
-                                            row.linkedId?.let {
-                                                debtInitialSelectedRecordId = it
-                                                debtDeepLinkOrigin = HomeNavTab.Home
-                                                showDebt = true
-                                            }
-                                        ProRowKind.EXPENSE, ProRowKind.INCOME -> {
-                                            homeSelectedRecordId = row.id
-                                            selectedTab = HomeNavTab.Journal
-                                        }
-                                    }
-                                },
-                                onActiveEventClick = { eventId ->
-                                    homeSelectedEventId = eventId
-                                    selectedTab = HomeNavTab.Budget
-                                },
-                            )
-                    }
-                } else {
-                    // pinConfigured loads asynchronously right after onboardingComplete flips
-                    // true (LaunchedEffect below) — without this branch the Box above renders
-                    // nothing for that gap frame, exposing the raw blue windowBackground.
-                    SplashScreen()
-                }
-            } else {
+        when (gate) {
+            ShellGate.Splash -> SplashScreen()
+            ShellGate.Onboarding ->
                 features.onboarding.FirstLaunchFlow(
                     onComplete = { handoff ->
                         userName = handoff.profileName
@@ -702,192 +582,321 @@ fun ExpenseApp(
                         }
                     },
                 )
-            }
-
-            if (isOverlayVisible(showQuickLog, pinConfigured, unlocked) && pendingDraftState == null) {
+            ShellGate.DraftRestore -> {
+                // A restorable draft is never gated behind PIN (US-LOG-7) — resolve it first.
                 features.logging.QuickLogFlow(
                     onDismiss = {
-                        showQuickLog = false
-                        quickLogLinkedEventId = null
-                        quickLogRecordedAtMillis = null
+                        draftCategoriesOpen = false
+                        pendingDraftState = null
                     },
                     onSaved = onExpenseSaved,
                     currencyCode = homeCurrencyCode,
                     defaultCategoryId = defaultCategoryId,
-                    initialLinkedEventId = quickLogLinkedEventId,
-                    initialRecordedAtEpochMillis = quickLogRecordedAtMillis,
+                    initialDraftState = pendingDraftState,
                     homeCurrencySymbol = homeSymbol,
                     defaultCategories = defaultCategoryChips,
                     customCategories = customCategoryChips,
                     categoryTypes = categoryTypeById,
-                    onAddCategory = { showCategoryManager = true },
+                    onAddCategory = { draftCategoriesOpen = true },
                 )
-            }
-
-            editRecordId?.takeIf { isOverlayVisible(true, pinConfigured, unlocked) }?.let { recordId ->
-                features.logging.EditExpenseFlow(
-                    recordId = recordId,
-                    onDismiss = { editRecordId = null },
-                    onSaved = { editRecordId = null },
-                    homeCurrencySymbol = homeSymbol,
-                    defaultCategories = defaultCategoryChips,
-                    customCategories = customCategoryChips,
-                    categoryTypes = categoryTypeById,
-                    onAddCategory = { showCategoryManager = true },
-                )
-            }
-
-            if (isOverlayVisible(showCategoryManager, pinConfigured, unlocked)) {
-                features.categories.CategoryListFlow(onBack = { showCategoryManager = false })
-            }
-
-            if (isOverlayVisible(showSharedCosts, pinConfigured, unlocked)) {
-                features.sharedCost.SharedCostsOverlay(
-                    onDismiss = {
-                        showSharedCosts = false
-                        sharedCostInitialViewingId = null
-                        sharedCostDeepLinkOrigin = null
-                        sharedCostStartAtNewSplit = false
-                    },
-                    homeCurrencySymbol = homeSymbol,
-                    homeCurrencyCode = homeCurrencyCode,
-                    initialViewingId = sharedCostInitialViewingId,
-                    deepLinkBackLabel =
-                        when (sharedCostDeepLinkOrigin) {
-                            HomeNavTab.Journal ->
-                                stringResource(com.arduia.expense.feature.sharedcost.R.string.shared_back_journal)
-                            HomeNavTab.Home ->
-                                stringResource(com.arduia.expense.feature.sharedcost.R.string.shared_back_home)
-                            else -> null
-                        },
-                    onDeepLinkBack =
-                        sharedCostDeepLinkOrigin?.let {
-                            {
-                                showSharedCosts = false
-                                sharedCostInitialViewingId = null
-                                sharedCostDeepLinkOrigin = null
-                            }
-                        },
-                    startAtNewSplit = sharedCostStartAtNewSplit,
-                    preloadedSharedCosts = sharedCosts,
-                )
-            }
-
-            if (isOverlayVisible(showDebt, pinConfigured, unlocked)) {
-                features.debt.DebtOverlay(
-                    onDismiss = {
-                        showDebt = false
-                        debtInitialSelectedRecordId = null
-                        debtDeepLinkOrigin = null
-                    },
-                    homeCurrencySymbol = homeSymbol,
-                    initialSelectedRecordId = debtInitialSelectedRecordId,
-                    deepLinkBackLabel =
-                        when (debtDeepLinkOrigin) {
-                            HomeNavTab.Journal ->
-                                stringResource(com.arduia.expense.feature.debt.R.string.debt_back_journal)
-                            HomeNavTab.Home ->
-                                stringResource(com.arduia.expense.feature.debt.R.string.debt_back_home)
-                            else -> null
-                        },
-                    onDeepLinkBack =
-                        debtDeepLinkOrigin?.let {
-                            {
-                                showDebt = false
-                                debtInitialSelectedRecordId = null
-                                debtDeepLinkOrigin = null
-                            }
-                        },
-                )
-            }
-
-            if (showPinSetup) {
-                features.auth.PinSetupFlow(
-                    onDismiss = {
-                        showPinSetup = false
-                        unlocked = true
-                    },
-                    onSaved = { actionToastMessage = pinSetupSuccessMessage },
-                    modifier = Modifier,
-                )
-            }
-
-            LaunchedEffect(showPinSetup) {
-                if (!showPinSetup && onboardingComplete == true) {
-                    when (val result = pinAuthRepository.isPinConfigured()) {
-                        is Result.Success -> pinConfigured = result.data
-                        is Result.Error -> Unit
-                    }
+                // Kept off the back stack: the shell isn't composed until the draft is resolved,
+                // and the lock still covers Categories (US-AUTH-4 S7).
+                if (draftCategoriesOpen && !(pinConfigured == true && !unlocked)) {
+                    features.categories.CategoryListFlow(onBack = { draftCategoriesOpen = false })
                 }
             }
-
-            if (isOverlayVisible(showReports, pinConfigured, unlocked)) {
-                features.reports.ReportsFlow(
-                    onBack = { showReports = false },
-                    empty = records.isEmpty(),
-                    onLogFirstExpense = {
-                        showReports = false
-                        showQuickLog = true
-                    },
-                    homeCurrencySymbol = homeSymbol,
+            ShellGate.PinLock ->
+                features.auth.PinLockFlow(
+                    onUnlocked = { unlocked = true },
+                    modifier = Modifier,
                 )
-            }
-
-            // Same lock gate as Notifications: the overlay waits behind the PIN screen.
-            if (isNotificationsOverlayVisible(showHomeBudget, pinConfigured, unlocked)) {
-                MoreBudgetScreen(
-                    currentAmount = monthlyBudget?.let { AmountInput.formatMoney(it.amount.valueInCents) },
-                    homeCurrency = CurrencyCode(homeCurrencyCode),
-                    onSave = { money ->
-                        coroutineScope.launch {
-                            budgetRepository.setMonthlyBudget(money)
-                            monthlyBudget = money
-                            if (money != null) showHomeBudget = false
+            ShellGate.Shell ->
+                ShellNavDisplay(backStack = shellStack) { route ->
+                    when (route) {
+                        ShellRoute.Tabs -> {
+                            HomeTabBackHandler(selectedTab = selectedTab, onHome = { selectedTab = HomeNavTab.Home })
+                            // REQ-UI-2 R5: tabs are peers — a cross-fade in place, never a slide.
+                            AnimatedContent(
+                                targetState = selectedTab,
+                                transitionSpec = { motion.tabTransition() },
+                                label = "shellTabs",
+                            ) { tab ->
+                                // R9 backstop: the held outgoing tab is opaque even if a tab root is not.
+                                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                                    when (tab) {
+                                        HomeNavTab.Budget ->
+                                            features.eventBudget.EventsTab(
+                                                events = events,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                records = records,
+                                                spentByEvent = spentByEvent,
+                                                categoryNames = categoryNames,
+                                                initialSelectedEventId = homeSelectedEventId,
+                                                onAddTaggedExpense = { eventId ->
+                                                    quickLogLinkedEventId = eventId
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
+                                                onExpenseClick = { recordId ->
+                                                    homeSelectedRecordId = recordId
+                                                    selectedTab = HomeNavTab.Journal
+                                                },
+                                                homeCurrencySymbol = homeSymbol,
+                                                isLoading = eventsLoading,
+                                            )
+                                        HomeNavTab.Journal ->
+                                            features.history.JournalTab(
+                                                state = journalTabState,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                initialSelectedRowId = homeSelectedRecordId,
+                                                onEditRecord = { shellStack.open(ShellRoute.EditRecord(it)) },
+                                                categories = categories,
+                                                events = events,
+                                                debts = debts,
+                                                sharedCosts = sharedCosts,
+                                                homeCurrencySymbol = homeSymbol,
+                                                onOpenLinkedEvent = { eventId ->
+                                                    homeSelectedEventId = eventId
+                                                    selectedTab = HomeNavTab.Budget
+                                                },
+                                                onOpenSplit = { splitId ->
+                                                    sharedCostInitialViewingId = splitId
+                                                    sharedCostDeepLinkOrigin = HomeNavTab.Journal
+                                                    shellStack.open(ShellRoute.SharedCosts)
+                                                },
+                                                onOpenDebt = { debtId ->
+                                                    debtInitialSelectedRecordId = debtId
+                                                    debtDeepLinkOrigin = HomeNavTab.Journal
+                                                    shellStack.open(ShellRoute.Debt)
+                                                },
+                                            )
+                                        HomeNavTab.More ->
+                                            MoreFlow(
+                                                features = features,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                onDebtClick = { shellStack.open(ShellRoute.Debt) },
+                                                onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
+                                                onPinClick = { shellStack.open(ShellRoute.PinSetup) },
+                                                pinConfigured = pinConfigured,
+                                                initialDisplayName = userName.ifBlank { null },
+                                                onCurrencyChanged = { homeCurrencyCode = it.code },
+                                                onBudgetChanged = { monthlyBudget = it },
+                                                onDefaultCategoryChanged = { defaultCategoryId = it },
+                                                onThemeModeChanged = onThemeModeChanged,
+                                                onLanguageChanged = onLanguageChanged,
+                                                onLockNowClick = { unlocked = false },
+                                                onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
+                                            )
+                                        else ->
+                                            HomeShell(
+                                                state = homeState,
+                                                selectedTab = tab,
+                                                onTabSelected = onTabSelected,
+                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                onReportsClick = { shellStack.open(ShellRoute.Reports) },
+                                                onDebtClick = { shellStack.open(ShellRoute.Debt) },
+                                                onSplitClick = {
+                                                    sharedCostStartAtNewSplit = true
+                                                    shellStack.open(ShellRoute.SharedCosts)
+                                                },
+                                                onEventsClick = { onTabSelected(HomeNavTab.Budget) },
+                                                onLogFirstExpense = { shellStack.open(ShellRoute.QuickLog) },
+                                                onSetBudget = { shellStack.open(ShellRoute.HomeBudget) },
+                                                onCustomizeQuickAccess = { showQuickAccessPicker = true },
+                                                onNotificationsClick = { shellStack.open(ShellRoute.Notifications) },
+                                                visibleTiles = quickAccessVisible,
+                                                weekControl = homeWeekControl,
+                                                onRowClick = { row ->
+                                                    when (row.rowKind) {
+                                                        ProRowKind.SPLIT ->
+                                                            row.linkedId?.let {
+                                                                sharedCostInitialViewingId = it
+                                                                sharedCostDeepLinkOrigin = HomeNavTab.Home
+                                                                shellStack.open(ShellRoute.SharedCosts)
+                                                            }
+                                                        ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED ->
+                                                            row.linkedId?.let {
+                                                                debtInitialSelectedRecordId = it
+                                                                debtDeepLinkOrigin = HomeNavTab.Home
+                                                                shellStack.open(ShellRoute.Debt)
+                                                            }
+                                                        ProRowKind.EXPENSE, ProRowKind.INCOME -> {
+                                                            homeSelectedRecordId = row.id
+                                                            selectedTab = HomeNavTab.Journal
+                                                        }
+                                                    }
+                                                },
+                                                onActiveEventClick = { eventId ->
+                                                    homeSelectedEventId = eventId
+                                                    selectedTab = HomeNavTab.Budget
+                                                },
+                                            )
+                                    }
+                                }
+                            }
                         }
-                    },
-                    onBack = { showHomeBudget = false },
-                )
-            }
+                        ShellRoute.QuickLog ->
+                            features.logging.QuickLogFlow(
+                                onDismiss = {
+                                    shellStack.close(ShellRoute.QuickLog)
+                                    quickLogLinkedEventId = null
+                                    quickLogRecordedAtMillis = null
+                                },
+                                onSaved = onExpenseSaved,
+                                currencyCode = homeCurrencyCode,
+                                defaultCategoryId = defaultCategoryId,
+                                initialLinkedEventId = quickLogLinkedEventId,
+                                initialRecordedAtEpochMillis = quickLogRecordedAtMillis,
+                                homeCurrencySymbol = homeSymbol,
+                                defaultCategories = defaultCategoryChips,
+                                customCategories = customCategoryChips,
+                                categoryTypes = categoryTypeById,
+                                onAddCategory = { shellStack.open(ShellRoute.Categories) },
+                            )
+                        is ShellRoute.EditRecord ->
+                            features.logging.EditExpenseFlow(
+                                recordId = route.recordId,
+                                onDismiss = { shellStack.close(route) },
+                                onSaved = { shellStack.close(route) },
+                                homeCurrencySymbol = homeSymbol,
+                                defaultCategories = defaultCategoryChips,
+                                customCategories = customCategoryChips,
+                                categoryTypes = categoryTypeById,
+                                onAddCategory = { shellStack.open(ShellRoute.Categories) },
+                            )
+                        ShellRoute.Categories ->
+                            features.categories.CategoryListFlow(onBack = { shellStack.close(ShellRoute.Categories) })
+                        ShellRoute.SharedCosts ->
+                            features.sharedCost.SharedCostsOverlay(
+                                onDismiss = {
+                                    shellStack.close(ShellRoute.SharedCosts)
+                                    sharedCostInitialViewingId = null
+                                    sharedCostDeepLinkOrigin = null
+                                    sharedCostStartAtNewSplit = false
+                                },
+                                homeCurrencySymbol = homeSymbol,
+                                homeCurrencyCode = homeCurrencyCode,
+                                initialViewingId = sharedCostInitialViewingId,
+                                deepLinkBackLabel =
+                                    when (sharedCostDeepLinkOrigin) {
+                                        HomeNavTab.Journal ->
+                                            stringResource(SharedCostR.string.shared_back_journal)
+                                        HomeNavTab.Home ->
+                                            stringResource(SharedCostR.string.shared_back_home)
+                                        else -> null
+                                    },
+                                onDeepLinkBack =
+                                    sharedCostDeepLinkOrigin?.let {
+                                        {
+                                            shellStack.close(ShellRoute.SharedCosts)
+                                            sharedCostInitialViewingId = null
+                                            sharedCostDeepLinkOrigin = null
+                                        }
+                                    },
+                                startAtNewSplit = sharedCostStartAtNewSplit,
+                                preloadedSharedCosts = sharedCosts,
+                            )
+                        ShellRoute.Debt ->
+                            features.debt.DebtOverlay(
+                                onDismiss = {
+                                    shellStack.close(ShellRoute.Debt)
+                                    debtInitialSelectedRecordId = null
+                                    debtDeepLinkOrigin = null
+                                },
+                                homeCurrencySymbol = homeSymbol,
+                                initialSelectedRecordId = debtInitialSelectedRecordId,
+                                deepLinkBackLabel =
+                                    when (debtDeepLinkOrigin) {
+                                        HomeNavTab.Journal ->
+                                            stringResource(com.arduia.expense.feature.debt.R.string.debt_back_journal)
+                                        HomeNavTab.Home ->
+                                            stringResource(com.arduia.expense.feature.debt.R.string.debt_back_home)
+                                        else -> null
+                                    },
+                                onDeepLinkBack =
+                                    debtDeepLinkOrigin?.let {
+                                        {
+                                            shellStack.close(ShellRoute.Debt)
+                                            debtInitialSelectedRecordId = null
+                                            debtDeepLinkOrigin = null
+                                        }
+                                    },
+                            )
+                        ShellRoute.PinSetup ->
+                            features.auth.PinSetupFlow(
+                                onDismiss = {
+                                    shellStack.close(ShellRoute.PinSetup)
+                                    unlocked = true
+                                },
+                                onSaved = { actionToastMessage = pinSetupSuccessMessage },
+                                modifier = Modifier,
+                            )
+                        ShellRoute.Reports ->
+                            features.reports.ReportsFlow(
+                                onBack = { shellStack.close(ShellRoute.Reports) },
+                                empty = records.isEmpty(),
+                                onLogFirstExpense = {
+                                    shellStack.close(ShellRoute.Reports)
+                                    shellStack.open(ShellRoute.QuickLog)
+                                },
+                                homeCurrencySymbol = homeSymbol,
+                            )
+                        ShellRoute.HomeBudget ->
+                            MoreBudgetScreen(
+                                currentAmount = monthlyBudget?.let { AmountInput.formatMoney(it.amount.valueInCents) },
+                                homeCurrency = CurrencyCode(homeCurrencyCode),
+                                onSave = { money ->
+                                    coroutineScope.launch {
+                                        budgetRepository.setMonthlyBudget(money)
+                                        monthlyBudget = money
+                                        if (money != null) shellStack.close(ShellRoute.HomeBudget)
+                                    }
+                                },
+                                onBack = { shellStack.close(ShellRoute.HomeBudget) },
+                            )
+                        ShellRoute.Notifications ->
+                            NotificationsScreen(
+                                items = emptyList(),
+                                onBack = { shellStack.close(ShellRoute.Notifications) },
+                            )
+                    }
+                }
+        }
 
-            // The flag is kept while locked, so the user lands back on Notifications after unlocking.
-            if (isNotificationsOverlayVisible(showNotifications, pinConfigured, unlocked)) {
-                NotificationsScreen(
-                    items = emptyList(),
-                    onBack = { showNotifications = false },
-                )
-            }
-
-            ProBottomSheetHost(
-                visible = showQuickAccessPicker,
-                title = stringResource(R.string.quick_access_customize_title),
-                onClose = { showQuickAccessPicker = false },
-            ) {
-                QuickAccessPickerSheetContent(
-                    order = quickAccessVisible,
-                    onToggle = { tile ->
-                        val updated = QuickAccessOrder.toggle(quickAccessVisible, tile)
-                        quickAccessVisible = updated
-                        QuickAccessPrefs.save(context, updated)
-                    },
-                    onReorder = { from, to ->
-                        quickAccessVisible = QuickAccessOrder.move(quickAccessVisible, from, to)
-                    },
-                    onReorderFinished = { committed ->
-                        if (committed) {
-                            QuickAccessPrefs.save(context, quickAccessVisible)
-                        } else {
-                            quickAccessVisible = QuickAccessPrefs.load(context)
-                        }
-                    },
-                )
-            }
-
-            ProToastHost(
-                message = actionToastMessage,
-                onDismiss = { actionToastMessage = null },
-                bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
+        ProBottomSheetHost(
+            visible = showQuickAccessPicker,
+            title = stringResource(R.string.quick_access_customize_title),
+            onClose = { showQuickAccessPicker = false },
+        ) {
+            QuickAccessPickerSheetContent(
+                order = quickAccessVisible,
+                onToggle = { tile ->
+                    val updated = QuickAccessOrder.toggle(quickAccessVisible, tile)
+                    quickAccessVisible = updated
+                    QuickAccessPrefs.save(context, updated)
+                },
+                onReorder = { from, to ->
+                    quickAccessVisible = QuickAccessOrder.move(quickAccessVisible, from, to)
+                },
+                onReorderFinished = { committed ->
+                    if (committed) {
+                        QuickAccessPrefs.save(context, quickAccessVisible)
+                    } else {
+                        quickAccessVisible = QuickAccessPrefs.load(context)
+                    }
+                },
             )
         }
+
+        ProToastHost(
+            message = actionToastMessage,
+            onDismiss = { actionToastMessage = null },
+            bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
+        )
     }
 }
 

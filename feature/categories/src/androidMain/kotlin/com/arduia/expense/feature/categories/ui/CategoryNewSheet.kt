@@ -26,6 +26,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.RecordType
@@ -230,6 +233,7 @@ private fun CategoryIconTile(
     // regardless of which live category color is previewed (same rule as CategoryColorSwatch).
     val border = if (selected) colors.onSurface else colors.lineStrong
     val borderWidth = if (selected) 2.dp else 1.dp
+    val iconLabel = stringResource(R.string.categories_icon_label)
 
     Box(
         modifier =
@@ -238,7 +242,11 @@ private fun CategoryIconTile(
                 .clip(shape)
                 .border(BorderStroke(borderWidth, border), shape)
                 .background(background)
-                .proClickable(onClick = onClick, shape = shape),
+                .proClickable(onClick = onClick, shape = shape)
+                .semantics {
+                    contentDescription = optionLabel(iconId, iconLabel)
+                    this.selected = selected
+                },
         contentAlignment = Alignment.Center,
     ) {
         ProIcon(
@@ -259,6 +267,7 @@ private fun CategoryColorSwatch(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val swatch = colors.category(colorId).accent
+    val colorLabel = stringResource(R.string.categories_color_label)
 
     Box(
         modifier =
@@ -272,9 +281,19 @@ private fun CategoryColorSwatch(
                     } else {
                         Modifier
                     },
-                ).proClickable(onClick = onClick, shape = CircleShape),
+                ).proClickable(onClick = onClick, shape = CircleShape)
+                .semantics {
+                    contentDescription = optionLabel(colorId, colorLabel)
+                    this.selected = selected
+                },
     )
 }
+
+// Catalogue ids are lowercase words ("food", "light_blue"): read them as "Food icon".
+internal fun optionLabel(
+    id: String,
+    kind: String,
+): String = "${id.replace('_', ' ').replaceFirstChar { it.uppercase() }} ${kind.lowercase()}"
 
 @Preview(
     name = "Categories — new (duplicate)",

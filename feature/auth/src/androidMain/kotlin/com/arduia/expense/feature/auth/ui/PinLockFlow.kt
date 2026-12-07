@@ -39,6 +39,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -54,6 +55,7 @@ fun PinLockFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
     val pinAuthRepository: PinAuthRepository = koinInject()
     val verifyPin: VerifyPinUseCase = koinInject()
     val verifyRecoveryAnswer: VerifyRecoveryAnswerUseCase = koinInject()
@@ -193,6 +195,7 @@ fun PinLockFlow(
                     fromIndex = initialState.ordinal,
                     toIndex = targetState.ordinal,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "pinLockStep",

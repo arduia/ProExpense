@@ -23,7 +23,7 @@ were checked in the earlier stages they belong to, if those stages ran.
 2. **Build in plan order** (contracts and domain → storage → repository → ViewModel → UI →
    wiring). For each build-plan step: write the tests first, each traced to a requirement or case
    ID; implement to make them pass, following project patterns; run the narrowest meaningful check;
-   commit at the checkpoint with a why-focused message, updating `status.md` in the same commit.
+   commit at the checkpoint with a why-focused message and update the local `status.md` (never committed).
 3. **UI work.** The approved screen images are the target, and every `## Annotations` behaviour from
    stage 4 is binding: build it and give it a test traced to its annotation number. Reuse design-system components and tokens
    (no hardcoded styling; add a missing token first), add a `@Preview` for every distinct state of

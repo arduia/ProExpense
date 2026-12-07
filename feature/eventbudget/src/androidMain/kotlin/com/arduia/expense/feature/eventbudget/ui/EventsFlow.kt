@@ -30,6 +30,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
 
 @Composable
@@ -69,6 +70,7 @@ fun EventsFlow(
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
 
     var selectedEventId by remember { mutableStateOf(initialSelectedEventId) }
     var showCreate by remember { mutableStateOf(false) }
@@ -97,6 +99,7 @@ fun EventsFlow(
                     fromIndex = if (initialState == null) 0 else 1,
                     toIndex = if (targetState == null) 0 else 1,
                     reduceMotion = reduceMotion,
+                    rtl = rtl,
                 )
             },
             label = "eventsStep",

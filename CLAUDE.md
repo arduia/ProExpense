@@ -61,7 +61,8 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   branch per session. Open a pull request only when explicitly asked or after `approved` at the final manual audit.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and
   `implementation.md` (approved plan, decisions) in `docs/work/<branch-slug>--<session-id>/`,
-  committed on the branch. Start with `bash scripts/work-tracker.sh new`; resume with
+  **local only** — the folder is gitignored and never committed (pipeline audit documents, review
+  frames and prototype patches live there too). Start with `bash scripts/work-tracker.sh new`; resume with
   `bash scripts/work-tracker.sh show`. See `docs/work/README.md`.
 
 ## Common commands

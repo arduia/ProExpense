@@ -3,7 +3,6 @@ package com.arduia.expense.ui.more
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,29 +11,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.GlitchText
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.proBoundedRipple
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreProfileUi
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -223,13 +218,7 @@ fun MoreSettingRow(
                         // The whole row is the switch's target, so the Switch itself needs no 48dp
                         // floor and the row keeps its siblings' height (REQ-NOTIF-1 R3).
                         setting.kind == MoreSettingKind.Toggle ->
-                            Modifier.toggleable(
-                                value = setting.toggleOn,
-                                onValueChange = onToggle,
-                                role = Role.Switch,
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = proBoundedRipple(),
-                            )
+                            Modifier.proSwitchRow(checked = setting.toggleOn, onCheckedChange = onToggle)
                         else -> Modifier
                     },
                 ).proOptionRowPadding()
@@ -273,19 +262,7 @@ fun MoreSettingRow(
         }
         when (setting.kind) {
             MoreSettingKind.Toggle ->
-                Switch(
-                    checked = setting.toggleOn,
-                    onCheckedChange = null,
-                    enabled = setting.enabled,
-                    colors =
-                        SwitchDefaults.colors(
-                            checkedThumbColor = colors.onPrimaryWarm,
-                            checkedTrackColor = colors.primary,
-                            uncheckedThumbColor = colors.surface,
-                            uncheckedTrackColor = colors.lineStrong,
-                            uncheckedBorderColor = colors.lineStrong,
-                        ),
-                )
+                ProSwitch(checked = setting.toggleOn, enabled = setting.enabled)
             else -> {
                 if (setting.value != null && !stackValue) {
                     Text(

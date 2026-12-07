@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,7 +36,9 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderMenuButton
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -262,7 +262,7 @@ private fun SharedCostRecordAsTransactionRow(
     val typography = ProExpenseTheme.typography
 
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().proSwitchRow(checked = checked, onCheckedChange = onCheckedChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
@@ -278,17 +278,8 @@ private fun SharedCostRecordAsTransactionRow(
                 color = colors.onSurfaceMuted,
             )
         }
-        Switch(
+        ProSwitch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors =
-                SwitchDefaults.colors(
-                    checkedThumbColor = colors.onPrimaryWarm,
-                    checkedTrackColor = colors.primary,
-                    uncheckedThumbColor = colors.surface,
-                    uncheckedTrackColor = colors.lineStrong,
-                    uncheckedBorderColor = colors.lineStrong,
-                ),
         )
     }
 }
