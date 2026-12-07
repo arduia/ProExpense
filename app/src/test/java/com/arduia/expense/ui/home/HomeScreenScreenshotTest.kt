@@ -99,6 +99,68 @@ class HomeScreenScreenshotTest {
         }
     }
 
+    // REQ-HOME-2 A4 (C14): the dismissed invitation is a single line under the month total.
+    @Test
+    fun home_casual_dismissed() {
+        captureHome {
+            HomeShell(
+                state = previewHomeCasual.copy(budgetInviteDismissed = true),
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
+    fun home_casual_dismissed_dark() {
+        captureHome(darkTheme = true) {
+            HomeShell(
+                state = previewHomeCasual.copy(budgetInviteDismissed = true),
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    // Stage 4 stress contract: the card title wraps beside the × and the line wraps instead of truncating.
+    @Test
+    fun home_casual_font200() {
+        captureHome(fontScale = 2f) {
+            HomeShell(
+                state = previewHomeCasual,
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
+    fun home_casual_dismissed_rtl() {
+        captureHome(layoutDirection = LayoutDirection.Rtl) {
+            HomeShell(
+                state = previewHomeCasual.copy(budgetInviteDismissed = true),
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
+    @Test
+    fun home_casual_dismissed_font200() {
+        captureHome(fontScale = 2f) {
+            HomeShell(
+                state = previewHomeCasual.copy(budgetInviteDismissed = true),
+                selectedTab = HomeNavTab.Home,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+    }
+
     @Test
     fun home_budget() {
         captureHome {

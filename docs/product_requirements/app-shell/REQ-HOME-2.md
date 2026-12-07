@@ -126,6 +126,25 @@ that day in Journal. The rules R1–R12 above stay as they are unless a row belo
 | A1 | With no monthly budget set, Home shows only the month's spend and a **Set a monthly budget** card; no ring, safe-per-day or pace line appears. The card carries no badge or notification and can be ignored. |
 | A2 | **Monthly budget** takes one amount in the home currency (minor units, ≤ 999,999,999.99); Save is disabled at 0; clearing the amount and saving removes the budget and returns Home to A1. |
 
+### Dismissible budget invitation (feature enhancements)
+
+| ID | Requirement |
+|---|---|
+| A3 | The **Set a monthly budget** card (A1) shall carry a close (×) control at its top-right corner with an accessible name ("Dismiss"); the touch target is at least 48 dp. |
+| A4 | Tapping × shall hide the card and replace it with a **single-line** invitation under the month total — "+ Set a monthly budget" as a text action, no card, no button, body-size type. Tapping the line opens the same monthly-budget editor as the card's *Set budget* button. |
+| A5 | The dismissal shall persist on the device (survives restart) and is never synced or exported; it is not cleared when the budget is later set or removed — a user who removes the budget sees the single line, not the card. |
+| A6 | The card and the single line are shown only when Home is loaded, a month total is shown and the user has logged at least one entry; first run (no entries) shows neither (REQ-HOME-2 R4 first-run rule is unchanged). Setting a budget replaces either with the ring card (R1). |
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C13 | No budget, card not dismissed, entries exist | Card with title, body, *Set budget* and × | A1, A3 |
+| C14 | Tap × on the card | Card gone; single line "+ Set a monthly budget" under the total; week chart moves up | A4 |
+| C15 | Tap the single line | Monthly-budget editor opens | A4 |
+| C16 | Dismiss, restart the app | Single line shown, card not | A5 |
+| C17 | Dismissed, then a budget is set | Ring card replaces the line | A6, R1 |
+| C18 | Dismissed, then the budget is cleared (A2) | Single line shown again, not the card | A5 |
+| C19 | First run, no entries | Neither card nor line | A6 |
+
 ## Open questions
 
 - **Q1 Safe-per-day formula.** Proposed: (budget − spent) ÷ days after today. Alternative: include today and re-spread. Does an over-pace *today* lower tomorrow's safe amount? Proposed default: yes, it is recomputed live from "left ÷ days remaining".
