@@ -29,7 +29,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **iOS compatibility** — every KMP module must declare `iosArm64()` + `iosSimulatorArm64()`;
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
-- **PR review report** — every PR gets one private Claude artifact (`PR review — #<n> <branch>`,
+- **PR review report** — every PR gets one private Claude artifact (`#<n> PR Report: <branch>`,
   AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
   concerns for the fix, every changed file), **changed screens** (each created/updated/removed
   screenshot baseline with a short description and before → after) and **test cases** (one row per
@@ -49,6 +49,11 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   blocker): no "should I continue?", no to-do hand-backs, long commands awaited in the background,
   gate read from the command's own exit code (`RC=$?` before any pipe), push only after `RC=0`
   (AGENTS.md "Run to completion"; `pipeline` skill).
+- **State verification** — for UI whose data changes on a user action, the plan lists a state
+  matrix (every state with its condition, every transition with its forbidden intermediate states);
+  each transition gets a test that records every in-between state, so an empty state never flashes
+  between a filter/selection change and the new data. Proven before push (AGENTS.md Step 6 item 7,
+  Testing Contract rule 10, tracker gate 6.1).
 - **Workflow status follows completed changes** — the reply that completes a fix or update (a small fix,
   a review comment, an enhancement) shows the Workflow status for *that* change; intermediate,
   answer-only or partial-step replies omit it: the command run,

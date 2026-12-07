@@ -1,0 +1,158 @@
+{
+  "title": "Workflow: state verification, clearer pipeline audits and the PR Report title",
+  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is. Finally, the PR review artifact is now titled '#<n> PR Report: <branch>' ('PR Report: <branch> (no PR yet)' before the PR exists). An artifact published under the old 'PR review — …' title is found and renamed on its next republish. The Workflow status PR line now names the target branch and the source branch. In the Requirement Audit template, section 1 becomes 'Description': a plain-words description written by the agent, with the original request kept as a small italic reference line. Section 2, 'Where it lives', becomes 'Impact areas': a table with one row each for service/module, screens, existing requirements, shared components and data, where every cell holds a bullet list. The review page styles lists inside cells so the bullets line up with the row label. The 'Run:' header line is dropped from the Requirement Audit; the size moves next to the classification and the requirement ID into section 4, where the review page reads it for its title. The stage 3 review is split into two pages, still approved by one decision. The Technical Solution Audit covers the implementation: a one-line solution per requirement, a new-dependency audit (stability, community, security, market feedback) only when a library or SDK is added, options, engineering trade-offs moved ahead of the class diagram, design, schema, shared components, impact, and a bullet test plan by area with a flagged list of what cannot be tested in-session. The UI/UX Design Audit is the product design for a non-technical reader: deviations; one block per new or updated screen, where each state's mockup sits beside its outcomes (when it shows, each action and where it leads, what shows while it settles, what it affects, what must never show, undo); a short navigation overview; and suggestions and alternatives. It ends with the single stage 3 decision. 'Part A'/'Part B' are gone. Audit documents and the pipeline review artifact are no longer deleted at intermediate gates: one artifact is republished at each gate, and both are deleted only at cleanup, after the final approval or once the last PR of the intended changes is merged.",
+  "impact": [
+    "Every agent following AGENTS.md (Claude Code and Cursor) must write a state matrix and transition tests for UI changes from the next change on; this adds test work to filter, selection and paging screens.",
+    "Tracker folders created on or after 2026-12-07 need gate row 6.1; changes with no UI mark it ⏭️ with a reason. Older folders are exempt.",
+    "Only the workflow changes here. The Journal empty-state flash that prompted it is still in the app and needs its own fix."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "docs/work README / gate rows",
+        "scenario": "New trackers carry the state-verification gate row 6.1",
+        "summary": "A new status.md has row 6.1; check fails when a folder created on or after 2026-12-07 lacks it, and allows the missing row in an older folder.",
+        "tests": [
+          "StateVerificationGateTest.test_newStatus_hasTheStateVerificationRow",
+          "StateVerificationGateTest.test_check_fails_whenANewFolderLacksTheStateVerificationRow",
+          "StateVerificationGateTest.test_check_allowsTheMissingRow_inAFolderCreatedBeforeTheGateExisted"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "docs/work README / local folders",
+        "scenario": "Session folders stay local (regression after the test refactor)",
+        "summary": "The existing local-folder tests still pass after their setup moved into a shared base class.",
+        "tests": [
+          "LocalSessionFolderTest.test_newSessionFolder_isIgnoredByGit",
+          "LocalSessionFolderTest.test_check_passesTheTrackedGuard_forALocalFolder",
+          "LocalSessionFolderTest.test_check_fails_whenTheSessionFolderIsCommitted"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pipeline skill / Review artifact",
+        "scenario": "Review page tabs are named after their gate",
+        "summary": "The audit documents are collected in gate order and labelled Requirement Audit, Technical Solution Audit, UI/UX Design Audit and PR Report.",
+        "tests": [
+          "CollectTest.test_audit_documents_are_collected_in_gate_order",
+          "CollectTest.test_tabs_are_named_after_their_gate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "AGENTS.md Step 7.2 / item 5",
+        "scenario": "The report artifact is titled '#<n> PR Report: <branch>'",
+        "summary": "artifact_title gives 'PR Report: <branch> (no PR yet)' without a PR and '#<n> PR Report: <branch>' with a PR URL.",
+        "tests": [
+          "ArtifactTitleTest.test_before_and_after_the_pr_exists"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pipeline skill / Review artifact",
+        "scenario": "Review page title still finds the requirement ID without the Run: line",
+        "summary": "The ID is read from the bold '**Requirement:** `REQ-…`' line in section 4 as well as the older plain form.",
+        "tests": [
+          "TitleTest.test_requirement_id_is_read_from_the_documents",
+          "TitleTest.test_requirement_id_is_read_from_the_requirement_section"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check Step 3 (state matrix), Step 4, Step 6 item 7, Testing Contract rule 10, the G5 bullet and the State verification close-out line. Is the scope rule ('a screen whose data changes on a user action') clear enough to apply consistently?",
+      "impact": [
+        "Every UI change from now on needs a state matrix and transition tests before push. Cursor follows the same file."
+      ],
+      "resolved": [
+        "Rule 10's recipe used `backgroundScope`, which the project's coroutines-test 1.6.4 lacks (it was added in 1.7). It now uses `launch(UnconfinedTestDispatcher(testScheduler))` plus `job.cancel()`. That form compiled and passed in a throwaway :feature:history commonTest run, which was then deleted."
+      ]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/compose-product-auditor/SKILL.md": {
+      "impact": [
+        "Both auditor modes now ask for the state matrix and flag a state model that clears the list before the new result is ready."
+      ]
+    },
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "The cross-cutting checks are now three (navigation, shared components, state matrix), and the matrix is always part of a UI requirement's Required verification."
+    },
+    ".agents/skills/pipeline/references/stage-2-screen-design.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/templates/audit-final.md": {},
+    ".agents/skills/pipeline/templates/requirement.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {},
+    ".agents/skills/pipeline/templates/verification.md": {},
+    "docs/feature_delivery_pipeline.md": {},
+    "docs/work/_templates/status.md": {},
+    "scripts/work-tracker.sh": {
+      "critical": true,
+      "review": "Gate 6.1 is added to GATES with GATE_SINCE 2026-12-07, so trackers created earlier are exempt. Any tracker created today before this merge (e.g. on another branch from the old template) will fail check until it adds the row.",
+      "resolved": [
+        "A tracker created on 2026-12-07 from the old template failed `check` for the missing 6.1 row. Gate 6.1 is now required from 2026-12-08, after the template carries the row, so trackers started earlier are exempt; StateVerificationGateTest covers both dates."
+      ]
+    },
+    "scripts/tests/test_work_tracker.py": {},
+    ".agents/skills/pipeline/templates/audit-stage-1.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    "scripts/tests/test_pipeline_review.py": {},
+    "scripts/pipeline-review.py": {
+      "impact": [
+        "Pipeline review artifacts that are already published keep the old tab names until they are rebuilt.",
+        "Runs at stage 3 now publish four tabs. A run already waiting at stage 3 with the old single audit-stage-3.md still builds; its mockups simply stay on the technical page."
+      ],
+      "resolved": [
+        "Dropping the Run: line removed the only place the review page found the requirement ID for its title. The ID now sits in section 4 as **Requirement:** `REQ-…`, and the pattern accepts the bold form. A new test proves it.",
+        "The final tab name \"PR Report\" could be confused with the separate #<n> PR Report artifact. The requester reviewed it and decided to keep the name, and to keep the Run line and headings of the stage 3 technical and final audits unchanged."
+      ]
+    },
+    "scripts/pr-review-sheet.py": {
+      "impact": [
+        "Every agent's next publish uses the new title. Old 'PR review — …' artifacts are renamed through the older-title lookup in AGENTS.md Step 7.2 item 5, so a PR never ends up with two reports."
+      ]
+    },
+    "scripts/tests/test_pr_review_sheet.py": {},
+    "docs/pr-reviews/README.md": {},
+    ".agents/skills/pipeline/references/default-workflow-fit.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {},
+    ".agents/skills/pipeline/references/stage-1-requirement.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {
+      "critical": true,
+      "review": "New page: check it reads for a non-technical reviewer, and that the single stage 3 decision at its end clearly covers both pages."
+    },
+    ".agents/skills/design-spec-refinement/SKILL.md": {}
+  }
+}

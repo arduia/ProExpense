@@ -147,8 +147,8 @@ def artifact_title(branch, pr_url=None):
     """One artifact per PR: "#<n> <branch>" once the PR exists, "(no PR yet)" before."""
     match = re.search(r"/pull/(\d+)", pr_url or "")
     if match:
-        return f"PR review — #{match.group(1)} {branch}"
-    return f"PR review — {branch} (no PR yet)"
+        return f"#{match.group(1)} PR Report: {branch}"
+    return f"PR Report: {branch} (no PR yet)"
 
 
 def is_text(value):
@@ -1178,7 +1178,7 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
         "files": file_rows,
     }
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
-    title = f"PR review — {meta['branch']}".replace("&", "&amp;").replace("<", "&lt;")
+    title = f"PR Report: {meta['branch']}".replace("&", "&amp;").replace("<", "&lt;")
     page_path.write_text(PAGE_TEMPLATE.replace("__TITLE__", title).replace("__DATA__", payload), encoding="utf-8")
 
 

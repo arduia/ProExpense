@@ -25,7 +25,9 @@ feature. It has seven stages:
 - Stages 5–6 (implementation, verification) are always automatic and **loop**: verification
   findings go back to implementation, and the pair repeats until verification is green.
 - Stage 7 is a **manual audit** of the working feature; once approved, the working tracking is
-  deleted.
+  deleted. Nothing is deleted before that: audit documents and the review artifact stay through
+  every gate, and when the intended changes ship in more than one PR they stay until the last one is
+  merged.
 
 The work tracker (`docs/work/<branch-slug>--<session-id>/`) is **temporary and local**: it runs the
 process, is gitignored and never committed, and is deleted locally at the end. Three things are **permanent** and kept for later reference: the
@@ -105,7 +107,7 @@ impact, assumptions & sources, open questions with defaults. The design sample a
 recommendation, a **screen map** (every user-visible requirement → its screen, per option), and the
 design-system delta.
 
-**Audit document** (`audit-stage-1.md`): request → interpretation; where it lives; change summary;
+**Audit document** (`audit-stage-1.md`): description (the agent's own reading; original request as a small reference line); impact areas; change summary;
 the requirement (or summary); the design sample — options with embedded images, trade-offs,
 recommendation, screen map; design-system delta; assumptions and open questions; impact and the
 stage 3 recommendation; decision — approve the requirement **and pick an option**, or request
@@ -134,8 +136,8 @@ technical solution.
 | | |
 |---|---|
 | **IN** | The approved requirement and the approved design option (stage 1 canvas and images) |
-| **OUT** | The canvas extended with every state (both themes); images fetched into the session; draft screen specs in `design-system-spec/screens/`; the mockup report, presented in Part B of the stage 3 review |
-| **Gate** | **None.** Any **deviation** from the approved sample (layout direction or flow, a screen added or removed, a case outcome that differs, a requirement the design can no longer meet) is listed first in Part B at stage 3. Skipped with the stage 1 sample when there is no UI/UX impact (§2.1). |
+| **OUT** | The canvas extended with every state (both themes); images fetched into the session; draft screen specs in `design-system-spec/screens/`; the mockup report, presented in the UI/UX Design Audit at the stage 3 review |
+| **Gate** | **None.** Any **deviation** from the approved sample (layout direction or flow, a screen added or removed, a case outcome that differs, a requirement the design can no longer meet) is listed first in the UI/UX Design Audit at stage 3. Skipped with the stage 1 sample when there is no UI/UX impact (§2.1). |
 
 A deviation that changes a requirement loops back to stage 1 (§4) before stage 3. Polish inside the
 approved direction — states added, spacing, copy — is not a deviation.
@@ -150,8 +152,9 @@ that fits the codebase, compare it with realistic alternatives, and have it revi
 code is written**, so side effects and costly rework are caught at design time. The review is for
 **engineering alignment**: the planned technical design, the **class relationships** (Mermaid class
 diagram), the **database schema** and migration (Mermaid ER diagram + column table), and every
-decision that needs an **engineering trade-off**. It also carries stage 2's **mockups**
-(Part B); the approval covers the technical solution **and** the mockups, and a mockup change asked
+decision that needs an **engineering trade-off**. Stage 2's **mockups** are reviewed beside it on a
+second page, the **UI/UX Design Audit**; one approval covers the technical solution **and** the UI/UX
+design, so the run stops only once at stage 3, and a mockup change asked
 for there is made in stage 2 and presented again. A small change with UI/UX impact gets a **light
 review** (a short technical note instead of options for every decision) so the mockups are always
 approved before code.
@@ -252,24 +255,36 @@ The technical design document contains (in addition to a header with ID, service
 
 #### Audit document (what the requester sees when stage 3 is gated)
 
-When no bypass was given, the agent writes `docs/work/<session>/audit-stage-3.md` and stops. Contents,
-in this order:
+When no bypass was given, the agent writes two documents in the session folder and stops at **one**
+approval for both:
 
-1. **Requirement → solution** — the approved requirement IDs and screens, and the one-paragraph
-   summary of the solution.
-2. **Options and recommendation** — a comparison table of the alternatives against the criteria,
+**`audit-stage-3.md` — Technical Solution Audit** (the technical challenges and how the implementation
+solves them), in this order:
+
+1. **Solution per requirement** — a short summary, and for a wider or new change one line per
+   requirement: what is done and where it lives (module, storage, component).
+2. **New dependencies** — only when a new library or SDK is needed: stability, community support,
+   security and market feedback for each; otherwise one line saying no new dependency.
+3. **Options and recommendation** — a comparison table of the alternatives against the criteria,
    the recommended option, and why the others were rejected.
-3. **Chosen design** — module impact, contracts, data and migration, logic placement and UI
-   architecture, at a readable level (full detail lives in the technical design document).
-4. **Impact and side effects** — what else changes or could regress, with evidence from the caller
+4. **Engineering trade-offs** — one row per decision that needs alignment.
+5. **Planned technical design** — module impact, contracts, logic placement, UI architecture and
+   state model, at a readable level (full detail lives in the technical design document).
+6. **Class relationships** and 7. **Database schema** — Mermaid diagrams, column table, migration.
+8. **Shared components** — reuse, extract or new, per UI role.
+9. **Impact and side effects** — what else changes or could regress, with evidence from the caller
    search, and how each is protected.
-5. **Build plan** — the ordered steps and approximate size (files, phases).
-6. **Test plan** — how each requirement and case will be verified.
-7. **Risks, assumptions and open questions**, with proposed defaults.
-8. **Mockup design (Part B)** — deviations from the approved sample, every screen and state in both
-   themes, design-system delta, auditor verdict, design open questions.
-9. **Decision requested** — *approve the solution and the mockups*, *approve a different option*,
-   or *changes requested* (to the solution or the mockups).
+10. **Build plan and test plan** — the ordered steps and size; the planned test scenarios as short
+    bullets by area, and a flagged list of what cannot be tested in-session with the manual check.
+11. **Risks, assumptions and technical open questions**, with proposed defaults.
+
+**`audit-stage-3-design.md` — UI/UX Design Audit** (the product design, for a non-technical reader):
+deviations from the approved sample; one block per new or updated screen — its mockups in every state
+and both themes, with its states, actions, transitions and what each affects right beside the design,
+so the outcome is seen at a glance; a short navigation overview; suggestions and alternatives; design-system
+delta, auditor verdict and design open questions; then the **decision requested** for stage 3 —
+*approve the technical solution and the UI/UX design*, *approve a different option*, or *changes
+requested* (on either page).
 
 On approval, `status.md` records stage 3 as ✅ with the chosen option and the approval reference, and
 implementation starts from the approved design. On changes requested, the agent revises the design
@@ -389,6 +404,10 @@ and causes no regression — not merely that it compiles.
    screenshots of every designed state against the approved screen images, side by side. Check sibling sizes in repeated
    components and edge affordances on scrollable rows. Run the `compose-product-auditor`
    post-implementation pass on the rendered screens.
+   **State verification:** prove every row of the technical design's state matrix — each settled
+   state from its condition, and each transition by a test that records every intermediate state
+   and finds no forbidden one (no empty or "no results" state before the new data has settled) —
+   and exercise the transitions on the rendered screen during the auditor pass.
 4. **Regression check.** Run the tests of every module and screen listed in the technical design's
    impact analysis, and confirm that the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
@@ -446,7 +465,7 @@ approval, and leave only the durable documents behind.
    requirement and technical design status → `✅ Implemented`; requirements, cases, screen specs
    and the **technical design** match what was actually built (fold in the deviations logged in
    `implementation.md`, and note the final option chosen); promote anything durable that lives only
-   in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR review — <branch> (no PR yet)`, since PRs are opened by hand (`PR review — #<n> <branch>` only if a PR is already open),
+   in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open),
    and give its link in the session. Write `audit-final.md`; its "How to review" names the report
    by title (the link is never committed).
 2. **Manual audit (gate).** A human reviews the working feature; the agent never self-approves. Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
@@ -454,9 +473,11 @@ approval, and leave only the durable documents behind.
    evidence, deviations, any escalated or waived items, and how to review the change. The requester approves the working feature
    or requests changes (loop-back to the affected stage, §4); after the fix is pushed the report is
    rebuilt and republished before the audit is presented again.
-3. **Cleanup (auto, after approval).** Run the default close-out (Step 7.5): set `state: done` in
+3. **Cleanup (auto, after approval; with more than one PR for the intended changes, after the last
+   is merged).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it. Then delete the session tracking folder locally (it was never committed, so neither the PR's
+   it. Then delete the pipeline review artifact and the session tracking folder (audit documents
+   included) locally (it was never committed, so neither the PR's
    diff nor its notes list it) and push any remaining commits.
 4. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` and republish it to
    the same artifact, then report the block in the final message; its **PR review report** line
@@ -549,7 +570,7 @@ Rules:
   asked about**: the agent applies its best remaining approach (workaround, narrowest safe fallback
   or a proposed waiver), logs it in the Decision log and flags it at the manual audit. Only a
   failure that makes the feature unsafe to ship is a hard blocker.
-- **UX description at stage 3.** With UI/UX impact the technical design and `audit-stage-3.md` §5b
+- **UX description at stage 3.** With UI/UX impact the technical design and the UI/UX Design Audit (`audit-stage-3-design.md`)
   describe the interaction in detail (every action, inert areas, feedback, states, non-gesture
   alternatives, back and exit, accidental-action check) so the requester approves behaviour before build.
 - **Approval keyword.** The run passes a gate (stage 1, stage 3, manual audit) only after the
@@ -576,6 +597,14 @@ Rules:
   shared-component tables; stage 5 builds only through shared components (a pattern needed a second
   time is extracted to `ui/design/` first) and tests each navigation row; stage 6 proves every row
   and measures every shared role equal across screens.
+- **The state matrix is checked at every stage that touches UI:** stage 2 designs every state and
+  lists each transition a user action triggers (filter, select, search, clear, page or week swipe,
+  add, delete) with its in-between state; stage 3 states the technical design's state matrix — each
+  state with its condition, each transition with its forbidden intermediate states and the state
+  model that rules them out; stage 5 tests each transition by recording every intermediate state
+  (`AGENTS.md` Testing Contract rule 10); stage 6 proves every row (`AGENTS.md` Step 6 item 7). The
+  rule every transition holds: an empty, error or "no results" state appears only once the data for
+  the current query has settled as empty — a settled screenshot cannot catch the flash in between.
 - The agent stops and reports (even under `audit: none`) only for a **hard blocker**: the request
   conflicts with a "never violate" product constraint, contradicts an approved requirement, or has no
   answer in any source and a wrong guess would be costly to reverse (data model, security, money
@@ -588,21 +617,24 @@ Rules:
 ## 4. Gate protocol and loop-back
 
 **At a gated stage (1, 3 and the final approval):**
-1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`)
+1. Write the stage's **audit document** (`audit-stage-1.md`, `audit-stage-3.md` + `audit-stage-3-design.md`, `audit-final.md`)
    into the local session folder — it is **never committed**. Commit and **push** the stage's
    permanent artifacts (requirement, specs, images, technical design); documentation-only commits
    are always safe to push.
 2. Set the stage's row in `status.md` to `⏸ awaiting approval` with the document path.
 2a. **Publish the review artifact** — the audit documents of the run rendered as one private Claude
-   artifact page (`scripts/pipeline-review.py`, the same method as the PR review report). It is for
-   presentation only: its link is given in the session (never committed) and it is **deleted after
-   approval**. The committed requirement, specs, images and technical design, and the Design canvas,
+   artifact page (`scripts/pipeline-review.py`, the same method as the PR review report), one tab per
+   gate: **Requirement Audit**, **Technical Solution Audit** and **UI/UX Design Audit** (stage 3, one approval) and
+   **PR Report**. It is for
+   presentation only: its link is given in the session (never committed). It is **kept through every
+   gate** — each gate republishes it with its tab added — and deleted only at cleanup, after the final
+   approval (or once the last PR of the intended changes is merged). The committed requirement, specs, images and technical design, and the Design canvas,
    are the record kept for the next stages and for documentation; the audit documents stay local.
 3. End the turn with a short summary that points to the review artifact and the audit document (an interim **pipeline
    status**: the stage table and the pending decision — not the full Workflow status block): what was produced, key
    decisions, assumptions, open questions, and the decision requested.
-4. Approval from the requester → row becomes ✅ with the approval reference, the review artifact is
-   deleted; the next stage starts.
+4. Approval from the requester → row becomes ✅ with the approval reference; the review artifact and
+   the audit document are kept; the next stage starts.
    Changes requested → revise, re-commit, present again. **Gate 3 also asks the implementation
    model**, and is the last time the run asks for anything before the manual audit (§3).
 
@@ -624,15 +656,15 @@ is closed and there is nothing to resume.
 
 Details of each document live in its stage section; this table is the index.
 
-| Stage | Artifact | Location | Fate at cleanup |
+| Stage | Artifact | Location | Fate at cleanup (never earlier) |
 |-------|----------|----------|-----------------|
 | 1 | Business requirement | Requirement store (`REQ-<SERVICE>-<n>`, location set by the `pipeline` skill) + `index.md` | **Kept** — status `✅ Implemented` |
 | 1 | `audit-stage-1.md` | session folder | Deleted |
 | 2, 4 | Screen specs (annotations added in stage 4) | `design-system-spec/screens/` (+ screens index) | **Kept** — names the Design canvas (title only; no link in the public repo) |
 | 2, 4 | Screen images (states; stress and annotated images from stage 4) | `design-system-spec/screenshots/screens/` (draft in `design/` in the session folder) | **Kept** (final images only, promoted at the end of stage 4) |
-| 2, 4 | `design/design-report.md` | session folder (mockups in `audit-stage-3.md`, detail in `audit-final.md`) | Deleted |
+| 2, 4 | `design/design-report.md` | session folder (mockups in `audit-stage-3-design.md`, detail in `audit-final.md`) | Deleted |
 | 3 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + `index.md` | **Kept** — updated to as-built at stage 7, status `✅ Implemented` |
-| 3 | `audit-stage-3.md` | session folder | Deleted |
+| 3 | `audit-stage-3.md`, `audit-stage-3-design.md` | session folder | Deleted |
 | 5 | Code, tests, `@Preview`s, Roborazzi baselines | the modules / `app/src/test/screenshots/` | **Kept** |
 | 5 | `implementation.md` | session folder | Deleted |
 | 6 | `verification.md` | session folder (§6) | Deleted — evidence summarised in the final message |
@@ -666,6 +698,7 @@ un-audited.
 | Escalations | Failures that hit 5 rounds: attempts, evidence, the suggestion requested, and the reply |
 | Commands | Each command run and its outcome (`verifyAll`, Roborazzi, iOS compat) |
 | UI audits | `compose-product-auditor` verdict; screenshot-vs-approved-design comparison result |
+| State matrix | Each state → condition → preview/baseline; each transition → forbidden intermediate states → test that records every state → result |
 | Deviations | Differences from the technical design and why |
 | Findings | Issues found, fix commit, re-verification evidence |
 

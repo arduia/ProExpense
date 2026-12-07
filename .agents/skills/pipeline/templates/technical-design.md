@@ -7,6 +7,20 @@
 
 <Requirement IDs and screens covered. Explicitly not covered: …>
 
+## Solution per requirement
+
+*Wider or new change: one line per requirement. Copied into the Technical Solution Audit.*
+
+| Requirement | Solution | Where (module · storage · component) |
+|-------------|----------|---------------------------------------|
+
+## New dependencies
+
+*Only when a new library or SDK is needed; otherwise "No new dependency — existing <libraries> cover it."*
+
+| Dependency · version | Why it is needed | Stability | Community support | Security | Market feedback |
+|----------------------|------------------|-----------|-------------------|----------|-----------------|
+
 ## Current state
 
 <As-is code relevant to the change, with file paths.>
@@ -93,6 +107,20 @@ the interaction can be approved before anything is built.*
 - **Back and exit:** <what on-screen back, system back and outside-tap do, and whether changes are saved>
 - **Accidental-action check:** <for each action: the worst a stray tap or drag can do, and the guard>
 
+## State matrix
+
+*Required with UI/UX impact. Every state each touched screen can show, and every transition a user
+action triggers. An empty, error or "no results" state appears only once the data for the current
+query has settled as empty.*
+
+| Screen | State | Condition (from the UI state model) |
+|--------|-------|-------------------------------------|
+
+| Screen | Before | Trigger | Allowed while settling | After | Forbidden intermediate states | Test |
+|--------|--------|---------|------------------------|-------|-------------------------------|------|
+
+How the state model rules out the forbidden states: <e.g. keep the previous result until the new one arrives; "empty" derived from a settled result, not from an empty list that is also the loading value>
+
 ## Navigation stack
 
 | Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
@@ -128,6 +156,8 @@ Root rule: tab → Home → exit. PIN lock: <what covers what>.
 | Requirement / case / Required-verification item | Test type | Location |
 |--------------------------------------------------|-----------|----------|
 | | | |
+
+**Cannot test in-session:** <area or scenario — why — manual check proposed>, or "none".
 
 ## Risks and mitigations
 

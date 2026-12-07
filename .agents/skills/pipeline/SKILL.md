@@ -37,7 +37,7 @@ fixes, tiny edits or docs changes — run the default workflow directly.
 | Business requirement | `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
 | Screen designs | the feature's Design canvas (named by title, never linked in the repo); specs `design-system-spec/screens/`, images `design-system-spec/screenshots/screens/` | **Permanent** |
 | Technical design | `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` + the service's `index.md` | **Permanent** |
-| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary and local** — gitignored, never committed; deleted locally at cleanup |
+| Tracker and audit documents | `docs/work/<branch-slug>--<session-id>/` (`status.md`, `implementation.md`, `verification.md`, `audit-*.md`, `design/`; `implementation.md` holds the Decision log) | **Temporary and local** — gitignored, never committed; kept through every gate and deleted locally only at cleanup (after the final approval, or once the last PR of the intended changes is merged) |
 
 The requirement location is the only place it is defined; change it here if the project picks a
 different folder. Templates for every document are in [`templates/`](templates/).
@@ -115,15 +115,17 @@ it), commit and **push** the stage's permanent documents (requirement, specs, te
 `status.md` to `⏸ awaiting approval`, **publish the review artifact** (below), and end the turn with
 a short **pipeline status** — the stage table, the pending decision, the review artifact's link and
 the Design canvas link — not the full Workflow status block. Approval → ✅ with the approval
-reference, **delete the review artifact**, next stage. Changes requested → revise, re-commit the
+reference, **keep the review artifact** (the next gate republishes it with its tab added), next stage. Changes requested → revise, re-commit the
 permanent documents, rebuild and republish, present again.
 
 **Review artifact — presentation only** (the same method as the PR review report, AGENTS.md
 Step 7.2). The requester reviews a gate from one private Claude artifact page:
 
 1. Build it: `python3 scripts/pipeline-review.py` (session folder defaults to the branch's latest;
-   `--session docs/work/<folder>` to choose). It renders every audit document of the run as a tab,
-   the current gate open first, with the design images it embeds, into
+   `--session docs/work/<folder>` to choose). It renders every audit document of the run as a tab —
+   **Requirement Audit** (stage 1), **Technical Solution Audit** and **UI/UX Design Audit** (stage 3 — two
+   pages, one approval) and **PR Report**
+   (the final manual audit) — the current gate open first, with the design images it embeds, into
    `build/pipeline-reviews/<branch-slug>/` (gitignored). It fails on a missing or remote image or a
    claude.ai link in a committed document — fix the documents, never the output.
 2. Publish with the claude-artifacts tools, one artifact per run, titled as the script prints
@@ -132,10 +134,15 @@ Step 7.2). The requester reviews a gate from one private Claude artifact page:
    lists (`index.html` and each `design/…` image); found → republish with its `slug`,
    `base_version` from `get_artifact`, the same files, `mode: "replace"`.
 3. Give its URL in the session message, beside the Design canvas link. Neither link is committed.
-4. **After approval, delete it** with `delete_artifact`. It only presents the gate: the permanent
-   record is the committed requirement, the screen specs and images and the technical design (the
-   audit document stays local), and the **Design canvas is kept** — it is the design source for the next stages.
-   The next gate publishes a fresh review artifact.
+4. **Keep it until cleanup — never delete it at an intermediate gate.** One artifact serves the whole
+   run: each gate republishes it, so earlier tabs (the approved requirement, the approved stage 3
+   pages) stay readable beside the current one. It and the local audit documents are deleted only
+   at **cleanup** (`references/stage-7-working-feature.md`): after the final approval, or — when the
+   intended changes ship in more than one PR — once the last of those PRs is merged. Delete it then
+   with `delete_artifact` (the server asks the requester to confirm; declined or unavailable → name
+   it as stale in the final message). The permanent record is still the committed requirement, the
+   screen specs and images and the technical design, and the **Design canvas is kept** — it is the
+   design source for the next stages.
 
 The artifact tools (publish, read, delete) are pre-approved in `.claude/settings.json`. An agent
 without them (e.g. Cursor) builds the folder, tells the requester to open its `index.html` locally,
@@ -171,7 +178,7 @@ stops a run once stage 3 is approved — see "No interruptions after stage 3".
 - **Final gate unlocks the PR.** The stage 7 manual audit is the last pause. Once the requester says
   `approve`/`approved` there, the agent in the same run does the cleanup, rebuilds the PR review
   report, **opens the PR against `refactor/v2-migration`** (short description, no claude.ai links) and
-  republishes the report as `PR review — #<n> <branch>`, then ends with the Workflow status block.
+  republishes the report as `#<n> PR Report: <branch>`, then ends with the Workflow status block.
   Without that keyword no PR is opened. A PR is also opened when the requester asks for it
   explicitly in their own words.
 
@@ -257,9 +264,9 @@ none. Later stages may add checks, never remove one. Stage 6 must prove every it
 when every item is ✅ or an escalated item carries the agent's recorded fallback, shown to the
 requester at the manual audit as a proposed waiver (never self-waived silently).
 
-## Navigation and shared components (cross-cutting checks)
+## Navigation, shared components and states (cross-cutting checks)
 
-Two properties are checked at every stage that touches them, because they were once found only by
+Three properties are checked at every stage that touches them, because they were once found only by
 the requester at the end:
 
 - **Navigation stack.** Every screen in the feature has a stated place in the stack: where it is
@@ -272,6 +279,16 @@ the requester at the end:
   Stage 2 inventories them, stage 3 lists each one as reuse, extract-to-`ui/design` or new, stage 5
   builds only through them, stage 6 proves the same role measures the same across screens. A
   pattern hand-built a second time is extracted first.
+- **State matrix.** Every screen in the feature lists each state it can show with the condition that
+  produces it, and each transition a user action triggers (filter, select, search, clear, page or
+  week swipe, add, delete, undo) with the states allowed while it settles and the **forbidden
+  intermediate states**. The rule every transition holds: an empty, error or "no results" state
+  appears only once the data for the current query has settled as empty — never between the action
+  and the new data (the Journal filter once flashed its empty state this way). Stage 2 designs every
+  state and lists the transitions, stage 3 states the matrix and the state model that guarantees it
+  in the technical design, stage 5 tests each transition by recording every intermediate state
+  (`AGENTS.md` Testing Contract rule 10), stage 6 proves every row (Step 6 item 7). For a UI change
+  the matrix is always part of the **Required verification**.
 
 Details sit in each stage's reference file.
 

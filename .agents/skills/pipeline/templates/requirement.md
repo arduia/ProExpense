@@ -41,7 +41,7 @@
 
 ## Required verification
 
-- <one line per item: what must be proven before this requirement is done — e.g. unit tests for R1–R3; Roborazzi per designed state; iOS compile; device check of <flow>>
+- <one line per item: what must be proven before this requirement is done — e.g. unit tests for R1–R3; Roborazzi per designed state; state matrix — every transition tested with its intermediate states (UI changes); iOS compile; device check of <flow>>
 
 ## Impact
 

@@ -1,14 +1,32 @@
-# Audit — Stage 3: Technical solution and mockup review
+# Stage 3: Technical solution
 
-> Run: <branch> · Requirement: <REQ-ID> · Technical design: `<path to TD file>` · Review: full / light · Approved design option: <A/B/C, canvas title — link given in the session, never committed>
+> Run: <branch> · Requirement: <REQ-ID> · Technical design: `<path to TD file>` · Review: full / light
 
-# Part A — Technical solution (for approval)
+*Technical Solution Audit — the technical challenges and how the implementation solves them. Approved
+together with the UI/UX Design Audit (`audit-stage-3-design.md`) by one decision, at the end of that
+page.*
 
-## 1. Requirement → solution
+## 1. Solution per requirement
 
-<Approved requirement IDs and screens, and a one-paragraph summary of the solution.>
+<One paragraph: the approved requirement IDs and screens, and the solution in short.>
 
-## 2. Options and recommendation
+*Wider or new change: one line per requirement — what is done and where it lives. Optional for a small
+change.*
+
+| Requirement | Solution | Where (module · storage · component) |
+|-------------|----------|---------------------------------------|
+| R1 <name> | <e.g. stores the budget state> | <e.g. local storage — SharedPreferences, separate key> |
+
+## 2. New dependencies
+
+*Only when the solution needs a new library or SDK; otherwise one line: "No new dependency — existing
+<libraries> cover it."*
+
+| Dependency · version | Why it is needed | Stability | Community support | Security | Market feedback |
+|----------------------|------------------|-----------|-------------------|----------|-----------------|
+| <group:artifact:x.y.z> | <what no existing dependency does> | <release pace, last release, maintained by> | <adoption, issue activity> | <known CVEs, permissions, data it sends off device> | <who uses it, reviews and reported problems> |
+
+## 3. Options and recommendation
 
 *Light review: write "single viable approach" and why.*
 
@@ -24,18 +42,25 @@
 
 **Recommended:** Option <X> — <why>. **Rejected:** <option> — <why>.
 
-## 3. Planned technical design
+## 4. Engineering trade-offs
 
-<Module impact · contracts · logic placement · UI architecture · platform seams and iOS · errors and edge handling · security and privacy.>
+| # | Decision | Options and their cost | Recommended | Why |
+|---|----------|------------------------|-------------|-----|
 
-## 4. Class relationships
+## 5. Planned technical design
+
+<Module impact · contracts · logic placement · UI architecture and state model (how the forbidden
+intermediate states of the UI/UX Design Audit's state table are ruled out) · platform seams and iOS ·
+errors and edge handling · security and privacy.>
+
+## 6. Class relationships
 
 ```mermaid
 classDiagram
   %% classes, interfaces and composables added (new) or changed, with their direct neighbours
 ```
 
-## 5. Database schema
+## 7. Database schema
 
 ```mermaid
 erDiagram
@@ -47,41 +72,31 @@ erDiagram
 
 **Migration:** <version, steps, backfill, compatibility, test> — or **No schema change:** <reason>.
 
-## 5a. Navigation stack and shared components
-
-| Screen | Entered from | On-screen back → | System back → | `BackHandler` owner · order |
-|--------|--------------|------------------|---------------|-----------------------------|
+## 8. Shared components
 
 | UI role | Reuse / extract / new | Component | Screens using it |
 |---------|-----------------------|-----------|------------------|
 
-## 5b. UX description
-
-*Copied from the technical design's "UX description" — the requester approves the interaction here:
-goal and entry points; every action (where, what happens, feedback, reversible); inert areas that must
-not react; touch targets; states and limits; non-gesture alternatives; back and exit; the
-accidental-action check. "No UI/UX impact" when there is none.*
-
-| Action | Where | What happens | Feedback | Reversible? |
-|--------|-------|--------------|----------|-------------|
-
-**Inert areas:** <…> · **Accidental-action check:** <…>
-
-## 6. Engineering trade-offs
-
-| # | Decision | Options and their cost | Recommended | Why |
-|---|----------|------------------------|-------------|-----|
-
-## 7. Impact and side effects
+## 9. Impact and side effects
 
 | Affected | Evidence (caller search) | Protected by |
 |----------|--------------------------|--------------|
 
-## 8. Build plan · Test plan
+## 10. Build plan · Test plan
 
-<Ordered steps and approximate size. How each requirement, case and Required-verification item will be proven.>
+**Build plan:** <ordered steps and approximate size>
 
-## 9. Risks · Assumptions · Open questions
+**Test plan** — what will be proven, by area:
+
+- **<Area>** — <scenarios, in a few words> · <unit / Compose UI / Roborazzi / state transition> · <requirement or case IDs>
+
+**⚠️ Cannot test in-session**
+
+- <Area or scenario> — <why (needs a device, haptics, a real account…)> · <manual check proposed>
+
+<"None — everything above is tested in-session" when there is nothing to flag.>
+
+## 11. Risks · Assumptions · Technical open questions
 
 - Risks: <…>
 - Assumptions (including those from un-audited earlier stages): <…>
@@ -89,35 +104,6 @@ accidental-action check. "No UI/UX impact" when there is none.*
 | Question | Proposed default |
 |----------|------------------|
 
-*Approving this review approves every proposed default; after approval the agent applies them and
-any later decision without asking, and lists them at the manual audit.*
-
-# Part B — Mockup design (for approval)
-
-*Stage 2 refined every screen of the approved option in every state, light and dark. Approving here
-approves these mockups; stage 4 then adds stress variants, component and content edge cases and
-annotations before implementation, so they are not shown here. A change requested here is made in
-stage 2 and presented again. "No UI/UX impact" if there is no design.*
-
-## 10. Deviations from the approved sample
-
-| # | Screen | Approved sample | Now | Why | Requirement affected? |
-|---|--------|-----------------|-----|-----|-----------------------|
-
-<"None" when the refinement stayed inside the approved direction.>
-
-## 11. Mockups — every screen and state
-
-### <Screen> — <state> (shows case <C#>)
-
-| Light | Dark |
-|-------|------|
-| ![light](design/<screen>-<state>-light.png) | ![dark](design/<screen>-<state>-dark.png) |
-
-## 12. Design-system delta · Auditor verdict · Design open questions
-
-<New or changed components and tokens, or "none". `compose-product-auditor` (planning) findings on the mockups and what was done, or "clean". Open questions with proposed defaults. Full report: `design/design-report.md`.>
-
-# Decision requested
-
-☐ **Approve the solution and the mockups**  ☐ **Approve a different option:** <…>  ☐ **Changes requested** — to the solution, or to the mockups (Part B)
+*Approving stage 3 approves every proposed default; after approval the agent applies them and any
+later decision without asking, and lists them at the manual audit. The decision for stage 3 is at the
+end of the UI/UX Design Audit.*

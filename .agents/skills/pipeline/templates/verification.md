@@ -22,6 +22,16 @@ Root rule (tab → Home → exit): <proof>
 | Role | Shared component | Screens using it | Measured (size / inset) | Hand-built copies | Result |
 |------|------------------|------------------|-------------------------|-------------------|--------|
 
+## State matrix
+
+| Screen | State | Condition that produces it | Preview + baseline | Result |
+|--------|-------|----------------------------|--------------------|--------|
+
+| Screen | Transition (before → trigger → after) | Allowed while settling | Forbidden intermediate states | Test (records every state) | Result |
+|--------|---------------------------------------|------------------------|-------------------------------|----------------------------|--------|
+
+Exercised on the rendered screen (auditor pass): <sequence run, and what was seen>
+
 ## Commands
 
 | Command | Outcome |

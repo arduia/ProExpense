@@ -42,6 +42,11 @@ State what you have and flag gaps:
 2. **States** — what states can it be in? (loading, content, empty, error, offline, partial, first-run.)
    Include **transient states** that only exist mid-interaction: pager/carousel swipe, drag, scroll
    edges/overscroll, press. A settled screenshot hides these — exercise them.
+   Include the **in-between states of a data change**: what the screen shows from the moment the
+   user changes a filter, selection, search, week or page until the new data has arrived. Ask for
+   (planning) or read (post-implementation) the change's **state matrix** (AGENTS.md Step 3): each
+   state with the condition that produces it, each transition with its allowed and forbidden
+   intermediate states.
 3. **Data wiring** — where does its state come from? (ViewModel, repository, API, cache.)
 4. **Design reference** — the mockup/PNG, if visual fidelity is in scope.
 
@@ -56,6 +61,18 @@ Walk every dimension. For each, the question is "what happens to the user when�
 - Empty state: does it guide the user (what to do next), not just show a blank screen?
 - Error state: is it recoverable (retry), with a human-readable message — not a raw exception or silent failure?
 - Does success/content render correctly with realistic data, including the boundaries below?
+- **Transitions between states.** For every user action that changes the data on screen (filter,
+  selection, search, clear, paging/week swipe, add/delete/undo): what does the user see *between*
+  the action and the settled result? An empty, error or "no results" state may appear only once the
+  data for the new query has settled as empty — a flash of the empty state, the previous
+  selection's rows under the new header, or a header and list that disagree for a few frames is a
+  defect (Major: it tells the user their data is gone). Real example: changing the Journal filter
+  or selected day briefly showed the empty state before the filtered records loaded. In planning
+  mode, flag a plan whose state model clears the list before the new result is ready (e.g.
+  `days = emptyList()` while loading, with "empty" derived only from `days.isEmpty()`); in
+  post-implementation mode, check that each transition has a test that records the intermediate
+  states (AGENTS.md Testing Contract rule 10) and exercise the transitions on the running screen in
+  sequence and back — a settled screenshot cannot show this.
 
 ### 2. Functional wiring
 - Does every interactive control actually do something? No dead buttons, no-op clicks, or unhandled events.

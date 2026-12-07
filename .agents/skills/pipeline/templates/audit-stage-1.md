@@ -1,16 +1,26 @@
-# Audit — Stage 1: Requirement & design sample
+# Stage 1: Requirement & design sample
 
-> Run: <branch> · Requirement: <REQ-ID> · Size: small / wider-new · Canvas: <Design canvas title — link given in the session, never committed> · Audit setting: <default / all / …>
+## 1. Description
 
-## 1. Request → interpretation
+<2–4 sentences in plain words: what the user wants to happen, on which screen, and why it matters
+to them — the agent's own reading in the project context, not a copy of the request. Name what is
+in scope and, if it helps, what is not.>
 
-- **Original request:** <verbatim, or the document path>
-- **Understood as:** <interpretation in the project context>
-- **Classification:** new capability / change / removal / behaviour bug / non-behavioural
+**Classification:** new capability / change / removal / behaviour bug / non-behavioural · **Size:** small / wider-new
 
-## 2. Where it lives
+<sub>*Original request: "<verbatim, or the document path>"*</sub>
 
-<Owning service; existing requirements it extends or relates to (IDs); screens involved today.>
+## 2. Impact areas
+
+*One row per area; each cell is a bullet list (`<ul><li>…</li></ul>`, one `<li>` per item).*
+
+| Area | Affected |
+|------|----------|
+| Service / module | <ul><li>{owning `feature:*`}</li><li>{any other module touched}</li></ul> |
+| Screens | <ul><li>Changed: {screen}</li><li>Affected without changing: {screen — how}</li></ul> |
+| Existing requirements | <ul><li>{ID — what it extends or relates to}</li></ul> |
+| Shared components | <ul><li>{`ui/design/` component — reused / changed}</li></ul> |
+| Data | <ul><li>{stored data or schema it touches — or "none"}</li></ul> |
 
 ## 3. Change summary versus today
 
@@ -22,6 +32,8 @@
 | Unchanged but affected | |
 
 ## 4. The requirement
+
+**Requirement:** `<REQ-ID>` · full text: `<path to REQ file>`
 
 <Wider/new change: readable rendering of summary, scope, requirements R1…, cases C1…, **required verification**. Full text: `<path to REQ file>`.>
 

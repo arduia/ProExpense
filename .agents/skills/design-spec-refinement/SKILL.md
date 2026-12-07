@@ -20,7 +20,7 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
 |---|---|
 | **IN** | A raw design of one or more features, in any form: a `design-system-spec/screens/*.md` draft, mockup images, a Design canvas, a Figma frame, a sketch, a written description. In the pipeline: the stage 1 canvas with the **approved option**, the draft spec(s), and the approved requirement. |
 | **OUT** | (1) **Refined mockup images** — every state, light + dark, plus the stress variants; (2) **annotated images** — the state images with numbered markers on the components that carry a product concern; (3) **final design report** (`design-report.md`); (4) **annotations** in the screen spec's `## Annotations` section, one per marker; (5) the refined canvas and updated spec sections. All of it meets the quality bar below. |
-| **Ends with** | The final design spec presented to the user for review. In the pipeline: the stage 2 mockups are approved in Part B of the stage 3 review (`audit-stage-3.md`), beside the technical solution; the stage 4 detail (stress, edge cases, annotations) asks for no approval and is shown at the manual audit (`audit-final.md`). Never self-approve. |
+| **Ends with** | The final design spec presented to the user for review. In the pipeline: the stage 2 mockups are approved in the UI/UX Design Audit of the stage 3 review (`audit-stage-3-design.md`), beside the technical solution; the stage 4 detail (stress, edge cases, annotations) asks for no approval and is shown at the manual audit (`audit-final.md`). Never self-approve. |
 
 ## When it runs
 
@@ -116,8 +116,8 @@ the Blue Banking canvas and `design-system-spec/tokens.md` > this skill. Pairs w
    markers.
 10. **Write the final design report** from [`templates/design-report.md`](templates/design-report.md)
     and hand over for the user's final review. In the pipeline the report file lives in the session
-    folder (`design/design-report.md`): stage 2 writes the mockup part (shown in Part B of
-    `audit-stage-3.md`), stage 4 completes it with the stress results, edge cases and annotations
+    folder (`design/design-report.md`): stage 2 writes the mockup part (shown in the UI/UX Design Audit,
+    `audit-stage-3-design.md`), stage 4 completes it with the stress results, edge cases and annotations
     (shown in `audit-final.md`, "Design detail").
 
 ## Stress matrix

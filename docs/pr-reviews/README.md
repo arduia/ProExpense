@@ -2,7 +2,7 @@
 
 Every PR gets a review report (AGENTS.md **Step 7.2**), built once all changes are complete and
 before the PR is opened, published as a **private Claude artifact** — one per PR, titled
-`PR review — #<n> <branch>` (`PR review — <branch> (no PR yet)` before the PR exists), so a merged PR
+`#<n> PR Report: <branch>` (`PR Report: <branch> (no PR yet)` before the PR exists), so a merged PR
 keeps its own review. Only the notes are committed here.
 
 The artifact holds **three tabs**, in review order, with matching sheets in the `.xlsx`:

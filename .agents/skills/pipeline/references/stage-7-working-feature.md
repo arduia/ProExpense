@@ -17,7 +17,7 @@
    technical design status → `✅ Implemented`; requirements, cases, screen specs and the **technical
    design** match what was actually built (fold in the deviations logged in `implementation.md` and
    note the final option chosen); promote anything durable that lives only in the tracker. Build and
-   publish the **PR review report** (default Step 7.2), titled `PR review — <branch> (no PR yet)`, since PRs are opened by hand (`PR review — #<n> <branch>` only if a PR is already open), and give its link in the session.
+   publish the **PR review report** (default Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open), and give its link in the session.
    Write `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md); its
    "How to review" names the report by title (the link is never committed).
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
@@ -27,15 +27,16 @@
    of changing it), any escalated or waived items, and how to review the change. Approved →
    cleanup. Changes requested → loop back to the affected stage; once the fix is pushed, rebuild and
    republish the report and update `audit-final.md` before presenting again.
-3. **Cleanup (auto, only after the requester says `approve`/`approved`).** Run the default close-out (Step 7.5): set `state: done` in
+3. **Cleanup (auto, only after the requester says `approve`/`approved`; when the intended changes
+   ship in more than one PR, only once the last of them is merged — until then nothing is deleted).** Run the default close-out (Step 7.5): set `state: done` in
    `status.md`, run `bash scripts/work-tracker.sh check`, and copy the Workflow status block from
-   it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the session
-   tracker folder locally (it was never committed, so the PR's diff and its notes never list it)
+   it (include the pipeline lines from `default-workflow-fit.md`, **Agent decisions** among them). Then delete the pipeline review artifact (`delete_artifact`; the requester confirms) and the session
+   tracker folder locally, audit documents included — the first deletion of the run (it was never committed, so the PR's diff and its notes never list it)
    and push any remaining commits.
 4. **Open the PR with the report (auto, same run).** After cleanup, open the PR against
    `refactor/v2-migration` (`gh api repos/<owner>/<repo>/pulls`, short description, no claude.ai links),
    rebuild the report with `--pr <URL>` and republish it to the artifact renamed
-   `PR review — #<n> <branch>`.
+   `#<n> PR Report: <branch>`.
 5. **Final report rebuild.** Rebuild the PR review report on the pushed `HEAD` (`python3 scripts/pr-review-sheet.py`) and republish it to the same artifact
    (still `(no PR yet)` unless a PR exists). Then report the block in the final message; its **PR
    review report** line carries the rebuilt report's title, link and counts. Append a
@@ -55,11 +56,11 @@ after verification is green.
 
 ## What is kept and what is deleted
 
-| Kept (permanent, committed) | Deleted at cleanup (temporary, local only — never committed) |
+| Kept (permanent, committed) | Deleted at cleanup — never earlier (temporary, local only — never committed) |
 |------------------|-------------------------------|
 | Business requirement (status `✅ Implemented`) | `status.md`, `implementation.md`, `verification.md` |
-| Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-final.md`, draft `design/` images |
-| Technical design (updated to as-built, `✅ Implemented`) | |
+| Screen specs and final screen images | `audit-stage-1.md`, `audit-stage-3.md`, `audit-stage-3-design.md`, `audit-final.md`, draft `design/` images |
+| Technical design (updated to as-built, `✅ Implemented`) | The pipeline review artifact (Requirement, Technical Solution, UI/UX Design and PR Report tabs) |
 | Code, tests, `@Preview`s, Roborazzi baselines | |
 
 Before deleting, check nothing durable lives only in the tracker: decisions future contributors need

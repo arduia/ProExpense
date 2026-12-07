@@ -33,10 +33,22 @@ STAGE1 = "# Audit\n\n> Run: b · Requirement: REQ-LOG-3 · Size: small\n\n![afte
 
 class CollectTest(unittest.TestCase):
     def test_audit_documents_are_collected_in_gate_order(self):
-        s = session({"audit-final.md": "w", "audit-stage-3.md": "x", "audit-stage-1.md": "y", "audit-stage-2.md": "old", "status.md": "z"})
+        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": "x",
+                     "audit-stage-1.md": "y", "audit-stage-2.md": "old", "status.md": "z"})
         docs, problems = pr.collect(s)
         self.assertEqual(problems, [])
-        self.assertEqual([d["file"] for d in docs], ["audit-stage-1.md", "audit-stage-3.md", "audit-final.md"])
+        self.assertEqual(
+            [d["file"] for d in docs],
+            ["audit-stage-1.md", "audit-stage-3.md", "audit-stage-3-design.md", "audit-final.md"],
+        )
+
+    def test_tabs_are_named_after_their_gate(self):
+        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": "x", "audit-stage-1.md": "y"})
+        docs, _ = pr.collect(s)
+        self.assertEqual(
+            [d["label"] for d in docs],
+            ["Requirement Audit", "Technical Solution Audit", "UI/UX Design Audit", "PR Report"],
+        )
 
     def test_no_audit_document_fails(self):
         _, problems = pr.collect(session({"status.md": "z"}))
@@ -65,6 +77,11 @@ class TitleTest(unittest.TestCase):
     def test_requirement_id_is_read_from_the_documents(self):
         docs, _ = pr.collect(session({"audit-stage-1.md": STAGE1, "design/a-home.png": b"png"}))
         self.assertEqual(pr.requirement_id(docs), "REQ-LOG-3")
+
+    def test_requirement_id_is_read_from_the_requirement_section(self):
+        text = "# Requirement Audit\n\n## 4. The requirement\n\n**Requirement:** `REQ-HIS-1` · full text: `x.md`\n"
+        docs, _ = pr.collect(session({"audit-stage-1.md": text}))
+        self.assertEqual(pr.requirement_id(docs), "REQ-HIS-1")
         self.assertEqual(pr.requirement_id(docs, "REQ-X-1"), "REQ-X-1")
 
     def test_one_title_per_run(self):

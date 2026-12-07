@@ -16,7 +16,9 @@ def run(cmd, cwd, check=True):
     return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, check=check)
 
 
-class LocalSessionFolderTest(unittest.TestCase):
+class SessionFolderCase(unittest.TestCase):
+    """Creates a throwaway repository with one new session folder; holds no tests itself."""
+
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         (self.root / "scripts").mkdir()
@@ -35,6 +37,8 @@ class LocalSessionFolderTest(unittest.TestCase):
     def check(self):
         return run(["bash", "scripts/work-tracker.sh", "check", self.folder], self.root, check=False)
 
+
+class LocalSessionFolderTest(SessionFolderCase):
     def test_newSessionFolder_isIgnoredByGit(self):
         status = run(["git", "status", "--porcelain"], self.root).stdout
 
@@ -51,6 +55,35 @@ class LocalSessionFolderTest(unittest.TestCase):
 
         self.assertNotEqual(0, result.returncode)
         self.assertIn("committed to git", result.stdout)
+
+
+class StateVerificationGateTest(SessionFolderCase):
+    """Gate 6.1 (AGENTS.md Step 6 item 7): every new tracker carries the state-verification row."""
+
+    def status(self):
+        return self.root / self.folder / "status.md"
+
+    def drop_gate_row(self, created):
+        text = self.status().read_text()
+        lines = [line for line in text.splitlines() if not line.startswith("| 6.1 |")]
+        text = "\n".join(lines) + "\n"
+        text = "\n".join(
+            f"created: {created}" if line.startswith("created:") else line for line in text.splitlines()
+        ) + "\n"
+        self.status().write_text(text)
+
+    def test_newStatus_hasTheStateVerificationRow(self):
+        self.assertRegex(self.status().read_text(), r"(?m)^\| 6\.1 \|")
+
+    def test_check_fails_whenANewFolderLacksTheStateVerificationRow(self):
+        self.drop_gate_row("2026-12-08T10:00Z")
+
+        self.assertIn("gate row 6.1 missing", self.check().stdout)
+
+    def test_check_allowsTheMissingRow_inAFolderCreatedBeforeTheGateExisted(self):
+        self.drop_gate_row("2026-12-07T10:00Z")
+
+        self.assertNotIn("gate row 6.1 missing", self.check().stdout)
 
 
 if __name__ == "__main__":

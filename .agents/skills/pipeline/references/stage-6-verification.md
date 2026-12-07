@@ -39,6 +39,13 @@ before diagnosing any lint failure.
      screen that uses it (tile size, inset, row height and padding, from the recorded screenshots
      or a bounds test) and fail on any difference. One bounds test per shared component is the
      permanent guard.
+   - **State verification (Step 6 item 7).** For every row of the technical design's state matrix
+     prove that the settled state renders from its condition (preview + Roborazzi baseline) and that
+     each transition's test records the intermediate states and finds no forbidden one. Then, in the
+     `compose-product-auditor` pass, exercise the transitions on the rendered screen in sequence and
+     back (filter → select → search → clear, week forward and back) and look for flicker, stale
+     content and an empty or "no results" flash. A row without proof, or any transient empty/error
+     state, is a finding.
 4. **Regression check.** Run the tests of every module and screen in the technical design's impact
    analysis; confirm the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix
@@ -64,6 +71,7 @@ before diagnosing any lint failure.
 - The UI audit verdict and design-conformance result are stated.
 - Deviations from the technical design are listed with reasons.
 - The navigation matrix and the shared-component check are complete and green.
+- The state matrix is complete and green: every state and every transition proven.
 - Nothing is deferred as a follow-up except items the requester explicitly accepts or waives; any
   escalated finding is listed with its attempts, the fallback the agent applied and the decision it
   needs. It is never silently dropped or marked ✅.

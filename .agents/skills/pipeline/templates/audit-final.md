@@ -1,4 +1,4 @@
-# Audit — Stage 7: Working feature (manual audit)
+# PR Report — Stage 7: Working feature (manual audit)
 
 > Run: <branch> · Requirement: <REQ-ID> · Branch pushed at: `origin/<branch>` @ `<sha>`
 
@@ -57,16 +57,17 @@ coherent edit.*
 
 ## 7. How to review
 
-- **PR review report:** `PR review — <branch> (no PR yet)` — tabs Code changes, Changed screens, Test cases (link in the session message, never here)
+- **PR review report:** `PR Report: <branch> (no PR yet)` — tabs Code changes, Changed screens, Test cases (link in the session message, never here)
 - <Branch, what to run or open, where to look.>
 
 ## 8. Navigation and shared components
 
 - Navigation matrix: <n>/<n> rows proven (on-screen and system back reach the same target; root rule)
 - Shared roles: <n> measured equal across screens; hand-built copies found: <none / fixed>
+- State matrix: <s> states and <t> transitions proven; transient empty/error states found: <none / fixed>
 
 ## 9. Decision requested
 
 ☐ **Approve — working feature**  ☐ **Changes requested / overrule decision(s):** <D#, …>
 
-*Reply `approved` (or `approve`) to continue. Nothing proceeds without that keyword. After it the agent runs the close-out, deletes the local tracker folder, pushes, opens the PR and publishes the report.*
+*Reply `approved` (or `approve`) to continue. Nothing proceeds without that keyword. After it the agent runs the close-out, deletes the pipeline review artifact and the local tracker folder with its audit documents (the first deletion of the run; with more than one PR, after the last is merged), pushes, opens the PR and publishes the report.*
