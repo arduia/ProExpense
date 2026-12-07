@@ -1,0 +1,265 @@
+diff --git a/app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt b/app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt
+index 60e7972e..ed81520c 100644
+--- a/app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt
++++ b/app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt
+@@ -1,9 +1,11 @@
+ package com.arduia.expense.ui.shell
+ 
++import android.graphics.Bitmap
+ import android.provider.Settings
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.BackHandler
+ import androidx.compose.animation.AnimatedContent
++import androidx.compose.foundation.background
+ import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.fillMaxSize
+ import androidx.compose.material3.Text
+@@ -14,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.saveable.rememberSaveable
+ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.platform.LocalLayoutDirection
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.test.assertIsDisplayed
+@@ -24,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithTag
+ import androidx.compose.ui.test.onRoot
+ import androidx.compose.ui.unit.LayoutDirection
+ import androidx.compose.ui.unit.dp
++import androidx.core.view.drawToBitmap
+ import androidx.test.core.app.ApplicationProvider
+ import com.arduia.expense.testing.ComposeUiTests
+ import com.arduia.expense.ui.theme.ProArtboard
+@@ -146,6 +150,101 @@ class ShellNavDisplayTest {
+         assertTrue(rule.onAllNodes(hasTestTag("home")).fetchSemanticsNodes().isEmpty())
+     }
+ 
++    // The window behind the app is blue (theme windowBackground). Both screens are black, so any blue
++    // in a frame is the window showing through — the blue blink seen switching Home → Journal.
++    @Test
++    fun c5_tabSwitch_neverShowsTheWindowBehind() {
++        var tab by mutableStateOf("home")
++        rule.setContent {
++            Box(Modifier.fillMaxSize().background(WINDOW_BLUE)) {
++                ProExpenseTheme {
++                    val motion = ProExpenseTheme.motion
++                    AnimatedContent(targetState = tab, transitionSpec = { motion.tabTransition() }, label = "tabs") { t ->
++                        Box(Modifier.fillMaxSize().background(Color.Black))
++                    }
++                }
++            }
++        }
++        rule.mainClock.autoAdvance = false
++
++        rule.runOnUiThread { tab = "journal" }
++
++        assertNoWindowShowsThrough()
++    }
++
++    @Test
++    fun c4_pushAndPop_neverShowTheWindowBehind() {
++        stack = ShellBackStack()
++        rule.setContent {
++            Box(Modifier.fillMaxSize().background(WINDOW_BLUE)) {
++                ProExpenseTheme {
++                    ShellNavDisplay(backStack = stack) { route ->
++                        Box(Modifier.fillMaxSize().background(Color.Black))
++                    }
++                }
++            }
++        }
++        rule.mainClock.autoAdvance = false
++
++        rule.runOnUiThread { stack.open(ShellRoute.Reports) }
++        assertNoWindowShowsThrough()
++        rule.runOnUiThread { stack.pop() }
++        assertNoWindowShowsThrough()
++    }
++
++    @Test
++    fun c4_pop_theLeavingScreenSlidesOffAboveTheOneBelow() {
++        stack = ShellBackStack()
++        rule.setContent {
++            ProExpenseTheme {
++                ShellNavDisplay(backStack = stack) { route ->
++                    Box(Modifier.fillMaxSize().background(if (route == ShellRoute.Tabs) Color.Red else Color.Green))
++                }
++            }
++        }
++        rule.runOnUiThread { stack.open(ShellRoute.Reports) }
++        rule.waitForIdle()
++        rule.mainClock.autoAdvance = false
++
++        rule.runOnUiThread { stack.pop() }
++        rule.mainClock.advanceTimeBy(FULL_SCREEN_MILLIS / 3)
++        var bitmap: Bitmap? = null
++        rule.runOnUiThread {
++            bitmap =
++                rule.activity.window.decorView
++                    .drawToBitmap()
++        }
++        val pixels = checkNotNull(bitmap)
++        // Leaving (green) covers the trailing side; the screen below (red) must not draw over it.
++        val trailing = Color(pixels.getPixel(pixels.width * 3 / 4, pixels.height / 2))
++
++        assertTrue("trailing side during pop should be the leaving screen, was $trailing", trailing.green > trailing.red)
++    }
++
++    private fun assertNoWindowShowsThrough() {
++        var frame = 0
++        while (frame * FRAME_MILLIS <= FULL_SCREEN_MILLIS + FRAME_MILLIS) {
++            rule.mainClock.advanceTimeByFrame()
++            var bitmap: Bitmap? = null
++            rule.runOnUiThread {
++                bitmap =
++                    rule.activity.window.decorView
++                        .drawToBitmap()
++            }
++            val pixels = checkNotNull(bitmap)
++            for (i in 1 until SAMPLES) {
++                for (j in 1 until SAMPLES) {
++                    val c = Color(pixels.getPixel(pixels.width * i / SAMPLES, pixels.height * j / SAMPLES))
++                    assertTrue(
++                        "frame $frame at ($i,$j): window blue shows through ($c)",
++                        c.blue < BLEED_TOLERANCE,
++                    )
++                }
++            }
++            frame++
++        }
++    }
++
+     @Test
+     fun c7_reduceMotion_fadesWithoutSliding() {
+         Settings.Global.putFloat(
+@@ -229,6 +328,10 @@ class ShellNavDisplayTest {
+ 
+     private companion object {
+         const val MAX_FRAMES = 20
++        const val FRAME_MILLIS = 16L
++        const val SAMPLES = 8
++        const val BLEED_TOLERANCE = 0.03f
++        val WINDOW_BLUE = Color(0xFF2196F3)
+         const val MID_STEP_MILLIS = 32L
+         const val FULL_SCREEN_MILLIS = 400L
+     }
+diff --git a/shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt b/shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt
+index daeac070..16f7f480 100644
+--- a/shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt
++++ b/shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/NavMotion.kt
+@@ -3,6 +3,7 @@ package com.arduia.expense.ui.theme
+ import androidx.compose.animation.ContentTransform
+ import androidx.compose.animation.EnterTransition
+ import androidx.compose.animation.ExitTransition
++import androidx.compose.animation.core.snap
+ import androidx.compose.animation.core.tween
+ import androidx.compose.animation.fadeIn
+ import androidx.compose.animation.fadeOut
+@@ -10,7 +11,6 @@ import androidx.compose.animation.slideInHorizontally
+ import androidx.compose.animation.slideInVertically
+ import androidx.compose.animation.slideOutHorizontally
+ import androidx.compose.animation.slideOutVertically
+-import androidx.compose.animation.togetherWith
+ 
+ fun ProMotion.reducedEnter(): EnterTransition = fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
+ 
+@@ -27,7 +27,7 @@ fun ProMotion.forwardScreenEnter(
+         slideInHorizontally(
+             initialOffsetX = { fullWidth -> fullWidth.mirrored(rtl) },
+             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
+-        ) + fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
++        )
+     }
+ 
+ fun ProMotion.forwardScreenExit(
+@@ -40,7 +40,7 @@ fun ProMotion.forwardScreenExit(
+         slideOutHorizontally(
+             targetOffsetX = { fullWidth -> (-fullWidth / PARALLAX_DIVISOR).mirrored(rtl) },
+             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
+-        ) + fadeOut(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
++        )
+     }
+ 
+ fun ProMotion.backwardScreenEnter(
+@@ -53,7 +53,7 @@ fun ProMotion.backwardScreenEnter(
+         slideInHorizontally(
+             initialOffsetX = { fullWidth -> (-fullWidth / PARALLAX_DIVISOR).mirrored(rtl) },
+             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
+-        ) + fadeIn(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
++        )
+     }
+ 
+ fun ProMotion.backwardScreenExit(
+@@ -66,7 +66,7 @@ fun ProMotion.backwardScreenExit(
+         slideOutHorizontally(
+             targetOffsetX = { fullWidth -> fullWidth.mirrored(rtl) },
+             animationSpec = tween(durationMillis = screenDurationMillis, easing = standardEasing),
+-        ) + fadeOut(tween(durationMillis = fadeDurationMillis, easing = standardEasing))
++        )
+     }
+ 
+ fun ProMotion.tabFadeEnter(reduceMotion: Boolean = false): EnterTransition =
+@@ -107,20 +107,57 @@ fun ProMotion.stepTransition(
+         popTransition(reduceMotion, rtl)
+     }
+ 
+-/** A screen pushed on top: it comes in from the end edge, the one below shifts back and fades (REQ-UI-2 R4). */
++// Every screen transition keeps one opaque screen under the moving one. Fading both at once let
++// the window behind (blue) show through mid-transition — the "blue blink" on Home → Journal.
++
++/** A screen pushed on top: it slides in from the end edge over the one below, which shifts back (REQ-UI-2 R4). */
+ fun ProMotion.pushTransition(
+     reduceMotion: Boolean = false,
+     rtl: Boolean = false,
+-): ContentTransform = forwardScreenEnter(reduceMotion, rtl) togetherWith forwardScreenExit(reduceMotion, rtl)
++): ContentTransform =
++    if (reduceMotion) {
++        fadeOverTransition()
++    } else {
++        ContentTransform(
++            targetContentEnter = forwardScreenEnter(rtl = rtl),
++            initialContentExit = forwardScreenExit(rtl = rtl),
++            targetContentZIndex = 1f,
++        )
++    }
+ 
+-/** The reverse of [pushTransition], for back — on-screen, system or predictive (REQ-UI-2 R4). */
++/** The reverse of [pushTransition], for back: the top screen slides off over the one below (REQ-UI-2 R4). */
+ fun ProMotion.popTransition(
+     reduceMotion: Boolean = false,
+     rtl: Boolean = false,
+-): ContentTransform = backwardScreenEnter(reduceMotion, rtl) togetherWith backwardScreenExit(reduceMotion, rtl)
++): ContentTransform =
++    if (reduceMotion) {
++        fadeOverTransition()
++    } else {
++        ContentTransform(
++            targetContentEnter = backwardScreenEnter(rtl = rtl),
++            initialContentExit = backwardScreenExit(rtl = rtl),
++            targetContentZIndex = -1f,
++        )
++    }
+ 
+-/** Main tabs are peers: a cross-fade in place, never a slide (REQ-UI-2 R5). */
+-fun ProMotion.tabTransition(): ContentTransform = tabFadeEnter() togetherWith tabFadeExit()
++/** Main tabs are peers: the new tab fades in over the old one, never a slide (REQ-UI-2 R5). */
++fun ProMotion.tabTransition(): ContentTransform =
++    ContentTransform(
++        targetContentEnter = tabFadeEnter(),
++        initialContentExit = holdUntilCovered(),
++        targetContentZIndex = 1f,
++    )
++
++// Keeps the outgoing screen fully opaque until the incoming fade has finished, then drops it.
++private fun ProMotion.holdUntilCovered(): ExitTransition = fadeOut(snap(delayMillis = fadeDurationMillis))
++
++// The new screen fades in on top while the old one stays fully opaque underneath (R6).
++private fun ProMotion.fadeOverTransition(): ContentTransform =
++    ContentTransform(
++        targetContentEnter = reducedEnter(),
++        initialContentExit = holdUntilCovered(),
++        targetContentZIndex = 1f,
++    )
+ 
+ private const val PARALLAX_DIVISOR = 4
+ 
