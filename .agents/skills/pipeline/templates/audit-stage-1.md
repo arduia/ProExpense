@@ -2,15 +2,25 @@
 
 > Run: <branch> · Requirement: <REQ-ID> · Size: small / wider-new · Canvas: <Design canvas title — link given in the session, never committed> · Audit setting: <default / all / …>
 
-## 1. Request → interpretation
+## 1. What the agent understood
 
-- **Original request:** <verbatim, or the document path>
-- **Understood as:** <interpretation in the project context>
-- **Classification:** new capability / change / removal / behaviour bug / non-behavioural
+<2–4 sentences in plain words: what the user wants to happen, on which screen, and why it matters
+to them — the agent's own reading in the project context, not a copy of the request. Name what is
+in scope and, if it helps, what is not.>
 
-## 2. Where it lives
+**Classification:** new capability / change / removal / behaviour bug / non-behavioural
 
-<Owning service; existing requirements it extends or relates to (IDs); screens involved today.>
+<sub>*Original request: "<verbatim, or the document path>"*</sub>
+
+## 2. Impact areas
+
+| Area | Affected |
+|------|----------|
+| Service / module | <owning `feature:*` and any other module touched> |
+| Screens | <screens changed, and screens affected without changing> |
+| Existing requirements | <IDs it extends or relates to> |
+| Shared components | <`ui/design/` components it reuses or changes> |
+| Data | <stored data or schema it touches — or "none"> |
 
 ## 3. Change summary versus today
 
