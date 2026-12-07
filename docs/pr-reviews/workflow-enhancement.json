@@ -121,8 +121,8 @@
     "scripts/work-tracker.sh": {
       "critical": true,
       "review": "Gate 6.1 is added to GATES with GATE_SINCE 2026-12-07, so trackers created earlier are exempt. Any tracker created today before this merge (e.g. on another branch from the old template) will fail check until it adds the row.",
-      "concerns": [
-        "A tracker created on 2026-12-07 from the old template fails `check` for the missing 6.1 row until it is added by hand. The fix is one table row."
+      "resolved": [
+        "A tracker created on 2026-12-07 from the old template failed `check` for the missing 6.1 row. Gate 6.1 is now required from 2026-12-08, after the template carries the row, so trackers started earlier are exempt; StateVerificationGateTest covers both dates."
       ]
     },
     "scripts/tests/test_work_tracker.py": {},
@@ -130,15 +130,13 @@
     ".agents/skills/pipeline/templates/audit-stage-3.md": {},
     "scripts/tests/test_pipeline_review.py": {},
     "scripts/pipeline-review.py": {
-      "concerns": [
-        "The final tab is now called PR Report, but it still presents the stage 7 manual audit (audit-final.md). The PR review report itself is a separate artifact, #<n> PR Report: <branch>. Reviewers may confuse the two."
-      ],
       "impact": [
         "Pipeline review artifacts that are already published keep the old tab names until they are rebuilt.",
         "Runs at stage 3 now publish four tabs. A run already waiting at stage 3 with the old single audit-stage-3.md still builds; its mockups simply stay on the technical page."
       ],
       "resolved": [
-        "Dropping the Run: line removed the only place the review page found the requirement ID for its title. The ID now sits in section 4 as **Requirement:** `REQ-…`, and the pattern accepts the bold form. A new test proves it."
+        "Dropping the Run: line removed the only place the review page found the requirement ID for its title. The ID now sits in section 4 as **Requirement:** `REQ-…`, and the pattern accepts the bold form. A new test proves it.",
+        "The final tab name \"PR Report\" could be confused with the separate #<n> PR Report artifact. The requester reviewed it and decided to keep the name, and to keep the Run line and headings of the stage 3 technical and final audits unchanged."
       ]
     },
     "scripts/pr-review-sheet.py": {

@@ -76,12 +76,12 @@ class StateVerificationGateTest(SessionFolderCase):
         self.assertRegex(self.status().read_text(), r"(?m)^\| 6\.1 \|")
 
     def test_check_fails_whenANewFolderLacksTheStateVerificationRow(self):
-        self.drop_gate_row("2026-12-07T10:00Z")
+        self.drop_gate_row("2026-12-08T10:00Z")
 
         self.assertIn("gate row 6.1 missing", self.check().stdout)
 
     def test_check_allowsTheMissingRow_inAFolderCreatedBeforeTheGateExisted(self):
-        self.drop_gate_row("2026-12-06T10:00Z")
+        self.drop_gate_row("2026-12-07T10:00Z")
 
         self.assertNotIn("gate row 6.1 missing", self.check().stdout)
 
