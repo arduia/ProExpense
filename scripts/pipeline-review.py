@@ -43,7 +43,7 @@ PURIFY = "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.18/purify.min.js"
 MERMAID = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.16.1/mermaid.min.js"
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)|<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
 CLAUDE_LINK_RE = re.compile(r"https?://(?:[\w-]+\.)*claude\.ai/\S*", re.I)
-REQ_RE = re.compile(r"Requirement:\s*`?(REQ-[A-Z0-9]+-\d+)`?")
+REQ_RE = re.compile(r"Requirement:\**\s*`?(REQ-[A-Z0-9]+-\d+)`?")
 
 
 def die(message):

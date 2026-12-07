@@ -1,6 +1,6 @@
 {
   "title": "Workflow: state verification, gate-named pipeline review tabs, and the PR Report title",
-  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is. Finally, the PR review artifact is now titled '#<n> PR Report: <branch>' ('PR Report: <branch> (no PR yet)' before the PR exists). An artifact published under the old 'PR review — …' title is found and renamed on its next republish. The Workflow status PR line now names the target branch and the source branch. In the Requirement Audit template, section 1 becomes 'Requirement Description': a plain-words description written by the agent, with the original request kept as a small italic reference line. Section 2, 'Where it lives', becomes an 'Impact areas' table covering service/module, screens, existing requirements, shared components and data.",
+  "summary": "Adds a state-verification gate to the workflow. Changing the Journal filter or selection briefly showed the empty state before the filtered records loaded. Settled Roborazzi baselines cannot catch that kind of in-between state, so the existing gates passed it. From now on, a plan for UI whose data changes on a user action lists a state matrix: every state with the exact condition that produces it, and every transition (filter, select, search, clear, week or page swipe, add, delete) with its allowed and forbidden intermediate states. Each transition gets a test that records every state from the trigger to the settled result (Testing Contract rule 10), using a fake with a controllable delay so the in-between state exists in the test. Step 6 item 7 proves the matrix before push, the compose-product-auditor exercises the transitions on the rendered screen, and the close-out gets a State verification line. The /pipeline carries the matrix through stage 2 (transitions listed), stage 3 (state matrix in the technical design), stage 5 (tests) and stage 6 (proof), with matching template sections. The session tracker gains gate row 6.1, required in tracker folders created on or after 2026-12-07. Also renames the /pipeline review page's three tabs, and the titles of the audit documents behind them, to Requirement Audit (stage 1), Technical Solution and Design Audit (stage 3) and PR Report (the final manual audit), so each tab says which gate it is. Finally, the PR review artifact is now titled '#<n> PR Report: <branch>' ('PR Report: <branch> (no PR yet)' before the PR exists). An artifact published under the old 'PR review — …' title is found and renamed on its next republish. The Workflow status PR line now names the target branch and the source branch. In the Requirement Audit template, section 1 becomes 'Description': a plain-words description written by the agent, with the original request kept as a small italic reference line. Section 2, 'Where it lives', becomes 'Impact areas': bullet lists under service/module, screens, existing requirements, shared components and data. The 'Run:' header line is dropped from the Requirement Audit; the size moves next to the classification and the requirement ID into section 4, where the review page reads it for its title.",
   "impact": [
     "Every agent following AGENTS.md (Claude Code and Cursor) must write a state matrix and transition tests for UI changes from the next change on; this adds test work to filter, selection and paging screens.",
     "Tracker folders created on or after 2026-12-07 need gate row 6.1; changes with no UI mark it ⏭️ with a reason. Older folders are exempt.",
@@ -74,6 +74,16 @@
           "ArtifactTitleTest.test_before_and_after_the_pr_exists"
         ],
         "status": "pass"
+      },
+      {
+        "id": "pipeline skill / Review artifact",
+        "scenario": "Review page title still finds the requirement ID without the Run: line",
+        "summary": "The ID is read from the bold '**Requirement:** `REQ-…`' line in section 4 as well as the older plain form.",
+        "tests": [
+          "TitleTest.test_requirement_id_is_read_from_the_documents",
+          "TitleTest.test_requirement_id_is_read_from_the_requirement_section"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -125,6 +135,9 @@
       ],
       "impact": [
         "Pipeline review artifacts that are already published keep the old tab names until they are rebuilt."
+      ],
+      "resolved": [
+        "Dropping the Run: line removed the only place the review page found the requirement ID for its title. The ID now sits in section 4 as **Requirement:** `REQ-…`, and the pattern accepts the bold form. A new test proves it."
       ]
     },
     "scripts/pr-review-sheet.py": {

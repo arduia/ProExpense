@@ -1,26 +1,33 @@
 # Requirement Audit — Stage 1: Requirement & design sample
 
-> Run: <branch> · Requirement: <REQ-ID> · Size: small / wider-new · Canvas: <Design canvas title — link given in the session, never committed> · Audit setting: <default / all / …>
-
-## 1. Requirement Description
+## 1. Description
 
 <2–4 sentences in plain words: what the user wants to happen, on which screen, and why it matters
 to them — the agent's own reading in the project context, not a copy of the request. Name what is
 in scope and, if it helps, what is not.>
 
-**Classification:** new capability / change / removal / behaviour bug / non-behavioural
+**Classification:** new capability / change / removal / behaviour bug / non-behavioural · **Size:** small / wider-new
 
 <sub>*Original request: "<verbatim, or the document path>"*</sub>
 
 ## 2. Impact areas
 
-| Area | Affected |
-|------|----------|
-| Service / module | <owning `feature:*` and any other module touched> |
-| Screens | <screens changed, and screens affected without changing> |
-| Existing requirements | <IDs it extends or relates to> |
-| Shared components | <`ui/design/` components it reuses or changes> |
-| Data | <stored data or schema it touches — or "none"> |
+**Service / module**
+- <owning `feature:*`>
+- <any other module touched>
+
+**Screens**
+- Changed: <screen>
+- Affected without changing: <screen — how>
+
+**Existing requirements**
+- <ID — what it extends or relates to>
+
+**Shared components**
+- <`ui/design/` component — reused / changed>
+
+**Data**
+- <stored data or schema it touches — or "none">
 
 ## 3. Change summary versus today
 
@@ -32,6 +39,8 @@ in scope and, if it helps, what is not.>
 | Unchanged but affected | |
 
 ## 4. The requirement
+
+**Requirement:** `<REQ-ID>` · full text: `<path to REQ file>`
 
 <Wider/new change: readable rendering of summary, scope, requirements R1…, cases C1…, **required verification**. Full text: `<path to REQ file>`.>
 

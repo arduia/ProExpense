@@ -73,6 +73,11 @@ class TitleTest(unittest.TestCase):
     def test_requirement_id_is_read_from_the_documents(self):
         docs, _ = pr.collect(session({"audit-stage-1.md": STAGE1, "design/a-home.png": b"png"}))
         self.assertEqual(pr.requirement_id(docs), "REQ-LOG-3")
+
+    def test_requirement_id_is_read_from_the_requirement_section(self):
+        text = "# Requirement Audit\n\n## 4. The requirement\n\n**Requirement:** `REQ-HIS-1` · full text: `x.md`\n"
+        docs, _ = pr.collect(session({"audit-stage-1.md": text}))
+        self.assertEqual(pr.requirement_id(docs), "REQ-HIS-1")
         self.assertEqual(pr.requirement_id(docs, "REQ-X-1"), "REQ-X-1")
 
     def test_one_title_per_run(self):
