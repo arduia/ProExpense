@@ -230,3 +230,18 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** A sheet's dismissal and data rules are not visible.
 
 <!-- v2-redesign:end -->
+
+### REQ-UI-3 — Week view day selection (draft, stage 2)
+
+> Stage 2 draft for the approved option A. States and behaviour only; annotations, stress variants and the promoted images come in stage 4. Canvas: none (drawn over the Roborazzi baselines).
+
+| State | Behaviour | Requirement |
+|-------|-----------|-------------|
+| Current week | Today selected on open: its bar emphasised, the others muted, its amount above the bar, a caption row "Mon · May 25 ›" with "$38 · 2 entries" below the bars. Days after today are stubs and inert. No **This week** pill. | R4 · C7 |
+| Past week | Last day selected on open; a **This week** pill (`ProThisWeekPill`) sits in the card header at the end; tap returns to the current week. | R2 · R4 · C10 |
+| Tap a bar | Selects that day (hit area is the whole day cell, ≥ 48dp wide); bars do not respond to horizontal drag, so the period swipe keeps working. | R4 · C7 · C8 |
+| Empty day | Stub bar, "$0" above it, caption "Sat · May 23 ›" with "$0 · No entries". | C11 |
+| Caption row | A button (`ProDayCaptionRow`) opening Journal on that day only; back returns to Home (Reports closes). | R5 · C9 |
+
+Components: `ReportsPeriodPill` (unchanged), `ProThisWeekPill` (extract), `ProDayCaptionRow` (extract), the bar value label (shared with Home, extract). Tokens: as Home's week card.
+

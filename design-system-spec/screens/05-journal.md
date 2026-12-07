@@ -281,3 +281,16 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Open question:** Q2: where the applied range is shown.
 
 <!-- v2-redesign:end -->
+
+### REQ-UI-3 — week strip gestures (draft, stage 2)
+
+> Stage 2 draft for the approved option A. States and behaviour only; annotations, stress variants and the promoted images come in stage 4. Canvas: none (drawn over the Roborazzi baselines).
+
+| State | Behaviour | Requirement |
+|-------|-----------|-------------|
+| Past week | A **This week** pill (`ProThisWeekPill`) sits at the end of the header row; tap returns to the current week with today selected. Absent on the current week. | R2 · C4 |
+| Swipe | A horizontal swipe on the strip card moves one week (toward the start side → previous), mirrored in RTL; no week after the current one; light haptic; the list below keeps scrolling vertically. | R1 · C1–C3 |
+| Held day | Holding a day (not after today) highlights its cell and shows the hold bubble "Hold to add · Wed, May 20"; releasing after the long-press time opens Quick log dated that day (that date at the current time of day; today = now). Days after today are inert. | R3 · C5 · C6 |
+
+Components: `ProWeekStepperHeader`, `ProThisWeekPill` (extract), `Modifier.weekSwipe` (extract), `proSelectableLongClickable`, `ProHoldBubble` (extract). Tokens: as Home's week card (`primary`, `primaryTint`, `shapes.chip`, `motion`).
+
