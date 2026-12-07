@@ -673,6 +673,17 @@ fun ExpenseApp(
                                                     debtDeepLinkOrigin = HomeNavTab.Journal
                                                     shellStack.open(ShellRoute.Debt)
                                                 },
+                                                onAddForDay = { year, month, dayOfMonth ->
+                                                    val now = Calendar.getInstance()
+                                                    val dayStart =
+                                                        (now.clone() as Calendar)
+                                                            .apply {
+                                                                set(year, month - 1, dayOfMonth, 0, 0, 0)
+                                                                set(Calendar.MILLISECOND, 0)
+                                                            }.timeInMillis
+                                                    quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(dayStart, now)
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
                                             )
                                         HomeNavTab.More ->
                                             MoreFlow(
@@ -850,6 +861,13 @@ fun ExpenseApp(
                                     shellStack.open(ShellRoute.QuickLog)
                                 },
                                 homeCurrencySymbol = homeSymbol,
+                                onOpenDay = { year, month, dayOfMonth ->
+                                    journalTabState.showDay(year, month, dayOfMonth)
+                                    journalDayFromHome = true
+                                    homeSelectedRecordId = null
+                                    shellStack.close(ShellRoute.Reports)
+                                    selectedTab = HomeNavTab.Journal
+                                },
                             )
                         ShellRoute.HomeBudget ->
                             MoreBudgetScreen(
