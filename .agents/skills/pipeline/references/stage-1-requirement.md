@@ -123,7 +123,7 @@ gated.
 
 ## Audit document — `audit-stage-1.md`
 
-Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): what the agent understood (original request as a small reference line);
+Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): requirement description (the agent's own reading; original request as a small reference line);
 impact areas; change summary; the requirement (or the summary for a small change); the design
 sample — options with embedded images, trade-offs, recommendation, screen map; design-system delta;
 assumptions & sources and open questions; impact and the stage 3 recommendation; decision requested

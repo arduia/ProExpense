@@ -105,7 +105,7 @@ impact, assumptions & sources, open questions with defaults. The design sample a
 recommendation, a **screen map** (every user-visible requirement → its screen, per option), and the
 design-system delta.
 
-**Audit document** (`audit-stage-1.md`): what the agent understood (original request as a small reference line); impact areas; change summary;
+**Audit document** (`audit-stage-1.md`): requirement description (the agent's own reading; original request as a small reference line); impact areas; change summary;
 the requirement (or summary); the design sample — options with embedded images, trade-offs,
 recommendation, screen map; design-system delta; assumptions and open questions; impact and the
 stage 3 recommendation; decision — approve the requirement **and pick an option**, or request

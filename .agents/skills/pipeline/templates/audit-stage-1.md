@@ -2,7 +2,7 @@
 
 > Run: <branch> · Requirement: <REQ-ID> · Size: small / wider-new · Canvas: <Design canvas title — link given in the session, never committed> · Audit setting: <default / all / …>
 
-## 1. What the agent understood
+## 1. Requirement Description
 
 <2–4 sentences in plain words: what the user wants to happen, on which screen, and why it matters
 to them — the agent's own reading in the project context, not a copy of the request. Name what is
