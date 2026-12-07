@@ -245,3 +245,28 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 Components: `ReportsPeriodPill` (unchanged), `ProThisWeekPill` (extract), `ProDayCaptionRow` (extract), the bar value label (shared with Home, extract). Tokens: as Home's week card.
 
+
+#### REQ-UI-3 annotations (stage 4)
+
+Images: `requi3-reports-current-{light,dark}.png`, `requi3-reports-pastweek-{light,dark}.png`, `requi3-reports-emptyday-{light,dark}.png`, `requi3-reports-pastweek-annotated.png`, stress `requi3-reports-pastweek-rtl-light.png`.
+
+**① Week bars — tap selects a day** (R4 · C7 · C8 · C11)
+- When a bar cell is tapped (day up to today) → that day is selected: the bar is emphasised, its amount shows above it, the caption row shows "Thu · May 21" with the day's total and entry count.
+- When the day has no spending → "$0 · No entries" and the bar is a stub; the caption row still opens that day.
+- When a day after today is tapped → nothing (inert, muted).
+- Selection is per period and resets on leaving Reports. Default: today (current week) or the last day (past week) — Q2.
+- Bars carry no drag modifier: a horizontal drag that starts on a bar moves the period (pager wins). The hit area is the full day column (≥ 48 dp wide), not the 41 dp bar.
+
+**② Caption row — open the day in Journal** (R5 · C9)
+- When the row is tapped → Reports closes and Journal opens with only that day shown. Back goes to Home (Q3). The day filter clears when the user leaves Journal for another tab.
+- Row label: "Open {date} in Journal".
+
+**③ This week pill** (R2 · C10)
+- When the shown period is not the current week → the pill sits in the card header; tap → pager returns to the current week. Hidden on the current week; at 200% it wraps under the eyebrow.
+
+**④ Entry count** (new data, no schema change)
+- The count is the expense entries of that local day (income excluded, same rule as the day totals); computed in memory from the loaded records.
+- Maximum value: a 999,999,999.99 day total shortens like Home's bar labels and must not touch the headline total.
+
+**RTL:** bars order, chevrons and the pill mirror (see `rtl` image); the amount labels stay left-to-right.
+**Motion / reduce motion** (R7): selection change cross-fades in about 150 ms; immediate with reduce-motion.
