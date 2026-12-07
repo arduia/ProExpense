@@ -15,57 +15,40 @@ stage 2 and presented again. "No UI/UX impact" when there is no design.*
 
 <"None" when the refinement stayed inside the approved direction.>
 
-## 2. Mockups — every screen and state
+## 2. Screens — design, transitions and outcomes
 
-### <Screen> — <state> (shows case <C#>)
+*One block per new or updated screen: its mockups, then right beside them what the user can do there,
+where it leads and what it changes — so each outcome is visible with the design it belongs to. An
+empty, error or "no results" state shows only once the data for the current selection has settled as
+empty.*
 
-| Light | Dark |
-|-------|------|
-| ![light](design/<screen>-<state>-light.png) | ![dark](design/<screen>-<state>-dark.png) |
+### <Screen> — new / updated
 
-## 3. Navigation and screen transitions
+Entered from: <…> · On-screen back → <…> · System back → <…>
 
-*Every new or updated screen: where it is entered from and where back goes, then each meaningful
-transition and what it affects.*
+| Design (light · dark) | When it shows · what the user can do · what it affects |
+|-----------------------|--------------------------------------------------------|
+| **{State}** (case {C#})<br>![light](design/{screen}-{state}-light.png) ![dark](design/{screen}-{state}-dark.png) | <ul><li>**Shows when:** {condition}</li><li>**{Action} ({where})** → {goes to / becomes}; while it settles: {what stays on screen}; {motion · feedback}</li><li>**Affects:** {back stack · state kept or reset · other screens}</li><li>**Never shows:** {forbidden in-between state}</li><li>**Undo:** {how, or "not reversible"}</li></ul> |
 
-| Screen | New / updated | Entered from | On-screen back → | System back → |
-|--------|---------------|--------------|------------------|---------------|
+*One row per state of this screen.*
 
-| Transition (from → to) | Trigger | Motion | What it affects (back stack · state kept or reset · other screens) |
-|------------------------|---------|--------|--------------------------------------------------------------------|
+**Inert areas:** <…> · **Accidental-action check:** <…> · **Non-gesture alternative:** <…>
 
-Root rule: tab → Home → exit. PIN lock: <what covers what>.
+*Next screen block.*
 
-## 4. States and what the user sees
+## 3. Navigation overview
 
-*Every state of the changed screens with when it shows, and every change the user triggers with what
-is on screen while it settles. An empty, error or "no results" state shows only once the data for the
-current selection has settled as empty.*
+Root rule: tab → Home → exit. PIN lock: <what covers what>. <Anything that spans several screens and
+does not belong to one block, or "Nothing beyond the screen blocks above.">
 
-| Screen | State | Shows when |
-|--------|-------|------------|
-
-| User action | Before | While it settles | After | Must never show |
-|-------------|--------|------------------|-------|-----------------|
-
-## 5. UX description
-
-*Goal and entry points; every action (where, what happens, feedback, reversible); inert areas that
-must not react; touch targets; non-gesture alternatives; back and exit; the accidental-action check.*
-
-| Action | Where | What happens | Feedback | Reversible? |
-|--------|-------|--------------|----------|-------------|
-
-**Inert areas:** <…> · **Accidental-action check:** <…>
-
-## 6. Suggestions and alternatives
+## 4. Suggestions and alternatives
 
 *Design choices that were open, the alternatives, and what the agent suggests — in product terms.*
 
 | # | Choice | Alternatives | Suggested | Why (for the user) |
 |---|--------|--------------|-----------|--------------------|
 
-## 7. Design-system delta · Auditor verdict · Design open questions
+## 5. Design-system delta · Auditor verdict · Design open questions
 
 <New or changed components and tokens, or "none". `compose-product-auditor` (planning) findings on the mockups and what was done, or "clean". Open questions with proposed defaults. Full report: `design/design-report.md`.>
 

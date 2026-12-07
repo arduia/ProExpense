@@ -75,7 +75,7 @@ cases, annotations) before implementation.
      the **inert areas** that must not react to taps or drags (broad surfaces never change data by
      accident: selection, deletion and reorder go through a named control); touch targets; states
      and limits; non-gesture alternatives; back and exit; and an accidental-action check per action
-     (the worst a stray tap or drag can do, and the guard). Shown in the UI/UX Design Audit (`audit-stage-3-design.md` §5);
+     (the worst a stray tap or drag can do, and the guard). Shown in the UI/UX Design Audit (`audit-stage-3-design.md`), beside each screen's design;
    - **Engineering trade-offs** — one row per decision that needs alignment (state ownership,
      contract shape, sync vs async, caching, denormalisation, migration strategy, reuse vs new
      component, …): the options, what each costs, the recommendation and why.
@@ -143,10 +143,12 @@ a single `approved`.
   test plan (planned scenarios as short bullets by area, and a flagged list of what cannot be tested
   in-session); risks, assumptions, technical open questions.
 - **UI/UX Design Audit** — [`../templates/audit-stage-3-design.md`](../templates/audit-stage-3-design.md):
-  the product design for a non-technical reader. Deviations from the approved sample; every state in
-  both themes; navigation and each meaningful screen transition with what it affects (new and updated
-  screens); the states the user sees and what shows while a change settles; the **UX description**;
-  suggestions and alternatives; design-system delta, auditor verdict, design open questions. Stress
+  the product design for a non-technical reader. Deviations from the approved sample; then **one block
+  per new or updated screen**: its mockups in every state, both themes, with right beside them when each
+  state shows and every action on that screen — where it leads, what shows while it settles, motion and
+  feedback, what it affects (back stack, state kept or reset, other screens), what must never show, and
+  whether it can be undone — so each outcome is read with its design (the **UX description** lives
+  there); a short navigation overview (root rule, PIN lock); suggestions and alternatives; design-system delta, auditor verdict, design open questions. Stress
   variants, edge cases and annotations are not here — stage 4 adds them after approval. It ends with
   the **decision requested** for both pages — together with the model to use for implementation (no
   separate pause follows) — *approve the technical solution and the UI/UX design*, *approve a

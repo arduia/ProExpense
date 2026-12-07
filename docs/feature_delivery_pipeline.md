@@ -277,9 +277,9 @@ solves them), in this order:
 11. **Risks, assumptions and technical open questions**, with proposed defaults.
 
 **`audit-stage-3-design.md` — UI/UX Design Audit** (the product design, for a non-technical reader):
-deviations from the approved sample; every screen and state in both themes; navigation and each
-meaningful screen transition with what it affects (new and updated screens); the states the user sees
-and what shows while a change settles; the UX description; suggestions and alternatives; design-system
+deviations from the approved sample; one block per new or updated screen — its mockups in every state
+and both themes, with its states, actions, transitions and what each affects right beside the design,
+so the outcome is seen at a glance; a short navigation overview; suggestions and alternatives; design-system
 delta, auditor verdict and design open questions; then the **decision requested** for stage 3 —
 *approve the technical solution and the UI/UX design*, *approve a different option*, or *changes
 requested* (on either page).
