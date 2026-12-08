@@ -15,12 +15,6 @@ Received as-is from the requester. No analysis yet; stage 1 starts from this lin
 
 ## Stage 1 — Requirement understanding
 
-| | |
-|---|---|
-| **IN** | The idea from the user (the initial idea above) |
-| **Process** | Get the understanding: restate the idea, find who has the problem and why, check what exists today and how it fits the project, settle scope, ask only what the project cannot answer |
-| **OUT** | A **requirement description document** (this section), led by the **problem statement**; reviewed on the brainstorm review page |
-
 ### Problem statement
 Users with fixed bills (rent, phone, subscriptions) must re-type the same 5–8 expenses every month.
 When they forget one, Home and Reports understate the month's spending, so the app they rely on

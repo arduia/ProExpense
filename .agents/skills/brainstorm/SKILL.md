@@ -51,7 +51,9 @@ All types run the same four stages; what each stage holds per type is in its ref
 | 4 | Final approval | approved option(s) → **complete document + complete designs**, checked, presented together | **manual** — makes the solution final | [stage-4-final-approval.md](references/stage-4-final-approval.md) |
 
 Templates for every stage document: [`templates/`](templates/). Read a stage's reference file when
-the stage starts, not before.
+the stage starts, not before. The IN / Process / OUT tables in the references describe each stage for the
+agent; the stage documents the requester reviews do not repeat them — they start with their
+header and go straight to the content.
 
 ## Gates
 

@@ -9,13 +9,6 @@
 
 ## Stage 4 — Final approval
 
-| | |
-|---|---|
-| **IN** | The option(s) approved at stage 3 |
-| **Process** | Consolidate everything into one **complete final document** and the **complete designs**, check them against stages 1–3, and present both together before asking for approval |
-| **OUT** | The final solution package below — document + designs — on the review page (tab "Final Approval") |
-| **Gate** | **Manual approval** — `approve` / `approved` in the requester's own message, given only after the complete document and designs have been presented. Approval makes the solution final |
-
 ### Final solution package
 
 **1. Complete document — REQ-LOG-2 Recurring expenses** (pipeline requirement template, filled in)

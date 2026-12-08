@@ -7,13 +7,6 @@
 
 ## Stage 3 — Selected option details (B Templates · C Due list)
 
-| | |
-|---|---|
-| **IN** | The options approved at stage 2 ("Option B & C - approved") |
-| **Process** | Work out every approved option to the same depth under six fixed headings, side by side, so the final choice is made on full detail |
-| **OUT** | This details document — per option: **detail, scope, trade-off description, full design description, technical flexibility, security considerations** |
-| **Gate** | **Manual approval** — passes only when the requester's own message names the option(s) and says `approve` or `approved` (e.g. "Option C - approved"). A comment, "ok" or "next stage" does not pass it |
-
 ### Option B — Templates
 
 **1. Detail.** Any expense can be saved as a template from its detail screen (**Save as

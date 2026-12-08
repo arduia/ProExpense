@@ -7,13 +7,6 @@
 
 ## Stage 2 — Available options
 
-| | |
-|---|---|
-| **IN** | The stage 1 requirement description (passed) |
-| **Process** | Find 2–4 genuinely different options and work out each one under the same six headings, then compare them |
-| **OUT** | This options document: each option with **pros, cons, scope, sample designs, project compatibility, long-term plan**; a comparison; a recommendation |
-| **Gate** | **Manual approval** — passes only when the requester's own message names **one or more** options and says `approve` or `approved` (e.g. "Option C - approved", "Option A & B - approved"). Every approved option goes to stage 3. Picking an option, "ok", "next stage" or a comment alone does not pass it |
-
 ### Option A — Auto-post
 Mark an expense "repeat monthly/yearly"; the app adds the entry by itself on the due date.
 
