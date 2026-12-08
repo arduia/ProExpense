@@ -18,8 +18,17 @@ The build fails when the folder has no audit document, an embedded image is miss
 outside the session folder, or a document carries a claude.ai link (the repository is public; links
 are given in the Claude session only).
 
+Brainstorm mode (`--kind brainstorm`, brainstorm skill): the same page for a /brainstorm run, built
+from the session folder's brainstorm-stage-1.md … brainstorm-stage-4.md, one tab per stage
+(Requirement Understanding, Available Options, Option Details, Final Approval), into
+build/brainstorm-reviews/<branch-slug>/. While the stages run it is the working review page,
+"Brainstorm review — <Project> · <branch> — <BRN-ID> <topic>"; after the final approval `--final`
+titles it "Brainstorm — <Project> · <branch> — <BRN-ID> <topic>", the artifact kept for later. The
+brainstorm ID and topic are read from a `**Brainstorm:** BRN-<SERVICE>-<n> · <topic>` line.
+
 Usage:
     python3 scripts/pipeline-review.py [--session docs/work/<folder>] [--req REQ-ID] [--out-dir DIR]
+    python3 scripts/pipeline-review.py --kind brainstorm [--final] [--session …] [--brn BRN-ID] [--topic T]
 """
 
 import argparse
@@ -34,11 +43,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 WORK_DIR = ROOT / "docs" / "work"
 BUILD_DIR = ROOT / "build" / "pipeline-reviews"
+BRAINSTORM_BUILD_DIR = ROOT / "build" / "brainstorm-reviews"
+PROJECT_NAME = "Pro Expense"
 AUDITS = [
     ("audit-stage-1.md", "Requirement Audit"),
     ("audit-stage-3.md", "Technical Solution Audit"),
     ("audit-stage-3-design.md", "UI/UX Design Audit"),
     ("audit-final.md", "PR Report"),
+]
+BRAINSTORM_STAGES = [
+    ("brainstorm-stage-1.md", "Requirement Understanding"),
+    ("brainstorm-stage-2.md", "Available Options"),
+    ("brainstorm-stage-3.md", "Option Details"),
+    ("brainstorm-stage-4.md", "Final Approval"),
 ]
 MARKED = "https://cdnjs.cloudflare.com/ajax/libs/marked/18.3.0/lib/marked.umd.min.js"
 PURIFY = "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.18/purify.min.js"
@@ -46,6 +63,7 @@ MERMAID = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.16.1/mermaid.min.js
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)|<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
 CLAUDE_LINK_RE = re.compile(r"https?://(?:[\w-]+\.)*claude\.ai/\S*", re.I)
 REQ_RE = re.compile(r"Requirement:\**\s*`?(REQ-[A-Z0-9]+-\d+)`?")
+BRN_RE = re.compile(r"Brainstorm:\**\s*`?(BRN-[A-Z0-9]+-\d+)`?\s*·\s*([^·\n|]+)")
 
 
 def die(message):
@@ -86,10 +104,11 @@ def images_of(text):
     return [a or b for a, b in IMAGE_RE.findall(text)]
 
 
-def collect(session):
+def collect(session, documents=None):
     """Return (docs, problems): docs is [{file, label, text, images}] in gate order."""
+    documents = documents or AUDITS
     docs, problems = [], []
-    for name, label in AUDITS:
+    for name, label in documents:
         path = session / name
         if not path.is_file():
             continue
@@ -110,7 +129,7 @@ def collect(session):
                 images.append(src)
         docs.append({"file": name, "label": label, "text": text, "images": images})
     if not docs:
-        problems.append(f"no audit document in {session} (expected one of: {', '.join(n for n, _ in AUDITS)})")
+        problems.append(f"no audit document in {session} (expected one of: {', '.join(n for n, _ in documents)})")
     return docs, sorted(set(problems))
 
 
@@ -127,6 +146,24 @@ def requirement_id(docs, override=None):
 def artifact_title(branch, req=None):
     """One artifact per pipeline run, republished at every gate."""
     return f"Pipeline review — {req} {branch}" if req else f"Pipeline review — {branch}"
+
+
+def brainstorm_id(docs, brn=None, topic=None):
+    """(BRN-ID, topic) from the first `**Brainstorm:** BRN-… · <topic>` line; overrides win."""
+    found_brn, found_topic = None, None
+    for doc in docs:
+        match = BRN_RE.search(doc["text"])
+        if match:
+            found_brn, found_topic = match.group(1), match.group(2).strip().strip("*").strip()
+            break
+    return brn or found_brn, topic or found_topic
+
+
+def brainstorm_title(branch, brn=None, topic=None, final=False, project=PROJECT_NAME):
+    """Paired with project and branch so a later session finds and resumes it."""
+    head = "Brainstorm" if final else "Brainstorm review"
+    name = " ".join(part for part in (brn, topic) if part)
+    return f"{head} — {project} · {branch}" + (f" — {name}" if name else "")
 
 
 PAGE_TEMPLATE = """<!DOCTYPE html>
@@ -279,21 +316,31 @@ def main():
     parser.add_argument("--session", help="session folder (default: the current branch's latest)")
     parser.add_argument("--req", help="requirement ID for the title (default: read from the audit documents)")
     parser.add_argument("--out-dir", help="output folder (default: build/pipeline-reviews/<branch-slug>/)")
+    parser.add_argument("--kind", choices=["pipeline", "brainstorm"], default="pipeline", help="which run to render")
+    parser.add_argument("--final", action="store_true", help="brainstorm: title for the artifact kept after the final approval")
+    parser.add_argument("--brn", help="brainstorm ID for the title (default: read from the stage documents)")
+    parser.add_argument("--topic", help="brainstorm topic for the title (default: read from the stage documents)")
     args = parser.parse_args()
+    brainstorm = args.kind == "brainstorm"
 
     branch = current_branch()
     slug = branch_slug(branch)
     session = Path(args.session).resolve() if args.session else latest_session(slug)
     if not session or not session.is_dir():
         die(f"no session folder for branch '{branch}'; pass --session docs/work/<folder>")
-    docs, problems = collect(session)
+    docs, problems = collect(session, BRAINSTORM_STAGES if brainstorm else AUDITS)
     if problems:
-        die("\n  ".join(["audit documents are not ready:", *problems]))
-    req = requirement_id(docs, args.req)
-    title = artifact_title(branch, req)
+        die("\n  ".join(["stage documents are not ready:" if brainstorm else "audit documents are not ready:", *problems]))
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    facts = f"Branch {branch} · {len(docs)} gate document(s) · generated {generated}"
-    out_dir = Path(args.out_dir) if args.out_dir else BUILD_DIR / slug
+    if brainstorm:
+        brn, topic = brainstorm_id(docs, args.brn, args.topic)
+        title = brainstorm_title(branch, brn, topic, args.final)
+        facts = f"{PROJECT_NAME} · branch {branch} · {len(docs)} of 4 stage(s) · generated {generated}"
+    else:
+        title = artifact_title(branch, requirement_id(docs, args.req))
+        facts = f"Branch {branch} · {len(docs)} gate document(s) · generated {generated}"
+    default_dir = (BRAINSTORM_BUILD_DIR if brainstorm else BUILD_DIR) / slug
+    out_dir = Path(args.out_dir) if args.out_dir else default_dir
     images = write_site(session, docs, out_dir, title, facts)
     shown = out_dir.resolve().relative_to(ROOT) if out_dir.resolve().is_relative_to(ROOT) else out_dir
     print(f"pipeline-review: wrote {shown}/ (index.html + {len(images)} image(s)) — {', '.join(d['file'] for d in docs)}")

@@ -1,0 +1,108 @@
+# BRN-LOG-1 Recurring expenses — Stage 3 — Selected option details  *(worked example)*
+
+> **Brainstorm:** BRN-LOG-1 · Recurring expenses · **Type:** 💡 Product idea  
+> **Service:** `feature:logging` · **Stage:** 3 of 4  
+> **Reviewed on:** working artifact "Brainstorm review — Pro Expense · feature/recurring-expenses — BRN-LOG-1 Recurring expenses" (tab "Selected option details")  
+> **Gate:** Manual — name the option(s) + `approve`/`approved` (e.g. "Option C - approved")
+
+## Stage 3 — Selected option details (B Templates · C Due list)
+
+| | |
+|---|---|
+| **IN** | The options approved at stage 2 ("Option B & C - approved") |
+| **Process** | Work out every approved option to the same depth under six fixed headings, side by side, so the final choice is made on full detail |
+| **OUT** | This details document — per option: **detail, scope, trade-off description, full design description, technical flexibility, security considerations** |
+| **Gate** | **Manual approval** — passes only when the requester's own message names the option(s) and says `approve` or `approved` (e.g. "Option C - approved"). A comment, "ok" or "next stage" does not pass it |
+
+### Option B — Templates
+
+**1. Detail.** Any expense can be saved as a template from its detail screen (**Save as
+template**). Add expense shows the templates as a chip row above the keypad; one tap fills
+category, amount, currency and note, and the user saves. Templates are edited or deleted from
+More → Templates.
+
+**2. Scope**
+| In | Out |
+|----|-----|
+| Save as template · chip row on Add expense (most-used first, max 8 visible, scrolls) · edit / delete templates | Dates, due items, reminders · auto-posting · variable amounts |
+
+**3. Trade-off description.** The cheapest and most flexible option, and the user stays in full
+control. It solves re-typing but **not forgetting**: nothing tells the user a bill is due, so the
+stage 1 problem ("Home and Reports understate the month") is only half solved. It also adds a row
+to the 5-second logging screen, which costs a little speed for every entry, repeating or not.
+
+**4. Design — full description**
+- *Add expense:* a horizontal chip row between the amount field and the keypad; chips use the
+  shared category chip (icon + name), with a fading edge when it overflows. Tapping a chip fills
+  the form and highlights the chip; tapping it again clears it.
+- *Expense detail:* a **Save as template** text action in the overflow menu; a snackbar confirms.
+- *More → Templates:* a list with the shared row component; swipe to delete with undo; tap to edit
+  in the Add expense form.
+- *Empty state:* no chip row at all when there are no templates (no empty placeholder).
+- Light and dark from Blue Banking tokens; 48dp touch targets; chips readable at 200% font scale.
+
+**5. Technical flexibility.** A template table in `feature:logging` (`commonMain` model, Room on
+Android); no scheduling, so nothing runs in the background. The same template model can later be
+the *source* of a due list (option C), of favourites, and of import/export without redesign.
+
+**6. Security considerations.** Templates hold the same data as expenses (amount, note) — stored
+in the same local database under the PIN lock, included in export only if the user exports
+templates, never logged in plain text, no network. No new permission.
+
+### Option C — Due list
+
+**1. Detail.** Any expense can be marked **Repeats monthly** or **Repeats yearly** in its detail
+screen. On each due date an item appears in a **Due** card on Home with name, amount and date.
+**Log** opens Add expense prefilled (amount editable, date = due date); one more tap saves it.
+**Skip this time** hides that item until the next date. When notifications are on (REQ-NOTIF-1),
+an optional reminder is sent on the due date. Nothing is ever posted without the user.
+
+**2. Scope**
+| In | Out |
+|----|-----|
+| Repeat rule (monthly — last day when the day is missing; yearly) · Due card on Home · prefilled Add expense · skip · stop repeating · optional reminder | Weekly / custom rules · variable bills · income · auto-posting |
+
+**3. Trade-off description.** Solves **both** re-typing and forgetting while the user confirms
+every entry, and keeps working with notifications off. The cost: Home gets one more card, a
+scheduling rule has edge cases (month ends, missed months, time zones) that need tests, and a
+reminder ties it to the notifications feature. Medium effort versus B's low.
+
+**4. Design — full description**
+- *Home:* a **Due** card above Recent — each row: category icon, name, amount, due date, a
+  **Log** text action; collapsed after 3 rows with "Show all (n)"; overdue rows show the date in
+  the warning colour. No card at all when nothing is due.
+- *Due row actions:* **Log** → Add expense prefilled; long-press or the row's menu → **Skip this
+  time** / **Stop repeating**; skip shows an undo snackbar.
+- *Expense detail:* a **Repeats** row (Off / Monthly / Yearly) opening a small bottom sheet;
+  the next due date is shown under it.
+- *Reminder (optional):* one notification per due item, text "Rent is due — tap to log", opening
+  the prefilled Add expense; only when Notifications is on in More.
+- *Missed months:* one row per missed date, oldest first.
+- Light and dark from Blue Banking tokens; 48dp touch targets; amounts follow the currency's
+  minor unit; card readable at 200% font scale.
+
+**5. Technical flexibility.** A repeat-rule model plus a pure `dueItems(rules, today)` function in
+`feature:logging` `commonMain` — no background job; due items are computed at app open, so it is
+offline and iOS-ready. `app` composes the Home card; `feature:notifications` is only called from
+`app` (no feature→feature dependency). New rule kinds (weekly, custom), "ask amount each time" and
+a monthly fixed-costs figure in Reports fit the same model; templates (B) can be added later on top.
+
+**6. Security considerations.** Rules live in the local database under the PIN lock; a due item
+never shows on Home while the app is locked. The reminder text shows **name only, never the
+amount**, so nothing sensitive appears on the lock screen; no reminder unless the user opted in
+(REQ-NOTIF-1); no network; rules are included in export/import with the expenses. No new
+permission beyond the existing opt-in notification permission.
+
+### Side by side
+| | B Templates | C Due list |
+|---|---|---|
+| Solves re-typing / forgetting | ✅ / ❌ | ✅ / ✅ |
+| Effort | Low | Medium |
+| Logging-screen speed | −1 row on every entry | unchanged |
+| Grows into | favourites, due list | weekly rules, variable bills, templates |
+| Security surface | none new | lock-screen reminder text (name only) |
+
+**Recommendation:** C — it solves the whole stage 1 problem; B stays on record as a later
+enhancement on the same model.
+
+**Requester decision:** "Option C - approved" → ✅ manual approval; B recorded as a future enhancement; stage 4 started.
