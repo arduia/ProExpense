@@ -5,6 +5,8 @@
 > **Reviewed on:** working artifact "Brainstorm review — Pro Expense · feature/recurring-expenses — BRN-LOG-1 Recurring expenses" (tab "Final approval")  
 > **Gate:** Manual — `approved` makes the solution final; `approved` + "/pipeline" also starts the pipeline at its stage 2
 
+*Illustrative only: REQ-LOG-2 is not a requirement of the project.*
+
 ## Stage 4 — Final approval
 
 | | |

@@ -95,8 +95,8 @@
     ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-2.md": {},
     ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-3.md": {},
     ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-4.md": {
-      "concerns": [
-        "The example names REQ-LOG-2, which is not a real requirement; the example README says so, but a reader skimming the stage 4 file alone could take it as one."
+      "resolved": [
+        "A reader of the stage 4 file alone could take the example's REQ-LOG-2 as real; the file now says it is illustrative and not a project requirement."
       ]
     },
     ".agents/skills/brainstorm/references/stage-1-requirement-understanding.md": {},
