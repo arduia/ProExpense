@@ -98,4 +98,13 @@ permission beyond the existing opt-in notification permission.
 **Recommendation:** C — it solves the whole stage 1 problem; B stays on record as a later
 enhancement on the same model.
 
+## Refinement log
+
+| Round | Option | Requester (verbatim) | What changed |
+|-------|--------|----------------------|--------------|
+| 1 | C | "Collapse after 3 is too many on a small phone — make it 2." | Kept at 3 after a check of the 360dp layout; reason added under Design (2 hides the third bill of a typical month). Requester accepted. |
+| 2 | C | "Skip should have undo." | Design: skip shows an undo snackbar; Detail and Scope updated. |
+| 3 | C | "Should the reminder show the amount?" | No — Security: name only on the lock screen; noted as a deliberate choice. |
+| 4 | B | "If we pick C, can B come later on the same data?" | Technical flexibility of B and C: templates can reuse C's repeat-rule model; B recorded as a future enhancement. |
+
 **Requester decision:** "Option C - approved" → ✅ manual approval; B recorded as a future enhancement; stage 4 started.

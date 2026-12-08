@@ -83,4 +83,13 @@ Mark an expense "repeat monthly/yearly"; on its date it shows in a **Due** card 
 keeping the user in control, it fits every belief and module rule, and its model grows into
 weekly rules, variable bills and templates without redesign.
 
+## Discussion log
+
+| Round | Requester (verbatim) | What changed |
+|-------|----------------------|--------------|
+| 1 | "Why not just a reminder? Most apps do that." | Option D *Reminder only* added with all six headings; its main con: useless with notifications off, and the user still types the entry. Comparison updated. |
+| 2 | "D can't stand alone. Fold its reminder into C as optional." | D dropped from the body; C's scope gains an optional reminder (only when notifications are on); C's security notes the lock-screen text. |
+| 3 | "Is A really that bad? It's the fastest." | A re-checked: kept at ❌ *user confirms each entry* — it contradicts the stage 1 answer "suggest first; I want to confirm". Reason added under A's cons. |
+| 4 | "Templates also help with coffee and bus fares, right?" | Yes — added to B's pros and to its long-term plan (favourites). |
+
 **Requester decision:** "Option B & C - approved" → ✅ manual approval; both go to stage 3 (C with the optional reminder).

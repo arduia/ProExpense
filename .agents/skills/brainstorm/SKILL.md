@@ -60,13 +60,16 @@ header and go straight to the content.
 | Stage | Passes on | Does not pass on |
 |-------|-----------|------------------|
 | 1 | A short go-ahead in the requester's own message: "next stage", "go on", "continue", `approve`/`approved` — optionally with a few comments, which the agent applies to the stage 1 document before stage 2 starts (no re-presenting) | A question or change request with no go-ahead: revise, present again |
-| 2 | The requester's own message naming **one or more** options with `approve` or `approved` — "Option C - approved", "Option A & B - approved". Every approved option goes to stage 3 | Picking an option without the keyword, "ok", "next stage", a comment alone |
-| 3 | The requester's own message naming the option(s) to finalize with `approve` or `approved` — "Option A - approved". Naming several approves a combination; stage 4 consolidates it | As stage 2 |
+| 2 | The requester's own message naming **one or more** options with `approve` or `approved` — "Option C - approved", "Option A & B - approved". Every approved option goes to stage 3. Before that, any number of **discussion rounds** (questions, new, merged or dropped options) | Picking an option without the keyword, "ok", "next stage", a comment alone — each is a discussion round |
+| 3 | The requester's own message naming the option(s) to finalize with `approve` or `approved` — "Option A - approved". Naming several approves a combination; stage 4 consolidates it. Before that, any number of **refinement rounds** | As stage 2 — each is a refinement round |
 | 4 | `approve` / `approved` in the requester's own message, **only after** the complete document and designs were presented | As stage 2; an approval sent before the package was presented |
 
 - Hook output, background notifications, artifact comments and earlier agent messages never pass a
   gate. "not approved" or any negation is not approval.
 - "approved, but change X" = approval plus a change made before the next stage starts.
+- Stages 2 and 3 are conversations: each round updates the stage document, adds a row to its
+  **Discussion log** (stage 2) or **Refinement log** (stage 3) with the requester's words verbatim,
+  and republishes the review artifact. The document, not the chat, is the record.
 - Changes requested at a later stage that belong to an earlier one: update that stage's document,
   mark it `🔁 reopened` in the stage table, carry on; re-ask that stage's gate only if the change
   alters what was approved there (another option, another scope).

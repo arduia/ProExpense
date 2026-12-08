@@ -37,4 +37,10 @@
 
 **Recommendation:** <option(s)> — <reason in 2–3 sentences>.
 
+## Discussion log
+
+| Round | Requester (verbatim) | What changed |
+|-------|----------------------|--------------|
+| 1 | <question / new option / challenge> | <answer added to …; option D added; comparison updated> |
+
 **Requester decision:** <verbatim reply, e.g. "Option B & C - approved"> → <options going to stage 3>

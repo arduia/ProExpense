@@ -45,7 +45,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   the requester's own message says `approve`/`approved`; nothing else counts. The final approval lets
   the agent clean up and open the PR with the review report in the same run (AGENTS.md).
 - **Brainstorm (`/brainstorm`)** — opt-in: idea → requirement understanding (light gate, "next
-  stage") → available options → selected option details → final approval (complete document and
+  stage") → available options (discussion rounds) → selected option details (refinement rounds) → final approval (complete document and
   designs), for a product idea, a technical solution or both. Ends at the final solution, kept as
   the artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; the pipeline starts (at its
   stage 2) only when the final approval names it. See the `brainstorm` skill.

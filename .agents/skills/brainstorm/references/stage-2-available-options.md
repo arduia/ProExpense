@@ -36,11 +36,31 @@ columns.
 5. **Present**: document, rebuild and republish the review artifact, its URL, and end with "Reply
    with the option(s) and `approved` to start stage 3."
 
+## Discussion rounds
+
+Stage 2 is expected to go back and forth several times before an approval. Every reply without the
+approval keyword opens or continues a **discussion round**:
+
+- **Question** ("why not a widget?", "how would B handle travel?") → answer in the message **and**
+  add the answer to the document where it belongs (usually Cons, Project compatibility or a note
+  under the option), so the document stays complete without the chat.
+- **New or changed option** ("what about a calendar view?", "merge A and C", "drop E") → add,
+  change, merge or drop the option with all six headings and its sample design; update the
+  comparison and the recommendation. Options are re-lettered only if the requester agrees; a
+  dropped option stays in the log, not in the document body.
+- **Challenge** to a score, a pro or a con → re-check against the sources; change it or explain why
+  it stands.
+
+Each round: record it in the **Discussion log** at the end of the document (round, requester's
+words verbatim, what changed), republish the review artifact, and end with the stage 2 line
+("Reply with the option(s) and `approved` to start stage 3"). There is no limit on rounds; never
+treat a discussion reply as approval.
+
 ## On the reply
 
 - Options + keyword: record the reply verbatim under **Requester decision**; every named option
   goes to stage 3. Comments sent with it are applied in stage 3.
-- Anything else: answer or revise, present again; stage 3 does not start.
+- Anything else: a discussion round (above); stage 3 does not start.
 
 ## Ready when
 

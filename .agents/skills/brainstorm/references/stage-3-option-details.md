@@ -33,11 +33,30 @@ Combined type: headings 4–6 cover both the product and the technical side.
 4. **Present**: document, republish the review artifact, its URL, and end with "Reply with the
    option(s) to finalize and `approved` to start stage 4."
 
+## Refinement rounds
+
+Stage 3 is where the approved option(s) get refined. Every reply without the approval keyword is a
+**refinement round**:
+
+- **Refinement** ("collapse after 2, not 3", "show the amount in the reminder after all", "add
+  weekly") → change the option's six headings consistently (a scope change also updates Design,
+  Technical flexibility and Security), and the side-by-side table.
+- **Question** → answer in the message and in the document.
+- **Change of direction** that no longer fits the stage 2 approval (a different option, a dropped
+  core part) → say so, and offer to reopen stage 2 (`🔁 reopened`) instead of drifting.
+- A refinement that touches a "never violate" constraint, the PIN lock, privacy or money handling
+  is flagged under Security considerations with what it changes.
+
+Each round: record it in the **Refinement log** at the end of the document (round, requester's
+words verbatim, what changed, on which option), republish the review artifact, and end with the
+stage 3 line. No limit on rounds; never treat a refinement reply as approval.
+
 ## On the reply
 
 - Option(s) + keyword: record the reply verbatim under **Requester decision**; options not chosen
   are recorded as **future enhancements** (they appear in the final document's decision history).
-- Anything else: answer or revise, present again.
+  Refinements sent with the approval are applied before stage 4 starts.
+- Anything else: a refinement round (above).
 
 ## Ready when
 

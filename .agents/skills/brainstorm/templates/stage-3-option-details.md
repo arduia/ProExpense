@@ -39,4 +39,10 @@ Permissions: … · Personal data in logs/notifications: …
 
 **Recommendation:** <option(s)> — <reason>.
 
+## Refinement log
+
+| Round | Option | Requester (verbatim) | What changed |
+|-------|--------|----------------------|--------------|
+| 1 | <X> | <refinement / question> | <headings updated: Scope, Design, Security …> |
+
 **Requester decision:** <verbatim reply, e.g. "Option C - approved"> → <final option(s); others kept as future enhancements>
