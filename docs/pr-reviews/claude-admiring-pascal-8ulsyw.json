@@ -1,0 +1,137 @@
+{
+  "title": "Brainstorm workflow — idea to approved final solution",
+  "summary": "Adds an opt-in /brainstorm skill that takes a raw idea (product idea, technical solution or combined) through four requester-gated stages — requirement understanding (problem statement), available options, selected option details and final approval of the complete document and designs — and keeps the final solution as a private Claude artifact titled with the project and branch. It builds nothing by itself; when the final approval names the pipeline, /pipeline starts after its requirement audit (stage 2). The pipeline review script gains a brainstorm mode to render the stage documents as that artifact page.",
+  "impact": [
+    "AGENTS.md's approval-keyword rule gains one requester-set exception (brainstorm stage 1 passes on a short go-ahead); every agent following AGENTS.md (Claude Code and Cursor) reads it.",
+    "The pipeline skill gains a second entry point (stage 1 recorded as done from a brainstorm); runs started the usual way are unchanged.",
+    "Cursor has no artifact tools, so it can run the stages but cannot keep the final brainstorm artifact; the skill says so."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "ok",
+      "note": "The review page loads marked, DOMPurify and Mermaid from pinned cdnjs URLs, exactly as the existing pipeline review page does; no new host and no app network call."
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Brainstorm documents stay in the gitignored session folder and a private artifact; the script refuses claude.ai links in stage documents, and the skill forbids secrets or personal data in them."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "brainstorm / Review artifact — stage tabs",
+        "scenario": "Stage documents render as one tab per stage, in stage order, only for the stages reached",
+        "summary": "brainstorm-stage-1..4.md are collected in stage order with the tabs Requirement Understanding, Available Options, Option Details, Final Approval; a run in progress shows only its stages; no stage document fails.",
+        "tests": [
+          "BrainstormTest.test_stage_documents_are_collected_in_stage_order_with_their_tabs",
+          "BrainstormTest.test_a_run_in_progress_shows_only_the_stages_reached",
+          "BrainstormTest.test_no_stage_document_fails"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "brainstorm / Review artifact — title paired with project and branch",
+        "scenario": "Working review title while stages run; kept title after the final approval",
+        "summary": "The BRN ID and topic are read from the Brainstorm line; titles are 'Brainstorm review — Pro Expense · <branch> — …' and, with --final, 'Brainstorm — Pro Expense · <branch> — …'.",
+        "tests": [
+          "BrainstormTest.test_brainstorm_id_and_topic_are_read_from_the_documents",
+          "BrainstormTest.test_titles_pair_project_and_branch_working_then_final"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "brainstorm / Review artifact — public-repo checks",
+        "scenario": "Stage documents get the same image and claude.ai-link checks as pipeline audits",
+        "summary": "A missing image or a claude.ai link in a stage document fails the build.",
+        "tests": [
+          "BrainstormTest.test_stage_documents_get_the_same_image_and_link_checks"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "pipeline / Gates and bypass — review page unchanged",
+        "scenario": "Pipeline mode is unchanged by default",
+        "summary": "Without --kind brainstorm only the audit documents are collected; all existing pipeline-review tests still pass.",
+        "tests": [
+          "BrainstormTest.test_pipeline_mode_is_unchanged_by_default",
+          "CollectTest",
+          "TitleTest",
+          "SiteTest"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/README.md": {},
+    ".agents/skills/brainstorm/SKILL.md": {
+      "critical": true,
+      "review": "Check the gate table (stage 1 light, stages 2–4 'approve'/'approved'), the artifact lifecycle (working title → retitled to the kept title on the final approval, never deleted) and that the pipeline hand-off only happens when the final approval names it.",
+      "concerns": [
+        "Resuming in a new container restores the stage markdown from the artifact's embedded JSON, but design images must be re-exported from the canvas; there is no script for the restore step.",
+        "BRN numbers come from listing the owner's own artifacts, so two maintainers brainstorming in the same service could pick the same number."
+      ]
+    },
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/README.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-1.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-2.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-3.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-4.md": {
+      "concerns": [
+        "The example names REQ-LOG-2, which is not a real requirement; the example README says so, but a reader skimming the stage 4 file alone could take it as one."
+      ]
+    },
+    ".agents/skills/brainstorm/references/stage-1-requirement-understanding.md": {},
+    ".agents/skills/brainstorm/references/stage-2-available-options.md": {},
+    ".agents/skills/brainstorm/references/stage-3-option-details.md": {},
+    ".agents/skills/brainstorm/references/stage-4-final-approval.md": {},
+    ".agents/skills/brainstorm/templates/stage-1-requirement-understanding.md": {},
+    ".agents/skills/brainstorm/templates/stage-2-available-options.md": {},
+    ".agents/skills/brainstorm/templates/stage-3-option-details.md": {},
+    ".agents/skills/brainstorm/templates/stage-4-final-approval.md": {},
+    ".agents/skills/brainstorm/templates/stage-table.md": {},
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "Check 'Start from a brainstorm': stage 1 recorded as done without its gate only for a brainstorm whose final approval named the pipeline, and that the rest of the run is unchanged.",
+      "impact": [
+        "A pipeline run can now start at stage 2 with no Requirement Audit tab on its review page."
+      ]
+    },
+    ".claude/skills/brainstorm": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check the one exception added to the approval-keyword rule (brainstorm stage 1) is narrow, and the new skills-table and key-file rows.",
+      "impact": [
+        "Read by every agent that follows AGENTS.md, Cursor included."
+      ]
+    },
+    "CLAUDE.md": {},
+    "docs/feature_delivery_pipeline.md": {},
+    "scripts/pipeline-review.py": {
+      "critical": true,
+      "review": "Check --kind brainstorm leaves the default pipeline mode byte-for-byte the same, and the title format.",
+      "impact": [
+        "Runs in CI's review-tooling job with its tests."
+      ]
+    },
+    "scripts/tests/test_pipeline_review.py": {}
+  }
+}
