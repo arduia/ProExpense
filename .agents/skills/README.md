@@ -30,6 +30,13 @@ Compose implementation workflow — run in order for new UI; linked from `AGENTS
 | 2 — Polish | `compose-motion-polish` | `.agents/skills/compose-motion-polish/SKILL.md` |
 | 3 — Audit | `compose-product-auditor` | `.agents/skills/compose-product-auditor/SKILL.md` |
 
+Feature workflows — opt-in, only when the user names them:
+
+| Skill | When | Path |
+|-------|------|------|
+| `brainstorm` | Raw idea → approved final solution (4 stages); optional hand-off to `pipeline` | `.agents/skills/brainstorm/SKILL.md` |
+| `pipeline` | Approved requirement → working feature (7 stages) | `.agents/skills/pipeline/SKILL.md` |
+
 Cross-cutting — applies to any `.kt` file, not just Compose UI:
 
 | Skill | Path |

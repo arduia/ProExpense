@@ -119,5 +119,57 @@ class SiteTest(unittest.TestCase):
         self.assertIn("language-mermaid", page)
 
 
+BRN_STAGE1 = "# BRN-LOG-1 Recurring expenses — Stage 1: Requirement understanding\n\n## Initial idea\n"
+
+
+class BrainstormTest(unittest.TestCase):
+    def test_stage_documents_are_collected_in_stage_order_with_their_tabs(self):
+        s = session({"brainstorm-stage-4.md": "d", "brainstorm-stage-2.md": "b", "brainstorm-stage-1.md": "a",
+                     "brainstorm-stage-3.md": "c", "audit-stage-1.md": "pipeline", "status.md": "z"})
+        docs, problems = pr.collect(s, pr.BRAINSTORM_STAGES)
+        self.assertEqual(problems, [])
+        self.assertEqual([d["file"] for d in docs],
+                         ["brainstorm-stage-1.md", "brainstorm-stage-2.md", "brainstorm-stage-3.md", "brainstorm-stage-4.md"])
+        self.assertEqual([d["label"] for d in docs],
+                         ["Requirement Understanding", "Available Options", "Option Details", "Final Approval"])
+
+    def test_a_run_in_progress_shows_only_the_stages_reached(self):
+        docs, problems = pr.collect(session({"brainstorm-stage-1.md": BRN_STAGE1}), pr.BRAINSTORM_STAGES)
+        self.assertEqual(problems, [])
+        self.assertEqual([d["label"] for d in docs], ["Requirement Understanding"])
+
+    def test_no_stage_document_fails(self):
+        _, problems = pr.collect(session({"audit-stage-1.md": "pipeline only"}), pr.BRAINSTORM_STAGES)
+        self.assertTrue(any("brainstorm-stage-1.md" in p for p in problems))
+
+    def test_stage_documents_get_the_same_image_and_link_checks(self):
+        text = BRN_STAGE1 + "![a](design/a-home.png) https://claude.ai/artifact/x"
+        _, problems = pr.collect(session({"brainstorm-stage-2.md": text}), pr.BRAINSTORM_STAGES)
+        self.assertTrue(any("missing image" in p for p in problems))
+        self.assertTrue(any("claude.ai link" in p for p in problems))
+
+    def test_brainstorm_id_and_topic_are_read_from_the_documents(self):
+        docs, _ = pr.collect(session({"brainstorm-stage-1.md": BRN_STAGE1}), pr.BRAINSTORM_STAGES)
+        self.assertEqual(pr.brainstorm_id(docs), ("BRN-LOG-1", "Recurring expenses"))
+        self.assertEqual(pr.brainstorm_id(docs, "BRN-X-2", "Other"), ("BRN-X-2", "Other"))
+        self.assertEqual(pr.brainstorm_id([]), (None, None))
+
+    def test_brainstorm_id_ignores_titles_that_are_not_stage_documents(self):
+        docs, _ = pr.collect(session({"brainstorm-stage-1.md": "# Notes\n\nBRN-LOG-1 mentioned in text"}), pr.BRAINSTORM_STAGES)
+        self.assertEqual(pr.brainstorm_id(docs), (None, None))
+
+    def test_titles_pair_project_and_branch_working_then_final(self):
+        self.assertEqual(pr.brainstorm_title("feature/x", "BRN-LOG-1", "Recurring expenses"),
+                         "Brainstorm review — Pro Expense · feature/x — BRN-LOG-1 Recurring expenses")
+        self.assertEqual(pr.brainstorm_title("feature/x", "BRN-LOG-1", "Recurring expenses", final=True),
+                         "Brainstorm — Pro Expense · feature/x — BRN-LOG-1 Recurring expenses")
+        self.assertEqual(pr.brainstorm_title("feature/x"), "Brainstorm review — Pro Expense · feature/x")
+
+    def test_pipeline_mode_is_unchanged_by_default(self):
+        s = session({"brainstorm-stage-1.md": BRN_STAGE1, "audit-stage-1.md": "y"})
+        docs, _ = pr.collect(s)
+        self.assertEqual([d["file"] for d in docs], ["audit-stage-1.md"])
+
+
 if __name__ == "__main__":
     unittest.main()

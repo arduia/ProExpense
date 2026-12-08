@@ -52,6 +52,26 @@ different folder. Templates for every document are in [`templates/`](templates/)
 4. Run the stages in order. **Read the stage's reference file when you reach the stage**, not
    before.
 
+## Start from a brainstorm
+
+A run may start from a finished `/brainstorm` (`.agents/skills/brainstorm/SKILL.md`) — **only when
+the requester asks**: the brainstorm's stage 4 approval names the pipeline ("approved —
+/pipeline"), or the requester sends `/pipeline from: <BRN-ID>`. The run then starts **after the
+requirement audit**:
+
+1. The brainstorm's final document is committed first (brainstorm skill, "Pipeline hand-off"): the
+   requirement as `✅ Approved` (and, for a technical or combined brainstorm, the technical design as
+   `📝 Proposed`). Read the final package from the kept artifact `Brainstorm — Pro Expense · <branch>
+   — <BRN-ID> <topic>` when the session folder no longer has it.
+2. **Stage 1 is `✅ from <BRN-ID>`** — no `audit-stage-1.md`, no stage 1 gate: the brainstorm's final
+   approval is its approval reference, and the finalized option's stage 4 designs are the approved
+   design sample. Record this in the stage table.
+3. The run begins at **stage 2 — mockup refinement**, then **stage 3 — technical solution & mockup
+   review** (gated as configured). A technical design from the brainstorm is the starting draft of
+   stage 3, not a substitute for it. Everything after follows this skill unchanged.
+4. A brainstorm with no UI/UX impact (technical solution only) skips stages 2 and 4 as usual
+   ("Skipping the design and stage 3").
+
 ## Audit configuration
 
 Which gates apply: the audits of stages 1 and 3 and the **manual audit** (final approval) of stage
@@ -78,7 +98,7 @@ if the requester seems to expect a separate design approval.
 
 | # | Stage | IN → OUT | Reference |
 |---|-------|----------|-----------|
-| 1 | Requirement & design sample | change request (summary or document) → refined business requirement (full `REQ-`, or summary + amendment for a small change) **and** a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change — approved together | [stage-1-requirement.md](references/stage-1-requirement.md) |
+| 1 | Requirement & design sample | change request (summary or document) — or `✅ from <BRN-ID>` when started from a brainstorm → refined business requirement (full `REQ-`, or summary + amendment for a small change) **and** a refined design sample of every screen to implement, with 2–3 alternative options for a new screen or wider change — approved together | [stage-1-requirement.md](references/stage-1-requirement.md) |
 | 2 | Mockup refinement | approved option → refined mockups of every screen in every state, light and dark, with specs; **no approval**, reviewed at stage 3 | [stage-2-screen-design.md](references/stage-2-screen-design.md) |
 | 3 | Technical solution & mockup review | requirement + refined mockups → technical design with options, class relationships, database schema, engineering trade-offs; approved **together with the mockups** | [stage-3-technical-design.md](references/stage-3-technical-design.md) |
 | 4 | Design detail | approved mockups + technical design → stress variants, component and content edge cases, annotations (`design-spec-refinement` skill), final images promoted; **no approval**, shown at the manual audit | [stage-4-design-detail.md](references/stage-4-design-detail.md) |

@@ -121,6 +121,22 @@ still stops the run.
 Full process, output rules and Definition of ready: the `pipeline` skill,
 `references/stage-1-requirement.md`.
 
+### Starting from a brainstorm (optional)
+
+An idea that is not yet a decided requirement can first go through the **brainstorm** workflow
+(`/brainstorm`, `.agents/skills/brainstorm/SKILL.md`): initial idea → 1 requirement understanding →
+2 available options → 3 selected option details → 4 final approval, for a product idea, a technical
+solution or both. It ends at an approved final solution — a complete document and its designs,
+kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>` — and builds
+nothing by itself.
+
+Only when the requester names the pipeline in the brainstorm's final approval (or later sends
+`/pipeline from: <BRN-ID>`) does a run start, **after the requirement audit**: the final requirement
+is committed as `✅ Approved`, stage 1 is recorded `✅ from <BRN-ID>` with no gate of its own, and the
+run begins at stage 2 (mockup refinement) and stage 3 (technical solution & mockup review). A
+technical design from the brainstorm is the starting draft of stage 3. Details: the `pipeline`
+skill, "Start from a brainstorm".
+
 ### Stage 2 — Mockup refinement
 
 **Goal:** turn the approved design option into refined mockups of every screen to implement, in

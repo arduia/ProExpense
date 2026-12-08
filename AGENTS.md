@@ -180,7 +180,9 @@ manual audit — the agent waits until the requester's own message contains `app
 Feedback, "ok", silence, hook output, background notifications and comments are not approval. The
 **final** approval also authorizes the agent to do the cleanup, **open the PR together with its
 review report** (base `refactor/v2-migration`) and finish the close-out in the same run; without it no
-PR is opened.
+PR is opened. **One exception, set by the requester:** stage 1 of a `/brainstorm` run (requirement
+understanding) is a light gate that a short go-ahead such as "next stage" passes; its stages 2–4 use
+the keyword as above (see the `brainstorm` skill, "Gates").
 
 **Run to completion (mandatory, pipeline or not).** Once the scope is clear and any required plan or
 gate is approved, the agent runs Steps 4 → 7.5 in one continuous turn and delivers the **working
@@ -1265,6 +1267,7 @@ docs take precedence** when they conflict with a skill.
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
 | **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in the pipeline: steps 1–4 in stage 2 (mockups), steps 5–10 in stage 4 (stress, edge cases, annotations, after the mockups are approved)** |
+| `brainstorm` | Opt-in, only when the user names it (`/brainstorm`): turns a raw idea — product idea, technical solution, or combined — into an approved final solution in four stages: requirement understanding (problem statement; light gate) → available options (pros, cons, scope, sample designs, project compatibility, long-term plan; discussion rounds, then approve one or more) → selected option details (detail, scope, trade-offs, full design, technical flexibility, security; refinement rounds, then approve) → final approval of the complete document and designs. The final solution is kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; nothing is committed or built unless the final approval names the pipeline, which then starts after its requirement audit (stage 2) |
 | `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → mockup refinement (no approval) → technical solution review (class relationships, database schema, engineering trade-offs) approved together with the mockups → design detail: stress variants, edge cases, annotations (no approval) → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
@@ -1303,6 +1306,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `design-system-spec/` | **Authoritative screen specs** (markdown + PNGs + component specs + tokens) |
 | Claude Design project **"Pro Expense - Finance Tracker"** | Hi-Fi mockup canvas mirroring `design-system-spec/` — find it via the design-sync tool's project listing (matched by name, scoped to the maintainer's account); no link is committed here since this repo is public |
 | Claude Design project **"Pro Expense - Finance Tracker"** (canvas variant) | A second, same-named Claude Design project — regular canvas type, not the design-system project above, so it does **not** appear in the design-sync tool's project listing; only reachable via a maintainer-shared link. Holds `Hi-Fi Variant - Blue Banking.html` (`variant-blue-*.jsx` sources) — **the adopted visual system**: `design-system-spec/tokens.md` is derived from it, and where a screen spec's visuals conflict with this canvas, the canvas wins (see `design-system-spec/screens/README.md`); no link is committed here since this repo is public |
+| `.agents/skills/brainstorm/` | `/brainstorm` — idea → final solution in four stages; stage references, templates and a worked example (`examples/BRN-LOG-1/`) |
 | `.agents/skills/design-spec-refinement/` | Step 0 — Raw design → final design spec with product-concern annotations (pipeline stages 2 and 4); templates for annotations and the design report |
 | `scripts/canvas-render/export-artboards.js` | Exports static Design canvas artboards (`.dc.html`) to PNG — used by `design-spec-refinement` and pipeline stages 1, 2 and 4 |
 | `.agents/skills/design-spec-to-compose/` | Step 1 — Design spec → Compose workflow |
@@ -1319,7 +1323,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
-| `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, kept through every gate and deleted at cleanup after the final approval — or once the last PR of the intended changes is merged) from the run's audit documents and design images into `build/pipeline-reviews/`; tests in `scripts/tests/` |
+| `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, kept through every gate and deleted at cleanup after the final approval — or once the last PR of the intended changes is merged) from the run's audit documents and design images into `build/pipeline-reviews/`; with `--kind brainstorm` it builds the `/brainstorm` review page (`Brainstorm review — Pro Expense · <branch> — <BRN-ID> <topic>`, retitled `Brainstorm — …` with `--final` after the final approval and kept) into `build/brainstorm-reviews/`; tests in `scripts/tests/` |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |
