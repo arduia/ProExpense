@@ -30,7 +30,7 @@ the app…", "how should we build…". Do not use for a change whose requirement
 ## Types
 
 The type is set from the initial idea: named by the requester, otherwise inferred by the agent and
-shown at the top of the stage 1 document, where the requester can change it.
+shown in the stage 1 document's *Understood requirement* table, where the requester can change it.
 
 | Type | The idea is about | Final document |
 |------|-------------------|----------------|
@@ -106,8 +106,8 @@ pipeline review:
    **Requirement Understanding**, **Available Options**, **Option Details**, **Final Approval** — the
    latest open first, with the images it embeds, into `build/brainstorm-reviews/<branch-slug>/`. It
    fails on a missing or remote image or a claude.ai link — fix the documents, never the output.
-   The ID and topic come from the `**Brainstorm:** BRN-<SERVICE>-<n> · <topic>` line every stage
-   document carries.
+   The ID and topic come from the title every stage document starts with:
+   `# BRN-<SERVICE>-<n> <topic> — Stage <n>: <stage name>` (no header block under it).
 2. **While stages 1–4 run** — the **working review artifact**, titled as the script prints:
    `Brainstorm review — Pro Expense · <branch> — <BRN-ID> <topic>`. First stage: `publish_files`
    with no slug, that `title`, `icon` = `lightbulb`, the files the script lists. Later stages: find

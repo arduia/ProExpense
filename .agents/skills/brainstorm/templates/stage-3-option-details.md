@@ -1,8 +1,5 @@
 # <BRN-ID> <topic> — Stage 3: Selected option details
 
-> **Brainstorm:** <BRN-SERVICE-n> · <topic> · **Type:** <type>  
-> **Stage:** 3 of 4 · **Approved at stage 2:** <options> · **Gate:** manual — "Option X - approved"
-
 ## Option <X> — <name>
 
 **1. Detail.** <how it works end to end>

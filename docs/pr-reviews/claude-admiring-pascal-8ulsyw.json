@@ -50,9 +50,10 @@
       {
         "id": "brainstorm / Review artifact — title paired with project and branch",
         "scenario": "Working review title while stages run; kept title after the final approval",
-        "summary": "The BRN ID and topic are read from the Brainstorm line; titles are 'Brainstorm review — Pro Expense · <branch> — …' and, with --final, 'Brainstorm — Pro Expense · <branch> — …'.",
+        "summary": "The BRN ID and topic are read from the stage document's title ('# BRN-… <topic> — Stage …'); other titles are ignored; titles are 'Brainstorm review — Pro Expense · <branch> — …' and, with --final, 'Brainstorm — Pro Expense · <branch> — …'.",
         "tests": [
           "BrainstormTest.test_brainstorm_id_and_topic_are_read_from_the_documents",
+          "BrainstormTest.test_brainstorm_id_ignores_titles_that_are_not_stage_documents",
           "BrainstormTest.test_titles_pair_project_and_branch_working_then_final"
         ],
         "status": "pass"

@@ -1,8 +1,5 @@
 # <BRN-ID> <topic> — Stage 4: Final approval
 
-> **Brainstorm:** <BRN-SERVICE-n> · <topic> · **Type:** <type>  
-> **Stage:** 4 of 4 · **Approved at stage 3:** <option(s)> · **Gate:** manual — "approved" (+ "/pipeline" to build)
-
 ## Final solution package
 
 ### 1. Complete document — <REQ-SERVICE-n / TD-SERVICE-n> <title>

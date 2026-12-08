@@ -119,7 +119,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("language-mermaid", page)
 
 
-BRN_STAGE1 = "# Stage 1\n\n> **Brainstorm:** BRN-LOG-1 · Recurring expenses · **Type:** Product idea\n"
+BRN_STAGE1 = "# BRN-LOG-1 Recurring expenses — Stage 1: Requirement understanding\n\n## Initial idea\n"
 
 
 class BrainstormTest(unittest.TestCase):
@@ -153,6 +153,10 @@ class BrainstormTest(unittest.TestCase):
         self.assertEqual(pr.brainstorm_id(docs), ("BRN-LOG-1", "Recurring expenses"))
         self.assertEqual(pr.brainstorm_id(docs, "BRN-X-2", "Other"), ("BRN-X-2", "Other"))
         self.assertEqual(pr.brainstorm_id([]), (None, None))
+
+    def test_brainstorm_id_ignores_titles_that_are_not_stage_documents(self):
+        docs, _ = pr.collect(session({"brainstorm-stage-1.md": "# Notes\n\nBRN-LOG-1 mentioned in text"}), pr.BRAINSTORM_STAGES)
+        self.assertEqual(pr.brainstorm_id(docs), (None, None))
 
     def test_titles_pair_project_and_branch_working_then_final(self):
         self.assertEqual(pr.brainstorm_title("feature/x", "BRN-LOG-1", "Recurring expenses"),

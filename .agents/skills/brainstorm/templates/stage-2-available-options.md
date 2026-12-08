@@ -1,8 +1,5 @@
 # <BRN-ID> <topic> — Stage 2: Available options
 
-> **Brainstorm:** <BRN-SERVICE-n> · <topic> · **Type:** <type>  
-> **Stage:** 2 of 4 · **Gate:** manual — "<Option X(& Y)> - approved"
-
 ## Option A — <name>
 
 <One sentence: how it works for the user (technical type: how the system does it).>

@@ -47,4 +47,4 @@ before any option is drawn.
 - The problem statement names who, the pain, the consequence and the need — and no solution.
 - Every "exists today" point carries an ID or path; every assumption has a source.
 - Scope in and out are both stated.
-- The type is stated, and the requester has seen it.
+- The type and service are stated in *Understood requirement*, and the requester has seen them.

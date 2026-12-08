@@ -1,15 +1,8 @@
-# BRN-LOG-1 Recurring expenses — Stage 4 — Final approval  *(worked example)*
-
-> **Brainstorm:** BRN-LOG-1 · Recurring expenses · **Type:** 💡 Product idea  
-> **Service:** `feature:logging` · **Stage:** 4 of 4  
-> **Reviewed on:** working artifact "Brainstorm review — Pro Expense · feature/recurring-expenses — BRN-LOG-1 Recurring expenses" (tab "Final approval")  
-> **Gate:** Manual — `approved` makes the solution final; `approved` + "/pipeline" also starts the pipeline at its stage 2
+# BRN-LOG-1 Recurring expenses — Stage 4: Final approval  *(worked example)*
 
 *Illustrative only: REQ-LOG-2 is not a requirement of the project.*
 
-## Stage 4 — Final approval
-
-### Final solution package
+## Final solution package
 
 **1. Complete document — REQ-LOG-2 Recurring expenses** (pipeline requirement template, filled in)
 
@@ -40,7 +33,7 @@
 | Reminder | notification (name only) | `design/final-reminder.png` |
 | Flow | Detail → Due card → Add expense → Home | `design/final-flow.png` |
 
-### Final check before presenting
+## Final check before presenting
 | Check | Result |
 |-------|--------|
 | Every stage 1 "must be true afterwards" point is met | ✅ |

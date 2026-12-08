@@ -1,13 +1,6 @@
-# BRN-LOG-1 Recurring expenses — Stage 2 — Available options  *(worked example)*
+# BRN-LOG-1 Recurring expenses — Stage 2: Available options  *(worked example)*
 
-> **Brainstorm:** BRN-LOG-1 · Recurring expenses · **Type:** 💡 Product idea  
-> **Service:** `feature:logging` · **Stage:** 2 of 4  
-> **Reviewed on:** working artifact "Brainstorm review — Pro Expense · feature/recurring-expenses — BRN-LOG-1 Recurring expenses" (tab "Available options")  
-> **Gate:** Manual — name one or more options + `approve`/`approved` (e.g. "Option B & C - approved")
-
-## Stage 2 — Available options
-
-### Option A — Auto-post
+## Option A — Auto-post
 Mark an expense "repeat monthly/yearly"; the app adds the entry by itself on the due date.
 
 | | |
@@ -27,7 +20,7 @@ Mark an expense "repeat monthly/yearly"; the app adds the entry by itself on the
  └──────────────────────────────┘   
 ```
 
-### Option B — Templates
+## Option B — Templates
 Save any expense as a template; Add expense shows template chips, one tap fills the form.
 
 | | |
@@ -47,7 +40,7 @@ Save any expense as a template; Add expense shows template chips, one tap fills 
  └──────────────────────────────┘
 ```
 
-### Option C — Due list (recommended)
+## Option C — Due list (recommended)
 Mark an expense "repeat monthly/yearly"; on its date it shows in a **Due** card on Home — tap
 **Log** to open it prefilled, or **Skip this time**. Optional reminder when notifications are on.
 
@@ -69,7 +62,7 @@ Mark an expense "repeat monthly/yearly"; on its date it shows in a **Due** card 
  Recent …
 ```
 
-### Comparison
+## Comparison
 | | A Auto-post | B Templates | **C Due list** |
 |---|---|---|---|
 | Solves re-typing | ✅ | ✅ | ✅ |

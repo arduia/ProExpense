@@ -1,13 +1,6 @@
-# BRN-LOG-1 Recurring expenses — Stage 3 — Selected option details  *(worked example)*
+# BRN-LOG-1 Recurring expenses — Stage 3: Selected option details  *(worked example)*
 
-> **Brainstorm:** BRN-LOG-1 · Recurring expenses · **Type:** 💡 Product idea  
-> **Service:** `feature:logging` · **Stage:** 3 of 4  
-> **Reviewed on:** working artifact "Brainstorm review — Pro Expense · feature/recurring-expenses — BRN-LOG-1 Recurring expenses" (tab "Selected option details")  
-> **Gate:** Manual — name the option(s) + `approve`/`approved` (e.g. "Option C - approved")
-
-## Stage 3 — Selected option details (B Templates · C Due list)
-
-### Option B — Templates
+## Option B — Templates
 
 **1. Detail.** Any expense can be saved as a template from its detail screen (**Save as
 template**). Add expense shows the templates as a chip row above the keypad; one tap fills
@@ -42,7 +35,7 @@ the *source* of a due list (option C), of favourites, and of import/export witho
 in the same local database under the PIN lock, included in export only if the user exports
 templates, never logged in plain text, no network. No new permission.
 
-### Option C — Due list
+## Option C — Due list
 
 **1. Detail.** Any expense can be marked **Repeats monthly** or **Repeats yearly** in its detail
 screen. On each due date an item appears in a **Due** card on Home with name, amount and date.
@@ -86,7 +79,7 @@ amount**, so nothing sensitive appears on the lock screen; no reminder unless th
 (REQ-NOTIF-1); no network; rules are included in export/import with the expenses. No new
 permission beyond the existing opt-in notification permission.
 
-### Side by side
+## Side by side
 | | B Templates | C Due list |
 |---|---|---|
 | Solves re-typing / forgetting | ✅ / ❌ | ✅ / ✅ |

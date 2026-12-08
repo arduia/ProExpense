@@ -1,8 +1,5 @@
 # <BRN-ID> <topic> — Stage 1: Requirement understanding
 
-> **Brainstorm:** <BRN-SERVICE-n> · <topic> · **Type:** <💡 Product idea / ⚙️ Technical solution / 🔗 Combined>  
-> **Service:** `<feature:… / core:…>` · **Stage:** 1 of 4 · **Gate:** light — "next stage" (with any comments)
-
 ## Initial idea
 
 > "<the requester's words, verbatim — or the document path>"
@@ -43,6 +40,8 @@ Technical type: what is wrong or missing in the system, what it causes, what the
 
 | | |
 |---|---|
+| **Type** | <💡 Product idea / ⚙️ Technical solution / 🔗 Combined> |
+| **Service** | `<feature:… / core:…>` |
 | **Must be true afterwards** | <outcome> |
 | **In scope** | <items> |
 | **Out of scope** | <items — with owner or "later"> |

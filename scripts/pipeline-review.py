@@ -24,7 +24,7 @@ from the session folder's brainstorm-stage-1.md … brainstorm-stage-4.md, one t
 build/brainstorm-reviews/<branch-slug>/. While the stages run it is the working review page,
 "Brainstorm review — <Project> · <branch> — <BRN-ID> <topic>"; after the final approval `--final`
 titles it "Brainstorm — <Project> · <branch> — <BRN-ID> <topic>", the artifact kept for later. The
-brainstorm ID and topic are read from a `**Brainstorm:** BRN-<SERVICE>-<n> · <topic>` line.
+brainstorm ID and topic are read from the stage document's title, `# BRN-<SERVICE>-<n> <topic> — Stage <n>…`.
 
 Usage:
     python3 scripts/pipeline-review.py [--session docs/work/<folder>] [--req REQ-ID] [--out-dir DIR]
@@ -63,7 +63,7 @@ MERMAID = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.16.1/mermaid.min.js
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)|<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
 CLAUDE_LINK_RE = re.compile(r"https?://(?:[\w-]+\.)*claude\.ai/\S*", re.I)
 REQ_RE = re.compile(r"Requirement:\**\s*`?(REQ-[A-Z0-9]+-\d+)`?")
-BRN_RE = re.compile(r"Brainstorm:\**\s*`?(BRN-[A-Z0-9]+-\d+)`?\s*·\s*([^·\n|]+)")
+BRN_RE = re.compile(r"^#\s+(BRN-[A-Z0-9]+-\d+)\s+(.+?)\s+—\s+Stage\b", re.M)
 
 
 def die(message):
@@ -149,7 +149,7 @@ def artifact_title(branch, req=None):
 
 
 def brainstorm_id(docs, brn=None, topic=None):
-    """(BRN-ID, topic) from the first `**Brainstorm:** BRN-… · <topic>` line; overrides win."""
+    """(BRN-ID, topic) from the first `# BRN-… <topic> — Stage …` title; overrides win."""
     found_brn, found_topic = None, None
     for doc in docs:
         match = BRN_RE.search(doc["text"])
