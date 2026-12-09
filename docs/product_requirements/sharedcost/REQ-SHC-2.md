@@ -36,7 +36,7 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 | R1 | Archiving a split removes it from History and keeps the split, its linked Journal record and its Reports contribution unchanged. |
 | R2 | The Actions sheet lists **Archive** between Duplicate and Delete (confirm dialog as today); archiving from a split opened from Home or Journal returns to that origin (REQ-SHC-1 R11). |
 | R3 | After archiving, a toast "Archived “<title>”" with **Undo** shows for 5 seconds; Undo restores the split to History at its original date position. |
-| R4 | Archive is a main flow: the top bar of History offers an entry to the Archived view beside **New split** (form per the approved option: "⋯" menu item **Archived splits · N**, or a badged icon); the count N is shown and the entry is available even when N = 0 (opens "Nothing archived", R9). |
+| R4 | Archive is a main flow: the top bar of History offers an entry to the Archived view beside **New split** as a "⋯" menu item **Archived splits**; the number of archived splits is never shown on the entry, the menu or the History screen (silent), and the entry is available even when none exist (opens "Nothing archived", R9). |
 | R5 | The Archived view lists archived splits newest first (title, "N people", per person or "custom", date, total) with the header "Archived", a back control to History, and the note "Archived splits stay in Journal and Reports." |
 | R6 | Tapping an archived split opens its read-only summary; its More sheet offers **Restore** and **Delete split** (confirm); Edit, Duplicate and Save to Journal are not offered until restored. |
 | R7 | **Restore** returns the split to History at its original date position with the toast "Restored “<title>”"; if it was the last archived split the user returns to History. |
@@ -51,11 +51,11 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 |----|-----------|------------------|--------|
 | C1 | Archive "Dinner at Nobu" with a linked Journal record | Gone from History; Journal and Reports unchanged | R1 |
 | C2 | Tap Undo within 5 s | Split back in History at its date position | R3 |
-| C3 | One archived split | The top-bar entry shows 1 | R4 |
+| C3 | One or more archived splits | Entry looks the same as with none; no count or badge anywhere | R4 |
 | C4 | No archived splits | Entry opens "Nothing archived" | R4, R9 |
 | C5 | Open Archived view with 3 splits | Newest first; note visible | R5 |
 | C6 | Open an archived split, More | Only Restore and Delete | R6 |
-| C7 | Restore the only archived split | Back in History, toast; count updates | R4, R7 |
+| C7 | Restore the only archived split | Back in History, toast | R4, R7 |
 | C8 | Delete an archived split | Confirm; removed; History unaffected | R8 |
 | C9 | All splits archived | History empty state with New split and the top-bar Archived entry | R10 |
 | C10 | Archive then export then import | Archived flag preserved | R11 |
@@ -68,7 +68,7 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 
 ## Required verification
 
-- Unit tests (`commonTest`) for use cases: archive, restore, observe archived, count; repository test for the new queries.
+- Unit tests (`commonTest`) for use cases: archive, restore, observe archived; repository test for the new queries.
 - ViewModel/state transition tests recording every intermediate state: archive → History, restore → History, restore last → History (no empty flash).
 - Roborazzi baseline per designed state; `compose-product-auditor` pass; navigation back-stack test.
 - `verifyIosCompat` (commonMain contract change), `verifyAll`.
