@@ -314,3 +314,30 @@ Canvas: "Pro Expense - Finance Tracker" (Blue Banking); images are promoted into
 Components: `ProFlatHeader`, `ProHeaderIconButton` (extract), `SharedCostHistoryRow`, `EmptyStateContent`, `ProBottomSheetHost`, `ProToastHost` + action. Tokens: existing only (`colors.surface/line/onSurfaceVariant/error`, `typography.eyebrow/sheetTitle`, `dimensions.backTileSize/backTileIcon/screenPadding`); new motion token `undoToastDurationMillis`.
 
 Behaviour: every row opens the read-only summary (no swipe actions on the Archived list). Back: summary → Archived → History → More.
+
+Images: `../screenshots/screens/shared-archive-<screen>-<state>-<light|dark>.png`, stress variants `…-<compact|font130|font200|landscape|long|rtl>.png`, annotated `…-annotated.png`.
+
+### Stress and edge decisions (stage 4)
+
+| Variant | Result | Rule written into the spec |
+|---|---|---|
+| compact 360×640 | History and Archived fit; empty states centred | Lists scroll (`verticalScroll`); header and bottom nav fixed |
+| font 130% | Title wraps to 2 lines, header holds | trailing slot never shrinks |
+| font 200% | Header would leave the title ~64dp | **At `fontScale ≥ 1.5` New split shows the "+" only** (label kept for TalkBack); both tiles stay 44dp with a 48dp target |
+| landscape 844×390 | empty states fit; content scrolls | empty states are in a scrolling column with `heightIn(min = viewport)` centring, never a fixed `weight(1f)` column |
+| long content | title ≤ 2 lines then ellipsis; meta and amount single line; the amount (up to $999,999,999.99) is never truncated — the title yields | |
+| RTL | tiles and chevrons mirror; amount stays at the end | back glyph mirrors |
+
+Navigation edges: back with the More sheet or a dialog open closes that first; the Archived step and the open split survive rotation and process death (`rememberSaveable`); the PIN lock covers the whole flow, with no back control or handler under it.
+
+## Annotations
+
+1. **Archive tile** (History header) — When tapped → opens the Archived list, whether or not anything is archived; it never shows a count, badge or dot; screen-reader label "Archived splits" (REQ-SHC-2 R4, C3).
+2. **New split** (History header) — When the font scale is 1.5 or more → it shows only "+" (label stays as its accessibility label) so the title keeps its width; at lower scales it keeps its label (stage 4 decision).
+3. **Undo toast** — When a split is archived → the toast stays 5 s with Undo; Undo restores the split at its original date position; archiving another split replaces the toast (the earlier Undo is gone); leaving the screen or process death drops the toast, the split stays archived and can still be restored from Archived (R3, C2).
+4. **Archived list skeleton** — When the list has not arrived yet → three skeleton rows; "Nothing archived" appears only after the list has arrived empty, and never while other archived splits exist (R9, C11).
+5. **Archived row** — When tapped → opens the read-only summary; the row has no swipe or long-press action, so a stray drag changes nothing (R5, R6).
+6. **Restore** — When tapped → the split returns to History at its date; the user lands on Archived, or on History if it was the last archived split; toast "Restored “title”"; if saving fails nothing moves and no toast shows (R7, C7).
+7. **Delete forever** — When confirmed → the split and its saved expense are removed together and cannot be recovered; Cancel or back closes the dialog first; the confirm button is red *and* labelled, not colour alone (R8, C8).
+8. **Row text** — When a title is long or the amount is large → the title wraps to at most 2 lines then ellipsis, the meta line stays on one line, the amount never truncates up to 999,999,999.99 (REQ-SHC-1 R8).
+9. **Archived split from Journal or Home** — When opened from a Journal/Home row → Back returns to that origin, not to Archived; its title shows on that row even though the split is archived (R12, C12).
