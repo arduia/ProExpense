@@ -36,13 +36,13 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 | R1 | Archiving a split removes it from History and keeps the split, its linked Journal record and its Reports contribution unchanged. |
 | R2 | The Actions sheet lists **Archive** between Duplicate and Delete (confirm dialog as today); archiving from a split opened from Home or Journal returns to that origin (REQ-SHC-1 R11). |
 | R3 | After archiving, a toast "Archived “<title>”" with **Undo** shows for 5 seconds; Undo restores the split to History at its original date position. |
-| R4 | History offers an **Archived (N)** entry only while N ≥ 1; it opens the Archived view. |
+| R4 | Archive is a main flow: the top bar of History offers an entry to the Archived view beside **New split** (form per the approved option: "⋯" menu item **Archived splits · N**, or a badged icon); the count N is shown and the entry is available even when N = 0 (opens "Nothing archived", R9). |
 | R5 | The Archived view lists archived splits newest first (title, "N people", per person or "custom", date, total) with the header "Archived", a back control to History, and the note "Archived splits stay in Journal and Reports." |
 | R6 | Tapping an archived split opens its read-only summary; its More sheet offers **Restore** and **Delete split** (confirm); Edit, Duplicate and Save to Journal are not offered until restored. |
 | R7 | **Restore** returns the split to History at its original date position with the toast "Restored “<title>”"; if it was the last archived split the user returns to History. |
 | R8 | Deleting an archived split follows REQ-SHC-1 R9 (confirm; linked expense handling as Q2 there). |
 | R9 | The Archived view with no archived splits (reached after restoring the last one while open) shows "Nothing archived" and returns to History on back. |
-| R10 | When History has no active splits but N ≥ 1 archived, the empty state still offers **New split** and shows the **Archived (N)** entry. |
+| R10 | When History has no active splits but N ≥ 1 archived, the empty state still offers **New split** and the top-bar Archived entry stays. |
 | R11 | All of it works offline, adds no network call and no new permission; archived splits are included in export/import and sync exactly like active ones, with their archived flag. |
 
 ## Cases
@@ -51,13 +51,13 @@ list Archive, and `design-system-spec/screens/10-shared-costs.md` says "no unarc
 |----|-----------|------------------|--------|
 | C1 | Archive "Dinner at Nobu" with a linked Journal record | Gone from History; Journal and Reports unchanged | R1 |
 | C2 | Tap Undo within 5 s | Split back in History at its date position | R3 |
-| C3 | One archived split | History shows "Archived (1)" | R4 |
-| C4 | No archived splits | No Archived entry in History | R4 |
+| C3 | One archived split | The top-bar entry shows 1 | R4 |
+| C4 | No archived splits | Entry opens "Nothing archived" | R4, R9 |
 | C5 | Open Archived view with 3 splits | Newest first; note visible | R5 |
 | C6 | Open an archived split, More | Only Restore and Delete | R6 |
-| C7 | Restore the only archived split | Back in History, toast; Archived entry disappears | R4, R7 |
+| C7 | Restore the only archived split | Back in History, toast; count updates | R4, R7 |
 | C8 | Delete an archived split | Confirm; removed; History unaffected | R8 |
-| C9 | All splits archived | History empty state with New split and Archived (N) | R10 |
+| C9 | All splits archived | History empty state with New split and the top-bar Archived entry | R10 |
 | C10 | Archive then export then import | Archived flag preserved | R11 |
 | C11 | Back from Archived view / archived summary | One step each, to History / Archived list | R5, R6 |
 
