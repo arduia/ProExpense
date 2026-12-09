@@ -19,6 +19,7 @@ import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.feature.sharedcost.ArchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.CreateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.DeleteSharedCostUseCase
+import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.entry.SharedCostFeatureUi
 import com.arduia.expense.testing.ComposeUiTests
@@ -114,6 +115,7 @@ class SharedCostsOverlayPreloadTest {
             factory { UpdateSharedCostUseCase(get()) { 0L } }
             factory { DeleteSharedCostUseCase(get()) }
             factory { ArchiveSharedCostUseCase(get()) }
+            factory { UnarchiveSharedCostUseCase(get()) }
         }
 
     private class FakeSharedCostRepository(

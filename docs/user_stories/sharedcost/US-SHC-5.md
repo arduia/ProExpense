@@ -37,6 +37,11 @@ outright (with confirmation, consistent with delete behavior elsewhere in the ap
 
 * Editing a saved split — explicitly not supported.
 
+**Archive (REQ-SHC-2)**
+
+* Archive from the split's More sheet, with an Undo toast; the Archived list behind a header icon
+  beside "New split"; read-only archived summary with Restore and Delete forever.
+
 ---
 
 ## Acceptance Criteria
@@ -69,6 +74,76 @@ outright (with confirmation, consistent with delete behavior elsewhere in the ap
 
 * Editing is not supported — splits are reference only once saved.
 
+### Scenario 3 — Archive a split and undo it (REQ-SHC-2 R1–R3)
+
+**Given**
+
+* A saved split open from History.
+
+**When**
+
+* I choose Archive and confirm, then tap Undo on the toast.
+
+**Then**
+
+* The split leaves History in one step (never missing from both lists) and returns with Undo.
+
+### Scenario 4 — Open the Archived list (REQ-SHC-2 R4–R5, R9)
+
+**Given**
+
+* Shared Costs history.
+
+**When**
+
+* I tap the Archived icon beside "New split".
+
+**Then**
+
+* I see my archived splits (no count shown anywhere); with none I see "Nothing archived"; back returns to History.
+
+### Scenario 5 — Restore an archived split (REQ-SHC-2 R7)
+
+**Given**
+
+* An archived split's read-only summary.
+
+**When**
+
+* I choose Restore from More.
+
+**Then**
+
+* It returns to History and I land on the Archived list, or on History if it was the last archived split.
+
+### Scenario 6 — Delete forever (REQ-SHC-2 R8)
+
+**Given**
+
+* An archived split's read-only summary.
+
+**When**
+
+* I choose Delete forever and confirm.
+
+**Then**
+
+* The split and its saved expense are removed; I cannot undo it.
+
+### Scenario 7 — Archived splits stay in export and Journal (REQ-SHC-2 R11–R12)
+
+**Given**
+
+* An archived split.
+
+**When**
+
+* I export my data or open its Journal/Home row.
+
+**Then**
+
+* Export includes it with an `archived` flag; its Journal row keeps its title and opens the read-only summary.
+
 ---
 
 ## Functional Requirements
@@ -76,6 +151,10 @@ outright (with confirmation, consistent with delete behavior elsewhere in the ap
 * [ ] Tapping a history row opens the full split detail (read-only).
 * [ ] Swipe-left exposes a delete action requiring confirmation.
 * [ ] No edit entry point exists for a saved split.
+* [x] Archive shows an Undo toast; Undo restores the split (REQ-SHC-2 R2–R3).
+* [x] An Archived list is reachable from a header icon, silent (no badge/count), read-only rows (R4–R5, R9).
+* [x] Restore and Delete forever on the archived summary; Delete forever confirms first (R7–R8).
+* [x] Export includes archived splits with an `archived` column; Journal/Home rows keep the title (R11–R12).
 
 ---
 

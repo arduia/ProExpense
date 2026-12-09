@@ -211,3 +211,26 @@ private fun SharedCostActionsSheetPreview() {
         }
     }
 }
+
+@Preview(
+    name = "Shared costs — archived actions sheet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun SharedCostArchivedActionsSheetPreview() {
+    ProExpenseTheme {
+        ProBottomSheetHost(
+            visible = true,
+            title = null,
+            onClose = {},
+        ) {
+            SharedCostArchivedActionsSheetContent(
+                onRestore = {},
+                onDeleteForever = {},
+                onCancel = {},
+            )
+        }
+    }
+}
