@@ -113,9 +113,41 @@ class SqlDelightImportExportRepositoryTest {
             assertTrue(files.getValue("events.csv").contains("\"e1\""))
             assertTrue(files.getValue("debts.csv").contains("\"d1\""))
             assertEquals(
-                "shared_costs.csv" to "id,title,total_cents,currency_code,participant_count,recorded_at",
+                "shared_costs.csv" to "id,title,total_cents,currency_code,participant_count,recorded_at,archived",
                 "shared_costs.csv" to files.getValue("shared_costs.csv").lines().first(),
             )
+        }
+
+    // REQ-SHC-2 R11, C10
+    @Test
+    fun exportGrouped_includesArchivedSplitsWithTheArchivedColumn() =
+        runTest {
+            val database = inMemoryDatabase()
+            val financeRecordRepository =
+                SqlDelightFinanceRecordRepository(
+                    queries = database.financeRecordQueries,
+                    eventQueries = database.eventQueries,
+                    tombstoneQueries = database.financeRecordTombstoneQueries,
+                    monthSyncQueries = database.financeRecordMonthSyncQueries,
+                    dispatcher = Dispatchers.Unconfined,
+                )
+            val splits = SqlDelightSharedCostRepository(database.sharedCostQueries, financeRecordRepository, Dispatchers.Unconfined)
+            fun input(title: String) =
+                com.arduia.expense.data.SharedCostInput(
+                    title = title,
+                    total = Money(Amount(100_00), home),
+                    participants = listOf(com.arduia.expense.domain.Participant(com.arduia.expense.domain.ParticipantId("p1"), "Alice")),
+                    recordedAtEpochMillis = 1000,
+                )
+            splits.create(input("Active"))
+            val archived = (splits.create(input("Old")) as Result.Success).data
+            splits.archive(archived.id)
+
+            val rows = (importExportRepo(database).exportGrouped() as Result.Success).data.getValue("shared_costs.csv").lines().drop(1)
+
+            assertEquals(2, rows.size)
+            assertTrue(rows.single { it.contains("\"Old\"") }.endsWith("\"1\""))
+            assertTrue(rows.single { it.contains("\"Active\"") }.endsWith("\"0\""))
         }
 
     private suspend fun seedForeignCurrencyRecord(

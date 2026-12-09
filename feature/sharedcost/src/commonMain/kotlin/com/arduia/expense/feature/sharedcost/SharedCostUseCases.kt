@@ -122,3 +122,11 @@ class ArchiveSharedCostUseCase(
         sharedCostRepository.archive(SharedCostId(id))
     }
 }
+
+class UnarchiveSharedCostUseCase(
+    private val sharedCostRepository: SharedCostRepository,
+) {
+    suspend operator fun invoke(id: String) {
+        sharedCostRepository.unarchive(SharedCostId(id))
+    }
+}

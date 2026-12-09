@@ -19,6 +19,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
 selectAllSharedCosts:
 SELECT * FROM shared_cost WHERE is_archived = 0 ORDER BY recorded_at DESC;
 
+selectEverySharedCost:
+SELECT * FROM shared_cost ORDER BY recorded_at DESC;
+
 selectSharedCostById:
 SELECT * FROM shared_cost WHERE id = ?;
 
@@ -30,3 +33,6 @@ DELETE FROM shared_cost WHERE id = ?;
 
 archiveSharedCost:
 UPDATE shared_cost SET is_archived = 1 WHERE id = ?;
+
+unarchiveSharedCost:
+UPDATE shared_cost SET is_archived = 0 WHERE id = ?;

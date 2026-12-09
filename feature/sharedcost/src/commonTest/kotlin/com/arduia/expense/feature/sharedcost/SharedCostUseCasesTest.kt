@@ -76,9 +76,18 @@ private class FakeSharedCostRepository(
         return Result.Success(Unit)
     }
 
+    var unarchivedId: SharedCostId? = null
+
+    override suspend fun unarchive(id: SharedCostId): Result<Unit> {
+        unarchivedId = id
+        return Result.Success(Unit)
+    }
+
     override suspend fun getSettlement(sharedCostId: SharedCostId): Result<SettlementSummary> = Result.Error("not implemented")
 
     override fun observeAll() = MutableStateFlow<List<SharedCost>>(emptyList()).asStateFlow()
+
+    override fun observeAllIncludingArchived() = MutableStateFlow<List<SharedCost>>(emptyList()).asStateFlow()
 }
 
 private fun sampleInput(
@@ -244,5 +253,19 @@ class ArchiveSharedCostUseCaseTest {
             useCase("sc1")
 
             assertEquals(SharedCostId("sc1"), repo.archivedId)
+        }
+}
+
+// REQ-SHC-2 R7, C7
+class UnarchiveSharedCostUseCaseTest {
+    @Test
+    fun invoke_unarchivesSharedCostById() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            val useCase = UnarchiveSharedCostUseCase(repo)
+
+            useCase("sc1")
+
+            assertEquals(SharedCostId("sc1"), repo.unarchivedId)
         }
 }

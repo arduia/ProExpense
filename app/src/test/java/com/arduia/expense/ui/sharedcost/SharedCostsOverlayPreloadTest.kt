@@ -131,7 +131,11 @@ class SharedCostsOverlayPreloadTest {
 
         override suspend fun archive(id: SharedCostId): Result<Unit> = error("unused in this test")
 
+        override suspend fun unarchive(id: SharedCostId): Result<Unit> = error("unused in this test")
+
         override suspend fun getSettlement(sharedCostId: SharedCostId): Result<SettlementSummary> = error("unused")
+
+        override fun observeAllIncludingArchived(): Flow<List<SharedCost>> = flow
 
         override fun observeAll(): Flow<List<SharedCost>> = flow
     }
