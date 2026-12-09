@@ -82,6 +82,18 @@
           "SqlDelightSharedCostRepositoryTest.observeAllIncludingArchived_hasEverySplit_withTheArchivedFlag"
         ],
         "status": "gap"
+      },
+      {
+        "id": "US-SHC-1 / Scenario 4",
+        "scenario": "Uneven equal split: You takes the remainder",
+        "summary": "The first person pays the rounded-down share plus the whole remainder; shares sum to the total in the domain, the summary rows and the Custom seeding.",
+        "tests": [
+          "SplitStrategyTest.equal split gives the whole remainder to the first participant",
+          "SharedCostSplitLogicTest.shareCents_firstPersonTakesTheRemainder",
+          "SharedCostSplitLogicTest.buildParticipants_equalMode_showsYouWithTheRemainder",
+          "SharedCostSplitLogicTest.evenShareRaws_firstPersonCarriesTheRemainder"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -195,7 +207,22 @@
     },
     "shared/src/androidMain/res/drawable/ic_archive.xml": {},
     "app/src/test/screenshots/*.png": {},
-    "design-system-spec/screenshots/screens/shared-archive-*.png": {}
+    "design-system-spec/screenshots/screens/shared-archive-*.png": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SplitStrategy.kt": {
+      "critical": true,
+      "review": "Money rule: equal split now gives the whole remainder to participant 0 instead of one cent each to the first people; shares must still sum to the total.",
+      "impact": [
+        "Saved equal splits recompute their shares on read, so existing equal splits with a remainder show new per-person amounts."
+      ]
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SplitStrategyTest.kt": {},
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostSplitLogic.kt": {
+      "critical": true,
+      "review": "New shareCents(index) used by summary rows, Custom seeding and the edit sheet; must match the domain rule exactly."
+    },
+    "feature/sharedcost/src/commonTest/kotlin/com/arduia/expense/feature/sharedcost/SharedCostSplitLogicTest.kt": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-1.md": {}
   },
   "impact": [
     "`ProToastHost` gained an optional action and a longer Undo duration token, `ProHeaderMenuButton` now delegates to a new shared `ProHeaderIconButton`, and `EmptyStateContent`'s action became optional — all used beyond Shared Costs.",
