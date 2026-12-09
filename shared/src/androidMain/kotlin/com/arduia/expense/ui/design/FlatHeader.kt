@@ -147,6 +147,22 @@ fun ProHeaderMenuButton(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
+    ProHeaderIconButton(
+        glyph = ProIconGlyph.More,
+        onClick = onClick,
+        contentDescription = contentDescription,
+        modifier = modifier,
+    )
+}
+
+/** Header trailing icon action: the back control's tile with any glyph (REQ-SHC-2 R4, TD-SHC-1). */
+@Composable
+fun ProHeaderIconButton(
+    glyph: ProIconGlyph,
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val shape = ProExpenseTheme.shapes.tileSmall
@@ -161,7 +177,7 @@ fun ProHeaderMenuButton(
         contentAlignment = Alignment.Center,
     ) {
         ProIcon(
-            glyph = ProIconGlyph.More,
+            glyph = glyph,
             contentDescription = contentDescription,
             tint = colors.onSurfaceVariant,
             size = dimens.backTileIcon,
@@ -248,6 +264,25 @@ private fun ProFlatHeaderMenuPreview() {
             title = "",
             onBack = {},
             trailing = { ProHeaderMenuButton(onClick = {}, contentDescription = "More") },
+        )
+    }
+}
+
+@Preview(
+    name = "ProFlatHeader — archive icon button",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProFlatHeaderIconButtonPreview() {
+    ProExpenseTheme {
+        ProFlatHeader(
+            title = "Shared Costs",
+            eyebrow = "Bill splitter",
+            onBack = {},
+            trailing = {
+                ProHeaderIconButton(glyph = ProIconGlyph.Archive, onClick = {}, contentDescription = "Archived splits")
+            },
         )
     }
 }

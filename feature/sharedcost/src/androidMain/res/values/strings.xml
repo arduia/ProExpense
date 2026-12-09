@@ -78,4 +78,20 @@
     <string name="shared_archive_cancel">Cancel</string>
     <string name="shared_record_as_transaction_label">Also record as an expense</string>
     <string name="shared_record_as_transaction_caption">Counts this split\'s total toward your spend, same as a regular expense</string>
+    <string name="shared_archived_cd">Archived splits</string>
+    <string name="shared_archived_heading">Archived</string>
+    <string name="shared_back_archived">Archived</string>
+    <string name="shared_archived_note">Archived splits stay in Journal and Reports.</string>
+    <string name="shared_archived_empty_title">Nothing archived</string>
+    <string name="shared_archived_empty_body">Splits you archive show up here. They stay in Journal and Reports.</string>
+    <string name="shared_archived_toast">Archived “%1$s”</string>
+    <string name="shared_restored_toast">Restored “%1$s”</string>
+    <string name="shared_undo">Undo</string>
+    <string name="shared_actions_restore">Restore</string>
+    <string name="shared_actions_restore_subtitle">Puts this split back in your history</string>
+    <string name="shared_actions_delete_forever">Delete forever</string>
+    <string name="shared_actions_delete_forever_subtitle">Removes this split and its saved expense</string>
+    <string name="shared_delete_forever_title">Delete forever?</string>
+    <string name="shared_delete_forever_body">"%1$s" and its saved expense will be removed. This can\'t be undone.</string>
+    <string name="shared_delete_forever_confirm">Delete forever</string>
 </resources>

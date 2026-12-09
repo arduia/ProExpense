@@ -125,9 +125,9 @@ fun EmptyStateAddHint(
 fun EmptyStateContent(
     title: String,
     subtitle: String,
-    actionLabel: String,
-    onActionClick: () -> Unit,
     modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onActionClick: () -> Unit = {},
     addHintPrefix: String? = null,
     addHintSuffix: String? = null,
 ) {
@@ -160,19 +160,21 @@ fun EmptyStateContent(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = dimens.space8),
         )
-        ProPillButton(
-            text = actionLabel,
-            onClick = onActionClick,
-            leading = {
-                ProIcon(
-                    glyph = ProIconGlyph.Plus,
-                    contentDescription = null,
-                    tint = colors.onPrimaryWarm,
-                    size = dimens.iconInline,
-                )
-            },
-            modifier = Modifier.padding(top = dimens.space20),
-        )
+        if (actionLabel != null) {
+            ProPillButton(
+                text = actionLabel,
+                onClick = onActionClick,
+                leading = {
+                    ProIcon(
+                        glyph = ProIconGlyph.Plus,
+                        contentDescription = null,
+                        tint = colors.onPrimaryWarm,
+                        size = dimens.iconInline,
+                    )
+                },
+                modifier = Modifier.padding(top = dimens.space20),
+            )
+        }
         if (addHintPrefix != null && addHintSuffix != null) {
             EmptyStateAddHint(
                 prefix = addHintPrefix,

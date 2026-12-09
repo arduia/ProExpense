@@ -205,7 +205,8 @@ fun ExpenseApp(
     val eventsLoading = eventsOrNull == null
     val events = eventsOrNull.orEmpty()
     val debts by debtRepository.observeAll().collectAsState(emptyList())
-    val sharedCosts by sharedCostRepository.observeAll().collectAsState(emptyList())
+    // Includes archived splits so their Journal/Home rows keep their title and deep link (REQ-SHC-2 R12).
+    val sharedCosts by sharedCostRepository.observeAllIncludingArchived().collectAsState(emptyList())
     val eventNames = remember(events) { events.associate { it.id.value to it.name } }
     val debtNames = remember(debts) { debts.associate { it.id.value to it.personName } }
     val sharedCostNames = remember(sharedCosts) { sharedCosts.associate { it.id.value to it.title } }

@@ -364,14 +364,17 @@ class SqlDelightSharedCostRepositoryTest {
     fun unarchive_returnsSplitToObserveAll_andKeepsItsPosition() =
         runTest {
             val repo = sharedCostRepo(inMemoryDatabase())
-            fun input(title: String, at: Long) =
-                SharedCostInput(
-                    title = title,
-                    total = Money(Amount(100_00), home),
-                    participants = listOf(Participant(ParticipantId("p1"), "Alice")),
-                    splitStrategy = SplitStrategy.EqualSplit,
-                    recordedAtEpochMillis = at,
-                )
+
+            fun input(
+                title: String,
+                at: Long,
+            ) = SharedCostInput(
+                title = title,
+                total = Money(Amount(100_00), home),
+                participants = listOf(Participant(ParticipantId("p1"), "Alice")),
+                splitStrategy = SplitStrategy.EqualSplit,
+                recordedAtEpochMillis = at,
+            )
             val old = (repo.create(input("Old", 1000)) as Result.Success<com.arduia.expense.domain.SharedCost>).data
             repo.create(input("New", 2000))
             repo.archive(old.id)
@@ -389,14 +392,17 @@ class SqlDelightSharedCostRepositoryTest {
     fun observeAllIncludingArchived_hasEverySplit_withTheArchivedFlag() =
         runTest {
             val repo = sharedCostRepo(inMemoryDatabase())
-            fun input(title: String, at: Long) =
-                SharedCostInput(
-                    title = title,
-                    total = Money(Amount(100_00), home),
-                    participants = listOf(Participant(ParticipantId("p1"), "Alice")),
-                    splitStrategy = SplitStrategy.EqualSplit,
-                    recordedAtEpochMillis = at,
-                )
+
+            fun input(
+                title: String,
+                at: Long,
+            ) = SharedCostInput(
+                title = title,
+                total = Money(Amount(100_00), home),
+                participants = listOf(Participant(ParticipantId("p1"), "Alice")),
+                splitStrategy = SplitStrategy.EqualSplit,
+                recordedAtEpochMillis = at,
+            )
             val a = (repo.create(input("A", 1000)) as Result.Success<com.arduia.expense.domain.SharedCost>).data
             repo.create(input("B", 2000))
 

@@ -16,6 +16,7 @@ import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SaveSharedCostInput
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.SplitMode
+import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
@@ -65,6 +66,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         val updateSharedCost: UpdateSharedCostUseCase = koinInject()
         val deleteSharedCost: DeleteSharedCostUseCase = koinInject()
         val archiveSharedCost: ArchiveSharedCostUseCase = koinInject()
+        val unarchiveSharedCost: UnarchiveSharedCostUseCase = koinInject()
         val variesLabel = stringResource(R.string.shared_per_person_varies)
 
         // null (not emptyList()) until the first Flow emission arrives, so the history list
@@ -72,12 +74,19 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         // preloadedSharedCosts when the caller already has it — this composable's own
         // observeAll() still takes over on the very next emission, so it stays live either way.
         val sharedCostsOrNull by
-            sharedCostRepository.observeAll().collectAsState(initial = preloadedSharedCosts.ifEmpty { null })
+            sharedCostRepository.observeAllIncludingArchived().collectAsState(initial = preloadedSharedCosts.ifEmpty { null })
         val isLoading = sharedCostsOrNull == null
         val sharedCosts = sharedCostsOrNull.orEmpty()
 
+        // One stream feeds both lists, so archive/restore moves a split between them in a single
+        // emission — it is never in neither list and "empty" never flashes (TD-SHC-1, D1).
+        val (archivedCosts, activeCosts) = sharedCosts.partition { it.isArchived }
         val history =
-            sharedCosts
+            activeCosts
+                .sortedByDescending { it.recordedAtEpochMillis }
+                .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel) }
+        val archivedHistory =
+            archivedCosts
                 .sortedByDescending { it.recordedAtEpochMillis }
                 .map { it.toHistoryItemUi(homeCurrencySymbol, variesLabel) }
         val sharedCostDetails = sharedCosts.associate { it.id.value to it.toUiState(homeCurrencySymbol) }
@@ -85,6 +94,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         SharedCostsFlow(
             onDismiss = onDismiss,
             history = history,
+            archivedHistory = archivedHistory,
             isLoading = isLoading,
             sharedCostDetails = sharedCostDetails,
             onSaveSplit = { title, rawTotal, mode, names, customShareRaws, recordAsTransaction ->
@@ -124,6 +134,9 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             },
             onArchiveSplit = { id ->
                 scope.launch { archiveSharedCost(id) }
+            },
+            onUnarchiveSplit = { id ->
+                scope.launch { unarchiveSharedCost(id) }
             },
             savedToastMessage = stringResource(R.string.shared_split_saved_toast),
             modifier = modifier,
@@ -189,5 +202,6 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
                 String.format(Locale.US, "%.2f", (shares[participant.id]?.amount?.valueInCents ?: 0L) / 100.0)
             },
         recordAsTransaction = recordAsTransaction,
+        isArchived = isArchived,
     )
 }

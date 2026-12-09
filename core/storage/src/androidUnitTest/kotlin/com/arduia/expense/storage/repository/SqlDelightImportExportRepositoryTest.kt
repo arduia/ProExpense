@@ -132,18 +132,32 @@ class SqlDelightImportExportRepositoryTest {
                     dispatcher = Dispatchers.Unconfined,
                 )
             val splits = SqlDelightSharedCostRepository(database.sharedCostQueries, financeRecordRepository, Dispatchers.Unconfined)
+
             fun input(title: String) =
                 com.arduia.expense.data.SharedCostInput(
                     title = title,
                     total = Money(Amount(100_00), home),
-                    participants = listOf(com.arduia.expense.domain.Participant(com.arduia.expense.domain.ParticipantId("p1"), "Alice")),
+                    participants =
+                        listOf(
+                            com.arduia.expense.domain
+                                .Participant(
+                                    com.arduia.expense.domain
+                                        .ParticipantId("p1"),
+                                    "Alice",
+                                ),
+                        ),
                     recordedAtEpochMillis = 1000,
                 )
             splits.create(input("Active"))
             val archived = (splits.create(input("Old")) as Result.Success).data
             splits.archive(archived.id)
 
-            val rows = (importExportRepo(database).exportGrouped() as Result.Success).data.getValue("shared_costs.csv").lines().drop(1)
+            val rows =
+                (importExportRepo(database).exportGrouped() as Result.Success)
+                    .data
+                    .getValue("shared_costs.csv")
+                    .lines()
+                    .drop(1)
 
             assertEquals(2, rows.size)
             assertTrue(rows.single { it.contains("\"Old\"") }.endsWith("\"1\""))

@@ -27,10 +27,17 @@ import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.delay
 
+/** A tappable action on a toast (e.g. Undo); a toast with an action stays for the longer undo duration. */
+class ProToastAction(
+    val label: String,
+    val onClick: () -> Unit,
+)
+
 @Composable
 fun ProToast(
     message: String,
     modifier: Modifier = Modifier,
+    action: ProToastAction? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -59,6 +66,13 @@ fun ProToast(
             style = typography.searchField,
             color = colors.paper,
         )
+        if (action != null) {
+            ProTextAction(
+                text = action.label,
+                onClick = action.onClick,
+                color = colors.primarySoft,
+            )
+        }
     }
 }
 
@@ -70,12 +84,13 @@ fun ProToastHost(
     // Screens with a bottom nav bar (Home) need extra clearance — otherwise the toast lands
     // behind/under the bar instead of floating above it. Pass dimens.navBarHeight there.
     bottomBarInset: Dp = 0.dp,
+    action: ProToastAction? = null,
 ) {
     val motion = ProExpenseTheme.motion
 
     LaunchedEffect(message) {
         if (message != null) {
-            delay(motion.toastDurationMillis.toLong())
+            delay((if (action != null) motion.undoToastDurationMillis else motion.toastDurationMillis).toLong())
             onDismiss()
         }
     }
@@ -94,8 +109,16 @@ fun ProToastHost(
             exit = fadeOut() + slideOutVertically { fullHeight -> fullHeight / 2 },
         ) {
             if (message != null) {
-                ProToast(message = message)
+                ProToast(message = message, action = action)
             }
         }
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "ProToast — with Undo action", showBackground = true)
+@Composable
+private fun ProToastActionPreview() {
+    ProExpenseTheme {
+        ProToast(message = "Archived “Dinner at Nobu”", action = ProToastAction(label = "Undo", onClick = {}))
     }
 }

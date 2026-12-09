@@ -71,23 +71,67 @@ fun SharedCostActionsSheetContent(
             subtitle = stringResource(R.string.shared_actions_delete_subtitle),
             onClick = onDelete,
         )
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(ProExpenseTheme.shapes.card)
-                    .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
-                    .background(colors.surface)
-                    .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
-                    .padding(vertical = dimens.space16),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.shared_actions_cancel),
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-            )
-        }
+        SharedCostActionsCancelRow(onCancel = onCancel)
+    }
+}
+
+/** More sheet of an archived (read-only) split: only Restore and Delete forever (REQ-SHC-2 R6). */
+@Composable
+fun SharedCostArchivedActionsSheetContent(
+    onRestore: () -> Unit,
+    onDeleteForever: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        SharedCostActionRow(
+            icon = ProIconGlyph.Eye,
+            iconTint = colors.onSurfaceVariant,
+            iconBackground = colors.paperAlt,
+            title = stringResource(R.string.shared_actions_restore),
+            titleColor = colors.onSurface,
+            subtitle = stringResource(R.string.shared_actions_restore_subtitle),
+            onClick = onRestore,
+        )
+        SharedCostActionRow(
+            icon = ProIconGlyph.Close,
+            iconTint = colors.danger,
+            iconBackground = colors.dangerTint,
+            title = stringResource(R.string.shared_actions_delete_forever),
+            titleColor = colors.danger,
+            subtitle = stringResource(R.string.shared_actions_delete_forever_subtitle),
+            onClick = onDeleteForever,
+        )
+        SharedCostActionsCancelRow(onCancel = onCancel)
+    }
+}
+
+@Composable
+private fun SharedCostActionsCancelRow(onCancel: () -> Unit) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(ProExpenseTheme.shapes.card)
+                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
+                .background(colors.surface)
+                .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
+                .padding(vertical = dimens.space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.shared_actions_cancel),
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.onSurface,
+        )
     }
 }
 
