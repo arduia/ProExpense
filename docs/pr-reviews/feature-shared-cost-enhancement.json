@@ -1,0 +1,214 @@
+{
+  "title": "Shared Costs: archive, Archived list, restore and delete forever (REQ-SHC-2)",
+  "summary": "Completes the Shared Costs archive feature. Archiving a split shows an Undo toast; an archive icon beside New split opens a silent Archived list (no count); an archived split opens read-only with Restore and Delete forever; export now includes archived splits (new `archived` CSV column) and Journal/Home rows of archived splits keep their title. One all-rows repository stream keeps archive/restore a single emission so a split never vanishes from both lists.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export gains an `archived` (0/1) column on shared_costs.csv; no new data fields leave the device and archived splits were already stored. Import/sync do not read the column."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Two new SQL statements (select all rows, set is_archived = 0). No schema change or migration; deletes still remove the split and its saved expense."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "US-SHC-5 / Scenario 3",
+        "scenario": "Archive a split and undo it",
+        "summary": "Archiving moves the split out of History in one emission with an Undo toast, never leaving both lists empty; Undo restores it.",
+        "tests": [
+          "SharedCostArchiveFlowTest.archiveThenUndo_returnsTheSplit_andNeverEmptiesBothLists",
+          "SqlDelightSharedCostRepositoryTest.unarchive_returnsSplitToObserveAll_andKeepsItsPosition"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SHC-5 / Scenario 4",
+        "scenario": "Open the Archived list",
+        "summary": "The archive tile opens the list with no empty flash while rows exist, shows Nothing archived when empty, and back returns to History.",
+        "tests": [
+          "SharedCostArchiveFlowTest.openArchived_showsArchivedRows_neverTheEmptyState",
+          "SharedCostArchiveFlowTest.emptyArchived_showsNothingArchived",
+          "SharedCostArchiveFlowTest.archivedList_backReturnsToHistory",
+          "SharedCostsHeaderTilesTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SHC-5 / Scenario 5",
+        "scenario": "Restore an archived split",
+        "summary": "Restore returns the split to History and lands on Archived, or History for the last one, with no empty flash.",
+        "tests": [
+          "SharedCostArchiveFlowTest.restoreLastArchived_landsOnHistoryWithoutAnEmptyFlash",
+          "SharedCostArchiveFlowTest.restoreNotLast_returnsToArchivedList",
+          "SharedCostArchiveFlowTest.archivedSummary_backGoesToArchivedList"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SHC-5 / Scenario 6",
+        "scenario": "Delete forever",
+        "summary": "Delete forever confirms with its own copy and then removes the split.",
+        "tests": [
+          "SharedCostArchiveFlowTest.deleteForever_confirmsThenRemoves"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SHC-5 / Scenario 7",
+        "scenario": "Archived splits stay in export and Journal",
+        "summary": "Export includes archived rows with the archived column; the all-rows stream carries the flag. The Journal/Home row wiring in ExpenseApp has no dedicated UI test.",
+        "tests": [
+          "SqlDelightImportExportRepositoryTest.exportGrouped_includesArchivedSplitsWithTheArchivedColumn",
+          "SqlDelightSharedCostRepositoryTest.observeAllIncludingArchived_hasEverySplit_withTheArchivedFlag"
+        ],
+        "status": "gap"
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Journal/Home preload now uses the all-rows stream so archived splits keep their title and deep link (R12); confirm Home/Reports totals still use active-only data."
+    },
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostArchiveFlowTest.kt": {
+      "concerns": [
+        "No test drives the Journal/Home row of an archived split through ExpenseApp (REQ-SHC-2 R12); only the data stream is covered."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsHeaderTilesTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsOverlayPreloadTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsScreenshotTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/SharedCostRepository.kt": {
+      "critical": true,
+      "review": "Contract change: getAll() now includes archived rows; observeAllIncludingArchived/unarchive added. Check every implementer and caller.",
+      "impact": [
+        "Fakes in app tests and feature tests implement the new members."
+      ]
+    },
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "CSV header and row gain the trailing archived column; confirm import ignores it.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "Archived splits now appear in the shared_costs.csv export (data stays on device, user-initiated)."
+        }
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepository.kt": {
+      "critical": true,
+      "review": "Check getAll() switch to all rows only affects export, and observeAll() is still active-only."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {
+      "critical": true,
+      "review": "Confirm selectEverySharedCost keeps ORDER BY recorded_at DESC and unarchive only flips is_archived."
+    },
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-2.md": {},
+    "docs/product_requirements/sharedcost/index.md": {},
+    "docs/technical_designs/sharedcost/TD-SHC-1.md": {},
+    "docs/technical_designs/sharedcost/index.md": {},
+    "docs/user_stories/sharedcost/US-SHC-5.md": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {
+      "critical": true,
+      "review": "Partition of the single all-rows stream into active/archived; null stays loading until the first emission."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostActionsSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsArchivedScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {
+      "critical": true,
+      "review": "New Archived step, Undo toast wiring, restore/delete-forever navigation and the single BackHandler order; check no state loses the split between lists.",
+      "concerns": [
+        "SharedCostsFlow is now over the detekt complexity thresholds and stays baselined; a later split of the flow state into a holder would reduce it."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsHistoryScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/preview/SharedCostPreviewData.kt": {},
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostUseCases.kt": {},
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/di/SharedCostModule.kt": {},
+    "feature/sharedcost/src/commonTest/kotlin/com/arduia/expense/feature/sharedcost/SharedCostUseCasesTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and new composables/generated SQLDelight code; entries are re-keys plus the new archived screens, no genuinely new problem suppressed."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EmptyState.kt": {
+      "critical": true,
+      "review": "Action label/callback made optional so a read-only empty state has no button; existing callers are source compatible."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "critical": true,
+      "review": "ProHeaderIconButton extracted from ProHeaderMenuButton; same 44dp tile used for the Archived icon — every header using the menu button must render unchanged."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Toast.kt": {
+      "critical": true,
+      "review": "Shared toast gains an optional action and Undo duration; check existing callers keep the old 3s behaviour."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Motion.kt": {
+      "critical": true,
+      "review": "New undoToastDurationMillis token (5000 ms)."
+    },
+    "shared/src/androidMain/res/drawable/ic_archive.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/shared-archive-*.png": {}
+  },
+  "impact": [
+    "`ProToastHost` gained an optional action and a longer Undo duration token, `ProHeaderMenuButton` now delegates to a new shared `ProHeaderIconButton`, and `EmptyStateContent`'s action became optional — all used beyond Shared Costs.",
+    "`SharedCostRepository.getAll()` now returns archived rows too (only caller is export); `observeAll()` stays active-only, so Home/Reports totals are unchanged."
+  ],
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_archived*.png": {
+      "description": "New Archived splits list, empty/loading states, read-only summary and its Restore / Delete forever sheet.",
+      "screen": "Shared Costs — Archived"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_history*.png": {
+      "description": "History header gains the Archived icon tile beside New split.",
+      "screen": "Shared Costs — History"
+    }
+  }
+}
