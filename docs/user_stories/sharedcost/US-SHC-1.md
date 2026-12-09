@@ -70,6 +70,20 @@ summary sub-screen.
 
 * Per-person amounts are shown.
 
+### Scenario 4 — Uneven equal split: "You" takes the remainder
+
+**Given**
+
+* An equal split whose total does not divide evenly (e.g. $4.00 among 3 people).
+
+**When**
+
+* I open the summary.
+
+**Then**
+
+* Every other person pays the rounded-down share and the first person ("You") pays the rest, so the shares sum exactly to the total ($4.00 / 3 → You $1.34, others $1.33 each).
+
 ### Scenario 3 — Keypad stays available
 
 **Given**
@@ -92,6 +106,7 @@ summary sub-screen.
 * [ ] People-count stepper ranges 2–20, with optional per-person naming.
 * [ ] Default mode is Equal split; summary divides the total evenly across the people count.
 * [ ] The keypad remains visible/usable through the full amount-entry phase regardless of digit count typed.
+* [x] Equal split: others pay total ÷ people rounded down to the cent; the first person ("You") pays the remainder, so shares always sum to the total (Scenario 4).
 
 ---
 

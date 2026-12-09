@@ -337,7 +337,7 @@ class SqlDelightSharedCostRepositoryTest {
         }
 
     @Test
-    fun archive_hidesFromGetAllAndObserveAll() =
+    fun archive_hidesFromObserveAll_butGetAllStillReturnsIt() =
         runTest {
             val database = inMemoryDatabase()
             val repo = sharedCostRepo(database)
@@ -354,8 +354,62 @@ class SqlDelightSharedCostRepositoryTest {
             val archiveResult = repo.archive(created.id)
 
             assertTrue(archiveResult is Result.Success)
-            assertEquals(emptyList(), (repo.getAll() as Result.Success<List<com.arduia.expense.domain.SharedCost>>).data)
+            val all = (repo.getAll() as Result.Success<List<com.arduia.expense.domain.SharedCost>>).data
+            assertEquals(listOf(true), all.map { it.isArchived })
             assertEquals(0, repo.observeAll().first().size)
+        }
+
+    // REQ-SHC-2 R7, C2, C7, C11 (T1/T4: archive and restore move a split in one emission)
+    @Test
+    fun unarchive_returnsSplitToObserveAll_andKeepsItsPosition() =
+        runTest {
+            val repo = sharedCostRepo(inMemoryDatabase())
+
+            fun input(
+                title: String,
+                at: Long,
+            ) = SharedCostInput(
+                title = title,
+                total = Money(Amount(100_00), home),
+                participants = listOf(Participant(ParticipantId("p1"), "Alice")),
+                splitStrategy = SplitStrategy.EqualSplit,
+                recordedAtEpochMillis = at,
+            )
+            val old = (repo.create(input("Old", 1000)) as Result.Success<com.arduia.expense.domain.SharedCost>).data
+            repo.create(input("New", 2000))
+            repo.archive(old.id)
+            assertEquals(listOf("New"), repo.observeAll().first().map { it.title })
+
+            val result = repo.unarchive(old.id)
+
+            assertTrue(result is Result.Success)
+            assertEquals(listOf("New", "Old"), repo.observeAll().first().map { it.title })
+            assertEquals(false, repo.getById(old.id).let { (it as Result.Success).data!!.isArchived })
+        }
+
+    // REQ-SHC-2 R5, R12: one stream carries both lists so a split is never in neither
+    @Test
+    fun observeAllIncludingArchived_hasEverySplit_withTheArchivedFlag() =
+        runTest {
+            val repo = sharedCostRepo(inMemoryDatabase())
+
+            fun input(
+                title: String,
+                at: Long,
+            ) = SharedCostInput(
+                title = title,
+                total = Money(Amount(100_00), home),
+                participants = listOf(Participant(ParticipantId("p1"), "Alice")),
+                splitStrategy = SplitStrategy.EqualSplit,
+                recordedAtEpochMillis = at,
+            )
+            val a = (repo.create(input("A", 1000)) as Result.Success<com.arduia.expense.domain.SharedCost>).data
+            repo.create(input("B", 2000))
+
+            repo.archive(a.id)
+            val all = repo.observeAllIncludingArchived().first()
+
+            assertEquals(listOf("B" to false, "A" to true), all.map { it.title to it.isArchived })
         }
 
     @Test

@@ -13,6 +13,30 @@ class SharedCostSplitLogicTest {
         assertEquals(2500L, SharedCostSplitLogic.equalShareCents("100.02", 4))
     }
 
+    // US-SHC-1 Scenario 4: the first person ("You") takes the whole remainder; shares sum to the total.
+    @Test
+    fun shareCents_firstPersonTakesTheRemainder() {
+        assertEquals(134L, SharedCostSplitLogic.shareCents("4", 3, 0))
+        assertEquals(133L, SharedCostSplitLogic.shareCents("4", 3, 1))
+        assertEquals(133L, SharedCostSplitLogic.shareCents("4", 3, 2))
+        val sum = (0 until 4).sumOf { SharedCostSplitLogic.shareCents("100.02", 4, it) }
+        assertEquals(10002L, sum)
+    }
+
+    // US-SHC-1 Scenario 4: the summary rows show You with the remainder and the rest rounded down.
+    @Test
+    fun buildParticipants_equalMode_showsYouWithTheRemainder() {
+        val rows =
+            SharedCostSplitLogic.buildParticipants("4", 3, SharedSplitMode.Equal, emptyList(), emptyList())
+        assertEquals(listOf("$1.34", "$1.33", "$1.33"), rows.map { it.second })
+    }
+
+    // Rule: the people stepper's even re-split seeds Custom shares with the same remainder rule.
+    @Test
+    fun evenShareRaws_firstPersonCarriesTheRemainder() {
+        assertEquals(listOf("1.34", "1.33", "1.33"), SharedCostSplitLogic.evenShareRaws(3, "4"))
+    }
+
     // Failure mode: zero or negative people count must not divide by zero.
     @Test
     fun equalShareCents_zeroPeople_returnsZero() {

@@ -70,4 +70,20 @@
     <string name="shared_archive_cancel">မလုပ်တော့ပါ</string>
     <string name="shared_record_as_transaction_label">အသုံးစရိတ်အဖြစ်လည်း မှတ်တမ်းတင်ပါ</string>
     <string name="shared_record_as_transaction_caption">ပုံမှန်အသုံးစရိတ်တစ်ခုကဲ့သို့ ဒီခွဲဝေမှု၏ စုစုပေါင်းကို သင့်အသုံးစရိတ်တွင် ထည့်တွက်ပါမည်</string>
+    <string name="shared_archived_cd">သိမ်းဆည်းထားသော ခွဲဝေမှုများ</string>
+    <string name="shared_archived_heading">သိမ်းဆည်းထားသည်များ</string>
+    <string name="shared_back_archived">သိမ်းဆည်းထားသည်များ</string>
+    <string name="shared_archived_note">သိမ်းဆည်းထားသော ခွဲဝေမှုများသည် မှတ်တမ်းနှင့် အစီရင်ခံစာများတွင် ဆက်ရှိနေသည်။</string>
+    <string name="shared_archived_empty_title">သိမ်းဆည်းထားသည် မရှိပါ</string>
+    <string name="shared_archived_empty_body">သင်သိမ်းဆည်းသော ခွဲဝေမှုများ ဤနေရာတွင် ပေါ်လာမည်။ မှတ်တမ်းနှင့် အစီရင်ခံစာများတွင် ဆက်ရှိနေသည်။</string>
+    <string name="shared_archived_toast">“%1$s” ကို သိမ်းဆည်းပြီး</string>
+    <string name="shared_restored_toast">“%1$s” ကို ပြန်ထားပြီး</string>
+    <string name="shared_undo">ပြန်ပြင်ရန်</string>
+    <string name="shared_actions_restore">ပြန်ထားရန်</string>
+    <string name="shared_actions_restore_subtitle">ဤခွဲဝေမှုကို သင့်မှတ်တမ်းထဲ ပြန်ထည့်မည်</string>
+    <string name="shared_actions_delete_forever">အပြီးဖျက်ရန်</string>
+    <string name="shared_actions_delete_forever_subtitle">ဤခွဲဝေမှုနှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်</string>
+    <string name="shared_delete_forever_title">အပြီးဖျက်မလား?</string>
+    <string name="shared_delete_forever_body">"%1$s" နှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်။ ပြန်လည်မရနိုင်ပါ။</string>
+    <string name="shared_delete_forever_confirm">အပြီးဖျက်ရန်</string>
 </resources>

@@ -24,7 +24,7 @@ sealed interface SplitStrategy {
                     val remainder = total.amount.valueInCents % participants.size
                     participants
                         .mapIndexed { index, participant ->
-                            val cents = if (index < remainder) each + 1 else each
+                            val cents = if (index == 0) each + remainder else each
                             participant.id to Money(Amount(cents), total.currency)
                         }.toMap()
                 }

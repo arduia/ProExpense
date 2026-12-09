@@ -70,4 +70,20 @@
     <string name="shared_archive_cancel">ยกเลิก</string>
     <string name="shared_record_as_transaction_label">บันทึกเป็นรายจ่ายด้วย</string>
     <string name="shared_record_as_transaction_caption">นับยอดรวมของการหารนี้ในรายจ่ายของคุณ เหมือนรายการทั่วไป</string>
+    <string name="shared_archived_cd">การหารที่เก็บเข้าคลัง</string>
+    <string name="shared_archived_heading">เก็บเข้าคลังแล้ว</string>
+    <string name="shared_back_archived">เก็บเข้าคลังแล้ว</string>
+    <string name="shared_archived_note">การหารที่เก็บเข้าคลังยังอยู่ในสมุดบันทึกและรายงาน</string>
+    <string name="shared_archived_empty_title">ยังไม่มีรายการที่เก็บเข้าคลัง</string>
+    <string name="shared_archived_empty_body">การหารที่คุณเก็บเข้าคลังจะแสดงที่นี่ และยังอยู่ในสมุดบันทึกและรายงาน</string>
+    <string name="shared_archived_toast">เก็บ “%1$s” เข้าคลังแล้ว</string>
+    <string name="shared_restored_toast">กู้คืน “%1$s” แล้ว</string>
+    <string name="shared_undo">เลิกทำ</string>
+    <string name="shared_actions_restore">กู้คืน</string>
+    <string name="shared_actions_restore_subtitle">นำการหารนี้กลับไปไว้ในประวัติ</string>
+    <string name="shared_actions_delete_forever">ลบถาวร</string>
+    <string name="shared_actions_delete_forever_subtitle">ลบการหารนี้และค่าใช้จ่ายที่บันทึกไว้</string>
+    <string name="shared_delete_forever_title">ลบถาวรหรือไม่?</string>
+    <string name="shared_delete_forever_body">"%1$s" และค่าใช้จ่ายที่บันทึกไว้จะถูกลบ ไม่สามารถย้อนกลับได้</string>
+    <string name="shared_delete_forever_confirm">ลบถาวร</string>
 </resources>

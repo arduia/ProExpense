@@ -60,7 +60,7 @@ class SqlDelightSharedCostRepository(
     override suspend fun getAll(): Result<List<SharedCost>> =
         withContext(dispatcher) {
             catchingResult {
-                queries.selectAllSharedCosts().executeAsList().map { it.toDomain() }
+                queries.selectEverySharedCost().executeAsList().map { it.toDomain() }
             }
         }
 
@@ -107,6 +107,21 @@ class SqlDelightSharedCostRepository(
                 Unit
             }
         }
+
+    override suspend fun unarchive(id: SharedCostId): Result<Unit> =
+        withContext(dispatcher) {
+            catchingResult {
+                queries.unarchiveSharedCost(id.value)
+                Unit
+            }
+        }
+
+    override fun observeAllIncludingArchived(): Flow<List<SharedCost>> =
+        queries
+            .selectEverySharedCost()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.mapNotNull { runCatching { it.toDomain() }.getOrNull() } }
 
     override fun observeAll(): Flow<List<SharedCost>> =
         queries

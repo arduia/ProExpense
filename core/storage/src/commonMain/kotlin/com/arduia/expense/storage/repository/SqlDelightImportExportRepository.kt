@@ -130,7 +130,7 @@ class SqlDelightImportExportRepository(
     }
 
     private fun sharedCostsToCsv(sharedCosts: List<SharedCost>): String {
-        val header = "id,title,total_cents,currency_code,participant_count,recorded_at"
+        val header = "id,title,total_cents,currency_code,participant_count,recorded_at,archived"
         val rows =
             sharedCosts.map { sharedCost ->
                 listOf(
@@ -140,6 +140,7 @@ class SqlDelightImportExportRepository(
                     sharedCost.total.currency.code,
                     sharedCost.participants.size,
                     sharedCost.recordedAtEpochMillis,
+                    if (sharedCost.isArchived) 1 else 0,
                 ).joinToString(",") { "\"$it\"" }
             }
         return (listOf(header) + rows).joinToString("\n")

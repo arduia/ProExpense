@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,6 +32,7 @@ import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -46,6 +48,7 @@ private enum class SharedCostStep {
     // History branch would still see the gate flip and render the real list while fading out.
     Loading,
     History,
+    Archived,
     Input,
     Summary,
 }
@@ -191,6 +194,7 @@ private fun SharedCostUiState.toDraft(
 fun SharedCostsFlow(
     onDismiss: () -> Unit,
     history: List<SharedCostHistoryItemUi> = previewSharedHistoryItems,
+    archivedHistory: List<SharedCostHistoryItemUi> = emptyList(),
     isLoading: Boolean = false,
     sharedCostDetails: Map<String, SharedCostUiState> = emptyMap(),
     onSaveSplit: (
@@ -212,6 +216,7 @@ fun SharedCostsFlow(
     ) -> Unit = { _, _, _, _, _, _, _ -> },
     onDeleteSplit: (id: String) -> Unit = {},
     onArchiveSplit: (id: String) -> Unit = {},
+    onUnarchiveSplit: (id: String) -> Unit = {},
     modifier: Modifier = Modifier,
     savedToastMessage: String? = null,
     onSaved: () -> Unit = {},
@@ -264,6 +269,7 @@ fun SharedCostsFlow(
     // navigation but must land back on an editable Summary (Save button), not the read-only one.
     var isSummaryReadOnly by remember { mutableStateOf(initialDetail != null) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    var undoArchiveId by remember { mutableStateOf<String?>(null) }
     var deleteTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var archiveTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var showActionsSheet by remember { mutableStateOf(false) }
@@ -284,6 +290,13 @@ fun SharedCostsFlow(
     val defaultSplitTitle = stringResource(R.string.shared_split_default_title)
 
     val currentStep = SharedCostStep.valueOf(step)
+    val viewingArchived = viewingId?.let { sharedCostDetails[it]?.isArchived } == true
+    val isDeepLinkOrigin = onDeepLinkBack != null && viewingId == initialViewingId
+    val context = LocalContext.current
+
+    fun leaveArchivedSummary() {
+        step = if (archivedHistory.size > 1) SharedCostStep.Archived.name else SharedCostStep.History.name
+    }
 
     // sharedCostDetails loads asynchronously (Flow-backed) — waits for initialViewingId's detail
     // to actually arrive rather than seeding off a still-empty map on the first frame. Guarded by
@@ -339,8 +352,10 @@ fun SharedCostsFlow(
         }
         when (currentStep) {
             SharedCostStep.Summary -> {
-                if (onDeepLinkBack != null && viewingId == initialViewingId) {
-                    onDeepLinkBack()
+                if (isDeepLinkOrigin) {
+                    onDeepLinkBack?.invoke()
+                } else if (viewingArchived) {
+                    step = SharedCostStep.Archived.name
                 } else if (viewingId != null) {
                     // Not resetting `draft` or `viewingId` here: the outgoing Summary content
                     // still reads them while AnimatedContent's exit transition plays. Clearing
@@ -364,6 +379,9 @@ fun SharedCostsFlow(
             }
             SharedCostStep.History -> {
                 onDismiss()
+            }
+            SharedCostStep.Archived -> {
+                step = SharedCostStep.History.name
             }
             SharedCostStep.Loading -> {
                 onDeepLinkBack?.invoke() ?: onDismiss()
@@ -426,6 +444,23 @@ fun SharedCostsFlow(
                         },
                         onBack = onDismiss,
                         onDeleteRequested = { deleteTarget = it },
+                        onOpenArchived = { step = SharedCostStep.Archived.name },
+                    )
+                }
+                SharedCostStep.Archived -> {
+                    SharedCostsArchivedScreen(
+                        items = archivedHistory,
+                        isLoading = isLoading,
+                        onItemClick = { item ->
+                            sharedCostDetails[item.id]?.let { detail ->
+                                viewingId = item.id
+                                draft = detail.toDraft(nameTemplate, firstPersonName)
+                                visitedIndices = emptySet()
+                                isSummaryReadOnly = true
+                                step = SharedCostStep.Summary.name
+                            }
+                        },
+                        onBack = { step = SharedCostStep.History.name },
                     )
                 }
                 SharedCostStep.Input -> {
@@ -525,14 +560,18 @@ fun SharedCostsFlow(
                         backLabel =
                             if (deepLinkBackLabel != null && viewingId == initialViewingId) {
                                 deepLinkBackLabel
+                            } else if (viewingArchived) {
+                                stringResource(R.string.shared_back_archived)
                             } else if (viewingId != null) {
                                 stringResource(R.string.shared_back_history)
                             } else {
                                 stringResource(R.string.shared_back_split)
                             },
                         onBack = {
-                            if (onDeepLinkBack != null && viewingId == initialViewingId) {
-                                onDeepLinkBack()
+                            if (isDeepLinkOrigin) {
+                                onDeepLinkBack?.invoke()
+                            } else if (viewingArchived) {
+                                step = SharedCostStep.Archived.name
                             } else if (viewingId != null) {
                                 // Not resetting `draft` or `viewingId` here: the outgoing Summary
                                 // content still reads them while AnimatedContent's exit transition
@@ -611,7 +650,7 @@ fun SharedCostsFlow(
             val index = editingIndex ?: 0
             val equalShareLabel =
                 SharedCostSplitLogic.formatCents(
-                    SharedCostSplitLogic.equalShareCents(draft.rawTotal, draft.peopleCount),
+                    SharedCostSplitLogic.shareCents(draft.rawTotal, draft.peopleCount, index),
                     homeCurrencySymbol,
                 )
             SharedCostsEditPersonSheetContent(
@@ -658,46 +697,95 @@ fun SharedCostsFlow(
             title = null,
             onClose = { showActionsSheet = false },
         ) {
-            SharedCostActionsSheetContent(
-                onEdit = {
-                    showActionsSheet = false
-                    isSummaryReadOnly = false
-                    step = SharedCostStep.Input.name
-                },
-                onArchive = {
-                    showActionsSheet = false
-                    archiveTarget = history.find { it.id == viewingId }
-                },
-                onDelete = {
-                    showActionsSheet = false
-                    deleteTarget = history.find { it.id == viewingId }
-                },
-                onCancel = { showActionsSheet = false },
-            )
+            if (viewingArchived) {
+                SharedCostArchivedActionsSheetContent(
+                    onRestore = {
+                        showActionsSheet = false
+                        viewingId?.let { id ->
+                            val title = archivedHistory.find { it.id == id }?.title.orEmpty()
+                            onUnarchiveSplit(id)
+                            undoArchiveId = null
+                            toastMessage = context.getString(R.string.shared_restored_toast, title)
+                            if (!isDeepLinkOrigin) leaveArchivedSummary()
+                        }
+                    },
+                    onDeleteForever = {
+                        showActionsSheet = false
+                        deleteTarget = archivedHistory.find { it.id == viewingId }
+                    },
+                    onCancel = { showActionsSheet = false },
+                )
+            } else {
+                SharedCostActionsSheetContent(
+                    onEdit = {
+                        showActionsSheet = false
+                        isSummaryReadOnly = false
+                        step = SharedCostStep.Input.name
+                    },
+                    onArchive = {
+                        showActionsSheet = false
+                        archiveTarget = history.find { it.id == viewingId }
+                    },
+                    onDelete = {
+                        showActionsSheet = false
+                        deleteTarget = history.find { it.id == viewingId }
+                    },
+                    onCancel = { showActionsSheet = false },
+                )
+            }
         }
 
+        val undoId = undoArchiveId
         ProToastHost(
             message = toastMessage,
-            onDismiss = { toastMessage = null },
+            onDismiss = {
+                toastMessage = null
+                undoArchiveId = null
+            },
+            action =
+                if (undoId != null) {
+                    ProToastAction(
+                        label = stringResource(R.string.shared_undo),
+                        onClick = {
+                            onUnarchiveSplit(undoId)
+                            toastMessage = null
+                            undoArchiveId = null
+                        },
+                    )
+                } else {
+                    null
+                },
         )
 
+        val deleteIsArchived = archivedHistory.any { it.id == deleteTarget?.id }
         ProAlertDialog(
             visible = deleteTarget != null,
             icon = ProIconGlyph.Close,
             iconTint = colors.danger,
             iconBackground = colors.dangerTint,
-            title = stringResource(R.string.shared_delete_title),
+            title =
+                stringResource(
+                    if (deleteIsArchived) R.string.shared_delete_forever_title else R.string.shared_delete_title,
+                ),
             body =
                 buildAnnotatedString {
-                    append(stringResource(R.string.shared_delete_body, deleteTarget?.title.orEmpty()))
+                    append(
+                        stringResource(
+                            if (deleteIsArchived) R.string.shared_delete_forever_body else R.string.shared_delete_body,
+                            deleteTarget?.title.orEmpty(),
+                        ),
+                    )
                 },
-            confirmLabel = stringResource(R.string.shared_delete_confirm),
+            confirmLabel =
+                stringResource(
+                    if (deleteIsArchived) R.string.shared_delete_forever_confirm else R.string.shared_delete_confirm,
+                ),
             onConfirm = {
                 deleteTarget?.let { target ->
                     onDeleteSplit(target.id)
                     if (viewingId == target.id) {
                         viewingId = null
-                        step = SharedCostStep.History.name
+                        if (deleteIsArchived) leaveArchivedSummary() else step = SharedCostStep.History.name
                     }
                 }
                 deleteTarget = null
@@ -721,9 +809,15 @@ fun SharedCostsFlow(
             onConfirm = {
                 archiveTarget?.let { target ->
                     onArchiveSplit(target.id)
+                    undoArchiveId = target.id
+                    toastMessage = context.getString(R.string.shared_archived_toast, target.title)
                     if (viewingId == target.id) {
-                        viewingId = null
-                        step = SharedCostStep.History.name
+                        if (isDeepLinkOrigin) {
+                            onDeepLinkBack?.invoke()
+                        } else {
+                            viewingId = null
+                            step = SharedCostStep.History.name
+                        }
                     }
                 }
                 archiveTarget = null

@@ -19,6 +19,7 @@ import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.feature.sharedcost.ArchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.CreateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.DeleteSharedCostUseCase
+import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.entry.SharedCostFeatureUi
 import com.arduia.expense.testing.ComposeUiTests
@@ -114,6 +115,7 @@ class SharedCostsOverlayPreloadTest {
             factory { UpdateSharedCostUseCase(get()) { 0L } }
             factory { DeleteSharedCostUseCase(get()) }
             factory { ArchiveSharedCostUseCase(get()) }
+            factory { UnarchiveSharedCostUseCase(get()) }
         }
 
     private class FakeSharedCostRepository(
@@ -131,7 +133,11 @@ class SharedCostsOverlayPreloadTest {
 
         override suspend fun archive(id: SharedCostId): Result<Unit> = error("unused in this test")
 
+        override suspend fun unarchive(id: SharedCostId): Result<Unit> = error("unused in this test")
+
         override suspend fun getSettlement(sharedCostId: SharedCostId): Result<SettlementSummary> = error("unused")
+
+        override fun observeAllIncludingArchived(): Flow<List<SharedCost>> = flow
 
         override fun observeAll(): Flow<List<SharedCost>> = flow
     }

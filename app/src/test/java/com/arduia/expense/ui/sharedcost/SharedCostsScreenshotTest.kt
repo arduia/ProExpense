@@ -9,11 +9,15 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.SharedCostActionsSheetContent
+import com.arduia.expense.feature.sharedcost.ui.SharedCostArchivedActionsSheetContent
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsArchivedScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsEditPersonSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsHistoryScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsInputScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsSummaryScreen
 import com.arduia.expense.feature.sharedcost.ui.components.SharedCostPerPersonCard
+import com.arduia.expense.feature.sharedcost.ui.preview.previewArchivedHistoryItems
+import com.arduia.expense.feature.sharedcost.ui.preview.previewArchivedSummary
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedCustomLimits
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonCustom
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonEqual
@@ -203,6 +207,57 @@ class SharedCostsScreenshotTest {
                 onDelete = {},
                 onCancel = {},
             )
+        }
+    }
+
+    @Test
+    fun shared_archived() {
+        capture {
+            SharedCostsArchivedScreen(items = previewArchivedHistoryItems, onItemClick = {}, onBack = {})
+        }
+    }
+
+    @Test
+    fun shared_archived_dark() {
+        capture(darkTheme = true) {
+            SharedCostsArchivedScreen(items = previewArchivedHistoryItems, onItemClick = {}, onBack = {})
+        }
+    }
+
+    @Test
+    fun shared_archived_empty() {
+        capture {
+            SharedCostsArchivedScreen(items = emptyList(), onItemClick = {}, onBack = {})
+        }
+    }
+
+    @Test
+    fun shared_archived_loading() {
+        capture {
+            SharedCostsArchivedScreen(items = emptyList(), isLoading = true, onItemClick = {}, onBack = {})
+        }
+    }
+
+    @Test
+    fun shared_archived_summary() {
+        capture {
+            SharedCostsSummaryScreen(
+                state = previewArchivedSummary,
+                readOnly = true,
+                backLabel = "Archived",
+                onBack = {},
+                onSwitchToCustom = {},
+                onMore = {},
+                onRecordAsTransactionChange = {},
+                onSave = {},
+            )
+        }
+    }
+
+    @Test
+    fun shared_archived_actions_sheet() {
+        capture {
+            SharedCostArchivedActionsSheetContent(onRestore = {}, onDeleteForever = {}, onCancel = {})
         }
     }
 

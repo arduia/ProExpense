@@ -22,6 +22,17 @@ class SplitStrategyTest {
         assertEquals(Amount(33), shares.getValue(p3.id).amount)
     }
 
+    // US-SHC-1 Scenario 4: the first person takes the whole remainder, not one cent each.
+    @Test
+    fun `equal split gives the whole remainder to the first participant`() {
+        val total = Money(Amount(101), usd)
+        val shares = SplitStrategy.resolve(SplitStrategy.EqualSplit, listOf(p1, p2, p3), total)
+
+        assertEquals(Amount(35), shares.getValue(p1.id).amount)
+        assertEquals(Amount(33), shares.getValue(p2.id).amount)
+        assertEquals(Amount(33), shares.getValue(p3.id).amount)
+    }
+
     @Test
     fun `custom split returns shares matching participant keys`() {
         val total = Money(Amount(100), usd)

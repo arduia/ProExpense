@@ -18,6 +18,7 @@ data class SharedCostUiState(
     val shareRaws: List<String> = emptyList(),
     val amountConfirmed: Boolean = false,
     val recordAsTransaction: Boolean = false,
+    val isArchived: Boolean = false,
 )
 
 data class SharedCostHistoryItemUi(
@@ -33,15 +34,16 @@ private fun buildParticipants(
     rawTotal: String,
     peopleCount: Int,
     names: List<String>,
-): List<SharedCostParticipantUi> {
-    val share =
-        SharedCostSplitLogic.formatCents(
-            SharedCostSplitLogic.equalShareCents(rawTotal, peopleCount),
+): List<SharedCostParticipantUi> =
+    names.mapIndexed { index, name ->
+        SharedCostParticipantUi(
+            name = name,
+            shareLabel =
+                SharedCostSplitLogic.formatCents(
+                    SharedCostSplitLogic.shareCents(rawTotal, peopleCount, index),
+                ),
         )
-    return names.map { name ->
-        SharedCostParticipantUi(name = name, shareLabel = share)
     }
-}
 
 val previewSharedInputEqual =
     SharedCostUiState(
@@ -167,3 +169,25 @@ val previewSharedHistoryItems =
             totalLabel = "$36",
         ),
     )
+
+val previewArchivedHistoryItems =
+    listOf(
+        SharedCostHistoryItemUi(
+            id = "a1",
+            title = "Ski weekend",
+            peopleCount = 5,
+            perPersonLabel = "$90",
+            dateLabel = "Mar 02",
+            totalLabel = "$450",
+        ),
+        SharedCostHistoryItemUi(
+            id = "a2",
+            title = "Concert tickets",
+            peopleCount = 2,
+            perPersonLabel = "$64",
+            dateLabel = "Feb 11",
+            totalLabel = "$128",
+        ),
+    )
+
+val previewArchivedSummary = previewSharedSummary.copy(note = "Ski weekend", isArchived = true)

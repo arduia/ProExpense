@@ -147,21 +147,46 @@ fun ProHeaderMenuButton(
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {
+    ProHeaderIconButton(
+        glyph = ProIconGlyph.More,
+        onClick = onClick,
+        contentDescription = contentDescription,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Header trailing icon action: the back control's tile with any glyph (REQ-SHC-2 R4, TD-SHC-1).
+ * `framed = false` drops the fill and border for a secondary action; the 44dp target stays.
+ */
+@Composable
+fun ProHeaderIconButton(
+    glyph: ProIconGlyph,
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    framed: Boolean = true,
+) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val shape = ProExpenseTheme.shapes.tileSmall
+    val frame =
+        if (framed) {
+            Modifier.background(colors.surface).border(BorderStroke(1.dp, colors.line), shape)
+        } else {
+            Modifier
+        }
     Box(
         modifier =
             modifier
                 .size(dimens.backTileSize)
                 .clip(shape)
-                .background(colors.surface)
-                .border(BorderStroke(1.dp, colors.line), shape)
+                .then(frame)
                 .proRippleClickable(onClick = onClick, role = Role.Button),
         contentAlignment = Alignment.Center,
     ) {
         ProIcon(
-            glyph = ProIconGlyph.More,
+            glyph = glyph,
             contentDescription = contentDescription,
             tint = colors.onSurfaceVariant,
             size = dimens.backTileIcon,
@@ -248,6 +273,30 @@ private fun ProFlatHeaderMenuPreview() {
             title = "",
             onBack = {},
             trailing = { ProHeaderMenuButton(onClick = {}, contentDescription = "More") },
+        )
+    }
+}
+
+@Preview(
+    name = "ProFlatHeader — archive icon button",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    showBackground = true,
+)
+@Composable
+private fun ProFlatHeaderIconButtonPreview() {
+    ProExpenseTheme {
+        ProFlatHeader(
+            title = "Shared Costs",
+            eyebrow = "Bill splitter",
+            onBack = {},
+            trailing = {
+                ProHeaderIconButton(
+                    glyph = ProIconGlyph.Archive,
+                    onClick = {},
+                    contentDescription = "Archived splits",
+                    framed = false,
+                )
+            },
         )
     }
 }

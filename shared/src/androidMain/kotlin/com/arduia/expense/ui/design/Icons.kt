@@ -36,6 +36,7 @@ enum class ProIconGlyph(
     Clock(R.drawable.ic_clock),
     Note(R.drawable.ic_note),
     Edit(R.drawable.ic_edit),
+    Archive(R.drawable.ic_archive),
     Lock(R.drawable.ic_lock),
     User(R.drawable.ic_user),
     Eye(R.drawable.ic_eye),
