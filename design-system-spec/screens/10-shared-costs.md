@@ -60,8 +60,8 @@ Done/Next footer.
 - **Viewing a saved split** (History → tap a row) shows the read-only Summary screen with a
   top-bar **More** action opening an actions sheet: **Edit** (routes back into the input screen
   in edit mode, saving applies in place), **Archive** (confirm dialog; hides the split from the
-  active History list only — its linked Journal/Reports record is untouched, and there is no
-  unarchive UI yet), **Delete** (same confirm-then-remove-atomically behavior as the History
+  active History list only — its linked Journal/Reports record is untouched; restored from the
+  Archived view, see "Archived splits" below), **Delete** (same confirm-then-remove-atomically behavior as the History
   swipe gesture, now also reachable from the detail view).
 
 ## Component composition · M3 mapping
@@ -294,3 +294,23 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Empty states are not part of the populated mock.
 
 <!-- v2-redesign:end -->
+
+## Archived splits (REQ-SHC-2 — draft, stage 2; `## Annotations` comes in stage 4)
+
+Canvas: "Pro Expense - Finance Tracker" (Blue Banking); images are promoted into `design-system-spec/screenshots/screens/` at the end of stage 4.
+
+| Screen / state | Shows when | Notes |
+|---|---|---|
+| History · content / empty / loading | as today | Header trailing slot: **archive icon tile** (same 44dp tile as the back control, glyph `Archive`) then **New split**. No badge, no count. Empty copy unchanged. |
+| History · after archive | split archived | Toast "Archived “title”" with **Undo** (5 s) |
+| Archive confirm | More → Archive | existing dialog |
+| Archived · content | `archived` not empty | `ProFlatHeader` (eyebrow BILL SPLITTER, title Archived), note "Archived splits stay in Journal and Reports.", rows = `SharedCostHistoryRow`, newest first |
+| Archived · empty | settled empty | `EmptyStateContent` "Nothing archived" — no action |
+| Archived · loading | stream not yet emitted | 3 skeleton rows |
+| Archived summary · More | archived split opened | sheet: **Restore** · **Delete forever** (destructive colour + label) |
+| Delete forever confirm | More → Delete forever | "“title” and its saved expense will be removed. This can’t be undone." |
+| Archived · restored toast | after Restore | "Restored “title”", no action |
+
+Components: `ProFlatHeader`, `ProHeaderIconButton` (extract), `SharedCostHistoryRow`, `EmptyStateContent`, `ProBottomSheetHost`, `ProToastHost` + action. Tokens: existing only (`colors.surface/line/onSurfaceVariant/error`, `typography.eyebrow/sheetTitle`, `dimensions.backTileSize/backTileIcon/screenPadding`); new motion token `undoToastDurationMillis`.
+
+Behaviour: every row opens the read-only summary (no swipe actions on the Archived list). Back: summary → Archived → History → More.
