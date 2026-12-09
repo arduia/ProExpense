@@ -82,6 +82,7 @@ fun SharedCostsHistoryScreen(
                         glyph = ProIconGlyph.Archive,
                         onClick = onOpenArchived,
                         contentDescription = stringResource(R.string.shared_archived_cd),
+                        framed = false,
                     )
                     ProButton(
                         text = if (iconOnly) "" else newSplitLabel,

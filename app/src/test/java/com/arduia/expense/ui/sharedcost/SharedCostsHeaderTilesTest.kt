@@ -20,7 +20,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Same role, same tile: the Archived icon is drawn exactly like the back tile beside the title (REQ-SHC-2 R4). */
+/** The Archived icon is a borderless secondary action but keeps the back tile's 44dp target and row (REQ-SHC-2 R4). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
