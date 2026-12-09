@@ -166,9 +166,7 @@ private fun SharedCost.toHistoryItemUi(
         when (splitStrategy) {
             is SplitStrategy.EqualSplit ->
                 AmountInput.formatMoney(
-                    shares.values
-                        .first()
-                        .amount.valueInCents,
+                    shares.values.minOf { it.amount.valueInCents },
                     currencySymbol,
                 )
             is SplitStrategy.CustomSplit -> variesLabel

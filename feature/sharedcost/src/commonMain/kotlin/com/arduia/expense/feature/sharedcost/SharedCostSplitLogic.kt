@@ -30,6 +30,18 @@ object SharedCostSplitLogic {
         return totalCents(rawTotal) / peopleCount
     }
 
+    /** One person's equal share: everyone pays the rounded-down share and the first person
+     *  ("You", index 0) also takes the remainder cents, so shares always sum to the total. */
+    fun shareCents(
+        rawTotal: String,
+        peopleCount: Int,
+        index: Int,
+    ): Long {
+        if (peopleCount <= 0) return 0L
+        val base = equalShareCents(rawTotal, peopleCount)
+        return if (index == 0) base + totalCents(rawTotal) % peopleCount else base
+    }
+
     // Delegates to AmountInput.formatMoney: full 2-digit fraction when there is one, dropped
     // entirely when zero ("$30" not "$30.00") — the rule for every *settled* amount display in
     // this feature. Live-typing fields echo raw digits via AmountInput.formatDisplay instead.
@@ -102,8 +114,9 @@ object SharedCostSplitLogic {
     private fun equalShareRaw(
         count: Int,
         rawTotal: String,
+        index: Int = 1,
     ): String =
-        (equalShareCents(rawTotal, count.coerceAtLeast(1)) / 100.0)
+        (shareCents(rawTotal, count.coerceAtLeast(1), index) / 100.0)
             .let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
 
     fun syncCustomShares(
@@ -112,9 +125,8 @@ object SharedCostSplitLogic {
         rawTotal: String,
     ): List<String> {
         if (current.size == count) return current
-        val equalShare = equalShareRaw(count, rawTotal)
         return (0 until count).map { index ->
-            current.getOrNull(index) ?: equalShare
+            current.getOrNull(index) ?: equalShareRaw(count, rawTotal, index)
         }
     }
 
@@ -124,7 +136,7 @@ object SharedCostSplitLogic {
     fun evenShareRaws(
         count: Int,
         rawTotal: String,
-    ): List<String> = List(count) { equalShareRaw(count, rawTotal) }
+    ): List<String> = List(count) { index -> equalShareRaw(count, rawTotal, index) }
 
     /** Sum of the custom per-person shares, in cents — used to show whether a Custom split
      *  "matches" the total or still diverges from it. Shares are never auto-rebalanced, so this
@@ -149,11 +161,11 @@ object SharedCostSplitLogic {
         return resolvedNames.mapIndexed { index, name ->
             val shareLabel =
                 when (mode) {
-                    SharedSplitMode.Equal -> formatCents(equalShareCents(rawTotal, peopleCount), currencySymbol)
+                    SharedSplitMode.Equal -> formatCents(shareCents(rawTotal, peopleCount, index), currencySymbol)
                     SharedSplitMode.Custom ->
                         formatShareRaw(
                             customShareRaws.getOrElse(index) {
-                                (equalShareCents(rawTotal, peopleCount) / 100).toString()
+                                (shareCents(rawTotal, peopleCount, index) / 100).toString()
                             },
                             currencySymbol,
                         )

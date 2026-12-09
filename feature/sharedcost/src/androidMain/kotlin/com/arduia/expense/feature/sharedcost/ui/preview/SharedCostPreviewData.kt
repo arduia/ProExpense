@@ -34,15 +34,16 @@ private fun buildParticipants(
     rawTotal: String,
     peopleCount: Int,
     names: List<String>,
-): List<SharedCostParticipantUi> {
-    val share =
-        SharedCostSplitLogic.formatCents(
-            SharedCostSplitLogic.equalShareCents(rawTotal, peopleCount),
+): List<SharedCostParticipantUi> =
+    names.mapIndexed { index, name ->
+        SharedCostParticipantUi(
+            name = name,
+            shareLabel =
+                SharedCostSplitLogic.formatCents(
+                    SharedCostSplitLogic.shareCents(rawTotal, peopleCount, index),
+                ),
         )
-    return names.map { name ->
-        SharedCostParticipantUi(name = name, shareLabel = share)
     }
-}
 
 val previewSharedInputEqual =
     SharedCostUiState(

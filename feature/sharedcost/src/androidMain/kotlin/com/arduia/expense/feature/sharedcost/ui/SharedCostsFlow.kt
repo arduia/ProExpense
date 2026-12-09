@@ -650,7 +650,7 @@ fun SharedCostsFlow(
             val index = editingIndex ?: 0
             val equalShareLabel =
                 SharedCostSplitLogic.formatCents(
-                    SharedCostSplitLogic.equalShareCents(draft.rawTotal, draft.peopleCount),
+                    SharedCostSplitLogic.shareCents(draft.rawTotal, draft.peopleCount, index),
                     homeCurrencySymbol,
                 )
             SharedCostsEditPersonSheetContent(
