@@ -11,7 +11,7 @@ The artifact holds **three tabs**, in review order, with matching sheets in the 
 |-----|---------------|
 | **Code changes** (opens first) | **Security highlights** (checklist risks + per-file security points, most severe first, red), the full **security checklist**, "Review these first" (critical files), **open concerns — for the fix**, "Resolved by agent", then a bare list of every changed file (path, change, module, +/−) with text only where something was raised. |
 | **Changed screens** | Every screenshot baseline (`*/src/test/screenshots/*.png`) the PR creates, updates or removes, grouped by screen (screenshot test class) and state (test method), each with a **Created / Updated / Removed** tag, its one-line description from the notes, and before → after images. |
-| **Test cases** | One row per user-story scenario (or `REQ-` case) the PR's tests trace to: ID, scenario, what the tests prove, the tests, outcome (`pass` / `fail` / `gap` / `not-run`). Fail, gap and not-run come first under "Needs attention". |
+| **Test cases** | The requirements the PR adds or updates: one row per requirement (user story or `REQ-`) mapped requirement → scenario → related test cases, with its change kind and a verdict — `covered`, `partial`, `uncovered` or `failing` (worst first). Then one row per scenario: requirement, scenario, the tests, outcome (`pass` / `fail` / `gap` / `not-run`). Fail, gap and not-run come first under "Needs attention". |
 
 There is no per-file summary of the change — the diff is the summary; the report carries what a
 reviewer acts on.
@@ -19,7 +19,7 @@ reviewer acts on.
 | File | Where | What it is |
 |------|-------|------------|
 | `<branch-slug>.json` | committed, here | The notes the agent writes (format below). |
-| `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Sheets **Summary**, **Code changes**, **Changed screens** (text only), **Test cases**. Red = failing scenario, critical/blocker file or high-severity security; amber = gap/not-run scenario or a raised point. |
+| `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Sheets **Summary**, **Code changes**, **Changed screens** (text only), **Test cases**, **Requirements** (the coverage matrix). Red = failing scenario, critical/blocker file or high-severity security; amber = gap/not-run scenario or a raised point. |
 | `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The page: PR facts, then the three tabs, and a **Download .xlsx** button. The workbook is embedded, because artifacts do not serve `.xlsx` files. |
 | `screens/before/*.png`, `screens/after/*.png` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The changed baselines at the PR base and at `HEAD` (no before for a created screen, no after for a removed one), shown on the Changed screens tab. |
 | `publish-files.txt` | `build/pr-reviews/<branch-slug>/` (gitignored) | The files to publish: `index.html` plus every `screens/` image. |
@@ -44,18 +44,19 @@ reviewer acts on.
     "dependencies":       {"status": "untouched"}
   },
   "tests": {
+    "requirements": [
+      {"id": "US-NOTIF-1", "title": "Open notifications from the Home bell", "source": "docs/user_stories/notifications/US-NOTIF-1.md"}
+    ],
     "scenarios": [
       {
         "id": "US-NOTIF-1 / Scenario 2",
         "scenario": "Bell opens the notifications list",
-        "summary": "Tapping the bell shows the overlay above Home; back returns to Home.",
         "tests": ["ExpenseAppNotificationsTest.bellOpensOverlay", "ExpenseAppNotificationsTest.backReturnsHome"],
         "status": "pass"
       },
       {
         "id": "US-NOTIF-1 / Scenario 4",
         "scenario": "Bell is inert while PIN-locked",
-        "summary": "No test yet.",
         "status": "gap"
       }
     ]
@@ -87,7 +88,8 @@ reviewer acts on.
 | `title`, `summary` | Required, non-empty. |
 | `impact` | Optional list of points, PR-wide. Also allowed per file. Only when there is a real effect. |
 | `security` | Required. **Every** check answered: `pin-lock`, `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`, `dependencies`. `status`: `untouched` / `ok` / `risk`; `ok` and `risk` need a `note`. A `risk` is a highlight (optional `severity`, default `medium`). |
-| `tests` | Required: a non-empty `scenarios` list **or** `{"none": "<reason>"}` for PRs with no test surface. Each scenario: `id`, `scenario`, `summary`, `status` (`pass` ran green in-session · `fail` · `gap` no test · `not-run` written but not run), and `tests` (required unless `gap`). |
+| `tests` | Required: a non-empty `scenarios` list **or** `{"none": "<reason>"}` for PRs with no test surface. Each scenario: `id`, `scenario`, optional `verifies` (one line, ≤200 chars: what the related tests verify — the behaviour or outcome checked, not how; shown in the requirement view instead of test names), `status` (`pass` ran green in-session · `fail` · `gap` no test · `not-run` written but not run), and `tests` (required unless `gap`). |
+| `tests.requirements` | Optional list of the requirements the PR implements or changes: `id`, `title`, `change` (`added` or `updated`, default `updated`), optional `source` (story or PRD path). A scenario belongs to the requirement named by its optional `requirement` field, else by the id before ` / ` (`US-LOG-2 / Scenario 3` → `US-LOG-2`). When the list is present every scenario's requirement must be declared, and a declared requirement with no scenario shows as **uncovered** — list the requirements the change *should* prove, so a missing test is visible instead of absent. Without the list the matrix is derived from the scenario ids. |
 | `files` | Required. Every changed file is matched by a key (path or glob; an exact path wins); every key matches a changed file. `{}` when the file raises nothing. |
 | `files.*.security` | Optional list of `{"severity": "high"\|"medium"\|"low", "point": "…"}`. |
 | `files.*.concerns` | Optional list of open points for the fix. `"blocker": true` needs concerns. |

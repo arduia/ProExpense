@@ -143,12 +143,12 @@ a single `approved`.
   test plan (planned scenarios as short bullets by area, and a flagged list of what cannot be tested
   in-session); risks, assumptions, technical open questions.
 - **UI/UX Design Audit** — [`../templates/audit-stage-3-design.md`](../templates/audit-stage-3-design.md):
-  the product design for a non-technical reader. Deviations from the approved sample; then **one block
+  the product design for a non-technical reader. It opens with the **screen navigation graph** (an SVG drawn **inside the audit document** by `python3 scripts/nav-graph.py --embed audit-stage-3-design.md` from a spec comment — tall rectangles for screens, short ones stacked below the screen that opens them for sheets and dialogs, aligned on a grid — plus an edge table: the new or updated screens, dialogs and sheets, and the screens one step away that open them or that they open — drawn from the real navigation code, with root rule, PIN lock and deep links; a filled-in example is [`../examples/audit-stage-3-design.sample.md`](../examples/audit-stage-3-design.sample.md)); then the deviations from the approved sample; then **one block
   per new or updated screen**: its mockups in every state, both themes, with right beside them when each
   state shows and every action on that screen — where it leads, what shows while it settles, motion and
   feedback, what it affects (back stack, state kept or reset, other screens), what must never show, and
   whether it can be undone — so each outcome is read with its design (the **UX description** lives
-  there); a short navigation overview (root rule, PIN lock); suggestions and alternatives; design-system delta, auditor verdict, design open questions. Stress
+  there); short navigation notes for anything the graph does not show; suggestions and alternatives; design-system delta, auditor verdict, design open questions. Stress
   variants, edge cases and annotations are not here — stage 4 adds them after approval. It ends with
   the **decision requested** for both pages — together with the model to use for implementation (no
   separate pause follows) — *approve the technical solution and the UI/UX design*, *approve a

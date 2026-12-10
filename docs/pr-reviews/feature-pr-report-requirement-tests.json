@@ -1,0 +1,137 @@
+{
+  "title": "PR report: requirement → scenario → test mapping; UI/UX audit: screen navigation graph",
+  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (SVG drawn inside the audit document by the new scripts/nav-graph.py --embed: screens as tall rectangles, sheets and dialogs as short ones below their screen; plus an edge table), with a filled-in sample audit document.",
+  "impact": [
+    "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged.",
+    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the graph is inline SVG inside audit-stage-3-design.md, so the audit stays one file and the review page needs no extra image."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-PRR-1",
+        "title": "PR report relates requirements to their test cases",
+        "source": "AGENTS.md Step 7.2",
+        "change": "added"
+      },
+      {
+        "id": "REQ-NAV-1",
+        "title": "UI/UX audit shows a screen navigation graph before the designs",
+        "change": "added",
+        "source": ".agents/skills/pipeline/templates/audit-stage-3-design.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-PRR-1 / Grouping",
+        "scenario": "Scenarios group under their requirement",
+        "tests": [
+          "RequirementTraceabilityTest.test_requirement_comes_from_the_id_prefix_or_the_explicit_field",
+          "RequirementTraceabilityTest.test_scenarios_group_under_their_requirement_with_unique_tests"
+        ],
+        "status": "pass",
+        "verifies": "A scenario is attributed to the right requirement, by explicit field or id prefix."
+      },
+      {
+        "id": "REQ-PRR-1 / Verdicts",
+        "scenario": "Coverage verdict and attention-first order",
+        "tests": [
+          "RequirementTraceabilityTest.test_coverage_verdicts",
+          "RequirementTraceabilityTest.test_attention_first_and_declared_requirement_without_scenario_is_uncovered"
+        ],
+        "status": "pass",
+        "verifies": "A requirement is reported failing, uncovered, partial or covered correctly, and an untested requirement is listed first."
+      },
+      {
+        "id": "REQ-PRR-1 / Validation",
+        "scenario": "Declared requirements are validated; old notes still build",
+        "tests": [
+          "RequirementTraceabilityTest.test_declared_requirements_are_validated",
+          "RequirementTraceabilityTest.test_notes_without_requirements_still_validate"
+        ],
+        "status": "pass",
+        "verifies": "Invalid requirement notes (no title, duplicate id, undeclared requirement) are rejected, and old notes still build."
+      },
+      {
+        "id": "REQ-PRR-1 / Outputs",
+        "scenario": "Workbook sheet and page carry the matrix",
+        "tests": [
+          "OutputTest.test_workbook_sheets_follow_review_order",
+          "OutputTest.test_page_tabs_follow_review_order_and_carry_the_data"
+        ],
+        "status": "pass",
+        "verifies": "The workbook and page include the requirement mapping."
+      },
+      {
+        "id": "REQ-NAV-1 / Layout",
+        "scenario": "Screens tall, popups short and aligned",
+        "verifies": "Screens are drawn taller than popups on a shared grid, and popups sit below the screen that opens them on the same centre line.",
+        "tests": [
+          "nav_graph LayoutTest.test_screens_are_taller_than_popups_and_aligned_on_the_grid",
+          "nav_graph LayoutTest.test_popups_stack_below_their_parent_and_share_its_centre",
+          "nav_graph LayoutTest.test_a_row_makes_room_for_the_tallest_popup_stack"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-NAV-1 / Spec",
+        "scenario": "Graph spec is validated and safe",
+        "verifies": "A valid spec renders an SVG, bad specs are rejected, and the drawing is embedded in the audit, replaced on re-run, never duplicated.",
+        "tests": [
+          "nav_graph ValidationTest.test_valid_spec_loads_and_renders_svg",
+          "nav_graph ValidationTest.test_bad_specs_fail",
+          "nav_graph ValidationTest.test_markup_in_titles_is_escaped",
+          "nav_graph EmbedTest (3 tests)"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "AGENTS.md": {},
+    "CLAUDE.md": {},
+    "docs/pr-reviews/README.md": {},
+    "scripts/pr-review-sheet.py": {
+      "critical": true,
+      "review": "Check requirement_rows verdict rules and that notes without tests.requirements still build; the page's new JS block is only exercised by a manual render."
+    },
+    "scripts/tests/test_pr_review_sheet.py": {},
+    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {
+      "critical": true,
+      "review": "Check the new section 1 (navigation graph) comes before the designs, the renumbered sections and that the Mermaid skeleton renders in the pipeline review page."
+    },
+    "docs/feature_delivery_pipeline.md": {},
+    "scripts/nav-graph.py": {
+      "critical": true,
+      "review": "Check the layout rules (grid, popups stacked below their screen), input validation and that the output stays a plain SVG the review page can embed."
+    },
+    "scripts/tests/test_nav_graph.py": {}
+  }
+}

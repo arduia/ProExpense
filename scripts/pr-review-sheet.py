@@ -11,8 +11,11 @@ One artifact, three tabs (and matching workbook sheets), in review order:
                        resolved itself, and a bare list of every changed file.
   2. Changed screens — every screenshot-test baseline the PR adds, updates or removes, grouped by
                        screen, with a short description and before → after images.
-  3. Test cases      — one row per user-story scenario (or REQ- requirement case) the PR touches:
-                       what the tests prove, which tests, and the outcome.
+  3. Test cases      — a requirement → scenarios → tests coverage matrix (each requirement the PR
+                       touches, its scenarios, their tests, covered / partial / uncovered / failing),
+                       then one row per user-story scenario (or REQ- case): what the tests prove,
+                       which tests, and the outcome. The workbook carries the matrix as its own
+                       "Requirements" sheet.
 
 The file list comes from git, never from memory: every file changed between the PR base and HEAD
 (added, modified, deleted, renamed) must be matched by a notes key. The notes file is
@@ -28,9 +31,14 @@ docs/pr-reviews/<branch-slug>.json:
         ... every key of SECURITY_CHECKS ...
       },
       "tests": {
+        "requirements": [
+          {"id": "US-NOTIF-1", "title": "Open notifications from the Home bell", "change": "added",
+           "source": "docs/user_stories/notifications/US-NOTIF-1.md"}
+        ],
         "scenarios": [
           {"id": "US-NOTIF-1 / Scenario 2", "scenario": "Bell opens the list",
            "summary": "Tapping the bell shows the overlay above Home.",
+           "verifies": "Bell tap opens the overlay; back returns to Home.",
            "tests": ["ExpenseAppTest.bellOpensNotifications"], "status": "pass"}
         ]
       },
@@ -50,7 +58,9 @@ docs/pr-reviews/<branch-slug>.json:
     }
 
 Keys are paths or glob patterns (fnmatch; an exact path wins over a pattern). An entry may be empty
-({}) when the file raises nothing. "tests" holds either a non-empty "scenarios" list or a "none"
+({}) when the file raises nothing. "tests.requirements" (optional) declares the requirements the PR's
+scenarios prove — id, title, optional source; a scenario belongs to the requirement named by its
+optional "requirement" field, else by the id before " / ". "tests" holds either a non-empty "scenarios" list or a "none"
 reason (docs/config-only PRs). "screens" holds one entry (path or glob) per changed screenshot
 baseline: a one-line "description" and an optional "screen" name (default: the test class without
 "ScreenshotTest"). The build fails when the notes do not cover the diff exactly or break
@@ -96,7 +106,11 @@ CHECKLIST_RISK_SEVERITY = "medium"
 
 SCENARIO_STATUSES = {"fail": "❌ Fail", "gap": "⚠️ No test", "not-run": "⏸ Not run", "pass": "✅ Pass"}
 SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
-TEST_HEADERS = ["#", "Story / requirement", "Scenario", "What the tests prove", "Tests", "Outcome"]
+TEST_HEADERS = ["#", "Requirement", "Scenario", "Tests", "Outcome"]
+REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Change", "Scenario", "Related test cases", "Coverage"]
+REQUIREMENT_CHANGES = {"added": "Added", "updated": "Updated"}
+VERIFIES_MAX = 200
+COVERAGE = {"failing": "❌ Failing", "uncovered": "⚠️ Uncovered", "partial": "⏸ Partial", "covered": "✅ Covered"}
 FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
 FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
 SCREENSHOT_RE = re.compile(r"(^|/)src/test/screenshots/.+\.png$")
@@ -181,6 +195,40 @@ def validate_security(security):
     return problems
 
 
+def requirement_of(scenario):
+    """The requirement a scenario proves: its 'requirement' field, else the id before ' / '."""
+    explicit = scenario.get("requirement")
+    return explicit.strip() if is_text(explicit) else scenario["id"].split(" / ")[0].strip()
+
+
+def validate_requirements(requirements, scenarios):
+    if requirements is None:
+        return []
+    if not isinstance(requirements, list) or not requirements:
+        return ["'tests.requirements' must be a non-empty list (or left out)"]
+    problems, declared = [], set()
+    for i, r in enumerate(requirements, start=1):
+        if not isinstance(r, dict):
+            problems.append(f"requirement {i} must be an object")
+            continue
+        for field in ("id", "title"):
+            if not is_text(r.get(field)):
+                problems.append(f"requirement {i} needs a non-empty '{field}'")
+        if r.get("change") is not None and r["change"] not in REQUIREMENT_CHANGES:
+            problems.append(f"requirement {i}: 'change' must be one of {', '.join(REQUIREMENT_CHANGES)}")
+        if r.get("source") is not None and not is_text(r["source"]):
+            problems.append(f"requirement {i}: 'source' must be text (a story or PRD path) or left out")
+        if is_text(r.get("id")):
+            rid = r["id"].strip()
+            if rid in declared:
+                problems.append(f"requirement '{rid}' is declared twice")
+            declared.add(rid)
+    for s in scenarios:
+        if isinstance(s, dict) and is_text(s.get("id")) and requirement_of(s) not in declared:
+            problems.append(f"scenario '{s['id']}' belongs to requirement '{requirement_of(s)}', which 'tests.requirements' does not declare")
+    return problems
+
+
 def validate_tests(tests):
     if not isinstance(tests, dict):
         return ["'tests' must be an object with 'scenarios' or a 'none' reason"]
@@ -188,19 +236,24 @@ def validate_tests(tests):
     if scenarios and none:
         return ["'tests' takes either 'scenarios' or a 'none' reason, not both"]
     if not scenarios:
+        if tests.get("requirements"):
+            return ["'tests.requirements' needs a non-empty 'scenarios' list"]
         return [] if is_text(none) else ["'tests' needs a non-empty 'scenarios' list or a 'none' reason"]
     if not isinstance(scenarios, list):
         return ["'tests.scenarios' must be a list"]
-    problems = []
+    problems = validate_requirements(tests.get("requirements"), scenarios)
     for i, s in enumerate(scenarios, start=1):
         if not isinstance(s, dict):
             problems.append(f"scenario {i} must be an object")
             continue
-        for field in ("id", "scenario", "summary"):
+        for field in ("id", "scenario"):
             if not is_text(s.get(field)):
                 problems.append(f"scenario {i} needs a non-empty '{field}'")
         if s.get("status") not in SCENARIO_STATUSES:
             problems.append(f"scenario {i}: 'status' must be one of {', '.join(SCENARIO_STATUSES)}")
+        verifies = s.get("verifies")
+        if verifies is not None and (not is_text(verifies) or "\n" in verifies or len(verifies.strip()) > VERIFIES_MAX):
+            problems.append(f"scenario {i}: 'verifies' must be one line of at most {VERIFIES_MAX} characters (or left out)")
         if s.get("status") != "gap" and not is_point_list(s.get("tests")):
             problems.append(f"scenario {i} needs a non-empty 'tests' list (or status 'gap')")
         elif s.get("tests") is not None and s.get("tests") != [] and not is_point_list(s.get("tests")):
@@ -507,6 +560,85 @@ def scenario_rows(scenarios):
     return sorted(scenarios, key=lambda s: rank.index(s["status"]))
 
 
+def requirement_rows(tests):
+    """One row per requirement: its scenarios, their tests and a coverage verdict (attention first).
+
+    Requirements come from 'tests.requirements' (with titles; one that has no scenario is
+    uncovered) plus any id derived from the scenarios when that list is left out.
+    """
+    scenarios = tests.get("scenarios") or []
+    declared = {r["id"].strip(): r for r in tests.get("requirements") or []}
+    order = list(declared)
+    for s in scenarios:
+        rid = requirement_of(s)
+        if rid not in declared:
+            declared[rid] = {"id": rid}
+            order.append(rid)
+    rows = []
+    for rid in order:
+        own = [s for s in scenarios if requirement_of(s) == rid]
+        counts = {k: sum(1 for s in own if s["status"] == k) for k in SCENARIO_STATUSES}
+        names = []
+        for s in own:
+            for t in s.get("tests") or []:
+                if t.strip() not in names:
+                    names.append(t.strip())
+        if counts["fail"]:
+            coverage = "failing"
+        elif not own or counts["gap"] == len(own):
+            coverage = "uncovered"
+        elif counts["gap"] or counts["not-run"]:
+            coverage = "partial"
+        else:
+            coverage = "covered"
+        rows.append(
+            {
+                "id": rid,
+                "title": (declared[rid].get("title") or "").strip(),
+                "source": (declared[rid].get("source") or "").strip(),
+                "change": REQUIREMENT_CHANGES.get(declared[rid].get("change"), "Updated"),
+                "scenarios": own,
+                "counts": counts,
+                "tests": names,
+                "coverage": coverage,
+            }
+        )
+    rank = list(COVERAGE)
+    return sorted(rows, key=lambda r: rank.index(r["coverage"]))
+
+
+def related_tests(scenario):
+    """What the Requirements view shows for a scenario: its one-line 'verifies' summary, else the test names."""
+    verifies = (scenario.get("verifies") or "").strip()
+    return [verifies] if verifies else [t.strip() for t in scenario.get("tests") or []]
+
+
+def requirement_label(row):
+    return f"{row['id']} — {row['title']}" if row["title"] else row["id"]
+
+
+def requirement_summary(tests):
+    rows = requirement_rows(tests)
+    if not rows:
+        return ""
+    parts = [f"{sum(1 for r in rows if r['coverage'] == k)} {k}" for k in COVERAGE if any(r["coverage"] == k for r in rows)]
+    return f"{len(rows)} — " + ", ".join(parts)
+
+
+def mapping_rows(reqs):
+    """Flat requirement -> scenario -> tests rows; a requirement without scenarios gets one empty row."""
+    out = []
+    for i, r in enumerate(reqs, start=1):
+        own = r["scenarios"] or [None]
+        for j, sc in enumerate(own):
+            out.append((i, r, sc, j == 0, len(own)))
+    return out
+
+
+def attention_count(row):
+    return sum(n for k, n in row["counts"].items() if k != "pass")
+
+
 def scenario_counts(tests):
     scenarios = tests.get("scenarios") or []
     if not scenarios:
@@ -536,6 +668,7 @@ def facts(meta, notes, files, mapping):
         ("Files changed", file_counts(files)),
         ("Changed screens", screen_counts(meta.get("screen_rows") or screen_rows(files, notes.get("screens")))),
         ("Test scenarios", scenario_counts(notes["tests"])),
+        *([("Requirements", requirement_summary(notes["tests"]))] if notes["tests"].get("scenarios") else []),
         ("Security highlights", str(len(security_highlights(notes["security"], mapping)))),
         ("Critical files", str(critical)),
         ("Open concerns", str(open_concern_count(mapping))),
@@ -619,16 +752,17 @@ def build_workbook(meta, notes, files, mapping, out_path):
             ws.cell(row=row, column=2, value=f"• {point}").alignment = wrap
             row += 1
     ws.cell(row=row + 1, column=1, value="Sheets").font = Font(bold=True)
-    ws.cell(row=row + 1, column=2, value="Code changes — security, concerns, files. Changed screens — baselines added, updated or removed. Test cases — one row per scenario.")
+    ws.cell(row=row + 1, column=2, value="Code changes — security, concerns, files. Changed screens — baselines added, updated or removed. Test cases — one row per scenario. Requirements — each requirement with its scenarios, tests and coverage.")
 
     # Sheet 2 — Test cases
     ts = wb.create_sheet("Test cases")
-    header_row(ts, 1, TEST_HEADERS, [5, 24, 40, 60, 48, 14])
+    header_row(ts, 1, TEST_HEADERS, [5, 30, 60, 60, 14])
     scenarios = scenario_rows(notes["tests"].get("scenarios") or [])
     if not scenarios:
         ts.cell(row=2, column=2, value=f"No test scenarios: {notes['tests']['none'].strip()}")
+    labels = {r["id"]: requirement_label(r) for r in requirement_rows(notes["tests"])}
     for i, s in enumerate(scenarios, start=1):
-        values = [i, s["id"], s["scenario"], s["summary"], "\n".join(s.get("tests") or []), SCENARIO_STATUSES[s["status"]]]
+        values = [i, labels[requirement_of(s)], s["id"] + " — " + s["scenario"], "\n".join(s.get("tests") or []), SCENARIO_STATUSES[s["status"]]]
         for col, value in enumerate(values, start=1):
             cell = ts.cell(row=i + 1, column=col, value=value)
             cell.alignment = wrap
@@ -642,6 +776,33 @@ def build_workbook(meta, notes, files, mapping, out_path):
     ts.freeze_panes = "B2"
     ts.auto_filter.ref = f"A1:{get_column_letter(len(TEST_HEADERS))}{max(len(scenarios), 1) + 1}"
     ts.print_title_rows = "1:1"
+
+    # Sheet — Requirements: requirement -> scenarios -> tests coverage matrix
+    rs = wb.create_sheet("Requirements")
+    header_row(rs, 1, REQUIREMENT_HEADERS, [5, 20, 36, 11, 44, 60, 16])
+    reqs = requirement_rows(notes["tests"]) if scenarios else []
+    if not reqs:
+        rs.cell(row=2, column=2, value="No requirements: this PR has no test scenarios.")
+    for n, (i, r, sc, first, span) in enumerate(mapping_rows(reqs), start=2):
+        values = [
+            i, r["id"], r["title"], r["change"],
+            (sc["id"].strip() + " — " + sc["scenario"].strip()) if sc else "— no scenario",
+            "\n".join(related_tests(sc)) if sc else "",
+            COVERAGE[r["coverage"]],
+        ]
+        for col, value in enumerate(values, start=1):
+            cell = rs.cell(row=n, column=col, value=value)
+            cell.alignment = wrap
+            cell.border = border
+            if r["coverage"] == "failing":
+                cell.fill = red_fill
+            elif r["coverage"] in ("uncovered", "partial"):
+                cell.fill = amber_fill
+            elif i % 2 == 0:
+                cell.fill = alt_fill
+    mapped = max(len(mapping_rows(reqs)), 1)
+    rs.freeze_panes = "C2"
+    rs.auto_filter.ref = f"A1:{get_column_letter(len(REQUIREMENT_HEADERS))}{mapped + 1}"
 
     # Sheet 3 — Code changes: sections, then the file table
     cs = wb.create_sheet("Code changes")
@@ -743,10 +904,11 @@ def build_workbook(meta, notes, files, mapping, out_path):
                 cell.fill = alt_fill
     ss.freeze_panes = "B2"
     ss.auto_filter.ref = f"A1:{get_column_letter(len(SCREEN_HEADERS))}{max(len(shots), 1) + 1}"
-    wb.move_sheet("Test cases", offset=2)  # review order: Summary, Code changes, Changed screens, Test cases
+    wb.move_sheet("Test cases", offset=3)  # review order: Summary, Code changes, Changed screens, Test cases, Requirements
+    wb.move_sheet("Requirements", offset=3)
 
     # Printed or exported to PDF, each sheet fits one page wide in landscape.
-    for sheet in (ws, ts, cs, ss):
+    for sheet in (ws, ts, rs, cs, ss):
         sheet.page_setup.orientation = "landscape"
         sheet.page_setup.fitToWidth = 1
         sheet.page_setup.fitToHeight = 0
@@ -807,6 +969,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.red td { background: var(--red); }
   tbody tr.amber td { background: var(--amber); }
+  td.req { font-weight: 600; }
+  td.req small { display: block; font-weight: 400; color: var(--muted); }
   td.path, td.tests { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
   td.path { min-width: 200px; max-width: 320px; }
   td.num { text-align: right; white-space: nowrap; }
@@ -857,14 +1021,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <section role="tabpanel" id="panel-tests" aria-labelledby="tab-tests" hidden>
     <h2>Needs attention</h2>
     <ul class="cards" id="attention"></ul>
-    <h2 id="scenarios-heading">Scenarios</h2>
-    <p class="counts" id="scenario-counts"></p>
-    <div class="table-box">
-      <table>
-        <thead><tr><th>#</th><th>Story / requirement</th><th>Scenario</th><th>What the tests prove</th><th>Tests</th><th>Outcome</th></tr></thead>
-        <tbody id="scenarios"></tbody>
-      </table>
-    </div>
+    <section id="requirements-section" hidden>
+      <h2>Requirements added or updated</h2>
+      <p class="counts" id="requirement-counts"></p>
+      <div class="table-box">
+        <table>
+          <thead><tr><th>#</th><th>Requirement</th><th>Change</th><th>Scenario</th><th>Related test cases</th><th>Coverage</th></tr></thead>
+          <tbody id="requirements"></tbody>
+        </table>
+      </div>
+    </section>
   </section>
   <section role="tabpanel" id="panel-code" aria-labelledby="tab-code">
     <h2>Security highlights</h2>
@@ -939,25 +1105,34 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   fill("attention", attention.map(function (s) {
     var body = el("div");
     body.appendChild(el("div", s.outcome + " — " + s.scenario));
-    body.appendChild(el("div", s.summary));
     return card(s.id, body, s.status === "fail" ? "red" : "amber");
   }), data.testsNone ? "No test scenarios: " + data.testsNone : "Every scenario passes.");
-  document.getElementById("scenario-counts").textContent = data.scenarioCounts;
-  document.getElementById("scenarios-heading").textContent = "Scenarios (" + data.scenarios.length + ")";
-  var scenarios = document.getElementById("scenarios");
-  data.scenarios.forEach(function (s, i) {
-    var tr = el("tr", null, s.status === "fail" ? "red" : (s.status === "pass" ? null : "amber"));
-    tr.appendChild(el("td", i + 1, "num"));
-    tr.appendChild(el("td", s.id));
-    tr.appendChild(el("td", s.scenario));
-    tr.appendChild(el("td", s.summary));
-    var tests = el("td", null, "tests");
-    tests.appendChild(list(s.tests));
-    tr.appendChild(tests);
-    tr.appendChild(el("td", s.outcome));
-    scenarios.appendChild(tr);
-  });
-
+  if (data.requirements.length) {
+    document.getElementById("requirements-section").hidden = false;
+    document.getElementById("requirement-counts").textContent = data.requirementCounts + " · test cases: " + data.scenarioCounts;
+    var reqBody = document.getElementById("requirements");
+    data.requirements.forEach(function (r, i) {
+      var tone = r.coverage === "failing" ? "red" : (r.coverage === "covered" ? null : "amber");
+      var rows = r.mapping.length ? r.mapping : [{scenario: "— no scenario", tests: []}];
+      rows.forEach(function (m, j) {
+        var tr = el("tr", null, tone);
+        if (j === 0) {
+          var span = function (td) { td.rowSpan = rows.length; return td; };
+          tr.appendChild(span(el("td", i + 1, "num")));
+          var name = span(el("td", r.id, "req"));
+          if (r.title) { name.appendChild(el("small", r.title)); }
+          tr.appendChild(name);
+          tr.appendChild(span(el("td", r.change)));
+        }
+        tr.appendChild(el("td", m.scenario));
+        var tests = el("td", null, "verifies");
+        tests.appendChild(list(m.tests));
+        tr.appendChild(tests);
+        if (j === 0) { var cov = el("td", r.label); cov.rowSpan = rows.length; tr.appendChild(cov); }
+        reqBody.appendChild(tr);
+      });
+    });
+  }
   // Code changes
   fill("highlights", data.highlights.map(function (h) {
     return card(h.where, h.point, h.severity === "high" ? "red" : "amber", h.severity);
@@ -1153,12 +1328,29 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
             for r in (meta.get("screen_rows") or screen_rows(files, notes.get("screens")))
         ],
         "scenarioCounts": scenario_counts(notes["tests"]),
+        "requirementCounts": requirement_summary(notes["tests"]),
+        "requirements": [
+            {
+                "id": r["id"],
+                "title": r["title"],
+                "source": r["source"],
+                "change": r["change"],
+                "mapping": [
+                    {"scenario": f"{x['id'].strip()} — {x['scenario'].strip()} ({SCENARIO_STATUSES[x['status']]})", "tests": related_tests(x)}
+                    for x in r["scenarios"]
+                ],
+                "coverage": r["coverage"],
+                "label": COVERAGE[r["coverage"]],
+            }
+            for r in (requirement_rows(notes["tests"]) if notes["tests"].get("scenarios") else [])
+        ],
         "testsNone": (notes["tests"].get("none") or "").strip(),
         "scenarios": [
             {
                 "id": s["id"].strip(),
+                "requirement": requirement_of(s),
                 "scenario": s["scenario"].strip(),
-                "summary": s["summary"].strip(),
+                
                 "tests": [t.strip() for t in s.get("tests") or []],
                 "status": s["status"],
                 "outcome": SCENARIO_STATUSES[s["status"]],

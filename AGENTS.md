@@ -557,9 +557,10 @@ The artifact holds **three tabs** in review order, with matching sheets in the `
    state (the test method), a **Created / Updated / Removed** tag, a short description, and the
    before → after images, so the reviewer sees the UI change without opening the files. "No
    screenshot baseline changed" when there are none.
-3. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
-   what its tests prove, which tests, and the outcome. Scenarios that fail, have no test or did not
-   run are listed first under "Needs attention".
+3. **Test cases** — the requirements the PR adds or updates, each mapped **requirement → scenario →
+   related test cases** (a one-line summary of what they verify) with a `covered` / `partial` / `uncovered` / `failing` verdict, as a short
+   summary (names only, no prose). Scenarios that fail, have no test or did not run are listed first
+   under "Needs attention".
 
 **When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
 verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
@@ -579,11 +580,15 @@ checklist where that is true).
      project** (see "Review in project context" below). Leave it out when there is none.
    - **`tests`** — the test cases report. One `scenarios` entry per Acceptance Criteria scenario /
      Functional Requirement the PR's tests trace to (Step 4.5): `id` (e.g. `US-LOG-2 / Scenario 3`,
-     or a `REQ-` case under the pipeline), `scenario` (its name), `summary` (what the tests prove,
-     in one or two sentences), `tests` (test class/method names), and `status`: `pass` (ran green
+     or a `REQ-` case under the pipeline), `scenario` (its name), `verifies` (one line on what the related tests verify — the behaviour or outcome checked, not how; this is what the report shows), `tests` (test class/method names), and `status`: `pass` (ran green
      in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
      (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
      config, workflow) gives `"tests": {"none": "<reason>"}` instead.
+   - **`tests.requirements`** (optional but expected whenever the PR implements a requirement) —
+     the requirements the change should prove: `id`, `title`, optional `source` (story or PRD path).
+     A scenario belongs to the requirement in its `requirement` field, else to the id before
+     ` / `. A declared requirement with no scenario is reported **uncovered**, so a missing test is
+     visible; never drop a requirement to avoid that.
    - **`security`** — the PR-wide checklist; **every** item is answered: `pin-lock`,
      `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`,
      `dependencies`. `status` is `untouched` (the PR does not touch it), `ok` (touched, and the

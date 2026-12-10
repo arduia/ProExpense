@@ -179,7 +179,7 @@ class TestScenariosTest(unittest.TestCase):
         assert_problem(self, notes(tests={"none": "x", "scenarios": [scenario()]}), r"either")
 
     def test_scenario_fields_are_required(self):
-        for field in ("id", "scenario", "summary"):
+        for field in ("id", "scenario"):
             assert_problem(self, notes(tests={"scenarios": [scenario(**{field: ""})]}), f"scenario 1.*'{field}'")
 
     def test_status_must_be_known(self):
@@ -202,6 +202,73 @@ class TestScenariosTest(unittest.TestCase):
         scenarios = [scenario(status="pass"), scenario(status="pass"), scenario(status="fail")]
         self.assertEqual(prs.scenario_counts({"scenarios": scenarios}), "3 — 2 pass, 1 fail")
         self.assertEqual(prs.scenario_counts({"none": "Docs only."}), "none — Docs only.")
+
+
+class RequirementTraceabilityTest(unittest.TestCase):
+    def reqs(self, **tests):
+        return prs.requirement_rows(tests)
+
+    def test_requirement_comes_from_the_id_prefix_or_the_explicit_field(self):
+        self.assertEqual(prs.requirement_of(scenario(id="US-LOG-2 / Scenario 3")), "US-LOG-2")
+        self.assertEqual(prs.requirement_of(scenario(id="REQ-HOME-2", requirement="US-HOME-1")), "US-HOME-1")
+
+    def test_scenarios_group_under_their_requirement_with_unique_tests(self):
+        rows = self.reqs(scenarios=[
+            scenario(id="US-A-1 / S1", tests=["T.one", "T.two"]),
+            scenario(id="US-A-1 / S2", tests=["T.two"]),
+        ])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["tests"], ["T.one", "T.two"])
+        self.assertEqual(rows[0]["coverage"], "covered")
+
+    def test_coverage_verdicts(self):
+        rows = {r["id"]: r["coverage"] for r in self.reqs(scenarios=[
+            scenario(id="F / 1", status="fail"), scenario(id="F / 2"),
+            scenario(id="U / 1", status="gap", tests=[]),
+            scenario(id="P / 1"), scenario(id="P / 2", status="not-run"),
+            scenario(id="C / 1"),
+        ])}
+        self.assertEqual(rows, {"F": "failing", "U": "uncovered", "P": "partial", "C": "covered"})
+
+    def test_attention_first_and_declared_requirement_without_scenario_is_uncovered(self):
+        rows = self.reqs(
+            requirements=[{"id": "US-X-9", "title": "Never tested"}, {"id": "C", "title": "Fine"}],
+            scenarios=[scenario(id="C / 1")],
+        )
+        self.assertEqual([(r["id"], r["coverage"]) for r in rows], [("US-X-9", "uncovered"), ("C", "covered")])
+
+    def test_declared_requirements_are_validated(self):
+        good = {"requirements": [{"id": "US-A-1", "title": "A"}], "scenarios": [scenario(id="US-A-1 / S1")]}
+        self.assertEqual(problems_of(notes(tests=good)), [])
+        assert_problem(self, notes(tests={**good, "requirements": [{"id": "US-A-1"}]}), r"requirement 1.*'title'")
+        assert_problem(self, notes(tests={**good, "requirements": [{"id": "US-A-1", "title": "A"}, {"id": "US-A-1", "title": "B"}]}), r"declared twice")
+        assert_problem(self, notes(tests={**good, "scenarios": [scenario(id="US-Z-1 / S1")]}), r"US-Z-1.*does not declare")
+        assert_problem(self, notes(tests={"none": "Docs.", "requirements": [{"id": "A", "title": "A"}]}), r"either|requirements")
+
+    def test_change_kind_defaults_to_updated_and_totals_feed_the_pie(self):
+        rows = self.reqs(requirements=[{"id": "A", "title": "A", "change": "added"}, {"id": "B", "title": "B"}],
+                         scenarios=[scenario(id="A / 1"), scenario(id="B / 1")])
+        self.assertEqual({r["id"]: r["change"] for r in rows}, {"A": "Added", "B": "Updated"})
+        assert_problem(self, notes(tests={"requirements": [{"id": "A", "title": "A", "change": "new"}], "scenarios": [scenario(id="A / 1")]}), r"'change'")
+
+    def test_mapping_is_flat_per_scenario(self):
+        rows = self.reqs(requirements=[{"id": "A", "title": "A"}, {"id": "B", "title": "B"}],
+                         scenarios=[scenario(id="A / 1"), scenario(id="A / 2")])
+        flat = [(r["id"], sc["id"] if sc else None, first, span) for _, r, sc, first, span in prs.mapping_rows(rows)]
+        self.assertEqual(flat, [("B", None, True, 1), ("A", "A / 1", True, 2), ("A", "A / 2", False, 2)])
+
+    def test_verifies_summary_replaces_test_names_in_the_requirement_view(self):
+        self.assertEqual(prs.related_tests(scenario(verifies=" Rejects amounts above the limit. ", tests=["T.a", "T.b"])), ["Rejects amounts above the limit."])
+        self.assertEqual(prs.related_tests(scenario(tests=["T.a"])), ["T.a"])
+        assert_problem(self, notes(tests={"scenarios": [scenario(verifies="a\nb")]}), r"'verifies'")
+        assert_problem(self, notes(tests={"scenarios": [scenario(verifies="x" * 201)]}), r"'verifies'")
+
+    def test_scenario_summary_is_optional(self):
+        s = scenario(); s.pop("summary", None)
+        self.assertEqual(problems_of(notes(tests={"scenarios": [s]})), [])
+
+    def test_notes_without_requirements_still_validate(self):
+        self.assertEqual(problems_of(notes()), [])
 
 
 class OrderingTest(unittest.TestCase):
@@ -362,7 +429,7 @@ class OutputTest(unittest.TestCase):
     def test_workbook_sheets_follow_review_order(self):
         xlsx, _ = self.build(notes())
         wb = openpyxl.load_workbook(xlsx)
-        self.assertEqual(wb.sheetnames, ["Summary", "Code changes", "Changed screens", "Test cases"])
+        self.assertEqual(wb.sheetnames, ["Summary", "Code changes", "Changed screens", "Test cases", "Requirements"])
 
     def test_test_sheet_has_one_row_per_scenario(self):
         n = notes(tests={"scenarios": [scenario(id="x"), scenario(id="y", status="fail")]})

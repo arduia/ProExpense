@@ -295,9 +295,11 @@ solves them), in this order:
 11. **Risks, assumptions and technical open questions**, with proposed defaults.
 
 **`audit-stage-3-design.md` — UI/UX Design Audit** (the product design, for a non-technical reader):
-deviations from the approved sample; one block per new or updated screen — its mockups in every state
+first the **screen navigation graph** — an SVG drawn inside the audit document by `scripts/nav-graph.py --embed` (screens as tall rectangles, sheets and dialogs as short ones below their screen, aligned on a grid) and an edge table of the new or updated
+screens, dialogs and sheets and the screens one step away (entry points, destinations, PIN lock, deep
+links), drawn from the real navigation code and shown before any design; then the deviations from the approved sample; one block per new or updated screen — its mockups in every state
 and both themes, with its states, actions, transitions and what each affects right beside the design,
-so the outcome is seen at a glance; a short navigation overview; suggestions and alternatives; design-system
+so the outcome is seen at a glance; short navigation notes; suggestions and alternatives; design-system
 delta, auditor verdict and design open questions; then the **decision requested** for stage 3 —
 *approve the technical solution and the UI/UX design*, *approve a different option*, or *changes
 requested* (on either page).
