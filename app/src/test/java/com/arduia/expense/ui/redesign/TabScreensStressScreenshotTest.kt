@@ -12,6 +12,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.eventbudget.ui.EventBudgetListScreen
+import com.arduia.expense.feature.eventbudget.ui.EventDetailScreen
+import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetail
 import com.arduia.expense.feature.eventbudget.ui.preview.previewEventList
 import com.arduia.expense.feature.history.ui.JournalListScreen
 import com.arduia.expense.feature.history.ui.preview.previewJournalList
@@ -82,6 +84,16 @@ class TabScreensStressScreenshotTest {
         )
 
     @Composable
+    private fun EventDetail() =
+        EventDetailScreen(
+            state = previewEventDetail,
+            onBack = {},
+            onMore = {},
+            onAddTagged = {},
+            onExpenseClick = {},
+        )
+
+    @Composable
     private fun More() =
         MoreHubScreen(
             state = previewMoreHub,
@@ -111,6 +123,10 @@ class TabScreensStressScreenshotTest {
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun events_landscape() = capture { Events() }
+
+    @Test fun event_detail_short_font130() = capture(FONT_130) { EventDetail() }
+
+    @Test fun event_detail_short_font200() = capture(FONT_200) { EventDetail() }
 
     @Test fun more_short_font130() = capture(FONT_130) { More() }
 
