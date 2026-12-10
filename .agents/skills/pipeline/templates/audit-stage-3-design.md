@@ -17,23 +17,14 @@ memory. Scope: every screen, dialog and sheet this change creates, updates or re
 **one step away** that open it or that it opens (entry points, destinations, the PIN lock). Not the
 whole app. "No navigation impact" when no screen is added or reached differently.*
 
-```mermaid
-flowchart LR
-    classDef changed fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
-    classDef newer fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#0f172a
-    classDef context fill:#f1f5f9,stroke:#94a3b8,color:#475569
-    classDef overlay fill:#fff7ed,stroke:#c2410c,color:#0f172a
+![Screen navigation graph](design/navigation-graph.svg)
 
-    Entry["{Entry screen}"]:::context -->|"{trigger}"| Screen["{Screen} — updated"]:::changed
-    Screen -->|"{trigger}"| NewScreen["{New screen} — new"]:::newer
-    Screen -.->|"{trigger}"| Sheet(["{Sheet or dialog}"]):::overlay
-    NewScreen -->|"back"| Screen
-```
-
-*Legend — blue: updated screen · green: new screen · grey: unchanged screen shown for context · orange,
-rounded: sheet or dialog · solid arrow: opens a screen · dotted arrow: opens a sheet or dialog.
-Mark a removed screen with `— removed` and a dashed grey outline. Draw back arrows only where back does
-not simply return to the opener.*
+*Drawn with `python3 scripts/nav-graph.py design/navigation-graph.json` from a small JSON spec kept
+beside the audit (format in the script's header): **screens are tall, phone-shaped rectangles on a
+column/row grid; sheets and dialogs are short rectangles stacked directly below the screen that opens
+them**, so positions line up. Colour = change (blue updated, green new, red dashed removed, grey
+unchanged context); dashed arrows open a sheet or dialog. Number each arrow like its table row below.
+Draw back arrows only where back does not simply return to the opener.*
 
 | # | From | Trigger | To | Kind | Back / dismiss goes to | Changed here |
 |---|------|---------|----|------|------------------------|--------------|

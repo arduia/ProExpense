@@ -18,46 +18,9 @@ stage 2 and presented again.*
 lead — read before the designs, so every design below is seen in its place. Scope: the screens this
 change creates or updates, plus the screens one step away.*
 
-```mermaid
-flowchart LR
-    classDef changed fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0f172a
-    classDef newer fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#0f172a
-    classDef context fill:#f1f5f9,stroke:#94a3b8,color:#475569
-    classDef overlay fill:#fff7ed,stroke:#c2410c,color:#0f172a
+![Screen navigation graph](design/navigation-graph.svg)
 
-    Home["Home<br/>(Quick access · recent list)"]:::context
-    Journal["Journal<br/>(record detail)"]:::context
-    PIN["PIN lock"]:::context
-
-    History["Shared costs history<br/>— updated"]:::changed
-    Archived["Archived shared costs<br/>— new"]:::newer
-    Input["Split input"]:::context
-    Summary["Split summary<br/>— updated"]:::changed
-
-    Actions(["Split actions sheet<br/>— updated"]):::overlay
-    ArchivedActions(["Archived actions sheet<br/>— new"]):::overlay
-    DeleteDlg(["Delete forever dialog<br/>— new"]):::overlay
-
-    Home -->|"Quick access: Shared"| History
-    Home -->|"New split"| Input
-    Home -->|"Tap a linked transaction"| Summary
-    Journal -->|"Tap the split link"| Summary
-    History -->|"Archived (n)"| Archived
-    History -->|"New split"| Input
-    History -->|"Tap a split"| Summary
-    Archived -->|"Tap an archived split"| Summary
-    Input -->|"Save"| Summary
-    Summary -.->|"More"| Actions
-    Summary -.->|"More (archived)"| ArchivedActions
-    ArchivedActions -.->|"Delete forever"| DeleteDlg
-    Actions -.->|"Archive"| History
-    ArchivedActions -.->|"Restore"| History
-    PIN -. "covers everything while locked" .-> History
-```
-
-*Legend — blue: updated screen · green: new screen · grey: unchanged screen shown for context · orange,
-rounded: sheet or dialog · solid arrow: opens a screen · dotted arrow: opens a sheet or dialog, or an
-action that ends the screen.*
+*Screens are tall rectangles, sheets and dialogs short ones below the screen that opens them; blue = updated, green = new, grey = unchanged context; dashed arrows open a sheet or dialog. Arrow numbers match the table rows. Generated from `design/navigation-graph.json` with `scripts/nav-graph.py`.*
 
 | # | From | Trigger | To | Kind | Back / dismiss goes to | Changed here |
 |---|------|---------|----|------|------------------------|--------------|
@@ -68,8 +31,8 @@ action that ends the screen.*
 | 5 | Archived | Tap an archived split | Split summary (read-only) | screen | Archived | **new** |
 | 6 | Summary | More | Actions sheet / Archived actions sheet | sheet | Summary | **rerouted** — the sheet depends on archived or not |
 | 7 | Archived actions sheet | Delete forever | Delete forever dialog | dialog | Archived actions sheet closes; Summary stays | **new** |
-| 8 | Actions sheet | Archive | History | action | — (the split leaves the list) | **new** |
-| 9 | Archived actions sheet | Restore | History | action | — (a toast confirms) | **new** |
+
+*Actions that end a screen are not drawn as arrows: Archive (from the Actions sheet) and Restore (from the Archived actions sheet) both return to History, and Restore shows a confirmation toast.*
 
 **Root rule:** tab → Home → exit; the Shared costs flow is an overlay above the tab, so system back from History returns to Home. ·
 **PIN lock:** covers the whole flow, including the new Archived screen and its dialog; nothing draws above it. ·
@@ -96,7 +59,7 @@ Entered from: graph row 4 · On-screen back → History · System back → Histo
 
 ### Split summary — updated
 
-Entered from: graph rows 3, 5, 8 · On-screen back → History, Archived or the deep-link origin · System back → same target
+Entered from: graph rows 3, 5 · On-screen back → History, Archived or the deep-link origin · System back → same target
 
 | Design (light · dark) | When it shows · what the user can do · what it affects |
 |-----------------------|--------------------------------------------------------|

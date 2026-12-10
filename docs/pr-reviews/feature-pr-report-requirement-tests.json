@@ -1,9 +1,9 @@
 {
   "title": "PR report: requirement → scenario → test mapping; UI/UX audit: screen navigation graph",
-  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (Mermaid flowchart plus edge table of the changed screens and their neighbours), with a filled-in sample audit document.",
+  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (SVG from the new scripts/nav-graph.py: screens as tall rectangles, sheets and dialogs as short ones below their screen; plus an edge table), with a filled-in sample audit document.",
   "impact": [
     "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged.",
-    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the pipeline review page already renders Mermaid."
+    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the graph is an image in the session design folder, copied by the pipeline review page like the mockups."
   ],
   "security": {
     "pin-lock": {
@@ -98,6 +98,11 @@
       "critical": true,
       "review": "Check the new section 1 (navigation graph) comes before the designs, the renumbered sections and that the Mermaid skeleton renders in the pipeline review page."
     },
-    "docs/feature_delivery_pipeline.md": {}
+    "docs/feature_delivery_pipeline.md": {},
+    "scripts/nav-graph.py": {
+      "critical": true,
+      "review": "Check the layout rules (grid, popups stacked below their screen), input validation and that the output stays a plain SVG the review page can embed."
+    },
+    ".agents/skills/pipeline/examples/design/*": {}
   }
 }

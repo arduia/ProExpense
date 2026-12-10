@@ -295,7 +295,7 @@ solves them), in this order:
 11. **Risks, assumptions and technical open questions**, with proposed defaults.
 
 **`audit-stage-3-design.md` — UI/UX Design Audit** (the product design, for a non-technical reader):
-first the **screen navigation graph** — a Mermaid flowchart and an edge table of the new or updated
+first the **screen navigation graph** — an SVG drawn by `scripts/nav-graph.py` (screens as tall rectangles, sheets and dialogs as short ones below their screen, aligned on a grid) and an edge table of the new or updated
 screens, dialogs and sheets and the screens one step away (entry points, destinations, PIN lock, deep
 links), drawn from the real navigation code and shown before any design; then the deviations from the approved sample; one block per new or updated screen — its mockups in every state
 and both themes, with its states, actions, transitions and what each affects right beside the design,
