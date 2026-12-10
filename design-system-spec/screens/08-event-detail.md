@@ -14,7 +14,7 @@
 ## Behavior & interactions
 
 - Header: event name, date range, budget summary (total / spent / remaining), progress bar.
-- Linked expense list (all @-tagged entries) + an Add-expense shortcut that pre-tags this event.
+- Linked expense list (all @-tagged entries) + a **+ Add Expense** shortcut that pre-tags this event; closed events (inside or outside the 24h window) show no add action (REQ-EVT-1 R16).
 - Progress color system — 0–100% soft blue (on track); 101–110% warm yellow + “Over budget by $X”; 110%+ soft red + bold warning.
 - Edit (bottom sheet): name, dates, budget — all editable; budget must stay > $0.
 - States: Active (fully editable, linkable); Closed < 24h (archived but editable — grace period); Closed > 24h (read-only).
@@ -27,7 +27,7 @@
 |---|---|---|
 | Budget summary card | Total / spent / remaining + bar | `Card + LinearProgressIndicator` |
 | Transaction row | Linked expenses list | `custom Row` |
-| Add-tagged shortcut | Pre-tagged Add Expense | `Button / FAB` |
+| Add-expense shortcut (**+ Add Expense**, active events only) | Pre-tagged Add Expense | `Button / FAB` |
 | Bottom sheet — Edit / Close | Edit fields, close event | `ModalBottomSheet` |
 
 ## Tokens applied
