@@ -38,6 +38,12 @@
         "title": "PR report relates requirements to their test cases",
         "source": "AGENTS.md Step 7.2",
         "change": "added"
+      },
+      {
+        "id": "REQ-NAV-1",
+        "title": "UI/UX audit shows a screen navigation graph before the designs",
+        "change": "added",
+        "source": ".agents/skills/pipeline/templates/audit-stage-3-design.md"
       }
     ],
     "scenarios": [
@@ -80,6 +86,28 @@
         ],
         "status": "pass",
         "verifies": "The workbook and page include the requirement mapping."
+      },
+      {
+        "id": "REQ-NAV-1 / Layout",
+        "scenario": "Screens tall, popups short and aligned",
+        "verifies": "Screens are drawn taller than popups on a shared grid, and popups sit below the screen that opens them on the same centre line.",
+        "tests": [
+          "nav_graph LayoutTest.test_screens_are_taller_than_popups_and_aligned_on_the_grid",
+          "nav_graph LayoutTest.test_popups_stack_below_their_parent_and_share_its_centre",
+          "nav_graph LayoutTest.test_a_row_makes_room_for_the_tallest_popup_stack"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-NAV-1 / Spec",
+        "scenario": "Graph spec is validated and safe",
+        "verifies": "A valid spec renders an SVG; duplicate ids, shared cells, unknown parents or edge ends are rejected; markup in titles is escaped.",
+        "tests": [
+          "nav_graph ValidationTest.test_valid_spec_loads_and_renders_svg",
+          "nav_graph ValidationTest.test_bad_specs_fail",
+          "nav_graph ValidationTest.test_markup_in_titles_is_escaped"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -103,6 +131,7 @@
       "critical": true,
       "review": "Check the layout rules (grid, popups stacked below their screen), input validation and that the output stays a plain SVG the review page can embed."
     },
-    ".agents/skills/pipeline/examples/design/*": {}
+    ".agents/skills/pipeline/examples/design/*": {},
+    "scripts/tests/test_nav_graph.py": {}
   }
 }
