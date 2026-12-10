@@ -1,8 +1,9 @@
 {
-  "title": "PR report: show the requirement → scenario → test relationship",
-  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict.",
+  "title": "PR report: requirement → scenario → test mapping; UI/UX audit: screen navigation graph",
+  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (Mermaid flowchart plus edge table of the changed screens and their neighbours), with a filled-in sample audit document.",
   "impact": [
-    "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged."
+    "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged.",
+    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the pipeline review page already renders Mermaid."
   ],
   "security": {
     "pin-lock": {
@@ -90,6 +91,13 @@
       "critical": true,
       "review": "Check requirement_rows verdict rules and that notes without tests.requirements still build; the page's new JS block is only exercised by a manual render."
     },
-    "scripts/tests/test_pr_review_sheet.py": {}
+    "scripts/tests/test_pr_review_sheet.py": {},
+    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {
+      "critical": true,
+      "review": "Check the new section 1 (navigation graph) comes before the designs, the renumbered sections and that the Mermaid skeleton renders in the pipeline review page."
+    },
+    "docs/feature_delivery_pipeline.md": {}
   }
 }
