@@ -62,8 +62,8 @@
 <string name="event_daily_pace">%1$s/day pace</string>
 <string name="event_days_left">%1$d days left</string>
 <string name="event_linked_expenses_count">LINKED EXPENSES · %1$d</string>
-<string name="event_add_tagged">Add tagged</string>
-<string name="event_add_expense">Add expense</string>
+<string name="event_add_expense_action">Add Expense</string>
+    <string name="event_closed_no_linked">No expenses were linked</string>
 <string name="event_readonly_notice">Read-only — the 24-hour edit window has passed. No new expenses can be linked.</string>
 <string name="event_meta_active">%1$s · active</string>
 <string name="event_meta_archived">%1$s · archived</string>
@@ -84,7 +84,7 @@
     <string name="event_card_over">%1$s over</string>
     <string name="event_card_closed">%1$s · Closed</string>
     <string name="events_filter_active">Active</string>
-    <string name="events_filter_past">Past</string>
+    <string name="events_filter_closed">Closed</string>
     <string name="events_filter_all">All</string>
     <string name="events_new_event">New event</string>
     <string name="event_ring_final">Final</string>

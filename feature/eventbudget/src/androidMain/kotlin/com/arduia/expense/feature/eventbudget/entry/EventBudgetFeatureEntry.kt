@@ -18,6 +18,7 @@ import com.arduia.expense.feature.eventbudget.CreateEventUseCase
 import com.arduia.expense.feature.eventbudget.DeleteEventUseCase
 import com.arduia.expense.feature.eventbudget.R
 import com.arduia.expense.feature.eventbudget.UpdateEventUseCase
+import com.arduia.expense.feature.eventbudget.canAddExpenseToEvent
 import com.arduia.expense.feature.eventbudget.ui.EventsFlow
 import com.arduia.expense.feature.eventbudget.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventDetailUiState
@@ -320,9 +321,7 @@ private fun Event.toDetailState(
             ),
         linkedCount = linkedExpenses.size,
         linkedExpenses = linkedExpenses,
-        // Active and the 24h grace-period window both still allow new links (US-EVT-5); only
-        // past the grace period is a closed event truly locked.
-        showAddTagged = !isReadOnly,
+        showAddExpense = canAddExpenseToEvent(status),
         readOnly = isReadOnly,
         isClosed = isClosed,
     )

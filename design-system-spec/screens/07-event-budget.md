@@ -211,14 +211,14 @@ Numbers match the markers on the annotated images. Only product concerns the des
   - Cards are in start-date order, active first; each card exposes "Bali Trip, 38 percent spent, $1,240 left".
 - **Not shown in the design because:** Ordering, over state and speech.
 
-#### ② Active / Past / All
+#### ② Active / Closed / All
 
 - **State:** Events · ring grid
 - **Concern:** rule
 - **Requirement:** REQ-EVT-1 R2
 - **What happens:**
-  - Default is Active; Past = closed or ended; All = both; the choice is remembered per session only.
-- **Not shown in the design because:** Definition of Past is a rule.
+  - Default is Active; Closed = closed events; All = both; the choice is remembered per session only.
+- **Not shown in the design because:** Definition of Closed is a rule.
 
 #### ③ Create validation
 

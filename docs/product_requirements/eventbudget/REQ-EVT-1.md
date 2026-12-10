@@ -31,7 +31,7 @@ card state, header summary and linked list, editing and lifecycle (end date does
 | ID | Requirement |
 |----|-------------|
 | R1 | The list shows each event as a ring card: percent spent (ring fills to 100%, then shows an over state), name, date range, and "$N left" or "$N over" with "Closed" for closed events; the last tile is **New event**. |
-| R2 | The segmented filter has Active, Past, All; Past = closed or ended; the default is Active; archived events leave Active (US-EVT-2 S4). |
+| R2 | The segmented filter has Active, **Closed**, All; Closed = closed events (the filter was labelled "Past"); the default is Active; archived events leave Active (US-EVT-2 S4). |
 | R3 | Detail shows status chip, event name, "May 20 – Jun 3", "N days left", and a hero ring with percent (layout D1) **or** a daily-bars chart with "$X/day budget" (layout D2). |
 | R4 | Left = budget − spent; Spent = sum of tagged expenses in the home currency; Budget = event budget; "$X/day for N days" = Left ÷ days remaining (Q2); "Your pace $Y/day" = Spent ÷ days elapsed. |
 | R5 | Daily bars show one bar per day from start to end; days over the daily budget are in the over colour, the summary says "N days over ${budget/day}", and today is marked. |
@@ -44,6 +44,8 @@ card state, header summary and linked list, editing and lifecycle (end date does
 | R12 | An event ends only when the user closes it or its end date passes and the user confirms; passing the end date never deletes or locks data (US-EVT-5 S2). |
 | R13 | Home's Goals tile and the active-event header tie-break (US-EVT-2 S3) keep working with the ring data. |
 | R14 | Spend recalculates live when a tagged expense is added, edited or deleted. |
+| R15 | The detail screen's action that adds an expense to an event reads **+ Add Expense** (was "Add tagged"); the "+" is the leading plus icon, not part of the text. |
+| R16 | A closed event offers no way to add an expense: no **+ Add Expense** action in the Linked expenses header and no disabled "Add expense" button at the bottom — in the first 24 hours after closing and after. Only **Reopen event** brings it back. |
 
 ## Cases
 
@@ -59,6 +61,16 @@ card state, header summary and linked list, editing and lifecycle (end date does
 | C8 | Close then Reopen | State returns to active; data intact | R11 |
 | C9 | Delete a tagged expense | Spent, bars and rings update | R14 |
 | C10 | End date passes | Event stays active until closed | R12 |
+| C11 | Open the list | Filter chips read Active, Closed, All; Closed lists only closed events | R2 |
+| C12 | Open an active event with linked expenses | Header action reads "+ Add Expense" and starts an expense tagged to the event | R15 |
+| C13 | Open a closed event, within 24h of closing or later | No add action in the header, no bottom "Add expense" button; the linked list is still shown | R16 |
+| C14 | Reopen a closed event | "+ Add Expense" is back | R11, R16 |
+
+## Required verification
+
+- Unit tests: add-action visibility is a function of status only (active: yes; closed inside or outside the 24h window: no).
+- Roborazzi: updated baselines for the list (Closed chip), the active detail ("+ Add Expense") and the closed detail without the add button; `compose-product-auditor` pass.
+- Strings updated in every locale (en, th, my). `:feature:eventbudget` tests and `verifyAll`.
 
 ## Open questions
 

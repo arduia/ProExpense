@@ -174,3 +174,6 @@ fun visibleBudgetListEvents(events: List<Event>): List<Event> = events.filterNot
  * isn't actively tracked, so it's excluded here even though it isn't excluded from the list.
  */
 fun activeEventCount(events: List<Event>): Int = events.count { it.status == EventStatus.ACTIVE }
+
+/** REQ-EVT-1 R16: only an active event takes new expenses — closing locks it, inside the 24h edit window too. */
+fun canAddExpenseToEvent(status: EventStatus): Boolean = status == EventStatus.ACTIVE
