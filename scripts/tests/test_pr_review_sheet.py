@@ -204,6 +204,51 @@ class TestScenariosTest(unittest.TestCase):
         self.assertEqual(prs.scenario_counts({"none": "Docs only."}), "none — Docs only.")
 
 
+class RequirementTraceabilityTest(unittest.TestCase):
+    def reqs(self, **tests):
+        return prs.requirement_rows(tests)
+
+    def test_requirement_comes_from_the_id_prefix_or_the_explicit_field(self):
+        self.assertEqual(prs.requirement_of(scenario(id="US-LOG-2 / Scenario 3")), "US-LOG-2")
+        self.assertEqual(prs.requirement_of(scenario(id="REQ-HOME-2", requirement="US-HOME-1")), "US-HOME-1")
+
+    def test_scenarios_group_under_their_requirement_with_unique_tests(self):
+        rows = self.reqs(scenarios=[
+            scenario(id="US-A-1 / S1", tests=["T.one", "T.two"]),
+            scenario(id="US-A-1 / S2", tests=["T.two"]),
+        ])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["tests"], ["T.one", "T.two"])
+        self.assertEqual(rows[0]["coverage"], "covered")
+
+    def test_coverage_verdicts(self):
+        rows = {r["id"]: r["coverage"] for r in self.reqs(scenarios=[
+            scenario(id="F / 1", status="fail"), scenario(id="F / 2"),
+            scenario(id="U / 1", status="gap", tests=[]),
+            scenario(id="P / 1"), scenario(id="P / 2", status="not-run"),
+            scenario(id="C / 1"),
+        ])}
+        self.assertEqual(rows, {"F": "failing", "U": "uncovered", "P": "partial", "C": "covered"})
+
+    def test_attention_first_and_declared_requirement_without_scenario_is_uncovered(self):
+        rows = self.reqs(
+            requirements=[{"id": "US-X-9", "title": "Never tested"}, {"id": "C", "title": "Fine"}],
+            scenarios=[scenario(id="C / 1")],
+        )
+        self.assertEqual([(r["id"], r["coverage"]) for r in rows], [("US-X-9", "uncovered"), ("C", "covered")])
+
+    def test_declared_requirements_are_validated(self):
+        good = {"requirements": [{"id": "US-A-1", "title": "A"}], "scenarios": [scenario(id="US-A-1 / S1")]}
+        self.assertEqual(problems_of(notes(tests=good)), [])
+        assert_problem(self, notes(tests={**good, "requirements": [{"id": "US-A-1"}]}), r"requirement 1.*'title'")
+        assert_problem(self, notes(tests={**good, "requirements": [{"id": "US-A-1", "title": "A"}, {"id": "US-A-1", "title": "B"}]}), r"declared twice")
+        assert_problem(self, notes(tests={**good, "scenarios": [scenario(id="US-Z-1 / S1")]}), r"US-Z-1.*does not declare")
+        assert_problem(self, notes(tests={"none": "Docs.", "requirements": [{"id": "A", "title": "A"}]}), r"either|requirements")
+
+    def test_notes_without_requirements_still_validate(self):
+        self.assertEqual(problems_of(notes()), [])
+
+
 class OrderingTest(unittest.TestCase):
     def test_order_is_blocker_then_high_security_then_critical_then_raised_then_rest(self):
         files = [
@@ -362,7 +407,7 @@ class OutputTest(unittest.TestCase):
     def test_workbook_sheets_follow_review_order(self):
         xlsx, _ = self.build(notes())
         wb = openpyxl.load_workbook(xlsx)
-        self.assertEqual(wb.sheetnames, ["Summary", "Code changes", "Changed screens", "Test cases"])
+        self.assertEqual(wb.sheetnames, ["Summary", "Code changes", "Changed screens", "Test cases", "Requirements"])
 
     def test_test_sheet_has_one_row_per_scenario(self):
         n = notes(tests={"scenarios": [scenario(id="x"), scenario(id="y", status="fail")]})

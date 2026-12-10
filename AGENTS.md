@@ -557,9 +557,11 @@ The artifact holds **three tabs** in review order, with matching sheets in the `
    state (the test method), a **Created / Updated / Removed** tag, a short description, and the
    before → after images, so the reviewer sees the UI change without opening the files. "No
    screenshot baseline changed" when there are none.
-3. **Test cases** — one row per user-story scenario (or `REQ-` requirement case) the PR touches:
-   what its tests prove, which tests, and the outcome. Scenarios that fail, have no test or did not
-   run are listed first under "Needs attention".
+3. **Test cases** — the **requirement → scenarios → tests** coverage matrix (one row per requirement
+   the PR touches, with its scenarios, tests and a `covered` / `partial` / `uncovered` / `failing`
+   verdict), then one row per user-story scenario (or `REQ-` case): what its tests prove, which
+   tests, and the outcome. Scenarios that fail, have no test or did not run are listed first under
+   "Needs attention".
 
 **When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
 verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
@@ -584,6 +586,11 @@ checklist where that is true).
      in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
      (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
      config, workflow) gives `"tests": {"none": "<reason>"}` instead.
+   - **`tests.requirements`** (optional but expected whenever the PR implements a requirement) —
+     the requirements the change should prove: `id`, `title`, optional `source` (story or PRD path).
+     A scenario belongs to the requirement in its `requirement` field, else to the id before
+     ` / `. A declared requirement with no scenario is reported **uncovered**, so a missing test is
+     visible; never drop a requirement to avoid that.
    - **`security`** — the PR-wide checklist; **every** item is answered: `pin-lock`,
      `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`,
      `dependencies`. `status` is `untouched` (the PR does not touch it), `ok` (touched, and the
