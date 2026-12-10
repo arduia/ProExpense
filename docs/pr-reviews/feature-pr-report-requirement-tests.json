@@ -1,6 +1,6 @@
 {
   "title": "PR report: show the requirement → scenario → test relationship",
-  "summary": "Test cases tab now opens with a pie chart of overall test coverage and a table of the requirements this PR adds or updates, each with its test-case count and case names.",
+  "summary": "The Test cases tab now lists the requirements the PR adds or updates, each mapped requirement → scenario → related test cases with a coverage verdict; scenario summaries are no longer needed.",
   "impact": [
     "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged."
   ],
@@ -43,7 +43,6 @@
       {
         "id": "REQ-PRR-1 / Grouping",
         "scenario": "Scenarios group under their requirement",
-        "summary": "The requirement comes from the explicit field or the id prefix, and tests are listed once per requirement.",
         "tests": [
           "RequirementTraceabilityTest.test_requirement_comes_from_the_id_prefix_or_the_explicit_field",
           "RequirementTraceabilityTest.test_scenarios_group_under_their_requirement_with_unique_tests"
@@ -53,7 +52,6 @@
       {
         "id": "REQ-PRR-1 / Verdicts",
         "scenario": "Coverage verdict and attention-first order",
-        "summary": "failing, uncovered, partial and covered are derived from scenario outcomes; a declared requirement with no scenario is uncovered and sorts first.",
         "tests": [
           "RequirementTraceabilityTest.test_coverage_verdicts",
           "RequirementTraceabilityTest.test_attention_first_and_declared_requirement_without_scenario_is_uncovered"
@@ -63,7 +61,6 @@
       {
         "id": "REQ-PRR-1 / Validation",
         "scenario": "Declared requirements are validated; old notes still build",
-        "summary": "Missing title, duplicate id and an undeclared scenario requirement fail; notes without tests.requirements validate.",
         "tests": [
           "RequirementTraceabilityTest.test_declared_requirements_are_validated",
           "RequirementTraceabilityTest.test_notes_without_requirements_still_validate"
@@ -73,7 +70,6 @@
       {
         "id": "REQ-PRR-1 / Outputs",
         "scenario": "Workbook sheet and page carry the matrix",
-        "summary": "Sheet order now ends with Requirements; the page data still embeds safely.",
         "tests": [
           "OutputTest.test_workbook_sheets_follow_review_order",
           "OutputTest.test_page_tabs_follow_review_order_and_carry_the_data"

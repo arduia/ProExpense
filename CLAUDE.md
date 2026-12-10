@@ -33,7 +33,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
   concerns for the fix, every changed file), **changed screens** (each created/updated/removed
   screenshot baseline with a short description and before → after) and **test cases** (the requirement →
-  scenario → test coverage matrix, then one row per user-story scenario with its tests and outcome). Built once all changes are complete and before the PR; the agent
+  scenario → related test cases summary per added/updated requirement). Built once all changes are complete and before the PR; the agent
   auto-resolves the concerns under its control first. Build it with `python3 scripts/pr-review-sheet.py` from the committed notes
   `docs/pr-reviews/<branch-slug>.json`; the `.xlsx` is not committed.
 - **No interruptions after stage 3 (pipeline)** — once the technical solution is approved the agent

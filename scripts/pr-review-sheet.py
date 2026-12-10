@@ -105,7 +105,7 @@ CHECKLIST_RISK_SEVERITY = "medium"
 
 SCENARIO_STATUSES = {"fail": "❌ Fail", "gap": "⚠️ No test", "not-run": "⏸ Not run", "pass": "✅ Pass"}
 SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
-TEST_HEADERS = ["#", "Requirement", "Scenario", "What the tests prove", "Tests", "Outcome"]
+TEST_HEADERS = ["#", "Requirement", "Scenario", "Tests", "Outcome"]
 REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Change", "Scenario", "Related test cases", "Coverage"]
 REQUIREMENT_CHANGES = {"added": "Added", "updated": "Updated"}
 COVERAGE = {"failing": "❌ Failing", "uncovered": "⚠️ Uncovered", "partial": "⏸ Partial", "covered": "✅ Covered"}
@@ -244,7 +244,7 @@ def validate_tests(tests):
         if not isinstance(s, dict):
             problems.append(f"scenario {i} must be an object")
             continue
-        for field in ("id", "scenario", "summary"):
+        for field in ("id", "scenario"):
             if not is_text(s.get(field)):
                 problems.append(f"scenario {i} needs a non-empty '{field}'")
         if s.get("status") not in SCENARIO_STATUSES:
@@ -614,17 +614,6 @@ def requirement_summary(tests):
     return f"{len(rows)} — " + ", ".join(parts)
 
 
-def status_totals(tests):
-    scenarios = tests.get("scenarios") or []
-    return [(k, sum(1 for s in scenarios if s["status"] == k)) for k in SCENARIO_STATUSES if any(s["status"] == k for s in scenarios)]
-
-
-def show_pie(tests):
-    """A pie of one slice says nothing: skip it when every test case passes."""
-    totals = status_totals(tests)
-    return bool(totals) and totals != [("pass", sum(n for _, n in totals))]
-
-
 def mapping_rows(reqs):
     """Flat requirement -> scenario -> tests rows; a requirement without scenarios gets one empty row."""
     out = []
@@ -756,13 +745,13 @@ def build_workbook(meta, notes, files, mapping, out_path):
 
     # Sheet 2 — Test cases
     ts = wb.create_sheet("Test cases")
-    header_row(ts, 1, TEST_HEADERS, [5, 24, 40, 60, 48, 14])
+    header_row(ts, 1, TEST_HEADERS, [5, 30, 60, 60, 14])
     scenarios = scenario_rows(notes["tests"].get("scenarios") or [])
     if not scenarios:
         ts.cell(row=2, column=2, value=f"No test scenarios: {notes['tests']['none'].strip()}")
     labels = {r["id"]: requirement_label(r) for r in requirement_rows(notes["tests"])}
     for i, s in enumerate(scenarios, start=1):
-        values = [i, labels[requirement_of(s)], s["id"] + " — " + s["scenario"], s["summary"], "\n".join(s.get("tests") or []), SCENARIO_STATUSES[s["status"]]]
+        values = [i, labels[requirement_of(s)], s["id"] + " — " + s["scenario"], "\n".join(s.get("tests") or []), SCENARIO_STATUSES[s["status"]]]
         for col, value in enumerate(values, start=1):
             cell = ts.cell(row=i + 1, column=col, value=value)
             cell.alignment = wrap
@@ -801,24 +790,6 @@ def build_workbook(meta, notes, files, mapping, out_path):
             elif i % 2 == 0:
                 cell.fill = alt_fill
     mapped = max(len(mapping_rows(reqs)), 1)
-    totals = status_totals(notes["tests"])
-    if show_pie(notes["tests"]):
-        from openpyxl.chart import PieChart, Reference
-        from openpyxl.chart.label import DataLabelList
-        rs.cell(row=1, column=9, value="Outcome").font = Font(bold=True)
-        rs.cell(row=1, column=10, value="Test cases").font = Font(bold=True)
-        for j, (k, n) in enumerate(totals, start=2):
-            rs.cell(row=j, column=9, value=SCENARIO_STATUSES[k])
-            rs.cell(row=j, column=10, value=n)
-        rs.column_dimensions["I"].width = 14
-        chart = PieChart()
-        chart.title = "Test coverage"
-        chart.add_data(Reference(rs, min_col=10, min_row=1, max_row=len(totals) + 1), titles_from_data=True)
-        chart.set_categories(Reference(rs, min_col=9, min_row=2, max_row=len(totals) + 1))
-        chart.dataLabels = DataLabelList()
-        chart.dataLabels.showPercent = True
-        chart.height, chart.width = 7.5, 11
-        rs.add_chart(chart, "I8")
     rs.freeze_panes = "C2"
     rs.auto_filter.ref = f"A1:{get_column_letter(len(REQUIREMENT_HEADERS))}{mapped + 1}"
 
@@ -987,9 +958,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.red td { background: var(--red); }
   tbody tr.amber td { background: var(--amber); }
-  .pie-box { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 12px 0 16px; }
-  .pie-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .pie-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   td.req { font-weight: 600; }
   td.req small { display: block; font-weight: 400; color: var(--muted); }
   td.path, td.tests { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
@@ -1045,7 +1013,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <section id="requirements-section" hidden>
       <h2>Requirements added or updated</h2>
       <p class="counts" id="requirement-counts"></p>
-      <div class="pie-box" id="pie-box" hidden><svg id="pie" viewBox="-60 -60 120 120" width="180" height="180" role="img" aria-label="Test coverage"></svg><ul class="pie-legend" id="pie-legend"></ul></div>
       <div class="table-box">
         <table>
           <thead><tr><th>#</th><th>Requirement</th><th>Change</th><th>Scenario</th><th>Related test cases</th><th>Coverage</th></tr></thead>
@@ -1053,14 +1020,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         </table>
       </div>
     </section>
-    <h2 id="scenarios-heading">Scenarios</h2>
-    <p class="counts" id="scenario-counts"></p>
-    <div class="table-box">
-      <table>
-        <thead><tr><th>#</th><th>Requirement</th><th>Scenario</th><th>What the tests prove</th><th>Tests</th><th>Outcome</th></tr></thead>
-        <tbody id="scenarios"></tbody>
-      </table>
-    </div>
   </section>
   <section role="tabpanel" id="panel-code" aria-labelledby="tab-code">
     <h2>Security highlights</h2>
@@ -1135,39 +1094,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   fill("attention", attention.map(function (s) {
     var body = el("div");
     body.appendChild(el("div", s.outcome + " — " + s.scenario));
-    body.appendChild(el("div", s.summary));
     return card(s.id, body, s.status === "fail" ? "red" : "amber");
   }), data.testsNone ? "No test scenarios: " + data.testsNone : "Every scenario passes.");
-  document.getElementById("scenario-counts").textContent = data.scenarioCounts;
-  document.getElementById("scenarios-heading").textContent = "Scenarios (" + data.scenarios.length + ")";
   if (data.requirements.length) {
     document.getElementById("requirements-section").hidden = false;
-    document.getElementById("requirement-counts").textContent = data.requirementCounts;
-    document.getElementById("pie-box").hidden = !data.showPie;
-    var colors = {pass: "#2e7d32", fail: "#c62828", gap: "#f9a825", "not-run": "#90a4ae"};
-    var pie = document.getElementById("pie"), legend = document.getElementById("pie-legend");
-    var total = data.totals.reduce(function (a, t) { return a + t.count; }, 0), angle = -Math.PI / 2;
-    var NS = "http://www.w3.org/2000/svg";
-    data.totals.forEach(function (t) {
-      var share = t.count / total, node;
-      if (share >= 0.9999) {
-        node = document.createElementNS(NS, "circle");
-        node.setAttribute("r", 50);
-      } else {
-        var next = angle + share * 2 * Math.PI;
-        node = document.createElementNS(NS, "path");
-        node.setAttribute("d", "M0 0 L" + 50 * Math.cos(angle) + " " + 50 * Math.sin(angle) + " A50 50 0 " + (share > 0.5 ? 1 : 0) + " 1 " + 50 * Math.cos(next) + " " + 50 * Math.sin(next) + " Z");
-        angle = next;
-      }
-      node.setAttribute("fill", colors[t.status]);
-      node.setAttribute("stroke", "#fff");
-      pie.appendChild(node);
-      var li = el("li");
-      var sw = el("i"); sw.style.background = colors[t.status];
-      li.appendChild(sw);
-      li.appendChild(document.createTextNode(t.label + " — " + t.count + " (" + Math.round(share * 100) + "%)"));
-      legend.appendChild(li);
-    });
+    document.getElementById("requirement-counts").textContent = data.requirementCounts + " · test cases: " + data.scenarioCounts;
     var reqBody = document.getElementById("requirements");
     data.requirements.forEach(function (r, i) {
       var tone = r.coverage === "failing" ? "red" : (r.coverage === "covered" ? null : "amber");
@@ -1191,20 +1122,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       });
     });
   }
-  var scenarios = document.getElementById("scenarios");
-  data.scenarios.forEach(function (s, i) {
-    var tr = el("tr", null, s.status === "fail" ? "red" : (s.status === "pass" ? null : "amber"));
-    tr.appendChild(el("td", i + 1, "num"));
-    tr.appendChild(el("td", s.requirement));
-    tr.appendChild(el("td", s.scenario));
-    tr.appendChild(el("td", s.summary));
-    var tests = el("td", null, "tests");
-    tests.appendChild(list(s.tests));
-    tr.appendChild(tests);
-    tr.appendChild(el("td", s.outcome));
-    scenarios.appendChild(tr);
-  });
-
   // Code changes
   fill("highlights", data.highlights.map(function (h) {
     return card(h.where, h.point, h.severity === "high" ? "red" : "amber", h.severity);
@@ -1416,15 +1333,13 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
             }
             for r in (requirement_rows(notes["tests"]) if notes["tests"].get("scenarios") else [])
         ],
-        "showPie": show_pie(notes["tests"]),
-        "totals": [{"status": k, "label": SCENARIO_STATUSES[k], "count": n} for k, n in status_totals(notes["tests"])],
         "testsNone": (notes["tests"].get("none") or "").strip(),
         "scenarios": [
             {
                 "id": s["id"].strip(),
                 "requirement": requirement_of(s),
                 "scenario": s["scenario"].strip(),
-                "summary": s["summary"].strip(),
+                
                 "tests": [t.strip() for t in s.get("tests") or []],
                 "status": s["status"],
                 "outcome": SCENARIO_STATUSES[s["status"]],

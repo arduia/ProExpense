@@ -557,11 +557,10 @@ The artifact holds **three tabs** in review order, with matching sheets in the `
    state (the test method), a **Created / Updated / Removed** tag, a short description, and the
    before → after images, so the reviewer sees the UI change without opening the files. "No
    screenshot baseline changed" when there are none.
-3. **Test cases** — the **requirement → scenarios → tests** coverage matrix (one row per requirement
-   the PR touches, with its scenarios, tests and a `covered` / `partial` / `uncovered` / `failing`
-   verdict), then one row per user-story scenario (or `REQ-` case): what its tests prove, which
-   tests, and the outcome. Scenarios that fail, have no test or did not run are listed first under
-   "Needs attention".
+3. **Test cases** — the requirements the PR adds or updates, each mapped **requirement → scenario →
+   related test cases** with a `covered` / `partial` / `uncovered` / `failing` verdict, as a short
+   summary (names only, no prose). Scenarios that fail, have no test or did not run are listed first
+   under "Needs attention".
 
 **When:** once, **after all changes for the PR are complete** (Steps 5–7 done: implemented,
 verified, pushed) and **before the PR is opened or updated** — by the agent on request, or by the
@@ -581,8 +580,7 @@ checklist where that is true).
      project** (see "Review in project context" below). Leave it out when there is none.
    - **`tests`** — the test cases report. One `scenarios` entry per Acceptance Criteria scenario /
      Functional Requirement the PR's tests trace to (Step 4.5): `id` (e.g. `US-LOG-2 / Scenario 3`,
-     or a `REQ-` case under the pipeline), `scenario` (its name), `summary` (what the tests prove,
-     in one or two sentences), `tests` (test class/method names), and `status`: `pass` (ran green
+     or a `REQ-` case under the pipeline), `scenario` (its name), `tests` (test class/method names), and `status`: `pass` (ran green
      in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
      (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
      config, workflow) gives `"tests": {"none": "<reason>"}` instead.

@@ -179,7 +179,7 @@ class TestScenariosTest(unittest.TestCase):
         assert_problem(self, notes(tests={"none": "x", "scenarios": [scenario()]}), r"either")
 
     def test_scenario_fields_are_required(self):
-        for field in ("id", "scenario", "summary"):
+        for field in ("id", "scenario"):
             assert_problem(self, notes(tests={"scenarios": [scenario(**{field: ""})]}), f"scenario 1.*'{field}'")
 
     def test_status_must_be_known(self):
@@ -250,15 +250,16 @@ class RequirementTraceabilityTest(unittest.TestCase):
                          scenarios=[scenario(id="A / 1"), scenario(id="B / 1")])
         self.assertEqual({r["id"]: r["change"] for r in rows}, {"A": "Added", "B": "Updated"})
         assert_problem(self, notes(tests={"requirements": [{"id": "A", "title": "A", "change": "new"}], "scenarios": [scenario(id="A / 1")]}), r"'change'")
-        self.assertEqual(prs.status_totals({"scenarios": [scenario(), scenario(status="gap", tests=[])]}), [("gap", 1), ("pass", 1)])
 
-    def test_pie_hidden_when_everything_passes_and_mapping_is_flat_per_scenario(self):
-        self.assertFalse(prs.show_pie({"scenarios": [scenario(), scenario()]}))
-        self.assertTrue(prs.show_pie({"scenarios": [scenario(), scenario(status="gap", tests=[])]}))
+    def test_mapping_is_flat_per_scenario(self):
         rows = self.reqs(requirements=[{"id": "A", "title": "A"}, {"id": "B", "title": "B"}],
                          scenarios=[scenario(id="A / 1"), scenario(id="A / 2")])
         flat = [(r["id"], sc["id"] if sc else None, first, span) for _, r, sc, first, span in prs.mapping_rows(rows)]
         self.assertEqual(flat, [("B", None, True, 1), ("A", "A / 1", True, 2), ("A", "A / 2", False, 2)])
+
+    def test_scenario_summary_is_optional(self):
+        s = scenario(); s.pop("summary", None)
+        self.assertEqual(problems_of(notes(tests={"scenarios": [s]})), [])
 
     def test_notes_without_requirements_still_validate(self):
         self.assertEqual(problems_of(notes()), [])
