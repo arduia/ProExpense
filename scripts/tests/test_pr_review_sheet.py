@@ -252,6 +252,14 @@ class RequirementTraceabilityTest(unittest.TestCase):
         assert_problem(self, notes(tests={"requirements": [{"id": "A", "title": "A", "change": "new"}], "scenarios": [scenario(id="A / 1")]}), r"'change'")
         self.assertEqual(prs.status_totals({"scenarios": [scenario(), scenario(status="gap", tests=[])]}), [("gap", 1), ("pass", 1)])
 
+    def test_pie_hidden_when_everything_passes_and_mapping_is_flat_per_scenario(self):
+        self.assertFalse(prs.show_pie({"scenarios": [scenario(), scenario()]}))
+        self.assertTrue(prs.show_pie({"scenarios": [scenario(), scenario(status="gap", tests=[])]}))
+        rows = self.reqs(requirements=[{"id": "A", "title": "A"}, {"id": "B", "title": "B"}],
+                         scenarios=[scenario(id="A / 1"), scenario(id="A / 2")])
+        flat = [(r["id"], sc["id"] if sc else None, first, span) for _, r, sc, first, span in prs.mapping_rows(rows)]
+        self.assertEqual(flat, [("B", None, True, 1), ("A", "A / 1", True, 2), ("A", "A / 2", False, 2)])
+
     def test_notes_without_requirements_still_validate(self):
         self.assertEqual(problems_of(notes()), [])
 
