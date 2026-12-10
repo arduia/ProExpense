@@ -1,6 +1,6 @@
 {
   "title": "PR report: show the requirement → scenario → test relationship",
-  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests cover, with a coverage verdict.",
+  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict.",
   "impact": [
     "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged."
   ],
@@ -48,7 +48,7 @@
           "RequirementTraceabilityTest.test_scenarios_group_under_their_requirement_with_unique_tests"
         ],
         "status": "pass",
-        "covers": "Requirement is read from the explicit field or the id prefix; tests are listed once per requirement."
+        "verifies": "A scenario is attributed to the right requirement, by explicit field or id prefix."
       },
       {
         "id": "REQ-PRR-1 / Verdicts",
@@ -58,7 +58,7 @@
           "RequirementTraceabilityTest.test_attention_first_and_declared_requirement_without_scenario_is_uncovered"
         ],
         "status": "pass",
-        "covers": "Coverage verdict (failing, uncovered, partial, covered) and attention-first order; a declared requirement with no scenario is uncovered."
+        "verifies": "A requirement is reported failing, uncovered, partial or covered correctly, and an untested requirement is listed first."
       },
       {
         "id": "REQ-PRR-1 / Validation",
@@ -68,7 +68,7 @@
           "RequirementTraceabilityTest.test_notes_without_requirements_still_validate"
         ],
         "status": "pass",
-        "covers": "Missing title, duplicate id or undeclared requirement fails the build; notes without requirements still build."
+        "verifies": "Invalid requirement notes (no title, duplicate id, undeclared requirement) are rejected, and old notes still build."
       },
       {
         "id": "REQ-PRR-1 / Outputs",
@@ -78,7 +78,7 @@
           "OutputTest.test_page_tabs_follow_review_order_and_carry_the_data"
         ],
         "status": "pass",
-        "covers": "Workbook sheet order and the page data carry the requirement mapping."
+        "verifies": "The workbook and page include the requirement mapping."
       }
     ]
   },

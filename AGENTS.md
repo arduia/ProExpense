@@ -558,7 +558,7 @@ The artifact holds **three tabs** in review order, with matching sheets in the `
    before → after images, so the reviewer sees the UI change without opening the files. "No
    screenshot baseline changed" when there are none.
 3. **Test cases** — the requirements the PR adds or updates, each mapped **requirement → scenario →
-   related test cases** (a one-line summary of what they cover) with a `covered` / `partial` / `uncovered` / `failing` verdict, as a short
+   related test cases** (a one-line summary of what they verify) with a `covered` / `partial` / `uncovered` / `failing` verdict, as a short
    summary (names only, no prose). Scenarios that fail, have no test or did not run are listed first
    under "Needs attention".
 
@@ -580,7 +580,7 @@ checklist where that is true).
      project** (see "Review in project context" below). Leave it out when there is none.
    - **`tests`** — the test cases report. One `scenarios` entry per Acceptance Criteria scenario /
      Functional Requirement the PR's tests trace to (Step 4.5): `id` (e.g. `US-LOG-2 / Scenario 3`,
-     or a `REQ-` case under the pipeline), `scenario` (its name), `covers` (one line on what the related tests cover — what the report shows), `tests` (test class/method names), and `status`: `pass` (ran green
+     or a `REQ-` case under the pipeline), `scenario` (its name), `verifies` (one line on what the related tests verify — the behaviour or outcome checked, not how; this is what the report shows), `tests` (test class/method names), and `status`: `pass` (ran green
      in-session), `fail`, `gap` (no test — the Step 4.5 coverage gap, stated honestly) or `not-run`
      (written but not run in-session, e.g. needs a device). A PR with no test surface (docs,
      config, workflow) gives `"tests": {"none": "<reason>"}` instead.

@@ -38,7 +38,7 @@ docs/pr-reviews/<branch-slug>.json:
         "scenarios": [
           {"id": "US-NOTIF-1 / Scenario 2", "scenario": "Bell opens the list",
            "summary": "Tapping the bell shows the overlay above Home.",
-           "covers": "Bell tap opens the overlay; back returns to Home.",
+           "verifies": "Bell tap opens the overlay; back returns to Home.",
            "tests": ["ExpenseAppTest.bellOpensNotifications"], "status": "pass"}
         ]
       },
@@ -109,7 +109,7 @@ SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
 TEST_HEADERS = ["#", "Requirement", "Scenario", "Tests", "Outcome"]
 REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Change", "Scenario", "Related test cases", "Coverage"]
 REQUIREMENT_CHANGES = {"added": "Added", "updated": "Updated"}
-COVERS_MAX = 200
+VERIFIES_MAX = 200
 COVERAGE = {"failing": "❌ Failing", "uncovered": "⚠️ Uncovered", "partial": "⏸ Partial", "covered": "✅ Covered"}
 FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
 FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
@@ -251,9 +251,9 @@ def validate_tests(tests):
                 problems.append(f"scenario {i} needs a non-empty '{field}'")
         if s.get("status") not in SCENARIO_STATUSES:
             problems.append(f"scenario {i}: 'status' must be one of {', '.join(SCENARIO_STATUSES)}")
-        covers = s.get("covers")
-        if covers is not None and (not is_text(covers) or "\n" in covers or len(covers.strip()) > COVERS_MAX):
-            problems.append(f"scenario {i}: 'covers' must be one line of at most {COVERS_MAX} characters (or left out)")
+        verifies = s.get("verifies")
+        if verifies is not None and (not is_text(verifies) or "\n" in verifies or len(verifies.strip()) > VERIFIES_MAX):
+            problems.append(f"scenario {i}: 'verifies' must be one line of at most {VERIFIES_MAX} characters (or left out)")
         if s.get("status") != "gap" and not is_point_list(s.get("tests")):
             problems.append(f"scenario {i} needs a non-empty 'tests' list (or status 'gap')")
         elif s.get("tests") is not None and s.get("tests") != [] and not is_point_list(s.get("tests")):
@@ -608,9 +608,9 @@ def requirement_rows(tests):
 
 
 def related_tests(scenario):
-    """What the Requirements view shows for a scenario: its one-line 'covers' summary, else the test names."""
-    covers = (scenario.get("covers") or "").strip()
-    return [covers] if covers else [t.strip() for t in scenario.get("tests") or []]
+    """What the Requirements view shows for a scenario: its one-line 'verifies' summary, else the test names."""
+    verifies = (scenario.get("verifies") or "").strip()
+    return [verifies] if verifies else [t.strip() for t in scenario.get("tests") or []]
 
 
 def requirement_label(row):
@@ -1125,7 +1125,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           tr.appendChild(span(el("td", r.change)));
         }
         tr.appendChild(el("td", m.scenario));
-        var tests = el("td", null, "covers");
+        var tests = el("td", null, "verifies");
         tests.appendChild(list(m.tests));
         tr.appendChild(tests);
         if (j === 0) { var cov = el("td", r.label); cov.rowSpan = rows.length; tr.appendChild(cov); }
