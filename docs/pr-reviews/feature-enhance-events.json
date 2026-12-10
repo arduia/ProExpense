@@ -1,0 +1,183 @@
+{
+  "title": "Event Budget: Closed filter, + Add Expense label, no add action on closed events",
+  "summary": "Renames the Events list filter \"Past\" to \"Closed\" and the detail action \"Add tagged\" to \"+ Add Expense\", and removes every add-expense action (header link and disabled bottom button) from closed events, including during the 24-hour edit window. The rule is one tested function in commonMain; a closed event with no linked expenses now shows a short note.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-EVT-1",
+        "title": "Events: Closed filter, + Add Expense, no add on closed events",
+        "change": "updated",
+        "source": "docs/product_requirements/eventbudget/REQ-EVT-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-EVT-1 / C11",
+        "scenario": "Filter chips read Active, Closed, All",
+        "verifies": "List renders the Closed chip; closed events still filtered by isClosed.",
+        "tests": [
+          "EventBudgetScreenshotTest.event_list",
+          "TabScreensStressScreenshotTest.events_short_font200"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-EVT-1 / C12",
+        "scenario": "Active event shows + Add Expense",
+        "verifies": "Active detail renders the action; the rule returns true only for ACTIVE.",
+        "tests": [
+          "EventBudgetScreenshotTest.event_detail",
+          "EventBudgetUseCasesTest.activeEventAllowsAddingExpenses",
+          "TabScreensStressScreenshotTest.event_detail_short_font130"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-EVT-1 / C13",
+        "scenario": "Closed event shows no add action",
+        "verifies": "Closed and archived events never allow adding; closed detail has no header action or bottom button.",
+        "tests": [
+          "EventBudgetScreenshotTest.edge_event_closed",
+          "EventBudgetUseCasesTest.closedEventNeverAllowsAddingExpenses",
+          "EventBudgetUseCasesTest.archivedEventNeverAllowsAddingExpenses"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-EVT-1 / C14",
+        "scenario": "Reopen brings the action back",
+        "verifies": "Active status returns the action via the same rule; no entry-level reopen test.",
+        "tests": [
+          "EventBudgetUseCasesTest.activeEventAllowsAddingExpenses"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font200.png": {},
+    "design-system-spec/screens/07-event-budget.md": {},
+    "design-system-spec/screens/08-event-detail.md": {},
+    "docs/product_requirements/eventbudget/REQ-EVT-1.md": {},
+    "docs/technical_designs/eventbudget/TD-EVT-1.md": {},
+    "docs/technical_designs/eventbudget/index.md": {},
+    "docs/user_stories/eventbudget/US-EVT-4.md": {},
+    "docs/user_stories/eventbudget/US-EVT-5.md": {
+      "impact": [
+        "Scenario 3 now states closed events inside 24h still allow edits but offer no new links."
+      ]
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/entry/EventBudgetFeatureEntry.kt": {
+      "concerns": [
+        "The mapping from event status to showAddExpense has no entry-level test; only the pure rule is unit tested."
+      ],
+      "critical": true,
+      "review": "Check showAddExpense comes from canAddExpenseToEvent(status) and readOnly still drives only the read-only notice."
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventBudgetListScreen.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventDetailScreen.kt": {
+      "concerns": [
+        "\"+ Add Expense\" at 200% font is below the fold of the stress render, so only 130% is proven.",
+        "A closed event inside the 24h window shows no read-only notice explaining why adding is unavailable."
+      ],
+      "critical": true,
+      "review": "Check no add action remains for closed events and that the empty note shows only when closed with no linked expenses."
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventsFlow.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/preview/EventBudgetPreviewData.kt": {},
+    "feature/eventbudget/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Thai and Burmese wording for the new strings is not checked by a native speaker."
+      ]
+    },
+    "feature/eventbudget/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Thai and Burmese wording for the new strings is not checked by a native speaker."
+      ]
+    },
+    "feature/eventbudget/src/androidMain/res/values/strings.xml": {
+      "concerns": [
+        "Thai and Burmese wording for the new strings is not checked by a native speaker."
+      ]
+    },
+    "feature/eventbudget/src/commonMain/kotlin/com/arduia/expense/feature/eventbudget/EventBudgetUseCases.kt": {},
+    "feature/eventbudget/src/commonTest/kotlin/com/arduia/expense/feature/eventbudget/EventBudgetUseCasesTest.kt": {}
+  },
+  "impact": [
+    "US-EVT-5 Scenario 3 and US-EVT-4 wording updated: the 24h window allows edits but no new links.",
+    "Resource keys events_filter_past / event_add_tagged / event_add_expense replaced in en, th and my; nothing outside feature:eventbudget uses them."
+  ],
+  "screens": {
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.event_list*.png": {
+      "screen": "Events list",
+      "description": "Filter chip \"Past\" is now \"Closed\"."
+    },
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.event_create.png": {
+      "screen": "Events list (create sheet)",
+      "description": "List behind the create sheet shows the \"Closed\" filter chip."
+    },
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.edge_event_errors.png": {
+      "screen": "Events list (create errors)",
+      "description": "List behind the error sheet shows the \"Closed\" filter chip."
+    },
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.event_detail*.png": {
+      "screen": "Event detail",
+      "description": "Header action \"Add tagged\" is now \"+ Add Expense\"."
+    },
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.edge_event_no_linked.png": {
+      "screen": "Event detail",
+      "description": "Header action reads \"+ Add Expense\" on an active event with no expenses."
+    },
+    "app/src/test/screenshots/*EventBudgetScreenshotTest.edge_event_closed.png": {
+      "screen": "Event detail (closed)",
+      "description": "No bottom \"Add expense\" button; \"No expenses were linked\" note."
+    },
+    "app/src/test/screenshots/*TabScreensStressScreenshotTest.events_*.png": {
+      "screen": "Events list (stress)",
+      "description": "Large-font and landscape renders show the \"Closed\" chip."
+    },
+    "app/src/test/screenshots/*TabScreensStressScreenshotTest.event_detail_short_font*.png": {
+      "screen": "Event detail (stress)",
+      "description": "New 130% and 200% font renders of the active event detail."
+    }
+  }
+}

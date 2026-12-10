@@ -11,7 +11,6 @@ import com.arduia.expense.domain.EventStatus
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.feature.eventbudget.canAddExpenseToEvent
 import com.arduia.expense.feature.eventbudget.ArchiveEventUseCase
 import com.arduia.expense.feature.eventbudget.CloseEventUseCase
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
@@ -19,6 +18,7 @@ import com.arduia.expense.feature.eventbudget.CreateEventUseCase
 import com.arduia.expense.feature.eventbudget.DeleteEventUseCase
 import com.arduia.expense.feature.eventbudget.R
 import com.arduia.expense.feature.eventbudget.UpdateEventUseCase
+import com.arduia.expense.feature.eventbudget.canAddExpenseToEvent
 import com.arduia.expense.feature.eventbudget.ui.EventsFlow
 import com.arduia.expense.feature.eventbudget.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventDetailUiState
