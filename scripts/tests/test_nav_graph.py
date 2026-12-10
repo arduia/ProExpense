@@ -74,5 +74,29 @@ class ValidationTest(unittest.TestCase):
         self.assertNotIn("<script>", ng.render(load(data)))
 
 
+class EmbedTest(unittest.TestCase):
+    DOC = "# Audit\n\n<!-- nav-graph\n" + json.dumps(SPEC) + "\n-->\n\nafter\n"
+
+    def test_embed_draws_the_svg_right_after_the_spec_comment(self):
+        out = ng.embed(self.DOC)
+        self.assertIn("<!-- nav-graph:begin -->\n<svg", out)
+        self.assertLess(out.index("-->"), out.index("<svg"))
+        self.assertTrue(out.rstrip().endswith("after"))
+        self.assertNotIn("\n\n", out[out.index("<svg"):out.index("nav-graph:end")])
+
+    def test_embed_is_idempotent_and_replaces_the_old_drawing(self):
+        once = ng.embed(self.DOC)
+        self.assertEqual(ng.embed(once), once)
+        edited = once.replace('"title": "A"', '"title": "Renamed"')
+        self.assertIn("Renamed", ng.embed(edited))
+        self.assertEqual(ng.embed(edited).count("nav-graph:begin"), 1)
+
+    def test_embed_needs_a_valid_spec_comment(self):
+        with self.assertRaises(SystemExit):
+            ng.embed("# no spec here")
+        with self.assertRaises(SystemExit):
+            ng.embed("<!-- nav-graph\n{not json}\n-->")
+
+
 if __name__ == "__main__":
     unittest.main()

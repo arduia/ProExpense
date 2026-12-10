@@ -18,9 +18,189 @@ stage 2 and presented again.*
 lead — read before the designs, so every design below is seen in its place. Scope: the screens this
 change creates or updates, plus the screens one step away.*
 
-![Screen navigation graph](design/navigation-graph.svg)
+<!-- nav-graph
+{
+  "title": "Shared costs — screen navigation",
+  "screens": [
+    {
+      "id": "home",
+      "title": "Home\n(Quick access, recent list)",
+      "status": "context",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "journal",
+      "title": "Journal\n(record detail)",
+      "status": "context",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "history",
+      "title": "Shared costs history",
+      "status": "updated",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "archived",
+      "title": "Archived shared costs",
+      "status": "new",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "input",
+      "title": "Split input",
+      "status": "context",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "summary",
+      "title": "Split summary",
+      "status": "updated",
+      "col": 2,
+      "row": 1
+    }
+  ],
+  "popups": [
+    {
+      "id": "actions",
+      "title": "Split actions",
+      "kind": "sheet",
+      "status": "updated",
+      "parent": "summary"
+    },
+    {
+      "id": "archivedActions",
+      "title": "Archived actions",
+      "kind": "sheet",
+      "status": "new",
+      "parent": "summary"
+    },
+    {
+      "id": "deleteDlg",
+      "title": "Delete forever?",
+      "kind": "dialog",
+      "status": "new",
+      "parent": "summary"
+    }
+  ],
+  "edges": [
+    {
+      "from": "home",
+      "to": "history",
+      "label": "1 · Quick access: Shared"
+    },
+    {
+      "from": "home",
+      "to": "input",
+      "label": "2 · New split"
+    },
+    {
+      "from": "journal",
+      "to": "summary",
+      "label": "3 · Tap the split link"
+    },
+    {
+      "from": "history",
+      "to": "archived",
+      "label": "4 · Archived (n)"
+    },
+    {
+      "from": "archived",
+      "to": "summary",
+      "label": "5 · Tap an archived split"
+    },
+    {
+      "from": "summary",
+      "to": "actions",
+      "label": "6 · More"
+    },
+    {
+      "from": "summary",
+      "to": "archivedActions",
+      "label": "6 · More (archived)"
+    },
+    {
+      "from": "archivedActions",
+      "to": "deleteDlg",
+      "label": "7 · Delete forever"
+    }
+  ]
+}
+-->
+<!-- nav-graph:begin -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 958 854" width="958" height="854" style="max-width:100%;height:auto" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Shared costs — screen navigation">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+<rect width="958" height="854" fill="#ffffff"/>
+<text x="36" y="28" font-size="16" font-weight="700" fill="#0f172a">Shared costs — screen navigation</text>
+<rect x="36" y="48" width="14" height="22" rx="3" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/><text x="56" y="63" font-size="12" fill="#334155">Updated</text>
+<rect x="127" y="48" width="14" height="22" rx="3" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/><text x="147" y="63" font-size="12" fill="#334155">New</text>
+<rect x="190" y="48" width="14" height="22" rx="3" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/><text x="210" y="63" font-size="12" fill="#334155">Removed</text>
+<rect x="281" y="48" width="14" height="22" rx="3" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/><text x="301" y="63" font-size="12" fill="#334155">Unchanged (context)</text>
+<rect x="456" y="56" width="30" height="12" rx="3" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/><text x="492" y="65" font-size="12" fill="#334155">Sheet / dialog (below the screen that opens it)</text>
+<path d="M168.0 195.0 C243.0 195.0 243.0 195.0 318.0 195.0" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="188.7" y="178.0" width="108.6" height="34" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="243.0" y="192.0" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="243.0" dy="0.0">1 · Quick access:</tspan><tspan x="243.0" dy="13.8">Shared</tspan></text>
+<path d="M102.0 300.0 C102.0 328.0 102.0 328.0 102.0 356.0" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="112.1" y="318.5" width="85.39999999999999" height="19" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="154.8" y="332.5" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="154.8" dy="0.0">2 · New split</tspan></text>
+<path d="M450.0 461.0 C525.0 461.0 525.0 461.0 600.0 461.0" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="456.2" y="451.5" width="137.6" height="19" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="525.0" y="465.5" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="525.0" dy="0.0">3 · Tap the split link</tspan></text>
+<path d="M450.0 195.0 C525.0 195.0 525.0 195.0 600.0 195.0" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="473.6" y="185.5" width="102.8" height="19" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="525.0" y="199.5" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="525.0" dy="0.0">4 · Archived (n)</tspan></text>
+<path d="M666.0 300.0 C666.0 328.0 666.0 328.0 666.0 356.0" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="691.1" y="311.0" width="120.2" height="34" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="751.2" y="325.0" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="751.2" dy="0.0">5 · Tap an archived</tspan><tspan x="751.2" dy="13.8">split</tspan></text>
+<path d="M732.0 426.0 H768.0 V621.0 H733.0" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="808.0" y="625.0" text-anchor="start" font-size="11" font-weight="500" fill="#334155"><tspan x="808.0" dy="0.0">6 · More</tspan></text>
+<path d="M732.0 496.0 H782.0 V705.0 H733.0" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="808.0" y="709.0" text-anchor="start" font-size="11" font-weight="500" fill="#334155"><tspan x="808.0" dy="0.0">6 · More</tspan><tspan x="808.0" dy="13.8">(archived)</tspan></text>
+<path d="M666.0 734.0 C666.0 747.0 666.0 747.0 666.0 760.0" fill="none" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="679.6" y="737.5" width="114.39999999999999" height="19" rx="4" fill="#ffffff" fill-opacity="0.92"/>
+<text x="736.8" y="751.5" text-anchor="middle" font-size="11" font-weight="500" fill="#334155"><tspan x="736.8" dy="0.0">7 · Delete forever</tspan></text>
+<rect x="36.0" y="90.0" width="132" height="210" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+<rect x="46.0" y="100.0" width="112" height="6" rx="3" fill="#94a3b8" fill-opacity="0.25"/>
+<text x="102.0" y="134.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="102.0" dy="0.0">Home</tspan><tspan x="102.0" dy="17.5">(Quick access,</tspan><tspan x="102.0" dy="17.5">recent list)</tspan></text>
+<rect x="318.0" y="356.0" width="132" height="210" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+<rect x="328.0" y="366.0" width="112" height="6" rx="3" fill="#94a3b8" fill-opacity="0.25"/>
+<text x="384.0" y="400.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="384.0" dy="0.0">Journal</tspan><tspan x="384.0" dy="17.5">(record detail)</tspan></text>
+<rect x="318.0" y="90.0" width="132" height="210" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="328.0" y="100.0" width="112" height="6" rx="3" fill="#1d4ed8" fill-opacity="0.25"/>
+<text x="384.0" y="134.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="384.0" dy="0.0">Shared costs</tspan><tspan x="384.0" dy="17.5">history</tspan></text>
+<text x="384.0" y="288.0" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">UPDATED</text>
+<rect x="600.0" y="90.0" width="132" height="210" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<rect x="610.0" y="100.0" width="112" height="6" rx="3" fill="#15803d" fill-opacity="0.25"/>
+<text x="666.0" y="134.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="666.0" dy="0.0">Archived shared</tspan><tspan x="666.0" dy="17.5">costs</tspan></text>
+<text x="666.0" y="288.0" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">NEW</text>
+<rect x="36.0" y="356.0" width="132" height="210" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+<rect x="46.0" y="366.0" width="112" height="6" rx="3" fill="#94a3b8" fill-opacity="0.25"/>
+<text x="102.0" y="400.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="102.0" dy="0.0">Split input</tspan></text>
+<rect x="600.0" y="356.0" width="132" height="210" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<rect x="610.0" y="366.0" width="112" height="6" rx="3" fill="#1d4ed8" fill-opacity="0.25"/>
+<text x="666.0" y="400.0" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a"><tspan x="666.0" dy="0.0">Split summary</tspan></text>
+<text x="666.0" y="554.0" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">UPDATED</text>
+<rect x="600.0" y="592.0" width="132" height="58" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="666.0" y="607.0" text-anchor="middle" font-size="10" fill="#9a3412">SHEET</text>
+<text x="666.0" y="624.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a"><tspan x="666.0" dy="0.0">Split actions</tspan></text>
+<text x="666.0" y="638.0" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">UPDATED</text>
+<rect x="600.0" y="676.0" width="132" height="58" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="666.0" y="691.0" text-anchor="middle" font-size="10" fill="#9a3412">SHEET</text>
+<text x="666.0" y="708.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a"><tspan x="666.0" dy="0.0">Archived actions</tspan></text>
+<text x="666.0" y="722.0" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">NEW</text>
+<rect x="612.0" y="760.0" width="108" height="58" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="666.0" y="775.0" text-anchor="middle" font-size="10" fill="#9a3412">DIALOG</text>
+<text x="666.0" y="792.0" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a"><tspan x="666.0" dy="0.0">Delete forever?</tspan></text>
+<text x="666.0" y="806.0" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">NEW</text>
+</svg>
+<!-- nav-graph:end -->
 
-*Screens are tall rectangles, sheets and dialogs short ones below the screen that opens them; blue = updated, green = new, grey = unchanged context; dashed arrows open a sheet or dialog. Arrow numbers match the table rows. Generated from `design/navigation-graph.json` with `scripts/nav-graph.py`.*
+*Screens are tall rectangles, sheets and dialogs short ones below the screen that opens them; blue = updated, green = new, grey = unchanged context; dashed arrows open a sheet or dialog. Arrow numbers match the table rows. The drawing is generated into this document from the spec comment above with `python3 scripts/nav-graph.py --embed audit-stage-3-design.md`.*
 
 | # | From | Trigger | To | Kind | Back / dismiss goes to | Changed here |
 |---|------|---------|----|------|------------------------|--------------|

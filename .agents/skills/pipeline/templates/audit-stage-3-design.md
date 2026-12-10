@@ -17,14 +17,57 @@ memory. Scope: every screen, dialog and sheet this change creates, updates or re
 **one step away** that open it or that it opens (entry points, destinations, the PIN lock). Not the
 whole app. "No navigation impact" when no screen is added or reached differently.*
 
-![Screen navigation graph](design/navigation-graph.svg)
+<!-- nav-graph
+{
+  "title": "<Feature> — screen navigation",
+  "screens": [
+    {
+      "id": "entry",
+      "title": "<Entry screen>",
+      "status": "context",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "screen",
+      "title": "<Screen>",
+      "status": "updated",
+      "col": 1,
+      "row": 0
+    }
+  ],
+  "popups": [
+    {
+      "id": "sheet",
+      "title": "<Sheet or dialog>",
+      "kind": "sheet",
+      "status": "new",
+      "parent": "screen"
+    }
+  ],
+  "edges": [
+    {
+      "from": "entry",
+      "to": "screen",
+      "label": "1 · <trigger>"
+    },
+    {
+      "from": "screen",
+      "to": "sheet",
+      "label": "2 · <trigger>"
+    }
+  ]
+}
+-->
 
-*Drawn with `python3 scripts/nav-graph.py design/navigation-graph.json` from a small JSON spec kept
-beside the audit (format in the script's header): **screens are tall, phone-shaped rectangles on a
-column/row grid; sheets and dialogs are short rectangles stacked directly below the screen that opens
-them**, so positions line up. Colour = change (blue updated, green new, red dashed removed, grey
-unchanged context); dashed arrows open a sheet or dialog. Number each arrow like its table row below.
-Draw back arrows only where back does not simply return to the opener.*
+*The graph lives **in this document**: fill the `nav-graph` comment above (invisible in the review page;
+format in the header of `scripts/nav-graph.py`), then run
+`python3 scripts/nav-graph.py --embed audit-stage-3-design.md` — it draws the SVG right below the
+comment and rewrites it on every run. **Screens are tall, phone-shaped rectangles on a column/row
+grid; sheets and dialogs are short rectangles stacked directly below the screen that opens them**, so
+positions line up. Colour = change (blue updated, green new, red dashed removed, grey unchanged
+context); dashed arrows open a sheet or dialog. Number each arrow like its table row below. Draw back
+arrows only where back does not simply return to the opener.*
 
 | # | From | Trigger | To | Kind | Back / dismiss goes to | Changed here |
 |---|------|---------|----|------|------------------------|--------------|

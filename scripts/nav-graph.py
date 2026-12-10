@@ -1,12 +1,23 @@
 #!/usr/bin/env python3
 """
-Screen navigation graph — draw the UI/UX Design Audit's graph (pipeline stage 3) as an SVG.
+Screen navigation graph — draw the UI/UX Design Audit's graph (pipeline stage 3) as an SVG
+**inside the audit document itself**, so the audit stays one file.
 
 Screens are tall, phone-shaped rectangles on a grid; popups (bottom sheets, dialogs) are short
 rectangles stacked directly below the screen they open from, so every position is aligned by column
-and row. The audit embeds the result with ![Screen navigation graph](design/navigation-graph.svg).
+and row.
 
-Spec (JSON, kept beside the audit in the session folder, e.g. design/navigation-graph.json):
+In the audit (`audit-stage-3-design.md`) the spec lives in an HTML comment — invisible in the review
+page — and the script writes the drawing right after it, between two marker comments:
+
+    <!-- nav-graph
+    { ...spec... }
+    -->
+    <!-- nav-graph:begin -->
+    <svg ...>   <- generated; rewritten on every run
+    <!-- nav-graph:end -->
+
+Spec format (JSON):
 
     {
       "title": "Shared costs",                      // optional
@@ -20,11 +31,13 @@ col/row place a screen on the grid (0-based, left to right, top to bottom); popu
 column and stack below it in the order listed. An edge may start or end on a popup.
 
 Usage:
-    python3 scripts/nav-graph.py SPEC.json [-o OUT.svg]      # default OUT: SPEC with .svg
+    python3 scripts/nav-graph.py --embed AUDIT.md             # draw the spec comment into the audit
+    python3 scripts/nav-graph.py SPEC.json [-o OUT.svg]       # stand-alone SVG file
 """
 
 import argparse
 import json
+import re
 import sys
 from html import escape
 from pathlib import Path
@@ -46,11 +59,18 @@ def fail(message):
     sys.exit(f"nav-graph: {message}")
 
 
+SPEC_RE = re.compile(r"<!--\s*nav-graph\s*\n(.*?)-->", re.S)
+BLOCK_RE = re.compile(r"<!-- nav-graph:begin -->.*?<!-- nav-graph:end -->", re.S)
+
+
 def load(path):
     try:
-        spec = json.loads(Path(path).read_text(encoding="utf-8"))
+        return validate(json.loads(Path(path).read_text(encoding="utf-8")), path)
     except (OSError, ValueError) as error:
         fail(f"cannot read {path}: {error}")
+
+
+def validate(spec, path="spec"):
     ids = set()
     for kind in ("screens", "popups"):
         for item in spec.get(kind) or []:
@@ -81,6 +101,23 @@ def load(path):
             if e.get(end) not in ids:
                 fail(f"edge {e}: '{e.get(end)}' is not a screen or popup id")
     return spec
+
+
+def embed(text):
+    """Return the audit text with the drawing (re)generated right after its nav-graph spec comment."""
+    found = SPEC_RE.search(text)
+    if not found:
+        fail("no <!-- nav-graph { ...spec... } --> comment found in the document")
+    try:
+        spec = validate(json.loads(found.group(1)), "nav-graph comment")
+    except ValueError as error:
+        fail(f"the nav-graph comment is not valid JSON: {error}")
+    block = "<!-- nav-graph:begin -->\n" + render(spec).rstrip("\n") + "\n<!-- nav-graph:end -->"
+    rest = text[found.end():]
+    if rest.lstrip("\n").startswith("<!-- nav-graph:begin -->"):
+        rest = BLOCK_RE.sub(lambda _: block, rest, count=1)
+        return text[: found.end()] + rest
+    return text[: found.end()] + "\n" + block + rest
 
 
 def layout(spec):
@@ -179,7 +216,7 @@ def render(spec):
     geometry = edge_geometry(nodes, spec.get("edges") or [])
     width = max(n["x"] + n["w"] for n in nodes.values()) + MARGIN + (190 if any(n["popup"] for n in nodes.values()) else 0)
     height = max(n["y"] + n["h"] for n in nodes.values()) + MARGIN
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" height="{height:.0f}" '
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" height="{height:.0f}" style="max-width:100%;height:auto" '
            f'font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="{escape(spec.get("title") or "Screen navigation graph")}">',
            '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
            '<path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>',
@@ -239,9 +276,15 @@ def render(spec):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("spec")
+    ap.add_argument("spec", help="spec .json file, or with --embed the audit .md")
     ap.add_argument("-o", "--out")
+    ap.add_argument("--embed", action="store_true", help="draw the graph inside the audit document")
     args = ap.parse_args()
+    if args.embed:
+        path = Path(args.spec)
+        path.write_text(embed(path.read_text(encoding="utf-8")), encoding="utf-8")
+        print(f"nav-graph: embedded the graph in {path}")
+        return
     svg = render(load(args.spec))
     out = Path(args.out) if args.out else Path(args.spec).with_suffix(".svg")
     out.write_text(svg, encoding="utf-8")

@@ -1,9 +1,9 @@
 {
   "title": "PR report: requirement → scenario → test mapping; UI/UX audit: screen navigation graph",
-  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (SVG from the new scripts/nav-graph.py: screens as tall rectangles, sheets and dialogs as short ones below their screen; plus an edge table), with a filled-in sample audit document.",
+  "summary": "The Test cases tab lists the requirements the PR adds or updates, mapped requirement → scenario → a one-line summary of what the related tests verify, with a coverage verdict. The pipeline's UI/UX Design Audit template now opens with a screen navigation graph (SVG drawn inside the audit document by the new scripts/nav-graph.py --embed: screens as tall rectangles, sheets and dialogs as short ones below their screen; plus an edge table), with a filled-in sample audit document.",
   "impact": [
     "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged.",
-    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the graph is an image in the session design folder, copied by the pipeline review page like the mockups."
+    "Pipeline runs (stage 3) must now include the navigation graph in audit-stage-3-design.md; the graph is inline SVG inside audit-stage-3-design.md, so the audit stays one file and the review page needs no extra image."
   ],
   "security": {
     "pin-lock": {
@@ -101,11 +101,12 @@
       {
         "id": "REQ-NAV-1 / Spec",
         "scenario": "Graph spec is validated and safe",
-        "verifies": "A valid spec renders an SVG; duplicate ids, shared cells, unknown parents or edge ends are rejected; markup in titles is escaped.",
+        "verifies": "A valid spec renders an SVG, bad specs are rejected, and the drawing is embedded in the audit, replaced on re-run, never duplicated.",
         "tests": [
           "nav_graph ValidationTest.test_valid_spec_loads_and_renders_svg",
           "nav_graph ValidationTest.test_bad_specs_fail",
-          "nav_graph ValidationTest.test_markup_in_titles_is_escaped"
+          "nav_graph ValidationTest.test_markup_in_titles_is_escaped",
+          "nav_graph EmbedTest (3 tests)"
         ],
         "status": "pass"
       }
@@ -131,7 +132,6 @@
       "critical": true,
       "review": "Check the layout rules (grid, popups stacked below their screen), input validation and that the output stays a plain SVG the review page can embed."
     },
-    ".agents/skills/pipeline/examples/design/*": {},
     "scripts/tests/test_nav_graph.py": {}
   }
 }
