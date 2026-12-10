@@ -449,4 +449,19 @@ class ActiveEventCountTest {
 
         assertEquals(0, activeEventCount(events))
     }
+
+    @Test
+    fun activeEventAllowsAddingExpenses() {
+        assertTrue(canAddExpenseToEvent(EventStatus.ACTIVE))
+    }
+
+    @Test
+    fun closedEventNeverAllowsAddingExpenses() {
+        assertFalse(canAddExpenseToEvent(EventStatus.CLOSED))
+    }
+
+    @Test
+    fun archivedEventNeverAllowsAddingExpenses() {
+        assertFalse(canAddExpenseToEvent(EventStatus.ARCHIVED))
+    }
 }

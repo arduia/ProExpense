@@ -314,7 +314,7 @@ private fun detailStateFor(
                 progress = 0f,
                 tone = EventBudgetTone.OnTrack,
             ),
-        showAddTagged = true,
+        showAddExpense = true,
     )
 }
 

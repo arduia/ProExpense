@@ -11,6 +11,7 @@ import com.arduia.expense.domain.EventStatus
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.feature.eventbudget.canAddExpenseToEvent
 import com.arduia.expense.feature.eventbudget.ArchiveEventUseCase
 import com.arduia.expense.feature.eventbudget.CloseEventUseCase
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
@@ -320,9 +321,7 @@ private fun Event.toDetailState(
             ),
         linkedCount = linkedExpenses.size,
         linkedExpenses = linkedExpenses,
-        // Active and the 24h grace-period window both still allow new links (US-EVT-5); only
-        // past the grace period is a closed event truly locked.
-        showAddTagged = !isReadOnly,
+        showAddExpense = canAddExpenseToEvent(status),
         readOnly = isReadOnly,
         isClosed = isClosed,
     )

@@ -23,7 +23,7 @@ data class EventDetailUiState(
     val summary: EventBudgetSummaryState,
     val linkedCount: Int = 0,
     val linkedExpenses: List<EventLinkedExpenseUi> = emptyList(),
-    val showAddTagged: Boolean = false,
+    val showAddExpense: Boolean = false,
     val readOnly: Boolean = false,
     val isClosed: Boolean = false,
 )
@@ -132,7 +132,7 @@ val previewEventDetail =
             ),
         linkedCount = 5,
         linkedExpenses = previewBaliLinkedExpenses,
-        showAddTagged = true,
+        showAddExpense = true,
     )
 
 val previewEventDetailWarn =
@@ -178,7 +178,7 @@ val previewEventDetailNoLinked =
             ),
         linkedCount = 0,
         linkedExpenses = emptyList(),
-        showAddTagged = true,
+        showAddExpense = true,
     )
 
 val previewEventDetailClosed =

@@ -38,8 +38,8 @@
 <string name="event_budget_positive_error">งบประมาณต้องมากกว่า $0</string>
 <string name="event_currency_usd">USD</string>
 <string name="event_linked_expenses_count">รายจ่ายที่เชื่อมโยง · %1$d</string>
-<string name="event_add_tagged">เพิ่มที่แท็กไว้</string>
-<string name="event_add_expense">เพิ่มรายจ่าย</string>
+<string name="event_add_expense_action">เพิ่มรายจ่าย</string>
+    <string name="event_closed_no_linked">ไม่มีรายจ่ายที่เชื่อมไว้</string>
 <string name="event_readonly_notice">อ่านอย่างเดียว — ระยะเวลาแก้ไข 24 ชั่วโมงผ่านไปแล้ว ไม่สามารถเชื่อมโยงรายจ่ายใหม่ได้</string>
 <string name="event_status_active">ใช้งานอยู่</string>
 <string name="event_status_closed">ปิดแล้ว</string>
@@ -55,7 +55,7 @@
     <string name="event_card_over">เกิน %1$s</string>
     <string name="event_card_closed">%1$s · ปิดแล้ว</string>
     <string name="events_filter_active">กำลังใช้</string>
-    <string name="events_filter_past">ที่ผ่านมา</string>
+    <string name="events_filter_closed">ปิดแล้ว</string>
     <string name="events_filter_all">ทั้งหมด</string>
     <string name="events_new_event">อีเวนต์ใหม่</string>
     <string name="event_ring_final">สรุป</string>

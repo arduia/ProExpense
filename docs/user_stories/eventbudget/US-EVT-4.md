@@ -67,7 +67,7 @@ automatically pre-tagged to this event.
 
 **Then**
 
-* All `@`-tagged entries are listed, plus an Add-expense shortcut that pre-tags this event.
+* All `@`-tagged entries are listed, plus a **+ Add Expense** shortcut that pre-tags this event (active events only).
 
 ### Scenario 3 — Live recalculation
 

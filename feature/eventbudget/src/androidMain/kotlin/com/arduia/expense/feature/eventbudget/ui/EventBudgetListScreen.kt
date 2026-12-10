@@ -70,7 +70,7 @@ fun EventBudgetListScreen(
     val shown =
         when (filter) {
             EventListFilter.Active -> events.filterNot { it.isClosed }
-            EventListFilter.Past -> events.filter { it.isClosed }
+            EventListFilter.Closed -> events.filter { it.isClosed }
             EventListFilter.All -> events
         }
 
@@ -164,7 +164,7 @@ private enum class EventListFilter(
     val labelRes: Int,
 ) {
     Active(R.string.events_filter_active),
-    Past(R.string.events_filter_past),
+    Closed(R.string.events_filter_closed),
     All(R.string.events_filter_all),
 }
 

@@ -36,9 +36,6 @@ import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailNoLin
 import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailWarn
 import com.arduia.expense.ui.design.EventBudgetSummaryCard
 import com.arduia.expense.ui.design.LogCategoryBadge
-import com.arduia.expense.ui.design.ProButton
-import com.arduia.expense.ui.design.ProButtonSize
-import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProIcon
@@ -115,15 +112,15 @@ fun EventDetailScreen(
                 }
             }
 
-            if (state.linkedExpenses.isNotEmpty() || state.showAddTagged) {
+            if (state.linkedExpenses.isNotEmpty() || state.showAddExpense) {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
                     ProSectionHeader(
                         label = stringResource(R.string.event_linked_expenses_count, state.linkedCount),
                         trailing =
-                            if (state.showAddTagged) {
+                            if (state.showAddExpense) {
                                 {
                                     ProTextAction(
-                                        text = stringResource(R.string.event_add_tagged),
+                                        text = stringResource(R.string.event_add_expense_action),
                                         onClick = onAddTagged,
                                         style = typography.bodyMedium,
                                         color = colors.primaryText,
@@ -148,22 +145,13 @@ fun EventDetailScreen(
                         )
                     }
                 }
+            } else if (state.isClosed) {
+                Text(
+                    text = stringResource(R.string.event_closed_no_linked),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
             }
-        }
-
-        if (state.readOnly) {
-            ProButton(
-                text = stringResource(R.string.event_add_expense),
-                onClick = {},
-                variant = ProButtonVariant.Secondary,
-                size = ProButtonSize.Lg,
-                enabled = false,
-                fillMaxWidth = true,
-                modifier =
-                    Modifier
-                        .padding(horizontal = dimens.screenPadding)
-                        .padding(bottom = dimens.space18),
-            )
         }
     }
 }

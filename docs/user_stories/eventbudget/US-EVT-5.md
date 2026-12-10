@@ -81,7 +81,7 @@ action, with a short grace period after closing where the event stays editable b
 
 **Then**
 
-* Active is fully editable/linkable; Closed < 24h is archived but still editable (grace period); Closed > 24h is read-only (fields locked, no edits, no new links).
+* Active is fully editable/linkable; Closed < 24h is archived but still editable (grace period) with **no new links** — the **+ Add Expense** action is hidden on every closed event (REQ-EVT-1 R16); Closed > 24h is read-only (fields locked, no edits, no new links).
 
 ---
 
