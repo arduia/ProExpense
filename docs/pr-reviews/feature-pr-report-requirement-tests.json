@@ -1,9 +1,8 @@
 {
   "title": "PR report: show the requirement → scenario → test relationship",
-  "summary": "The Test cases tab and workbook now open with a coverage matrix: each requirement the PR touches, its scenarios, their tests and a covered / partial / uncovered / failing verdict (worst first). Notes may declare the requirements a change should prove under tests.requirements, so a requirement with no test shows as uncovered instead of being absent; without the list the matrix is derived from the scenario ids, so existing notes keep building.",
+  "summary": "Test cases tab now opens with a pie chart of overall test coverage and a table of the requirements this PR adds or updates, each with its test-case count and case names.",
   "impact": [
-    "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged.",
-    "The workbook gains a Requirements sheet after Test cases."
+    "Every agent following AGENTS.md Step 7.2 (Claude Code, Cursor) can now declare tests.requirements in the PR notes; older notes files still validate unchanged."
   ],
   "security": {
     "pin-lock": {
@@ -36,7 +35,8 @@
       {
         "id": "REQ-PRR-1",
         "title": "PR report relates requirements to their test cases",
-        "source": "AGENTS.md Step 7.2"
+        "source": "AGENTS.md Step 7.2",
+        "change": "added"
       }
     ],
     "scenarios": [

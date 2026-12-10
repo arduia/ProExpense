@@ -32,7 +32,7 @@ docs/pr-reviews/<branch-slug>.json:
       },
       "tests": {
         "requirements": [
-          {"id": "US-NOTIF-1", "title": "Open notifications from the Home bell",
+          {"id": "US-NOTIF-1", "title": "Open notifications from the Home bell", "change": "added",
            "source": "docs/user_stories/notifications/US-NOTIF-1.md"}
         ],
         "scenarios": [
@@ -106,7 +106,8 @@ CHECKLIST_RISK_SEVERITY = "medium"
 SCENARIO_STATUSES = {"fail": "❌ Fail", "gap": "⚠️ No test", "not-run": "⏸ Not run", "pass": "✅ Pass"}
 SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
 TEST_HEADERS = ["#", "Requirement", "Scenario", "What the tests prove", "Tests", "Outcome"]
-REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Scenarios", "Pass", "Needs attention", "Tests", "Coverage"]
+REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Change", "Test cases", "Case names", "Coverage"]
+REQUIREMENT_CHANGES = {"added": "Added", "updated": "Updated"}
 COVERAGE = {"failing": "❌ Failing", "uncovered": "⚠️ Uncovered", "partial": "⏸ Partial", "covered": "✅ Covered"}
 FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
 FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
@@ -211,6 +212,8 @@ def validate_requirements(requirements, scenarios):
         for field in ("id", "title"):
             if not is_text(r.get(field)):
                 problems.append(f"requirement {i} needs a non-empty '{field}'")
+        if r.get("change") is not None and r["change"] not in REQUIREMENT_CHANGES:
+            problems.append(f"requirement {i}: 'change' must be one of {', '.join(REQUIREMENT_CHANGES)}")
         if r.get("source") is not None and not is_text(r["source"]):
             problems.append(f"requirement {i}: 'source' must be text (a story or PRD path) or left out")
         if is_text(r.get("id")):
@@ -588,6 +591,7 @@ def requirement_rows(tests):
                 "id": rid,
                 "title": (declared[rid].get("title") or "").strip(),
                 "source": (declared[rid].get("source") or "").strip(),
+                "change": REQUIREMENT_CHANGES.get(declared[rid].get("change"), "Updated"),
                 "scenarios": own,
                 "counts": counts,
                 "tests": names,
@@ -608,6 +612,11 @@ def requirement_summary(tests):
         return ""
     parts = [f"{sum(1 for r in rows if r['coverage'] == k)} {k}" for k in COVERAGE if any(r["coverage"] == k for r in rows)]
     return f"{len(rows)} — " + ", ".join(parts)
+
+
+def status_totals(tests):
+    scenarios = tests.get("scenarios") or []
+    return [(k, sum(1 for s in scenarios if s["status"] == k)) for k in SCENARIO_STATUSES if any(s["status"] == k for s in scenarios)]
 
 
 def attention_count(row):
@@ -754,12 +763,12 @@ def build_workbook(meta, notes, files, mapping, out_path):
 
     # Sheet — Requirements: requirement -> scenarios -> tests coverage matrix
     rs = wb.create_sheet("Requirements")
-    header_row(rs, 1, REQUIREMENT_HEADERS, [5, 24, 44, 11, 7, 16, 60, 16])
+    header_row(rs, 1, REQUIREMENT_HEADERS, [5, 20, 44, 11, 11, 60, 16])
     reqs = requirement_rows(notes["tests"]) if scenarios else []
     if not reqs:
         rs.cell(row=2, column=2, value="No requirements: this PR has no test scenarios.")
     for i, r in enumerate(reqs, start=1):
-        values = [i, r["id"], r["title"], len(r["scenarios"]), r["counts"]["pass"], attention_count(r), "\n".join(r["tests"]), COVERAGE[r["coverage"]]]
+        values = [i, r["id"], r["title"], r["change"], len(r["scenarios"]), "\n".join(x["scenario"].strip() for x in r["scenarios"]), COVERAGE[r["coverage"]]]
         for col, value in enumerate(values, start=1):
             cell = rs.cell(row=i + 1, column=col, value=value)
             cell.alignment = wrap
@@ -770,6 +779,24 @@ def build_workbook(meta, notes, files, mapping, out_path):
                 cell.fill = amber_fill
             elif i % 2 == 0:
                 cell.fill = alt_fill
+    totals = status_totals(notes["tests"])
+    if totals:
+        from openpyxl.chart import PieChart, Reference
+        from openpyxl.chart.label import DataLabelList
+        rs.cell(row=1, column=9, value="Outcome").font = Font(bold=True)
+        rs.cell(row=1, column=10, value="Test cases").font = Font(bold=True)
+        for j, (k, n) in enumerate(totals, start=2):
+            rs.cell(row=j, column=9, value=SCENARIO_STATUSES[k])
+            rs.cell(row=j, column=10, value=n)
+        rs.column_dimensions["I"].width = 14
+        chart = PieChart()
+        chart.title = "Test coverage"
+        chart.add_data(Reference(rs, min_col=10, min_row=1, max_row=len(totals) + 1), titles_from_data=True)
+        chart.set_categories(Reference(rs, min_col=9, min_row=2, max_row=len(totals) + 1))
+        chart.dataLabels = DataLabelList()
+        chart.dataLabels.showPercent = True
+        chart.height, chart.width = 7.5, 11
+        rs.add_chart(chart, "I8")
     rs.freeze_panes = "C2"
     rs.auto_filter.ref = f"A1:{get_column_letter(len(REQUIREMENT_HEADERS))}{max(len(reqs), 1) + 1}"
 
@@ -938,6 +965,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   tbody tr:nth-child(even) td { background: var(--alt); }
   tbody tr.red td { background: var(--red); }
   tbody tr.amber td { background: var(--amber); }
+  .pie-box { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 12px 0 16px; }
+  .pie-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .pie-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
   td.req { font-weight: 600; }
   td.req small { display: block; font-weight: 400; color: var(--muted); }
   td.path, td.tests { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
@@ -991,11 +1021,12 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <h2>Needs attention</h2>
     <ul class="cards" id="attention"></ul>
     <section id="requirements-section" hidden>
-      <h2>Requirements → scenarios → tests</h2>
+      <h2>Requirements added or updated</h2>
       <p class="counts" id="requirement-counts"></p>
+      <div class="pie-box"><svg id="pie" viewBox="-60 -60 120 120" width="180" height="180" role="img" aria-label="Test coverage"></svg><ul class="pie-legend" id="pie-legend"></ul></div>
       <div class="table-box">
         <table>
-          <thead><tr><th>#</th><th>Requirement</th><th>Scenarios</th><th>Pass</th><th>Needs attention</th><th>Tests</th><th>Coverage</th></tr></thead>
+          <thead><tr><th>#</th><th>Requirement</th><th>Change</th><th>Test cases</th><th>Case names</th><th>Coverage</th></tr></thead>
           <tbody id="requirements"></tbody>
         </table>
       </div>
@@ -1090,22 +1121,42 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   if (data.requirements.length) {
     document.getElementById("requirements-section").hidden = false;
     document.getElementById("requirement-counts").textContent = data.requirementCounts;
+    var colors = {pass: "#2e7d32", fail: "#c62828", gap: "#f9a825", "not-run": "#90a4ae"};
+    var pie = document.getElementById("pie"), legend = document.getElementById("pie-legend");
+    var total = data.totals.reduce(function (a, t) { return a + t.count; }, 0), angle = -Math.PI / 2;
+    var NS = "http://www.w3.org/2000/svg";
+    data.totals.forEach(function (t) {
+      var share = t.count / total, node;
+      if (share >= 0.9999) {
+        node = document.createElementNS(NS, "circle");
+        node.setAttribute("r", 50);
+      } else {
+        var next = angle + share * 2 * Math.PI;
+        node = document.createElementNS(NS, "path");
+        node.setAttribute("d", "M0 0 L" + 50 * Math.cos(angle) + " " + 50 * Math.sin(angle) + " A50 50 0 " + (share > 0.5 ? 1 : 0) + " 1 " + 50 * Math.cos(next) + " " + 50 * Math.sin(next) + " Z");
+        angle = next;
+      }
+      node.setAttribute("fill", colors[t.status]);
+      node.setAttribute("stroke", "#fff");
+      pie.appendChild(node);
+      var li = el("li");
+      var sw = el("i"); sw.style.background = colors[t.status];
+      li.appendChild(sw);
+      li.appendChild(document.createTextNode(t.label + " — " + t.count + " (" + Math.round(share * 100) + "%)"));
+      legend.appendChild(li);
+    });
     var reqBody = document.getElementById("requirements");
     data.requirements.forEach(function (r, i) {
       var tr = el("tr", null, r.coverage === "failing" ? "red" : (r.coverage === "covered" ? null : "amber"));
       tr.appendChild(el("td", i + 1, "num"));
       var name = el("td", r.id, "req");
       if (r.title) { name.appendChild(el("small", r.title)); }
-      if (r.source) { name.appendChild(el("small", r.source)); }
       tr.appendChild(name);
+      tr.appendChild(el("td", r.change));
+      tr.appendChild(el("td", r.count, "num"));
       var sc = el("td");
-      sc.appendChild(list(r.scenarios));
+      sc.appendChild(list(r.cases));
       tr.appendChild(sc);
-      tr.appendChild(el("td", r.pass, "num"));
-      tr.appendChild(el("td", r.attention, "num"));
-      var rt = el("td", null, "tests");
-      rt.appendChild(list(r.tests));
-      tr.appendChild(rt);
       tr.appendChild(el("td", r.label));
       reqBody.appendChild(tr);
     });
@@ -1325,15 +1376,15 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
                 "id": r["id"],
                 "title": r["title"],
                 "source": r["source"],
-                "scenarios": [f"{x['id'].strip()} — {x['scenario'].strip()} ({SCENARIO_STATUSES[x['status']]})" for x in r["scenarios"]],
-                "pass": r["counts"]["pass"],
-                "attention": attention_count(r),
-                "tests": r["tests"],
+                "change": r["change"],
+                "count": len(r["scenarios"]),
+                "cases": [x["scenario"].strip() for x in r["scenarios"]],
                 "coverage": r["coverage"],
                 "label": COVERAGE[r["coverage"]],
             }
             for r in (requirement_rows(notes["tests"]) if notes["tests"].get("scenarios") else [])
         ],
+        "totals": [{"status": k, "label": SCENARIO_STATUSES[k], "count": n} for k, n in status_totals(notes["tests"])],
         "testsNone": (notes["tests"].get("none") or "").strip(),
         "scenarios": [
             {

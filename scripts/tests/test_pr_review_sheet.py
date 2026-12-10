@@ -245,6 +245,13 @@ class RequirementTraceabilityTest(unittest.TestCase):
         assert_problem(self, notes(tests={**good, "scenarios": [scenario(id="US-Z-1 / S1")]}), r"US-Z-1.*does not declare")
         assert_problem(self, notes(tests={"none": "Docs.", "requirements": [{"id": "A", "title": "A"}]}), r"either|requirements")
 
+    def test_change_kind_defaults_to_updated_and_totals_feed_the_pie(self):
+        rows = self.reqs(requirements=[{"id": "A", "title": "A", "change": "added"}, {"id": "B", "title": "B"}],
+                         scenarios=[scenario(id="A / 1"), scenario(id="B / 1")])
+        self.assertEqual({r["id"]: r["change"] for r in rows}, {"A": "Added", "B": "Updated"})
+        assert_problem(self, notes(tests={"requirements": [{"id": "A", "title": "A", "change": "new"}], "scenarios": [scenario(id="A / 1")]}), r"'change'")
+        self.assertEqual(prs.status_totals({"scenarios": [scenario(), scenario(status="gap", tests=[])]}), [("gap", 1), ("pass", 1)])
+
     def test_notes_without_requirements_still_validate(self):
         self.assertEqual(problems_of(notes()), [])
 
