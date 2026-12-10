@@ -257,6 +257,12 @@ class RequirementTraceabilityTest(unittest.TestCase):
         flat = [(r["id"], sc["id"] if sc else None, first, span) for _, r, sc, first, span in prs.mapping_rows(rows)]
         self.assertEqual(flat, [("B", None, True, 1), ("A", "A / 1", True, 2), ("A", "A / 2", False, 2)])
 
+    def test_covers_summary_replaces_test_names_in_the_requirement_view(self):
+        self.assertEqual(prs.related_tests(scenario(covers=" Rejects amounts above the limit. ", tests=["T.a", "T.b"])), ["Rejects amounts above the limit."])
+        self.assertEqual(prs.related_tests(scenario(tests=["T.a"])), ["T.a"])
+        assert_problem(self, notes(tests={"scenarios": [scenario(covers="a\nb")]}), r"'covers'")
+        assert_problem(self, notes(tests={"scenarios": [scenario(covers="x" * 201)]}), r"'covers'")
+
     def test_scenario_summary_is_optional(self):
         s = scenario(); s.pop("summary", None)
         self.assertEqual(problems_of(notes(tests={"scenarios": [s]})), [])

@@ -38,6 +38,7 @@ docs/pr-reviews/<branch-slug>.json:
         "scenarios": [
           {"id": "US-NOTIF-1 / Scenario 2", "scenario": "Bell opens the list",
            "summary": "Tapping the bell shows the overlay above Home.",
+           "covers": "Bell tap opens the overlay; back returns to Home.",
            "tests": ["ExpenseAppTest.bellOpensNotifications"], "status": "pass"}
         ]
       },
@@ -108,6 +109,7 @@ SCENARIO_COUNT_ORDER = ("pass", "fail", "gap", "not-run")
 TEST_HEADERS = ["#", "Requirement", "Scenario", "Tests", "Outcome"]
 REQUIREMENT_HEADERS = ["#", "Requirement", "Title", "Change", "Scenario", "Related test cases", "Coverage"]
 REQUIREMENT_CHANGES = {"added": "Added", "updated": "Updated"}
+COVERS_MAX = 200
 COVERAGE = {"failing": "❌ Failing", "uncovered": "⚠️ Uncovered", "partial": "⏸ Partial", "covered": "✅ Covered"}
 FILE_HEADERS = ["#", "Path", "Change", "Module", "+", "−", "Raised"]
 FILE_FIELDS = {"security", "concerns", "blocker", "resolved", "critical", "review", "impact"}
@@ -249,6 +251,9 @@ def validate_tests(tests):
                 problems.append(f"scenario {i} needs a non-empty '{field}'")
         if s.get("status") not in SCENARIO_STATUSES:
             problems.append(f"scenario {i}: 'status' must be one of {', '.join(SCENARIO_STATUSES)}")
+        covers = s.get("covers")
+        if covers is not None and (not is_text(covers) or "\n" in covers or len(covers.strip()) > COVERS_MAX):
+            problems.append(f"scenario {i}: 'covers' must be one line of at most {COVERS_MAX} characters (or left out)")
         if s.get("status") != "gap" and not is_point_list(s.get("tests")):
             problems.append(f"scenario {i} needs a non-empty 'tests' list (or status 'gap')")
         elif s.get("tests") is not None and s.get("tests") != [] and not is_point_list(s.get("tests")):
@@ -602,6 +607,12 @@ def requirement_rows(tests):
     return sorted(rows, key=lambda r: rank.index(r["coverage"]))
 
 
+def related_tests(scenario):
+    """What the Requirements view shows for a scenario: its one-line 'covers' summary, else the test names."""
+    covers = (scenario.get("covers") or "").strip()
+    return [covers] if covers else [t.strip() for t in scenario.get("tests") or []]
+
+
 def requirement_label(row):
     return f"{row['id']} — {row['title']}" if row["title"] else row["id"]
 
@@ -776,7 +787,7 @@ def build_workbook(meta, notes, files, mapping, out_path):
         values = [
             i, r["id"], r["title"], r["change"],
             (sc["id"].strip() + " — " + sc["scenario"].strip()) if sc else "— no scenario",
-            "\n".join(sc.get("tests") or []) if sc else "",
+            "\n".join(related_tests(sc)) if sc else "",
             COVERAGE[r["coverage"]],
         ]
         for col, value in enumerate(values, start=1):
@@ -1114,7 +1125,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           tr.appendChild(span(el("td", r.change)));
         }
         tr.appendChild(el("td", m.scenario));
-        var tests = el("td", null, "tests");
+        var tests = el("td", null, "covers");
         tests.appendChild(list(m.tests));
         tr.appendChild(tests);
         if (j === 0) { var cov = el("td", r.label); cov.rowSpan = rows.length; tr.appendChild(cov); }
@@ -1325,7 +1336,7 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
                 "source": r["source"],
                 "change": r["change"],
                 "mapping": [
-                    {"scenario": f"{x['id'].strip()} — {x['scenario'].strip()} ({SCENARIO_STATUSES[x['status']]})", "tests": [t.strip() for t in x.get("tests") or []]}
+                    {"scenario": f"{x['id'].strip()} — {x['scenario'].strip()} ({SCENARIO_STATUSES[x['status']]})", "tests": related_tests(x)}
                     for x in r["scenarios"]
                 ],
                 "coverage": r["coverage"],
