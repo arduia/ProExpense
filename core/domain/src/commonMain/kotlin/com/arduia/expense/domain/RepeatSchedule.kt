@@ -21,7 +21,8 @@ data class CivilDate(
             val z = epochDay + EPOCH_SHIFT
             val era = (if (z >= 0) z else z - DAYS_IN_ERA + 1) / DAYS_IN_ERA
             val doe = z - era * DAYS_IN_ERA
-            val yoe = (doe - doe / (DAYS_IN_FOUR_YEARS - 1) + doe / DAYS_IN_CENTURY - doe / (DAYS_IN_ERA - 1)) / DAYS_IN_YEAR
+            val leapAdjusted = doe - doe / (DAYS_IN_FOUR_YEARS - 1) + doe / DAYS_IN_CENTURY - doe / (DAYS_IN_ERA - 1)
+            val yoe = leapAdjusted / DAYS_IN_YEAR
             val doy = doe - (DAYS_IN_YEAR * yoe + yoe / LEAP_EVERY - yoe / CENTURY)
             val mp = (FIVE_MONTHS * doy + 2) / DAYS_IN_FIVE_MONTHS
             val day = (doy - (DAYS_IN_FIVE_MONTHS * mp + 2) / FIVE_MONTHS + 1).toInt()

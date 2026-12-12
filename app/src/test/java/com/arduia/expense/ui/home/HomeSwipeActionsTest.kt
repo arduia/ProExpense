@@ -172,7 +172,8 @@ class HomeSwipeActionsTest {
                 .onNodeWithText("Lunch with M.", useUnmergedTree = false)
                 .fetchSemanticsNode()
                 .let { node ->
-                    generateSequence(node) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.CustomActions) }
+                    generateSequence(node) { it.parent }
+                        .firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.CustomActions) }
                 }
         assertEquals(listOf("Log again", "Edit", "Delete"), plain?.map { it.label })
         val linked =
@@ -180,7 +181,8 @@ class HomeSwipeActionsTest {
                 .onNodeWithText("Owe Priya")
                 .fetchSemanticsNode()
                 .let { node ->
-                    generateSequence(node) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.CustomActions) }
+                    generateSequence(node) { it.parent }
+                        .firstNotNullOfOrNull { it.config.getOrNull(SemanticsActions.CustomActions) }
                 }
         assertNull(linked)
     }
@@ -235,7 +237,8 @@ class HomeSwipeActionsTest {
     // ❶ R21: the banner's View opens Monthly budget.
     @Test
     fun budgetBanner_viewOpensBudget() {
-        render(previewHomeMixedKinds.copy(budgetAlert = HomeBudgetAlertState(BudgetAlert.USED_UP, 109, "$142.00", "$130.00")))
+        val usedUp = HomeBudgetAlertState(BudgetAlert.USED_UP, 109, "$142.00", "$130.00")
+        render(previewHomeMixedKinds.copy(budgetAlert = usedUp))
         rule.onNodeWithText("View").performClick()
         assertEquals(listOf("budget"), calls)
     }

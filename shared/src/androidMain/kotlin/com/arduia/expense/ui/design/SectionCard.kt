@@ -69,7 +69,12 @@ private fun SectionCardPreview() {
             trailing = { ProSectionHeaderCount("2 bills") },
         ) {
             Column(modifier = Modifier.padding(horizontal = ProExpenseTheme.dimensions.space6)) {
-                TransactionRow(categoryId = "home", note = "Rent", meta = "Repeats monthly · due today", amount = "$650.00")
+                TransactionRow(
+                    categoryId = "home",
+                    note = "Rent",
+                    meta = "Repeats monthly · due today",
+                    amount = "$650.00",
+                )
                 TransactionRow(
                     categoryId = "subscription",
                     note = "Streaming",

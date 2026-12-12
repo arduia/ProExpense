@@ -311,7 +311,11 @@ fun JournalFlow(
                 buildAnnotatedString {
                     append(
                         stringResource(
-                            if (selectedRepeat?.frequency != null) R.string.journal_delete_body_repeat else R.string.journal_delete_body,
+                            if (selectedRepeat?.frequency != null) {
+                                R.string.journal_delete_body_repeat
+                            } else {
+                                R.string.journal_delete_body
+                            },
                         ),
                     )
                 },

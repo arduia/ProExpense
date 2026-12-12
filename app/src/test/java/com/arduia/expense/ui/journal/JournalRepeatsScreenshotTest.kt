@@ -81,5 +81,10 @@ class JournalRepeatsScreenshotTest {
     fun repeats_sheet_monthly() = render(JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"), openSheet = true)
 
     @Test
-    fun repeats_sheet_monthly_dark() = render(JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"), darkTheme = true, openSheet = true)
+    fun repeats_sheet_monthly_dark() =
+        render(
+            JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"),
+            darkTheme = true,
+            openSheet = true,
+        )
 }

@@ -149,7 +149,10 @@ class HomeCaptureControllerTest {
                     gatedRepo,
                 )
             val seen = mutableListOf<List<String>?>()
-            val job = launch(UnconfinedTestDispatcher(testScheduler)) { controller.dueItems.collect { seen += it.ids() } }
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    controller.dueItems.collect { seen += it.ids() }
+                }
 
             controller.start()
             assertEquals(listOf<List<String>?>(null), seen)
@@ -169,7 +172,10 @@ class HomeCaptureControllerTest {
             val controller = controller(repo)
             controller.start()
             val seen = mutableListOf<List<String>?>()
-            val job = launch(UnconfinedTestDispatcher(testScheduler)) { controller.dueItems.collect { seen += it.ids() } }
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    controller.dueItems.collect { seen += it.ids() }
+                }
             repo.saveGate = CompletableDeferred()
 
             controller.skip("a", "Rent")
@@ -207,7 +213,10 @@ class HomeCaptureControllerTest {
             val controller = controller(repo)
             controller.start()
             val seen = mutableListOf<List<String>?>()
-            val job = launch(UnconfinedTestDispatcher(testScheduler)) { controller.dueItems.collect { seen += it.ids() } }
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    controller.dueItems.collect { seen += it.ids() }
+                }
             repo.saveGate = CompletableDeferred()
 
             controller.skip("a", "Rent")

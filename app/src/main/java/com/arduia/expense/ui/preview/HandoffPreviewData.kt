@@ -479,7 +479,13 @@ val previewHomeEvent =
 /** REQ-PRD-1 phase A: Home with two bills due, the 80% banner and swipeable Recent rows. */
 val previewHomeCapture =
     previewHomeBudget.copy(
-        pace = previewHomePace.copy(percentUsed = 85, ringFraction = 0.85f, spentLabel = "$110.50", leftLabel = "$19.50"),
+        pace =
+            previewHomePace.copy(
+                percentUsed = 85,
+                ringFraction = 0.85f,
+                spentLabel = "$110.50",
+                leftLabel = "$19.50",
+            ),
         dueItems = previewDueItems.drop(1).take(2),
         budgetAlert = HomeBudgetAlertState(BudgetAlert.WARNING, 85, "$110.50", "$130.00"),
     )

@@ -83,7 +83,11 @@ internal fun JournalRepeatsCard(
             ProIcon(glyph = ProIconGlyph.Repeat, contentDescription = null, tint = colors.primary)
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.journal_repeats_label), style = typography.bodyMedium, color = colors.onSurface)
+            Text(
+                text = stringResource(R.string.journal_repeats_label),
+                style = typography.bodyMedium,
+                color = colors.onSurface,
+            )
             if (repeat.frequency != null && repeat.nextDueLabel != null) {
                 Text(
                     text = stringResource(R.string.journal_repeats_next, repeat.nextDueLabel),
@@ -93,7 +97,12 @@ internal fun JournalRepeatsCard(
             }
         }
         Text(text = frequencyLabel(repeat.frequency), style = typography.navAction, color = colors.primary)
-        ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.primary, size = dimens.iconInline)
+        ProIcon(
+            glyph = ProIconGlyph.ChevronRight,
+            contentDescription = null,
+            tint = colors.primary,
+            size = dimens.iconInline,
+        )
     }
 }
 
@@ -108,7 +117,11 @@ internal fun JournalRepeatsSheetContent(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-        Text(text = stringResource(R.string.journal_repeats_hint), style = typography.caption, color = colors.onSurfaceMuted)
+        Text(
+            text = stringResource(R.string.journal_repeats_hint),
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
+        )
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
         Column(modifier = Modifier.selectableGroup()) {
             listOf(null, RepeatFrequency.MONTHLY, RepeatFrequency.YEARLY).forEach { option ->

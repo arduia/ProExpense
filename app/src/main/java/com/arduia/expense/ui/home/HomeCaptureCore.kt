@@ -22,7 +22,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,9 +30,7 @@ import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.ui.design.LogCategoryBadge
 import com.arduia.expense.ui.design.ProAlertBanner
-import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProAlertTone
-import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionCard
 import com.arduia.expense.ui.design.ProSectionHeaderCount
@@ -182,7 +179,11 @@ private fun HomeDueRow(
     val lineColor = colors.lineSoft
     val repeats =
         stringResource(
-            if (item.frequency == RepeatFrequency.YEARLY) R.string.home_due_repeats_yearly else R.string.home_due_repeats_monthly,
+            if (item.frequency == RepeatFrequency.YEARLY) {
+                R.string.home_due_repeats_yearly
+            } else {
+                R.string.home_due_repeats_monthly
+            },
         )
     val meta =
         when {
@@ -241,31 +242,6 @@ private fun HomeDueRow(
             modifier = Modifier.semantics { contentDescription = logDescription },
         )
     }
-}
-
-/** REQ-PRD-1 R3a: nothing is deleted until Delete is confirmed; a repeating entry says its repeat stops (D9). */
-@Composable
-fun HomeDeleteRecordDialog(
-    target: HomeDeleteTarget?,
-    onConfirm: (HomeDeleteTarget) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val colors = ProExpenseTheme.colors
-    val body =
-        stringResource(if (target?.repeats == true) R.string.home_delete_body_repeat else R.string.home_delete_body)
-    ProAlertDialog(
-        visible = target != null,
-        icon = ProIconGlyph.Trash,
-        iconTint = colors.danger,
-        iconBackground = colors.dangerTint,
-        title = stringResource(R.string.home_delete_title, target?.title.orEmpty()),
-        body = buildAnnotatedString { append(body) },
-        confirmLabel = stringResource(R.string.delete),
-        onConfirm = { target?.let(onConfirm) },
-        dismissLabel = stringResource(R.string.cancel),
-        onDismiss = onDismiss,
-        confirmVariant = ProButtonVariant.Danger,
-    )
 }
 
 /** Swipe actions for one Home entry row; only plain records get them (D11). */
@@ -358,17 +334,5 @@ private fun HomeBudgetBannerUsedUpPreview() {
             onView = {},
             modifier = Modifier.padding(16.dp),
         )
-    }
-}
-
-@Preview(
-    name = "Delete dialog — repeating entry",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
-@Composable
-private fun HomeDeleteRecordDialogPreview() {
-    ProExpenseTheme {
-        HomeDeleteRecordDialog(target = HomeDeleteTarget("rec", "Rent", repeats = true), onConfirm = {}, onDismiss = {})
     }
 }

@@ -500,7 +500,8 @@ fun ExpenseApp(
                 homeCapture.startDueLog(ruleId)?.let { item ->
                     quickLogPrefill =
                         item.rule.toDueEntryState(
-                            recordedAtEpochMillis = dueDateTimeMillisInSystemZone(item.dueEpochDay, System.currentTimeMillis()),
+                            recordedAtEpochMillis =
+                                dueDateTimeMillisInSystemZone(item.dueEpochDay, System.currentTimeMillis()),
                             homeCurrencyCode = homeCurrencyCode,
                         )
                     shellStack.open(ShellRoute.QuickLog)

@@ -73,13 +73,11 @@ class HomeCaptureController(
         scope.launch { observeDueItems().collect { _dueItems.value = it } }
     }
 
-    fun dueItem(ruleId: String): DueItem? = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }
-
     fun skip(
         ruleId: String,
         title: String,
     ) {
-        val item = dueItem(ruleId) ?: return
+        val item = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId } ?: return
         scope.launch {
             val result = skipDue(item)
             if (result is Result.Success) {
@@ -98,7 +96,7 @@ class HomeCaptureController(
         _lastSkip.value = null
     }
 
-    fun startDueLog(ruleId: String): DueItem? = dueItem(ruleId)?.also { pendingDueLog = it }
+    fun startDueLog(ruleId: String): DueItem? = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }?.also { pendingDueLog = it }
 
     fun onQuickLogSaved() {
         val item = pendingDueLog ?: return
@@ -165,7 +163,9 @@ internal fun DueItem.toHomeDueItem(
     return HomeDueItem(
         ruleId = rule.id.value,
         categoryId = rule.categoryId.value,
-        title = rule.note?.trim()?.takeIf { it.isNotEmpty() } ?: resolveCategoryLabel(rule.categoryId.value, categoryNames),
+        title =
+            rule.note?.trim()?.takeIf { it.isNotEmpty() }
+                ?: resolveCategoryLabel(rule.categoryId.value, categoryNames),
         amount = AmountInput.formatMoney(rule.money.amount.valueInCents, currencySymbol(rule.money.currency.code)),
         frequency = rule.frequency,
         dueDateLabel = SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(dueMillis)),

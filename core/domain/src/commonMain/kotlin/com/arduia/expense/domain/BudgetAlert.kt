@@ -28,6 +28,11 @@ enum class BudgetAlert {
         fun percentUsed(
             spentCents: Long,
             budgetCents: Long?,
-        ): Int = if (budgetCents == null || budgetCents <= 0L) 0 else (spentCents.coerceAtLeast(0L) * FULL_PERCENT / budgetCents).toInt()
+        ): Int =
+            if (budgetCents == null || budgetCents <= 0L) {
+                0
+            } else {
+                (spentCents.coerceAtLeast(0L) * FULL_PERCENT / budgetCents).toInt()
+            }
     }
 }
