@@ -7,6 +7,25 @@ data class PersonAlias(
     val isSamePerson: Boolean,
 ) {
     companion object {
+        /** Maps each key answered "same person" onto one canonical key (the smallest of its group). */
+        fun canonicalMap(aliases: List<PersonAlias>): Map<String, String> {
+            val parent = mutableMapOf<String, String>()
+
+            fun find(key: String): String {
+                var k = key
+                while (parent[k] != null && parent[k] != k) k = parent.getValue(k)
+                return k
+            }
+            aliases.filter { it.isSamePerson }.forEach { a ->
+                val ra = find(a.keyA)
+                val rb = find(a.keyB)
+                val keep = minOf(ra, rb)
+                parent[ra] = keep
+                parent[rb] = keep
+            }
+            return parent.keys.associateWith { find(it) }.filter { (k, v) -> k != v }
+        }
+
         fun pairKey(
             a: String,
             b: String,
