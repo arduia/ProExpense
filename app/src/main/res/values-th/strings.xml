@@ -120,4 +120,17 @@
     <string name="home_delete_failed">ลบรายการนี้ไม่ได้ ลองอีกครั้ง</string>
     <string name="home_skip_failed">ข้ามรายการนี้ไม่ได้ ลองอีกครั้ง</string>
     <string name="home_entry_deleted">ลบรายการแล้ว</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">เสียง</string>
+    <string name="home_capture_scan">สแกนใบเสร็จ</string>
+    <string name="home_capture_turn_on">เปิดใช้เสียงและสแกน</string>
+    <string name="home_capture_turn_on_meta">AI ในเครื่อง · %1$s</string>
+    <string name="more_ai_row">AI ในเครื่อง</string>
+    <string name="more_ai_ready">พร้อมใช้</string>
+    <string name="more_ai_off">ปิด</string>
+    <string name="more_ai_downloading">กำลังดาวน์โหลด</string>
+    <string name="more_ai_unavailable">ไม่รองรับ</string>
+    <string name="widget_name">บันทึกด่วน</string>
+    <string name="widget_description">เสียงและสแกนใบเสร็จจากหน้าจอหลัก ไม่แสดงจำนวนเงิน</string>
+    <string name="widget_no_amounts">ไม่แสดงจำนวนเงิน</string>
 </resources>

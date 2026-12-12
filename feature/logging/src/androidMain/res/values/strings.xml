@@ -48,9 +48,9 @@
     <string name="ai_update_keeps">Version %1$s keeps working until the update finishes.</string>
     <string name="ai_stopped_banner">Connection lost. Nothing was turned on and the partial file was removed.</string>
     <string name="ai_up_to_date">You have the latest version</string>
-    <string name="ai_update_failed">Couldn't check for an update. Try again later.</string>
+    <string name="ai_update_failed">Couldn\'t check for an update. Try again later.</string>
     <string name="ai_unsupported_why">Why</string>
-    <string name="ai_unsupported_body">This phone can't run the speech and receipt model offline in the app's language, so Voice and Scan stay hidden. Typing works as before.</string>
+    <string name="ai_unsupported_body">This phone can\'t run the speech and receipt model offline in the app\'s language, so Voice and Scan stay hidden. Typing works as before.</string>
     <string name="ai_remove_title">Remove the model?</string>
     <string name="ai_remove_body">Voice and Scan turn off and %1$s is freed. Your entries stay. You can download it again later.</string>
     <string name="ai_remove_confirm">Remove</string>
@@ -74,7 +74,7 @@
     <string name="capture_save_as_mine">Save as mine</string>
     <string name="capture_split_offer">Sounds like a split between %1$d people</string>
     <string name="capture_split_it">Split it</string>
-    <string name="capture_not_caught">Didn't catch an amount</string>
+    <string name="capture_not_caught">Didn\'t catch an amount</string>
     <string name="capture_not_caught_body">Try again, or type it instead. Nothing was saved.</string>
     <string name="capture_type_it">Type it</string>
     <string name="capture_mic_off_title">Microphone is off for Pro Expense</string>
@@ -84,11 +84,11 @@
     <string name="capture_keep_photo_off">Off: the photo is discarded after reading</string>
     <string name="capture_keep_photo_on">On: saved to Pictures/Pro Expense when you save</string>
     <string name="capture_reading">Reading the receipt…</string>
-    <string name="capture_unreadable_title">Couldn't read the total</string>
+    <string name="capture_unreadable_title">Couldn\'t read the total</string>
     <string name="capture_unreadable_date">The date was found: %1$s</string>
     <string name="capture_unreadable_body">The form opens with the date filled; type the amount. The photo was not kept.</string>
     <string name="capture_scan_again">Scan again</string>
     <string name="capture_type_amount">Type the amount</string>
     <string name="capture_saved">Expense saved</string>
-    <string name="capture_save_failed">Couldn't save. Try again.</string>
+    <string name="capture_save_failed">Couldn\'t save. Try again.</string>
 </resources>

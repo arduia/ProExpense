@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- REQ-PRD-1 R10: the capture widget; values mirror the light theme tokens (no amounts are ever shown). -->
+<resources>
+    <color name="widget_surface">#FFFFFFFF</color>
+    <color name="widget_button">#FFF5F5F5</color>
+    <color name="widget_text">#FF212121</color>
+    <color name="widget_text_muted">#FF616161</color>
+    <color name="widget_primary">#FF0269A4</color>
+    <dimen name="widget_padding">16dp</dimen>
+    <dimen name="widget_gap">10dp</dimen>
+    <dimen name="widget_radius">20dp</dimen>
+    <dimen name="widget_button_radius">14dp</dimen>
+    <dimen name="widget_button_height">48dp</dimen>
+    <dimen name="widget_title_text">15sp</dimen>
+    <dimen name="widget_caption_text">12sp</dimen>
+    <dimen name="widget_button_text">14sp</dimen>
+
+    <style name="WidgetButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">@dimen/widget_button_height</item>
+        <item name="android:background">@drawable/widget_button</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/widget_primary</item>
+        <item name="android:textSize">@dimen/widget_button_text</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

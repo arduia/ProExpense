@@ -19,6 +19,7 @@ import com.arduia.expense.feature.sharedcost.SplitMode
 import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
+import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
@@ -44,6 +45,7 @@ interface SharedCostFeatureEntry {
         // already loaded skips the Loading placeholder entirely instead of re-waiting on a fresh
         // Flow emission it already has the answer to.
         preloadedSharedCosts: List<SharedCost> = emptyList(),
+        newSplitPrefill: SplitPrefill? = null,
     )
 }
 
@@ -59,6 +61,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         onDeepLinkBack: (() -> Unit)?,
         startAtNewSplit: Boolean,
         preloadedSharedCosts: List<SharedCost>,
+        newSplitPrefill: SplitPrefill?,
     ) {
         val scope = rememberCoroutineScope()
         val sharedCostRepository: SharedCostRepository = koinInject()
@@ -145,6 +148,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             deepLinkBackLabel = deepLinkBackLabel,
             onDeepLinkBack = onDeepLinkBack,
             startAtNewSplit = startAtNewSplit,
+            newSplitPrefill = newSplitPrefill,
         )
     }
 }

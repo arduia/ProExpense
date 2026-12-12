@@ -72,6 +72,21 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeCaptureActions
+import com.arduia.expense.ui.home.HomeCaptureRowState
+import com.arduia.expense.feature.logging.LogExpenseUseCase
+import com.arduia.expense.feature.logging.capture.CaptureSession
+import com.arduia.expense.feature.logging.capture.captureAvailability
+import com.arduia.expense.feature.logging.capture.modelSizeBytes
+import com.arduia.expense.feature.logging.capture.ui.CaptureCallbacks
+import com.arduia.expense.feature.logging.capture.ui.CaptureDeps
+import com.arduia.expense.feature.logging.capture.ui.CaptureHost
+import com.arduia.expense.feature.logging.capture.ui.CaptureMode
+import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
+import com.arduia.expense.feature.logging.capture.ui.rememberAiModelStatus
+import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
+import com.arduia.expense.widget.CaptureWidget
+import com.arduia.expense.widget.WidgetLaunchTarget
+import com.arduia.expense.widget.widgetLaunchTarget
 import com.arduia.expense.ui.home.HomeDeleteRecordDialog
 import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomePrefs
@@ -134,10 +149,13 @@ fun ExpenseApp(
     budgetRepository: BudgetRepository = koinInject(),
     defaultCategoryRepository: DefaultCategoryRepository = koinInject(),
     computeEventProgress: ComputeEventProgressUseCase = koinInject(),
+    logExpense: LogExpenseUseCase = koinInject(),
     onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -> Unit = {},
     onLanguageChanged: () -> Unit = {},
     pendingDestination: NotificationDestination? = null,
     onDestinationHandled: () -> Unit = {},
+    pendingCapture: CaptureMode? = null,
+    onCaptureHandled: () -> Unit = {},
 ) {
     var showSplash by rememberSaveable { mutableStateOf(true) }
     var onboardingComplete by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -162,6 +180,10 @@ fun ExpenseApp(
     // Set by Home's Split quick-access tile so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
+    var sharedCostSplitPrefill by remember { mutableStateOf<SplitPrefill?>(null) }
+    // REQ-PRD-1 R6/R8: the Voice or Scan receipt sheet over Home; null when closed.
+    var captureMode by remember { mutableStateOf<CaptureMode?>(null) }
+    val aiModelStatus = rememberAiModelStatus()
     // TD-UI-2: tabs are the root entry; every full-screen flow is a route pushed above them.
     val shellStack = rememberShellBackStack()
     var selectedTab by rememberSaveable { mutableStateOf(HomeNavTab.Home) }
@@ -528,7 +550,11 @@ fun ExpenseApp(
                 }
             },
             onViewBudget = { shellStack.open(ShellRoute.HomeBudget) },
+            onVoice = { captureMode = CaptureMode.Voice },
+            onScan = { captureMode = CaptureMode.Scan },
+            onTurnOnCapture = { shellStack.open(ShellRoute.OnDeviceAi) },
         )
+    val homeCaptureRow = HomeCaptureRowState(captureAvailability(aiModelStatus), aiModelStatus?.modelSizeBytes() ?: 0)
     val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
     val deleteFailedMessage = stringResource(R.string.home_delete_failed)
     val skipFailedMessage = stringResource(R.string.home_skip_failed)
@@ -630,6 +656,21 @@ fun ExpenseApp(
             unlocked = unlocked,
         )
     val motion = ProExpenseTheme.motion
+
+    // REQ-PRD-1 R10/R24: a widget tap starts its capture only once the shell is unlocked and the model
+    // status is known; a removed model opens On-device AI instead.
+    LaunchedEffect(pendingCapture, gate, aiModelStatus) {
+        val requested = pendingCapture ?: return@LaunchedEffect
+        val status = aiModelStatus ?: return@LaunchedEffect
+        if (!gate.allowsHomeOverlays()) return@LaunchedEffect
+        onTabSelected(HomeNavTab.Home)
+        when (widgetLaunchTarget(status)) {
+            WidgetLaunchTarget.Capture -> captureMode = requested
+            WidgetLaunchTarget.OnDeviceAi -> shellStack.open(ShellRoute.OnDeviceAi)
+        }
+        onCaptureHandled()
+    }
+    LaunchedEffect(aiModelStatus) { CaptureWidget.offerIfReady(context, aiModelStatus) }
 
     val pinSetupOpen = ShellRoute.PinSetup in shellStack
     LaunchedEffect(pinSetupOpen) {
@@ -787,6 +828,7 @@ fun ExpenseApp(
                                                 onLanguageChanged = onLanguageChanged,
                                                 onLockNowClick = { unlocked = false },
                                                 onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
+                                                aiModelStatus = aiModelStatus,
                                             )
                                         else ->
                                             HomeShell(
@@ -798,6 +840,7 @@ fun ExpenseApp(
                                                     ),
                                                 captureActions = homeCaptureActions,
                                                 swipeGroup = homeSwipeGroup,
+                                                capture = homeCaptureRow,
                                                 selectedTab = tab,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
@@ -888,6 +931,7 @@ fun ExpenseApp(
                                     sharedCostInitialViewingId = null
                                     sharedCostDeepLinkOrigin = null
                                     sharedCostStartAtNewSplit = false
+                                    sharedCostSplitPrefill = null
                                 },
                                 homeCurrencySymbol = homeSymbol,
                                 homeCurrencyCode = homeCurrencyCode,
@@ -910,6 +954,7 @@ fun ExpenseApp(
                                     },
                                 startAtNewSplit = sharedCostStartAtNewSplit,
                                 preloadedSharedCosts = sharedCosts,
+                                newSplitPrefill = sharedCostSplitPrefill,
                             )
                         ShellRoute.Debt ->
                             features.debt.DebtOverlay(
@@ -981,6 +1026,8 @@ fun ExpenseApp(
                                 items = emptyList(),
                                 onBack = { shellStack.close(ShellRoute.Notifications) },
                             )
+                        ShellRoute.OnDeviceAi ->
+                            OnDeviceAiRoute(onBack = { shellStack.close(ShellRoute.OnDeviceAi) })
                     }
                 }
         }
@@ -1036,6 +1083,40 @@ fun ExpenseApp(
                 target = homeDeleteTarget,
                 onConfirm = { homeCapture.confirmDelete(it) },
                 onDismiss = { homeCapture.dismissDelete() },
+            )
+            CaptureHost(
+                mode = captureMode,
+                deps =
+                    CaptureDeps(
+                        manager = koinInject(),
+                        homeCurrencyCode = homeCurrencyCode,
+                        defaultCategoryId = defaultCategoryId,
+                        categoryLabel = { resolveCategoryLabel(it, categoryNames) },
+                        save = { input -> logExpense(input.copy(homeCurrencyCode = homeCurrencyCode)) },
+                    ),
+                callbacks =
+                    CaptureCallbacks(
+                        onClose = { captureMode = null },
+                        onSaved = {
+                            captureMode = null
+                            actionToastMessage = expenseSavedMessage
+                        },
+                        onEdit = { entry ->
+                            captureMode = null
+                            quickLogPrefill = entry
+                            shellStack.open(ShellRoute.QuickLog)
+                        },
+                        onSplit = { prefill ->
+                            captureMode = null
+                            sharedCostSplitPrefill =
+                                SplitPrefill(CaptureSession.rawAmount(prefill.totalCents), prefill.people, prefill.title)
+                            shellStack.open(ShellRoute.SharedCosts)
+                        },
+                        onModelMissing = {
+                            captureMode = null
+                            shellStack.open(ShellRoute.OnDeviceAi)
+                        },
+                    ),
             )
         }
     }

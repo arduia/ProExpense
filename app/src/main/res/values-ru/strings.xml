@@ -229,4 +229,17 @@
     <string name="home_delete_failed">Не удалось удалить запись. Попробуйте ещё раз.</string>
     <string name="home_skip_failed">Не удалось пропустить счёт. Попробуйте ещё раз.</string>
     <string name="home_entry_deleted">Запись удалена</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">Голос</string>
+    <string name="home_capture_scan">Скан чека</string>
+    <string name="home_capture_turn_on">Включить голос и скан</string>
+    <string name="home_capture_turn_on_meta">ИИ на устройстве · %1$s</string>
+    <string name="more_ai_row">ИИ на устройстве</string>
+    <string name="more_ai_ready">Готово</string>
+    <string name="more_ai_off">Выкл.</string>
+    <string name="more_ai_downloading">Загрузка</string>
+    <string name="more_ai_unavailable">Недоступно</string>
+    <string name="widget_name">Быстрая запись</string>
+    <string name="widget_description">Голос и скан чека с главного экрана. Суммы не показываются.</string>
+    <string name="widget_no_amounts">Суммы не показываются</string>
 </resources>

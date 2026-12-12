@@ -30,11 +30,13 @@ sealed class ShellRoute(
 
     data object Notifications : ShellRoute("notifications")
 
+    data object OnDeviceAi : ShellRoute("on-device-ai")
+
     companion object {
         private const val EDIT_PREFIX = "edit:"
 
         private val fixed: List<ShellRoute> by lazy {
-            listOf(Tabs, QuickLog, Categories, SharedCosts, Debt, PinSetup, Reports, HomeBudget, Notifications)
+            listOf(Tabs, QuickLog, Categories, SharedCosts, Debt, PinSetup, Reports, HomeBudget, Notifications, OnDeviceAi)
         }
 
         fun fromId(id: String): ShellRoute? =

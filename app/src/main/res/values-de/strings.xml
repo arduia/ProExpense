@@ -221,4 +221,17 @@
     <string name="home_delete_failed">Eintrag konnte nicht gelöscht werden. Versuche es erneut.</string>
     <string name="home_skip_failed">Rechnung konnte nicht übersprungen werden. Versuche es erneut.</string>
     <string name="home_entry_deleted">Eintrag gelöscht</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">Sprache</string>
+    <string name="home_capture_scan">Beleg scannen</string>
+    <string name="home_capture_turn_on">Sprache &amp; Scan aktivieren</string>
+    <string name="home_capture_turn_on_meta">KI auf dem Gerät · %1$s</string>
+    <string name="more_ai_row">KI auf dem Gerät</string>
+    <string name="more_ai_ready">Bereit</string>
+    <string name="more_ai_off">Aus</string>
+    <string name="more_ai_downloading">Wird geladen</string>
+    <string name="more_ai_unavailable">Nicht verfügbar</string>
+    <string name="widget_name">Schnellerfassung</string>
+    <string name="widget_description">Sprache und Beleg scannen vom Startbildschirm. Keine Beträge sichtbar.</string>
+    <string name="widget_no_amounts">Keine Beträge sichtbar</string>
 </resources>

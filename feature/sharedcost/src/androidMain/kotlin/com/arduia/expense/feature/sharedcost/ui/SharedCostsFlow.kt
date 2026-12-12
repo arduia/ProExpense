@@ -172,6 +172,24 @@ private fun SharedCostDraft.withEvenParticipants(
         customShareRaws = SharedCostSplitLogic.evenShareRaws(peopleCount, rawTotal),
     )
 
+/** A new split started from Voice (REQ-PRD-1 R7): [rawTotal] as typed, [peopleCount] within 2–20 (US-SHC-3). */
+data class SplitPrefill(
+    val rawTotal: String,
+    val peopleCount: Int,
+    val note: String,
+)
+
+private fun SplitPrefill.toDraft(
+    nameTemplate: String,
+    firstPersonName: String,
+): SharedCostDraft =
+    SharedCostDraft(
+        rawTotal = rawTotal,
+        note = note,
+        peopleCount = peopleCount,
+        amountConfirmed = true,
+    ).withParticipants(nameTemplate, firstPersonName)
+
 private fun SharedCostUiState.toDraft(
     nameTemplate: String,
     firstPersonName: String,
@@ -231,6 +249,8 @@ fun SharedCostsFlow(
     // Set by Home's Split quick-access tile so the flow opens straight on the New Split amount
     // input instead of History.
     startAtNewSplit: Boolean = false,
+    // REQ-PRD-1 R7: a Voice "split" opens the new split with its total and people already set.
+    newSplitPrefill: SplitPrefill? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -248,7 +268,7 @@ fun SharedCostsFlow(
     val initialDetail = initialViewingId?.let { sharedCostDetails[it] }
     val startStep =
         when {
-            startAtNewSplit -> SharedCostStep.Input
+            startAtNewSplit || newSplitPrefill != null -> SharedCostStep.Input
             initialDetail != null -> SharedCostStep.Summary
             initialViewingId != null -> SharedCostStep.Loading
             else -> SharedCostStep.History
@@ -260,7 +280,11 @@ fun SharedCostsFlow(
     // early seed off an empty/zero total would freeze custom shares at "0" forever, never
     // reflecting the total once it's actually entered. onConfirmAmount seeds for real.
     var draft by rememberSaveable(stateSaver = SharedCostDraftSaver) {
-        mutableStateOf(initialDetail?.toDraft(nameTemplate, firstPersonName) ?: SharedCostDraft())
+        mutableStateOf(
+            initialDetail?.toDraft(nameTemplate, firstPersonName)
+                ?: newSplitPrefill?.toDraft(nameTemplate, firstPersonName)
+                ?: SharedCostDraft(),
+        )
     }
     var viewingId by remember { mutableStateOf(if (initialDetail != null) initialViewingId else null) }
     // Read-only only while browsing an already-saved split straight from History/a deep link,

@@ -217,5 +217,17 @@
     <string name="home_delete_failed">无法删除此条目，请重试。</string>
     <string name="home_skip_failed">无法跳过此账单，请重试。</string>
     <string name="home_entry_deleted">条目已删除</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">语音</string>
+    <string name="home_capture_scan">扫描收据</string>
+    <string name="home_capture_turn_on">开启语音和扫描</string>
+    <string name="home_capture_turn_on_meta">设备端 AI · %1$s</string>
+    <string name="more_ai_row">设备端 AI</string>
+    <string name="more_ai_ready">已就绪</string>
+    <string name="more_ai_off">关闭</string>
+    <string name="more_ai_downloading">下载中</string>
+    <string name="more_ai_unavailable">不可用</string>
+    <string name="widget_name">快速记录</string>
+    <string name="widget_description">在主屏幕使用语音和扫描收据。不显示金额。</string>
+    <string name="widget_no_amounts">不显示金额</string>
 </resources>
-

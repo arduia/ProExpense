@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-enum class ProAlertTone { Warning, Danger }
+enum class ProAlertTone { Info, Warning, Danger }
 
 /** Font scale from which the action moves under the message instead of squeezing it (spec 03 stress). */
 internal const val ALERT_BANNER_STACK_FONT_SCALE = 1.3f
@@ -83,6 +83,7 @@ fun ProAlertBanner(
 private fun alertToneColors(tone: ProAlertTone): Pair<Color, Color> {
     val colors = ProExpenseTheme.colors
     return when (tone) {
+        ProAlertTone.Info -> colors.primaryTint to colors.primaryText
         ProAlertTone.Warning -> colors.warningTint to colors.warning
         ProAlertTone.Danger -> colors.dangerTint to colors.danger
     }
@@ -96,6 +97,20 @@ private fun AlertBannerWarningPreview() {
             message = "You've used 85% of this month's budget",
             tone = ProAlertTone.Warning,
             actionLabel = "View",
+            onAction = {},
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview(name = "Alert banner — info", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun AlertBannerInfoPreview() {
+    ProExpenseTheme {
+        ProAlertBanner(
+            message = "Sounds like a split between 4 people",
+            tone = ProAlertTone.Info,
+            actionLabel = "Split it",
             onAction = {},
             modifier = Modifier.padding(16.dp),
         )

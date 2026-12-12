@@ -139,3 +139,14 @@ fun captureAvailability(status: AiModelStatus?): CaptureAvailability =
         status.canCapture -> CaptureAvailability.Ready
         else -> CaptureAvailability.TurnOn
     }
+
+/** The model size **Turn on Voice & Scan** shows (R9a). */
+fun AiModelStatus.modelSizeBytes(): Long =
+    when (this) {
+        AiModelStatus.Unsupported -> 0
+        is AiModelStatus.NotDownloaded -> sizeBytes
+        is AiModelStatus.Waiting -> sizeBytes
+        is AiModelStatus.Downloading -> totalBytes
+        is AiModelStatus.Stopped -> totalBytes
+        is AiModelStatus.Ready -> installed.sizeBytes
+    }

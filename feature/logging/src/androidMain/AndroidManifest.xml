@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- REQ-PRD-1 R25: model download only, started by the user on the On-device AI screen. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- REQ-PRD-1 R6: Voice; asked on the first Voice tap, audio stays on the phone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+</manifest>

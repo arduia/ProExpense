@@ -100,6 +100,7 @@ fun HomeScreenContent(
     weekControl: HomeWeekControl? = null,
     captureActions: HomeCaptureActions? = null,
     swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(),
+    capture: HomeCaptureRowState? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val week = state.week
@@ -150,6 +151,17 @@ fun HomeScreenContent(
             alertSlot =
                 state.budgetAlert?.takeIf { state.budgetLoaded && !state.isLoading }?.let { alert ->
                     { HomeBudgetBanner(state = alert, onView = { captureActions?.onViewBudget?.invoke() }) }
+                },
+            captureSlot =
+                capture?.takeIf { !state.isLoading }?.let { row ->
+                    {
+                        HomeCaptureRow(
+                            state = row,
+                            onVoice = { captureActions?.onVoice?.invoke() },
+                            onScan = { captureActions?.onScan?.invoke() },
+                            onTurnOn = { captureActions?.onTurnOnCapture?.invoke() },
+                        )
+                    }
                 },
             dueSlot =
                 state.dueItems?.takeIf { it.isNotEmpty() && !state.isLoading }?.let { items ->
@@ -270,6 +282,7 @@ private fun HomeHeaderContent(
     modifier: Modifier = Modifier,
     alertSlot: (@Composable () -> Unit)? = null,
     dueSlot: (@Composable () -> Unit)? = null,
+    captureSlot: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -332,6 +345,8 @@ private fun HomeHeaderContent(
                 )
             }
         }
+
+        captureSlot?.invoke()
 
         dueSlot?.invoke()
 

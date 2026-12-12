@@ -1,5 +1,7 @@
 package com.arduia.expense.ui.more
 
+import com.arduia.expense.feature.logging.capture.AiModelStatus
+import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -69,7 +71,20 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import com.arduia.expense.feature.auth.R as AuthR
 
-private enum class MoreStep { Hub, Currency, Export, Import, Clear, Sync, Reports, Categories, Budget, DefaultCategory, Theme, Language }
+private const val MORE_AI_ROW_ID = "onDeviceAi"
+
+@Composable
+private fun moreAiRowValue(status: AiModelStatus): String =
+    stringResource(
+        when (status) {
+            AiModelStatus.Unsupported -> R.string.more_ai_unavailable
+            is AiModelStatus.Ready -> R.string.more_ai_ready
+            is AiModelStatus.Downloading, is AiModelStatus.Waiting -> R.string.more_ai_downloading
+            is AiModelStatus.NotDownloaded, is AiModelStatus.Stopped -> R.string.more_ai_off
+        },
+    )
+
+private enum class MoreStep { Hub, Currency, Export, Import, Clear, Sync, Reports, Categories, Budget, DefaultCategory, Theme, Language, OnDeviceAi }
 
 @Composable
 fun MoreFlow(
@@ -90,6 +105,7 @@ fun MoreFlow(
     onLanguageChanged: () -> Unit = {},
     onLockNowClick: () -> Unit = {},
     onStayUnlockedInBackgroundChanged: (Boolean) -> Unit = {},
+    aiModelStatus: AiModelStatus? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -258,6 +274,8 @@ fun MoreFlow(
         }
     }
 
+    val aiRowLabel = stringResource(R.string.more_ai_row)
+    val aiRowValue = aiModelStatus?.let { moreAiRowValue(it) }
     val hubState =
         remember(
             selectedCurrency,
@@ -273,6 +291,7 @@ fun MoreFlow(
             languageTag,
             syncRowValue,
             notificationsOn,
+            aiRowValue,
             profileNameFallback,
             themeLightLabel,
             themeDarkLabel,
@@ -314,7 +333,13 @@ fun MoreFlow(
                         // Biometric unlock is meaningless without PIN auth — insert it right after
                         // the PIN row only once PIN is on, instead of showing it always-but-disabled.
                         .flatMap { setting ->
-                            if (setting.id == "pin" && pinEnabled) {
+                            // REQ-PRD-1 R25: On-device AI sits after Sync, once its status is known.
+                            if (setting.id == "sync" && aiRowValue != null) {
+                                listOf(
+                                    setting,
+                                    MoreSettingRowUi(MORE_AI_ROW_ID, ProIconGlyph.Sparkle, aiRowLabel, value = aiRowValue),
+                                )
+                            } else if (setting.id == "pin" && pinEnabled) {
                                 listOf(
                                     setting,
                                     MoreSettingRowUi(
@@ -392,6 +417,7 @@ fun MoreFlow(
                                 "category" -> step = MoreStep.DefaultCategory
                                 "theme" -> step = MoreStep.Theme
                                 "language" -> step = MoreStep.Language
+                                MORE_AI_ROW_ID -> step = MoreStep.OnDeviceAi
                                 "lockNow" -> onLockNowClick()
                             }
                         },
@@ -458,6 +484,7 @@ fun MoreFlow(
                     features.importExport.ClearDataFlow(
                         onBack = { step = MoreStep.Hub },
                     )
+                MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
                     features.sync.ConnectFlow(
                         onBack = {
