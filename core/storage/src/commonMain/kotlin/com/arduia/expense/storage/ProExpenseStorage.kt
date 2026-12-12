@@ -163,6 +163,8 @@ class ProExpenseStorage internal constructor(
                         debtRepository = debtRepository,
                         sharedCostRepository = sharedCostRepository,
                         repeatRuleRepository = repeatRuleRepository,
+                        settlementRepository = settlementRepository,
+                        personAliasRepository = personAliasRepository,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),

@@ -34,6 +34,8 @@ private class FakeImportExportRepository(
 
     override suspend fun exportGrouped(): Result<Map<String, String>> = exportGroupedResult
 
+    override suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary> = importResult
+
     override suspend fun importFrom(
         content: String,
         format: ExportFormat,
