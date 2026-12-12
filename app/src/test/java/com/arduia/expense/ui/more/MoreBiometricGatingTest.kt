@@ -23,6 +23,9 @@ import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
 import com.arduia.expense.feature.notifications.NotificationSettingsStore
 import com.arduia.expense.feature.notifications.NotificationsController
 import com.arduia.expense.feature.notifications.PushRegistration
+import com.arduia.expense.feature.notifications.ReminderScheduler
+import com.arduia.expense.feature.notifications.ReminderStore
+import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -80,6 +83,26 @@ class MoreBiometricGatingTest {
                     registration =
                         object : PushRegistration {
                             override suspend fun setActive(active: Boolean) = Unit
+                        },
+                )
+            }
+            single {
+                RemindersController(
+                    store =
+                        object : ReminderStore {
+                            override fun isEnabled() = false
+
+                            override fun setEnabled(enabled: Boolean) = Unit
+
+                            override fun sentMarkers(): Set<String> = emptySet()
+
+                            override fun markSent(markers: Set<String>) = Unit
+
+                            override fun clearSent() = Unit
+                        },
+                    scheduler =
+                        object : ReminderScheduler {
+                            override fun setScheduled(scheduled: Boolean) = Unit
                         },
                 )
             }

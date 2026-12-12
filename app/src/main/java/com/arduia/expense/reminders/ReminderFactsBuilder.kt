@@ -30,7 +30,8 @@ internal object ReminderFactsBuilder {
                 .toSet()
         val loans =
             debts.map {
-                LoanFact(it.id.value, it.recordedAtEpochMillis, it.dueEpochMillis, settled = it.id.value !in openLoanIds)
+                val settled = it.id.value !in openLoanIds
+                LoanFact(it.id.value, it.recordedAtEpochMillis, it.dueEpochMillis, settled)
             }
         val monthStart =
             (now.clone() as Calendar).apply {
