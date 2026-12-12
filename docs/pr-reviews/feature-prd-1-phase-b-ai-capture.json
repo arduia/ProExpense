@@ -408,7 +408,11 @@
     "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
-      "review": "Capture host behind allowsHomeOverlays; widget pendingCapture waits for unlock and a known status; split prefill mapping."
+      "review": "Capture host behind allowsHomeOverlays; widget pendingCapture waits for unlock and a known status; split prefill mapping.",
+      "resolved": [
+        "captureMode used remember and was lost across process death; now rememberSaveable.",
+        "The widget-launch effect's elvis-return chain was flagged as unreachable code; rewritten as one guarded if with the same behaviour."
+      ]
     },
     "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {
       "critical": true,
@@ -503,6 +507,9 @@
           "severity": "medium",
           "point": "Unpacks downloaded archives; integrity rests on the SHA-256 in the catalog asset."
         }
+      ],
+      "resolved": [
+        "Cleanup used catch (Throwable) and rethrow; replaced by finally with an installed flag (same behaviour, ModelDownloaderTest green)."
       ]
     },
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelStore.kt": {},
@@ -512,10 +519,17 @@
       "critical": true,
       "review": "Mic permission, camera intent, cache photo cleanup, MediaStore save, recordedAt time of day.",
       "concerns": [
-        "Speech and OCR engines have not run on a device in this session; the host is covered by previews and screenshots only."
+        "Speech and OCR engines, the mic permission flow and the process-death path have not run on a device in this session; the host is covered by previews, screenshots and compile only."
+      ],
+      "resolved": [
+        "Auditor (Medium): a receipt photo was lost if Android killed the app while the camera was open; capture mode and a camera-open flag are now saveable, so the restored host takes the pending photo instead of reopening the camera."
       ]
     },
-    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureSheets.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureSheets.kt": {
+      "resolved": [
+        "Draft tiles in one row had unequal heights; rows use IntrinsicSize.Min and tiles fill the height."
+      ]
+    },
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/ModelSizes.kt": {},
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiRoute.kt": {},
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiScreen.kt": {},
@@ -553,13 +567,33 @@
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertBanner.kt": {
       "critical": true,
-      "review": "Shared component: new Info tone with the People glyph; Warning/Danger unchanged."
+      "review": "Shared component: new Info tone with the People glyph; Warning/Danger unchanged.",
+      "resolved": [
+        "The Info tone showed the warning triangle; it now uses the People glyph."
+      ]
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
     "shared/src/androidMain/res/drawable/ic_camera.xml": {},
     "shared/src/androidMain/res/drawable/ic_download.xml": {},
     "shared/src/androidMain/res/drawable/ic_mic.xml": {},
     "shared/src/androidMain/res/drawable/ic_people.xml": {},
-    "design-system-spec/screenshots/screens/prd/*.png": {}
+    "design-system-spec/screenshots/screens/prd/*.png": {},
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Only re-keyed signatures (ExpenseApp, MoreFlow, HomeScreen, HomeShell, HomeCaptureActions), composable naming and preview entries; new long lines and the unreachable-code flag were fixed in code."
+    },
+    "feature/logging/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "New capture code: composable naming/previews, number-word MagicNumber tables, LongMethod on CaptureHost/OnDeviceAiScreen, guard ReturnCount, NestedBlockDepth in the downloader, InjectDispatcher. No long lines or generic catches."
+    },
+    "feature/sharedcost/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "Re-keyed SharedCostsFlow/SharedCostsOverlay signatures after the newSplitPrefill parameter."
+    },
+    "shared/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "The new Info preview of ProAlertBanner."
+    },
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {}
   }
 }
