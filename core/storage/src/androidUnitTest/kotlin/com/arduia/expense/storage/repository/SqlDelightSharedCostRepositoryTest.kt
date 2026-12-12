@@ -205,6 +205,9 @@ class SqlDelightSharedCostRepositoryTest {
                 custom_shares_json = null,
                 is_archived = 0,
                 record_as_transaction = 0,
+                payer_participant_id = null,
+                settled_participant_ids_json = "[]",
+                event_id = null,
             )
 
             val all = repo.observeAll().first()

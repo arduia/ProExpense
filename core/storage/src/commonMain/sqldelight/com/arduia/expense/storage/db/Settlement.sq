@@ -1,0 +1,23 @@
+-- Payments between the user and one person (REQ-PRD-1 R13). person_key = PersonKey.of(name).
+-- direction: explicit codes THEY_PAID_ME=1, I_PAID_THEM=2 — never Kotlin .ordinal.
+CREATE TABLE settlement (
+    id TEXT NOT NULL PRIMARY KEY,
+    person_key TEXT NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    currency_code TEXT NOT NULL,
+    direction INTEGER NOT NULL,
+    recorded_at INTEGER NOT NULL,
+    note TEXT
+);
+
+CREATE INDEX settlement_person_idx ON settlement(person_key);
+
+insertSettlement:
+INSERT OR REPLACE INTO settlement(id, person_key, amount_cents, currency_code, direction, recorded_at, note)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectAllSettlements:
+SELECT * FROM settlement ORDER BY recorded_at, id;
+
+deleteAllSettlements:
+DELETE FROM settlement;
