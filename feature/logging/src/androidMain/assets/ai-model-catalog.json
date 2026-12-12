@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "whatChanged": "",
+  "updateManifestUrl": "https://github.com/arduia/ProExpense/releases/download/ai-model/manifest.json",
+  "files": [
+    { "name": "vosk-model-small-en-us-0.15.zip", "url": "", "sizeBytes": 0, "sha256": "" },
+    { "name": "eng.traineddata", "url": "", "sizeBytes": 0, "sha256": "" }
+  ]
+}

@@ -30,7 +30,7 @@ internal const val ALERT_BANNER_STACK_FONT_SCALE = 1.3f
 fun ProAlertBanner(
     message: String,
     tone: ProAlertTone,
-    actionLabel: String,
+    actionLabel: String?,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,8 +54,9 @@ fun ProAlertBanner(
             modifier = textModifier,
         )
     }
+    // A banner without an action is a plain notice; the screen's own button carries the action.
     val action: @Composable () -> Unit = {
-        ProTextAction(text = actionLabel, onClick = onAction, color = ProExpenseTheme.colors.primary)
+        actionLabel?.let { ProTextAction(text = it, onClick = onAction, color = ProExpenseTheme.colors.primary) }
     }
     if (stacked) {
         Column(modifier = boxModifier, verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
@@ -63,7 +64,7 @@ fun ProAlertBanner(
                 icon()
                 text(Modifier.weight(1f))
             }
-            action()
+            if (actionLabel != null) action()
         }
     } else {
         Row(
