@@ -4,8 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -43,7 +46,7 @@ data class HomeCaptureRowState(
  * downloaded, nothing when the phone cannot run it or the status is not known yet (no flash).
  */
 @Composable
-internal fun HomeCaptureRow(
+fun HomeCaptureRow(
     state: HomeCaptureRowState,
     onVoice: () -> Unit,
     onScan: () -> Unit,
@@ -54,9 +57,23 @@ internal fun HomeCaptureRow(
     when (state.availability) {
         CaptureAvailability.Unknown, CaptureAvailability.Hidden -> Unit
         CaptureAvailability.Ready ->
-            Row(modifier = modifier.fillMaxWidth().testTag("home_capture_row"), horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
-                CaptureTile(ProIconGlyph.Mic, stringResource(R.string.home_capture_voice), onVoice, Modifier.weight(1f))
-                CaptureTile(ProIconGlyph.Camera, stringResource(R.string.home_capture_scan), onScan, Modifier.weight(1f))
+            Row(
+                // Both tiles take the taller one's height when a label wraps at large text.
+                modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min).testTag("home_capture_row"),
+                horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+            ) {
+                CaptureTile(
+                    ProIconGlyph.Mic,
+                    stringResource(R.string.home_capture_voice),
+                    onVoice,
+                    Modifier.weight(1f).fillMaxHeight().testTag("home_capture_voice"),
+                )
+                CaptureTile(
+                    ProIconGlyph.Camera,
+                    stringResource(R.string.home_capture_scan),
+                    onScan,
+                    Modifier.weight(1f).fillMaxHeight().testTag("home_capture_scan"),
+                )
             }
         CaptureAvailability.TurnOn -> TurnOnTile(sizeLabel(state.modelSizeBytes), onTurnOn, modifier.testTag("home_capture_turn_on"))
     }
@@ -115,7 +132,11 @@ private fun TurnOnTile(
         ProIcon(ProIconGlyph.Sparkle, contentDescription = null, tint = colors.primaryText)
         if (stacked) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.home_capture_turn_on), style = ProExpenseTheme.typography.bodySemiBold, color = colors.primaryText)
+                Text(
+                    stringResource(R.string.home_capture_turn_on),
+                    style = ProExpenseTheme.typography.bodySemiBold,
+                    color = colors.primaryText,
+                )
                 Text(meta, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
             }
         } else {

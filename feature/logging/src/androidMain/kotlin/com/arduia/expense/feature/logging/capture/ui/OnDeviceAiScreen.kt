@@ -350,10 +350,30 @@ private fun ReadyActions(
 internal val previewRelease =
     AiModelRelease(
         version = "1.2",
-        files = listOf(AiModelFile("speech.zip", "https://example.org/s", 44L * 1024 * 1024, "0".repeat(64)), AiModelFile("eng.traineddata", "https://example.org/e", 4L * 1024 * 1024, "0".repeat(64))),
+        files =
+            listOf(
+                AiModelFile("speech.zip", "https://example.org/s", 44L * 1024 * 1024, "0".repeat(64)),
+                AiModelFile(
+                    "eng.traineddata",
+                    "https://example.org/e",
+                    4L * 1024 * 1024,
+                    "0".repeat(64),
+                ),
+            ),
     )
 internal val previewInstalled = InstalledModel("1.2", 48L * 1024 * 1024)
-internal val previewUpdate = previewRelease.copy(version = "1.3", files = previewRelease.files.take(1).map { it.copy(sizeBytes = 12L * 1024 * 1024) }, whatChanged = "Better at reading receipts")
+internal val previewUpdate =
+    previewRelease.copy(
+        version = "1.3",
+        files =
+            previewRelease.files.take(1).map {
+                it.copy(
+                    sizeBytes =
+                        12L * 1024 * 1024,
+                )
+            },
+        whatChanged = "Better at reading receipts",
+    )
 
 @Composable
 private fun AiPreview(
@@ -371,7 +391,11 @@ private fun AiNotDownloadedPreview() = AiPreview(AiModelStatus.NotDownloaded(48L
 @Composable
 private fun AiDownloadingPreview() = AiPreview(AiModelStatus.Downloading(22L * 1024 * 1024, 48L * 1024 * 1024, null))
 
-@Preview(name = "On-device AI — waiting for Wi-Fi", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — waiting for Wi-Fi",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiWaitingPreview() = AiPreview(AiModelStatus.Waiting(48L * 1024 * 1024, null))
 
@@ -379,7 +403,11 @@ private fun AiWaitingPreview() = AiPreview(AiModelStatus.Waiting(48L * 1024 * 10
 @Composable
 private fun AiReadyPreview() = AiPreview(AiModelStatus.Ready(previewInstalled))
 
-@Preview(name = "On-device AI — update available (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — update available (dark)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiUpdatePreview() = AiPreview(AiModelStatus.Ready(previewInstalled, previewUpdate), dark = true)
 

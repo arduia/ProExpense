@@ -104,7 +104,12 @@ class AiModelManager(
     fun textDataDir(): File? = store.installed()?.let { store.dirOf(it.version) }?.takeIf { File(it, "tessdata").isDirectory }
 
     private fun jobOf(info: WorkInfo?): ModelJob {
-        val total = info?.tags?.firstOrNull { it.startsWith(TOTAL_TAG) }?.removePrefix(TOTAL_TAG)?.toLongOrNull() ?: 0
+        val total =
+            info
+                ?.tags
+                ?.firstOrNull { it.startsWith(TOTAL_TAG) }
+                ?.removePrefix(TOTAL_TAG)
+                ?.toLongOrNull() ?: 0
         return when (info?.state) {
             WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED ->
                 if (wifiOnlyState.value && !onUnmeteredNetwork()) ModelJob.Waiting(total) else ModelJob.Running(0, total)

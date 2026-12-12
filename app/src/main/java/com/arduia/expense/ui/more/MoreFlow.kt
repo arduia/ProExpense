@@ -1,7 +1,5 @@
 package com.arduia.expense.ui.more
 
-import com.arduia.expense.feature.logging.capture.AiModelStatus
-import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,6 +40,8 @@ import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.logging.capture.AiModelStatus
+import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.NotificationToggle
 import com.arduia.expense.feature.notifications.NotificationToggleAction
@@ -84,7 +84,21 @@ private fun moreAiRowValue(status: AiModelStatus): String =
         },
     )
 
-private enum class MoreStep { Hub, Currency, Export, Import, Clear, Sync, Reports, Categories, Budget, DefaultCategory, Theme, Language, OnDeviceAi }
+private enum class MoreStep {
+    Hub,
+    Currency,
+    Export,
+    Import,
+    Clear,
+    Sync,
+    Reports,
+    Categories,
+    Budget,
+    DefaultCategory,
+    Theme,
+    Language,
+    OnDeviceAi,
+}
 
 @Composable
 fun MoreFlow(

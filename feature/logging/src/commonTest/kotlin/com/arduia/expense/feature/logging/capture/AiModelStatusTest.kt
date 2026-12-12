@@ -9,7 +9,8 @@ import kotlin.test.assertTrue
 /** US-LOG-11, US-HOME-9 (REQ-PRD-1 R9, R25–R28; C4, C28–C32, C34). */
 class AiModelStatusTest {
     private val sha = "a".repeat(64)
-    private val v12 = AiModelRelease("1.2", listOf(AiModelFile("speech.zip", "https://x/s", 40, sha), AiModelFile("eng", "https://x/e", 8, sha)))
+    private val v12 =
+        AiModelRelease("1.2", listOf(AiModelFile("speech.zip", "https://x/s", 40, sha), AiModelFile("eng", "https://x/e", 8, sha)))
     private val v13 = AiModelRelease("1.3", v12.files, "Better at reading receipts")
     private val installed = InstalledModel("1.2", 48)
 

@@ -20,13 +20,13 @@ import com.arduia.expense.ExpenseApplication
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
+import com.arduia.expense.feature.logging.capture.ui.CaptureMode
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.NotificationIntents
-import com.arduia.expense.feature.logging.capture.ui.CaptureMode
-import com.arduia.expense.widget.CaptureWidget
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.widget.CaptureWidget
 import org.koin.compose.koinInject
 import java.util.Locale
 

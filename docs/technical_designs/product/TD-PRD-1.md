@@ -351,6 +351,29 @@ Recent removal waits for the delete result.
 | Phase B speech | Vosk / platform on-device recognizer | platform needs API 31+ and system packs | Vosk |
 | Phase B widget | RemoteViews / Glance | Glance adds a dependency for two buttons | RemoteViews |
 
+## As built — phase B (on-device AI capture)
+
+Branch `feature/prd-1-phase-b-ai-capture`, stacked on phase A. Engines and data flow:
+
+| Part | As built | Where |
+|------|----------|-------|
+| Rules (pure, iOS-ready) | `VoiceCaptureParser`, `ReceiptTextParser`, `CategoryKeywords`, `CaptureSession` (heard/read text → `CaptureStep`), `AiModelStatus` + `aiModelStatus()` + `captureAvailability()` | `feature:logging` commonMain `capture/` |
+| Model catalog | `ai-model-catalog.json` asset (version, files, size, SHA-256, update manifest URL); shipped **unconfigured** until the maintainer runs `scripts/ai-model/build-model-release.sh` — an unconfigured catalog reads as "not available", so Voice/Scan stay hidden (D19) | `feature:logging` androidMain assets |
+| Download | `ModelDownloadWorker` (WorkManager, unique work, Wi-Fi only by default) → `ModelDownloader` streams each file into `<version>.part/`, checks SHA-256 while streaming, unzips with a zip-slip guard, renames the folder only when every file matches; any failure or cancel deletes the part and keeps the installed version | androidMain `capture/android/` |
+| State | `ModelStore` (SharedPreferences `ai_model`: installed version/size, Wi-Fi only) + files in `noBackupFilesDir/ai-model/<version>`; `AiModelManager` combines it with the work status; the update check is a user action only | androidMain |
+| Speech | Vosk 0.3.75 (`vosk-android`, Maven Central), 16 kHz, ends on Stop / final result / 8 s silence; audio and text stay in memory | `VoskSpeechCapture` |
+| OCR | Tesseract4Android 4.9.0 (JitPack, `exclusiveContent` to its group only, D18), photo decoded ≤ 2400 px with EXIF rotation | `TesseractReceiptReader` |
+| Capture UI | `CaptureHost` (permission, camera `TakePicture` into `cache/capture/`, engines, save via `LogExpenseUseCase`, Edit → Quick log prefill, Split → shared-cost `SplitPrefill`), `CaptureSheetContent` (Listening, Reading, Not caught, Mic off, Unreadable, Draft) | androidMain `capture/ui/` |
+| On-device AI screen | `OnDeviceAiScreen` (stateless) + `OnDeviceAiRoute` (manager wiring); More row and shell route `on-device-ai` | androidMain + `app` |
+| Home | `HomeCaptureRow` between the budget card and Due: Voice + Scan, **Turn on Voice & Scan · size**, or nothing; nothing until the status is known | `app` |
+| Widget | `CaptureWidget` (RemoteViews, two buttons, no amounts); provider disabled in the manifest and enabled once the model is ready, never disabled again; taps open `MainActivity` with an extra, handled only after unlock (R24); no model → On-device AI (D28) | `app` |
+| Permissions | `INTERNET`, `ACCESS_NETWORK_STATE`, `RECORD_AUDIO` (feature:logging manifest); no camera or storage permission (camera via intent, Keep photo via MediaStore on Android 10+) | |
+| Dependencies | `vosk-android` 0.3.75 (+ JNA), `tesseract4android` 4.9.0, `androidx.work:work-runtime-ktx` 2.11.2; native libraries add about 26 MB of AARs before ABI splits | `gradle/libs.versions.toml` |
+
+Navigation: the capture sheet sits over Home (back closes it); On-device AI is a More sub-screen
+(back → More hub) and a shell route from Home/widget (back → Home). Shared components: `ProAlertBanner`
+gained `ProAlertTone.Info` and a null action; new glyphs Mic, Camera, Download, People.
+
 ## Impact analysis
 
 | Changed | Callers / consumers | Must not regress | Protection |

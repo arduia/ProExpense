@@ -59,7 +59,11 @@ object AiModelCatalogJson {
             ).toString()
 
     fun load(context: Context): Catalog =
-        runCatching { context.assets.open(ASSET_NAME).bufferedReader().use { it.readText() } }
-            .map { parse(it) }
+        runCatching {
+            context.assets
+                .open(ASSET_NAME)
+                .bufferedReader()
+                .use { it.readText() }
+        }.map { parse(it) }
             .getOrElse { Catalog(null, null) }
 }

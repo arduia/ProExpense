@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.arduia.expense.feature.logging.R
@@ -36,6 +37,8 @@ import com.arduia.expense.feature.logging.capture.android.TesseractReceiptReader
 import com.arduia.expense.feature.logging.capture.android.VoskSpeechCapture
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -86,7 +89,12 @@ fun CaptureHost(
     var step by remember(mode) { mutableStateOf<CaptureStep?>(null) }
     var attempt by remember(mode) { mutableIntStateOf(0) }
     val photo = remember { File(File(context.cacheDir, "capture"), "receipt.jpg") }
-    val today = { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val today = {
+        Clock.System
+            .now()
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+    }
 
     fun close() {
         photo.delete()
@@ -311,7 +319,11 @@ private fun entryOf(input: SaveExpenseInput): ExpenseEntryState =
 /** [date] at the current time of day, so a capture sorts like a normal log. */
 private fun recordedAt(date: LocalDate): Long {
     val zone = TimeZone.currentSystemDefault()
-    val now = Clock.System.now().toLocalDateTime(zone).time
+    val now =
+        Clock.System
+            .now()
+            .toLocalDateTime(zone)
+            .time
     return date.atTime(now).toInstant(zone).toEpochMilliseconds()
 }
 
@@ -332,5 +344,23 @@ private fun keepPhoto(
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return
         resolver.openOutputStream(uri)?.use { out -> photo.inputStream().use { it.copyTo(out) } }
+    }
+}
+
+/** Static host: [CaptureHost] needs the model and the camera, so the preview shows the sheet it opens. */
+@Preview(
+    name = "Capture host — voice draft sheet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun CaptureHostPreview() {
+    ProExpenseTheme {
+        ProBottomSheetHost(visible = true, title = stringResource(R.string.capture_check_title), onClose = {}) {
+            CaptureSheetContent(
+                state = CaptureSheetState.Draft(previewVoiceDraft, "Food", stringResource(R.string.capture_today), "USD"),
+                actions = CaptureSheetActions(),
+            )
+        }
     }
 }

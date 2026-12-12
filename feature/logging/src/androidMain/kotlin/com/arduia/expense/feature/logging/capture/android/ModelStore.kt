@@ -23,12 +23,20 @@ class ModelStore(
         version: String,
         sizeBytes: Long,
     ) {
-        prefs.edit().putString(KEY_VERSION, version).putLong(KEY_SIZE, sizeBytes).apply()
+        prefs
+            .edit()
+            .putString(KEY_VERSION, version)
+            .putLong(KEY_SIZE, sizeBytes)
+            .apply()
         rootDir.listFiles()?.filter { it.name != version }?.forEach { it.deleteRecursively() }
     }
 
     fun remove() {
-        prefs.edit().remove(KEY_VERSION).remove(KEY_SIZE).apply()
+        prefs
+            .edit()
+            .remove(KEY_VERSION)
+            .remove(KEY_SIZE)
+            .apply()
         rootDir.deleteRecursively()
     }
 

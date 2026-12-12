@@ -10,9 +10,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -259,18 +262,20 @@ private fun DraftBody(
             onAction = actions.onSplit,
         )
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
+    // Tiles in a row take the taller one's height, so Amount and Category line up.
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
         DraftField(
             label = stringResource(R.string.capture_amount),
             value = AmountInput.formatMoney(draft.amountCents, currencySymbol(state.currencyCode)),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
             emphasised = true,
         )
-        DraftField(stringResource(R.string.capture_category), state.categoryLabel, Modifier.weight(1f))
+        DraftField(stringResource(R.string.capture_category), state.categoryLabel, Modifier.weight(1f).fillMaxHeight())
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
-        DraftField(stringResource(R.string.capture_date), state.dateLabel, Modifier.weight(1f))
-        DraftField(stringResource(R.string.capture_note), draft.note.ifBlank { "—" }, Modifier.weight(1f))
+    // Tiles in a row take the taller one's height, so Amount and Category line up.
+    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
+        DraftField(stringResource(R.string.capture_date), state.dateLabel, Modifier.weight(1f).fillMaxHeight())
+        DraftField(stringResource(R.string.capture_note), draft.note.ifBlank { "—" }, Modifier.weight(1f).fillMaxHeight())
     }
     state.keepPhoto?.let { keep -> KeepPhotoRow(keep, actions.onKeepPhotoChange) }
     if (state.failed) {

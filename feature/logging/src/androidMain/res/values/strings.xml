@@ -41,7 +41,6 @@
     <string name="ai_cancel">Cancel download</string>
     <string name="ai_try_again">Try again</string>
     <string name="ai_check_update">Check for update</string>
-    <string name="ai_checking">Checking…</string>
     <string name="ai_remove">Remove model · frees %1$s</string>
     <string name="ai_update_banner">Update %1$s available · %2$s. %3$s</string>
     <string name="ai_update_button">Update · %1$s</string>
@@ -89,6 +88,5 @@
     <string name="capture_unreadable_body">The form opens with the date filled; type the amount. The photo was not kept.</string>
     <string name="capture_scan_again">Scan again</string>
     <string name="capture_type_amount">Type the amount</string>
-    <string name="capture_saved">Expense saved</string>
     <string name="capture_save_failed">Couldn\'t save. Try again.</string>
 </resources>

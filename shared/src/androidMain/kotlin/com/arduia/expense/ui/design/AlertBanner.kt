@@ -44,7 +44,18 @@ fun ProAlertBanner(
             .padding(horizontal = dimens.space16, vertical = dimens.space10)
             .semantics { liveRegion = LiveRegionMode.Polite }
     val icon: @Composable () -> Unit = {
-        ProIcon(glyph = ProIconGlyph.Warning, contentDescription = null, tint = foreground)
+        ProIcon(
+            glyph =
+                if (tone ==
+                    ProAlertTone.Info
+                ) {
+                    ProIconGlyph.People
+                } else {
+                    ProIconGlyph.Warning
+                },
+            contentDescription = null,
+            tint = foreground,
+        )
     }
     val text: @Composable (Modifier) -> Unit = { textModifier ->
         Text(

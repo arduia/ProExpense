@@ -114,7 +114,12 @@ object VoiceCaptureParser {
                 if (whole == null || digits.isEmpty() || digits.size > 2 || digits.any { it == null }) {
                     null
                 } else {
-                    whole * SpokenNumbers.CENTS + digits.filterNotNull().joinToString("").padEnd(2, '0').toLong()
+                    whole * SpokenNumbers.CENTS +
+                        digits
+                            .filterNotNull()
+                            .joinToString("")
+                            .padEnd(2, '0')
+                            .toLong()
                 }
             }
 

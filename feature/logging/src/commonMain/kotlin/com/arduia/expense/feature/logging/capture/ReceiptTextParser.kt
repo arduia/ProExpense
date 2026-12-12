@@ -43,7 +43,11 @@ object ReceiptTextParser {
 
     private fun amountIn(line: String): Long? =
         amount.findAll(line).lastOrNull()?.let { match ->
-            val whole = match.groupValues[1].replace(",", "").replace(" ", "").toLongOrNull()
+            val whole =
+                match.groupValues[1]
+                    .replace(",", "")
+                    .replace(" ", "")
+                    .toLongOrNull()
             whole?.let { it * SpokenNumbers.CENTS + match.groupValues[2].toLong() }
         }
 
