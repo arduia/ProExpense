@@ -1,0 +1,64 @@
+{
+  "title": "Open core: product documents (PR 1 of 2)",
+  "summary": "Documents-only first PR for the owner's 2026-12-12 open-core decision. Product core 2 becomes 'open-source core': the app stays public under GPL-3.0 and complete on its own, and anything an official store build adds from outside this repository never gates a feature of the public app and keeps its data in export and import. Product core 1 becomes plain 'Free first'; the PRD's monetization, pricing and revenue sections are replaced by a short 'Free for everyone' section (no ads, no data-locking trial, no nag screens, free features never shrink). 'Our Competitive Edge' becomes 'Why a copy doesn't win'. Philosophy and AGENTS.md gain the open-core rule and a planned pro-api dependency row, and new TRADEMARK.md and CONTRIBUTING.md (DCO plus licence grant, pending legal review) set the terms for forks and contributions. No Kotlin, Gradle or CI change.",
+  "impact": [
+    "Every agent following AGENTS.md now has a Product Guard against moving a feature of the public app behind code from outside this repository, and against such code breaking the product core.",
+    "The next PR inherits the planned pro-api dependency row (core:domain, shared; used by app only) and the open questions recorded in REQ-PRD-1.",
+    "CONTRIBUTING.md asks new contributors for a DCO sign-off and a licence grant; it is marked pending legal review and earlier outside contributions still need clearing (REQ-PRD-1 open question)."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "none": "Documents only (markdown and the review notes); no code, build or CI file changed, so there is no test surface."
+  },
+  "files": {
+    "docs/product_requirements/product/REQ-PRD-1.md": {
+      "critical": true,
+      "review": "Check the reworded product core 1 and 2 and Summary, R1 and C27 now saying 'always free' without a paid tier, the 2026-12-12 Decision history row, and the open questions (contribution clearance, DCO, trademark)."
+    },
+    "docs/finance_tracker_product.md": {
+      "critical": true,
+      "review": "Check the 'Free for everyone' section that replaces monetization, pricing and revenue metrics, the roadmap without monetization items, and 'Why a copy doesn't win'."
+    },
+    "docs/project_philosophy.md": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check the open-core product constraint and Product Guard read as rules every agent can apply, and that the pro-api dependency row is marked planned so no agent builds it early."
+    },
+    "README.md": {},
+    "TRADEMARK.md": {
+      "concerns": [
+        "Trademark wording is plain-language, not legal text; registration is an open question (before the Pro launch)."
+      ]
+    },
+    "CONTRIBUTING.md": {
+      "concerns": [
+        "The licence grant is pending legal review; until it is reviewed it should not be relied on for shipping outside contributions in the store builds."
+      ]
+    }
+  }
+}
