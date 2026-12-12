@@ -16,7 +16,8 @@ steered as a whole.
 
 ## Summary
 
-Pro Expense keeps a five-point product core: **free first**, **open-source**, **no server with the
+Pro Expense keeps a five-point product core: **free first**, **open-source core** (the free app is
+public and complete; an optional closed Pro pack never gates a free feature), **no server with the
 user's own storage plus export and import**, **local offline AI**, and **offline-first, safe and
 secure**. Within that core the next direction is **Option F**: money goes in within seconds (log
 again, repeating bills, voice, receipt scan, a home-screen widget), and money between people becomes
@@ -29,7 +30,7 @@ core persona (Maya, Siti, Carlos, Aiko) and all five later ones, and keeps the p
 | # | Principle | Rule it sets |
 |---|---|---|
 | 1 | **Free first, freemium later** | The app launches fully free. A paid tier may come later, but owning and protecting your data (PIN, export, import, own-storage sync, reminders) is free forever, and there are no ads. |
-| 2 | **Open-source** | The code stays public under GPL-3.0. A paid tier cannot rely on locking code; it sells conveniences and a supported store build. |
+| 2 | **Open-source core** | The free app stays public under GPL-3.0 and complete on its own. The optional Pro pack for power users is a closed SDK, sold once in the official store builds; it never contains or gates a free feature, and anything it creates is included in the free export and import. |
 | 3 | **No server, own storage, export and import** | There is no Pro Expense server or account. Data lives on the phone and, only if the user chooses, in storage the user owns (Google Drive today). Export and import always work. |
 | 4 | **Local AI, offline** | Any AI or recognition runs on the phone. No cloud AI and no cloud speech, ever. Where a phone cannot do it offline, the feature is hidden. |
 | 5 | **Offline-first, safe and secure** | Every feature works with no internet. The user owns the data and chooses where it is stored; PIN and encrypted local storage protect it. |
@@ -214,7 +215,14 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Same-person rule (R17) | Starts-with or up to 2 letters different |
 | Order of the two phases | Capture first, then People; the budget alert ships with either |
 | Model size and source (R25, R28) | 48 MB in the designs is an example; the real size and the public source are fixed in the technical design |
-| When a paid tier comes and what it sells | Decided later, inside product core 1 and 2 |
+| How to clear outside contributions before the Pro pack ships | Check what each outside contribution touched; rewrite translations and store metadata, and ask the other contributors for consent |
+| CLA or DCO for new contributions | DCO sign-off plus a licence grant to the owner (`CONTRIBUTING.md`) |
+| Licence of the `pro-api` module | Apache-2.0 |
+| Pro price | Pro pack $14.99 one-time; Supporter $9.99/year |
+| First Pro features | Advanced reports with PDF export, and multiple notebooks |
+| When the Pro pack launches | After the MVP success metrics are met |
+| Does the F-Droid build include Pro | No: F-Droid ships the full free `foss` build |
+| Trademark registration for "Pro Expense" | Before the Pro launch |
 
 ## Security considerations
 
@@ -237,6 +245,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | 4 | Round 2: "other suitable word instead of \"Speak\"" → "Let's use Voice" | Mic button label is **Voice** on Home and the widget; designs re-rendered |
 | 4 | Round 3: "regarding the resent row - we will use swipe action (menu - left and right) instead of long press." | Recent row: swipe right = Log again, swipe left = Edit and Delete (confirm); long-press menu removed (R3, R3a, C10–C10b); two swipe designs replace the menu design |
 | 4 | Round 4: "I think AI features such as voice and Scan won't support until AI model is download? shall we make it with AI option button. such as to download or update the model to enable the feature" | On-device AI screen in More (download, update on tap, remove, Wi-Fi only); Home shows Turn on Voice & Scan until the model is ready; R2 now allows only this user-started download (R25–R28, C28–C34); six designs added |
+| Owner decision (2026-12-12) | Fully open source · open core with an optional closed Pro SDK · closed source | **Open core**: the free app stays GPL-3.0 and complete; an optional closed Pro pack, sold once, ships only in the official store builds (product core 2 reworded). Reason: an idea can't be protected, so the moat is the product core, trust people can check, shipping speed, community and focused personas |
 
 ## Designs
 
