@@ -25,6 +25,7 @@ import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
+import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputEqual
 import com.arduia.expense.ui.design.AmountInput
@@ -72,6 +73,8 @@ private data class SharedCostDraft(
     // Off by default (US-SHC-4) — a split only counts toward the user's own spend totals once
     // they explicitly opt in, mirroring Debt's "record as transaction" toggle.
     val recordAsTransaction: Boolean = false,
+    val payerIndex: Int = 0,
+    val settledIndices: Set<Int> = emptySet(),
 ) {
     fun toUiState(
         currencySymbol: String,
@@ -101,6 +104,8 @@ private data class SharedCostDraft(
             shareRaws = customShareRaws,
             amountConfirmed = amountConfirmed,
             recordAsTransaction = recordAsTransaction,
+            payerIndex = payerIndex,
+            settledIndices = settledIndices,
         )
     }
 }
@@ -121,7 +126,8 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 draft.mode.name,
                 draft.names.size,
             ) + draft.names + listOf(draft.customShareRaws.size) + draft.customShareRaws +
-                listOf(draft.showZeroValidation, draft.amountConfirmed, draft.recordAsTransaction)
+                listOf(draft.showZeroValidation, draft.amountConfirmed, draft.recordAsTransaction, draft.payerIndex) +
+                draft.settledIndices.sorted()
         },
         restore = { saved ->
             var i = 0
@@ -136,6 +142,8 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
             val showZeroValidation = saved[i++] as Boolean
             val amountConfirmed = saved[i++] as Boolean
             val recordAsTransaction = saved[i++] as Boolean
+            val payerIndex = saved[i++] as Int
+            val settledIndices = saved.drop(i).map { it as Int }.toSet()
             SharedCostDraft(
                 rawTotal = rawTotal,
                 note = note,
@@ -146,6 +154,8 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 showZeroValidation = showZeroValidation,
                 amountConfirmed = amountConfirmed,
                 recordAsTransaction = recordAsTransaction,
+                payerIndex = payerIndex,
+                settledIndices = settledIndices,
             )
         },
     )
@@ -222,7 +232,8 @@ fun SharedCostsFlow(
         names: List<String>,
         customShareRaws: List<String>,
         recordAsTransaction: Boolean,
-    ) -> Unit = { _, _, _, _, _, _ -> },
+        people: SplitPeopleUi,
+    ) -> Unit = { _, _, _, _, _, _, _ -> },
     onUpdateSplit: (
         id: String,
         title: String,
@@ -231,7 +242,8 @@ fun SharedCostsFlow(
         names: List<String>,
         customShareRaws: List<String>,
         recordAsTransaction: Boolean,
-    ) -> Unit = { _, _, _, _, _, _, _ -> },
+        people: SplitPeopleUi,
+    ) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onDeleteSplit: (id: String) -> Unit = {},
     onArchiveSplit: (id: String) -> Unit = {},
     onUnarchiveSplit: (id: String) -> Unit = {},
@@ -618,6 +630,14 @@ fun SharedCostsFlow(
                         },
                         onMore = if (isSummaryReadOnly) ({ showActionsSheet = true }) else null,
                         onRecordAsTransactionChange = { draft = draft.copy(recordAsTransaction = it) },
+                        onPayerChange = { draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it) },
+                        onSettledToggle = {
+                            draft =
+                                draft.copy(
+                                    settledIndices =
+                                        if (it in draft.settledIndices) draft.settledIndices - it else draft.settledIndices + it,
+                                )
+                        },
                         onSave = {
                             val title = draft.note.trim().ifEmpty { defaultSplitTitle }
                             // Cleared name fields fall back to "Person N" ("You" for participant
@@ -640,6 +660,7 @@ fun SharedCostsFlow(
                                     names,
                                     draft.customShareRaws,
                                     draft.recordAsTransaction,
+                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices),
                                 )
                             } else {
                                 onSaveSplit(
@@ -649,6 +670,7 @@ fun SharedCostsFlow(
                                     names,
                                     draft.customShareRaws,
                                     draft.recordAsTransaction,
+                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices),
                                 )
                             }
                             toastMessage = savedToastMessage
