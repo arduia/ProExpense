@@ -1,7 +1,7 @@
 # Contributing
 
 > **Status: pending legal review.** These terms are the proposed default (REQ-PRD-1, open
-> questions) and may change before the Pro pack launches.
+> questions) and may change after that review.
 
 Contributions are welcome: code, translations, bug reports and ideas. Read `AGENTS.md` for how the
 project is built, tested and reviewed, and `docs/project_philosophy.md` for what the product stands
@@ -9,10 +9,9 @@ for.
 
 ## Why the terms below
 
-Pro Expense is open core. The free app stays public under GPL-3.0 and complete on its own. The
-official store builds (Play, AppGallery, Amazon) also ship an optional closed Pro SDK, sold once,
-that never gates a free feature. To ship your contribution in those store builds beside the closed
-SDK, the project owner needs your permission in addition to GPL-3.0.
+Pro Expense is open core. The app stays public under GPL-3.0 and complete on its own. The official
+store builds (Play, AppGallery, Amazon) may also include parts that are not under GPL-3.0. To ship
+your contribution in those builds, the project owner needs your permission in addition to GPL-3.0.
 
 ## Sign-off (DCO)
 
@@ -31,9 +30,9 @@ By signing off a contribution you:
 
 1. license it under GPL-3.0, like the rest of the code; and
 2. also grant the project owner a perpetual, worldwide, non-exclusive, royalty-free licence to use,
-   change and distribute it, including in the official store builds alongside the closed Pro SDK.
+   change and distribute it, including in the official store builds alongside parts not licensed under GPL-3.0.
 
-You keep the copyright in your contribution. The free app and your contribution stay public under
+You keep the copyright in your contribution. The app and your contribution stay public under
 GPL-3.0.
 
 ## Name and icon

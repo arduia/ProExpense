@@ -15,11 +15,11 @@
 
 **Product core (REQ-PRD-1)** — every feature must keep all five:
 
-1. **Free first, freemium later** — launches fully free; owning and protecting your data (PIN,
+1. **Free first** — the app is free; owning and protecting your data (PIN,
    export, import, own-storage sync, reminders) stays free forever; no ads.
-2. **Open-source core** — the free app stays public under GPL-3.0 and complete on its own; the
-   optional Pro pack for power users is a closed SDK, sold once in the official store builds, never
-   gates a free feature, and its data is included in the free export and import.
+2. **Open-source core** — the app stays public under GPL-3.0 and complete on its own; anything an
+   official store build adds from outside this repository never gates a feature of the public app,
+   and its data is included in export and import.
 3. **No server, own storage, export and import** — no Pro Expense server or account; data lives on
    the phone and, only if the user chooses, in storage the user owns (Google Drive today).
 4. **Local AI, offline** — any AI or recognition runs on the phone; no cloud AI or cloud speech, ever.
@@ -385,43 +385,14 @@ Since the product targets a global audience, multi-currency support is a core re
 
 ---
 
-## Monetization
+## Free for everyone
 
-### MVP Phase — Fully Free
-- All 6 MVP use cases fully free
-- No ads during MVP phase
-- Focus on user acquisition and feedback
-- Build trust with the core personas
+The app is free. Owning and protecting your data never costs anything (product core 1, REQ-PRD-1).
 
-### Post-MVP — Open core: Free, Pro pack, Supporter
-
-| Free forever | Pro pack (one-time) | Supporter (yearly) |
-|---|---|---|
-| Logging, history, all currencies, categories | Advanced reports and PDF export | Everything in Pro |
-| People and splits, debts, events | Extra widgets, themes and app icons | A thank-you badge |
-| PIN, export and import, Drive sync, reminders | Multiple notebooks | Early beta access |
-| Basic Voice and Scan | Weekly and custom repeat rules | A vote on the roadmap |
-| | Importers from other apps | |
-
-Data ownership and protection never move to a paid tier (product core 1, REQ-PRD-1).
-
-Rules:
-- No ads in any tier.
+- No ads.
 - No trial that locks data.
 - No nag screens.
 - Free features never shrink.
-- No Pro or upsell text in shared summaries.
-
-### Pricing (Post-MVP)
-| Plan | Price | Notes |
-|---|---|---|
-| 💳 Pro pack | $14.99–$19.99 one-time | The main offer |
-| 💛 Supporter | $9.99/year | Pro plus the Supporter extras |
-| 🔄 Monthly | — | Dropped |
-
-- Play regional pricing sets local prices.
-- Play Billing is verified on the phone; there is no licence server (product core 3), and cracks are accepted.
-- The Pro pack launches only after the MVP success metrics are met.
 
 ---
 
@@ -452,14 +423,6 @@ Rules:
 | App Store Rating | 4.5+ |
 | Crash Rate | <1% |
 | App Size | <30MB |
-
-### Post-MVP Revenue
-| Metric | Description |
-|---|---|
-| Free to Pro conversion | 5%+ of active users |
-| Pro pack sales | Track after the Pro launch |
-| Supporter Recurring Revenue | Track after the Supporter launch |
-| Lifetime Value (LTV) | Per user revenue over time |
 
 ### MVP Success Definition
 > The MVP is successful if within 3 months of launch it achieves **10,000 downloads**, **60% activation rate**, and **40% monthly retention**.
@@ -500,7 +463,7 @@ What doesn't work: hiding features or closing the free code, patents, and lockin
 | Phase | Timeline | Focus |
 |---|---|---|
 | 🚀 Phase 1 — MVP | Month 1–2 | Build & Launch |
-| 📈 Phase 2 — Growth | Month 3–6 | Expand & Monetize |
+| 📈 Phase 2 — Growth | Month 3–6 | Expand |
 | 🌍 Phase 3 — Scale | Month 7–12 | Scale & Polish |
 
 ### Phase 1 — MVP (Month 1–2)
@@ -520,7 +483,6 @@ What doesn't work: hiding features or closing the free code, patents, and lockin
 - Localization (first 5 languages)
 - Biometric Auth (Face ID / Fingerprint)
 - Auto Exchange Rates (API integration)
-- Freemium model launch
 - User feedback & bug fixes
 
 ### Phase 3 — Scale (Month 7–12)
@@ -528,7 +490,6 @@ What doesn't work: hiding features or closing the free code, patents, and lockin
 - ~~Cloud Sync (optional)~~ — shipped ahead of schedule as an opt-in MVP feature (Google Drive,
   see `docs/user_stories/sync/`); iOS-side sync remains a Phase 3 item
 - Advanced Analytics & Reports
-- Pro pack launch (one-time) and Supporter plan
 - Wider currency support
 - Performance & accessibility improvements
 - Community & referral program
@@ -547,7 +508,7 @@ A complete end-to-end journey from idea to shipped product.
 - [x] Competitive landscape analysis
 - [x] Define MVP scope & feature list
 - [x] Define tech stack
-- [x] Define monetization model
+- [x] Define the free-first model
 - [x] Define success metrics
 - [x] Create product roadmap
 

@@ -1,10 +1,10 @@
 {
-  "title": "Open core: product documents for the optional Pro pack (PR 1 of 2)",
-  "summary": "Documents-only first PR for the owner's 2026-12-12 open-core decision. Product core 2 becomes 'open-source core': the free app stays public under GPL-3.0 and complete, and an optional closed Pro pack, sold once in the official store builds, never contains or gates a free feature and its data stays in the free export and import. The PRD monetization and pricing are rewritten (Free / Pro pack / Supporter, no ads, no data-locking trial, $14.99–$19.99 one-time instead of the old $4.99 lifetime that undercut one year of annual), 'Our Competitive Edge' becomes 'Why a copy doesn't win', philosophy and AGENTS.md gain the open-core rule and the planned pro-api dependency row, and new TRADEMARK.md and CONTRIBUTING.md (DCO plus licence grant, pending legal review) set the terms for forks and contributions. No Kotlin, Gradle or CI change; the pro-api module, foss/store flavors and private SDK come in PR 2 under REQ-PRO-1 and TD-PRO-1.",
+  "title": "Open core: product documents (PR 1 of 2)",
+  "summary": "Documents-only first PR for the owner's 2026-12-12 open-core decision. Product core 2 becomes 'open-source core': the app stays public under GPL-3.0 and complete on its own, and anything an official store build adds from outside this repository never gates a feature of the public app and keeps its data in export and import. Product core 1 becomes plain 'Free first'; the PRD's monetization, pricing and revenue sections are replaced by a short 'Free for everyone' section (no ads, no data-locking trial, no nag screens, free features never shrink). 'Our Competitive Edge' becomes 'Why a copy doesn't win'. Philosophy and AGENTS.md gain the open-core rule and a planned pro-api dependency row, and new TRADEMARK.md and CONTRIBUTING.md (DCO plus licence grant, pending legal review) set the terms for forks and contributions. No Kotlin, Gradle or CI change.",
   "impact": [
-    "Every agent following AGENTS.md now has a Product Guard against moving a free feature behind Pro and against Pro code breaking the product core.",
-    "PR 2 inherits the planned pro-api dependency row (core:domain, shared; used by app only) and the open questions recorded in REQ-PRD-1.",
-    "CONTRIBUTING.md asks new contributors for a DCO sign-off and a licence grant; it is marked pending legal review and existing outside contributions still need clearing (REQ-PRD-1 open question)."
+    "Every agent following AGENTS.md now has a Product Guard against moving a feature of the public app behind code from outside this repository, and against such code breaking the product core.",
+    "The next PR inherits the planned pro-api dependency row (core:domain, shared; used by app only) and the open questions recorded in REQ-PRD-1.",
+    "CONTRIBUTING.md asks new contributors for a DCO sign-off and a licence grant; it is marked pending legal review and earlier outside contributions still need clearing (REQ-PRD-1 open question)."
   ],
   "security": {
     "pin-lock": {
@@ -38,19 +38,16 @@
   "files": {
     "docs/product_requirements/product/REQ-PRD-1.md": {
       "critical": true,
-      "review": "Check the reworded product core 2 and Summary match the owner's decision, the 2026-12-12 Decision history row, and the eight new open questions with their proposed defaults."
+      "review": "Check the reworded product core 1 and 2 and Summary, R1 and C27 now saying 'always free' without a paid tier, the 2026-12-12 Decision history row, and the open questions (contribution clearance, DCO, trademark)."
     },
     "docs/finance_tracker_product.md": {
       "critical": true,
-      "review": "Check the Free / Pro pack / Supporter table (nothing that protects or owns data moves to a paid tier), the no-ads/no-nag rules, the new pricing and its Play Billing notes, the roadmap wording and 'Why a copy doesn't win'.",
-      "concerns": [
-        "The Pro pack price is a range ($14.99–$19.99) while REQ-PRD-1's open question proposes $14.99; the owner should settle the launch price before PR 2."
-      ]
+      "review": "Check the 'Free for everyone' section that replaces monetization, pricing and revenue metrics, the roadmap without monetization items, and 'Why a copy doesn't win'."
     },
     "docs/project_philosophy.md": {},
     "AGENTS.md": {
       "critical": true,
-      "review": "Check the open-core product constraint and Product Guard read as rules every agent can apply, and that the planned pro-api dependency row is marked as PR 2 so no agent builds it early."
+      "review": "Check the open-core product constraint and Product Guard read as rules every agent can apply, and that the pro-api dependency row is marked planned so no agent builds it early."
     },
     "README.md": {},
     "TRADEMARK.md": {

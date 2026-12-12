@@ -20,12 +20,12 @@ Only these builds are official:
 
 | Store | Build |
 |---|---|
-| [Google Play](https://play.google.com/store/apps/details?id=com.arduia.expense) | Store build; the optional Pro pack can be bought here |
-| [Huawei AppGallery](https://appgallery.huawei.com/#/app/C102892875) | Store build; the optional Pro pack can be bought here |
-| [Amazon Appstore](https://www.amazon.com/dp/B08HZFQQ3L) | Store build; the optional Pro pack can be bought here |
-| [F-Droid](https://f-droid.org/en/packages/com.arduia.expense) | The free `foss` build: the full free app, without the closed Pro SDK |
+| [Google Play](https://play.google.com/store/apps/details?id=com.arduia.expense) | Store build |
+| [Huawei AppGallery](https://appgallery.huawei.com/#/app/C102892875) | Store build |
+| [Amazon Appstore](https://www.amazon.com/dp/B08HZFQQ3L) | Store build |
+| [F-Droid](https://f-droid.org/en/packages/com.arduia.expense) | The `foss` build, built only from this repository |
 
-Every build has every free feature. The Pro pack is an optional closed SDK for power users, sold
-once; it never gates a free feature (see `docs/finance_tracker_product.md`, product core 2).
+Every official build includes the full app from this repository (see
+`docs/finance_tracker_product.md`, product core 2).
 
 Questions about the name or the icon: open an issue on this repository.

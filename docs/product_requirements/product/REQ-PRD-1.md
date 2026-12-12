@@ -16,8 +16,8 @@ steered as a whole.
 
 ## Summary
 
-Pro Expense keeps a five-point product core: **free first**, **open-source core** (the free app is
-public and complete; an optional closed Pro pack never gates a free feature), **no server with the
+Pro Expense keeps a five-point product core: **free first**, **open-source core** (the app is
+public under GPL-3.0 and complete on its own), **no server with the
 user's own storage plus export and import**, **local offline AI**, and **offline-first, safe and
 secure**. Within that core the next direction is **Option F**: money goes in within seconds (log
 again, repeating bills, voice, receipt scan, a home-screen widget), and money between people becomes
@@ -29,15 +29,14 @@ core persona (Maya, Siti, Carlos, Aiko) and all five later ones, and keeps the p
 
 | # | Principle | Rule it sets |
 |---|---|---|
-| 1 | **Free first, freemium later** | The app launches fully free. A paid tier may come later, but owning and protecting your data (PIN, export, import, own-storage sync, reminders) is free forever, and there are no ads. |
-| 2 | **Open-source core** | The free app stays public under GPL-3.0 and complete on its own. The optional Pro pack for power users is a closed SDK, sold once in the official store builds; it never contains or gates a free feature, and anything it creates is included in the free export and import. |
+| 1 | **Free first** | The app is free. Owning and protecting your data (PIN, export, import, own-storage sync, reminders) is free forever, and there are no ads. |
+| 2 | **Open-source core** | The app stays public under GPL-3.0 and complete on its own. Anything an official store build adds from outside this repository never contains or gates a feature of the public app, and its data is included in export and import. |
 | 3 | **No server, own storage, export and import** | There is no Pro Expense server or account. Data lives on the phone and, only if the user chooses, in storage the user owns (Google Drive today). Export and import always work. |
 | 4 | **Local AI, offline** | Any AI or recognition runs on the phone. No cloud AI and no cloud speech, ever. Where a phone cannot do it offline, the feature is hidden. |
 | 5 | **Offline-first, safe and secure** | Every feature works with no internet. The user owns the data and chooses where it is stored; PIN and encrypted local storage protect it. |
 
 Product documents this changes when the requirement is committed: PRD §Core Principles,
-§Monetization (the freemium table: PIN, Import, full export, multi-currency and shared costs leave
-premium; ads are removed), §MVP Scope (debts and events move earlier; "social or sharing features"
+§Free for everyone (data control stays free; no ads), §MVP Scope (debts and events move earlier; "social or sharing features"
 stays out, a plain text share is allowed), §Tech Stack (on-device AI); philosophy beliefs 4 and 7 and
 the Decision Framework (favour on-device AI, open-source and free-first).
 
@@ -51,7 +50,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Plan for an occasion | Event budgets | Trips and weddings kept apart | Medium; marked Phase 2 but built | **Group balances** on the event |
 | Money between people | Debts, splits, settle | Remember who owes whom without awkwardness | **Weak today, most asked for**: debts and splits are separate lists with no balance per person and no reminder | **Enhanced**: People, settle up, nudges, share |
 | My currency and language | Home currency, any currency, 5 languages | The app speaks my money | Strong; localization marked Phase 2 but shipped | Unchanged; voice starts with the supported languages |
-| Keep it private and safe | PIN, recovery, lockout, clear data | Safe if the phone is lost or shared | Strong; the PRD freemium table wrongly paywalls PIN | **Kept free** (product core 1) |
+| Keep it private and safe | PIN, recovery, lockout, clear data | Safe if the phone is lost or shared | Strong | **Kept free** (product core 1) |
 | Own and move my data | Export, import, opt-in Drive sync | My data is mine and portable | Strong; storage is Drive-only and hidden | Kept; new data included; own storage choice is next |
 | Get started and stay informed | Intro, profile, routing, push, Home customisation | Ready in a minute, informed only if wanted | Medium; push needs a server message, so nothing reminds the user locally | **Local Reminders** switch |
 | *Missing* | Voice input, PDF export (both promised in the PRD) | — | Voice was promised but not built | **Voice added**; PDF later |
@@ -72,14 +71,14 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 - Group balances on an event.
 - A budget banner at 80% and 100% of the monthly budget.
 - A local **Reminders** switch in More, separate from push notifications.
-- New data in export, import and Drive sync; the PRD freemium table rewritten.
+- New data in export, import and Drive sync; the PRD states that data control stays free and there are no ads.
 
 **Out of scope**
 - A live shared ledger across phones, payments, bank or SMS reading — later or never (product core 3).
 - Cloud AI and cloud speech — never (product core 4).
 - Choosing a storage location other than Drive, and encryption before upload — the next direction (Option D's storage choice).
 - The full "where you stand" card (Option B) — later, on the same data.
-- Weekly or custom repeat rules, PDF export, price points and the premium feature list — later.
+- Weekly or custom repeat rules, PDF export — later.
 
 ## Current behaviour
 
@@ -96,7 +95,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Every feature in this requirement shall be free. PIN, export, import, Drive sync and Reminders shall never be behind a paid tier, and the app shall show no ads. |
+| R1 | Every feature in this requirement shall be free. PIN, export, import, Drive sync and Reminders shall always be free, and the app shall show no ads. |
 | R2 | No feature in this requirement shall use the network, with one exception: the On-device AI model download and update the user starts (R25–R28). Speech and receipt reading shall run on the phone; no audio, image, text or data about the user shall be sent anywhere, and the download sends none. |
 | R3 | Swiping a Recent row right shall reveal **Log again**, which opens a draft copy dated now with the amount editable; nothing is saved until **Save**. The original entry is unchanged. |
 | R3a | Recent rows shall use swipe actions, not a long-press menu. Swiping left shall reveal **Edit** and **Delete**; Delete asks for confirmation (as Shared costs, US-SHC-5). A swipe only reveals its actions, it never runs one by itself; tapping elsewhere or scrolling closes it, and only one row is open at a time. A tap on the row still opens its detail. Each action is also offered to TalkBack as a row action. |
@@ -160,7 +159,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | C24 | Airplane mode | Every feature in this requirement works | R2 |
 | C25 | Draft or settlement above 999,999,999.99 | Refused | R6, R16 |
 | C26 | Event with splits for three people | Balances section lists each person's net | R20 |
-| C27 | A paid tier is introduced later | PIN, export, import, sync and Reminders stay free; no ads | R1 |
+| C27 | Any later release | PIN, export, import, sync and Reminders stay free; no ads | R1 |
 | C28 | Fresh install, model not downloaded | Home shows Turn on Voice & Scan (48 MB); no Voice or Scan buttons; widget not offered | R25 |
 | C29 | User taps Download on Wi-Fi | Progress shown; can leave the screen; Voice and Scan appear on Home only after the checksum matches | R26 |
 | C30 | Download on mobile data with Wi-Fi only on | Download waits for Wi-Fi; nothing turned on | R26 |
@@ -199,7 +198,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Assumption | Source |
 |------------|--------|
 | The five-point product core is the requester's | Stage 1, round 3 |
-| Free first means fully free at launch, data control free forever, no ads | Stage 1 default adopted; PRD §Monetization; philosophy belief 7 |
+| Free first means fully free at launch, data control free forever, no ads | Stage 1 default adopted; PRD §Free for everyone; philosophy belief 7 |
 | Persona needs drive the direction | PRD §User Personas; stage 2 round 2 persona fit |
 | The code is GPL-3.0 and public | `LICENSE`; `AGENTS.md` |
 | Drive sync uses the hidden `appdata` folder | `feature:sync` `DriveAuthManager.kt`; philosophy belief 4 |
@@ -215,14 +214,9 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Same-person rule (R17) | Starts-with or up to 2 letters different |
 | Order of the two phases | Capture first, then People; the budget alert ships with either |
 | Model size and source (R25, R28) | 48 MB in the designs is an example; the real size and the public source are fixed in the technical design |
-| How to clear outside contributions before the Pro pack ships | Check what each outside contribution touched; rewrite translations and store metadata, and ask the other contributors for consent |
+| How to clear earlier outside contributions under the new contribution terms | Check what each outside contribution touched; rewrite translations and store metadata, and ask the other contributors for consent |
 | CLA or DCO for new contributions | DCO sign-off plus a licence grant to the owner (`CONTRIBUTING.md`) |
-| Licence of the `pro-api` module | Apache-2.0 |
-| Pro price | Pro pack $14.99 one-time; Supporter $9.99/year |
-| First Pro features | Advanced reports with PDF export, and multiple notebooks |
-| When the Pro pack launches | After the MVP success metrics are met |
-| Does the F-Droid build include Pro | No: F-Droid ships the full free `foss` build |
-| Trademark registration for "Pro Expense" | Before the Pro launch |
+| When to register the "Pro Expense" trademark | Soon, ahead of wider launch |
 
 ## Security considerations
 
@@ -245,7 +239,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | 4 | Round 2: "other suitable word instead of \"Speak\"" → "Let's use Voice" | Mic button label is **Voice** on Home and the widget; designs re-rendered |
 | 4 | Round 3: "regarding the resent row - we will use swipe action (menu - left and right) instead of long press." | Recent row: swipe right = Log again, swipe left = Edit and Delete (confirm); long-press menu removed (R3, R3a, C10–C10b); two swipe designs replace the menu design |
 | 4 | Round 4: "I think AI features such as voice and Scan won't support until AI model is download? shall we make it with AI option button. such as to download or update the model to enable the feature" | On-device AI screen in More (download, update on tap, remove, Wi-Fi only); Home shows Turn on Voice & Scan until the model is ready; R2 now allows only this user-started download (R25–R28, C28–C34); six designs added |
-| Owner decision (2026-12-12) | Fully open source · open core with an optional closed Pro SDK · closed source | **Open core**: the free app stays GPL-3.0 and complete; an optional closed Pro pack, sold once, ships only in the official store builds (product core 2 reworded). Reason: an idea can't be protected, so the moat is the product core, trust people can check, shipping speed, community and focused personas |
+| Owner decision (2026-12-12) | Fully open source · open core · closed source | **Open core**: the app stays GPL-3.0 and complete on its own; official store builds may add parts kept outside this repository, which never gate a feature of the public app (product core 2 reworded). Reason: an idea can't be protected, so the moat is the product core, trust people can check, shipping speed, community and focused personas |
 
 ## Designs
 

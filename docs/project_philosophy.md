@@ -84,12 +84,11 @@ These beliefs guide every product and engineering decision. When in doubt, retur
 ### 7. Integrity over growth hacks
 
 - **Integrity** — we do not trade user trust for engagement metrics.
-- MVP is **fully free** — no ads, no dark patterns, no pressure to subscribe before value is proven.
-- Monetization (freemium) is post-MVP and must not violate offline-first or privacy pillars for free-tier users.
+- The app is **fully free** — no ads, no dark patterns.
 - **Free first, open core** (product core 1–2, REQ-PRD-1): owning and protecting your data (PIN,
-  export, import, own-storage sync, reminders) is free forever. The free app stays public under
-  GPL-3.0 and complete on its own; an optional closed Pro SDK for power users, sold once in the
-  official store builds, never gates a free feature.
+  export, import, own-storage sync, reminders) is free forever. The app stays public under GPL-3.0
+  and complete on its own; anything an official store build adds from outside this repository
+  never gates a feature of the public app.
 
 ---
 
