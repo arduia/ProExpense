@@ -46,6 +46,7 @@ private class GatedRepeatRuleRepository(
 ) : RepeatRuleRepository {
     val state = MutableStateFlow(rules)
     var saveGate: CompletableDeferred<Unit>? = null
+    var failWrites = false
 
     override fun observeActive(): Flow<List<RepeatRule>> =
         state.map { list ->
@@ -72,6 +73,7 @@ private class GatedRepeatRuleRepository(
         nextDueEpochDay: Long,
     ): Result<Unit> {
         saveGate?.await()
+        if (failWrites) return Result.Error("disk full")
         state.value = state.value.map { if (it.id == id) it.copy(nextDueEpochDay = nextDueEpochDay) else it }
         return Result.Success(Unit)
     }
@@ -231,6 +233,24 @@ class HomeCaptureControllerTest {
             job.cancel()
         }
 
+    // R4: a skip that cannot be saved keeps the bill due, offers no Undo and reports once.
+    @Test
+    fun skip_whenTheSaveFails_keepsTheItemAndReportsIt() =
+        runTest {
+            val repo = GatedRepeatRuleRepository(listOf(rule("a", TODAY))).apply { failWrites = true }
+            val controller = controller(repo)
+            controller.start()
+
+            controller.skip("a", "a")
+            advanceUntilIdle()
+
+            assertEquals(listOf("a"), controller.dueItems.value.ids())
+            assertNull(controller.lastSkip.value)
+            assertEquals(HomeOutcome.SKIP_FAILED, controller.outcome.value)
+            controller.clearOutcome()
+            assertNull(controller.outcome.value)
+        }
+
     // R4 / ❷: Log → save advances the rule from its due date; dismissing QuickLog leaves it due.
     @Test
     fun dueLog_advancesOnlyAfterSave() =
@@ -282,7 +302,7 @@ class HomeCaptureControllerTest {
 
             controller.confirmDelete(HomeDeleteTarget("rec-1", "Rent", true))
             advanceUntilIdle()
-            assertEquals(HomeDeleteOutcome.FAILED, controller.deleteOutcome.value)
+            assertEquals(HomeOutcome.DELETE_FAILED, controller.outcome.value)
             assertTrue(
                 repo.state.value
                     .single()
@@ -292,7 +312,7 @@ class HomeCaptureControllerTest {
             coEvery { records.delete(RecordId("rec-1")) } returns Result.Success(Unit)
             controller.confirmDelete(HomeDeleteTarget("rec-1", "Rent", true))
             advanceUntilIdle()
-            assertEquals(HomeDeleteOutcome.DELETED, controller.deleteOutcome.value)
+            assertEquals(HomeOutcome.DELETED, controller.outcome.value)
             assertFalse(
                 repo.state.value
                     .single()

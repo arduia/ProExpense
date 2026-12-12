@@ -36,7 +36,8 @@ data class HomeSkippedDue(
 )
 
 /** What Home reports once a delete has settled (REQ-PRD-1 R3a). */
-enum class HomeDeleteOutcome { DELETED, FAILED }
+/** A Home action's settled result, shown once as a toast. */
+enum class HomeOutcome { DELETED, DELETE_FAILED, SKIP_FAILED }
 
 /**
  * Home's phase A state that changes on a user action: due items, the Skip/Undo window, the delete
@@ -62,8 +63,8 @@ class HomeCaptureController(
     private val _deleteTarget = MutableStateFlow<HomeDeleteTarget?>(null)
     val deleteTarget: StateFlow<HomeDeleteTarget?> = _deleteTarget.asStateFlow()
 
-    private val _deleteOutcome = MutableStateFlow<HomeDeleteOutcome?>(null)
-    val deleteOutcome: StateFlow<HomeDeleteOutcome?> = _deleteOutcome.asStateFlow()
+    private val _outcome = MutableStateFlow<HomeOutcome?>(null)
+    val outcome: StateFlow<HomeOutcome?> = _outcome.asStateFlow()
 
     /** The due item a QuickLog opened from Due → Log belongs to; cleared on save or dismiss. */
     var pendingDueLog: DueItem? = null
@@ -80,8 +81,9 @@ class HomeCaptureController(
         _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }?.let { item ->
             scope.launch {
                 val result = skipDue(item)
-                if (result is Result.Success) {
-                    _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+                when (result) {
+                    is Result.Success -> _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+                    is Result.Error -> _outcome.value = HomeOutcome.SKIP_FAILED
                 }
             }
         }
@@ -129,16 +131,16 @@ class HomeCaptureController(
     fun confirmDelete(target: HomeDeleteTarget) {
         _deleteTarget.value = null
         scope.launch {
-            _deleteOutcome.value =
+            _outcome.value =
                 when (deleteRecord(RecordId(target.recordId))) {
-                    is Result.Success -> HomeDeleteOutcome.DELETED
-                    is Result.Error -> HomeDeleteOutcome.FAILED
+                    is Result.Success -> HomeOutcome.DELETED
+                    is Result.Error -> HomeOutcome.DELETE_FAILED
                 }
         }
     }
 
-    fun clearDeleteOutcome() {
-        _deleteOutcome.value = null
+    fun clearOutcome() {
+        _outcome.value = null
     }
 }
 

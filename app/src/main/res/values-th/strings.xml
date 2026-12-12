@@ -118,5 +118,6 @@
     <string name="home_delete_body">รายการนี้จะถูกลบออกจากประวัติ และย้อนกลับไม่ได้</string>
     <string name="home_delete_body_repeat">รายการนี้จะถูกลบออกจากประวัติ และการทำซ้ำจะหยุดด้วย ย้อนกลับไม่ได้</string>
     <string name="home_delete_failed">ลบรายการนี้ไม่ได้ ลองอีกครั้ง</string>
+    <string name="home_skip_failed">ข้ามรายการนี้ไม่ได้ ลองอีกครั้ง</string>
     <string name="home_entry_deleted">ลบรายการแล้ว</string>
 </resources>

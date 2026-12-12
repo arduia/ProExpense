@@ -72,7 +72,7 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeCaptureActions
-import com.arduia.expense.ui.home.HomeDeleteOutcome
+import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomeDeleteRecordDialog
 import com.arduia.expense.ui.home.HomePrefs
 import com.arduia.expense.ui.home.HomeShell
@@ -192,7 +192,7 @@ fun ExpenseApp(
     val homeDueRaw by homeCapture.dueItems.collectAsState()
     val homeLastSkip by homeCapture.lastSkip.collectAsState()
     val homeDeleteTarget by homeCapture.deleteTarget.collectAsState()
-    val homeDeleteOutcome by homeCapture.deleteOutcome.collectAsState()
+    val homeOutcome by homeCapture.outcome.collectAsState()
     val homeSwipeGroup = rememberProSwipeGroupState()
     val journalRepeatBridge = rememberJournalRepeatBridge()
     var quickLogPrefill by remember { mutableStateOf<ExpenseEntryState?>(null) }
@@ -531,13 +531,15 @@ fun ExpenseApp(
         )
     val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
     val deleteFailedMessage = stringResource(R.string.home_delete_failed)
-    LaunchedEffect(homeDeleteOutcome) {
-        when (homeDeleteOutcome) {
-            HomeDeleteOutcome.DELETED -> actionToastMessage = entryDeletedMessage
-            HomeDeleteOutcome.FAILED -> actionToastMessage = deleteFailedMessage
+    val skipFailedMessage = stringResource(R.string.home_skip_failed)
+    LaunchedEffect(homeOutcome) {
+        when (homeOutcome) {
+            HomeOutcome.DELETED -> actionToastMessage = entryDeletedMessage
+            HomeOutcome.DELETE_FAILED -> actionToastMessage = deleteFailedMessage
+            HomeOutcome.SKIP_FAILED -> actionToastMessage = skipFailedMessage
             null -> Unit
         }
-        if (homeDeleteOutcome != null) homeCapture.clearDeleteOutcome()
+        if (homeOutcome != null) homeCapture.clearOutcome()
     }
 
     val onTabSelected: (HomeNavTab) -> Unit = { tab ->

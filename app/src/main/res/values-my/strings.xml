@@ -118,5 +118,6 @@
     <string name="home_delete_body">မှတ်တမ်းထဲမှ ဖယ်ရှားပါမည်။ ပြန်ယူ၍ မရပါ။</string>
     <string name="home_delete_body_repeat">မှတ်တမ်းထဲမှ ဖယ်ရှားပြီး ထပ်ခါခြင်းလည်း ရပ်ပါမည်။ ပြန်ယူ၍ မရပါ။</string>
     <string name="home_delete_failed">ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="home_skip_failed">ဤငွေတောင်းခံလွှာကို ကျော်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="home_entry_deleted">ဖျက်ပြီးပါပြီ</string>
 </resources>

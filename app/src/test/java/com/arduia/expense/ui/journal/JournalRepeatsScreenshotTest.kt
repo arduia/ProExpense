@@ -1,10 +1,16 @@
 package com.arduia.expense.ui.journal
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.feature.history.ui.JournalFlow
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
@@ -51,16 +57,20 @@ class JournalRepeatsScreenshotTest {
         repeat: JournalRepeatUi,
         darkTheme: Boolean = false,
         openSheet: Boolean = false,
+        fontScale: Float = 1f,
     ) {
         rule.setContent {
-            ProExpenseTheme(darkTheme = darkTheme) {
-                JournalFlow(
-                    selectedTab = HomeNavTab.Journal,
-                    onTabSelected = {},
-                    onAddClick = {},
-                    initialSelectedRowId = "t1",
-                    repeatControl = StaticRepeatControl(repeat),
-                )
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                ProExpenseTheme(darkTheme = darkTheme) {
+                    JournalFlow(
+                        selectedTab = HomeNavTab.Journal,
+                        onTabSelected = {},
+                        onAddClick = {},
+                        initialSelectedRowId = "t1",
+                        repeatControl = StaticRepeatControl(repeat),
+                    )
+                }
             }
         }
         if (openSheet) rule.onNodeWithTag("journal_repeats_row").performClick()
@@ -87,4 +97,11 @@ class JournalRepeatsScreenshotTest {
             darkTheme = true,
             openSheet = true,
         )
+
+    // Audit fix: at 200% text the sheet scrolls, so Stop repeating stays reachable.
+    @Test
+    fun repeats_sheet_monthly_font200() {
+        render(JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"), openSheet = true, fontScale = 2f)
+        rule.onNodeWithText("Stop repeating").performScrollTo().assertIsDisplayed()
+    }
 }

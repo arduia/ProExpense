@@ -364,6 +364,7 @@
     <string name="home_delete_body">It is removed from your history. This can\'t be undone.</string>
     <string name="home_delete_body_repeat">It is removed from your history and its repeat stops too. This can\'t be undone.</string>
     <string name="home_delete_failed">Couldn\'t delete this entry. Try again.</string>
+    <string name="home_skip_failed">Couldn\'t skip this bill. Try again.</string>
     <string name="home_entry_deleted">Entry deleted</string>
 </resources>
 
