@@ -23,6 +23,12 @@ class SimilarNameTest {
     }
 
     @Test
+    fun `two letters apart counts for longer names but not for short ones`() {
+        assertTrue(SimilarName.isSimilar(PersonKey.of("Jonathan"), PersonKey.of("Jonethon")))
+        assertFalse(SimilarName.isSimilar(PersonKey.of("Sam"), PersonKey.of("Tom")))
+    }
+
+    @Test
     fun `different names are not similar`() {
         assertFalse(SimilarName.isSimilar(PersonKey.of("Aiko"), PersonKey.of("Sam")))
     }

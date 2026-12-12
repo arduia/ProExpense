@@ -46,4 +46,74 @@
 <string name="debt_delete">ลบ</string>
 <string name="debt_delete_title">ลบรายการนี้หรือไม่?</string>
 <string name="debt_delete_body">การลบรายการที่ชำระแล้วของ %1$s ไม่สามารถย้อนกลับได้</string>
+    <!-- People (REQ-PRD-1 phase C) -->
+    <string name="people_title">ผู้คน</string>
+    <string name="people_eyebrow">เงินกับผู้คน</string>
+    <string name="people_tab_open">ค้างอยู่</string>
+    <string name="people_tab_settled">เคลียร์แล้ว</string>
+    <string name="people_owed_to_you">ที่ต้องจ่ายคุณ</string>
+    <string name="people_you_owe">ที่คุณต้องจ่าย</string>
+    <string name="people_owes_you">ต้องจ่ายคุณ %1$s</string>
+    <string name="people_you_owe_amount">คุณต้องจ่าย %1$s</string>
+    <string name="people_settled_label">เคลียร์แล้ว</string>
+    <string name="people_empty_title">ตอนนี้ไม่มีใครค้างจ่าย</string>
+    <string name="people_empty_body">การหารบิลและเงินยืมกับผู้อื่นจะแสดงที่นี่ โดยมียอดเดียวต่อคน</string>
+    <string name="people_settled_empty_title">ยังไม่มีรายการที่เคลียร์แล้ว</string>
+    <string name="people_settled_empty_body">คนที่จ่ายครบทุกยอดแล้วจะแสดงที่นี่</string>
+    <string name="people_split_a_bill">หารบิล</string>
+    <string name="people_record_a_loan">บันทึกเงินยืม</string>
+    <string name="people_search_hint">ค้นหาผู้คน</string>
+    <string name="people_search_count">%1$d จาก %2$d คน</string>
+    <string name="people_search_empty">ไม่มีใครชื่อ “%1$s”</string>
+    <string name="people_search_clear">ล้างการค้นหา</string>
+    <string name="people_pending_banner">“%1$s” เป็นคนเดียวกับ “%2$s” หรือไม่</string>
+    <string name="people_pending_action">ตอบ</string>
+    <string name="people_detail_eyebrow">บุคคล</string>
+    <string name="people_net_balance">ยอดสุทธิ</string>
+    <string name="people_net_owes_you">%1$s ต้องจ่ายคุณ</string>
+    <string name="people_net_you_owe">คุณต้องจ่าย %1$s</string>
+    <string name="people_net_even">เคลียร์ครบแล้ว</string>
+    <string name="people_section_open">ค้างอยู่</string>
+    <string name="people_section_settled">เคลียร์แล้ว</string>
+    <string name="people_item_split">หารบิล</string>
+    <string name="people_item_loan">เงินยืม</string>
+    <string name="people_settle_up">เคลียร์ยอด</string>
+    <string name="people_share_cd">แชร์สรุป</string>
+    <string name="people_settle_title">เคลียร์ยอดกับ %1$s</string>
+    <string name="people_settle_amount_label">จำนวนที่จ่าย</string>
+    <string name="people_settle_part_hint">จ่ายบางส่วน: เหลืออีก %1$s รายการเก่าสุดจะปิดก่อน</string>
+    <string name="people_settle_too_much">มากกว่ายอดที่ค้าง บันทึกได้สูงสุด %1$s</string>
+    <string name="people_settle_not_positive">กรอกจำนวนที่มากกว่าศูนย์</string>
+    <string name="people_settle_record">บันทึกการจ่าย</string>
+    <string name="people_same_title">เป็นคนเดียวกับ %1$s หรือไม่</string>
+    <string name="people_same_body">“%1$s” คล้ายกับ “%2$s” ถ้าเป็นคนเดียวกัน ยอดจะรวมกัน</string>
+    <string name="people_same_yes">คนเดียวกัน</string>
+    <string name="people_same_no">คนละคน</string>
+    <string name="people_share_title">แชร์สรุป</string>
+    <string name="people_share_hint">นี่คือข้อความที่จะส่งตามจริง แก้ไขได้</string>
+    <string name="people_share_privacy">ข้อความออกจากโทรศัพท์ผ่านแอปที่คุณเลือกเท่านั้น</string>
+    <string name="people_share_send">แชร์</string>
+    <string name="people_share_balances">แชร์ยอดคงเหลือ</string>
+    <string name="people_event_balances">ยอดคงเหลือ</string>
+    <string name="people_summary_title">ฉันกับ %1$s — รายการค้าง</string>
+    <string name="people_summary_owes_me">%1$s — %2$s ต้องจ่ายฉัน %3$s (%4$s)</string>
+    <string name="people_summary_i_owe">%1$s — ฉันต้องจ่าย %2$s %3$s (%4$s)</string>
+    <string name="people_summary_total_owes_me">รวม: %1$s ต้องจ่ายฉัน %2$s</string>
+    <string name="people_summary_total_i_owe">รวม: ฉันต้องจ่าย %1$s %2$s</string>
+    <string name="people_event_title">%1$s — ยอดคงเหลือ</string>
+    <string name="people_event_line_owes_me">%1$s ต้องจ่ายฉัน %2$s</string>
+    <string name="people_event_line_i_owe">ฉันต้องจ่าย %1$s %2$s</string>
+    <string name="people_settle_open">ค้างอยู่: %1$s จาก %2$s</string>
+    <plurals name="people_row_splits">
+        <item quantity="other">หารบิล %d รายการ</item>
+    </plurals>
+    <plurals name="people_row_loans">
+        <item quantity="other">เงินยืม %d รายการ</item>
+    </plurals>
+    <plurals name="people_age_days">
+        <item quantity="other">ผ่านมา %d วัน</item>
+    </plurals>
+    <plurals name="people_item_count">
+        <item quantity="other">%d รายการ</item>
+    </plurals>
 </resources>

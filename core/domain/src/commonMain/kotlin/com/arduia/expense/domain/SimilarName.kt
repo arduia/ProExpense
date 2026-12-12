@@ -2,13 +2,14 @@ package com.arduia.expense.domain
 
 object SimilarName {
     private const val MIN_LENGTH = 3
+    private const val LONG_NAME = 5
 
     fun isSimilar(
         a: String,
         b: String,
     ): Boolean {
         if (a == b || a.length < MIN_LENGTH || b.length < MIN_LENGTH) return false
-        return a.startsWith(b) || b.startsWith(a) || distanceAtMostOne(a, b)
+        return a.startsWith(b) || b.startsWith(a) || withinDistance(a, b)
     }
 
     fun unansweredPairs(
@@ -26,18 +27,24 @@ object SimilarName {
         return pairs
     }
 
-    private fun distanceAtMostOne(
+    // R17 allows up to 2 differing letters; for names under 5 letters that matches almost any pair
+    // ("Sam"/"Tom"), so short names only count at 1.
+    private fun withinDistance(
         a: String,
         b: String,
     ): Boolean {
-        if (kotlin.math.abs(a.length - b.length) > 1) return false
-        var i = 0
-        while (i < a.length && i < b.length && a[i] == b[i]) i++
-        if (i == a.length && i == b.length) return true
-        return when {
-            a.length == b.length -> a.substring(i + 1) == b.substring(i + 1)
-            a.length > b.length -> a.substring(i + 1) == b.substring(i)
-            else -> a.substring(i) == b.substring(i + 1)
+        val limit = if (minOf(a.length, b.length) < LONG_NAME) 1 else 2
+        if (kotlin.math.abs(a.length - b.length) > limit) return false
+        var previous = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val current = IntArray(b.length + 1)
+            current[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                current[j] = minOf(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            }
+            previous = current
         }
+        return previous[b.length] <= limit
     }
 }
