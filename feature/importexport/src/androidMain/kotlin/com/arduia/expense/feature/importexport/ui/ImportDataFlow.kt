@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.Result
 import com.arduia.expense.feature.importexport.ImportDataUseCase
+import com.arduia.expense.feature.importexport.ImportPeopleDataUseCase
 import com.arduia.expense.feature.importexport.ImportZipReader
 import com.arduia.expense.feature.importexport.PreviewImportUseCase
 import com.arduia.expense.feature.importexport.R
@@ -35,6 +36,7 @@ fun ImportDataFlow(
     modifier: Modifier = Modifier,
     previewImport: PreviewImportUseCase = koinInject(),
     importData: ImportDataUseCase = koinInject(),
+    importPeopleData: ImportPeopleDataUseCase = koinInject(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -42,6 +44,7 @@ fun ImportDataFlow(
     var pendingUri by remember { mutableStateOf<Uri?>(null) }
     var pendingContent by remember { mutableStateOf<String?>(null) }
     var pendingFormat by remember { mutableStateOf(ExportFormat.CSV) }
+    var pendingPeopleFiles by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     val readError = stringResource(R.string.more_import_read_error)
     val wrongPassword = stringResource(R.string.more_import_password_wrong)
 
@@ -56,6 +59,7 @@ fun ImportDataFlow(
         // check alone previously made JSON-export zips unreadable).
         val fallbackFormat = if (fileName.endsWith(".json", ignoreCase = true)) ExportFormat.JSON else ExportFormat.CSV
         var format = fallbackFormat
+        var peopleFiles = emptyMap<String, String>()
         val content: String? =
             if (isZip) {
                 val zipRead =
@@ -67,6 +71,7 @@ fun ImportDataFlow(
                 when (zipRead) {
                     is ImportZipReader.ZipRead.Success -> {
                         format = zipRead.format
+                        peopleFiles = zipRead.peopleFiles
                         zipRead.content
                     }
                     is ImportZipReader.ZipRead.NeedsPassword -> {
@@ -99,6 +104,7 @@ fun ImportDataFlow(
                 } else {
                     pendingContent = content
                     pendingFormat = format
+                    pendingPeopleFiles = peopleFiles
                     state = state.copy(previewCount = result.data.size, needsPassword = false, errorMessage = null)
                 }
             }
@@ -138,6 +144,9 @@ fun ImportDataFlow(
                 scope.launch {
                     when (val result = importData(content, pendingFormat)) {
                         is Result.Success -> {
+                            // Best effort: the expenses are already in; a people file that cannot be read adds nothing.
+                            importPeopleData(pendingPeopleFiles)
+                            pendingPeopleFiles = emptyMap()
                             state =
                                 state.copy(
                                     isImporting = false,
