@@ -28,6 +28,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
+import com.arduia.expense.data.Result as DataResult
 
 /** The once-a-day local check behind the Reminders switch (R18, R21, R22). It never touches the network. */
 class ReminderWorker(
@@ -72,7 +73,7 @@ class ReminderWorker(
         return Result.success()
     }
 
-    private fun <T> com.arduia.expense.data.Result<T>.dataOrNull(): T? = (this as? com.arduia.expense.data.Result.Success)?.data
+    private fun <T> DataResult<T>.dataOrNull(): T? = (this as? DataResult.Success)?.data
 }
 
 private fun Reminder.toNotification(context: Context): PushNotification {
