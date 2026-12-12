@@ -1,9 +1,12 @@
-# 19 · On-device AI (draft — REQ-PRD-1)
+# 19 · On-device AI (REQ-PRD-1 phase B)
 
 **Flow:** More · On this phone
 **Purpose:** Download, update and remove the model Voice and Scan need; everything then runs on the phone.
 
-> Draft from the REQ-PRD-1 pipeline (stage 2); images and annotations follow at stage 4.
+> Images: `prd/ai-<state>-light|dark.png`; stress `prd/ai-<state>-font130|font200|compact|landscape|long.png`;
+> annotated `prd/ai-downloading-annotated.png`, `prd/ai-update-annotated.png`, `prd/ai-ready-annotated.png`.
+
+![Downloading, annotated](../screenshots/screens/prd/ai-downloading-annotated.png)
 
 ## States
 
@@ -23,3 +26,16 @@
   data about the user sent, checksum verified before Voice and Scan turn on (R2, R27, C33).
 - Remove frees the space and returns Home to **Turn on Voice & Scan** (R28, C34).
 - Back → the origin (More, or Home when opened from the Turn on button).
+
+## Annotations
+
+| # | Component | Edge case / concern | What happens | Requirement |
+|---|-----------|---------------------|--------------|-------------|
+| ❷ | Download | tap on mobile data with Wi-Fi only on | the job is queued with an unmetered-network constraint; status "Waiting for Wi-Fi"; nothing turns on; it starts by itself on Wi-Fi | R26, C30 |
+| ❸ | Progress | user leaves the screen, app goes to background | download runs as background work and survives the screen; **Cancel download** stops it and deletes the partial files | R26, C29, R28 |
+| ❹ | Status | files downloaded | each file's SHA-256 is checked against the catalog before the model counts as installed; a mismatch or lost connection → "Download stopped at x of y MB", partial files deleted, **Try again** | R26, R28, C31 |
+| ❺ | Check for update | app open for days | the only update check is the tap; an update downloads beside the installed version, which keeps working until the new one is verified, then the old files are removed | R27, C32, C33 |
+| ❻ | Remove model | accidental tap | a confirm dialog states the size freed; after removal Home shows **Turn on Voice & Scan**; entries are untouched | R28, C34 |
+
+- 200% text and landscape: the screen scrolls; buttons stay full width (stress renders).
+- The catalog that names the files ships in the app; until it is filled the phone counts as unsupported (TD D19).

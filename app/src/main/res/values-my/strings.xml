@@ -120,4 +120,19 @@
     <string name="home_delete_failed">ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="home_skip_failed">ဤငွေတောင်းခံလွှာကို ကျော်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
     <string name="home_entry_deleted">ဖျက်ပြီးပါပြီ</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">အသံ</string>
+    <string name="home_capture_scan">ဘောက်ချာ စကင်ဖတ်ရန်</string>
+    <string name="home_capture_turn_on">အသံနှင့် စကင်ကို ဖွင့်ရန်</string>
+    <string name="home_capture_turn_on_meta">ဖုန်းပေါ်ရှိ AI · %1$s</string>
+    <string name="more_ai_row">ဖုန်းပေါ်ရှိ AI</string>
+    <string name="more_ai_ready">အသင့်</string>
+    <string name="more_ai_off">ပိတ်</string>
+    <string name="more_ai_downloading">ဒေါင်းလုဒ်လုပ်နေသည်</string>
+    <string name="more_ai_unavailable">မရနိုင်ပါ</string>
+    <string name="widget_name">အမြန်မှတ်ရန်</string>
+    <string name="widget_description">ပင်မစခရင်မှ အသံနှင့် ဘောက်ချာစကင်။ ငွေပမာဏ မပြပါ။</string>
+    <string name="widget_no_amounts">ငွေပမာဏ မပြပါ</string>
+    <string name="home_people_title">လူများ</string>
+    <string name="home_people_see_all">အားလုံးကြည့်ရန်</string>
 </resources>

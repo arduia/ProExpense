@@ -47,7 +47,8 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [currency](currency/user-stories.md) | CUR-1…4 | 02P Currency picker · 13 More → Currency · 04 Add Expense | Multi-Currency |
 | [eventbudget](eventbudget/user-stories.md) | EVT-1…5 | 07 Event Budget · 08 Event Detail | Event Budget |
 | [debt](debt/user-stories.md) | DEBT-1…4 | 09 Debt Tracker | Debt & Lending Tracker |
-| [sharedcost](sharedcost/user-stories.md) | SHC-1…5 | 10 Shared Costs | Shared Costs |
+| [sharedcost](sharedcost/user-stories.md) | SHC-1…6 | 10 Shared Costs | Shared Costs |
+| [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
 | [categories](categories/user-stories.md) | CAT-1…3 | 11 Category List | Category Management |
 | [reports](reports/user-stories.md) | REP-1…4 | 12 Reports | Record History → Summary |
 | [auth](auth/user-stories.md) | AUTH-1…8 | 14 PIN Setup · 15 PIN Entry | Auth Setup (PIN) |
@@ -65,15 +66,16 @@ grounded in the screen behaviors and edge cases so they are testable.
 | logging | LOG-1…7 | 6 | 1 |
 | history | HIS-1…8 | 7 | 1 |
 | currency | CUR-1…4 | 4 | — |
-| eventbudget | EVT-1…5 | — | 5 |
+| eventbudget | EVT-1…6 | 1 | 5 |
 | debt | DEBT-1…4 | — | 4 |
-| sharedcost | SHC-1…5 | 5 | — |
+| sharedcost | SHC-1…6 | 6 | — |
+| people | PPL-1…4 | 4 | — |
 | categories | CAT-1…3 | 3 | — |
 | reports | REP-1…4 | 4 | — |
 | auth | AUTH-1…8 | 7 | 1 |
 | importexport | IE-1…2 | 2 | (encryption planned) |
 | sync | SYNC-1…7 | 6 | (SYNC-7 🟡 Should) |
-| app-shell / settings | HOME-1…4, MORE-1…4 | 7 | 1 |
+| app-shell / settings | HOME-1…10, MORE-1…4 | 7 | 1 |
 
 > Stories trace to PRD use cases and the screen-spec user journey. Phase tags follow the PRD roadmap:
 > Journal extras, Event Budget, Debt & Lending, Localization, and Biometric are Phase 2, but their

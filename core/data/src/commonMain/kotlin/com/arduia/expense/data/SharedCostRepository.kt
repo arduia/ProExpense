@@ -1,7 +1,9 @@
 package com.arduia.expense.data
 
+import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
+import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
@@ -14,6 +16,9 @@ data class SharedCostInput(
     val splitStrategy: SplitStrategy = SplitStrategy.EqualSplit,
     val recordedAtEpochMillis: Long,
     val recordAsTransaction: Boolean = false,
+    val payerId: ParticipantId? = null,
+    val settledParticipantIds: Set<ParticipantId> = emptySet(),
+    val eventId: EventId? = null,
 )
 
 data class SettlementLine(

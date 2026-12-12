@@ -17,11 +17,19 @@ interface ImportExportRepository {
 
     /**
      * Per-record-type CSV export, keyed by filename ("expenses.csv", "events.csv", "debts.csv",
-     * "shared_costs.csv", "repeat_rules.csv") — packaged into a single zip by the platform layer (US-IE-1). Only
+     * "shared_costs.csv", "repeat_rules.csv", "settlements.csv", "person_aliases.csv") — packaged into a single zip by the platform layer
+     * (US-IE-1). Only
      * expenses.csv round-trips through [importFrom]/[previewImport]; the other files are
      * reference-only exports of data this repository doesn't otherwise expose as FinanceRecords.
      */
     suspend fun exportGrouped(): Result<Map<String, String>>
+
+    /**
+     * Restores the people data of a grouped export (loans, splits with payer/settled/event,
+     * settlements, same-person answers) from its per-type CSVs, keyed by filename (REQ-PRD-1 R23).
+     * Files that are absent are skipped, so an older backup imports what it has.
+     */
+    suspend fun importPeopleData(files: Map<String, String>): Result<ImportSummary>
 
     suspend fun importFrom(
         content: String,

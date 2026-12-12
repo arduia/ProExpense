@@ -4,6 +4,7 @@ import com.arduia.expense.data.SharedCostInput
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
@@ -21,7 +22,32 @@ data class SaveSharedCostInput(
     val participantNames: List<String>,
     val customShareRaws: List<String>,
     val recordAsTransaction: Boolean = false,
+    // Index into participantNames of who paid; 0 is the user. Out of range means the user paid (R12).
+    val payerIndex: Int = 0,
+    // Indices of participants who have paid their share back (R12); the payer is never in it.
+    val settledIndices: Set<Int> = emptySet(),
+    val eventId: String? = null,
 )
+
+private class PeopleFields(
+    val payerId: ParticipantId?,
+    val settledIds: Set<ParticipantId>,
+    val eventId: EventId?,
+)
+
+private fun peopleFields(
+    input: SaveSharedCostInput,
+    participants: List<Participant>,
+): PeopleFields {
+    val payer = participants.getOrNull(input.payerIndex)?.takeIf { input.payerIndex > 0 }
+    val settled =
+        input.settledIndices
+            .mapNotNull { participants.getOrNull(it) }
+            .filter { it.id != payer?.id }
+            .map { it.id }
+            .toSet()
+    return PeopleFields(payer?.id, settled, input.eventId?.takeIf { it.isNotBlank() }?.let { EventId(it) })
+}
 
 private fun buildSplitStrategy(
     input: SaveSharedCostInput,
@@ -44,12 +70,15 @@ private fun buildSplitStrategy(
         }
     }
 
+// Edits keep the id at each position so the payer and settled people recorded against it stay valid.
 private fun buildParticipants(
     names: List<String>,
     nowEpochMillis: Long,
+    existing: List<Participant> = emptyList(),
 ): List<Participant> =
     names.mapIndexed { index, name ->
-        Participant(ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis), name)
+        val id = existing.getOrNull(index)?.id ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
+        Participant(id, name)
     }
 
 /** Validates and creates a new shared-cost split (design plan §SharedCostViewModel). */
@@ -66,6 +95,7 @@ class CreateSharedCostUseCase(
         val now = nowEpochMillis()
         val participants = buildParticipants(input.participantNames, now)
         val splitStrategy = buildSplitStrategy(input, participants, total)
+        val people = peopleFields(input, participants)
         sharedCostRepository.create(
             SharedCostInput(
                 title = input.title,
@@ -74,6 +104,9 @@ class CreateSharedCostUseCase(
                 splitStrategy = splitStrategy,
                 recordedAtEpochMillis = now,
                 recordAsTransaction = input.recordAsTransaction,
+                payerId = people.payerId,
+                settledParticipantIds = people.settledIds,
+                eventId = people.eventId,
             ),
         )
         return true
@@ -92,8 +125,9 @@ class UpdateSharedCostUseCase(
     ): Boolean {
         val totalAmount = Amount.parseOrNull(input.rawTotal) ?: return false
         val total = Money(totalAmount, CurrencyCode(currencyCode))
-        val participants = buildParticipants(input.participantNames, nowEpochMillis())
+        val participants = buildParticipants(input.participantNames, nowEpochMillis(), existing.participants)
         val splitStrategy = buildSplitStrategy(input, participants, total)
+        val people = peopleFields(input, participants)
         sharedCostRepository.update(
             existing.copy(
                 title = input.title,
@@ -101,6 +135,9 @@ class UpdateSharedCostUseCase(
                 participants = participants,
                 splitStrategy = splitStrategy,
                 recordAsTransaction = input.recordAsTransaction,
+                payerId = people.payerId,
+                settledParticipantIds = people.settledIds,
+                eventId = people.eventId,
             ),
         )
         return true

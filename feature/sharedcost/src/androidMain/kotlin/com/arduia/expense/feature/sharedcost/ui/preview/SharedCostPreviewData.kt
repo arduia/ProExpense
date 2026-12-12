@@ -19,6 +19,14 @@ data class SharedCostUiState(
     val amountConfirmed: Boolean = false,
     val recordAsTransaction: Boolean = false,
     val isArchived: Boolean = false,
+    val payerIndex: Int = 0,
+    val settledIndices: Set<Int> = emptySet(),
+)
+
+/** Who paid the bill and who has paid back — the People ledger's inputs (R12). */
+data class SplitPeopleUi(
+    val payerIndex: Int = 0,
+    val settledIndices: Set<Int> = emptySet(),
 )
 
 data class SharedCostHistoryItemUi(

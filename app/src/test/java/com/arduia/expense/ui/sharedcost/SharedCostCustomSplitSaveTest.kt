@@ -55,7 +55,7 @@ class SharedCostCustomSplitSaveTest {
             ProExpenseTheme {
                 SharedCostsFlow(
                     onDismiss = {},
-                    onSaveSplit = { _, _, mode, _, customShareRaws, _ ->
+                    onSaveSplit = { _, _, mode, _, customShareRaws, _, _ ->
                         savedMode = mode
                         savedShares = customShareRaws
                     },

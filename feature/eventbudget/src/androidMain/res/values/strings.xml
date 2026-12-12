@@ -88,4 +88,6 @@
     <string name="events_filter_all">All</string>
     <string name="events_new_event">New event</string>
     <string name="event_ring_final">Final</string>
+    <string name="event_balances_title">Balances</string>
+    <string name="event_share_balances">Share balances</string>
 </resources>

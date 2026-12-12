@@ -366,5 +366,19 @@
     <string name="home_delete_failed">Couldn\'t delete this entry. Try again.</string>
     <string name="home_skip_failed">Couldn\'t skip this bill. Try again.</string>
     <string name="home_entry_deleted">Entry deleted</string>
+    <!-- REQ-PRD-1 phase B: capture row, On-device AI row, widget -->
+    <string name="home_capture_voice">Voice</string>
+    <string name="home_capture_scan">Scan receipt</string>
+    <string name="home_capture_turn_on">Turn on Voice &amp; Scan</string>
+    <string name="home_capture_turn_on_meta">On-device AI · %1$s</string>
+    <string name="more_ai_row">On-device AI</string>
+    <string name="more_ai_ready">Ready</string>
+    <string name="more_ai_off">Off</string>
+    <string name="more_ai_downloading">Downloading</string>
+    <string name="more_ai_unavailable">Not available</string>
+    <string name="widget_name">Quick capture</string>
+    <string name="widget_description">Voice and Scan receipt from your home screen. No amounts shown.</string>
+    <string name="widget_no_amounts">No amounts shown</string>
+    <string name="home_people_title">People</string>
+    <string name="home_people_see_all">See all</string>
 </resources>
-

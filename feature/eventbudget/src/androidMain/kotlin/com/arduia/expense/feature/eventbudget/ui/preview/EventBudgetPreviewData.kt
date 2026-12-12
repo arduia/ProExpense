@@ -26,6 +26,14 @@ data class EventDetailUiState(
     val showAddExpense: Boolean = false,
     val readOnly: Boolean = false,
     val isClosed: Boolean = false,
+    val balances: List<EventBalanceUi> = emptyList(),
+)
+
+/** One person's open balance on this event's splits (R20); the label is pre-formatted by the caller. */
+data class EventBalanceUi(
+    val name: String,
+    val line: String,
+    val owedToMe: Boolean,
 )
 
 data class EventCreateFormState(

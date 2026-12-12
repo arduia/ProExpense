@@ -20,6 +20,7 @@ import com.arduia.expense.feature.eventbudget.R
 import com.arduia.expense.feature.eventbudget.UpdateEventUseCase
 import com.arduia.expense.feature.eventbudget.canAddExpenseToEvent
 import com.arduia.expense.feature.eventbudget.ui.EventsFlow
+import com.arduia.expense.feature.eventbudget.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.eventbudget.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventLinkedExpenseUi
@@ -50,6 +51,8 @@ interface EventBudgetFeatureEntry {
         onExpenseClick: (recordId: String) -> Unit = {},
         homeCurrencySymbol: String = "$",
         isLoading: Boolean = false,
+        eventBalances: Map<String, List<EventBalanceUi>> = emptyMap(),
+        onShareBalances: (eventId: String) -> Unit = {},
     )
 }
 
@@ -68,6 +71,8 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
         onExpenseClick: (recordId: String) -> Unit,
         homeCurrencySymbol: String,
         isLoading: Boolean,
+        eventBalances: Map<String, List<EventBalanceUi>>,
+        onShareBalances: (eventId: String) -> Unit,
     ) {
         val scope = rememberCoroutineScope()
         val computeProgress: ComputeEventProgressUseCase = koinInject()
@@ -110,7 +115,8 @@ internal class EventBudgetFeatureEntryImpl : EventBudgetFeatureEntry {
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             events = cards,
-            eventDetails = details,
+            eventDetails = details.mapValues { (id, d) -> d.copy(balances = eventBalances[id].orEmpty()) },
+            onShareBalances = onShareBalances,
             eventEditForms = editForms,
             onCreateEvent = { name, budgetRaw, startEpochMillis, endEpochMillis, onCreated ->
                 scope.launch {

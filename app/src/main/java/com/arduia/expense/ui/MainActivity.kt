@@ -20,16 +20,19 @@ import com.arduia.expense.ExpenseApplication
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
+import com.arduia.expense.feature.logging.capture.ui.CaptureMode
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.notifications.NotificationIntents
 import com.arduia.expense.storage.repository.peekLanguageTag
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.widget.CaptureWidget
 import org.koin.compose.koinInject
 import java.util.Locale
 
 class MainActivity : FragmentActivity() {
     private var pendingDestination by mutableStateOf<NotificationDestination?>(null)
+    private var pendingCapture by mutableStateOf<CaptureMode?>(null)
 
     // MainActivity is a plain FragmentActivity, not AppCompatActivity, so AppCompatDelegate's
     // per-app-language API won't auto-recreate it with the stored locale — wrapping the base
@@ -44,6 +47,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingDestination = NotificationIntents.launchDestination(intent, isRecreation = savedInstanceState != null)
+        if (savedInstanceState == null) pendingCapture = CaptureWidget.captureFrom(intent)
         (application as ExpenseApplication).ensureStarted()
         enableEdgeToEdge()
         // Every screen shows financial data (amounts, PIN entry) — block screenshots/screen
@@ -57,6 +61,8 @@ class MainActivity : FragmentActivity() {
                 onLanguageChanged = { recreate() },
                 pendingDestination = pendingDestination,
                 onDestinationHandled = { pendingDestination = null },
+                pendingCapture = pendingCapture,
+                onCaptureHandled = { pendingCapture = null },
             )
         }
     }
@@ -65,6 +71,7 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         NotificationIntents.destinationFrom(intent)?.let { pendingDestination = it }
+        CaptureWidget.captureFrom(intent)?.let { pendingCapture = it }
     }
 }
 
@@ -86,6 +93,8 @@ private fun ThemedExpenseApp(
     onLanguageChanged: () -> Unit,
     pendingDestination: NotificationDestination?,
     onDestinationHandled: () -> Unit,
+    pendingCapture: CaptureMode? = null,
+    onCaptureHandled: () -> Unit = {},
 ) {
     val themeRepository: ThemeRepository = koinInject()
     // System is the product default (US-MORE-3) — seed the pre-load placeholder with it too, so
@@ -112,6 +121,8 @@ private fun ThemedExpenseApp(
             // The language is already persisted by the caller before this fires (see MoreFlow /
             // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
             onLanguageChanged = onLanguageChanged,
+            pendingCapture = pendingCapture,
+            onCaptureHandled = onCaptureHandled,
             pendingDestination = pendingDestination,
             onDestinationHandled = onDestinationHandled,
         )

@@ -59,4 +59,6 @@
     <string name="events_filter_all">ทั้งหมด</string>
     <string name="events_new_event">อีเวนต์ใหม่</string>
     <string name="event_ring_final">สรุป</string>
+    <string name="event_balances_title">ยอดคงเหลือ</string>
+    <string name="event_share_balances">แชร์ยอดคงเหลือ</string>
 </resources>

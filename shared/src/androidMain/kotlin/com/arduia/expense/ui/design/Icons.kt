@@ -69,6 +69,11 @@ enum class ProIconGlyph(
     CatSavings(R.drawable.ic_cat_savings),
     CatBeauty(R.drawable.ic_cat_beauty),
     CatDefault(R.drawable.ic_cat_default),
+    Mic(R.drawable.ic_mic),
+    Camera(R.drawable.ic_camera),
+    Download(R.drawable.ic_download),
+    People(R.drawable.ic_people),
+    Share(R.drawable.ic_share),
 }
 
 private val categoryIconByCatalogueId: Map<String, ProIconGlyph> =

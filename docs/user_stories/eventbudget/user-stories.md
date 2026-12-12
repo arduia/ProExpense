@@ -13,3 +13,4 @@
 | [US-EVT-3](US-EVT-3.md) | See when I'm over budget | 🔵 Phase 2 |
 | [US-EVT-4](US-EVT-4.md) | Drill into an event | 🔵 Phase 2 |
 | [US-EVT-5](US-EVT-5.md) | Edit and close an event | 🔵 Phase 2 |
+| [US-EVT-6](US-EVT-6.md) | See who owes what for one event | 🟡 Should |

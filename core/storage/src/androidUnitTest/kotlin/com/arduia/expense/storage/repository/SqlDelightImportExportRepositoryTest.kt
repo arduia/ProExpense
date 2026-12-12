@@ -52,6 +52,8 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
     )
 }
 
+private const val ARCHIVED_COLUMN = 6
+
 class SqlDelightImportExportRepositoryTest {
     private val home = CurrencyCode("USD")
 
@@ -108,13 +110,24 @@ class SqlDelightImportExportRepositoryTest {
 
             assertTrue(result is Result.Success)
             val files = result.data
-            assertEquals(setOf("expenses.csv", "events.csv", "debts.csv", "shared_costs.csv"), files.keys)
+            assertEquals(
+                setOf("expenses.csv", "events.csv", "debts.csv", "shared_costs.csv"),
+                files.keys
+                    .filterNot {
+                        it ==
+                            "settlements.csv" ||
+                            it == "person_aliases.csv"
+                    }.toSet(),
+            )
             assertTrue(files.getValue("expenses.csv").contains("\"r1\""))
             assertTrue(files.getValue("events.csv").contains("\"e1\""))
             assertTrue(files.getValue("debts.csv").contains("\"d1\""))
-            assertEquals(
-                "shared_costs.csv" to "id,title,total_cents,currency_code,participant_count,recorded_at,archived",
-                "shared_costs.csv" to files.getValue("shared_costs.csv").lines().first(),
+            assertTrue(
+                files
+                    .getValue("shared_costs.csv")
+                    .lines()
+                    .first()
+                    .startsWith("id,title,total_cents,currency_code,participant_count,recorded_at,archived,"),
             )
         }
 
@@ -160,8 +173,8 @@ class SqlDelightImportExportRepositoryTest {
                     .drop(1)
 
             assertEquals(2, rows.size)
-            assertTrue(rows.single { it.contains("\"Old\"") }.endsWith("\"1\""))
-            assertTrue(rows.single { it.contains("\"Active\"") }.endsWith("\"0\""))
+            assertEquals("1", parseCsvLine(rows.single { it.contains("\"Old\"") })[ARCHIVED_COLUMN])
+            assertEquals("0", parseCsvLine(rows.single { it.contains("\"Active\"") })[ARCHIVED_COLUMN])
         }
 
     private suspend fun seedForeignCurrencyRecord(
