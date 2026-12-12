@@ -119,7 +119,13 @@ Inspired from [Wallet](https://play.google.com/store/apps/details?id=com.droid4y
 [retrofit]: http://square.github.io/retrofit 
 [timber]: https://github.com/JakeWharton/timber
 
-*Contribution Welcome*
+*Contribution Welcome* — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Trademark and official builds
+The "Pro Expense" name and icon are the owner's trademarks and are not covered by GPL-3.0. Forks
+are welcome under a different name and icon. The official builds are the ones in
+[Download](#download); the F-Droid build is the full free `foss` build. See
+[TRADEMARK.md](TRADEMARK.md).
 
 # License
 ```xml
