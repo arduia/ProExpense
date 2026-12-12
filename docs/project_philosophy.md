@@ -86,9 +86,10 @@ These beliefs guide every product and engineering decision. When in doubt, retur
 - **Integrity** — we do not trade user trust for engagement metrics.
 - MVP is **fully free** — no ads, no dark patterns, no pressure to subscribe before value is proven.
 - Monetization (freemium) is post-MVP and must not violate offline-first or privacy pillars for free-tier users.
-- **Free first, open-source** (product core 1–2, REQ-PRD-1): owning and protecting your data (PIN,
-  export, import, own-storage sync, reminders) is free forever; the code stays public, so a paid
-  tier sells conveniences, never locked code.
+- **Free first, open core** (product core 1–2, REQ-PRD-1): owning and protecting your data (PIN,
+  export, import, own-storage sync, reminders) is free forever. The free app stays public under
+  GPL-3.0 and complete on its own; an optional closed Pro SDK for power users, sold once in the
+  official store builds, never gates a free feature.
 
 ---
 
@@ -160,6 +161,7 @@ Use this when prioritizing work, reviewing PRs, or resolving ambiguity.
 - Accessible, tokenized UI aligned with the design system
 - Tests that lock domain rules (amounts, limits, export integrity)
 - On-device AI over cloud AI; open-source and free-first choices (REQ-PRD-1 product core)
+- Work a copy can't easily match: trust, speed, community, focused personas
 
 ### Reject ❌ (unless PRD and philosophy are explicitly revised)
 

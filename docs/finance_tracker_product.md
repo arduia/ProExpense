@@ -17,7 +17,9 @@
 
 1. **Free first, freemium later** — launches fully free; owning and protecting your data (PIN,
    export, import, own-storage sync, reminders) stays free forever; no ads.
-2. **Open-source** — the code stays public under GPL-3.0; a paid tier sells conveniences, never locked code.
+2. **Open-source core** — the free app stays public under GPL-3.0 and complete on its own; the
+   optional Pro pack for power users is a closed SDK, sold once in the official store builds, never
+   gates a free feature, and its data is included in the free export and import.
 3. **No server, own storage, export and import** — no Pro Expense server or account; data lives on
    the phone and, only if the user chooses, in storage the user owns (Google Drive today).
 4. **Local AI, offline** — any AI or recognition runs on the phone; no cloud AI or cloud speech, ever.
@@ -391,29 +393,35 @@ Since the product targets a global audience, multi-currency support is a core re
 - Focus on user acquisition and feedback
 - Build trust with the core personas
 
-### Post-MVP — Freemium Model
+### Post-MVP — Open core: Free, Pro pack, Supporter
 
-| Feature | Free | Premium |
+| Free forever | Pro pack (one-time) | Supporter (yearly) |
 |---|---|---|
-| Quick Manual Logging | ✅ | ✅ |
-| Record History (unlimited) | ✅ | ✅ |
-| Multi-Currency | ✅ | ✅ |
-| Basic and Custom Categories | ✅ | ✅ |
-| Shared Costs, Debts, Events | ✅ | ✅ |
-| Export and Import (full) | ✅ | ✅ |
-| PIN / Auth | ✅ | ✅ |
-| Own-storage sync, reminders | ✅ | ✅ |
-| Conveniences (to be decided, inside product core 1 and 2) | | ✅ |
-| Ads | ❌ None | ❌ None |
+| Logging, history, all currencies, categories | Advanced reports and PDF export | Everything in Pro |
+| People and splits, debts, events | Extra widgets, themes and app icons | A thank-you badge |
+| PIN, export and import, Drive sync, reminders | Multiple notebooks | Early beta access |
+| Basic Voice and Scan | Weekly and custom repeat rules | A vote on the roadmap |
+| | Importers from other apps | |
 
-Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
+Data ownership and protection never move to a paid tier (product core 1, REQ-PRD-1).
+
+Rules:
+- No ads in any tier.
+- No trial that locks data.
+- No nag screens.
+- Free features never shrink.
+- No Pro or upsell text in shared summaries.
 
 ### Pricing (Post-MVP)
-| Plan | Price |
-|---|---|
-| 🎯 Annual | $9.99/year |
-| 🔄 Monthly | $1.99/month |
-| 💳 Lifetime | $4.99 one-time |
+| Plan | Price | Notes |
+|---|---|---|
+| 💳 Pro pack | $14.99–$19.99 one-time | The main offer |
+| 💛 Supporter | $9.99/year | Pro plus the Supporter extras |
+| 🔄 Monthly | — | Dropped |
+
+- Play regional pricing sets local prices.
+- Play Billing is verified on the phone; there is no licence server (product core 3), and cracks are accepted.
+- The Pro pack launches only after the MVP success metrics are met.
 
 ---
 
@@ -448,9 +456,9 @@ Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
 ### Post-MVP Revenue
 | Metric | Description |
 |---|---|
-| Free to Premium Conversion | 5%+ of active users |
-| Monthly Recurring Revenue (MRR) | Track post-freemium launch |
-| Annual Recurring Revenue (ARR) | Track post-freemium launch |
+| Free to Pro conversion | 5%+ of active users |
+| Pro pack sales | Track after the Pro launch |
+| Supporter Recurring Revenue | Track after the Supporter launch |
 | Lifetime Value (LTV) | Per user revenue over time |
 
 ### MVP Success Definition
@@ -472,12 +480,16 @@ Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
 | **AndroMoney** | Multi-currency, CSV export, loyal user base | Not as polished, Android-only | Cross-platform (iOS + Android), modern UI |
 | **Zero App** | Privacy-first, fully offline, no cloud, no tracking | Limited shared costs features | Shared costs, localization, KMP tech |
 
-### Our Competitive Edge
-- ✅ **Offline-first + multi-currency + shared costs** — no competitor does all three well
-- ✅ **KMP cross-platform** — consistent iOS and Android experience
-- ✅ **Privacy by design** — no accounts, no cloud, no tracking
-- ✅ **Global-ready** — localization from day one
-- ✅ **Freemium MVP** — fully free to start, no pressure
+### Why a copy doesn't win
+The idea can't be protected, so the moat is the product core and how we run it:
+- ✅ **Big apps can't follow** — matching us would hurt their subscription, server and bank-linking revenue
+- ✅ **Trust people can check** — open source, no server, on-device AI, store history and a published signing fingerprint
+- ✅ **Shipping speed and community** — forks must keep merging our work, and GPL makes copies publish their code
+- ✅ **Focused personas** — Maya, Siti, Carlos and Aiko, whom the big apps ignore
+- ✅ **Spreading through people features** — an optional, off-by-default "via Pro Expense" line on shared summaries
+- ✅ **Staying through 5-second logging** — not lock-in
+
+What doesn't work: hiding features or closing the free code, patents, and locking data in.
 
 ---
 
@@ -508,7 +520,7 @@ Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
 - Localization (first 5 languages)
 - Biometric Auth (Face ID / Fingerprint)
 - Auto Exchange Rates (API integration)
-- Freemium model launch + ads
+- Freemium model launch
 - User feedback & bug fixes
 
 ### Phase 3 — Scale (Month 7–12)
@@ -516,7 +528,7 @@ Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
 - ~~Cloud Sync (optional)~~ — shipped ahead of schedule as an opt-in MVP feature (Google Drive,
   see `docs/user_stories/sync/`); iOS-side sync remains a Phase 3 item
 - Advanced Analytics & Reports
-- Premium subscription launch
+- Pro pack launch (one-time) and Supporter plan
 - Wider currency support
 - Performance & accessibility improvements
 - Community & referral program
