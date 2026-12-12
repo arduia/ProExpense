@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTransactionRowModel
+import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.preview.previewHomeCasual
 import com.arduia.expense.ui.theme.ProArtboard
@@ -39,6 +41,8 @@ fun HomeShell(
     onNotificationsClick: () -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
     weekControl: HomeWeekControl? = null,
+    captureActions: HomeCaptureActions? = null,
+    swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(),
 ) {
     val colors = ProExpenseTheme.colors
 
@@ -69,6 +73,8 @@ fun HomeShell(
             onNotificationsClick = onNotificationsClick,
             visibleTiles = visibleTiles,
             weekControl = weekControl,
+            captureActions = captureActions,
+            swipeGroup = swipeGroup,
         )
 
         if (selectedTab == HomeNavTab.Home) {

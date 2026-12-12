@@ -119,6 +119,7 @@ class ProExpenseStorage internal constructor(
                     monthSyncQueries = database.financeRecordMonthSyncQueries,
                     integrityVerifier = integrityVerifier,
                     dispatcher = dispatcher,
+                    repeatRuleQueries = database.repeatRuleQueries,
                 )
             val eventRepository = SqlDelightEventRepository(database.eventQueries, dispatcher)
             val debtRepository =

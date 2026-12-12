@@ -164,3 +164,9 @@ private inline fun <T, R> Result<T>.map(transform: (T) -> R): Result<R> =
         is Result.Success -> Result.Success(transform(data))
         is Result.Error -> this
     }
+
+/** [dueDateTimeMillis] in the phone's own time zone, for callers without kotlinx-datetime. */
+fun dueDateTimeMillisInSystemZone(
+    dueEpochDay: Long,
+    nowEpochMillis: Long,
+): Long = dueDateTimeMillis(dueEpochDay, nowEpochMillis, TimeZone.currentSystemDefault())

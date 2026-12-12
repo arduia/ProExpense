@@ -116,6 +116,10 @@ data class ProDimens(
     val profileStepBarHeight: Dp,
     val currencySymbolSize: Dp,
     val identityCardEmblem: Dp,
+    /** Width of one revealed swipe action when a side has two or more (REQ-PRD-1 R3a). */
+    val swipeActionWidth: Dp,
+    /** Width of a side's only revealed swipe action (Log again, Skip this time). */
+    val swipeActionSingleWidth: Dp,
 )
 
 val LocalProDimens = staticCompositionLocalOf { ProDefaultDimens }
@@ -230,4 +234,6 @@ val ProDefaultDimens =
         profileStepBarHeight = 4.dp,
         currencySymbolSize = 36.dp,
         identityCardEmblem = 52.dp,
+        swipeActionWidth = 88.dp,
+        swipeActionSingleWidth = 112.dp,
     )

@@ -51,6 +51,7 @@ fun JournalDetailScreen(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    repeatSlot: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -110,6 +111,8 @@ fun JournalDetailScreen(
                     color = colors.onSurfaceMuted,
                 )
             }
+
+            repeatSlot?.invoke()
 
             JournalSection(label = stringResource(R.string.journal_note_label)) {
                 Box(

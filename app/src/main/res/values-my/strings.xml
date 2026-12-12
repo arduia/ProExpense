@@ -95,4 +95,28 @@
     <string name="quick_access_state_off">ပင်မစာမျက်နှာတွင် မရှိပါ</string>
     <string name="quick_access_hide_action">%1$s ကို ပင်မစာမျက်နှာမှ ဖျောက်ပါ</string>
     <string name="quick_access_add_action">%1$s ကို ပင်မစာမျက်နှာသို့ ထည့်ပါ</string>
+    <string name="home_budget_warning">ဒီလဘတ်ဂျက်ရဲ့ %1$d%% ကို သုံးပြီးပါပြီ</string>
+    <string name="home_budget_used_up">ဒီလဘတ်ဂျက် ကုန်သွားပါပြီ- %2$s အနက် %1$s</string>
+    <string name="home_budget_view">ကြည့်ရန်</string>
+    <string name="home_due_title">ပေးရန်</string>
+    <plurals name="home_due_bills">
+        <item quantity="other">ဘေလ် %1$d ခု</item>
+    </plurals>
+    <string name="home_due_log">မှတ်ရန်</string>
+    <string name="home_due_log_a11y">%1$s ကို မှတ်ရန်</string>
+    <string name="home_due_show_all">အားလုံးပြရန် (%1$d)</string>
+    <string name="home_due_repeats_monthly">လစဉ် ထပ်ခါ</string>
+    <string name="home_due_repeats_yearly">နှစ်စဉ် ထပ်ခါ</string>
+    <string name="home_due_today">ယနေ့ ပေးရန်</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">ရက်ကျော် · %1$s</string>
+    <string name="home_due_skip">ဒီတစ်ကြိမ် ကျော်ရန်</string>
+    <string name="home_due_skipped">%2$s အတွက် %1$s ကို ကျော်ပြီး</string>
+    <string name="home_undo">ပြန်ဖျက်ရန်</string>
+    <string name="home_row_log_again">ထပ်မှတ်ရန်</string>
+    <string name="home_delete_title">“%1$s” ကို ဖျက်မလား</string>
+    <string name="home_delete_body">မှတ်တမ်းထဲမှ ဖယ်ရှားပါမည်။ ပြန်ယူ၍ မရပါ။</string>
+    <string name="home_delete_body_repeat">မှတ်တမ်းထဲမှ ဖယ်ရှားပြီး ထပ်ခါခြင်းလည်း ရပ်ပါမည်။ ပြန်ယူ၍ မရပါ။</string>
+    <string name="home_delete_failed">ဖျက်၍ မရပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="home_entry_deleted">ဖျက်ပြီးပါပြီ</string>
 </resources>

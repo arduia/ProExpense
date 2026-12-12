@@ -49,4 +49,13 @@
     <string name="journal_this_week">This week</string>
     <string name="journal_week_hold_to_add">%1$s · hold to add</string>
     <string name="journal_week_add_on_day">Add entry on %1$s</string>
+    <string name="journal_repeats_label">Repeats</string>
+    <string name="journal_repeats_off">Off</string>
+    <string name="journal_repeats_monthly">Monthly</string>
+    <string name="journal_repeats_yearly">Yearly</string>
+    <string name="journal_repeats_next">Next: %1$s</string>
+    <string name="journal_repeats_next_monthly">Next: %1$s. In short months it falls on the last day.</string>
+    <string name="journal_repeats_hint">It shows in Due on its date. Nothing is added until you tap Log.</string>
+    <string name="journal_repeats_stop">Stop repeating</string>
+    <string name="journal_delete_body_repeat">This removes the record and updates any linked event or debt. Its repeat stops too.</string>
 </resources>

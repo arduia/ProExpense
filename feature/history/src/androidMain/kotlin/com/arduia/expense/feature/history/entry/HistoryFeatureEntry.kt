@@ -40,6 +40,7 @@ import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.RecordHistoryFilter
 import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.JournalFilterUi
 import com.arduia.expense.feature.history.visibleUnrecordedDebts
@@ -115,6 +116,8 @@ interface HistoryFeatureEntry {
         onOpenDebt: (String) -> Unit = {},
         /** REQ-UI-3 R3: a Journal day was held; month is 1–12. The Journal has already selected that day. */
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
+        /** REQ-PRD-1 R4: Repeats on an expense's detail; null hides the row. */
+        repeatControl: JournalRepeatControl? = null,
     )
 }
 
@@ -143,6 +146,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         onOpenSplit: (String) -> Unit,
         onOpenDebt: (String) -> Unit,
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
+        repeatControl: JournalRepeatControl?,
     ) {
         state as JournalTabStateImpl
         val scope = rememberCoroutineScope()
@@ -322,6 +326,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             onOpenDebt = onOpenDebt,
             onAddForDay = onAddForDay,
             modifier = modifier,
+            repeatControl = repeatControl,
         )
     }
 }

@@ -20,6 +20,7 @@ import com.arduia.expense.storage.db.EventQueries
 import com.arduia.expense.storage.db.FinanceRecordMonthSyncQueries
 import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
+import com.arduia.expense.storage.db.RepeatRuleQueries
 import com.arduia.expense.storage.mapping.tagId
 import com.arduia.expense.storage.mapping.tagType
 import com.arduia.expense.storage.mapping.toDomain
@@ -38,6 +39,7 @@ class SqlDelightFinanceRecordRepository(
     private val monthSyncQueries: FinanceRecordMonthSyncQueries,
     private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val repeatRuleQueries: RepeatRuleQueries? = null,
 ) : FinanceRecordRepository {
     override suspend fun getAll(): Result<List<FinanceRecord>> =
         withContext(dispatcher) {
@@ -102,6 +104,8 @@ class SqlDelightFinanceRecordRepository(
                 queries.transaction {
                     queries.deleteRecord(id.value)
                     recomputeEventCacheIfLinked(link)
+                    // REQ-PRD-1 D9: a repeat set on this entry stops with it, from every delete path.
+                    repeatRuleQueries?.stopForRecord(currentEpochMillis(), id.value)
                     // Tombstone instead of a silent hard delete only, so a later Drive pull never
                     // resurrects this record on another device (US-SYNC-3).
                     if (row != null) {

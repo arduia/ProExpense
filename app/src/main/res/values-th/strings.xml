@@ -95,4 +95,28 @@
     <string name="quick_access_state_off">ไม่อยู่บนหน้าหลัก</string>
     <string name="quick_access_hide_action">ซ่อน %1$s จากหน้าหลัก</string>
     <string name="quick_access_add_action">เพิ่ม %1$s ไปที่หน้าหลัก</string>
+    <string name="home_budget_warning">คุณใช้งบเดือนนี้ไปแล้ว %1$d%%</string>
+    <string name="home_budget_used_up">งบเดือนนี้หมดแล้ว: %1$s จาก %2$s</string>
+    <string name="home_budget_view">ดู</string>
+    <string name="home_due_title">ถึงกำหนด</string>
+    <plurals name="home_due_bills">
+        <item quantity="other">%1$d บิล</item>
+    </plurals>
+    <string name="home_due_log">บันทึก</string>
+    <string name="home_due_log_a11y">บันทึก %1$s</string>
+    <string name="home_due_show_all">ดูทั้งหมด (%1$d)</string>
+    <string name="home_due_repeats_monthly">ทำซ้ำทุกเดือน</string>
+    <string name="home_due_repeats_yearly">ทำซ้ำทุกปี</string>
+    <string name="home_due_today">ถึงกำหนดวันนี้</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">เลยกำหนด · %1$s</string>
+    <string name="home_due_skip">ข้ามครั้งนี้</string>
+    <string name="home_due_skipped">ข้าม %1$s ของ %2$s แล้ว</string>
+    <string name="home_undo">เลิกทำ</string>
+    <string name="home_row_log_again">บันทึกอีกครั้ง</string>
+    <string name="home_delete_title">ลบ “%1$s” ไหม</string>
+    <string name="home_delete_body">รายการนี้จะถูกลบออกจากประวัติ และย้อนกลับไม่ได้</string>
+    <string name="home_delete_body_repeat">รายการนี้จะถูกลบออกจากประวัติ และการทำซ้ำจะหยุดด้วย ย้อนกลับไม่ได้</string>
+    <string name="home_delete_failed">ลบรายการนี้ไม่ได้ ลองอีกครั้ง</string>
+    <string name="home_entry_deleted">ลบรายการแล้ว</string>
 </resources>

@@ -53,6 +53,9 @@ import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
+import com.arduia.expense.feature.logging.dueDateTimeMillisInSystemZone
+import com.arduia.expense.feature.logging.entry.toCopyEntryState
+import com.arduia.expense.feature.logging.entry.toDueEntryState
 import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.notifications.NotificationDestination
@@ -63,9 +66,14 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProRowKind
+import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.currencySymbol
+import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
+import com.arduia.expense.ui.home.HomeCaptureActions
+import com.arduia.expense.ui.home.HomeDeleteOutcome
+import com.arduia.expense.ui.home.HomeDeleteRecordDialog
 import com.arduia.expense.ui.home.HomePrefs
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.HomeWeekActions
@@ -73,6 +81,11 @@ import com.arduia.expense.ui.home.HomeWeekControl
 import com.arduia.expense.ui.home.QuickAccessOrder
 import com.arduia.expense.ui.home.QuickAccessPickerSheetContent
 import com.arduia.expense.ui.home.QuickAccessPrefs
+import com.arduia.expense.ui.home.dueDayLabel
+import com.arduia.expense.ui.home.homeBudgetAlertState
+import com.arduia.expense.ui.home.rememberHomeCaptureController
+import com.arduia.expense.ui.home.rememberJournalRepeatBridge
+import com.arduia.expense.ui.home.toHomeDueItem
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.notifications.NotificationRouteHost
@@ -173,6 +186,15 @@ fun ExpenseApp(
     var quickAccessVisible by remember { mutableStateOf(QuickAccessPrefs.load(context)) }
     var budgetInviteDismissed by remember { mutableStateOf(HomePrefs.loadBudgetInviteDismissed(context)) }
     val coroutineScope = rememberCoroutineScope()
+    // REQ-PRD-1 phase A: Due card, Skip/Undo, Recent swipe (Log again, Edit, Delete).
+    val homeCapture = rememberHomeCaptureController()
+    val homeDueRaw by homeCapture.dueItems.collectAsState()
+    val homeLastSkip by homeCapture.lastSkip.collectAsState()
+    val homeDeleteTarget by homeCapture.deleteTarget.collectAsState()
+    val homeDeleteOutcome by homeCapture.deleteOutcome.collectAsState()
+    val homeSwipeGroup = rememberProSwipeGroupState()
+    val journalRepeatBridge = rememberJournalRepeatBridge()
+    var quickLogPrefill by remember { mutableStateOf<ExpenseEntryState?>(null) }
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
@@ -456,9 +478,64 @@ fun ExpenseApp(
         quickLogLinkedEventId = null
         quickLogRecordedAtMillis = null
         pendingDraftState = null
+        quickLogPrefill = null
+        homeCapture.onQuickLogSaved()
         // Shown here (post-dismiss) rather than inside QuickLogFlow itself — that composable
         // unmounts as soon as the save completes, before its own toast could ever render.
         actionToastMessage = expenseSavedMessage
+    }
+
+    val nowMillis = System.currentTimeMillis()
+    val homeDueItems = homeDueRaw?.map { it.toHomeDueItem(categoryNames, nowMillis) }
+    val homeBudgetAlert =
+        homeBudgetAlertState(
+            spentCents = monthExpenseCents(records, Calendar.getInstance()),
+            budgetCents = monthlyBudget?.amount?.valueInCents,
+            symbol = homeSymbol,
+        )
+    val homeCaptureActions =
+        HomeCaptureActions(
+            onLogDue = { ruleId ->
+                homeCapture.startDueLog(ruleId)?.let { item ->
+                    quickLogPrefill =
+                        item.rule.toDueEntryState(
+                            recordedAtEpochMillis = dueDateTimeMillisInSystemZone(item.dueEpochDay, System.currentTimeMillis()),
+                            homeCurrencyCode = homeCurrencyCode,
+                        )
+                    shellStack.open(ShellRoute.QuickLog)
+                }
+            },
+            onSkipDue = { ruleId ->
+                val title = homeDueItems?.firstOrNull { it.ruleId == ruleId }?.title.orEmpty()
+                actionToastMessage = null
+                homeCapture.skip(ruleId, title)
+            },
+            onLogAgain = { recordId ->
+                records.firstOrNull { it.id.value == recordId }?.let { record ->
+                    quickLogPrefill = record.toCopyEntryState(System.currentTimeMillis())
+                    shellStack.open(ShellRoute.QuickLog)
+                }
+            },
+            onEditRecord = { recordId -> shellStack.open(ShellRoute.EditRecord(recordId)) },
+            onDeleteRecord = { recordId ->
+                records.firstOrNull { it.id.value == recordId }?.let { record ->
+                    val title =
+                        record.note?.trim()?.takeIf { it.isNotEmpty() }
+                            ?: resolveCategoryLabel(record.categoryId.value, categoryNames)
+                    homeCapture.requestDelete(recordId, title)
+                }
+            },
+            onViewBudget = { shellStack.open(ShellRoute.HomeBudget) },
+        )
+    val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
+    val deleteFailedMessage = stringResource(R.string.home_delete_failed)
+    LaunchedEffect(homeDeleteOutcome) {
+        when (homeDeleteOutcome) {
+            HomeDeleteOutcome.DELETED -> actionToastMessage = entryDeletedMessage
+            HomeDeleteOutcome.FAILED -> actionToastMessage = deleteFailedMessage
+            null -> Unit
+        }
+        if (homeDeleteOutcome != null) homeCapture.clearDeleteOutcome()
     }
 
     val onTabSelected: (HomeNavTab) -> Unit = { tab ->
@@ -674,6 +751,7 @@ fun ExpenseApp(
                                                     debtDeepLinkOrigin = HomeNavTab.Journal
                                                     shellStack.open(ShellRoute.Debt)
                                                 },
+                                                repeatControl = journalRepeatBridge,
                                                 onAddForDay = { year, month, dayOfMonth ->
                                                     val now = Calendar.getInstance()
                                                     val dayStart =
@@ -708,7 +786,14 @@ fun ExpenseApp(
                                             )
                                         else ->
                                             HomeShell(
-                                                state = homeState.copy(budgetInviteDismissed = budgetInviteDismissed),
+                                                state =
+                                                    homeState.copy(
+                                                        budgetInviteDismissed = budgetInviteDismissed,
+                                                        dueItems = homeDueItems,
+                                                        budgetAlert = homeBudgetAlert,
+                                                    ),
+                                                captureActions = homeCaptureActions,
+                                                swipeGroup = homeSwipeGroup,
                                                 selectedTab = tab,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
@@ -764,12 +849,15 @@ fun ExpenseApp(
                                     shellStack.close(ShellRoute.QuickLog)
                                     quickLogLinkedEventId = null
                                     quickLogRecordedAtMillis = null
+                                    quickLogPrefill = null
+                                    homeCapture.onQuickLogDismissed()
                                 },
                                 onSaved = onExpenseSaved,
                                 currencyCode = homeCurrencyCode,
                                 defaultCategoryId = defaultCategoryId,
                                 initialLinkedEventId = quickLogLinkedEventId,
                                 initialRecordedAtEpochMillis = quickLogRecordedAtMillis,
+                                initialPrefillState = quickLogPrefill,
                                 homeCurrencySymbol = homeSymbol,
                                 defaultCategories = defaultCategoryChips,
                                 customCategories = customCategoryChips,
@@ -923,6 +1011,29 @@ fun ExpenseApp(
             onDismiss = { actionToastMessage = null },
             bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
         )
+
+        // R24: Home's delete dialog and Skip toast exist only inside the unlocked shell.
+        if (gate == ShellGate.Shell) {
+            val skipped = homeLastSkip
+            ProToastHost(
+                message =
+                    skipped?.let {
+                        stringResource(
+                            R.string.home_due_skipped,
+                            it.title,
+                            dueDayLabel(it.skippedEpochDay),
+                        )
+                    },
+                onDismiss = { homeCapture.clearLastSkip() },
+                bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
+                action = ProToastAction(stringResource(R.string.home_undo)) { homeCapture.undoLastSkip() },
+            )
+            HomeDeleteRecordDialog(
+                target = homeDeleteTarget,
+                onConfirm = { homeCapture.confirmDelete(it) },
+                onDismiss = { homeCapture.dismissDelete() },
+            )
+        }
     }
 }
 

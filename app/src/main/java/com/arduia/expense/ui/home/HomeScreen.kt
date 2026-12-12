@@ -22,12 +22,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,12 +56,14 @@ import com.arduia.expense.ui.design.NoticeBanner
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.QuickAccessTile
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proIconClickable
+import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.preview.previewHomeBudget
@@ -94,6 +98,8 @@ fun HomeScreenContent(
     onRowClick: (ProTransactionRowModel) -> Unit = {},
     visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
     weekControl: HomeWeekControl? = null,
+    captureActions: HomeCaptureActions? = null,
+    swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(),
 ) {
     val dimens = ProExpenseTheme.dimensions
     val week = state.week
@@ -141,6 +147,21 @@ fun HomeScreenContent(
             onSplitClick = onSplitClick,
             onEventsClick = onEventsClick,
             visibleTiles = visibleTiles,
+            alertSlot =
+                state.budgetAlert?.takeIf { state.budgetLoaded && !state.isLoading }?.let { alert ->
+                    { HomeBudgetBanner(state = alert, onView = { captureActions?.onViewBudget?.invoke() }) }
+                },
+            dueSlot =
+                state.dueItems?.takeIf { it.isNotEmpty() && !state.isLoading }?.let { items ->
+                    {
+                        HomeDueCard(
+                            items = items,
+                            group = swipeGroup,
+                            onLog = { captureActions?.onLogDue?.invoke(it) },
+                            onSkip = { captureActions?.onSkipDue?.invoke(it) },
+                        )
+                    }
+                },
             weekSlot =
                 if (week != null && !state.isEmpty && !state.isLoading) {
                     {
@@ -196,8 +217,14 @@ fun HomeScreenContent(
             }
         }
     } else {
+        val listState = rememberLazyListState()
+        // R3a: scrolling the list closes an open swipe row.
+        LaunchedEffect(listState.isScrollInProgress) {
+            if (listState.isScrollInProgress) swipeGroup.closeAll()
+        }
         LazyColumn(
             modifier = modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(bottom = dimens.navShellBottomInset),
         ) {
             item(key = "header") { header() }
@@ -207,6 +234,7 @@ fun HomeScreenContent(
                         day = selectedDay,
                         biggestFirst = whyExpanded,
                         onRowClick = onRowClick,
+                        swipe = captureActions?.let { HomeRowSwipe(swipeGroup, it) },
                         // R9 (Q10): on a selected day with no entries, Add is dated that day.
                         onAddClick = {
                             if (weekControl != null) weekActions.onAddForDay(selectedIndex) else onLogFirstExpense()
@@ -240,6 +268,8 @@ private fun HomeHeaderContent(
     visibleTiles: List<QuickAccessTileType>,
     weekSlot: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    alertSlot: (@Composable () -> Unit)? = null,
+    dueSlot: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -284,6 +314,8 @@ private fun HomeHeaderContent(
             )
         }
 
+        alertSlot?.invoke()
+
         // The budget arrives after first composition; showing either card before then would flash
         // "Set a monthly budget" at a user who already has one.
         if (state.budgetLoaded && !state.isLoading) {
@@ -300,6 +332,8 @@ private fun HomeHeaderContent(
                 )
             }
         }
+
+        dueSlot?.invoke()
 
         weekSlot?.invoke()
 

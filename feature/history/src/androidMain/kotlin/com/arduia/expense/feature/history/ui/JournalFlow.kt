@@ -6,9 +6,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,6 +42,8 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -73,6 +77,7 @@ fun JournalFlow(
     onOpenDebt: (String) -> Unit = {},
     onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
+    repeatControl: JournalRepeatControl? = null,
     today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) {
     val colors = ProExpenseTheme.colors
@@ -91,6 +96,15 @@ fun JournalFlow(
     var showActions by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showDateRangeSheet by remember { mutableStateOf(false) }
+    var showRepeatsSheet by remember { mutableStateOf(false) }
+    val repeatScope = rememberCoroutineScope()
+    val selectedIsExpense =
+        days.flatMap { it.rows }.firstOrNull { it.id == selectedRowId }?.rowKind == ProRowKind.EXPENSE
+    // REQ-PRD-1 R4: the selected expense's Repeats; null while loading or when it can't repeat.
+    val selectedRepeat by remember(selectedRowId, selectedIsExpense, repeatControl) {
+        val id = selectedRowId
+        if (id != null && selectedIsExpense && repeatControl != null) repeatControl.observe(id) else flowOf(null)
+    }.collectAsState(initial = null)
 
     val searchActive = query.isNotBlank()
     val selectedDay = JournalWeek.selectedDay(dateRangeStart, dateRangeEnd)
@@ -224,6 +238,29 @@ fun JournalFlow(
                     },
                     onEdit = { onEditRecord(rowId) },
                     onDelete = { showDeleteConfirm = true },
+                    repeatSlot =
+                        selectedRepeat?.let { repeat ->
+                            { JournalRepeatsCard(repeat = repeat, onClick = { showRepeatsSheet = true }) }
+                        },
+                )
+            }
+        }
+
+        ProBottomSheetHost(
+            visible = showRepeatsSheet && selectedRepeat != null,
+            title = stringResource(R.string.journal_repeats_label),
+            onClose = { showRepeatsSheet = false },
+        ) {
+            val repeat = selectedRepeat
+            val id = selectedRowId
+            if (repeat != null && id != null && repeatControl != null) {
+                JournalRepeatsSheetContent(
+                    repeat = repeat,
+                    onSelect = { frequency -> repeatScope.launch { repeatControl.set(id, frequency) } },
+                    onStop = {
+                        showRepeatsSheet = false
+                        repeatScope.launch { repeatControl.set(id, null) }
+                    },
                 )
             }
         }
@@ -272,7 +309,11 @@ fun JournalFlow(
             title = stringResource(R.string.journal_delete_title),
             body =
                 buildAnnotatedString {
-                    append(stringResource(R.string.journal_delete_body))
+                    append(
+                        stringResource(
+                            if (selectedRepeat?.frequency != null) R.string.journal_delete_body_repeat else R.string.journal_delete_body,
+                        ),
+                    )
                 },
             confirmLabel = stringResource(R.string.journal_delete_action),
             onConfirm = {
@@ -329,6 +370,7 @@ private fun detailStateFor(
             row?.tag?.let { title ->
                 JournalLinkedTagUi(title = title, meta = row.tagSubtitle.orEmpty(), eventId = row.linkedEventId)
             },
+        isExpense = row?.rowKind == ProRowKind.EXPENSE,
     )
 }
 

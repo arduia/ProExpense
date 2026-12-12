@@ -4,8 +4,10 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
+import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.RepeatRuleId
@@ -116,5 +118,38 @@ class SqlDelightRepeatRuleRepositoryTest {
             assertTrue(csv.lines()[1].startsWith("\"rule-1\",\"rec-1\",\"65000\",\"USD\",\"home\",\"Rent\",\"MONTHLY\""))
             SqlDelightClearDataRepository(database, Dispatchers.Unconfined).clearAll()
             assertTrue((repo.getAll() as Result.Success).data.isEmpty())
+        }
+
+    // D9 / R4: deleting the entry a repeat was set on stops that repeat in the same transaction, from any caller.
+    @Test
+    fun deletingTheSourceRecord_stopsItsRepeat() =
+        runTest {
+            val records =
+                SqlDelightFinanceRecordRepository(
+                    queries = database.financeRecordQueries,
+                    eventQueries = database.eventQueries,
+                    tombstoneQueries = database.financeRecordTombstoneQueries,
+                    monthSyncQueries = database.financeRecordMonthSyncQueries,
+                    dispatcher = Dispatchers.Unconfined,
+                    repeatRuleQueries = database.repeatRuleQueries,
+                )
+            records.upsert(
+                FinanceRecord(
+                    id = RecordId("rec-1"),
+                    money = Money(Amount(65_000), CurrencyCode("USD")),
+                    homeCurrencyMoney = Money(Amount(65_000), CurrencyCode("USD")),
+                    categoryId = CategoryId("home"),
+                    type = RecordType.EXPENSE,
+                    note = "Rent",
+                    recordedAtEpochMillis = 1_000,
+                ),
+            )
+            repo.upsert(rule())
+            repo.upsert(rule(id = "rule-2", record = "rec-2"))
+
+            records.delete(RecordId("rec-1"))
+
+            val active = repo.observeActive().first().map { it.id.value }
+            assertEquals(listOf("rule-2"), active)
         }
 }

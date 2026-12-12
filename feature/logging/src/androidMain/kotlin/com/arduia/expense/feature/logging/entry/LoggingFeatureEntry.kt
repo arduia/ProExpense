@@ -14,8 +14,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.LoggingViewModel
 import com.arduia.expense.feature.logging.SaveExpenseInput
@@ -54,6 +56,9 @@ interface LoggingFeatureEntry {
         onAddCategory: () -> Unit = {},
         // A new entry's date when it is not "now" (REQ-HOME-2 R16: long-press on a Home week day).
         initialRecordedAtEpochMillis: Long? = null,
+        // A new entry started from existing values (REQ-PRD-1 R3 Log again, R4 Due → Log); unlike a
+        // restored draft it shows no draft prompt, because the user just asked for it while unlocked.
+        initialPrefillState: ExpenseEntryState? = null,
     )
 
     @Composable
@@ -89,6 +94,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         categoryTypes: Map<String, RecordType>,
         onAddCategory: () -> Unit,
         initialRecordedAtEpochMillis: Long?,
+        initialPrefillState: ExpenseEntryState?,
     ) {
         val scope = rememberCoroutineScope()
         val viewModel = rememberLoggingViewModel()
@@ -120,7 +126,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         com.arduia.expense.feature.logging.ui.QuickLogFlow(
             onDismiss = onDismiss,
             startState =
-                initialDraftState ?: ExpenseEntryState(
+                initialDraftState ?: initialPrefillState ?: ExpenseEntryState(
                     currencyCode = currencyCode,
                     homeCurrencyCode = homeCurrencyCode,
                     selectedCategoryId = defaultCategoryId,
@@ -326,21 +332,55 @@ private fun FinanceRecord.toEntryState(
     eventNames: Map<String, String>,
     debtNames: Map<String, String>,
 ): ExpenseEntryState {
-    val calendar = Calendar.getInstance().apply { timeInMillis = recordedAtEpochMillis }
     val (tagId, tagKind, tagLabel) =
         when (val current = link) {
             is RecordLink.ToEvent -> Triple(current.eventId.value, TagLinkKind.Event, eventNames[current.eventId.value])
             is RecordLink.ToDebt -> Triple(current.debtId.value, TagLinkKind.Debt, debtNames[current.debtId.value])
             else -> Triple(null, null, null)
         }
+    return entryStateOf(money, homeCurrencyMoney, categoryId.value, note, type, recordedAtEpochMillis).copy(
+        linkedTagId = tagId,
+        linkedTagKind = tagKind,
+        linkedTagLabel = tagLabel,
+    )
+}
+
+/** REQ-PRD-1 R3 Log again: the entry's amount, currency, category and note, dated [recordedAtEpochMillis]; no tag. */
+fun FinanceRecord.toCopyEntryState(recordedAtEpochMillis: Long): ExpenseEntryState =
+    entryStateOf(money, homeCurrencyMoney, categoryId.value, note, type, recordedAtEpochMillis)
+
+/** REQ-PRD-1 R4 Due → Log: the rule's amount, currency, category and note, dated [recordedAtEpochMillis]. */
+fun RepeatRule.toDueEntryState(
+    recordedAtEpochMillis: Long,
+    homeCurrencyCode: String,
+): ExpenseEntryState =
+    entryStateOf(money, null, categoryId.value, note, RecordType.EXPENSE, recordedAtEpochMillis)
+        .let { state ->
+            // The rule keeps no rate; a foreign-currency bill asks for today's rate instead of assuming 1.
+            if (state.currencyCode == homeCurrencyCode) {
+                state.copy(homeCurrencyCode = homeCurrencyCode)
+            } else {
+                state.copy(homeCurrencyCode = homeCurrencyCode, exchangeRateRaw = "")
+            }
+        }
+
+private fun entryStateOf(
+    money: Money,
+    homeMoney: Money?,
+    categoryId: String,
+    note: String?,
+    type: RecordType,
+    recordedAtEpochMillis: Long,
+): ExpenseEntryState {
+    val calendar = Calendar.getInstance().apply { timeInMillis = recordedAtEpochMillis }
     val exchangeRateRaw =
-        if (money.currency == homeCurrencyMoney.currency || money.amount.valueInCents == 0L) {
+        if (homeMoney == null || money.currency == homeMoney.currency || money.amount.valueInCents == 0L) {
             "1"
         } else {
             String.format(
                 Locale.US,
                 "%.4f",
-                homeCurrencyMoney.amount.valueInCents.toDouble() / money.amount.valueInCents.toDouble(),
+                homeMoney.amount.valueInCents.toDouble() / money.amount.valueInCents.toDouble(),
             )
         }
     return ExpenseEntryState(
@@ -350,16 +390,13 @@ private fun FinanceRecord.toEntryState(
             } else {
                 String.format(Locale.US, "%.2f", money.amount.valueInCents / 100.0)
             },
-        selectedCategoryId = categoryId.value,
+        selectedCategoryId = categoryId,
         note = note.orEmpty(),
         dateLabel = SimpleDateFormat("MMMM d, yyyy", Locale.US).format(calendar.time),
         timeLabel = SimpleDateFormat("h:mm a", Locale.US).format(calendar.time),
         recordedAtEpochMillis = recordedAtEpochMillis,
-        linkedTagId = tagId,
-        linkedTagKind = tagKind,
-        linkedTagLabel = tagLabel,
         currencyCode = money.currency.code,
-        homeCurrencyCode = homeCurrencyMoney.currency.code,
+        homeCurrencyCode = (homeMoney ?: money).currency.code,
         exchangeRateRaw = exchangeRateRaw,
         type = type,
     )

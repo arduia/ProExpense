@@ -1,6 +1,8 @@
 package com.arduia.expense.ui.preview
 
 import com.arduia.expense.ui.design.ProRowKind
+import com.arduia.expense.ui.home.HomeBudgetAlertState
+import com.arduia.expense.ui.home.HomeDueItem
 
 data class HomeTransactionItem(
     val id: String = "",
@@ -36,6 +38,10 @@ data class HomeUiState(
     val budgetLoaded: Boolean = true,
     val isLoading: Boolean = false,
     val budgetInviteDismissed: Boolean = false,
+    /** REQ-PRD-1 R5: null until repeat rules have loaded; empty when nothing is due (no card). */
+    val dueItems: List<HomeDueItem>? = null,
+    /** REQ-PRD-1 R21: null or NONE → no banner. */
+    val budgetAlert: HomeBudgetAlertState? = null,
 ) {
     val isEmpty: Boolean get() = dayGroups.isEmpty() && showEmptyHint && !isLoading
     val greetingPrefixRes: String get() = if (isEmpty) "welcome" else "hi"
