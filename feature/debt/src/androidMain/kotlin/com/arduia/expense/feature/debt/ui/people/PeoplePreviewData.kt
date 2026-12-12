@@ -1,6 +1,6 @@
 package com.arduia.expense.feature.debt.ui.people
 
-internal val previewPeopleList =
+val previewPeopleList =
     PeopleUiState(
         owedToYouLabel = "$75.00",
         youOweLabel = "$12.50",
@@ -13,19 +13,19 @@ internal val previewPeopleList =
             ),
     )
 
-internal val previewPeopleEmpty = PeopleUiState()
+val previewPeopleEmpty = PeopleUiState()
 
-internal val previewPeopleSettled =
+val previewPeopleSettled =
     PeopleUiState(
         openTab = false,
         totalInTab = 1,
         rows = listOf(PersonRowUi("ken", "USD", "Ken", "2 splits", false, "settled", true)),
     )
 
-internal val previewPeopleSearchEmpty =
+val previewPeopleSearchEmpty =
     previewPeopleList.copy(query = "zed", rows = emptyList(), showSearch = true, totalInTab = 12)
 
-internal val previewPersonDetail =
+val previewPersonDetail =
     PersonDetailUi(
         name = "Aiko",
         netLabel = "$45.00",
@@ -40,7 +40,7 @@ internal val previewPersonDetail =
         settledItems = listOf(PersonItemUi("Ramen", "Split · Oct 3", "$9.00", true, false)),
     )
 
-internal val previewPersonDetailYouOwe =
+val previewPersonDetailYouOwe =
     PersonDetailUi(
         name = "Sam",
         netLabel = "$12.50",
@@ -51,12 +51,12 @@ internal val previewPersonDetailYouOwe =
         settledItems = emptyList(),
     )
 
-internal val previewSettleFull = SettleUi("Aiko", "Open: $45.00 across 2 items", "45.00")
+val previewSettleFull = SettleUi("Aiko", "Open: $45.00 across 2 items", "45.00")
 
-internal val previewSettlePart =
+val previewSettlePart =
     SettleUi("Aiko", "Open: $45.00 across 2 items", "20.00", partRemainingLabel = "$25.00")
 
-internal val previewSettleTooMuch =
+val previewSettleTooMuch =
     SettleUi("Aiko", "Open: $45.00 across 2 items", "60.00", SettleProblem.TooMuch, maxLabel = "$45.00")
 
 internal const val PREVIEW_SHARE_TEXT =

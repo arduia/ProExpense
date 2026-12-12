@@ -43,3 +43,22 @@
 | Search field | name filter | Journal search field |
 | Settle sheet | amount + Save | `ProBottomSheetHost` + `AmountInput` |
 | Empty state | no people / no match | `ProEmptyState` |
+
+## Annotations
+
+Behaviour and edge cases the mockups cannot show (binding for the implementation; tests named).
+
+- **Loading is not empty.** The list, the Home card and event balances show nothing until splits, loans,
+  settlements and answers have all loaded (`ObservePeopleUseCase` emits only then; the UI treats `null`
+  as loading). Test: `PeopleUseCasesTest` (no emission before all sources load).
+- **Per-currency balances.** One person in two currencies is two balances, never a mixed sum. Test:
+  `PersonLedgerTest`.
+- **Settle up** is dated now (the mockup's Date tile is not built — flagged). Amount rules, error text and
+  oldest-first allocation: `PersonLedgerTest`, `PeopleUseCasesTest` (settle validation).
+- **Same person** is asked from the People screen as a banner and a sheet, not inside the loan form
+  (deviation from the mockup, flagged). Names under 3 characters are never compared; names under 5
+  characters allow one letter of difference. Test: `SimilarNameTest`.
+- **Share** never sends by itself; cancelling the share sheet sends nothing.
+- **Font scale 130% / 200%:** rows wrap names and keep the amount on its own line; the screen scrolls.
+- **Lock:** while the PIN lock is up the People overlay and Home card are not drawn (shell overlay rules).
+- **Back:** People → Home; Person detail → People; system back equals the on-screen back.

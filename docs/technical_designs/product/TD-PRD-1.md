@@ -374,6 +374,16 @@ Navigation: the capture sheet sits over Home (back closes it); On-device AI is a
 (back → More hub) and a shell route from Home/widget (back → Home). Shared components: `ProAlertBanner`
 gained `ProAlertTone.Info` and a null action; new glyphs Mic, Camera, Download, People.
 
+## As built — phase C (money with people)
+
+- **Ledger in `core:domain`** (`PersonKey`, `Settlement`, `PersonAlias`, `SimilarName`, `PersonLedger`): pure, shared with iOS. Payer unset = the user; archived splits and settled loans are closed at read time, so no data migration is needed for R12's defaults.
+- **Storage:** `shared_cost` gained `payer_participant_id`, `settled_participant_ids_json`, `event_id`; new tables `settlement` and `person_alias` (pre-launch schema edited in place). Clear shared data also clears settlements and aliases.
+- **Use cases in `feature:debt`:** `ObservePeopleUseCase` (combines four flows; emits only when all have loaded), `RecordSettlementUseCase`, `AnswerSamePersonUseCase`, `PersonSummary`.
+- **UI:** People list and Person detail (settle, same-person and share sheets) in `feature:debt`; the app wires the Home People card, the More row and the `People` shell route, and feeds event balances into `feature:eventbudget` (features still do not depend on each other).
+- **Splits:** the split form picks the payer and who has paid back; editing keeps participant ids by position.
+- **Export/import:** four extra files in the zip; the importer restores them (`ImportPeopleDataUseCase`).
+- **Decisions and gaps (flagged at the audit):** short-name edit-distance limit 1; same-person prompt on People, not the loan form; settlements dated now; **Drive sync does not carry people data** (the sync engine moves finance records only); no format version bump; choosing an event inside the split form is not built (the field and the Event balances exist).
+
 ## Impact analysis
 
 | Changed | Callers / consumers | Must not regress | Protection |
