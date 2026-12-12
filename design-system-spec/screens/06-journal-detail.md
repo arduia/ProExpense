@@ -204,3 +204,15 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** The sheet only lists the actions.
 
 <!-- v2-redesign:end -->
+
+---
+
+## REQ-PRD-1 additions (draft — stage 2)
+
+| State | Condition | Requirement |
+|-------|-----------|-------------|
+| Repeats row | expense detail shows **Repeats: Off / Monthly / Yearly** with the next date | R4 |
+| Repeats sheet | tap Repeats → sheet with Off, Monthly, Yearly, the next date and **Stop repeating** | R4 |
+
+- Monthly falls on the same day each month, or the last day of a shorter month; nothing is added until
+  the user taps **Log** on the Due card (R4).

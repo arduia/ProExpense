@@ -414,3 +414,42 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Requirement:** REQ-HOME-2 R15, C18
 - **What happens:** When a past week is shown → no pace line and no Why? (safe-to-spend is a current-month figure); the card is shorter. Returning to the current week brings them back, collapsed.
 - **Not shown in the design because:** the rule is about when the element is absent.
+
+---
+
+## REQ-PRD-1 additions (draft — stage 2)
+
+> Draft from the REQ-PRD-1 pipeline run; mockup images are promoted to `../screenshots/screens/prd/` at
+> stage 4 with the stress variants and `## Annotations`. Design source: the BRN-PRD-1 design set
+> (named by title in REQ-PRD-1).
+
+**Placement (top to bottom):** header → budget banner (80%: warning, 100%+: "used up", R21) → budget ring → **capture row** → **Due card** → week card → active event → **People card** →
+quick access → Recent. Existing REQ-HOME-2 sections are unchanged.
+
+### States
+
+| State | Condition | Requirement |
+|-------|-----------|-------------|
+| Full | budget ≥ 80%, ≥ 1 due item, ≥ 1 open balance, entries exist | R4, R5, R13, R21 |
+| Over budget | spent ≥ budget → "used up" banner | R21 |
+| Due collapsed | > 3 due items → 3 rows + **Show all (n)**; overdue rows in danger colour | R5 |
+| Quiet | no due item, no open balance, budget < 80% → no Due card, People card or banner | R5, R13, R21 |
+| AI not downloaded | model absent → one **Turn on Voice & Scan** button with size | R25 |
+| No offline capture | phone cannot run the model → no capture row | R9, C4 |
+| Due swipe skip | swipe a Due row left → **Skip this time** | R4 |
+| Due skip-undo | Skip → row removed, snackbar with **Undo** | R4 |
+| Recent swipe right | reveals **Log again** | R3, R3a |
+| Recent swipe left | reveals **Edit** and **Delete** | R3a |
+| Recent delete confirm | Delete → dialog; nothing deleted until confirmed | R3a, C10a |
+
+### Behaviour
+
+- Capture row holds only **Voice** and **Scan receipt**; no Add button beside the mic (R9a). Adding by
+  typing stays on the bottom-bar Add button.
+- Due card: oldest first, at most 3 rows then **Show all (n)**; **Log** opens Add expense prefilled with
+  the due date; nothing is added without the user (R4, R5).
+- Recent swipe: a swipe only reveals its actions; release before the threshold snaps back; tapping
+  elsewhere or scrolling closes it; one row open at a time; tap still opens detail; each action is a
+  TalkBack custom action (R3a, C10b). Swipe is Home-only; Journal rows stay tap-only.
+- People card: up to 3 people sorted by their oldest open item, then **See all**; old-loan nudge on a row (R13, R18).
+- While locked, none of the new cards or banners show (R24).
