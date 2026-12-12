@@ -46,6 +46,7 @@ import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.NotificationToggle
 import com.arduia.expense.feature.notifications.NotificationToggleAction
 import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.notifications.RemindersController
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
@@ -140,6 +141,7 @@ fun MoreFlow(
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
     val syncAccountRepository: SyncAccountRepository = koinInject()
     val notificationsController: NotificationsController = koinInject()
+    val remindersController: RemindersController = koinInject()
     val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
     val themeLightLabel = stringResource(R.string.theme_light)
     val themeDarkLabel = stringResource(R.string.theme_dark)
@@ -202,6 +204,25 @@ fun MoreFlow(
         }
         notificationsPendingEnable = false
     }
+
+    // Reminders are local and separate from push (R22): the switch returns to off when permission is missing.
+    var remindersOn by remember {
+        mutableStateOf(remindersController.isEnabled() && NotificationPermission.isGranted(context))
+    }
+
+    fun applyReminders(on: Boolean) {
+        remindersOn = on
+        remindersController.setEnabled(on)
+    }
+    val reminderPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                applyReminders(true)
+            } else {
+                remindersOn = false
+                toastMessage = context.getString(R.string.reminders_permission_denied)
+            }
+        }
 
     LaunchedEffect(pinConfigured) {
         if (pinConfigured != null) pinEnabled = pinConfigured
@@ -306,6 +327,7 @@ fun MoreFlow(
             languageTag,
             syncRowValue,
             notificationsOn,
+            remindersOn,
             aiRowValue,
             profileNameFallback,
             themeLightLabel,
@@ -341,6 +363,7 @@ fun MoreFlow(
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
                                 "sync" -> setting.copy(value = syncRowValue)
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)
+                                "reminders" -> setting.copy(toggleOn = remindersOn)
                                 "version" -> setting.copy(value = appVersion)
                                 else -> setting
                             }
@@ -466,6 +489,17 @@ fun MoreFlow(
                                     }
                                     NotificationToggleAction.Enable -> applyNotifications(true)
                                     NotificationToggleAction.Disable -> applyNotifications(false)
+                                }
+                            } else if (id == "reminders") {
+                                when {
+                                    !on -> applyReminders(false)
+                                    NotificationPermission.needsRuntimeRequest(context) ->
+                                        reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    NotificationPermission.isGranted(context) -> applyReminders(true)
+                                    else -> {
+                                        remindersOn = false
+                                        toastMessage = context.getString(R.string.reminders_permission_denied)
+                                    }
                                 }
                             } else if (id == "stayUnlocked") {
                                 scope.launch {

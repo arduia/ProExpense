@@ -49,6 +49,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [debt](debt/user-stories.md) | DEBT-1…4 | 09 Debt Tracker | Debt & Lending Tracker |
 | [sharedcost](sharedcost/user-stories.md) | SHC-1…6 | 10 Shared Costs | Shared Costs |
 | [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
+| [reminders](reminders/user-stories.md) | REM-1…3 | 13 More · 03 Home | Reminders |
 | [categories](categories/user-stories.md) | CAT-1…3 | 11 Category List | Category Management |
 | [reports](reports/user-stories.md) | REP-1…4 | 12 Reports | Record History → Summary |
 | [auth](auth/user-stories.md) | AUTH-1…8 | 14 PIN Setup · 15 PIN Entry | Auth Setup (PIN) |
@@ -70,6 +71,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | debt | DEBT-1…4 | — | 4 |
 | sharedcost | SHC-1…6 | 6 | — |
 | people | PPL-1…4 | 4 | — |
+| reminders | REM-1…3 | 3 | — |
 | categories | CAT-1…3 | 3 | — |
 | reports | REP-1…4 | 4 | — |
 | auth | AUTH-1…8 | 7 | 1 |

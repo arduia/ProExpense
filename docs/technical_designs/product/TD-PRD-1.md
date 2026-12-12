@@ -384,6 +384,13 @@ gained `ProAlertTone.Info` and a null action; new glyphs Mic, Camera, Download, 
 - **Export/import:** four extra files in the zip; the importer restores them (`ImportPeopleDataUseCase`).
 - **Decisions and gaps (flagged at the audit):** short-name edit-distance limit 1; same-person prompt on People, not the loan form; settlements dated now; **Drive sync does not carry people data** (the sync engine moves finance records only); no format version bump; choosing an event inside the split form is not built (the field and the Event balances exist).
 
+## As built — phase D (local reminders)
+
+- **Pure policy in `feature:notifications` commonMain:** `ReminderPolicy.due` (loan 30-day and due-today triggers, budget 80%/100% per month) and `RemindersController` (switch, scheduler and sent markers behind interfaces). Sent markers are what keeps "one per trigger".
+- **Android:** `SharedPrefsReminderStore` (switch and markers in app-private preferences, readable without DI), `ReminderWorker` and `WorkManagerReminderScheduler` in the app (daily `PeriodicWorkRequest`), notifications posted through the existing `NotificationPoster` on the reminders and budget channels with fixed text only.
+- **More:** a Reminders switch next to Notifications; on Android 13+ it asks for the notification permission and returns to off with an explanation if denied.
+- **Decisions and gaps (flagged at the audit):** the switch and markers live in SharedPreferences, not `app_meta`, so the worker can read them without the database being open; the check runs once a day at a system-chosen time (WorkManager), not at a fixed hour; the due-today nudge is a notification only, the People card shows loan age only.
+
 ## Impact analysis
 
 | Changed | Callers / consumers | Must not regress | Protection |

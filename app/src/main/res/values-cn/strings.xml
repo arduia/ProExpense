@@ -232,4 +232,9 @@
     <string name="widget_no_amounts">不显示金额</string>
     <string name="home_people_title">人员</string>
     <string name="home_people_see_all">查看全部</string>
+    <string name="reminder_loan_30_days">有一笔借款已满 30 天——点按查看</string>
+    <string name="reminder_loan_due_today">有一笔借款今天到期——点按查看</string>
+    <string name="reminder_budget_close">本月预算即将用完——点按查看</string>
+    <string name="reminder_budget_used_up">本月预算已用完——点按查看</string>
+    <string name="reminders_permission_denied">请在系统设置中允许通知，以开启提醒。</string>
 </resources>

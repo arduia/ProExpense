@@ -1,0 +1,113 @@
+package com.arduia.expense.reminders
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.arduia.expense.R
+import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.PersonAliasRepository
+import com.arduia.expense.data.SettlementRepository
+import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.domain.PersonAlias
+import com.arduia.expense.domain.PersonLedger
+import com.arduia.expense.feature.notifications.NotificationCategory
+import com.arduia.expense.feature.notifications.NotificationDestination
+import com.arduia.expense.feature.notifications.NotificationPermission
+import com.arduia.expense.feature.notifications.NotificationPoster
+import com.arduia.expense.feature.notifications.PushNotification
+import com.arduia.expense.feature.notifications.Reminder
+import com.arduia.expense.feature.notifications.ReminderKind
+import com.arduia.expense.feature.notifications.ReminderScheduler
+import com.arduia.expense.feature.notifications.RemindersController
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
+/** The once-a-day local check behind the Reminders switch (R18, R21, R22). It never touches the network. */
+class ReminderWorker(
+    private val context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params),
+    KoinComponent {
+    private val controller: RemindersController by inject()
+    private val debts: DebtRepository by inject()
+    private val splits: SharedCostRepository by inject()
+    private val settlements: SettlementRepository by inject()
+    private val aliases: PersonAliasRepository by inject()
+    private val records: FinanceRecordRepository by inject()
+    private val budget: BudgetRepository by inject()
+
+    override suspend fun doWork(): Result {
+        if (!controller.isEnabled()) return Result.success()
+        val debtList = debts.getAll().dataOrNull().orEmpty()
+        val ledger =
+            PersonLedger.build(
+                splits.getAll().dataOrNull().orEmpty(),
+                debtList,
+                settlements.getAll().dataOrNull().orEmpty(),
+                PersonAlias.canonicalMap(aliases.getAll().dataOrNull().orEmpty()),
+            )
+        val facts =
+            ReminderFactsBuilder.build(
+                Calendar.getInstance(),
+                debtList,
+                ledger,
+                records.getAll().dataOrNull().orEmpty(),
+                budget
+                    .getMonthlyBudget()
+                    .dataOrNull()
+                    ?.amount
+                    ?.valueInCents,
+            )
+        val due = controller.pending(facts, NotificationPermission.isGranted(context))
+        val poster = NotificationPoster(context)
+        due.forEach { poster.post(it.toNotification(context)) }
+        controller.recordSent(due)
+        return Result.success()
+    }
+
+    private fun <T> com.arduia.expense.data.Result<T>.dataOrNull(): T? = (this as? com.arduia.expense.data.Result.Success)?.data
+}
+
+private fun Reminder.toNotification(context: Context): PushNotification {
+    val (body, category) =
+        when (kind) {
+            ReminderKind.LOAN_30_DAYS -> R.string.reminder_loan_30_days to NotificationCategory.Reminder
+            ReminderKind.LOAN_DUE_TODAY -> R.string.reminder_loan_due_today to NotificationCategory.Reminder
+            ReminderKind.BUDGET_CLOSE -> R.string.reminder_budget_close to NotificationCategory.Budget
+            ReminderKind.BUDGET_USED_UP -> R.string.reminder_budget_used_up to NotificationCategory.Budget
+        }
+    // Fixed text only: no names or amounts ever reach the lock screen (R18, R24).
+    return PushNotification(
+        id = key,
+        title = context.getString(R.string.app_name),
+        body = context.getString(body),
+        category = category,
+        destination = NotificationDestination.Home,
+        collapseKey = key,
+    )
+}
+
+class WorkManagerReminderScheduler(
+    private val context: Context,
+) : ReminderScheduler {
+    override fun setScheduled(scheduled: Boolean) {
+        val manager = WorkManager.getInstance(context)
+        if (scheduled) {
+            val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS).build()
+            manager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+        } else {
+            manager.cancelUniqueWork(WORK_NAME)
+        }
+    }
+
+    private companion object {
+        const val WORK_NAME = "reminders-daily"
+    }
+}
