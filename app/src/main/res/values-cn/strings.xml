@@ -192,5 +192,30 @@
     <string name="quick_access_state_off">不在首页</string>
     <string name="quick_access_hide_action">从首页隐藏%1$s</string>
     <string name="quick_access_add_action">将%1$s添加到首页</string>
+    <string name="home_budget_warning">你已使用本月预算的 %1$d%%</string>
+    <string name="home_budget_used_up">本月预算已用完：%1$s / %2$s</string>
+    <string name="home_budget_view">查看</string>
+    <string name="home_due_title">待付</string>
+    <plurals name="home_due_bills">
+        <item quantity="other">%1$d 笔账单</item>
+    </plurals>
+    <string name="home_due_log">记录</string>
+    <string name="home_due_log_a11y">记录%1$s</string>
+    <string name="home_due_show_all">显示全部（%1$d）</string>
+    <string name="home_due_repeats_monthly">每月重复</string>
+    <string name="home_due_repeats_yearly">每年重复</string>
+    <string name="home_due_today">今天到期</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">已逾期 · %1$s</string>
+    <string name="home_due_skip">本次跳过</string>
+    <string name="home_due_skipped">已跳过%1$s（%2$s）</string>
+    <string name="home_undo">撤销</string>
+    <string name="home_row_log_again">再记一笔</string>
+    <string name="home_delete_title">删除“%1$s”？</string>
+    <string name="home_delete_body">它将从你的记录中移除，且无法撤销。</string>
+    <string name="home_delete_body_repeat">它将从你的记录中移除，重复也会停止，且无法撤销。</string>
+    <string name="home_delete_failed">无法删除此条目，请重试。</string>
+    <string name="home_skip_failed">无法跳过此账单，请重试。</string>
+    <string name="home_entry_deleted">条目已删除</string>
 </resources>
 

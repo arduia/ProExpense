@@ -195,4 +195,30 @@
     <string name="quick_access_state_off">Nicht auf der Startseite</string>
     <string name="quick_access_hide_action">%1$s von der Startseite ausblenden</string>
     <string name="quick_access_add_action">%1$s zur Startseite hinzufügen</string>
+    <string name="home_budget_warning">Du hast %1$d%% deines Monatsbudgets verbraucht</string>
+    <string name="home_budget_used_up">Das Monatsbudget ist aufgebraucht: %1$s von %2$s</string>
+    <string name="home_budget_view">Ansehen</string>
+    <string name="home_due_title">Fällig</string>
+    <plurals name="home_due_bills">
+        <item quantity="one">%1$d Rechnung</item>
+        <item quantity="other">%1$d Rechnungen</item>
+    </plurals>
+    <string name="home_due_log">Erfassen</string>
+    <string name="home_due_log_a11y">%1$s erfassen</string>
+    <string name="home_due_show_all">Alle anzeigen (%1$d)</string>
+    <string name="home_due_repeats_monthly">Wiederholt sich monatlich</string>
+    <string name="home_due_repeats_yearly">Wiederholt sich jährlich</string>
+    <string name="home_due_today">heute fällig</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">Überfällig · %1$s</string>
+    <string name="home_due_skip">Diesmal überspringen</string>
+    <string name="home_due_skipped">%1$s für %2$s übersprungen</string>
+    <string name="home_undo">Rückgängig</string>
+    <string name="home_row_log_again">Erneut erfassen</string>
+    <string name="home_delete_title">„%1$s“ löschen?</string>
+    <string name="home_delete_body">Der Eintrag wird aus deinem Verlauf entfernt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="home_delete_body_repeat">Der Eintrag wird aus deinem Verlauf entfernt und seine Wiederholung endet. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="home_delete_failed">Eintrag konnte nicht gelöscht werden. Versuche es erneut.</string>
+    <string name="home_skip_failed">Rechnung konnte nicht übersprungen werden. Versuche es erneut.</string>
+    <string name="home_entry_deleted">Eintrag gelöscht</string>
 </resources>

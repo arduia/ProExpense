@@ -48,4 +48,13 @@
     <string name="journal_this_week">สัปดาห์นี้</string>
     <string name="journal_week_hold_to_add">%1$s · กดค้างเพื่อเพิ่ม</string>
     <string name="journal_week_add_on_day">เพิ่มรายการวันที่ %1$s</string>
+    <string name="journal_repeats_label">ทำซ้ำ</string>
+    <string name="journal_repeats_off">ปิด</string>
+    <string name="journal_repeats_monthly">ทุกเดือน</string>
+    <string name="journal_repeats_yearly">ทุกปี</string>
+    <string name="journal_repeats_next">ครั้งถัดไป: %1$s</string>
+    <string name="journal_repeats_next_monthly">ครั้งถัดไป: %1$s เดือนที่สั้นกว่าจะเป็นวันสุดท้ายของเดือน</string>
+    <string name="journal_repeats_hint">จะแสดงในรายการถึงกำหนดตามวันที่ ไม่มีการเพิ่มรายการจนกว่าคุณจะแตะบันทึก</string>
+    <string name="journal_repeats_stop">หยุดทำซ้ำ</string>
+    <string name="journal_delete_body_repeat">การลบนี้จะลบรายการและอัปเดตกิจกรรมหรือหนี้สินที่เชื่อมโยงไว้ และการทำซ้ำจะหยุดด้วย</string>
 </resources>

@@ -17,6 +17,7 @@ class SqlDelightClearDataRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.financeRecordQueries.deleteAllRecords()
+                database.repeatRuleQueries.deleteAllRules()
                 Unit
             }
         }
@@ -55,6 +56,7 @@ class SqlDelightClearDataRepository(
                 database.eventQueries.deleteAllEvents()
                 database.debtQueries.deleteAllDebts()
                 database.sharedCostQueries.deleteAllSharedCosts()
+                database.repeatRuleQueries.deleteAllRules()
                 Unit
             }
         }

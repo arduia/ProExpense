@@ -48,4 +48,13 @@
     <string name="journal_this_week">ဤအပတ်</string>
     <string name="journal_week_hold_to_add">%1$s · ထည့်ရန် ဖိထားပါ</string>
     <string name="journal_week_add_on_day">%1$s တွင် စာရင်းထည့်ရန်</string>
+    <string name="journal_repeats_label">ထပ်ခါ</string>
+    <string name="journal_repeats_off">ပိတ်</string>
+    <string name="journal_repeats_monthly">လစဉ်</string>
+    <string name="journal_repeats_yearly">နှစ်စဉ်</string>
+    <string name="journal_repeats_next">နောက်တစ်ကြိမ်- %1$s</string>
+    <string name="journal_repeats_next_monthly">နောက်တစ်ကြိမ်- %1$s။ ရက်နည်းသောလများတွင် လကုန်ရက်ဖြစ်ပါမည်။</string>
+    <string name="journal_repeats_hint">ရက်ရောက်လျှင် ပေးရန်တွင် ပြပါမည်။ မှတ်ရန် မနှိပ်မချင်း ဘာမှ မထည့်ပါ။</string>
+    <string name="journal_repeats_stop">ထပ်ခါခြင်း ရပ်ရန်</string>
+    <string name="journal_delete_body_repeat">ဒါသည် မှတ်တမ်းကို ဖယ်ရှားပြီး ချိတ်ဆက်ထားသော ပွဲ (သို့) အကြွေးကို အပ်ဒိတ်လုပ်ပါမည်။ ထပ်ခါခြင်းလည်း ရပ်ပါမည်။</string>
 </resources>

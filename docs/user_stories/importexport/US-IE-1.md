@@ -74,7 +74,7 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 
 ## Functional Requirements
 
-* [ ] Export produces one CSV per record type (expenses, events, debts, shared_costs).
+* [ ] Export produces one CSV per record type (expenses, events, debts, shared_costs, repeat_rules — REQ-PRD-1 R23; import of repeat rules follows in phase C).
 * [ ] All per-type CSVs are packaged into a single zip file.
 * [ ] The zip is written to local device storage only.
 * [ ] Sharing the export uses the platform share sheet; no network call is made.

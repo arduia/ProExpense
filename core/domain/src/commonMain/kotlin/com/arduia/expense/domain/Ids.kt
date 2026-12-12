@@ -68,3 +68,12 @@ value class WalletId(
         require(value > 0) { "WalletId must be positive" }
     }
 }
+
+@JvmInline
+value class RepeatRuleId(
+    val value: String,
+) {
+    init {
+        require(value.isNotBlank()) { "RepeatRuleId must not be blank" }
+    }
+}

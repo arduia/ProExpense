@@ -31,3 +31,6 @@ fun shellGate(
         pinConfigured == null -> ShellGate.Splash
         else -> ShellGate.Shell
     }
+
+/** REQ-PRD-1 R24: Home's Skip toast and delete dialog draw only inside the unlocked shell, never over the lock. */
+fun ShellGate.allowsHomeOverlays(): Boolean = this == ShellGate.Shell

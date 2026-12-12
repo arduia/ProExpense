@@ -12,6 +12,7 @@ import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.LockoutRepository
 import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
@@ -37,6 +38,7 @@ import com.arduia.expense.storage.repository.SqlDelightDebtRepository
 import com.arduia.expense.storage.repository.SqlDelightEventRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
+import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncStateRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -71,6 +73,7 @@ class ProExpenseStorage internal constructor(
     val themeRepository: ThemeRepository,
     val syncStateRepository: SyncStateRepository,
     val syncAccountRepository: SyncAccountRepository,
+    val repeatRuleRepository: RepeatRuleRepository,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
@@ -116,6 +119,7 @@ class ProExpenseStorage internal constructor(
                     monthSyncQueries = database.financeRecordMonthSyncQueries,
                     integrityVerifier = integrityVerifier,
                     dispatcher = dispatcher,
+                    repeatRuleQueries = database.repeatRuleQueries,
                 )
             val eventRepository = SqlDelightEventRepository(database.eventQueries, dispatcher)
             val debtRepository =
@@ -124,6 +128,7 @@ class ProExpenseStorage internal constructor(
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
                 )
+            val repeatRuleRepository = SqlDelightRepeatRuleRepository(database.repeatRuleQueries, dispatcher)
             val sharedCostRepository =
                 SqlDelightSharedCostRepository(
                     queries = database.sharedCostQueries,
@@ -149,6 +154,7 @@ class ProExpenseStorage internal constructor(
                         eventRepository = eventRepository,
                         debtRepository = debtRepository,
                         sharedCostRepository = sharedCostRepository,
+                        repeatRuleRepository = repeatRuleRepository,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),
@@ -165,6 +171,7 @@ class ProExpenseStorage internal constructor(
                         dispatcher = dispatcher,
                     ),
                 syncAccountRepository = AppMetaSyncRepository(appMetaStore),
+                repeatRuleRepository = repeatRuleRepository,
             )
         }
     }

@@ -340,5 +340,31 @@
     <string name="more_budget_save">Save</string>
     <string name="more_tools">TOOLS</string>
     <string name="more_privacy_note">Your data stays on this device unless you turn sync on.</string>
+    <string name="home_budget_warning">You\'ve used %1$d%% of this month\'s budget</string>
+    <string name="home_budget_used_up">This month\'s budget is used up: %1$s of %2$s</string>
+    <string name="home_budget_view">View</string>
+    <string name="home_due_title">Due</string>
+    <plurals name="home_due_bills">
+        <item quantity="one">%1$d bill</item>
+        <item quantity="other">%1$d bills</item>
+    </plurals>
+    <string name="home_due_log">Log</string>
+    <string name="home_due_log_a11y">Log %1$s</string>
+    <string name="home_due_show_all">Show all (%1$d)</string>
+    <string name="home_due_repeats_monthly">Repeats monthly</string>
+    <string name="home_due_repeats_yearly">Repeats yearly</string>
+    <string name="home_due_today">due today</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">Overdue · %1$s</string>
+    <string name="home_due_skip">Skip this time</string>
+    <string name="home_due_skipped">%1$s skipped for %2$s</string>
+    <string name="home_undo">Undo</string>
+    <string name="home_row_log_again">Log again</string>
+    <string name="home_delete_title">Delete “%1$s”?</string>
+    <string name="home_delete_body">It is removed from your history. This can\'t be undone.</string>
+    <string name="home_delete_body_repeat">It is removed from your history and its repeat stops too. This can\'t be undone.</string>
+    <string name="home_delete_failed">Couldn\'t delete this entry. Try again.</string>
+    <string name="home_skip_failed">Couldn\'t skip this bill. Try again.</string>
+    <string name="home_entry_deleted">Entry deleted</string>
 </resources>
 

@@ -42,4 +42,10 @@ class ShellGateTest {
         assertEquals(ShellGate.Splash, gate(showSplash = true))
         assertEquals(ShellGate.Splash, gate(onboardingComplete = null))
     }
+
+    // REQ-PRD-1 R24: the new Home overlays exist only in the unlocked shell — never over PIN lock or draft restore.
+    @Test
+    fun homeOverlays_onlyInTheUnlockedShell() {
+        assertEquals(listOf(ShellGate.Shell), ShellGate.entries.filter { it.allowsHomeOverlays() })
+    }
 }

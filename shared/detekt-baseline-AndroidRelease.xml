@@ -4,8 +4,13 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:Buttons.kt$@Composable fun ProButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Composable fun AddHintChip(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Composable fun ProAlertBanner( message: String, tone: ProAlertTone, actionLabel: String, onAction: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Preview( name = "Alert banner — 130% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 1.3f, ) @Composable private fun AlertBannerLargeFontPreview()</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Preview(name = "Alert banner — danger", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerDangerPreview()</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Preview(name = "Alert banner — warning", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerWarningPreview()</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Composable fun ProAlertDialog( visible: Boolean, icon: ProIconGlyph, iconTint: Color, iconBackground: Color, title: String, body: AnnotatedString, confirmLabel: String, onConfirm: () -&gt; Unit, dismissLabel: String, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, confirmVariant: ProButtonVariant = ProButtonVariant.Primary, )</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
@@ -196,6 +201,8 @@
     <ID>FunctionNaming:ProfileStepHeader.kt$@Composable private fun ProfileStepProgressBar( currentStep: Int, totalSteps: Int, )</ID>
     <ID>FunctionNaming:ProfileStepHeader.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProfileStepHeaderPreview()</ID>
     <ID>FunctionNaming:QuickAccessTile.kt$@Composable fun QuickAccessTile( label: String, icon: ProIconGlyph, onClick: () -&gt; Unit, modifier: Modifier = Modifier, iconTint: Color? = null, iconBackground: Color? = null, )</ID>
+    <ID>FunctionNaming:SectionCard.kt$@Composable fun ProSectionCard( title: String, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable fun ProSectionHeaderCount(text: String)</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable private fun SectionHeaderSamples()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProSectionHeader( label: String, modifier: Modifier = Modifier, labelColor: Color = ProExpenseTheme.colors.onSurfaceVariant, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
@@ -204,6 +211,13 @@
     <ID>FunctionNaming:SegmentedToggle.kt$@Composable fun SegmentedToggle( options: List&lt;String&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, usePrimarySelection: Boolean = false, )</ID>
     <ID>FunctionNaming:SegmentedToggle.kt$@Preview( name = "SegmentedToggle — 200% font scale", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, fontScale = 2f, ) @Composable private fun SegmentedToggleLargeFontPreview()</ID>
     <ID>FunctionNaming:SegmentedToggle.kt$@Preview( name = "SegmentedToggle — default", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun SegmentedTogglePreview()</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Composable private fun SwipeActionCell( action: ProSwipeAction, onClick: () -&gt; Unit, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Composable private fun SwipeActionStrip( actions: List&lt;ProSwipeAction&gt;, width: Dp, onAction: (ProSwipeAction) -&gt; Unit, modifier: Modifier, alignment: Alignment, )</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Composable private fun SwipePreviewRow( group: ProSwipeGroupState, key: String, )</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Preview(name = "Swipe row — closed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowClosedPreview()</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Preview(name = "Swipe row — end revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowEndPreview()</ID>
+    <ID>FunctionNaming:SwipeActionsRow.kt$@Preview(name = "Swipe row — start revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowStartPreview()</ID>
     <ID>FunctionNaming:TagPickerContent.kt$@Composable fun TagPickerContent( events: List&lt;TagLinkOption&gt;, debts: List&lt;TagLinkOption&gt;, selectedId: String?, selectedKind: TagLinkKind?, onSelected: (TagLinkOption) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:TagPickerContent.kt$@Composable private fun TagLinkRow( option: TagLinkOption, selected: Boolean, enabled: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:TagPickerContent.kt$@Composable private fun TagPickerSection( title: String, unavailableHint: String?, disabled: Boolean, content: @Composable () -&gt; Unit, )</ID>
@@ -246,6 +260,7 @@
     <ID>LongMethod:ListRows.kt$@Composable fun MoreHubRow( title: String, subtitle: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph? = null, iconTint: Color = ProExpenseTheme.colors.primary, iconBackground: Color = ProExpenseTheme.colors.primarySoft, )</ID>
     <ID>LongMethod:Lists.kt$@Composable fun TransactionRow( categoryId: String, note: String, meta: String, amount: String, modifier: Modifier = Modifier, isIncome: Boolean = false, tag: String? = null, showDivider: Boolean = true, fresh: Boolean = false, rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE, emphasizeOwedAsIncome: Boolean = false, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:PinKeypad.kt$@Composable fun PinDots( filledCount: Int, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, digitsText: String? = null, )</ID>
+    <ID>LongMethod:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>LongMethod:TagPickerContent.kt$@Composable private fun TagLinkRow( option: TagLinkOption, selected: Boolean, enabled: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:ThemePreview.kt$@Composable fun ProExpenseThemeFoundation()</ID>
     <ID>LongMethod:TopBar.kt$@Composable fun ProTopBar( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
@@ -280,6 +295,7 @@
     <ID>LongParameterList:ProfileStepHeader.kt$( step: Int, totalSteps: Int, eyebrow: String, title: String, subtitle: String, modifier: Modifier = Modifier, onSkip: (() -&gt; Unit)? = null, skipLabel: String = "Skip", )</ID>
     <ID>LongParameterList:QuickAccessTile.kt$( label: String, icon: ProIconGlyph, onClick: () -&gt; Unit, modifier: Modifier = Modifier, iconTint: Color? = null, iconBackground: Color? = null, )</ID>
     <ID>LongParameterList:Reorderable.kt$( state: ReorderState, index: Int, count: Int, onMove: (from: Int, to: Int) -&gt; Unit, onFinished: (committed: Boolean) -&gt; Unit, longPress: Boolean = false, )</ID>
+    <ID>LongParameterList:SwipeActionsRow.kt$( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:TagPickerContent.kt$( events: List&lt;TagLinkOption&gt;, debts: List&lt;TagLinkOption&gt;, selectedId: String?, selectedKind: TagLinkKind?, onSelected: (TagLinkOption) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:Theme.kt$( darkTheme: Boolean = isSystemInDarkTheme(), colors: ProColors = if (darkTheme) ProDarkColors else ProLightColors, typography: ProTypography = ProDefaultTypography, dimensions: ProDimens = ProDefaultDimens, shapes: ProShapes = ProDefaultShapes, motion: ProMotion = ProDefaultMotion, elevation: ProElevation = proElevation(colors), content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:TopBar.kt$( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
@@ -573,6 +589,7 @@
     <ID>MagicNumber:Type.kt$14f</ID>
     <ID>MagicNumber:Type.kt$15f</ID>
     <ID>MagicNumber:Type.kt$16f</ID>
+    <ID>MatchingDeclarationName:AlertBanner.kt$ProAlertTone</ID>
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
     <ID>MatchingDeclarationName:EventBudgetCard.kt$EventBudgetCardState</ID>
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
@@ -610,6 +627,9 @@
     <ID>TooManyFunctions:NavMotion.kt$com.arduia.expense.ui.theme.NavMotion.kt</ID>
     <ID>UnusedParameter:NavMotion.kt$reduceMotion: Boolean = false</ID>
     <ID>UnusedPrivateMember:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
+    <ID>UnusedPrivateMember:AlertBanner.kt$@Preview( name = "Alert banner — 130% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 1.3f, ) @Composable private fun AlertBannerLargeFontPreview()</ID>
+    <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — danger", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerDangerPreview()</ID>
+    <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — warning", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerWarningPreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow — 200% text, stacked", widthDp = 360) @Composable private fun ProButtonRowStackedPreview()</ID>
@@ -657,10 +677,14 @@
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileIdentityCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileIdentityCardPreview()</ID>
     <ID>UnusedPrivateMember:ProfileStepHeader.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProfileStepHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>UnusedPrivateMember:SectionHeader.kt$@Preview(name = "ProSectionHeader — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:SectionHeader.kt$@Preview(name = "ProSectionHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderPreview()</ID>
     <ID>UnusedPrivateMember:SegmentedToggle.kt$@Preview( name = "SegmentedToggle — 200% font scale", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, fontScale = 2f, ) @Composable private fun SegmentedToggleLargeFontPreview()</ID>
     <ID>UnusedPrivateMember:SegmentedToggle.kt$@Preview( name = "SegmentedToggle — default", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun SegmentedTogglePreview()</ID>
+    <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — closed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowClosedPreview()</ID>
+    <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — end revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowEndPreview()</ID>
+    <ID>UnusedPrivateMember:SwipeActionsRow.kt$@Preview(name = "Swipe row — start revealed", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SwipeRowStartPreview()</ID>
     <ID>UnusedPrivateMember:TagPickerContent.kt$@Preview(name = "No debts", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun TagPickerContentNoDebtsPreview()</ID>
     <ID>UnusedPrivateMember:TagPickerContent.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun TagPickerContentPreview()</ID>
     <ID>UnusedPrivateMember:TintHeader.kt$@Preview( name = "ProTintHeader dark", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES, ) @Composable private fun ProTintHeaderDarkPreview()</ID>

@@ -16,3 +16,4 @@
 | [US-HIS-6](US-HIS-6.md) | Edit a past entry | 🔴 Must |
 | [US-HIS-7](US-HIS-7.md) | Delete a past entry safely | 🔴 Must |
 | [US-HIS-8](US-HIS-8.md) | Filter by date range | 🔴 Must |
+| [US-HIS-9](US-HIS-9.md) | Make an expense repeat | 🔴 Must |

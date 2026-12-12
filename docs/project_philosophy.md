@@ -65,6 +65,8 @@ These beliefs guide every product and engineering decision. When in doubt, retur
   Drive UI) — it is not a login/account system for the app itself, and the app never gains a
   server-side identity as a result.
 - PIN auth is **local only** (Keystore / Keychain); it protects the device, not a remote identity.
+- **No server, own storage** (product core 3, REQ-PRD-1): there is no Pro Expense server or account.
+  Any AI or recognition runs on the phone — no cloud AI or cloud speech, ever (product core 4).
 - The remote Drive copy relies on Drive's own storage/transport encryption plus the private
   `appDataFolder` scope, not a second app-level encryption layer like local SQLCipher storage has —
   this trade-off is disclosed to the user before they connect (see `docs/user_stories/sync/`).
@@ -82,8 +84,11 @@ These beliefs guide every product and engineering decision. When in doubt, retur
 ### 7. Integrity over growth hacks
 
 - **Integrity** — we do not trade user trust for engagement metrics.
-- MVP is **fully free** — no ads, no dark patterns, no pressure to subscribe before value is proven.
-- Monetization (freemium) is post-MVP and must not violate offline-first or privacy pillars for free-tier users.
+- The app is **fully free** — no ads, no dark patterns.
+- **Free first, open core** (product core 1–2, REQ-PRD-1): owning and protecting your data (PIN,
+  export, import, own-storage sync, reminders) is free forever. The app stays public under GPL-3.0
+  and complete on its own; anything an official store build adds from outside this repository
+  never gates a feature of the public app.
 
 ---
 
@@ -154,6 +159,8 @@ Use this when prioritizing work, reviewing PRs, or resolving ambiguity.
 - Privacy-preserving defaults (minimal permissions, no silent exfiltration)
 - Accessible, tokenized UI aligned with the design system
 - Tests that lock domain rules (amounts, limits, export integrity)
+- On-device AI over cloud AI; open-source and free-first choices (REQ-PRD-1 product core)
+- Work a copy can't easily match: trust, speed, community, focused personas
 
 ### Reject ❌ (unless PRD and philosophy are explicitly revised)
 

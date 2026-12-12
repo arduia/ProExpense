@@ -38,6 +38,8 @@ data class JournalDetailUiState(
     val dateTimeLabel: String,
     val note: String,
     val linkedTag: JournalLinkedTagUi? = null,
+    /** Only expenses offer Repeats (REQ-PRD-1 R4). */
+    val isExpense: Boolean = false,
 )
 
 data class JournalQuickNoteUiState(

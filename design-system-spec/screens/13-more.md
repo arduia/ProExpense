@@ -406,3 +406,15 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Error paths are not part of the populated mock.
 
 <!-- v2-redesign:end -->
+
+---
+
+## REQ-PRD-1 additions (draft — stage 2)
+
+| State | Condition | Requirement |
+|-------|-----------|-------------|
+| Reminders off / on | **Reminders** switch, off by default, separate from Push notifications; on shows the reminder list note | R22 |
+| Reminders denied | permission denied on Android 13+ → switch returns to off + snackbar with **Settings** | R22 |
+| On-device AI row | own section **On this phone**; chevron row showing the model status | R26 |
+
+- Reminders use no network; lock-screen text never shows names or amounts (R18, R21, R22).

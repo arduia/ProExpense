@@ -13,6 +13,19 @@
 - **Accessible to everyone** — not just finance-savvy users
 - **Global-ready** — multi-currency support for users worldwide
 
+**Product core (REQ-PRD-1)** — every feature must keep all five:
+
+1. **Free first** — the app is free; owning and protecting your data (PIN,
+   export, import, own-storage sync, reminders) stays free forever; no ads.
+2. **Open-source core** — the app stays public under GPL-3.0 and complete on its own; anything an
+   official store build adds from outside this repository never gates a feature of the public app,
+   and its data is included in export and import.
+3. **No server, own storage, export and import** — no Pro Expense server or account; data lives on
+   the phone and, only if the user chooses, in storage the user owns (Google Drive today).
+4. **Local AI, offline** — any AI or recognition runs on the phone; no cloud AI or cloud speech, ever.
+5. **Offline-first, safe and secure** — every feature works with no internet; PIN and encrypted
+   local storage protect the data.
+
 ---
 
 ## Problem Statement
@@ -334,6 +347,11 @@ Since the product targets a global audience, multi-currency support is a core re
 | iOS UI | SwiftUI |
 | Android UI | Jetpack Compose |
 
+### On-device AI (REQ-PRD-1, phase B)
+| Layer | Technology |
+|---|---|
+| Voice and receipt scan | On-device models only, downloaded by the user on demand; no cloud AI or speech |
+
 ### Data & Storage
 | Layer | Technology |
 |---|---|
@@ -367,38 +385,14 @@ Since the product targets a global audience, multi-currency support is a core re
 
 ---
 
-## Monetization
+## Free for everyone
 
-### MVP Phase — Fully Free
-- All 6 MVP use cases fully free
-- No ads during MVP phase
-- Focus on user acquisition and feedback
-- Build trust with the core personas
+The app is free. Owning and protecting your data never costs anything (product core 1, REQ-PRD-1).
 
-### Post-MVP — Freemium Model
-
-| Feature | Free | Premium |
-|---|---|---|
-| Quick Manual Logging | ✅ | ✅ |
-| Record History (30 days) | ✅ | ✅ |
-| Record History (unlimited) | | ✅ |
-| Single Currency | ✅ | ✅ |
-| Multi-Currency | | ✅ |
-| Basic Categories | ✅ | ✅ |
-| Custom Categories | | ✅ |
-| Shared Costs | | ✅ |
-| Export (CSV, 100 records) | ✅ | ✅ |
-| Export (full, encrypted) | | ✅ |
-| Import | | ✅ |
-| PIN / Auth | | ✅ |
-| Ads | Non-intrusive | ❌ None |
-
-### Pricing (Post-MVP)
-| Plan | Price |
-|---|---|
-| 🎯 Annual | $9.99/year |
-| 🔄 Monthly | $1.99/month |
-| 💳 Lifetime | $4.99 one-time |
+- No ads.
+- No trial that locks data.
+- No nag screens.
+- Free features never shrink.
 
 ---
 
@@ -430,14 +424,6 @@ Since the product targets a global audience, multi-currency support is a core re
 | Crash Rate | <1% |
 | App Size | <30MB |
 
-### Post-MVP Revenue
-| Metric | Description |
-|---|---|
-| Free to Premium Conversion | 5%+ of active users |
-| Monthly Recurring Revenue (MRR) | Track post-freemium launch |
-| Annual Recurring Revenue (ARR) | Track post-freemium launch |
-| Lifetime Value (LTV) | Per user revenue over time |
-
 ### MVP Success Definition
 > The MVP is successful if within 3 months of launch it achieves **10,000 downloads**, **60% activation rate**, and **40% monthly retention**.
 
@@ -457,12 +443,16 @@ Since the product targets a global audience, multi-currency support is a core re
 | **AndroMoney** | Multi-currency, CSV export, loyal user base | Not as polished, Android-only | Cross-platform (iOS + Android), modern UI |
 | **Zero App** | Privacy-first, fully offline, no cloud, no tracking | Limited shared costs features | Shared costs, localization, KMP tech |
 
-### Our Competitive Edge
-- ✅ **Offline-first + multi-currency + shared costs** — no competitor does all three well
-- ✅ **KMP cross-platform** — consistent iOS and Android experience
-- ✅ **Privacy by design** — no accounts, no cloud, no tracking
-- ✅ **Global-ready** — localization from day one
-- ✅ **Freemium MVP** — fully free to start, no pressure
+### Why a copy doesn't win
+The idea can't be protected, so the moat is the product core and how we run it:
+- ✅ **Big apps can't follow** — matching us would hurt their subscription, server and bank-linking revenue
+- ✅ **Trust people can check** — open source, no server, on-device AI, store history and a published signing fingerprint
+- ✅ **Shipping speed and community** — forks must keep merging our work, and GPL makes copies publish their code
+- ✅ **Focused personas** — Maya, Siti, Carlos and Aiko, whom the big apps ignore
+- ✅ **Spreading through people features** — an optional, off-by-default "via Pro Expense" line on shared summaries
+- ✅ **Staying through 5-second logging** — not lock-in
+
+What doesn't work: hiding features or closing the free code, patents, and locking data in.
 
 ---
 
@@ -473,7 +463,7 @@ Since the product targets a global audience, multi-currency support is a core re
 | Phase | Timeline | Focus |
 |---|---|---|
 | 🚀 Phase 1 — MVP | Month 1–2 | Build & Launch |
-| 📈 Phase 2 — Growth | Month 3–6 | Expand & Monetize |
+| 📈 Phase 2 — Growth | Month 3–6 | Expand |
 | 🌍 Phase 3 — Scale | Month 7–12 | Scale & Polish |
 
 ### Phase 1 — MVP (Month 1–2)
@@ -493,7 +483,6 @@ Since the product targets a global audience, multi-currency support is a core re
 - Localization (first 5 languages)
 - Biometric Auth (Face ID / Fingerprint)
 - Auto Exchange Rates (API integration)
-- Freemium model launch + ads
 - User feedback & bug fixes
 
 ### Phase 3 — Scale (Month 7–12)
@@ -501,7 +490,6 @@ Since the product targets a global audience, multi-currency support is a core re
 - ~~Cloud Sync (optional)~~ — shipped ahead of schedule as an opt-in MVP feature (Google Drive,
   see `docs/user_stories/sync/`); iOS-side sync remains a Phase 3 item
 - Advanced Analytics & Reports
-- Premium subscription launch
 - Wider currency support
 - Performance & accessibility improvements
 - Community & referral program
@@ -520,7 +508,7 @@ A complete end-to-end journey from idea to shipped product.
 - [x] Competitive landscape analysis
 - [x] Define MVP scope & feature list
 - [x] Define tech stack
-- [x] Define monetization model
+- [x] Define the free-first model
 - [x] Define success metrics
 - [x] Create product roadmap
 

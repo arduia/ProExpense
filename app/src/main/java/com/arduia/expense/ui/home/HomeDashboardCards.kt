@@ -35,6 +35,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProRowKind
+import com.arduia.expense.ui.design.ProSwipeActionsRow
+import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.TransactionRow
@@ -188,6 +191,7 @@ internal fun HomeDayEntries(
     onRowClick: (ProTransactionRowModel) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
+    swipe: HomeRowSwipe? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -219,22 +223,38 @@ internal fun HomeDayEntries(
             HomeDayEmptyCard(onAddClick = onAddClick)
         } else {
             ProCard(modifier = Modifier.fillMaxWidth(), padding = 0.dp) {
-                // TransactionRow pads itself by rowPaddingH; together they match the 14dp card inset.
-                Column(modifier = Modifier.padding(horizontal = dimens.space6)) {
+                Column {
                     items.forEachIndexed { index, item ->
                         val model = item.toRowModel()
-                        TransactionRow(
-                            categoryId = model.categoryId,
-                            note = model.note,
-                            meta = model.meta,
-                            amount = model.amount,
-                            isIncome = model.isIncome,
-                            tag = model.tag,
-                            showDivider = index < items.lastIndex,
-                            rowKind = model.rowKind,
-                            emphasizeOwedAsIncome = model.emphasizeOwedAsIncome,
-                            onClick = { onRowClick(model) },
-                        )
+                        val row: @Composable () -> Unit = {
+                            // TransactionRow pads itself by rowPaddingH; together they match the 14dp card inset.
+                            TransactionRow(
+                                categoryId = model.categoryId,
+                                note = model.note,
+                                meta = model.meta,
+                                amount = model.amount,
+                                isIncome = model.isIncome,
+                                tag = model.tag,
+                                showDivider = index < items.lastIndex,
+                                rowKind = model.rowKind,
+                                emphasizeOwedAsIncome = model.emphasizeOwedAsIncome,
+                                onClick = { onRowClick(model) },
+                                modifier = Modifier.padding(horizontal = dimens.space6),
+                            )
+                        }
+                        // D11: only plain records swipe; linked debt and shared-cost rows stay tap-only.
+                        if (swipe != null && model.isPlainRecord()) {
+                            val (start, end) = homeRecordSwipeActions(model.id, swipe.actions)
+                            ProSwipeActionsRow(
+                                key = "record:${model.id}",
+                                group = swipe.group,
+                                startActions = start,
+                                endActions = end,
+                                content = row,
+                            )
+                        } else {
+                            row()
+                        }
                     }
                 }
             }
@@ -266,6 +286,15 @@ private fun HomeDayEmptyCard(onAddClick: () -> Unit) {
         }
     }
 }
+
+/** The swipe group and actions Home's entry rows share (REQ-PRD-1 R3a). */
+class HomeRowSwipe(
+    val group: ProSwipeGroupState,
+    val actions: HomeCaptureActions,
+)
+
+internal fun ProTransactionRowModel.isPlainRecord(): Boolean =
+    linkedId == null && (rowKind == ProRowKind.EXPENSE || rowKind == ProRowKind.INCOME)
 
 internal fun HomeTransactionItem.toRowModel() =
     ProTransactionRowModel(

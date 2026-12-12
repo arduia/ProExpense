@@ -13,6 +13,9 @@
 | [US-HOME-3](US-HOME-3.md) | Get started when empty | 🔴 Must |
 | [US-HOME-4](US-HOME-4.md) | Reach features quickly | 🟡 Should |
 | [US-HOME-5](US-HOME-5.md) | See how much I can safely spend today | 🟡 Should |
+| [US-HOME-6](US-HOME-6.md) | Act on a recent entry with a swipe | 🔴 Must |
+| [US-HOME-7](US-HOME-7.md) | See and handle bills that are due | 🔴 Must |
+| [US-HOME-8](US-HOME-8.md) | Be warned before my budget runs out | 🟡 Should |
 | [US-MORE-1](US-MORE-1.md) | Navigate settings and features | 🔴 Must |
 | [US-MORE-2](US-MORE-2.md) | Set a monthly budget | 🟡 Should |
 | [US-MORE-3](US-MORE-3.md) | Adjust appearance and language | 🔵 Phase 2 |
