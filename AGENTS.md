@@ -67,6 +67,10 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
   dummy values — to deliver real messages put a real config in `app/src/<variant>/google-services.json`
   (gitignored; CI's `check-dummy-firebase-config.sh` fails if a real config is committed)
 - Data ownership — export/import supported; user owns their data
+- Open core (REQ-PRD-1, product core 2) — the free app stays public under GPL-3.0 and complete on
+  its own. The optional closed Pro SDK (store builds only, planned `pro-api` in PR 2) never contains
+  or gates a free feature and keeps the product core: no network, on-device only, encrypted local
+  storage, behind the PIN, and everything it creates stays in the free export and import
 - Max expense amount: 999,999,999.99
 
 **Stack (current Android codebase):** Kotlin 2.4 · KMP · Jetpack Compose · Min SDK 24 / Target SDK 36
@@ -122,6 +126,7 @@ ProExpense/
 | `core:storage` | `core:domain`, `shared` |
 | `feature:*` | `core:domain`, `core:data`, `shared` |
 | `feature:*` | **must not** depend on other `feature:*` modules |
+| `pro-api` *(planned, PR 2)* | `core:domain`, `shared`; used by `app` only |
 
 ### Key Patterns
 
@@ -1047,6 +1052,9 @@ Rules:
 - No cloud sync or online backup in MVP (opt-in Drive sync excepted)
 - No push notifications unless the user opted in (REQ-NOTIF-1); no Firebase product other than Messaging
 - Privacy-first — no unnecessary network calls or data collection
+- Open core — no free feature moves to or behind the Pro pack; Pro code makes no network call,
+  runs on the device, stores data only in the encrypted local database behind the PIN, and its data
+  is in the free export and import
 
 ---
 
