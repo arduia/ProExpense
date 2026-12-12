@@ -99,6 +99,7 @@ import com.arduia.expense.ui.preview.previewHomeEmpty
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.ShellNavDisplay
 import com.arduia.expense.ui.shell.ShellRoute
+import com.arduia.expense.ui.shell.allowsHomeOverlays
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
@@ -1013,7 +1014,7 @@ fun ExpenseApp(
         )
 
         // R24: Home's delete dialog and Skip toast exist only inside the unlocked shell.
-        if (gate == ShellGate.Shell) {
+        if (gate.allowsHomeOverlays()) {
             val skipped = homeLastSkip
             ProToastHost(
                 message =
