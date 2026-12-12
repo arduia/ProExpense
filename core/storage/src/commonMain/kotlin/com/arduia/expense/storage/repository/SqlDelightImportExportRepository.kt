@@ -6,6 +6,7 @@ import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.ImportSummary
+import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.domain.Amount
@@ -20,6 +21,7 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.storage.catchingResult
@@ -37,6 +39,7 @@ class SqlDelightImportExportRepository(
     private val eventRepository: EventRepository,
     private val debtRepository: DebtRepository,
     private val sharedCostRepository: SharedCostRepository,
+    private val repeatRuleRepository: RepeatRuleRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
     override suspend fun exportAll(format: ExportFormat): Result<String> =
@@ -86,12 +89,20 @@ class SqlDelightImportExportRepository(
                             is Result.Error -> throw Exception(it.message, it.cause)
                         }
                     }
-                mapOf(
-                    "expenses.csv" to toCsv(records),
-                    "events.csv" to eventsToCsv(events),
-                    "debts.csv" to debtsToCsv(debts),
-                    "shared_costs.csv" to sharedCostsToCsv(sharedCosts),
-                )
+                val repeatRules =
+                    repeatRuleRepository?.getAll()?.let {
+                        when (it) {
+                            is Result.Success -> it.data
+                            is Result.Error -> throw Exception(it.message, it.cause)
+                        }
+                    }
+                buildMap {
+                    put("expenses.csv", toCsv(records))
+                    put("events.csv", eventsToCsv(events))
+                    put("debts.csv", debtsToCsv(debts))
+                    put("shared_costs.csv", sharedCostsToCsv(sharedCosts))
+                    repeatRules?.let { put("repeat_rules.csv", repeatRulesToCsv(it)) }
+                }
             }
         }
 
@@ -107,6 +118,29 @@ class SqlDelightImportExportRepository(
                     event.budget.amount.valueInCents,
                     event.budget.currency.code,
                     event.status.name,
+                ).joinToString(",") { "\"$it\"" }
+            }
+        return (listOf(header) + rows).joinToString("\n")
+    }
+
+    private fun repeatRulesToCsv(rules: List<RepeatRule>): String {
+        val header =
+            "id,source_record_id,amount_cents,currency_code,category_id,note,frequency,anchor_day,anchor_month," +
+                "next_due_epoch_day,active"
+        val rows =
+            rules.map { rule ->
+                listOf(
+                    rule.id.value,
+                    rule.sourceRecordId?.value.orEmpty(),
+                    rule.money.amount.valueInCents,
+                    rule.money.currency.code,
+                    rule.categoryId.value,
+                    escapeQuotes(rule.note.orEmpty()),
+                    rule.frequency.name,
+                    rule.anchorDay,
+                    rule.anchorMonth ?: "",
+                    rule.nextDueEpochDay,
+                    rule.isActive,
                 ).joinToString(",") { "\"$it\"" }
             }
         return (listOf(header) + rows).joinToString("\n")

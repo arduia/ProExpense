@@ -1,0 +1,51 @@
+-- Repeating bills (REQ-PRD-1 R4). Fields are copied from the entry Repeats was set on, so a rule keeps
+-- working on its own; source_record_id has no FK because deleting that entry stops the rule (D9).
+-- frequency: explicit codes MONTHLY=1, YEARLY=2 — never Kotlin .ordinal.
+-- next_due_epoch_day: the current due date as a local epoch day.
+CREATE TABLE repeat_rule (
+    id TEXT NOT NULL PRIMARY KEY,
+    source_record_id TEXT,
+    amount_cents INTEGER NOT NULL,
+    currency_code TEXT NOT NULL,
+    category_id TEXT NOT NULL,
+    note TEXT,
+    frequency INTEGER NOT NULL,
+    anchor_day INTEGER NOT NULL,
+    anchor_month INTEGER,
+    next_due_epoch_day INTEGER NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1,
+    updated_at INTEGER NOT NULL,
+    dirty INTEGER NOT NULL DEFAULT 1,
+    last_synced_at INTEGER
+);
+
+CREATE INDEX repeat_rule_active_due_idx ON repeat_rule(is_active, next_due_epoch_day);
+CREATE INDEX repeat_rule_source_idx ON repeat_rule(source_record_id);
+
+upsertRule:
+INSERT OR REPLACE INTO repeat_rule(id, source_record_id, amount_cents, currency_code, category_id, note, frequency, anchor_day, anchor_month, next_due_epoch_day, is_active, updated_at, dirty, last_synced_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL);
+
+selectActive:
+SELECT * FROM repeat_rule WHERE is_active = 1 ORDER BY next_due_epoch_day, id;
+
+selectAll:
+SELECT * FROM repeat_rule ORDER BY next_due_epoch_day, id;
+
+selectById:
+SELECT * FROM repeat_rule WHERE id = ?;
+
+selectActiveForRecord:
+SELECT * FROM repeat_rule WHERE source_record_id = ? AND is_active = 1 LIMIT 1;
+
+setNextDue:
+UPDATE repeat_rule SET next_due_epoch_day = ?, updated_at = ?, dirty = 1 WHERE id = ?;
+
+stopRule:
+UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE id = ?;
+
+stopForRecord:
+UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE source_record_id = ? AND is_active = 1;
+
+deleteAllRules:
+DELETE FROM repeat_rule;
