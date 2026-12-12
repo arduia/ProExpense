@@ -12,7 +12,7 @@ each**, in the order approved at BRN-PRD-1 (capture first, then People):
 
 | Phase | PR content | Requirements |
 |-------|------------|--------------|
-| **A — Capture core** (this run) | Log again and Edit/Delete by swipe on Home Recent; Repeats (monthly, yearly) with the Due card, Log, Skip with undo, Stop; the budget banner at 80% / 100%; export and Drive sync of repeat rules | R1, R3, R3a, R4, R5, R21 (banner), R23 (repeat rules), R24 (new cards) |
+| **A — Capture core** (this run) | Log again and Edit/Delete by swipe on Home Recent; Repeats (monthly, yearly) with the Due card, Log, Skip with undo, Stop; the budget banner at 80% / 100%; repeat rules in the grouped export (Drive sync and import of them move to phase C, decision D10) | R1, R3, R3a, R4, R5, R21 (banner), R23 (repeat rules), R24 (new cards) |
 | B — On-device AI capture | Model download/update/remove screen, Voice and Scan, the drafts, the widget | R2, R6–R10, R9a, R24 (widget), R25–R28 |
 | C — Money with people | Payer and settled participants on splits, settlements, person balance, People and Person detail, settle up, same-person check, share, event balances | R11–R17, R19, R20, R23 (people data) |
 | D — Reminders | Local Reminders switch, scheduler, old-loan, due-date and budget notifications | R18, R21 (notification), R22 |
@@ -37,7 +37,7 @@ low-level choices that need a fresh library check are marked "confirm at phase s
 | R11–R17 | `PersonLedger` (pure, commonMain) folds splits, loans and settlements into balances by person key; settlement table; alias answers | phase C |
 | R18, R21, R22 | `ReminderPolicy` (pure) + daily local worker + `NotificationPoster` on a new local channel | phase D |
 | R19, R20 | Summary text builder (pure) + Android share sheet; Event balances from `PersonLedger` filtered by event | phase C |
-| R23 | Phase A: `repeat_rules.csv` in the grouped export, repeat rules in the Drive sync payload, format version bumped; phase C adds the people data | `core:storage` export + sync payload |
+| R23 | Phase A: `repeat_rules.csv` in the grouped export. Phase C: import of the non-record files, the Drive sync of repeat rules and people data, one format version bump (D10) | `core:storage` export; sync payload in phase C |
 | R24 | New Home cards, banner and screens render only inside the unlocked shell (existing `ShellGate`); the widget opens the app through the PIN | `app` |
 | R26–R28 | Model manager: state machine + download worker + SHA-256 check + remove | phase B |
 
@@ -279,7 +279,7 @@ erDiagram
 schema (`RepeatRule.sq`). If v2 has shipped by the time phase A merges, a `1.sqm` migration creating the
 table is added instead (decision recorded at stage 5). `finance_record` and its integrity hash are
 unchanged. Export: grouped export gains `repeat_rules.csv`; the sync payload gains a `sync_repeat_rule`
-table and its format version is bumped; an older payload without it imports with no rules.
+table and its format version is bumped in phase C (D10: the sync payload is one file per calendar month of finance records, and repeat rules belong to no month, so they need their own sync file and conflict rule, designed with the people data); an older payload without it imports with no rules.
 
 **Phases B–D (fixed here, detailed in their runs):** B adds `ai_model` state (installed version,
 SHA-256, size, path) in `app_meta`-style storage; C adds `shared_cost.payer_participant_id TEXT NULL`
@@ -305,7 +305,7 @@ the last-sent markers in `app_meta`.
 | Section card with eyebrow + trailing count/action | `ProSectionCard` | **extract** from Home card code | Home Due (A), Home People (C), People totals (C) |
 | Row with reveal-on-swipe actions | `ProSwipeActionsRow` | **new** in `ui/design` (anchored drag, start/end actions, no auto-dismiss, a11y actions) | Home Recent and Due rows (A); Shared costs history may adopt later |
 | Transaction / due row | `ProTransactionRow` family | reuse | Due, Recent |
-| Banner | `NoticeBanner` (warning, danger) | reuse | budget banner |
+| Banner | `ProAlertBanner` (warning, danger tones; new, D12 — `NoticeBanner` has no tones) | new in `ui/design` | budget banner |
 | Snackbar with action | existing action toast | reuse | Skip undo |
 | Bottom sheet | `ProBottomSheetHost(visible = …)` | reuse | Repeats sheet |
 | Confirm dialog | existing delete-confirm dialog pattern | reuse | Recent delete |
@@ -359,7 +359,7 @@ Recent removal waits for the delete result.
 | Home Recent rows wrapped in `ProSwipeActionsRow` | `HomeScreen` Recent, Home tests | row tap opens detail; vertical scroll | test: tap and vertical drag do not reveal |
 | `LoggedExpenseHandoff` (+`repeatRuleId: String? = null`) | `QuickLogFlow`, `ExpenseApp.onExpenseSaved` | normal saves | default null |
 | Grouped export (+`repeat_rules.csv`) | export screen, `SqlDelightImportExportRepositoryTest` | existing CSV files | file added, others unchanged |
-| Sync payload (+table, version bump) | `feature:sync` push/pull | existing records sync | older payload without the table still imports |
+| Sync payload (+table, version bump) — phase C (D10) | `feature:sync` push/pull | existing records sync | older payload without the table still imports |
 | `ProSectionCard` extraction | Home cards that currently hand-build the header | their baselines | pixel-identical extraction checked by Roborazzi |
 | Product docs | PRD, philosophy (product core) | — | updated in phase A's PR as REQ-PRD-1 lists |
 
@@ -367,7 +367,7 @@ Recent removal waits for the delete result.
 
 1. `core:domain`: `RepeatRule`, `RepeatFrequency`, `RepeatSchedule`, `DueItems`, `BudgetAlert` + tests.
 2. `core:data`: `RepeatRuleRepository`.
-3. `core:storage`: `RepeatRule.sq`, repository, export, sync payload + round-trip tests.
+3. `core:storage`: `RepeatRule.sq`, repository, export + round-trip tests (sync payload in phase C, D10).
 4. `feature:logging`: use cases + Koin + tests (fake repository with controllable delay).
 5. `shared` `ui/design`: `ProSectionCard`, `ProSwipeActionsRow` + previews + bounds tests.
 6. `app`: Due card, banner, Recent swipe + delete dialog, Journal detail Repeats, wiring, strings
@@ -383,7 +383,7 @@ Recent removal waits for the delete result.
 | R4 | month-end rule (Jan 31 → Feb 28/29), yearly Feb 29, Log advances from due date, Skip/Undo, Stop | `RepeatScheduleTest`, use-case tests (commonTest) |
 | R5 | ≤ 3 rows + Show all (n); oldest first; overdue label | `DueItemsTest` + Roborazzi |
 | R21 (banner) | <80 none, 80–99 warning, ≥100 used up, nothing before `budgetLoaded` | `BudgetAlertTest` + Roborazzi |
-| R23 (rules) | export CSV columns; sync payload round trip; older payload imports | storage tests |
+| R23 (rules) | export CSV columns (phase A); sync payload round trip and older payload import (phase C) | storage tests |
 | R24 | new cards absent while locked | shell test |
 | State matrix | every transition row above records every emission | `HomeDueTransitionsTest`, `HomeRecentDeleteTest`, `RepeatsSheetTest` |
 | Navigation | back closes revealed row, then exits per root rule; sheet before detail | Compose UI tests |
