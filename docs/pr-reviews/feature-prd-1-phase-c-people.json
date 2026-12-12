@@ -1,0 +1,604 @@
+{
+ "title": "feature/prd-1-phase-c-people",
+ "summary": "Adds money with people: one net balance per person across splits and loans (People screen, Home card, More row), settle up in part or in full, a remembered same-person question, an editable share summary, payer and paid-back marks on splits, event balances, and people data in export/import. Stacked on phase B; the report is built against it so only phase C files are listed. Open the PR against refactor/v2-migration once phase B is merged.",
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "People overlay and the Home People card follow the existing shell gate; nothing draws above the PIN lock."
+  },
+  "data-export": {
+   "status": "risk",
+   "severity": "low",
+   "note": "The backup zip now also holds loans, splits (with participant names), settlements and name answers; the zip keeps its optional password and nothing is sent anywhere automatically."
+  },
+  "storage": {
+   "status": "ok",
+   "note": "New tables live in the existing encrypted SQLCipher database; no plaintext copies."
+  },
+  "network": {
+   "status": "untouched"
+  },
+  "permissions": {
+   "status": "untouched"
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "ok",
+   "note": "Person names and amounts appear only in UI and the user-chosen share text; nothing is logged."
+  },
+  "dependencies": {
+   "status": "untouched"
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "US-PPL-1",
+    "title": "See who owes me and whom I owe (R11, R13, R14)",
+    "source": "docs/user_stories/people/US-PPL-1.md"
+   },
+   {
+    "id": "US-PPL-2",
+    "title": "Settle up in part or in full (R15, R16)",
+    "source": "docs/user_stories/people/US-PPL-2.md"
+   },
+   {
+    "id": "US-PPL-3",
+    "title": "Same person under two spellings (R17)",
+    "source": "docs/user_stories/people/US-PPL-3.md"
+   },
+   {
+    "id": "US-PPL-4",
+    "title": "Share a summary only when I choose (R19)",
+    "source": "docs/user_stories/people/US-PPL-4.md"
+   },
+   {
+    "id": "US-SHC-6",
+    "title": "Who paid and who paid back (R12)",
+    "source": "docs/user_stories/sharedcost/US-SHC-6.md"
+   },
+   {
+    "id": "US-EVT-6",
+    "title": "Event balances (R20)",
+    "source": "docs/user_stories/eventbudget/US-EVT-6.md"
+   },
+   {
+    "id": "US-HOME-10",
+    "title": "People card on Home (R13)",
+    "source": "docs/user_stories/app-shell/US-HOME-10.md"
+   },
+   {
+    "id": "US-IE-2",
+    "title": "Backup carries people data (R23)",
+    "source": "docs/user_stories/importexport/US-IE-2.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "US-PPL-1 / Scenario 1",
+    "scenario": "One row per person",
+    "verifies": "A split and a loan for the same person give one row with the net; names match ignoring case and spaces.",
+    "tests": [
+     "PersonLedgerTest.splits and loans of the same person combine and names match ignoring case and spacing",
+     "PersonLedgerTest.currencies never mix for one person"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-1 / Scenario 2",
+    "scenario": "Home card",
+    "verifies": "The card lists the oldest open people first, limited to three.",
+    "tests": [
+     "PeopleUseCasesTest.open rows list the oldest open item first and settled people leave the open tab",
+     "PeopleScreenshotTest.people_list"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-1 / Scenario 3",
+    "scenario": "Empty state",
+    "verifies": "Empty shows only after every source has loaded.",
+    "tests": [
+     "PeopleUseCasesTest.nothing is emitted until every source has loaded so no empty flash",
+     "PeopleScreenshotTest.people_empty"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-1 / Scenario 4",
+    "scenario": "Tabs and search",
+    "verifies": "Settled people leave Open; search narrows by name.",
+    "tests": [
+     "PeopleUseCasesTest.search narrows rows by name ignoring case",
+     "PeopleScreenshotTest.people_settledTab",
+     "PeopleScreenshotTest.people_searchEmpty"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-2 / Scenario 1",
+    "scenario": "Full settlement",
+    "verifies": "A full payment closes every item.",
+    "tests": [
+     "PersonLedgerTest.a full payment closes every item",
+     "PeopleUseCasesTest.settling in full records a payment toward the user when the person owes"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-2 / Scenario 2",
+    "scenario": "Part payment",
+    "verifies": "Oldest item closes first; the rest stays open.",
+    "tests": [
+     "PersonLedgerTest.a part payment closes the oldest item first and leaves the rest open",
+     "PeopleScreenshotTest.settle_part"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-2 / Scenario 3",
+    "scenario": "Too much",
+    "verifies": "More than open is refused and nothing is saved.",
+    "tests": [
+     "PersonLedgerTest.settle amount validation refuses zero and above the open total",
+     "PeopleUseCasesTest.too much zero and unreadable amounts are refused and nothing is saved",
+     "PeopleScreenshotTest.settle_tooMuch"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-2 / Scenario 4",
+    "scenario": "Invalid amounts",
+    "verifies": "Zero, negative and unreadable amounts are refused.",
+    "tests": [
+     "PeopleUseCasesTest.too much zero and unreadable amounts are refused and nothing is saved"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-3 / Scenario 1",
+    "scenario": "Close names",
+    "verifies": "Prefix and one- or two-letter differences are similar; very short names are not.",
+    "tests": [
+     "SimilarNameTest.a name that extends another is similar",
+     "SimilarNameTest.one typo apart is similar",
+     "SimilarNameTest.very short names never match by prefix"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-3 / Scenario 2",
+    "scenario": "Remembered",
+    "verifies": "A different-people answer stops the question.",
+    "tests": [
+     "PeopleUseCasesTest.a different people answer keeps two people and stops asking",
+     "SimilarNameTest.unanswered pairs skip answered ones in either order"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-3 / Scenario 3",
+    "scenario": "Same person",
+    "verifies": "An answer merges the two spellings in one emission.",
+    "tests": [
+     "PeopleUseCasesTest.an answer arriving later changes the result in one emission without a people gap",
+     "PersonLedgerTest.an alias merges two spellings into one person"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-4 / Scenario 1",
+    "scenario": "Share",
+    "verifies": "The summary lists open items oldest first and leaves settled ones out.",
+    "tests": [
+     "PeopleUseCasesTest.a shared summary holds open items oldest first and leaves settled ones out"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-PPL-4 / Scenario 2",
+    "scenario": "Cancel",
+    "verifies": "Cancelling the share sheet sends nothing (the intent starts only from the Share button).",
+    "tests": [],
+    "status": "gap"
+   },
+   {
+    "id": "US-SHC-6 / Scenario 1",
+    "scenario": "Someone else paid",
+    "verifies": "Another payer gets only the user's share as owed.",
+    "tests": [
+     "PersonLedgerTest.a split paid by someone else puts only the users share on the payer as owed",
+     "SharedCostPeopleFieldsTest.choosing another payer and settled people stores their participant ids"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-SHC-6 / Scenario 2",
+    "scenario": "Already paid back",
+    "verifies": "Settled participants are closed.",
+    "tests": [
+     "PersonLedgerTest.settled participants archived splits and settled loans are closed items",
+     "SharedCostPeopleFieldsTest.the payer is never listed as settled and a bad payer index means the user paid"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-SHC-6 / Scenario 3",
+    "scenario": "Edit keeps identity",
+    "verifies": "Participant ids stay by position on edit.",
+    "tests": [
+     "SharedCostPeopleFieldsTest.editing a split keeps participant ids so its payer and settled stay valid",
+     "SharedCostPeopleFieldsTest.removing the payer from an edited split falls back to the user as payer"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-SHC-6 / Scenario 4",
+    "scenario": "Old splits",
+    "verifies": "A split without the new fields reads as paid by the user.",
+    "tests": [
+     "SqlDelightPeopleRepositoriesTest.a split without people fields reads back as paid by the user with nothing settled"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-EVT-6 / Scenario 1",
+    "scenario": "Balances",
+    "verifies": "Only open items of that event count.",
+    "tests": [
+     "PersonLedgerTest.event balances only count open items of that event"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-EVT-6 / Scenario 3",
+    "scenario": "Share balances",
+    "verifies": "The share intent is started from the app; the screen is a preview only.",
+    "tests": [],
+    "status": "gap"
+   },
+   {
+    "id": "US-HOME-10 / Scenario 1",
+    "scenario": "Card shown",
+    "verifies": "The Home People card is previewed but has no rendered baseline or test yet.",
+    "tests": [],
+    "status": "gap"
+   },
+   {
+    "id": "US-IE-2 / Scenario 1",
+    "scenario": "People files in the zip",
+    "verifies": "Loans, splits, settlements and answers survive export then import; older backups still import.",
+    "tests": [
+     "PeopleDataRoundTripTest.loans splits settlements and answers come back after an export and an import",
+     "PeopleDataRoundTripTest.an older backup without people files imports nothing and fails nothing",
+     "ExportImportZipRoundTripTest.zip carries the people files alongside the expenses"
+    ],
+    "status": "pass"
+   }
+  ]
+ },
+ "files": {
+  "app/detekt-baseline-DevDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "app/detekt-baseline-DevRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "app/detekt-baseline-ProductionDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "app/detekt-baseline-ProductionRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "app/detekt-baseline.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+   "critical": true,
+   "review": "New People route, home card data, event balances and share intent; check back stack and the lock."
+  },
+  "app/src/main/java/com/arduia/expense/ui/FeatureUiRegistry.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureCore.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+  "app/src/main/res/values-cn/strings.xml": {},
+  "app/src/main/res/values-de/strings.xml": {},
+  "app/src/main/res/values-my/strings.xml": {},
+  "app/src/main/res/values-ru/strings.xml": {},
+  "app/src/main/res/values-th/strings.xml": {},
+  "app/src/main/res/values/strings.xml": {},
+  "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostAmountEditSyncTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostCustomSplitSaveTest.kt": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_empty.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font130.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_searchEmpty.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_settledTab.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_owesYou.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_youOwe.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_full.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_part.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_tooMuch.png": {},
+  "core/data/detekt-baseline-MetadataCommonMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/data/detekt-baseline-MetadataMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/ImportExportRepository.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/PeopleRepositories.kt": {},
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/SharedCostRepository.kt": {},
+  "core/domain/detekt-baseline-MetadataCommonMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/domain/detekt-baseline-MetadataMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonAlias.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonKey.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonLedger.kt": {
+   "critical": true,
+   "review": "Money logic: oldest-first allocation, direction handling and closed-item rules."
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Settlement.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SharedCost.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SimilarName.kt": {
+   "concerns": [
+    "Same R17 deviation as above; confirm Sam/Tom style pairs should not prompt."
+   ]
+  },
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PersonLedgerTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SimilarNameTest.kt": {},
+  "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/storage/detekt-baseline-MetadataMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositoriesTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepositoryTest.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/SharedCostMapper.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/CsvCodec.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PeopleCsv.kt": {
+   "security": [
+    {
+     "severity": "low",
+     "point": "Person names and settlements now leave the device inside the user-exported zip (optional password)."
+    }
+   ]
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+   "critical": true,
+   "review": "Import path for people data: check skipped rows and counts."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositories.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepository.kt": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/PersonAlias.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {
+   "critical": true,
+   "review": "New table for money records: check indexes and column types."
+  },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {
+   "critical": true,
+   "review": "Schema edited in place: check column defaults and that the insert's 12 params match everywhere."
+  },
+  "design-system-spec/screens/18-people.md": {},
+  "docs/technical_designs/product/TD-PRD-1.md": {},
+  "docs/user_stories/README.md": {},
+  "docs/user_stories/app-shell/US-HOME-10.md": {},
+  "docs/user_stories/app-shell/user-stories.md": {},
+  "docs/user_stories/eventbudget/US-EVT-6.md": {},
+  "docs/user_stories/eventbudget/user-stories.md": {},
+  "docs/user_stories/importexport/US-IE-2.md": {},
+  "docs/user_stories/people/US-PPL-1.md": {},
+  "docs/user_stories/people/US-PPL-2.md": {},
+  "docs/user_stories/people/US-PPL-3.md": {},
+  "docs/user_stories/people/US-PPL-4.md": {},
+  "docs/user_stories/people/user-stories.md": {},
+  "docs/user_stories/sharedcost/US-SHC-6.md": {},
+  "docs/user_stories/sharedcost/user-stories.md": {},
+  "feature/debt/detekt-baseline-AndroidDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/debt/detekt-baseline-AndroidRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/debt/detekt-baseline-MetadataCommonMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/debt/detekt-baseline-MetadataMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {
+   "concerns": [
+    "Settle dates are 'now' (no Date field); the same-person sheet is on People, not the loan form \u2014 both deviate from the mockup.",
+    "Share cancel and event share intents have no automated test."
+   ]
+  },
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeoplePreviewData.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleScreen.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
+  "feature/debt/src/androidMain/res/values-my/strings.xml": {},
+  "feature/debt/src/androidMain/res/values-th/strings.xml": {},
+  "feature/debt/src/androidMain/res/values/strings.xml": {},
+  "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/PeopleUseCases.kt": {
+   "concerns": [
+    "Short-name edit distance (1 under 5 characters) deviates from R17's 'at most 2 letters' \u2014 an agent decision to confirm."
+   ]
+  },
+  "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/di/DebtModule.kt": {},
+  "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/PeopleUseCasesTest.kt": {},
+  "feature/eventbudget/detekt-baseline-AndroidDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/eventbudget/detekt-baseline-AndroidRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/entry/EventBudgetFeatureEntry.kt": {},
+  "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventDetailScreen.kt": {},
+  "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventsFlow.kt": {},
+  "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/preview/EventBudgetPreviewData.kt": {},
+  "feature/eventbudget/src/androidMain/res/values-my/strings.xml": {},
+  "feature/eventbudget/src/androidMain/res/values-th/strings.xml": {},
+  "feature/eventbudget/src/androidMain/res/values/strings.xml": {},
+  "feature/importexport/detekt-baseline-AndroidDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/importexport/detekt-baseline-AndroidRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ImportZipReader.kt": {},
+  "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ImportDataFlow.kt": {},
+  "feature/importexport/src/androidUnitTest/kotlin/com/arduia/expense/feature/importexport/ExportImportZipRoundTripTest.kt": {},
+  "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCases.kt": {},
+  "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/di/ImportExportModule.kt": {},
+  "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCasesTest.kt": {},
+  "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/sharedcost/detekt-baseline-MetadataCommonMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/sharedcost/detekt-baseline-MetadataMain.xml": {
+   "concerns": [
+    "New people code is baselined for MaxLineLength and similar rules instead of wrapped; wrap before the baselines grow."
+   ]
+  },
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {},
+  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/preview/SharedCostPreviewData.kt": {},
+  "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {},
+  "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {},
+  "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+  "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostUseCases.kt": {
+   "critical": true,
+   "review": "Participant ids are now kept by position on edit; payer and settled mapping."
+  },
+  "feature/sharedcost/src/commonTest/kotlin/com/arduia/expense/feature/sharedcost/SharedCostUseCasesTest.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+  "shared/src/androidMain/res/drawable/ic_share.xml": {}
+ },
+ "impact": [
+  "Edits the v2 SQLDelight schema in place (shared_cost gains payer, settled ids, event; new settlement and person_alias tables) \u2014 no migration; the finance_record integrity hash is unchanged.",
+  "Backup zip gains four CSV files and import restores them; Drive sync does NOT carry people data (the sync engine moves finance records only) \u2014 a known gap, not covered here.",
+  "feature:sharedcost's SaveSharedCostInput and the split save callbacks gain payer fields with defaults; UpdateSharedCostUseCase now keeps participant ids by position.",
+  "New shell route People and a More row; feature modules still do not depend on each other (the app feeds event balances to feature:eventbudget)."
+ ],
+ "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_empty.png": {
+   "screen": "People",
+   "description": "Nothing owed: empty state with Split a bill and Record a loan."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list.png": {
+   "screen": "People",
+   "description": "People list with totals and one row per person."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_dark.png": {
+   "screen": "People",
+   "description": "People list in dark theme."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font130.png": {
+   "screen": "People",
+   "description": "People list at 130% font."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list_font200.png": {
+   "screen": "People",
+   "description": "People list at 200% font; amounts drop under long names."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_searchEmpty.png": {
+   "screen": "People",
+   "description": "Search with no match and a clear action."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_settledTab.png": {
+   "screen": "People",
+   "description": "Settled tab showing people with nothing open."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_font200.png": {
+   "screen": "People",
+   "description": "Person detail at 200% font."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_owesYou.png": {
+   "screen": "People",
+   "description": "Person detail: they owe you, open and settled items, Settle up."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.personDetail_youOwe.png": {
+   "screen": "People",
+   "description": "Person detail: you owe them."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_full.png": {
+   "screen": "People",
+   "description": "Settle up prefilled with the full open total."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_part.png": {
+   "screen": "People",
+   "description": "Settle up with a part payment and what stays open."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.settle_tooMuch.png": {
+   "screen": "People",
+   "description": "Settle up refused: more than is open."
+  }
+ }
+}
