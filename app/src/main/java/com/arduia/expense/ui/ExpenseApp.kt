@@ -1,5 +1,6 @@
 package com.arduia.expense.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -56,6 +57,7 @@ import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
+import com.arduia.expense.feature.eventbudget.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -525,6 +527,32 @@ fun ExpenseApp(
                 .take(HOME_PEOPLE_CARD_ROWS)
                 .map { it.toHomePersonItem(context) }
         }
+    val eventBalanceLines =
+        remember(peopleData, events) {
+            peopleData?.let { data ->
+                events.associate { event ->
+                    event.id.value to
+                        data.ledger.eventBalances(event.id).map { b ->
+                            val amount = AmountInput.formatMoney(b.net.amount.valueInCents, currencySymbol(b.currency.code))
+                            val line =
+                                context.getString(
+                                    if (b.isOwedToYou) {
+                                        com.arduia.expense.feature.debt.R.string.people_event_line_owes_me
+                                    } else {
+                                        com.arduia.expense.feature.debt.R.string.people_event_line_i_owe
+                                    },
+                                    b.displayName,
+                                    amount,
+                                )
+                            line to b.isOwedToYou
+                        }
+                }
+            }
+        }
+    val eventBalances =
+        eventBalanceLines
+            ?.mapValues { (_, lines) -> lines.map { (line, owed) -> EventBalanceUi("", line, owed) } }
+            .orEmpty()
     val homeBudgetAlert =
         homeBudgetAlertState(
             spentCents = monthExpenseCents(records, Calendar.getInstance()),
@@ -793,6 +821,23 @@ fun ExpenseApp(
                                                 },
                                                 homeCurrencySymbol = homeSymbol,
                                                 isLoading = eventsLoading,
+                                                eventBalances = eventBalances,
+                                                onShareBalances = { eventId ->
+                                                    val title = events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
+                                                    val body = eventBalanceLines?.get(eventId).orEmpty().joinToString("\n") { it.first }
+                                                    val heading =
+                                                        context.getString(
+                                                            com.arduia.expense.feature.debt.R.string.people_event_title,
+                                                            title,
+                                                        )
+                                                    val send =
+                                                        Intent(Intent.ACTION_SEND)
+                                                            .setType("text/plain")
+                                                            .putExtra(Intent.EXTRA_TEXT, heading + "\n" + body)
+                                                    context.startActivity(
+                                                        Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                    )
+                                                },
                                             )
                                         HomeNavTab.Journal ->
                                             features.history.JournalTab(
