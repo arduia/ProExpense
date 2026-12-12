@@ -480,7 +480,7 @@ fun ExpenseApp(
         quickLogRecordedAtMillis = null
         pendingDraftState = null
         quickLogPrefill = null
-        homeCapture.onQuickLogSaved()
+        homeCapture.finishDueLog(saved = true)
         // Shown here (post-dismiss) rather than inside QuickLogFlow itself — that composable
         // unmounts as soon as the save completes, before its own toast could ever render.
         actionToastMessage = expenseSavedMessage
@@ -852,7 +852,7 @@ fun ExpenseApp(
                                     quickLogLinkedEventId = null
                                     quickLogRecordedAtMillis = null
                                     quickLogPrefill = null
-                                    homeCapture.onQuickLogDismissed()
+                                    homeCapture.finishDueLog(saved = false)
                                 },
                                 onSaved = onExpenseSaved,
                                 currencyCode = homeCurrencyCode,

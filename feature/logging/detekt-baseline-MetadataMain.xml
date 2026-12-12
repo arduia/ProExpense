@@ -2,6 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ReturnCount:RepeatUseCases.kt$MarkDueLoggedUseCase$suspend operator fun invoke( ruleId: RepeatRuleId, dueEpochDay: Long, ): Result&lt;Unit&gt;</ID>
+    <ID>ReturnCount:RepeatUseCases.kt$SetRepeatUseCase$suspend operator fun invoke( record: FinanceRecord, frequency: RepeatFrequency?, ): Result&lt;RepeatRule?&gt;</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$LogExpenseUseCase$suspend operator fun invoke(input: SaveExpenseInput): SaveExpenseOutcome</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$UpdateExpenseUseCase$suspend operator fun invoke( existing: FinanceRecord, input: SaveExpenseInput, ): SaveExpenseOutcome</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$private fun SaveExpenseInput.toHomeCurrencyMoneyOrNull(money: Money): Money?</ID>

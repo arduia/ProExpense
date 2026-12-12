@@ -54,7 +54,10 @@ private class GatedRepeatRuleRepository(
 
     override suspend fun getAll(): Result<List<RepeatRule>> = Result.Success(state.value)
 
-    override suspend fun getById(id: RepeatRuleId): Result<RepeatRule?> = Result.Success(state.value.firstOrNull { it.id == id })
+    override suspend fun getById(id: RepeatRuleId): Result<RepeatRule?> {
+        val rule = state.value.firstOrNull { it.id == id }
+        return Result.Success(rule)
+    }
 
     override suspend fun getForRecord(recordId: RecordId): Result<RepeatRule?> =
         Result.Success(state.value.firstOrNull { it.sourceRecordId == recordId && it.isActive })
@@ -237,13 +240,13 @@ class HomeCaptureControllerTest {
             controller.start()
 
             assertEquals(TODAY - 40, controller.startDueLog("a")?.dueEpochDay)
-            controller.onQuickLogDismissed()
-            controller.onQuickLogSaved()
+            controller.finishDueLog(saved = false)
+            controller.finishDueLog(saved = true)
             advanceUntilIdle()
             assertEquals(listOf("a"), controller.dueItems.value.ids())
 
             controller.startDueLog("a")
-            controller.onQuickLogSaved()
+            controller.finishDueLog(saved = true)
             advanceUntilIdle()
             // TD Q2: counted from the logged due date, so a bill two months late shows its next missed month.
             val expected = RepeatSchedule.nextAfter(RepeatFrequency.MONTHLY, 1, null, TODAY - 40)

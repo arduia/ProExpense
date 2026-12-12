@@ -77,35 +77,39 @@ class HomeCaptureController(
         ruleId: String,
         title: String,
     ) {
-        val item = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId } ?: return
-        scope.launch {
-            val result = skipDue(item)
-            if (result is Result.Success) {
-                _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+        _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }?.let { item ->
+            scope.launch {
+                val result = skipDue(item)
+                if (result is Result.Success) {
+                    _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+                }
             }
         }
     }
 
     fun undoLastSkip() {
-        val skipped = _lastSkip.value ?: return
-        _lastSkip.value = null
-        scope.launch { undoSkip(skipped.ruleId, skipped.skippedEpochDay) }
+        _lastSkip.value?.let { skipped ->
+            _lastSkip.value = null
+            scope.launch { undoSkip(skipped.ruleId, skipped.skippedEpochDay) }
+        }
     }
 
     fun clearLastSkip() {
         _lastSkip.value = null
     }
 
-    fun startDueLog(ruleId: String): DueItem? = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }?.also { pendingDueLog = it }
-
-    fun onQuickLogSaved() {
-        val item = pendingDueLog ?: return
-        pendingDueLog = null
-        scope.launch { markDueLogged(item.rule.id, item.dueEpochDay) }
+    fun startDueLog(ruleId: String): DueItem? {
+        pendingDueLog = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }
+        return pendingDueLog
     }
 
-    fun onQuickLogDismissed() {
+    /** QuickLog closed: a save marks the pending due date logged; a dismiss leaves it due. */
+    fun finishDueLog(saved: Boolean) {
+        val item = pendingDueLog
         pendingDueLog = null
+        if (saved && item != null) {
+            scope.launch { markDueLogged(item.rule.id, item.dueEpochDay) }
+        }
     }
 
     fun requestDelete(
