@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -171,6 +173,7 @@ private fun PeopleTotals(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PersonRow(
     row: PersonRowUi,
@@ -213,7 +216,23 @@ internal fun PersonRow(
                 )
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
-                Text(row.name, style = typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // The amount drops under a long name (large font) instead of squeezing it mid-word.
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                    verticalArrangement = Arrangement.spacedBy(dimens.space2),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        row.name,
+                        style = typography.bodyMedium,
+                        color = colors.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(row.amountText, style = typography.listAmount, color = accent)
+                }
                 if (row.subtitle.isNotEmpty()) {
                     Text(
                         text = row.subtitle,
@@ -224,7 +243,6 @@ internal fun PersonRow(
                     )
                 }
             }
-            Text(row.amountText, style = typography.listAmount, color = accent, textAlign = TextAlign.End)
         }
     }
 }
