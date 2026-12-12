@@ -5,5 +5,9 @@
     <ID>LongParameterList:DebtUseCases.kt$CreateDebtUseCase$( personName: String, rawAmount: String, direction: DebtDirection, currencyCode: String = "USD", dueEpochMillis: Long? = null, note: String? = null, recordAsTransaction: Boolean = false, )</ID>
     <ID>LongParameterList:DebtUseCases.kt$UpdateDebtUseCase$( existing: Debt, personName: String, rawAmount: String, dueEpochMillis: Long?, note: String? = null, recordAsTransaction: Boolean = existing.recordAsTransaction, )</ID>
     <ID>MaxLineLength:DebtModule.kt$factory { CreateDebtUseCase(get&lt;DebtRepository&gt;(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }</ID>
+    <ID>MaxLineLength:DebtModule.kt$factory { RecordSettlementUseCase(get&lt;SettlementRepository&gt;(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }</ID>
+    <ID>MaxLineLength:PeopleUseCases.kt$PeopleModel$oldestOpenLoanAgeDays = oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) }</ID>
+    <ID>MaxLineLength:PeopleUseCases.kt$RecordSettlementUseCase$direction = if (balance.isOwedToYou) SettlementDirection.THEY_PAID_ME else SettlementDirection.I_PAID_THEM</ID>
+    <ID>ReturnCount:PeopleUseCases.kt$RecordSettlementUseCase$suspend operator fun invoke( balance: PersonBalance, rawAmount: String, atEpochMillis: Long = nowEpochMillis(), note: String? = null, ): SettleOutcome</ID>
   </CurrentIssues>
 </SmellBaseline>

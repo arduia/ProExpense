@@ -150,15 +150,19 @@ class PersonLedger private constructor(
                     .map { (item, closed) -> if (closed) item.copy(openAmount = zero(item)) else item }
                     .toMutableList()
             settlements.sortedBy { it.recordedAtEpochMillis }.forEach { s ->
-                val wanted =
-                    if (s.direction == SettlementDirection.THEY_PAID_ME) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
+                val owedToMe = s.direction == SettlementDirection.THEY_PAID_ME
+                val wanted = if (owedToMe) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
                 var left = s.money.amount.valueInCents
-                for (i in items.indices) {
+                val targets =
+                    items.indices.filter {
+                        val t = items[it]
+                        t.direction == wanted && t.isOpen && t.atEpochMillis <= s.recordedAtEpochMillis
+                    }
+                for (i in targets) {
                     if (left == 0L) break
-                    val it = items[i]
-                    if (it.direction != wanted || !it.isOpen || it.atEpochMillis > s.recordedAtEpochMillis) continue
-                    val take = minOf(left, it.openAmount.amount.valueInCents)
-                    items[i] = it.copy(openAmount = Money(Amount(it.openAmount.amount.valueInCents - take), it.money.currency))
+                    val open = items[i].openAmount.amount.valueInCents
+                    val take = minOf(left, open)
+                    items[i] = items[i].copy(openAmount = Money(Amount(open - take), items[i].money.currency))
                     left -= take
                 }
             }

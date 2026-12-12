@@ -533,7 +533,8 @@ fun ExpenseApp(
                 events.associate { event ->
                     event.id.value to
                         data.ledger.eventBalances(event.id).map { b ->
-                            val amount = AmountInput.formatMoney(b.net.amount.valueInCents, currencySymbol(b.currency.code))
+                            val symbol = currencySymbol(b.currency.code)
+                            val amount = AmountInput.formatMoney(b.net.amount.valueInCents, symbol)
                             val line =
                                 context.getString(
                                     if (b.isOwedToYou) {
@@ -824,7 +825,8 @@ fun ExpenseApp(
                                                 eventBalances = eventBalances,
                                                 onShareBalances = { eventId ->
                                                     val title = events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
-                                                    val body = eventBalanceLines?.get(eventId).orEmpty().joinToString("\n") { it.first }
+                                                    val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
+                                                    val body = lines.joinToString("\n") { it.first }
                                                     val heading =
                                                         context.getString(
                                                             com.arduia.expense.feature.debt.R.string.people_event_title,
@@ -835,7 +837,9 @@ fun ExpenseApp(
                                                             .setType("text/plain")
                                                             .putExtra(Intent.EXTRA_TEXT, heading + "\n" + body)
                                                     context.startActivity(
-                                                        Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                                        Intent
+                                                            .createChooser(send, null)
+                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                                                     )
                                                 },
                                             )

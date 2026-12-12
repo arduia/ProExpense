@@ -46,7 +46,9 @@ internal fun HomePeopleCard(
     ProSectionCard(
         title = stringResource(R.string.home_people_title),
         modifier = modifier.testTag("home_people_card"),
-        trailing = { ProTextAction(text = stringResource(R.string.home_people_see_all), onClick = onSeeAll, color = colors.primary) },
+        trailing = {
+            ProTextAction(text = stringResource(R.string.home_people_see_all), onClick = onSeeAll, color = colors.primary)
+        },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             people.take(HOME_PEOPLE_VISIBLE_ROWS).forEach { person ->
@@ -55,8 +57,11 @@ internal fun HomePeopleCard(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .proClickable(onClick = { onPersonClick(person) }, shape = RectangleShape, role = Role.Button)
-                            .padding(horizontal = dimens.cardPadding, vertical = dimens.rowPaddingV)
+                            .proClickable(
+                                onClick = { onPersonClick(person) },
+                                shape = RectangleShape,
+                                role = Role.Button,
+                            ).padding(horizontal = dimens.cardPadding, vertical = dimens.rowPaddingV)
                             .testTag("home_people_row_${person.key}"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -104,5 +109,7 @@ private val previewPeople =
 @Preview(name = "People card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun HomePeopleCardPreview() {
-    ProExpenseTheme { HomePeopleCard(previewPeople, onPersonClick = {}, onSeeAll = {}, modifier = Modifier.padding(16.dp)) }
+    ProExpenseTheme {
+        HomePeopleCard(previewPeople, onPersonClick = {}, onSeeAll = {}, modifier = Modifier.padding(16.dp))
+    }
 }
