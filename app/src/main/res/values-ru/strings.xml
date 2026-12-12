@@ -201,4 +201,32 @@
     <string name="quick_access_state_off">Не на главном экране</string>
     <string name="quick_access_hide_action">Убрать «%1$s» с главного экрана</string>
     <string name="quick_access_add_action">Добавить «%1$s» на главный экран</string>
+    <string name="home_budget_warning">Вы использовали %1$d%% бюджета месяца</string>
+    <string name="home_budget_used_up">Бюджет месяца исчерпан: %1$s из %2$s</string>
+    <string name="home_budget_view">Открыть</string>
+    <string name="home_due_title">К оплате</string>
+    <plurals name="home_due_bills">
+        <item quantity="one">%1$d счёт</item>
+        <item quantity="few">%1$d счёта</item>
+        <item quantity="many">%1$d счетов</item>
+        <item quantity="other">%1$d счёта</item>
+    </plurals>
+    <string name="home_due_log">Записать</string>
+    <string name="home_due_log_a11y">Записать «%1$s»</string>
+    <string name="home_due_show_all">Показать все (%1$d)</string>
+    <string name="home_due_repeats_monthly">Повтор каждый месяц</string>
+    <string name="home_due_repeats_yearly">Повтор каждый год</string>
+    <string name="home_due_today">сегодня</string>
+    <string name="home_due_meta">%1$s · %2$s</string>
+    <string name="home_due_overdue">Просрочено · %1$s</string>
+    <string name="home_due_skip">Пропустить в этот раз</string>
+    <string name="home_due_skipped">«%1$s» пропущено за %2$s</string>
+    <string name="home_undo">Отменить</string>
+    <string name="home_row_log_again">Записать снова</string>
+    <string name="home_delete_title">Удалить «%1$s»?</string>
+    <string name="home_delete_body">Запись будет удалена из истории. Это нельзя отменить.</string>
+    <string name="home_delete_body_repeat">Запись будет удалена из истории, а её повтор остановится. Это нельзя отменить.</string>
+    <string name="home_delete_failed">Не удалось удалить запись. Попробуйте ещё раз.</string>
+    <string name="home_skip_failed">Не удалось пропустить счёт. Попробуйте ещё раз.</string>
+    <string name="home_entry_deleted">Запись удалена</string>
 </resources>
