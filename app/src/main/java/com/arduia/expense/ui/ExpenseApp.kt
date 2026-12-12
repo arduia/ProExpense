@@ -72,8 +72,8 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeCaptureActions
-import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomeDeleteRecordDialog
+import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomePrefs
 import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.HomeWeekActions

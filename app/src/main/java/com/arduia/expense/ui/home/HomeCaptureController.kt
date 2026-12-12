@@ -35,8 +35,7 @@ data class HomeSkippedDue(
     val skippedEpochDay: Long,
 )
 
-/** What Home reports once a delete has settled (REQ-PRD-1 R3a). */
-/** A Home action's settled result, shown once as a toast. */
+/** A Home action's settled result, shown once as a toast (REQ-PRD-1 R3a, R4). */
 enum class HomeOutcome { DELETED, DELETE_FAILED, SKIP_FAILED }
 
 /**
