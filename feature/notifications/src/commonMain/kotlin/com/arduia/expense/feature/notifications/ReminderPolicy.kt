@@ -1,0 +1,85 @@
+package com.arduia.expense.feature.notifications
+
+data class LoanFact(
+    val id: String,
+    val recordedAtMillis: Long,
+    val dueAtMillis: Long?,
+    val settled: Boolean,
+)
+
+data class BudgetFact(
+    val spentCents: Long,
+    val budgetCents: Long,
+    val monthKey: String,
+)
+
+enum class ReminderKind { LOAN_30_DAYS, LOAN_DUE_TODAY, BUDGET_CLOSE, BUDGET_USED_UP }
+
+/** [marks] are the markers recorded once it is sent, so the same trigger never repeats. */
+data class Reminder(
+    val kind: ReminderKind,
+    val key: String,
+    val marks: Set<String>,
+)
+
+/** Which local reminders are due now — REQ-PRD-1 R18 and R21. Pure: callers pass the facts and the sent markers. */
+object ReminderPolicy {
+    const val DAY_MILLIS = 86_400_000L
+    const val LOAN_NUDGE_DAYS = 30
+    private const val CLOSE_PERCENT = 80L
+    private const val FULL_PERCENT = 100L
+
+    @Suppress("LongParameterList")
+    fun due(
+        nowMillis: Long,
+        dayStartMillis: Long,
+        dayEndMillis: Long,
+        loans: List<LoanFact>,
+        budget: BudgetFact?,
+        alreadySent: Set<String>,
+    ): List<Reminder> =
+        loans.flatMap { loanReminders(it, nowMillis, dayStartMillis, dayEndMillis, alreadySent) } +
+            listOfNotNull(budget?.let { budgetReminder(it, alreadySent) })
+
+    private fun loanReminders(
+        loan: LoanFact,
+        nowMillis: Long,
+        dayStartMillis: Long,
+        dayEndMillis: Long,
+        sent: Set<String>,
+    ): List<Reminder> {
+        if (loan.settled) return emptyList()
+        val dueAt = loan.dueAtMillis
+        val old = dueAt == null && nowMillis - loan.recordedAtMillis >= LOAN_NUDGE_DAYS * DAY_MILLIS
+        val today = dueAt != null && dueAt >= dayStartMillis && dueAt < dayEndMillis
+        return listOfNotNull(
+            reminder(ReminderKind.LOAN_30_DAYS, "loan30:${loan.id}", old, sent),
+            reminder(ReminderKind.LOAN_DUE_TODAY, "loanDue:${loan.id}", today, sent),
+        )
+    }
+
+    private fun reminder(
+        kind: ReminderKind,
+        key: String,
+        applies: Boolean,
+        sent: Set<String>,
+    ): Reminder? = if (applies && key !in sent) Reminder(kind, key, setOf(key)) else null
+
+    private fun budgetReminder(
+        budget: BudgetFact,
+        sent: Set<String>,
+    ): Reminder? {
+        if (budget.budgetCents <= 0) return null
+        val close = "budget80:${budget.monthKey}"
+        val full = "budget100:${budget.monthKey}"
+        val percentTimes = budget.spentCents * FULL_PERCENT
+        return when {
+            percentTimes >= budget.budgetCents * FULL_PERCENT && full !in sent ->
+                Reminder(ReminderKind.BUDGET_USED_UP, full, setOf(close, full))
+            percentTimes >= budget.budgetCents * CLOSE_PERCENT &&
+                percentTimes < budget.budgetCents * FULL_PERCENT &&
+                close !in sent -> Reminder(ReminderKind.BUDGET_CLOSE, close, setOf(close))
+            else -> null
+        }
+    }
+}
