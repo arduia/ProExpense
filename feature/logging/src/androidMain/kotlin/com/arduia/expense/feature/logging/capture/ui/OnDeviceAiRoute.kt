@@ -78,5 +78,11 @@ fun rememberAiModelStatus(manager: AiModelManager = koinInject()): AiModelStatus
 )
 @Composable
 private fun OnDeviceAiRoutePreview() {
-    ProExpenseTheme { OnDeviceAiScreen(status = AiModelStatus.Ready(previewInstalled), wifiOnly = true, actions = OnDeviceAiActions()) }
+    ProExpenseTheme {
+        OnDeviceAiScreen(
+            status = AiModelStatus.Ready(previewInstalled),
+            wifiOnly = true,
+            actions = OnDeviceAiActions(),
+        )
+    }
 }

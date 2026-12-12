@@ -44,7 +44,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-PRD-1 phase B — On-device AI (spec 19), Voice and receipt capture (spec 20), Home capture row (spec 03 ❶). */
+/**
+ * REQ-PRD-1 phase B — On-device AI (spec 19), Voice and receipt capture (spec 20),
+ * Home capture row (spec 03 ❶).
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -83,11 +86,19 @@ class CaptureScreenshotTest {
     }
 
     @Composable
-    private fun Ai(status: AiModelStatus) = OnDeviceAiScreen(status = status, wifiOnly = true, actions = OnDeviceAiActions())
+    private fun Ai(status: AiModelStatus) =
+        OnDeviceAiScreen(
+            status = status,
+            wifiOnly = true,
+            actions = OnDeviceAiActions(),
+        )
 
     @Composable
     private fun Sheet(state: CaptureSheetState) {
-        Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             ProBottomSheet(title = captureSheetTitle(state), onClose = {}) {
                 CaptureSheetContent(state = state, actions = CaptureSheetActions())
             }
@@ -127,14 +138,29 @@ class CaptureScreenshotTest {
     @Test fun capture_voice_draft() = capture { Sheet(CaptureSheetState.Draft(voiceDraft, "Food", "Today", "USD")) }
 
     @Test
-    fun capture_voice_draft_font200() = capture(fontScale = 2f) { Sheet(CaptureSheetState.Draft(voiceDraft, "Food", "Today", "USD")) }
+    fun capture_voice_draft_font200() =
+        capture(fontScale = 2f) {
+            Sheet(
+                CaptureSheetState.Draft(
+                    voiceDraft,
+                    "Food",
+                    "Today",
+                    "USD",
+                ),
+            )
+        }
 
     @Test
     fun capture_split_offer_dark() =
         capture(dark = true) {
             Sheet(
                 CaptureSheetState.Draft(
-                    voiceDraft.copy(amountCents = 6_000, note = "Dinner", heard = "dinner sixty split with four", splitPeople = 4),
+                    voiceDraft.copy(
+                        amountCents = 6_000,
+                        note = "Dinner",
+                        heard = "dinner sixty split with four",
+                        splitPeople = 4,
+                    ),
                     "Food",
                     "Today",
                     "USD",

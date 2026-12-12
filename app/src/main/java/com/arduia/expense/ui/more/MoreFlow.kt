@@ -351,7 +351,12 @@ fun MoreFlow(
                             if (setting.id == "sync" && aiRowValue != null) {
                                 listOf(
                                     setting,
-                                    MoreSettingRowUi(MORE_AI_ROW_ID, ProIconGlyph.Sparkle, aiRowLabel, value = aiRowValue),
+                                    MoreSettingRowUi(
+                                        MORE_AI_ROW_ID,
+                                        ProIconGlyph.Sparkle,
+                                        aiRowLabel,
+                                        value = aiRowValue,
+                                    ),
                                 )
                             } else if (setting.id == "pin" && pinEnabled) {
                                 listOf(

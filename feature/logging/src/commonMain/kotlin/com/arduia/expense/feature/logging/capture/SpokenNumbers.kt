@@ -40,7 +40,9 @@ internal object SpokenNumbers {
     private val digitPattern = Regex("""^\$?(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$""")
 
     /** True for a token that can be part of a spoken or written number ("a" only after a number). */
-    fun isNumberWord(token: String): Boolean = token in units || token in tens || token in scales || digitPattern.matches(token)
+    fun isNumberWord(token: String): Boolean = isSpokenNumber(token) || digitPattern.matches(token)
+
+    private fun isSpokenNumber(token: String): Boolean = token in units || token in tens || token in scales
 
     fun isDigits(token: String): Boolean = digitPattern.matches(token)
 
@@ -56,7 +58,7 @@ internal object SpokenNumbers {
 
     /** Whole value of a run of number words ("one hundred twenty" → 120), or null when not a number. */
     fun wordsToValue(words: List<String>): Long? {
-        if (words.isEmpty() || words.any { it !in units && it !in tens && it !in scales }) return null
+        if (words.isEmpty() || words.any { !isSpokenNumber(it) }) return null
         var total = 0L
         var current = 0L
         words.forEach { word ->

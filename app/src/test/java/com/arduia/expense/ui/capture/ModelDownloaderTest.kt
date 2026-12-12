@@ -45,7 +45,10 @@ class ModelDownloaderTest {
         return bytes.toByteArray()
     }
 
-    private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun sha(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString("") { "%02x".format(it) }
+    }
 
     private fun release(
         version: String = "1.0",

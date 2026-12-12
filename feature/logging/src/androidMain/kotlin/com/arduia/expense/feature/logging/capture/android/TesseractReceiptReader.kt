@@ -29,9 +29,18 @@ class TesseractReceiptReader(
         BitmapFactory.decodeFile(photo.absolutePath, bounds)
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE_PX) sample *= 2
-        val bitmap = BitmapFactory.decodeFile(photo.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+        val bitmap =
+            BitmapFactory.decodeFile(
+                photo.absolutePath,
+                BitmapFactory.Options().apply { inSampleSize = sample },
+            )
         val degrees =
-            when (ExifInterface(photo.absolutePath).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+            when (
+                ExifInterface(photo.absolutePath).getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL,
+                )
+            ) {
                 ExifInterface.ORIENTATION_ROTATE_90 -> QUARTER
                 ExifInterface.ORIENTATION_ROTATE_180 -> HALF
                 ExifInterface.ORIENTATION_ROTATE_270 -> THREE_QUARTERS

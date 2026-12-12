@@ -13,7 +13,11 @@ data class ReceiptReading(
 /** Reads the total, date and shop name from OCR text of a receipt (REQ-PRD-1 R8; US-LOG-10). */
 object ReceiptTextParser {
     private val amount = Regex("""(\d{1,3}(?:[,\s]\d{3})*|\d+)[.,](\d{2})(?!\d)""")
-    private val strongTotal = Regex("""grand\s*total|amount\s*due|balance\s*due|total\s*due|to\s*pay""", RegexOption.IGNORE_CASE)
+    private val strongTotal =
+        Regex(
+            """grand\s*total|amount\s*due|balance\s*due|total\s*due|to\s*pay""",
+            RegexOption.IGNORE_CASE,
+        )
     private val total = Regex("""(?<!sub)(?<!sub\s)total""", RegexOption.IGNORE_CASE)
     private val numericDate = Regex("""(\d{1,4})[/.\-](\d{1,2})[/.\-](\d{2,4})""")
     private val wordDate = Regex("""(\d{1,2})?\s*([A-Za-z]{3,9})\.?\s+(\d{1,2})?,?\s*(\d{4})""")

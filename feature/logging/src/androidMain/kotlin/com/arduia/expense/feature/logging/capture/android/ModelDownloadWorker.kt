@@ -33,7 +33,9 @@ class ModelDownloadWorker(
         } catch (
             @Suppress("TooGenericExceptionCaught") failure: Exception,
         ) {
-            Result.failure(workDataOf(KEY_DONE to done, KEY_TOTAL to release.sizeBytes, KEY_ERROR to failure.javaClass.simpleName))
+            Result.failure(
+                workDataOf(KEY_DONE to done, KEY_TOTAL to release.sizeBytes, KEY_ERROR to failure.javaClass.simpleName),
+            )
         }
     }
 

@@ -101,7 +101,13 @@ class AiModelManager(
         }
 
     /** Folder that holds `tessdata/eng.traineddata`, or null. */
-    fun textDataDir(): File? = store.installed()?.let { store.dirOf(it.version) }?.takeIf { File(it, "tessdata").isDirectory }
+    fun textDataDir(): File? =
+        store.installed()?.let { store.dirOf(it.version) }?.takeIf {
+            File(
+                it,
+                "tessdata",
+            ).isDirectory
+        }
 
     private fun jobOf(info: WorkInfo?): ModelJob {
         val total =
@@ -111,8 +117,10 @@ class AiModelManager(
                 ?.removePrefix(TOTAL_TAG)
                 ?.toLongOrNull() ?: 0
         return when (info?.state) {
-            WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED ->
-                if (wifiOnlyState.value && !onUnmeteredNetwork()) ModelJob.Waiting(total) else ModelJob.Running(0, total)
+            WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> {
+                val waitsForWifi = wifiOnlyState.value && !onUnmeteredNetwork()
+                if (waitsForWifi) ModelJob.Waiting(total) else ModelJob.Running(0, total)
+            }
             WorkInfo.State.RUNNING ->
                 ModelJob.Running(info.progress.getLong(ModelDownloadWorker.KEY_DONE, 0), total)
             WorkInfo.State.FAILED ->

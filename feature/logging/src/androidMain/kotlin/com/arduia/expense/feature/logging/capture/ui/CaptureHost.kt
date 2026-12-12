@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -88,6 +89,8 @@ fun CaptureHost(
     val scope = rememberCoroutineScope()
     var step by remember(mode) { mutableStateOf<CaptureStep?>(null) }
     var attempt by remember(mode) { mutableIntStateOf(0) }
+    // Survives process death while the camera app is open, so the restored host takes the pending photo.
+    var cameraOpen by rememberSaveable(mode) { mutableStateOf(false) }
     val photo = remember { File(File(context.cacheDir, "capture"), "receipt.jpg") }
     val today = {
         Clock.System
@@ -108,6 +111,7 @@ fun CaptureHost(
         }
     val camera =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
+            cameraOpen = false
             if (!taken) {
                 close()
             } else {
@@ -119,6 +123,7 @@ fun CaptureHost(
     fun startScan() {
         photo.parentFile?.mkdirs()
         photo.delete()
+        cameraOpen = true
         camera.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", photo))
     }
 
@@ -131,7 +136,12 @@ fun CaptureHost(
                     hasMic(context) -> step = CaptureStep.Listening
                     else -> micPermission.launch(Manifest.permission.RECORD_AUDIO)
                 }
-            CaptureMode.Scan -> if (deps.manager.textDataDir() == null) callbacks.onModelMissing() else startScan()
+            CaptureMode.Scan ->
+                when {
+                    cameraOpen -> Unit
+                    deps.manager.textDataDir() == null -> callbacks.onModelMissing()
+                    else -> startScan()
+                }
         }
     }
 
@@ -201,12 +211,16 @@ fun CaptureHost(
                         },
                         onOpenSettings = {
                             context.startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", context.packageName, null),
+                                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                             )
                             close()
                         },
-                        onKeepPhotoChange = { on -> (current as? CaptureStep.Draft)?.let { step = it.copy(keepPhoto = on) } },
+                        onKeepPhotoChange = { on ->
+                            (current as? CaptureStep.Draft)?.let { step = it.copy(keepPhoto = on) }
+                        },
                         onScanAgain = {
                             step = null
                             startScan()
@@ -247,9 +261,16 @@ private suspend fun readReceipt(
         if (dataDir == null) {
             ""
         } else {
-            withContext(Dispatchers.Default) { runCatching { TesseractReceiptReader(dataDir).read(photo) }.getOrDefault("") }
+            withContext(Dispatchers.Default) {
+                runCatching { TesseractReceiptReader(dataDir).read(photo) }.getOrDefault("")
+            }
         }
-    val step = CaptureSession.onReceiptText(text, today, keepPhotoSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+    val step =
+        CaptureSession.onReceiptText(
+            text,
+            today,
+            keepPhotoSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
+        )
     if (step !is CaptureStep.Draft) photo.delete()
     return step
 }
@@ -358,7 +379,13 @@ private fun CaptureHostPreview() {
     ProExpenseTheme {
         ProBottomSheetHost(visible = true, title = stringResource(R.string.capture_check_title), onClose = {}) {
             CaptureSheetContent(
-                state = CaptureSheetState.Draft(previewVoiceDraft, "Food", stringResource(R.string.capture_today), "USD"),
+                state =
+                    CaptureSheetState.Draft(
+                        previewVoiceDraft,
+                        "Food",
+                        stringResource(R.string.capture_today),
+                        "USD",
+                    ),
                 actions = CaptureSheetActions(),
             )
         }

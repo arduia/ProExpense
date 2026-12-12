@@ -86,18 +86,24 @@ object VoiceCaptureParser {
     private fun combine(
         whole: Long?,
         cents: Long?,
-    ): Long? = if (whole != null && cents != null && cents < SpokenNumbers.CENTS) whole * SpokenNumbers.CENTS + cents else null
+    ): Long? {
+        if (whole == null || cents == null) return null
+        return if (cents < SpokenNumbers.CENTS) whole * SpokenNumbers.CENTS + cents else null
+    }
 
     private fun startsAmount(
         tokens: List<String>,
         index: Int,
-    ): Boolean = SpokenNumbers.isNumberWord(tokens[index]) && tokens[index] !in setOf("hundred", "thousand", "million")
+    ): Boolean = SpokenNumbers.isNumberWord(tokens[index]) && tokens[index] !in SCALE_WORDS
 
     private class Run(
         val words: List<String>,
         val end: Int,
     ) {
-        fun digitsWhole(): Long? = words.singleOrNull()?.let { SpokenNumbers.digitsToCents(it) }?.div(SpokenNumbers.CENTS)
+        fun digitsWhole(): Long? {
+            val cents = words.singleOrNull()?.let { SpokenNumbers.digitsToCents(it) }
+            return cents?.div(SpokenNumbers.CENTS)
+        }
 
         fun value(): Long? = SpokenNumbers.wordsToValue(words) ?: digitsWhole()
 
@@ -111,7 +117,8 @@ object VoiceCaptureParser {
             words.indexOf("point").takeIf { it > 0 }?.let { at ->
                 val whole = SpokenNumbers.wordsToValue(words.take(at))
                 val digits = words.drop(at + 1).map { SpokenNumbers.smallValue(it)?.takeIf { d -> d < 10 } }
-                if (whole == null || digits.isEmpty() || digits.size > 2 || digits.any { it == null }) {
+                val readable = digits.size in 1..2 && digits.none { it == null }
+                if (whole == null || !readable) {
                     null
                 } else {
                     whole * SpokenNumbers.CENTS +
@@ -125,7 +132,7 @@ object VoiceCaptureParser {
 
         /** "twelve fifty" → 12.50, "eight ninety nine" → 8.99; never splits a run with a scale word. */
         private fun dollarsAndCents(): Long? {
-            if (words.size < 2 || words.any { it == "hundred" || it == "thousand" || it == "million" }) return null
+            if (words.size < 2 || words.any { it in SCALE_WORDS }) return null
             val centsWords = centsTail(words)
             val whole = centsWords?.let { SpokenNumbers.wordsToValue(words.dropLast(it.size)) }
             val cents = centsWords?.let { SpokenNumbers.wordsToValue(it) }
@@ -171,7 +178,8 @@ object VoiceCaptureParser {
     ): Boolean {
         val token = tokens[index]
         val isWord = SpokenNumbers.isNumberWord(token) && !SpokenNumbers.isDigits(token)
-        val isGlue = (token == "and" || token == "point") && tokens.getOrNull(index + 1)?.let { SpokenNumbers.isNumberWord(it) } == true
+        val nextIsNumber = tokens.getOrNull(index + 1)?.let { SpokenNumbers.isNumberWord(it) } == true
+        val isGlue = (token == "and" || token == "point") && nextIsNumber
         return isWord || isGlue
     }
 
@@ -194,3 +202,5 @@ object VoiceCaptureParser {
 
     private const val TEN = 10
 }
+
+private val SCALE_WORDS = setOf("hundred", "thousand", "million")

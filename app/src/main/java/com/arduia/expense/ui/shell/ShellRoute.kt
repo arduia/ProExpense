@@ -36,7 +36,18 @@ sealed class ShellRoute(
         private const val EDIT_PREFIX = "edit:"
 
         private val fixed: List<ShellRoute> by lazy {
-            listOf(Tabs, QuickLog, Categories, SharedCosts, Debt, PinSetup, Reports, HomeBudget, Notifications, OnDeviceAi)
+            listOf(
+                Tabs,
+                QuickLog,
+                Categories,
+                SharedCosts,
+                Debt,
+                PinSetup,
+                Reports,
+                HomeBudget,
+                Notifications,
+                OnDeviceAi,
+            )
         }
 
         fun fromId(id: String): ShellRoute? =

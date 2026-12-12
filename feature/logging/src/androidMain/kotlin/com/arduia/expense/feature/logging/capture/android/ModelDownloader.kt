@@ -32,6 +32,7 @@ class ModelDownloader(
     ): File {
         val staging = File(rootDir, "${release.version}.part").apply { deleteRecursively() }
         val target = File(rootDir, release.version)
+        var installed = false
         try {
             staging.mkdirs()
             var done = 0L
@@ -57,10 +58,10 @@ class ModelDownloader(
             }
             target.deleteRecursively()
             check(staging.renameTo(target)) { "Could not install model ${release.version}" }
+            installed = true
             return target
-        } catch (failure: Throwable) {
-            staging.deleteRecursively()
-            throw failure
+        } finally {
+            if (!installed) staging.deleteRecursively()
         }
     }
 
@@ -77,7 +78,12 @@ class ModelDownloader(
                 val out = File(base, entry.name).canonicalFile
                 // Zip-slip guard: an entry may never land outside its folder.
                 check(out.path.startsWith(base.path + File.separator)) { "Bad entry ${entry.name}" }
-                if (entry.isDirectory) out.mkdirs() else out.also { it.parentFile?.mkdirs() }.outputStream().use { stream.copyTo(it) }
+                if (entry.isDirectory) {
+                    out.mkdirs()
+                } else {
+                    out.parentFile?.mkdirs()
+                    out.outputStream().use { stream.copyTo(it) }
+                }
             }
         }
         zip.delete()

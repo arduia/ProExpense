@@ -164,7 +164,11 @@ private fun ListeningBody(onStop: () -> Unit) {
             val value by transition.animateFloat(
                 initialValue = 1f,
                 targetValue = LISTENING_PULSE_SCALE,
-                animationSpec = infiniteRepeatable(tween(ProExpenseTheme.motion.rowPulseDurationMillis), RepeatMode.Reverse),
+                animationSpec =
+                    infiniteRepeatable(
+                        tween(ProExpenseTheme.motion.rowPulseDurationMillis),
+                        RepeatMode.Reverse,
+                    ),
                 label = "pulse",
             )
             value
@@ -183,7 +187,12 @@ private fun ListeningBody(onStop: () -> Unit) {
                     .background(colors.primaryTint),
             contentAlignment = Alignment.Center,
         ) {
-            ProIcon(ProIconGlyph.Mic, contentDescription = null, tint = colors.primary, size = dimens.emptyIconDiscGlyph)
+            ProIcon(
+                ProIconGlyph.Mic,
+                contentDescription = null,
+                tint = colors.primary,
+                size = dimens.emptyIconDiscGlyph,
+            )
         }
         Text(
             stringResource(R.string.capture_listening_hint),
@@ -221,7 +230,11 @@ private fun PrivacyLine() {
     val dimens = ProExpenseTheme.dimensions
     Row(horizontalArrangement = Arrangement.spacedBy(dimens.space6), verticalAlignment = Alignment.CenterVertically) {
         ProIcon(ProIconGlyph.Lock, contentDescription = null, tint = colors.onSurfaceMuted, size = dimens.iconInline)
-        Text(stringResource(R.string.capture_on_phone_only), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+        Text(
+            stringResource(R.string.capture_on_phone_only),
+            style = ProExpenseTheme.typography.caption,
+            color = colors.onSurfaceMuted,
+        )
     }
 }
 
@@ -233,7 +246,12 @@ private fun MessageBody(
 ) {
     Text(body, style = ProExpenseTheme.typography.body, color = ProExpenseTheme.colors.onSurfaceMuted)
     ProButtonRow(modifier = Modifier.fillMaxWidth()) {
-        ProButton(text = secondary.first, onClick = secondary.second, variant = ProButtonVariant.Secondary, fillMaxWidth = true)
+        ProButton(
+            text = secondary.first,
+            onClick = secondary.second,
+            variant = ProButtonVariant.Secondary,
+            fillMaxWidth = true,
+        )
         ProButton(text = primary.first, onClick = primary.second, fillMaxWidth = true)
     }
 }
@@ -252,7 +270,13 @@ private fun DraftBody(
             state.merchant != null -> stringResource(R.string.capture_read_from, state.merchant)
             else -> stringResource(R.string.capture_read_from_plain)
         }
-    Text(source, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(
+        source,
+        style = ProExpenseTheme.typography.caption,
+        color = colors.onSurfaceMuted,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
     val people = draft.splitPeople
     if (people != null) {
         ProAlertBanner(
@@ -275,11 +299,20 @@ private fun DraftBody(
     // Tiles in a row take the taller one's height, so Amount and Category line up.
     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(dimens.space10)) {
         DraftField(stringResource(R.string.capture_date), state.dateLabel, Modifier.weight(1f).fillMaxHeight())
-        DraftField(stringResource(R.string.capture_note), draft.note.ifBlank { "—" }, Modifier.weight(1f).fillMaxHeight())
+        DraftField(
+            stringResource(R.string.capture_note),
+            draft.note.ifBlank { "—" },
+            Modifier.weight(1f).fillMaxHeight(),
+        )
     }
     state.keepPhoto?.let { keep -> KeepPhotoRow(keep, actions.onKeepPhotoChange) }
     if (state.failed) {
-        ProAlertBanner(stringResource(R.string.capture_save_failed), ProAlertTone.Danger, actionLabel = null, onAction = {})
+        ProAlertBanner(
+            stringResource(R.string.capture_save_failed),
+            ProAlertTone.Danger,
+            actionLabel = null,
+            onAction = {},
+        )
     }
     ProButtonRow(modifier = Modifier.fillMaxWidth()) {
         ProButton(
@@ -341,7 +374,11 @@ private fun KeepPhotoRow(
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.capture_keep_photo), style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
+            Text(
+                stringResource(R.string.capture_keep_photo),
+                style = ProExpenseTheme.typography.bodySemiBold,
+                color = colors.onSurface,
+            )
             Text(
                 stringResource(if (keep) R.string.capture_keep_photo_on else R.string.capture_keep_photo_off),
                 style = ProExpenseTheme.typography.caption,
@@ -355,7 +392,13 @@ private fun KeepPhotoRow(
 private const val LISTENING_PULSE_SCALE = 1.12f
 
 internal val previewVoiceDraft =
-    CaptureDraft(amountCents = 1200, categoryId = "food", dayOffset = 0, note = "with Sam", heard = "lunch twelve with Sam")
+    CaptureDraft(
+        amountCents = 1200,
+        categoryId = "food",
+        dayOffset = 0,
+        note = "with Sam",
+        heard = "lunch twelve with Sam",
+    )
 
 @Composable
 private fun CaptureSheetPreview(
@@ -363,7 +406,10 @@ private fun CaptureSheetPreview(
     dark: Boolean = false,
 ) {
     ProExpenseTheme(darkTheme = dark) {
-        Box(modifier = Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim), contentAlignment = Alignment.BottomCenter) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             ProBottomSheet(title = captureSheetTitle(state), onClose = {}) {
                 CaptureSheetContent(state = state, actions = CaptureSheetActions())
             }
@@ -371,20 +417,40 @@ private fun CaptureSheetPreview(
     }
 }
 
-@Preview(name = "Capture — listening", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — listening",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureListeningPreview() = CaptureSheetPreview(CaptureSheetState.Listening)
 
-@Preview(name = "Capture — voice draft", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — voice draft",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
-private fun CaptureVoiceDraftPreview() = CaptureSheetPreview(CaptureSheetState.Draft(previewVoiceDraft, "Food", "Today", "USD"))
+private fun CaptureVoiceDraftPreview() =
+    CaptureSheetPreview(
+        CaptureSheetState.Draft(previewVoiceDraft, "Food", "Today", "USD"),
+    )
 
-@Preview(name = "Capture — split offer (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — split offer (dark)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureSplitPreview() =
     CaptureSheetPreview(
         CaptureSheetState.Draft(
-            previewVoiceDraft.copy(amountCents = 6000, note = "Dinner", heard = "dinner sixty split with four", splitPeople = 4),
+            previewVoiceDraft.copy(
+                amountCents = 6000,
+                note = "Dinner",
+                heard = "dinner sixty split with four",
+                splitPeople = 4,
+            ),
             "Food",
             "Today",
             "USD",
@@ -392,19 +458,35 @@ private fun CaptureSplitPreview() =
         dark = true,
     )
 
-@Preview(name = "Capture — not caught", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — not caught",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureNotCaughtPreview() = CaptureSheetPreview(CaptureSheetState.NotCaught)
 
-@Preview(name = "Capture — microphone off", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — microphone off",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureMicOffPreview() = CaptureSheetPreview(CaptureSheetState.MicOff)
 
-@Preview(name = "Capture — reading receipt", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — reading receipt",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureReadingPreview() = CaptureSheetPreview(CaptureSheetState.Reading)
 
-@Preview(name = "Capture — receipt draft", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — receipt draft",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureReceiptPreview() =
     CaptureSheetPreview(
@@ -419,6 +501,10 @@ private fun CaptureReceiptPreview() =
         ),
     )
 
-@Preview(name = "Capture — receipt unreadable", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Capture — receipt unreadable",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun CaptureUnreadablePreview() = CaptureSheetPreview(CaptureSheetState.Unreadable("Dec 11"))

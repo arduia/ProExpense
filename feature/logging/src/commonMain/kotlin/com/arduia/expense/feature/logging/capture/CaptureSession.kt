@@ -39,7 +39,10 @@ data class SplitPrefill(
 
 /** Pure rules of a capture, from what was heard or read to the draft the user confirms (US-LOG-9, US-LOG-10). */
 object CaptureSession {
-    /** Heard text → a draft dated [today] plus its offset, or Not caught when no saveable amount was heard (C1, C2, C25). */
+    /**
+     * Heard text → a draft dated [today] plus its offset, or Not caught when no saveable amount
+     * was heard (C1, C2, C25).
+     */
     fun onHeard(
         heard: String,
         today: LocalDate,

@@ -99,12 +99,26 @@ fun OnDeviceAiScreen(
             AiProgress(status)
             AiBanner(status)
             if (status == AiModelStatus.Unsupported) {
-                AiFactsCard(rows = listOf(stringResource(R.string.ai_unsupported_why) to stringResource(R.string.ai_unsupported_body)))
+                AiFactsCard(
+                    rows =
+                        listOf(
+                            stringResource(R.string.ai_unsupported_why) to stringResource(R.string.ai_unsupported_body),
+                        ),
+                )
             } else {
                 AiSettingsCard(wifiOnly = wifiOnly, onWifiOnlyChange = actions.onWifiOnlyChange)
                 Row(horizontalArrangement = Arrangement.spacedBy(dimens.space6)) {
-                    ProIcon(ProIconGlyph.Lock, contentDescription = null, tint = colors.onSurfaceMuted, size = dimens.iconInline)
-                    Text(stringResource(R.string.ai_privacy), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+                    ProIcon(
+                        ProIconGlyph.Lock,
+                        contentDescription = null,
+                        tint = colors.onSurfaceMuted,
+                        size = dimens.iconInline,
+                    )
+                    Text(
+                        stringResource(R.string.ai_privacy),
+                        style = ProExpenseTheme.typography.caption,
+                        color = colors.onSurfaceMuted,
+                    )
                 }
                 AiActions(status, checking, actions, onRemove = { confirmRemove = true })
             }
@@ -138,18 +152,37 @@ private fun AiStatusCard(status: AiModelStatus) {
             AiModelStatus.Unsupported -> stringResource(R.string.ai_status_unsupported) to colors.onSurfaceMuted
             is AiModelStatus.NotDownloaded ->
                 stringResource(R.string.ai_status_not_downloaded, sizeLabel(status.sizeBytes)) to colors.onSurfaceMuted
-            is AiModelStatus.Waiting -> stringResource(R.string.ai_status_waiting, sizeLabel(status.sizeBytes)) to colors.warning
+            is AiModelStatus.Waiting ->
+                stringResource(
+                    R.string.ai_status_waiting,
+                    sizeLabel(status.sizeBytes),
+                ) to colors.warning
             is AiModelStatus.Downloading ->
-                stringResource(R.string.ai_status_downloading, megabytes(status.doneBytes).toString(), sizeLabel(status.totalBytes)) to
+                stringResource(
+                    R.string.ai_status_downloading,
+                    megabytes(status.doneBytes).toString(),
+                    sizeLabel(status.totalBytes),
+                ) to
                     colors.onSurfaceMuted
             is AiModelStatus.Stopped ->
-                stringResource(R.string.ai_status_stopped, megabytes(status.doneBytes).toString(), sizeLabel(status.totalBytes)) to
+                stringResource(
+                    R.string.ai_status_stopped,
+                    megabytes(status.doneBytes).toString(),
+                    sizeLabel(status.totalBytes),
+                ) to
                     colors.danger
             is AiModelStatus.Ready ->
-                stringResource(R.string.ai_status_ready, status.installed.version, sizeLabel(status.installed.sizeBytes)) to colors.success
+                stringResource(
+                    R.string.ai_status_ready,
+                    status.installed.version,
+                    sizeLabel(status.installed.sizeBytes),
+                ) to colors.success
         }
     ProCard {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space14)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space14),
+        ) {
             Box(
                 modifier =
                     Modifier
@@ -161,7 +194,11 @@ private fun AiStatusCard(status: AiModelStatus) {
                 ProIcon(ProIconGlyph.Sparkle, contentDescription = null, tint = colors.primary)
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.ai_feature_name), style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
+                Text(
+                    stringResource(R.string.ai_feature_name),
+                    style = ProExpenseTheme.typography.bodySemiBold,
+                    color = colors.onSurface,
+                )
                 Text(line, style = ProExpenseTheme.typography.caption, color = tint)
             }
         }
@@ -207,11 +244,22 @@ private fun AiProgress(status: AiModelStatus) {
 private fun AiBanner(status: AiModelStatus) {
     when {
         status is AiModelStatus.Stopped ->
-            ProAlertBanner(stringResource(R.string.ai_stopped_banner), ProAlertTone.Danger, actionLabel = null, onAction = {})
+            ProAlertBanner(
+                stringResource(R.string.ai_stopped_banner),
+                ProAlertTone.Danger,
+                actionLabel = null,
+                onAction = {},
+            )
         status is AiModelStatus.Ready && status.update != null -> {
             val update = status.update
             ProAlertBanner(
-                message = stringResource(R.string.ai_update_banner, update.version, sizeLabel(update.sizeBytes), update.whatChanged),
+                message =
+                    stringResource(
+                        R.string.ai_update_banner,
+                        update.version,
+                        sizeLabel(update.sizeBytes),
+                        update.whatChanged,
+                    ),
                 tone = ProAlertTone.Warning,
                 actionLabel = null,
                 onAction = {},
@@ -238,7 +286,11 @@ private fun AiSettingsCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space12),
             ) {
-                FactText(stringResource(R.string.ai_wifi_only), stringResource(R.string.ai_wifi_only_hint), Modifier.weight(1f))
+                FactText(
+                    stringResource(R.string.ai_wifi_only),
+                    stringResource(R.string.ai_wifi_only_hint),
+                    Modifier.weight(1f),
+                )
                 ProSwitch(checked = wifiOnly)
             }
             HorizontalDivider(color = colors.lineSoft)
@@ -300,7 +352,11 @@ private fun AiActions(
                     fillMaxWidth = true,
                 )
             is AiModelStatus.Stopped ->
-                ProButton(text = stringResource(R.string.ai_try_again), onClick = actions.onDownload, fillMaxWidth = true)
+                ProButton(
+                    text = stringResource(R.string.ai_try_again),
+                    onClick = actions.onDownload,
+                    fillMaxWidth = true,
+                )
             is AiModelStatus.Ready -> ReadyActions(status, checking, actions, onRemove)
             AiModelStatus.Unsupported -> Unit
         }
@@ -380,14 +436,28 @@ private fun AiPreview(
     status: AiModelStatus,
     dark: Boolean = false,
 ) {
-    ProExpenseTheme(darkTheme = dark) { OnDeviceAiScreen(status = status, wifiOnly = true, actions = OnDeviceAiActions()) }
+    ProExpenseTheme(darkTheme = dark) {
+        OnDeviceAiScreen(
+            status = status,
+            wifiOnly = true,
+            actions = OnDeviceAiActions(),
+        )
+    }
 }
 
-@Preview(name = "On-device AI — not downloaded", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — not downloaded",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiNotDownloadedPreview() = AiPreview(AiModelStatus.NotDownloaded(48L * 1024 * 1024))
 
-@Preview(name = "On-device AI — downloading", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — downloading",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiDownloadingPreview() = AiPreview(AiModelStatus.Downloading(22L * 1024 * 1024, 48L * 1024 * 1024, null))
 
@@ -399,7 +469,11 @@ private fun AiDownloadingPreview() = AiPreview(AiModelStatus.Downloading(22L * 1
 @Composable
 private fun AiWaitingPreview() = AiPreview(AiModelStatus.Waiting(48L * 1024 * 1024, null))
 
-@Preview(name = "On-device AI — ready", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — ready",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiReadyPreview() = AiPreview(AiModelStatus.Ready(previewInstalled))
 
@@ -411,10 +485,18 @@ private fun AiReadyPreview() = AiPreview(AiModelStatus.Ready(previewInstalled))
 @Composable
 private fun AiUpdatePreview() = AiPreview(AiModelStatus.Ready(previewInstalled, previewUpdate), dark = true)
 
-@Preview(name = "On-device AI — stopped", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — stopped",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiStoppedPreview() = AiPreview(AiModelStatus.Stopped(22L * 1024 * 1024, 48L * 1024 * 1024, null))
 
-@Preview(name = "On-device AI — not available", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "On-device AI — not available",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun AiUnsupportedPreview() = AiPreview(AiModelStatus.Unsupported)

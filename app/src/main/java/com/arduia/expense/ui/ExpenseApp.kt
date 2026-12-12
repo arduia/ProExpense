@@ -182,7 +182,7 @@ fun ExpenseApp(
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
     var sharedCostSplitPrefill by remember { mutableStateOf<SplitPrefill?>(null) }
     // REQ-PRD-1 R6/R8: the Voice or Scan receipt sheet over Home; null when closed.
-    var captureMode by remember { mutableStateOf<CaptureMode?>(null) }
+    var captureMode by rememberSaveable { mutableStateOf<CaptureMode?>(null) }
     val aiModelStatus = rememberAiModelStatus()
     // TD-UI-2: tabs are the root entry; every full-screen flow is a route pushed above them.
     val shellStack = rememberShellBackStack()
@@ -660,15 +660,16 @@ fun ExpenseApp(
     // REQ-PRD-1 R10/R24: a widget tap starts its capture only once the shell is unlocked and the model
     // status is known; a removed model opens On-device AI instead.
     LaunchedEffect(pendingCapture, gate, aiModelStatus) {
-        val requested = pendingCapture ?: return@LaunchedEffect
-        val status = aiModelStatus ?: return@LaunchedEffect
-        if (!gate.allowsHomeOverlays()) return@LaunchedEffect
-        onTabSelected(HomeNavTab.Home)
-        when (widgetLaunchTarget(status)) {
-            WidgetLaunchTarget.Capture -> captureMode = requested
-            WidgetLaunchTarget.OnDeviceAi -> shellStack.open(ShellRoute.OnDeviceAi)
+        val requested = pendingCapture
+        val status = aiModelStatus
+        if (requested != null && status != null && gate.allowsHomeOverlays()) {
+            onTabSelected(HomeNavTab.Home)
+            when (widgetLaunchTarget(status)) {
+                WidgetLaunchTarget.Capture -> captureMode = requested
+                WidgetLaunchTarget.OnDeviceAi -> shellStack.open(ShellRoute.OnDeviceAi)
+            }
+            onCaptureHandled()
         }
-        onCaptureHandled()
     }
     LaunchedEffect(aiModelStatus) { CaptureWidget.offerIfReady(context, aiModelStatus) }
 
@@ -1109,7 +1110,11 @@ fun ExpenseApp(
                         onSplit = { prefill ->
                             captureMode = null
                             sharedCostSplitPrefill =
-                                SplitPrefill(CaptureSession.rawAmount(prefill.totalCents), prefill.people, prefill.title)
+                                SplitPrefill(
+                                    rawTotal = CaptureSession.rawAmount(prefill.totalCents),
+                                    peopleCount = prefill.people,
+                                    note = prefill.title,
+                                )
                             shellStack.open(ShellRoute.SharedCosts)
                         },
                         onModelMissing = {

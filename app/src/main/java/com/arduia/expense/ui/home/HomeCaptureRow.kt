@@ -75,7 +75,12 @@ fun HomeCaptureRow(
                     Modifier.weight(1f).fillMaxHeight().testTag("home_capture_scan"),
                 )
             }
-        CaptureAvailability.TurnOn -> TurnOnTile(sizeLabel(state.modelSizeBytes), onTurnOn, modifier.testTag("home_capture_turn_on"))
+        CaptureAvailability.TurnOn ->
+            TurnOnTile(
+                sizeLabel(state.modelSizeBytes),
+                onTurnOn,
+                modifier.testTag("home_capture_turn_on"),
+            )
     }
 }
 
@@ -110,7 +115,12 @@ private fun CaptureTile(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProIcon(glyph, contentDescription = null, tint = colors.primaryText)
-        Text(label, style = ProExpenseTheme.typography.bodySemiBold, color = colors.primaryText, textAlign = TextAlign.Center)
+        Text(
+            label,
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.primaryText,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -160,8 +170,18 @@ private fun CaptureRowPreviewHost(
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
         ProExpenseTheme(darkTheme = dark) {
-            Column(modifier = Modifier.background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.screenPadding)) {
-                HomeCaptureRow(HomeCaptureRowState(availability, 48L * 1024 * 1024), onVoice = {}, onScan = {}, onTurnOn = {})
+            Column(
+                modifier =
+                    Modifier
+                        .background(ProExpenseTheme.colors.paper)
+                        .padding(ProExpenseTheme.dimensions.screenPadding),
+            ) {
+                HomeCaptureRow(
+                    HomeCaptureRowState(availability, 48L * 1024 * 1024),
+                    onVoice = {},
+                    onScan = {},
+                    onTurnOn = {},
+                )
             }
         }
     }
