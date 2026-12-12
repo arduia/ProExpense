@@ -1,7 +1,7 @@
 # TD-PRD-1 — Private, fast capture and money with people
 
 > **Service:** product-wide (`core:domain`, `core:data`, `core:storage`, `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:notifications`, `feature:importexport`, `feature:sync`, `app`) · **Requirements:** REQ-PRD-1 R1–R28 (with R3a, R9a) · **Screens:** Home (03), Journal detail (06), Event detail (08), More (13), new People (18), On-device AI (19), Voice and receipt capture (20), widget (21)
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Approved (stage 3, REQ-PRD-1 pipeline run)  *(→ ✅ Implemented)*
 
 ## Scope
 
@@ -146,7 +146,7 @@ closed, end-revealed) instead of `SwipeToDismissBox`, which only dismisses. Deli
 - **Platform seams and iOS:** none new in phase A (pure Kotlin + SQLDelight); phase B adds
   `expect`/`actual` seams for the speech and OCR engines (iOS actuals `TODO()` per the iOS plan).
 - **Errors and edge handling:** repository failures keep the previous Due list and log a non-personal
-  error; a rule whose source record was deleted keeps working (fields are copied into the rule); amount
+  error; deleting the source record stops its rule in the same transaction (stage 4 decision D9; the delete dialog says so); amount
   limit 999,999,999.99 enforced by `Money`; Delete failure shows the existing error toast and keeps the
   row.
 - **Security and privacy:** no network, no new permission in phase A; repeat rules live in the

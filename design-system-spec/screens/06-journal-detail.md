@@ -207,7 +207,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 ---
 
-## REQ-PRD-1 additions (draft — stage 2)
+## REQ-PRD-1 additions — Repeats (phase A final)
 
 | State | Condition | Requirement |
 |-------|-----------|-------------|
@@ -216,3 +216,21 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 - Monthly falls on the same day each month, or the last day of a shorter month; nothing is added until
   the user taps **Log** on the Due card (R4).
+
+![Repeats row](../screenshots/screens/prd/detail-repeats-light.png) ![Repeats sheet annotated](../screenshots/screens/prd/detail-repeats-sheet-annotated.png)
+
+Stress: at 200% font the sheet scrolls and **Stop repeating** stays reachable; long notes wrap in the header (max 2 lines).
+
+### Annotations (REQ-PRD-1 phase A)
+
+#### ❽ Repeats choice
+- **Requirement:** R4
+- Shown on expense entries only (not income). Choosing Monthly or Yearly saves at once and shows the next date; the first due date is the next occurrence after the entry's own date (an entry on Dec 1 → Jan 1).
+- Monthly on the 29th–31st falls on the last day of shorter months; Yearly on Feb 29 falls on Feb 28 in other years.
+- Choosing Off is the same as **Stop repeating**.
+
+#### ❾ Stop repeating
+- **Requirement:** R4
+- Stops the rule: it leaves Due at once; entries already logged stay. Back closes the sheet first, then the detail.
+- Deleting an entry that repeats stops its repeat too; the delete dialog says so ("Its monthly repeat stops too."), so no bill is left in Due without an entry to manage it from.
+

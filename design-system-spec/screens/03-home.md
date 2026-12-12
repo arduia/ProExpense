@@ -417,11 +417,11 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 ---
 
-## REQ-PRD-1 additions (draft — stage 2)
+## REQ-PRD-1 additions — capture core (phase A final; capture row and People card: phases B, C)
 
-> Draft from the REQ-PRD-1 pipeline run; mockup images are promoted to `../screenshots/screens/prd/` at
-> stage 4 with the stress variants and `## Annotations`. Design source: the BRN-PRD-1 design set
-> (named by title in REQ-PRD-1).
+> From the REQ-PRD-1 pipeline run (TD-PRD-1). Images: `../screenshots/screens/prd/` (`<state>-light|dark.png`,
+> stress `<state>-font130|font200|compact|landscape|long.png`, `<state>-annotated.png`). The capture row and
+> People card are approved designs built in phases B and C; their stress pass runs in those runs.
 
 **Placement (top to bottom):** header → budget banner (80%: warning, 100%+: "used up", R21) → budget ring → **capture row** → **Due card** → week card → active event → **People card** →
 quick access → Recent. Existing REQ-HOME-2 sections are unchanged.
@@ -453,3 +453,60 @@ quick access → Recent. Existing REQ-HOME-2 sections are unchanged.
   TalkBack custom action (R3a, C10b). Swipe is Home-only; Journal rows stay tap-only.
 - People card: up to 3 people sorted by their oldest open item, then **See all**; old-loan nudge on a row (R13, R18).
 - While locked, none of the new cards or banners show (R24).
+
+![Home full](../screenshots/screens/prd/home-full-light.png) ![annotated](../screenshots/screens/prd/home-full-annotated.png)
+![Due swipe skip](../screenshots/screens/prd/due-swipe-skip-annotated.png) ![Recent swipe left](../screenshots/screens/prd/recent-swipe-left-annotated.png)
+
+### Stress behaviour (phase A)
+
+| Variant | Result | Rule |
+|---------|--------|------|
+| 130% / 200% font | Home scrolls (lazy list); banner text wraps over several lines | Banner: at ≥ 130% font the **View** action moves under the message instead of squeezing it |
+| 200% font, delete dialog | Long entry names make the title tall | Dialog title is the entry note capped at 2 lines with ellipsis; the body scrolls; Cancel/Delete stay visible |
+| Compact 360×640 | Due card and Recent stay readable; nothing clipped (list scrolls) | — |
+| Landscape 844×390 | Same single column, scrolls | — |
+| Longest content (999,999,999.99, long notes) | Amount never truncates; the name wraps | Due and Recent row titles: max 2 lines, ellipsis; amount keeps its full width |
+| Revealed row | Actions cover the row's trailing side; the name may be clipped while open | Expected while open; closing restores it |
+
+### Annotations (REQ-PRD-1 phase A)
+
+Numbers match the markers on `home-full-annotated.png`, `due-swipe-skip-annotated.png` and
+`recent-swipe-left-annotated.png`.
+
+#### ❶ Budget banner
+- **Requirement:** R21 · TD `BudgetAlert`
+- When the month's spend is < 80% of the budget, or no budget is set → no banner.
+- When 80–99% → warning banner "You've used n% of this month's budget"; at ≥ 100% → danger banner "This month's budget is used up: $spent of $budget".
+- **View** opens Monthly budget. The banner never shows before the budget data has loaded.
+
+#### ❷ Due card
+- **Requirement:** R4, R5
+- When repeat rules have loaded and none is due by the end of today → the card is not drawn (no empty frame). While loading → not drawn either; nothing else on Home moves when it appears.
+- Rows: oldest due date first; an overdue date shows "overdue · Nov 1" in the danger colour; at most 3 rows, then **Show all (n)** expands the full list in place.
+- **Log** → Add expense prefilled with the rule's amount, currency, category, note and the due date. After save, the item leaves Due and the next date is counted from the due date (a bill 2 months late shows its next missed month).
+- Deleting the entry a repeat was set on stops that repeat (the dialog says so); logged copies are ordinary entries.
+
+#### ❸ Due card count
+- **Requirement:** R5
+- Header count uses plurals ("1 bill", "2 bills") and counts all due items, not only the visible 3.
+
+#### ❹ Skip this time
+- **Requirement:** R4 · TD Q4, Q5
+- Swipe left on a Due row reveals **Skip this time**; tapping it removes the row at once (others stay) and shows a snackbar "Rent skipped for Dec 1" with **Undo** for 4 s. Undo puts the item back in date order. The card disappears only when no item remains.
+- TalkBack: custom action "Skip this time" on the row.
+
+#### ❺ Due row gestures
+- **Requirement:** R3a
+- Swiping right on a Due row does nothing (only left reveals). A partial drag below the threshold snaps back. Only one row (Due or Recent) is open at a time.
+
+#### ❻ Recent swipe actions
+- **Requirement:** R3, R3a · C10a, C10b
+- Right → **Log again**: Add expense with a copy dated now; the original is unchanged.
+- Left → **Edit** (existing edit screen) and **Delete** → confirm dialog "Delete "<note>"?"; the row is removed only after the delete has finished; a failure keeps the row and shows the error toast. No undo after confirming.
+- TalkBack custom actions: Log again, Edit, Delete. A tap still opens the detail; a vertical scroll never opens a row.
+
+#### ❼ Open row and back
+- **Requirement:** R3a · navigation
+- System back closes an open row first; the next back follows the root rule (exit). Scrolling the list or tapping elsewhere closes it. Rotation and process death close it (not saved).
+- While the PIN lock shows, none of the new cards, banners or dialogs draw above it (R24).
+
