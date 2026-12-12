@@ -109,6 +109,7 @@ fun MoreFlow(
     onDebtClick: () -> Unit,
     onSharedClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onPeopleClick: () -> Unit = {},
     onPinClick: () -> Unit = {},
     pinConfigured: Boolean? = null,
     initialDisplayName: String? = null,
@@ -420,6 +421,7 @@ fun MoreFlow(
                             when (id) {
                                 "debt" -> onDebtClick()
                                 "shared" -> onSharedClick()
+                                "people" -> onPeopleClick()
                                 "reports" -> step = MoreStep.Reports
                                 "categories" -> step = MoreStep.Categories
                             }

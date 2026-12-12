@@ -133,4 +133,6 @@
     <string name="widget_name">အမြန်မှတ်ရန်</string>
     <string name="widget_description">ပင်မစခရင်မှ အသံနှင့် ဘောက်ချာစကင်။ ငွေပမာဏ မပြပါ။</string>
     <string name="widget_no_amounts">ငွေပမာဏ မပြပါ</string>
+    <string name="home_people_title">လူများ</string>
+    <string name="home_people_see_all">အားလုံးကြည့်ရန်</string>
 </resources>

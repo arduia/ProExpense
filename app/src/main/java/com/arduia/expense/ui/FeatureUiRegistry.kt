@@ -8,6 +8,8 @@ import com.arduia.expense.feature.currency.entry.CurrencyFeatureEntry
 import com.arduia.expense.feature.currency.entry.CurrencyFeatureUi
 import com.arduia.expense.feature.debt.entry.DebtFeatureEntry
 import com.arduia.expense.feature.debt.entry.DebtFeatureUi
+import com.arduia.expense.feature.debt.entry.PeopleFeatureEntry
+import com.arduia.expense.feature.debt.entry.PeopleFeatureUi
 import com.arduia.expense.feature.eventbudget.entry.EventBudgetFeatureEntry
 import com.arduia.expense.feature.eventbudget.entry.EventBudgetFeatureUi
 import com.arduia.expense.feature.history.entry.HistoryFeatureEntry
@@ -34,6 +36,7 @@ data class FeatureUiRegistry(
     val importExport: ImportExportFeatureEntry = ImportExportFeatureUi,
     val sync: SyncFeatureEntry = SyncFeatureUi,
     val debt: DebtFeatureEntry = DebtFeatureUi,
+    val people: PeopleFeatureEntry = PeopleFeatureUi,
     val eventBudget: EventBudgetFeatureEntry = EventBudgetFeatureUi,
     val reports: ReportsFeatureEntry = ReportsFeatureUi,
     val categories: CategoriesFeatureEntry = CategoriesFeatureUi,

@@ -230,4 +230,6 @@
     <string name="widget_name">快速记录</string>
     <string name="widget_description">在主屏幕使用语音和扫描收据。不显示金额。</string>
     <string name="widget_no_amounts">不显示金额</string>
+    <string name="home_people_title">人员</string>
+    <string name="home_people_see_all">查看全部</string>
 </resources>

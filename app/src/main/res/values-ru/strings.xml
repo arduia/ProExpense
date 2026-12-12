@@ -242,4 +242,6 @@
     <string name="widget_name">Быстрая запись</string>
     <string name="widget_description">Голос и скан чека с главного экрана. Суммы не показываются.</string>
     <string name="widget_no_amounts">Суммы не показываются</string>
+    <string name="home_people_title">Люди</string>
+    <string name="home_people_see_all">Показать все</string>
 </resources>

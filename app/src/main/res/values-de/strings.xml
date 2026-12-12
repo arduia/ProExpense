@@ -234,4 +234,6 @@
     <string name="widget_name">Schnellerfassung</string>
     <string name="widget_description">Sprache und Beleg scannen vom Startbildschirm. Keine Beträge sichtbar.</string>
     <string name="widget_no_amounts">Keine Beträge sichtbar</string>
+    <string name="home_people_title">Personen</string>
+    <string name="home_people_see_all">Alle anzeigen</string>
 </resources>

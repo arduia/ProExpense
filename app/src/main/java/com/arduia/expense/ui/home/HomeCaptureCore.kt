@@ -88,6 +88,8 @@ class HomeCaptureActions(
     val onVoice: () -> Unit = {},
     val onScan: () -> Unit = {},
     val onTurnOnCapture: () -> Unit = {},
+    val onPersonClick: (key: String, currencyCode: String) -> Unit = { _, _ -> },
+    val onSeeAllPeople: () -> Unit = {},
 )
 
 @Composable

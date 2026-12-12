@@ -45,6 +45,7 @@ val previewMoreHub =
                 MoreFeatureRowUi("reports", ProIconGlyph.FeatReports, "Reports"),
                 MoreFeatureRowUi("debt", ProIconGlyph.FeatDebt, "Debt Tracker"),
                 MoreFeatureRowUi("shared", ProIconGlyph.FeatSplit, "Shared Costs"),
+                MoreFeatureRowUi("people", ProIconGlyph.People, "People"),
                 MoreFeatureRowUi("categories", ProIconGlyph.CatDefault, "Category List"),
             ),
         settings =

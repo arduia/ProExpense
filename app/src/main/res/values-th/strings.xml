@@ -133,4 +133,6 @@
     <string name="widget_name">บันทึกด่วน</string>
     <string name="widget_description">เสียงและสแกนใบเสร็จจากหน้าจอหลัก ไม่แสดงจำนวนเงิน</string>
     <string name="widget_no_amounts">ไม่แสดงจำนวนเงิน</string>
+    <string name="home_people_title">ผู้คน</string>
+    <string name="home_people_see_all">ดูทั้งหมด</string>
 </resources>

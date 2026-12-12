@@ -51,6 +51,10 @@ import com.arduia.expense.domain.tagLabel
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
+import com.arduia.expense.feature.debt.ObservePeopleUseCase
+import com.arduia.expense.feature.debt.PeopleModel
+import com.arduia.expense.feature.debt.PeopleRow
+import com.arduia.expense.feature.debt.PeopleTab
 import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
@@ -106,6 +110,7 @@ import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
+import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.previewHomeEmpty
 import com.arduia.expense.ui.shell.ShellGate
@@ -144,6 +149,7 @@ fun ExpenseApp(
     eventRepository: EventRepository = koinInject(),
     debtRepository: DebtRepository = koinInject(),
     sharedCostRepository: SharedCostRepository = koinInject(),
+    observePeople: ObservePeopleUseCase = koinInject(),
     pinAuthRepository: PinAuthRepository = koinInject(),
     currencyRepository: CurrencyRepository = koinInject(),
     budgetRepository: BudgetRepository = koinInject(),
@@ -180,6 +186,7 @@ fun ExpenseApp(
     // Set by Home's Split quick-access tile so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
+    var peopleInitialKey by rememberSaveable { mutableStateOf<String?>(null) }
     var sharedCostSplitPrefill by remember { mutableStateOf<SplitPrefill?>(null) }
     // REQ-PRD-1 R6/R8: the Voice or Scan receipt sheet over Home; null when closed.
     var captureMode by rememberSaveable { mutableStateOf<CaptureMode?>(null) }
@@ -216,6 +223,7 @@ fun ExpenseApp(
     val homeDeleteTarget by homeCapture.deleteTarget.collectAsState()
     val homeOutcome by homeCapture.outcome.collectAsState()
     val homeSwipeGroup = rememberProSwipeGroupState()
+    val peopleData by remember(observePeople) { observePeople() }.collectAsState(initial = null)
     val journalRepeatBridge = rememberJournalRepeatBridge()
     var quickLogPrefill by remember { mutableStateOf<ExpenseEntryState?>(null) }
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
@@ -510,6 +518,13 @@ fun ExpenseApp(
 
     val nowMillis = System.currentTimeMillis()
     val homeDueItems = homeDueRaw?.map { it.toHomeDueItem(categoryNames, nowMillis) }
+    val homePeople =
+        peopleData?.let { data ->
+            PeopleModel
+                .rows(data.ledger, PeopleTab.OPEN, nowMillis)
+                .take(HOME_PEOPLE_CARD_ROWS)
+                .map { it.toHomePersonItem(context) }
+        }
     val homeBudgetAlert =
         homeBudgetAlertState(
             spentCents = monthExpenseCents(records, Calendar.getInstance()),
@@ -553,6 +568,14 @@ fun ExpenseApp(
             onVoice = { captureMode = CaptureMode.Voice },
             onScan = { captureMode = CaptureMode.Scan },
             onTurnOnCapture = { shellStack.open(ShellRoute.OnDeviceAi) },
+            onPersonClick = { key, _ ->
+                peopleInitialKey = key
+                shellStack.open(ShellRoute.People)
+            },
+            onSeeAllPeople = {
+                peopleInitialKey = null
+                shellStack.open(ShellRoute.People)
+            },
         )
     val homeCaptureRow = HomeCaptureRowState(captureAvailability(aiModelStatus), aiModelStatus?.modelSizeBytes() ?: 0)
     val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
@@ -599,6 +622,7 @@ fun ExpenseApp(
                 override fun closeOverlays() {
                     shellStack.close(ShellRoute.Reports)
                     shellStack.close(ShellRoute.Debt)
+                    shellStack.close(ShellRoute.People)
                     shellStack.close(ShellRoute.SharedCosts)
                     shellStack.close(ShellRoute.Categories)
                 }
@@ -819,6 +843,10 @@ fun ExpenseApp(
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
                                                 onDebtClick = { shellStack.open(ShellRoute.Debt) },
                                                 onSharedClick = { shellStack.open(ShellRoute.SharedCosts) },
+                                                onPeopleClick = {
+                                                    peopleInitialKey = null
+                                                    shellStack.open(ShellRoute.People)
+                                                },
                                                 onPinClick = { shellStack.open(ShellRoute.PinSetup) },
                                                 pinConfigured = pinConfigured,
                                                 initialDisplayName = userName.ifBlank { null },
@@ -838,6 +866,7 @@ fun ExpenseApp(
                                                         budgetInviteDismissed = budgetInviteDismissed,
                                                         dueItems = homeDueItems,
                                                         budgetAlert = homeBudgetAlert,
+                                                        people = homePeople,
                                                     ),
                                                 captureActions = homeCaptureActions,
                                                 swipeGroup = homeSwipeGroup,
@@ -982,6 +1011,28 @@ fun ExpenseApp(
                                             debtDeepLinkOrigin = null
                                         }
                                     },
+                            )
+                        ShellRoute.People ->
+                            features.people.PeopleOverlay(
+                                onDismiss = {
+                                    shellStack.close(ShellRoute.People)
+                                    peopleInitialKey = null
+                                },
+                                onSplitBill = {
+                                    shellStack.close(ShellRoute.People)
+                                    peopleInitialKey = null
+                                    sharedCostStartAtNewSplit = true
+                                    shellStack.open(ShellRoute.SharedCosts)
+                                },
+                                onRecordLoan = {
+                                    shellStack.close(ShellRoute.People)
+                                    peopleInitialKey = null
+                                    shellStack.open(ShellRoute.Debt)
+                                },
+                                homeCurrencySymbol = homeSymbol,
+                                homeCurrencyCode = homeCurrencyCode,
+                                initialPersonKey = peopleInitialKey,
+                                eventNames = events.associate { it.id.value to it.name },
                             )
                         ShellRoute.PinSetup ->
                             features.auth.PinSetupFlow(
@@ -1324,4 +1375,26 @@ private fun buildDateLabel(): String {
 private fun buildMonthLabel(): String {
     val calendar = Calendar.getInstance()
     return SimpleDateFormat("MMM", Locale.US).format(calendar.time).uppercase()
+}
+
+private const val HOME_PEOPLE_CARD_ROWS = 3
+
+/** REQ-PRD-1 R13: a person as Home's People card shows them. */
+private fun PeopleRow.toHomePersonItem(context: android.content.Context): HomePersonItem {
+    val amount = AmountInput.formatMoney(balance.net.amount.valueInCents, currencySymbol(balance.currency.code))
+    return HomePersonItem(
+        key = balance.personKey,
+        currencyCode = balance.currency.code,
+        name = balance.displayName,
+        amountText =
+            context.getString(
+                if (balance.isOwedToYou) {
+                    com.arduia.expense.feature.debt.R.string.people_owes_you
+                } else {
+                    com.arduia.expense.feature.debt.R.string.people_you_owe_amount
+                },
+                amount,
+            ),
+        owedToYou = balance.isOwedToYou,
+    )
 }

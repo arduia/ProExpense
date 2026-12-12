@@ -174,6 +174,16 @@ fun HomeScreenContent(
                         )
                     }
                 },
+            peopleSlot =
+                state.people?.takeIf { it.isNotEmpty() && !state.isLoading }?.let { people ->
+                    {
+                        HomePeopleCard(
+                            people = people,
+                            onPersonClick = { captureActions?.onPersonClick?.invoke(it.key, it.currencyCode) },
+                            onSeeAll = { captureActions?.onSeeAllPeople?.invoke() },
+                        )
+                    }
+                },
             weekSlot =
                 if (week != null && !state.isEmpty && !state.isLoading) {
                     {
@@ -282,6 +292,7 @@ private fun HomeHeaderContent(
     modifier: Modifier = Modifier,
     alertSlot: (@Composable () -> Unit)? = null,
     dueSlot: (@Composable () -> Unit)? = null,
+    peopleSlot: (@Composable () -> Unit)? = null,
     captureSlot: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -349,6 +360,8 @@ private fun HomeHeaderContent(
         captureSlot?.invoke()
 
         dueSlot?.invoke()
+
+        peopleSlot?.invoke()
 
         weekSlot?.invoke()
 

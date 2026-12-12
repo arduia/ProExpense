@@ -22,6 +22,8 @@ sealed class ShellRoute(
 
     data object Debt : ShellRoute("debt")
 
+    data object People : ShellRoute("people")
+
     data object PinSetup : ShellRoute("pin-setup")
 
     data object Reports : ShellRoute("reports")
@@ -42,6 +44,7 @@ sealed class ShellRoute(
                 Categories,
                 SharedCosts,
                 Debt,
+                People,
                 PinSetup,
                 Reports,
                 HomeBudget,
