@@ -16,3 +16,6 @@
 | [US-LOG-6](US-LOG-6.md) | Avoid runaway notes | 🟡 Should |
 | [US-LOG-7](US-LOG-7.md) | Never lose a half-typed entry | 🟡 Should |
 | [US-LOG-8](US-LOG-8.md) | Reserve a wallet identifier on each expense for future multi-wallet support | 🔵 Phase 2 |
+| [US-LOG-9](US-LOG-9.md) | Log an expense by voice, on the phone only | 🟡 Should |
+| [US-LOG-10](US-LOG-10.md) | Scan a receipt into a draft | 🟡 Should |
+| [US-LOG-11](US-LOG-11.md) | Download the On-device AI model myself | 🟡 Should |

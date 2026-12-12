@@ -510,3 +510,10 @@ Numbers match the markers on `home-full-annotated.png`, `due-swipe-skip-annotate
 - System back closes an open row first; the next back follows the root rule (exit). Scrolling the list or tapping elsewhere closes it. Rotation and process death close it (not saved).
 - While the PIN lock shows, none of the new cards, banners or dialogs draw above it (R24).
 
+### Capture row — phase B annotations
+
+![Turn on Voice & Scan, annotated](../screenshots/screens/prd/home-capture-annotated.png)
+
+| # | Component | Edge case / concern | What happens | Requirement |
+|---|-----------|---------------------|--------------|-------------|
+| ❶ | Capture row | availability not yet known; large text | the row renders only once availability is known (no flash of **Turn on** before **Voice / Scan receipt**); three states: Voice + Scan receipt (ready), one **Turn on Voice & Scan** button with the size (supported, not downloaded; opens On-device AI, back returns Home), nothing (unsupported); at ≥ 130% text the size moves under the label | R9, R9a, R25, C4, C4a, C28 |
