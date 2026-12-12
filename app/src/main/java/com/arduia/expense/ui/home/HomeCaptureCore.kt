@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,9 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /** Rows the Due card shows before **Show all (n)** (REQ-PRD-1 R5). */
 internal const val HOME_DUE_VISIBLE_ROWS = 3
+
+/** Large text moves a Due row's amount under its meta so the due date is never cut off. */
+private const val DUE_ROW_STACK_FONT_SCALE = 1.3f
 
 /** One repeat rule that is due by the end of today (REQ-PRD-1 R4, R5). */
 data class HomeDueItem(
@@ -187,6 +191,7 @@ private fun HomeDueRow(
             else -> stringResource(R.string.home_due_meta, repeats, item.dueDateLabel)
         }
     val logDescription = stringResource(R.string.home_due_log_a11y, item.title)
+    val stackAmount = LocalDensity.current.fontScale >= DUE_ROW_STACK_FONT_SCALE
     Row(
         modifier =
             Modifier
@@ -222,8 +227,13 @@ private fun HomeDueRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (stackAmount) {
+                Text(text = item.amount, style = typography.listAmount, color = colors.onSurface, maxLines = 1)
+            }
         }
-        Text(text = item.amount, style = typography.listAmount, color = colors.onSurface, maxLines = 1)
+        if (!stackAmount) {
+            Text(text = item.amount, style = typography.listAmount, color = colors.onSurface, maxLines = 1)
+        }
         ProTextAction(
             text = stringResource(R.string.home_due_log),
             onClick = onLog,

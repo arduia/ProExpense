@@ -1,8 +1,10 @@
 package com.arduia.expense.ui.preview
 
+import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.home.HomeBudgetAlertState
 import com.arduia.expense.ui.home.HomeDueItem
+import com.arduia.expense.ui.home.previewDueItems
 
 data class HomeTransactionItem(
     val id: String = "",
@@ -472,4 +474,20 @@ val previewHomeEvent =
                 isOverBudget = false,
             ),
         dayGroups = previewHomeCasual.dayGroups,
+    )
+
+/** REQ-PRD-1 phase A: Home with two bills due, the 80% banner and swipeable Recent rows. */
+val previewHomeCapture =
+    previewHomeBudget.copy(
+        pace = previewHomePace.copy(percentUsed = 85, ringFraction = 0.85f, spentLabel = "$110.50", leftLabel = "$19.50"),
+        dueItems = previewDueItems.drop(1).take(2),
+        budgetAlert = HomeBudgetAlertState(BudgetAlert.WARNING, 85, "$110.50", "$130.00"),
+    )
+
+/** REQ-PRD-1 R21/R5: budget used up, five bills due (three shown, then Show all), one overdue. */
+val previewHomeCaptureUsedUp =
+    previewHomeCapture.copy(
+        pace = previewHomeOverBudgetPace,
+        dueItems = previewDueItems,
+        budgetAlert = HomeBudgetAlertState(BudgetAlert.USED_UP, 108, "$80.90", "$75.00"),
     )

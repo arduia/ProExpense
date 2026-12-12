@@ -11,9 +11,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProSwipeGroupState
+import com.arduia.expense.ui.design.ProSwipeRowValue
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.preview.HomeUiState
+import com.arduia.expense.ui.preview.previewHomeCapture
+import com.arduia.expense.ui.preview.previewHomeCaptureUsedUp
 import com.arduia.expense.ui.preview.previewHomeCasual
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -102,6 +105,64 @@ private fun HomeShellCasualPreview() {
             selectedTab = HomeNavTab.Home,
             onTabSelected = {},
             onAddClick = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Home shell — due bills + budget warning",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun HomeShellCapturePreview() {
+    ProExpenseTheme {
+        HomeShell(
+            state = previewHomeCapture,
+            selectedTab = HomeNavTab.Home,
+            onTabSelected = {},
+            onAddClick = {},
+            captureActions = HomeCaptureActions(),
+        )
+    }
+}
+
+@Preview(
+    name = "Home shell — budget used up, five due",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun HomeShellCaptureUsedUpPreview() {
+    ProExpenseTheme {
+        HomeShell(
+            state = previewHomeCaptureUsedUp,
+            selectedTab = HomeNavTab.Home,
+            onTabSelected = {},
+            onAddClick = {},
+            captureActions = HomeCaptureActions(),
+        )
+    }
+}
+
+@Preview(
+    name = "Home shell — Recent row swiped left",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun HomeShellRowRevealedPreview() {
+    ProExpenseTheme {
+        HomeShell(
+            state = previewHomeCapture,
+            selectedTab = HomeNavTab.Home,
+            onTabSelected = {},
+            onAddClick = {},
+            captureActions = HomeCaptureActions(),
+            swipeGroup = ProSwipeGroupState("record:w1", ProSwipeRowValue.EndRevealed),
         )
     }
 }

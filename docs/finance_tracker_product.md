@@ -13,6 +13,17 @@
 - **Accessible to everyone** — not just finance-savvy users
 - **Global-ready** — multi-currency support for users worldwide
 
+**Product core (REQ-PRD-1)** — every feature must keep all five:
+
+1. **Free first, freemium later** — launches fully free; owning and protecting your data (PIN,
+   export, import, own-storage sync, reminders) stays free forever; no ads.
+2. **Open-source** — the code stays public under GPL-3.0; a paid tier sells conveniences, never locked code.
+3. **No server, own storage, export and import** — no Pro Expense server or account; data lives on
+   the phone and, only if the user chooses, in storage the user owns (Google Drive today).
+4. **Local AI, offline** — any AI or recognition runs on the phone; no cloud AI or cloud speech, ever.
+5. **Offline-first, safe and secure** — every feature works with no internet; PIN and encrypted
+   local storage protect the data.
+
 ---
 
 ## Problem Statement
@@ -334,6 +345,11 @@ Since the product targets a global audience, multi-currency support is a core re
 | iOS UI | SwiftUI |
 | Android UI | Jetpack Compose |
 
+### On-device AI (REQ-PRD-1, phase B)
+| Layer | Technology |
+|---|---|
+| Voice and receipt scan | On-device models only, downloaded by the user on demand; no cloud AI or speech |
+
 ### Data & Storage
 | Layer | Technology |
 |---|---|
@@ -380,18 +396,17 @@ Since the product targets a global audience, multi-currency support is a core re
 | Feature | Free | Premium |
 |---|---|---|
 | Quick Manual Logging | ✅ | ✅ |
-| Record History (30 days) | ✅ | ✅ |
-| Record History (unlimited) | | ✅ |
-| Single Currency | ✅ | ✅ |
-| Multi-Currency | | ✅ |
-| Basic Categories | ✅ | ✅ |
-| Custom Categories | | ✅ |
-| Shared Costs | | ✅ |
-| Export (CSV, 100 records) | ✅ | ✅ |
-| Export (full, encrypted) | | ✅ |
-| Import | | ✅ |
-| PIN / Auth | | ✅ |
-| Ads | Non-intrusive | ❌ None |
+| Record History (unlimited) | ✅ | ✅ |
+| Multi-Currency | ✅ | ✅ |
+| Basic and Custom Categories | ✅ | ✅ |
+| Shared Costs, Debts, Events | ✅ | ✅ |
+| Export and Import (full) | ✅ | ✅ |
+| PIN / Auth | ✅ | ✅ |
+| Own-storage sync, reminders | ✅ | ✅ |
+| Conveniences (to be decided, inside product core 1 and 2) | | ✅ |
+| Ads | ❌ None | ❌ None |
+
+Data ownership and protection never move to Premium (product core 1, REQ-PRD-1).
 
 ### Pricing (Post-MVP)
 | Plan | Price |
