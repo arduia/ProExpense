@@ -1,0 +1,438 @@
+{
+  "title": "REQ-PRD-1 phase A — repeating bills, Recent swipe actions and budget alerts",
+  "summary": "First of four phase PRs for REQ-PRD-1 (Option F from BRN-PRD-1). It adds repeat rules (Monthly/Yearly) set from Journal detail, a Home Due card (Log prefilled, Skip with 4 s Undo, overdue label, Show all after 3), swipe actions on Home's Recent rows (right: Log again; left: Edit / Delete with confirm), and a Home budget banner at 80% and 100%. Repeat rules are stored in SQLDelight, exported as repeat_rules.csv, cleared with Clear data, and stopped when their source entry is deleted. Nothing new draws over the PIN lock. It also commits REQ-PRD-1, TD-PRD-1, the stage 2/4 specs and mockups, the new user stories, and the five-point product core in the PRD and philosophy.",
+  "impact": [
+    "Product core (free first, open-source, no server, local AI, offline-first) now lives in the PRD and philosophy; future features are judged against it.",
+    "Import and Drive sync do not carry repeat rules yet (decision D10, phase C): a restored backup loses repeats until then.",
+    "New shared components ProSwipeActionsRow, ProAlertBanner and ProSectionCard are available to every screen."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Home's Skip toast and delete dialog render only when ShellGate is Shell (allowsHomeOverlays, ShellGateTest); the Due card and banner live inside the Home shell, which never draws under the lock."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export adds repeat_rules.csv with the same local zip + share-sheet flow; no new destination. Import ignores the file until phase C."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "New repeat_rule table in the encrypted SQLDelight database (schema edited in place pre-launch); cleared by Clear data; record delete stops its rule in the same transaction."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "No logging added; toasts show only the bill title the user typed."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "feature:logging now uses kotlinx-datetime, already in the version catalog and used by other modules; no new artifact."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-HOME-6",
+        "title": "Act on a recent entry with a swipe (R3, R3a)",
+        "source": "docs/user_stories/app-shell/US-HOME-6.md"
+      },
+      {
+        "id": "US-HOME-7",
+        "title": "See and handle bills that are due (R4, R5, R24)",
+        "source": "docs/user_stories/app-shell/US-HOME-7.md"
+      },
+      {
+        "id": "US-HOME-8",
+        "title": "Be warned before my budget runs out (R21)",
+        "source": "docs/user_stories/app-shell/US-HOME-8.md"
+      },
+      {
+        "id": "US-HIS-9",
+        "title": "Make an expense repeat (R4, R23 export)",
+        "source": "docs/user_stories/history/US-HIS-9.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-HOME-6 / Scenario 1",
+        "scenario": "Log again copies, never changes the original",
+        "verifies": "Swipe right reveals Log again; the draft copies amount, category and note dated now without the event tag.",
+        "tests": [
+          "HomeSwipeActionsTest.swipeRight_revealsLogAgain",
+          "QuickLogPrefillTest.logAgain_copiesTheEntryDatedNow_withoutItsTag"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-6 / Scenario 2",
+        "scenario": "Delete asks first",
+        "verifies": "Delete opens a confirm; a repeating entry's confirm says the repeat stops; the outcome is reported once.",
+        "tests": [
+          "HomeSwipeActionsTest.swipeLeft_revealsEditAndDelete_andDeleteRunsThenCloses",
+          "HomeCaptureControllerTest.requestDelete_ofARepeatingEntry_asksWithTheRepeatNote",
+          "HomeCaptureControllerTest.confirmDelete_reportsTheSettledOutcome"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-6 / Scenario 3",
+        "scenario": "A short swipe does nothing",
+        "verifies": "A drag under half the action width snaps back with no action.",
+        "tests": [
+          "HomeSwipeActionsTest.shortDrag_snapsBack"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-6 / Scenario 4",
+        "scenario": "One open row, easy to close",
+        "verifies": "Opening a second row closes the first; back closes the open row before leaving Home.",
+        "tests": [
+          "HomeSwipeActionsTest.openingAnotherRow_closesTheFirst",
+          "HomeSwipeActionsTest.back_closesTheOpenRowFirst"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-6 / Scenario 5",
+        "scenario": "TalkBack",
+        "verifies": "Plain rows expose Log again, Edit and Delete as custom actions; linked rows expose none.",
+        "tests": [
+          "HomeSwipeActionsTest.plainRowsCarryCustomActions_linkedRowsDoNot"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 1",
+        "scenario": "Nothing due",
+        "verifies": "No Due card while loading or when nothing is due; no empty card flashes.",
+        "tests": [
+          "HomeSwipeActionsTest.dueCard_absentWhileLoadingOrEmpty",
+          "RepeatScheduleTest.from_noneDue_isEmpty",
+          "HomeCaptureControllerTest.dueItems_stayNullUntilRulesLoad_thenShowOldestFirst"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 2",
+        "scenario": "Oldest first, overdue marked",
+        "verifies": "Due items filter to today or earlier, sort oldest first and mark past dates overdue.",
+        "tests": [
+          "RepeatScheduleTest.from_filtersDueSortsOldestFirstAndMarksOverdue"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 3",
+        "scenario": "At most three rows",
+        "verifies": "Three rows then Show all (n), which expands in place.",
+        "tests": [
+          "HomeSwipeActionsTest.dueCard_collapsesAfterThree_andShowAllExpands"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 4",
+        "scenario": "Log",
+        "verifies": "Log prefills the bill dated its due day; the date advances only after Save; a foreign bill asks for the rate.",
+        "tests": [
+          "HomeCaptureControllerTest.dueLog_advancesOnlyAfterSave",
+          "RepeatUseCasesTest.markDueLogged_advancesFromDueDateOnce",
+          "RepeatUseCasesTest.dueDateTimeMillis_keepsDueDayWithCurrentTime",
+          "QuickLogPrefillTest.dueLog_prefillsTheBill_andAsksForTheRateOnlyWhenForeign"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 5",
+        "scenario": "Skip with undo",
+        "verifies": "Skip removes only that item with no empty state between, Undo restores it, a failed save keeps it and reports once.",
+        "tests": [
+          "HomeCaptureControllerTest.skip_removesOnlyThatItem_withNoEmptyStateInBetween",
+          "HomeCaptureControllerTest.undo_putsTheSkippedItemBackInDateOrder",
+          "HomeCaptureControllerTest.skippingTheLastItem_settlesEmptyOnlyAfterTheSave",
+          "HomeCaptureControllerTest.skip_whenTheSaveFails_keepsTheItemAndReportsIt",
+          "HomeSwipeActionsTest.dueRow_swipeLeftSkips_swipeRightDoesNothing",
+          "RepeatUseCasesTest.skip_thenUndo_restoresTheDate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 6",
+        "scenario": "Month end",
+        "verifies": "A rule on the 31st falls on the last day of shorter months and returns to the 31st.",
+        "tests": [
+          "RepeatScheduleTest.monthly_monthEndClampsAndRecovers",
+          "RepeatScheduleTest.monthly_sameDayNextMonth"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-7 / Scenario 7",
+        "scenario": "Locked",
+        "verifies": "Home overlays (skip toast, delete dialog) are allowed only in the unlocked shell.",
+        "tests": [
+          "ShellGateTest.homeOverlays_onlyInTheUnlockedShell"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-8 / Scenario 1",
+        "scenario": "Below 80%",
+        "verifies": "No alert below 80% or with no budget.",
+        "tests": [
+          "RepeatScheduleTest.from_thresholds",
+          "RepeatScheduleTest.from_noBudget_isNone"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-8 / Scenario 2",
+        "scenario": "Warning, then used up",
+        "verifies": "Warning from 80%, used up from 100%.",
+        "tests": [
+          "RepeatScheduleTest.from_thresholds"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-8 / Scenario 3",
+        "scenario": "No flash while loading",
+        "verifies": "The banner waits for the budget to load.",
+        "tests": [
+          "HomeSwipeActionsTest.budgetBanner_waitsForBudgetLoaded"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-8 / Scenario 4",
+        "scenario": "View",
+        "verifies": "View opens the monthly budget screen.",
+        "tests": [
+          "HomeSwipeActionsTest.budgetBanner_viewOpensBudget"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 1",
+        "scenario": "Set monthly",
+        "verifies": "Choosing Monthly saves at once from the entry's date and shows the next due date.",
+        "tests": [
+          "JournalRepeatsTest.choosingMonthly_savesAndShowsTheNextDate",
+          "JournalRepeatBridgeTest.set_monthly_savesARuleFromTheEntrysDate",
+          "RepeatUseCasesTest.setRepeat_monthly_firstDueIsNextMonth",
+          "RepeatUseCasesTest.setRepeat_yearly_usesTheEntrysMonth",
+          "RepeatUseCasesTest.setRepeat_switchMonthlyToYearly_keepsOneRule"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 2",
+        "scenario": "Stop",
+        "verifies": "Off or Stop repeating stops the rule; it leaves Due.",
+        "tests": [
+          "JournalRepeatsTest.stopRepeating_stopsAndClosesTheSheet",
+          "RepeatUseCasesTest.setRepeat_off_stopsTheRule",
+          "RepeatUseCasesTest.stopRepeat_removesFromDue",
+          "SqlDelightRepeatRuleRepositoryTest.stop_removesFromActive"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 3",
+        "scenario": "Income has no Repeats",
+        "verifies": "Income rows show no Repeats row and the use case rejects income.",
+        "tests": [
+          "JournalRepeatsTest.nonExpenseRows_haveNoRepeats",
+          "RepeatUseCasesTest.setRepeat_onIncome_isRejected"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 4",
+        "scenario": "Deleting stops the repeat",
+        "verifies": "Deleting the entry stops its rule in storage and the dialog says so.",
+        "tests": [
+          "JournalRepeatsTest.deleteDialog_ofARepeatingEntry_saysTheRepeatStops",
+          "SqlDelightRepeatRuleRepositoryTest.deletingTheSourceRecord_stopsItsRepeat",
+          "RepeatUseCasesTest.deleteRecord_stopsItsRepeat_onlyWhenDeleted",
+          "SqlDelightRepeatRuleRepositoryTest.stopForRecord_stopsOnlyThatRecordsRules"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 5",
+        "scenario": "Export carries repeat rules",
+        "verifies": "Export writes repeat_rules.csv and Clear data removes the rules.",
+        "tests": [
+          "SqlDelightRepeatRuleRepositoryTest.export_includesRepeatRules_andClearAllRemovesThem"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning*.png": {
+      "screen": "Home",
+      "description": "Home shows the 80% budget banner above the ring and a Due card with two bills and Log actions."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed*.png": {
+      "screen": "Home",
+      "description": "Budget used up: red banner, five bills due with the overdue one first and Show all (5)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_collapsed_overdue*.png": {
+      "screen": "Home · Due card",
+      "description": "Due card capped at three rows with an overdue label; at 200% text the amount moves under the due date."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_skip_revealed*.png": {
+      "screen": "Home · Due card",
+      "description": "A Due row swiped left shows Skip this time."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_right_log_again*.png": {
+      "screen": "Home · Recent",
+      "description": "A Recent row swiped right shows Log again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete*.png": {
+      "screen": "Home · Recent",
+      "description": "A Recent row swiped left shows Edit and Delete, including at 200% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.banner_warning_font200.png": {
+      "screen": "Home · Budget banner",
+      "description": "At 200% text the banner stacks View under the message."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm*.png": {
+      "screen": "Home · Delete",
+      "description": "Delete confirmation; a repeating entry says its repeat stops too."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats*.png": {
+      "screen": "Journal detail",
+      "description": "Expense detail gains a Repeats row showing Monthly with the next date, or Off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet*.png": {
+      "screen": "Journal detail · Repeats",
+      "description": "Repeats sheet with Off / Monthly / Yearly and Stop repeating; scrolls at 200% text."
+    }
+  },
+  "files": {
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Only composable naming, previews, preview magic numbers and parameter counts were baselined; long lines, too-many-functions and unreachable-code were fixed in code instead."
+    },
+    "core/storage/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "New entries are SQLDelight-generated RepeatRuleQueries/Repeat_rule code, matching the existing generated-code entries."
+    },
+    "feature/history/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "Signature changes to JournalFlow/JournalTab/JournalDetailScreen and the new Repeats composables."
+    },
+    "feature/logging/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "ReturnCount on two repeat use cases (guard returns) and the QuickLogFlow signature."
+    },
+    "shared/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "New shared components' composable naming and previews only."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check the QuickLog prefill path (prefill cleared on save and dismiss), the delete/skip outcome toasts and that the skip toast and delete dialog sit behind gate.allowsHomeOverlays().",
+      "concerns": [
+        "ExpenseApp keeps growing: phase A adds the capture controller wiring to an already-large orchestrator; extracting a HomeCaptureHost would make phases B–D easier to review."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureController.kt": {
+      "critical": true,
+      "review": "Due/skip/undo/delete state machine; dueItems is null until loaded so no empty card flashes.",
+      "resolved": [
+        "Detekt flagged unreachable code after `?: return` and too many functions: early returns became `let` blocks and the two QuickLog callbacks merged into finishDueLog(saved).",
+        "Audit: a failed Skip was silent; it now reports a toast via HomeOutcome.SKIP_FAILED and keeps the item."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureCore.kt": {
+      "resolved": [
+        "Audit at 200% text: Due rows cut off the due date; the amount now stacks under the meta at fontScale ≥ 1.3."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeDashboardCards.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeDeleteRecordDialog.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/JournalRepeatBridge.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellGate.kt": {
+      "critical": true,
+      "review": "allowsHomeOverlays() must stay true only for ShellGate.Shell (R24)."
+    },
+    "app/src/main/res/values*/strings.xml": {
+      "concerns": [
+        "The th/my/de/ru/cn translations of the new strings were written by the agent and need a native-speaker check."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/**/*.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/*.kt": {
+      "critical": true,
+      "review": "New RepeatRuleRepository contract; ImportExportRepository KDoc lists repeat_rules.csv."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/*.kt": {
+      "critical": true,
+      "review": "Month-end clamp and civil-date math in RepeatSchedule; BudgetAlert thresholds (80/100)."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RepeatScheduleTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/**/*.kt": {
+      "critical": true,
+      "review": "Record delete now stops repeat rules inside the same transaction; export writes repeat_rules.csv; Clear data deletes rules.",
+      "concerns": [
+        "Import ignores repeat_rules.csv until phase C (D10): restoring a backup drops repeats — acceptable pre-launch, but the export/import asymmetry should be called out in release notes."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RepeatRule.sq": {
+      "critical": true,
+      "review": "New table edited in place (pre-launch, no migration); indexes on next_due and source_record_id."
+    },
+    "design-system-spec/screens/*.md": {},
+    "design-system-spec/screenshots/screens/prd/*.png": {},
+    "docs/**/*.md": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/**/*.kt": {
+      "resolved": [
+        "Audit: the Repeats sheet did not scroll, so Stop repeating could be pushed off at 200% text or in a short window; the sheet content now uses verticalScroll, proven by a 200% test that scrolls to it."
+      ]
+    },
+    "feature/history/src/androidMain/res/values*/strings.xml": {},
+    "feature/logging/build.gradle.kts": {
+      "critical": true,
+      "review": "Adds kotlinx-datetime (already in the catalog) to feature:logging commonMain."
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/RepeatUseCasesTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/*.kt": {
+      "critical": true,
+      "review": "New shared ProSwipeActionsRow/ProSwipeGroupState, ProAlertBanner, ProSectionCard; reveal-only swipe, one open row per group, back closes."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "New tokens swipeActionWidth 88dp / swipeActionSingleWidth 112dp."
+    },
+    "shared/src/androidMain/res/drawable/*.xml": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "docs/*.md": {
+      "critical": true,
+      "review": "PRD and philosophy now carry the five-point product core and a freemium table where data ownership and protection stay free; confirm this is the agreed product direction."
+    },
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/RepeatUseCases.kt": {
+      "critical": true,
+      "review": "Repeat use cases: skip/undo, mark logged from the due date, delete stops the rule."
+    },
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {}
+  }
+}
