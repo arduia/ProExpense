@@ -367,7 +367,8 @@
     "More › Theme and More › Language now draw their rows with the shared `ProOptionRow`; their screenshot baselines are unchanged.",
     "`AppLanguage` gains `shortCode` (EN, MY, TH); a new language needs one code and no layout change.",
     "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature.",
-    "Workflow change for all future UI work: the UI/UX Design Audit gains a Final design table per screen, stage 5 builds it exactly and stage 6 checks it (AGENTS.md, CLAUDE.md, pipeline skill)."
+    "Workflow change for all future UI work: the UI/UX Design Audit gains a Final design table per screen, stage 5 builds it exactly and stage 6 checks it (AGENTS.md, CLAUDE.md, pipeline skill).",
+    "The Technical Solution Audit template now shows how the agent researched, what the solution covers (and does not), every option scored on the same criteria, and the chosen solution with a diagram (pipeline skill, stage 3)."
   ],
   "screens": {
     "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {

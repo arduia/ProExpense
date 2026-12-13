@@ -22,7 +22,12 @@ cases, annotations) before implementation.
    review**: a short technical note (files and classes touched, the class relationships that change,
    schema "none" unless it changes, trade-offs if any, build and test plan) instead of options for
    every decision, presented with the mockups. Otherwise the full process below.
-2. **Digest the inputs.** List every requirement, case and screen state to build, with IDs, and what
+2. **Keep a research log from the start.** While doing steps 2–5 write down, as you go, each source
+   actually opened (project rules, code paths, neighbouring screens, caller searches, earlier
+   documents, outside docs with versions), what it showed and what it changed in the plan, plus
+   anything that could not be found or confirmed. The log is shown in the audit ("How we researched"),
+   so it is written from what was really read — never reconstructed from memory.
+2a. **Digest the inputs.** List every requirement, case and screen state to build, with IDs, and what
    each forces technically: data, validation, limits (max amount 999,999,999.99, amounts ×100),
    currency, offline behaviour, navigation, performance, platform behaviour.
 3. **Map the current code.** Read actual code, not docs alone: existing technical designs for the
@@ -47,6 +52,10 @@ cases, annotations) before implementation.
    | Risk and reversibility | data loss, money/currency correctness, security; can it be rolled back? |
    | Testability | each requirement and case testable with fakes at the repository boundary? |
    | Effort and size | files, phases; can it ship incrementally? |
+6a. **Cover-check.** List every requirement, case, screen state and limit in plain words and map each
+   to how the chosen solution handles it and where; anything unmapped is either added to the design or
+   stated as "not covered" with the reason. Score every option on the same criteria (the table above)
+   so the audit shows the weighing, not just the winner.
 7. **Detail the chosen solution** so an implementer needs no further design decisions, including:
    - **Class relationships** — a Mermaid `classDiagram` of the classes, interfaces and composables
      added or changed and their neighbours (ViewModel → repository contract → implementation →
@@ -108,6 +117,8 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 ## Definition of ready
 
 - [ ] Every requirement, case and designed state is covered by the design and the test plan.
+- [ ] The audit shows how the agent researched (sources opened and what each changed) and what could not be confirmed.
+- [ ] The audit maps every need to how the solution handles it, and lists what is not covered.
 - [ ] At least two options considered, or the reason there is only one is stated.
 - [ ] The recommendation is justified against the criteria.
 - [ ] The impact analysis comes from an actual caller/consumer search, not memory.
@@ -137,8 +148,8 @@ a single `approved`.
 - **Technical Solution Audit** — [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md): a
   concise page for the approach, the options and the trade-offs. **No document codes in the body**
   (no `REQ`/`R`/`C`/`US`/`TD` IDs); the technical design document is linked once and carries the detail
-  (class relationships, schema tables, trade-off rows, test plan). Order: description; key points;
-  options (how it works, good, watch out, size) with the recommendation; what it touches (modules and
+  (class relationships, schema tables, trade-off rows, test plan). Order: description; key points; **how we researched** (sources looked at, what they showed, what they changed, what could not be confirmed); **what the solution covers** (each need → how handled → where, plus "not covered");
+  **what was considered** (every option scored on the same criteria, the recommendation and why each other option was rejected); **the chosen solution** (one diagram and the trade-off decisions); what it touches (modules and
   data, other work it can affect, shared components, new dependency); other things to know (privacy and
   security, risks, how we will check it, what cannot be checked in-session, assumptions); open
   questions with proposed answers. A section with nothing to say is dropped.
