@@ -123,12 +123,11 @@ gated.
 
 ## Audit document — `audit-stage-1.md`
 
-Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): description (the agent's own reading; original request as a small reference line);
-impact areas; change summary; the requirement (or the summary for a small change); out of scope and
-risks; security and privacy (every checklist item answered); the design
-sample — options with embedded images, trade-offs, recommendation, screen map; design-system delta;
-navigation and states (back stack, state list, forbidden intermediate states); test approach; cost and effort per option;
-assumptions & sources and open questions; impact and the stage 3 recommendation; decision requested
+Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): what and why as bullets (what, why, scope, added/changed/removed/affected; original request as a small reference line);
+the design options — embedded images, trade-offs, recommendation, screen map; navigation and states (back stack, state list,
+forbidden intermediate states); impacted services and areas; the requirement (or the summary for a small change);
+security and privacy (every checklist item answered); out of scope and risks; test approach; cost and effort per option;
+design-system delta; assumptions & sources and open questions; impact and the stage 3 recommendation; decision requested
 (approve the requirement **and pick an option**, or request changes). Changes can be requested in the
 document or as comments on the canvas.
 
