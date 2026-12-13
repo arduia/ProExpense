@@ -1,7 +1,18 @@
 package com.arduia.expense.feature.debt.entry
 
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -14,7 +25,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.DebtDirection
+import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendError
+import com.arduia.expense.domain.FriendField
+import com.arduia.expense.domain.PhotoProcessor
+import com.arduia.expense.domain.PhotoResult
+import com.arduia.expense.domain.PhotoSizing
+import com.arduia.expense.feature.debt.FriendFormController
+import com.arduia.expense.feature.debt.FriendFormOutcome
+import com.arduia.expense.feature.debt.FriendFormSnapshot
+import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
+import com.arduia.expense.feature.debt.ui.people.FriendFormActions
+import com.arduia.expense.feature.debt.ui.people.FriendFormUi
+import com.arduia.expense.feature.debt.ui.people.FriendPictureSheet
+import com.arduia.expense.feature.debt.ui.people.NewFriendSheet
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Money
@@ -82,7 +119,17 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val observe: ObservePeopleUseCase = koinInject()
         val recordSettlement: RecordSettlementUseCase = koinInject()
         val answerSame: AnswerSamePersonUseCase = koinInject()
+        val friendRepo: FriendRepository = koinInject()
+        val processor: PhotoProcessor = remember { AndroidPhotoProcessor() }
         val dataOrNull by remember(observe) { observe() }.collectAsState(initial = null)
+        var addSession by rememberSaveable { mutableStateOf(0) }
+        var addOpen by rememberSaveable { mutableStateOf(false) }
+        var editing by rememberSaveable { mutableStateOf(false) }
+        var pickerFor by rememberSaveable { mutableStateOf(PICKER_NONE) }
+        var deleteAsk by rememberSaveable { mutableStateOf(false) }
+        var highlightKey by rememberSaveable { mutableStateOf<String?>(null) }
+        var toast by remember { mutableStateOf<Pair<String, ProToastAction?>?>(null) }
+        val addController = remember(addSession) { FriendFormController(friendRepo) }
 
         var openTab by rememberSaveable { mutableStateOf(true) }
         var query by rememberSaveable { mutableStateOf("") }
@@ -106,12 +153,40 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                     }
                 }
             }
-        // A person who disappears (their last item removed) leaves the detail rather than showing a blank one.
+        val selectedFriend = data?.friends?.firstOrNull { it.key == selected }
+        // A person who disappears (their last item removed and no saved friend) leaves the detail rather than showing a blank one.
         LaunchedEffect(data, selected) {
-            if (data != null && selected != null && detailBalance == null) selected = null
+            if (data != null && selected != null && detailBalance == null && selectedFriend == null) selected = null
         }
+        LaunchedEffect(data?.friends) { data?.friends?.let { addController.updateFriends(it) } }
+        val editController =
+            remember(selectedFriend?.id, editing) {
+                if (editing && selectedFriend != null) FriendFormController(friendRepo, selectedFriend) else null
+            }
+        LaunchedEffect(data?.friends, editController) { data?.friends?.let { editController?.updateFriends(it) } }
 
-        val sheetBalance = detailBalance
+        val photoPicker =
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+                val target = if (pickerFor == PICKER_ADD) addController else editController
+                if (uri != null && target != null) {
+                    target.beginPhoto()
+                    scope.launch {
+                        val bytes = withContext(Dispatchers.IO) { readCapped(context, uri) }
+                        when (val r = bytes?.let { processor.squareJpeg(it) } ?: PhotoResult.Refused) {
+                            is PhotoResult.Ready -> target.photoReady(r.jpeg)
+                            PhotoResult.Refused -> target.photoRefused()
+                        }
+                    }
+                }
+            }
+        val pickerController = if (pickerFor == PICKER_ADD) addController else editController
+        val homeCurrency = homeCurrencyCode
+
+        val sheetBalance =
+            detailBalance
+                ?: selectedFriend?.let {
+                    PersonBalance(it.key, it.name, com.arduia.expense.domain.CurrencyCode(homeCurrency), emptyList())
+                }
         // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
         LaunchedEffect(sheetBalance, startWithShare) {
             if (startWithShare && !shareOpened && sheetBalance != null) {
@@ -127,7 +202,14 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
             PersonDetailScreen(
-                detail = sheetBalance.toDetailUi(context, symbol, eventNames),
+                detail = sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend),
+                onEdit = if (selectedFriend != null) ({ editing = true }) else null,
+                onPhone = { number -> startSafely(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))) },
+                onEmail = { address -> startSafely(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(address)))) },
+                onCopy = { text ->
+                    copyToClipboard(context, text)
+                    toast = context.getString(R.string.friends_copied) to null
+                },
                 onSettleUp = {
                     paidOnMillis = null
                     settleRaw = plainAmount(sheetBalance.net.amount.valueInCents)
@@ -176,7 +258,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onClose = { shareText = null },
             )
         } else {
-            val state = peopleState(context, data, openTab, query, homeCurrencySymbol, homeCurrencyCode, eventNames)
+            val state = peopleState(context, data, openTab, query, homeCurrencySymbol, homeCurrencyCode, eventNames, highlightKey)
             PeopleScreen(
                 state = state,
                 onTabChange = { openTab = it },
@@ -190,6 +272,10 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onReviewPair = { reviewPair = true },
                 onBack = onDismiss,
                 modifier = modifier,
+                onAddFriend = {
+                    addSession++
+                    addOpen = true
+                },
             )
             val pair = data?.pendingPairs?.firstOrNull()
             SamePersonSheet(
@@ -200,6 +286,122 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onClose = { reviewPair = false },
             )
         }
+
+        val addForm by addController.state.collectAsState()
+        val editForm = editController?.state?.collectAsState()?.value
+        val addUi = addForm.toUi(context, null, null)
+        val editUi = editForm?.toUi(context, selectedFriend, selectedFriend?.id)
+        val addPhoto = remember(addForm.newPhoto) { addForm.newPhoto?.toBitmap() }
+        val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
+
+        if (editing && editController != null && editUi != null) {
+            FriendEditScreen(
+                form = editUi.copy(photo = editPhoto),
+                actions =
+                    FriendFormActions(
+                        onName = editController::setName,
+                        onPhone = editController::setPhone,
+                        onEmail = editController::setEmail,
+                        onNote = editController::setNote,
+                        onExpand = editController::expand,
+                        onPicture = { pickerFor = PICKER_EDIT },
+                        onSave = {
+                            scope.launch {
+                                val out = editController.save()
+                                if (out is FriendFormOutcome.Saved) {
+                                    selected = out.friend.key
+                                    editing = false
+                                }
+                            }
+                        },
+                        onDelete = { deleteAsk = true },
+                    ),
+                onBack = { editing = false },
+                modifier = modifier,
+            )
+        }
+        NewFriendSheet(
+            visible = addOpen,
+            form = addUi.copy(photo = addPhoto),
+            actions =
+                FriendFormActions(
+                    onName = addController::setName,
+                    onPhone = addController::setPhone,
+                    onEmail = addController::setEmail,
+                    onNote = addController::setNote,
+                    onExpand = addController::expand,
+                    onPicture = { pickerFor = PICKER_ADD },
+                    onSave = {
+                        scope.launch {
+                            val out = addController.save()
+                            if (out is FriendFormOutcome.Saved) {
+                                val friend = out.friend
+                                val hasOpen = data?.ledger?.people()?.any { it.personKey == friend.key && it.openItems.isNotEmpty() } == true
+                                openTab = hasOpen
+                                query = ""
+                                highlightKey = friend.key
+                                addOpen = false
+                                toast =
+                                    context.getString(R.string.friends_added_toast, friend.name) to
+                                    ProToastAction(context.getString(R.string.friends_added_view)) {
+                                        selected = friend.key
+                                        selectedCurrency = null
+                                        toast = null
+                                    }
+                            }
+                        }
+                    },
+                ),
+            onClose = { addOpen = false },
+        )
+        val pickerForm = if (pickerFor == PICKER_ADD) addForm else editForm
+        val pickerPhoto = if (pickerFor == PICKER_ADD) addPhoto else editPhoto
+        FriendPictureSheet(
+            visible = pickerFor != PICKER_NONE && pickerController != null,
+            initial = pickerForm?.name?.trim()?.firstOrNull()?.uppercase().orEmpty(),
+            selectedAvatar = pickerForm?.avatarIndex,
+            photo = pickerPhoto,
+            refused = pickerForm?.photoRefused == true,
+            onPickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onPickAvatar = {
+                pickerController?.chooseAvatar(it)
+                pickerFor = PICKER_NONE
+            },
+            onRemove = {
+                pickerController?.removePicture()
+                pickerFor = PICKER_NONE
+            },
+            onClose = { pickerFor = PICKER_NONE },
+        )
+        val friendName = selectedFriend?.name.orEmpty()
+        ProAlertDialog(
+            visible = deleteAsk,
+            icon = ProIconGlyph.Trash,
+            iconTint = ProExpenseTheme.colors.danger,
+            iconBackground = ProExpenseTheme.colors.dangerSoft,
+            title = stringResource(R.string.friends_delete_title, friendName),
+            body = AnnotatedString(stringResource(R.string.friends_delete_body, friendName)),
+            confirmLabel = stringResource(R.string.friends_delete_confirm),
+            onConfirm = {
+                deleteAsk = false
+                scope.launch {
+                    if (editController?.delete() is FriendFormOutcome.Saved) {
+                        editing = false
+                        selected = null
+                    }
+                }
+            },
+            dismissLabel = stringResource(R.string.friends_delete_cancel),
+            onDismiss = { deleteAsk = false },
+            confirmVariant = ProButtonVariant.Danger,
+        )
+        LaunchedEffect(highlightKey) {
+            if (highlightKey != null) {
+                kotlinx.coroutines.delay(HIGHLIGHT_MILLIS)
+                highlightKey = null
+            }
+        }
+        ProToastHost(message = toast?.first, onDismiss = { toast = null }, action = toast?.second)
     }
 }
 
@@ -241,10 +443,18 @@ private fun peopleState(
     homeSymbol: String,
     homeCode: String,
     eventNames: Map<String, String>,
+    highlightKey: String? = null,
 ): PeopleUiState {
     if (data == null) return PeopleUiState(isLoading = true, openTab = openTab)
     val now = System.currentTimeMillis()
-    val all = PeopleModel.rows(data.ledger, if (openTab) PeopleTab.OPEN else PeopleTab.SETTLED, now)
+    val all =
+        PeopleModel.rows(
+            data.ledger,
+            if (openTab) PeopleTab.OPEN else PeopleTab.SETTLED,
+            now,
+            friends = data.friends,
+            emptyCurrency = com.arduia.expense.domain.CurrencyCode(homeCode),
+        )
     val shown = PeopleModel.filterByName(all, query)
     val totals =
         data.ledger.totals(
@@ -260,6 +470,7 @@ private fun peopleState(
         query = query,
         showSearch = all.size > SEARCH_THRESHOLD,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },
+        highlightKey = highlightKey,
     )
 }
 
@@ -281,14 +492,26 @@ private fun PeopleRow.toRowUi(
     val symbol = symbolFor(balance, homeSymbol, homeCode)
     val amount = money(balance.net, symbol)
     val settled = balance.openItems.isEmpty()
+    val noRecords = balance.items.isEmpty()
     return PersonRowUi(
         key = balance.personKey,
         currencyCode = balance.currency.code,
-        name = balance.displayName,
-        subtitle = if (settled) "" else parts.joinToString(" · "),
+        name = friend?.name ?: balance.displayName,
+        friendId = friend?.id,
+        initial = friend?.initial.orEmpty(),
+        avatarIndex = friend?.avatarIndex,
+        hasPhoto = friend?.hasPhoto == true,
+        noRecords = noRecords,
+        subtitle =
+            when {
+                noRecords -> context.getString(R.string.friends_no_records)
+                settled -> ""
+                else -> parts.joinToString(" · ")
+            },
         subtitleWarn = warn,
         amountText =
             when {
+                noRecords -> ""
                 settled -> context.getString(R.string.people_settled_label)
                 balance.isOwedToYou -> context.getString(R.string.people_owes_you, amount)
                 else -> context.getString(R.string.people_you_owe_amount, amount)
@@ -303,10 +526,18 @@ private fun PersonBalance.toDetailUi(
     context: Context,
     symbol: String,
     eventNames: Map<String, String>,
+    friend: Friend? = null,
 ): PersonDetailUi {
     val even = openItems.isEmpty()
     return PersonDetailUi(
-        name = displayName,
+        name = friend?.name ?: displayName,
+        friendId = friend?.id,
+        initial = friend?.initial.orEmpty(),
+        avatarIndex = friend?.avatarIndex,
+        hasPhoto = friend?.hasPhoto == true,
+        phone = friend?.phone,
+        email = friend?.email,
+        note = friend?.note,
         netLabel = money(net, symbol),
         netCaption =
             when {
@@ -485,4 +716,81 @@ internal fun sendText(
 ) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+
+private const val PICKER_NONE = 0
+private const val PICKER_ADD = 1
+private const val PICKER_EDIT = 2
+private const val HIGHLIGHT_MILLIS = 2_500L
+
+private fun ByteArray.toBitmap(): ImageBitmap? = BitmapFactory.decodeByteArray(this, 0, size)?.asImageBitmap()
+
+private fun readCapped(
+    context: Context,
+    uri: Uri,
+): ByteArray? =
+    runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(BUFFER_BYTES)
+            var total = 0L
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                total += n
+                if (total > PhotoSizing.MAX_INPUT_BYTES) return@use null
+                out.write(buffer, 0, n)
+            }
+            out.toByteArray()
+        }
+    }.getOrNull()
+
+private const val BUFFER_BYTES = 64 * 1024
+
+private fun startSafely(
+    context: Context,
+    intent: Intent,
+) {
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+private fun copyToClipboard(
+    context: Context,
+    text: String,
+) {
+    val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    manager.setPrimaryClip(ClipData.newPlainText("friend", text))
+}
+
+private fun FriendFormSnapshot.toUi(
+    context: Context,
+    friend: Friend?,
+    friendId: String?,
+): FriendFormUi {
+    fun message(error: FriendError): String =
+        when (error) {
+            FriendError.NAME_EMPTY -> context.getString(R.string.friends_error_name_empty)
+            FriendError.NAME_TOO_LONG -> context.getString(R.string.friends_error_name_long)
+            FriendError.NAME_TAKEN -> context.getString(R.string.friends_error_name_taken, name.trim())
+            FriendError.PHONE_INVALID -> context.getString(R.string.friends_error_phone)
+            FriendError.EMAIL_INVALID -> context.getString(R.string.friends_error_email)
+            FriendError.NOTE_TOO_LONG -> context.getString(R.string.friends_error_note)
+        }
+    return FriendFormUi(
+        name = name,
+        phone = phone,
+        email = email,
+        note = note,
+        avatarIndex = avatarIndex,
+        friendId = friendId,
+        hasStoredPhoto = hasStoredPhoto && !photoRemoved,
+        expanded = expanded,
+        processing = processing,
+        saving = saving,
+        canSave = canSave,
+        errors = errors.mapValues { (_, error) -> message(error) },
+        deleteBlockedText = if (friend != null && recordCount > 0) context.getString(R.string.friends_delete_blocked, friend.name) else null,
+        canDelete = friend != null && recordCount == 0,
+    )
 }
