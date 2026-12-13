@@ -1,7 +1,7 @@
 # User Story
 
 > **ID:** US-SYNC-2 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🔴 Must · **Status:** 📋 Planned (Phase 2/3) · **Persona:** ✈️ Carlos (Traveler)
+> **Priority:** 🔴 Must · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** ✈️ Carlos (Traveler)
 
 ## Title
 
@@ -26,6 +26,8 @@ The first sync after connecting is a merge, not a one-directional copy — a use
 reconnecting on a second device that already has remote data, or connecting for the first time with
 only local data. Every local record starts `dirty = 1` on creation, so "push everything dirty" is
 already the correct behavior for a fresh connect with no special-casing.
+
+**Current model (REQ-SYNC-1, supersedes the monthly-file wording below):** First sync is the same merge as every sync: the Drive file set is downloaded, merged per record by id (newest `updated_at` wins, Drive wins ties), the merged result is exported and only changed files are uploaded, `format.json` last. Both sets are kept (REQ-SYNC-1 R3, C1). Tests: `SqlDelightSyncDataRepositoryTest` (first sync keeps both sets, two-phone round trip), `SyncEngineTest.firstSync_uploadsFilesThenFormatJson`.
 
 ### Scope
 

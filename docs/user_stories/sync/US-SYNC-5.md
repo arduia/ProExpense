@@ -1,7 +1,7 @@
 # User Story
 
 > **ID:** US-SYNC-5 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🔴 Must · **Status:** 📋 Planned (Phase 3) · **Persona:** 👫 Aiko (Cost Sharer)
+> **Priority:** 🔴 Must · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title
 
@@ -25,6 +25,8 @@ Because the sync unit is a whole month's file, naively overwriting the remote fi
 one (or vice versa) would discard whichever side lost the race — even if the two devices edited
 completely different records. Conflict resolution therefore happens **per record**, while merging a
 downloaded month's rows, not per file.
+
+**Current model (REQ-SYNC-1, supersedes the monthly-file wording below):** Conflicts resolve per record by id in `SyncMerger`: newest `updated_at` wins, Drive wins an exact tie, a newer deletion beats an older edit and a newer edit beats an older deletion (REQ-SYNC-1 R4). Tests: `SyncMergerTest`, `SqlDelightSyncDataRepositoryTest` (newer edit wins, edit newer than deletion keeps the record, pre-stamp Drive copy loses ties).
 
 ### Scope
 
