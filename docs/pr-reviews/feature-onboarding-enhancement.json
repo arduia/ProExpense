@@ -201,6 +201,17 @@
     "shared/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
       "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "AGENTS.md": {},
+    "CLAUDE.md": {},
+    "docs/pr-reviews/README.md": {},
+    "scripts/tests/test_pr_review_sheet.py": {},
+    "scripts/pr-review-sheet.py": {
+      "critical": true,
+      "review": "Report generator used for every PR and by every agent: check the new Overview tab renders from notes, and that notes without an 'overview' block still build.",
+      "impact": [
+        "Every PR report now opens on the Overview tab; the old top-of-page facts moved under 'Technical details'. The new 'overview' notes block is optional, so existing notes keep working."
+      ]
     }
   },
   "impact": [
@@ -221,7 +232,8 @@
       "Slides scroll and wrap, so nothing is cut off at large text sizes.",
       "System back on slides 2 to 6 goes to the previous slide, like the on-screen Back button.",
       "The page dots are read out as \"Page 3 of 6\" for screen readers.",
-      "Skip and Get started work exactly as before."
+      "Skip and Get started work exactly as before.",
+      "The report itself now opens with a plain-language Overview tab, so reviewers get this summary before the detail tabs."
     ],
     "checked": "The full build, unit tests and screenshot tests pass. Not yet tried on a real device."
   }
