@@ -1,0 +1,190 @@
+{
+  "title": "Onboarding: six intro slides with redrawn illustrations",
+  "summary": "The first-launch intro now has six slides (Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal) with all illustrations redrawn in one theme-aware style. Slides scroll and wrap at large text, system back moves one slide, and the new copy ships in English, Thai and Burmese. Shared Costs is replaced by Money with friends; Reports is new.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "Adds the already-used androidx activity-compose library to feature:onboarding; no new artifact for the project."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-ONB-1",
+        "title": "Splash, intro and one-step profile setup (A1: six slides)",
+        "source": "docs/product_requirements/onboarding/REQ-ONB-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-ONB-1 / C8",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Swipe through the intro",
+        "verifies": "Six slides in order, indicator and Skip behave, Next gone on the last",
+        "tests": [
+          "OnboardingSlidesTest.nextWalksSixSlidesInOrder_C8",
+          "OnboardingSlidesTest.lastSlideIsJournalWithoutSkip_R4"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C9",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Money with friends slide",
+        "verifies": "Title and body copy shown; Shared Costs gone; baselines light and dark",
+        "tests": [
+          "OnboardingSlidesTest.friendsSlideShowsItsCopy_R11",
+          "OnboardingSlidesTest.sharedCostsSlideIsGone_R11",
+          "OnboardingScreenshotTest.onboarding_friends"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C10",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Reports slide",
+        "verifies": "Title and body copy shown; Get started leads on; baselines",
+        "tests": [
+          "OnboardingSlidesTest.reportsSlideShowsItsCopy_R12",
+          "OnboardingScreenshotTest.onboarding_reports"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C11",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Font scale 200 % on slides 3 and 4",
+        "verifies": "Title wraps and nothing is cut off",
+        "tests": [
+          "OnboardingScreenshotTest.onboarding_friends_font200",
+          "OnboardingScreenshotTest.onboarding_event_budget_font200"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / Annotations 3-5",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Back, indicator and transitions",
+        "verifies": "System back goes one slide, indicator says Page n of 6, no blank page between slides",
+        "tests": [
+          "OnboardingSlidesTest.systemBackMovesToPreviousSlide_annotation3",
+          "OnboardingSlidesTest.indicatorAnnouncesPageOfSix_annotation4",
+          "OnboardingTransitionTest.nextFromFirstSlide_neverShowsBlankPage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / R4",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Skip and Get started routing unchanged",
+        "verifies": "Skip hidden on last slide, both buttons reach profile setup",
+        "tests": [
+          "OnboardingSkipRoutingTest"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingSkipRoutingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingSlidesTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingTransitionTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_journal.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_journal_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_quick_log.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_quick_log_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_reports.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_reports_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_welcome.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_welcome_dark.png": {},
+    "design-system-spec/screens/02-onboarding.md": {},
+    "design-system-spec/screenshots/screens/onb-1-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-1.png": {},
+    "design-system-spec/screenshots/screens/onb-2-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-2.png": {},
+    "design-system-spec/screenshots/screens/onb-3-annotated.png": {},
+    "design-system-spec/screenshots/screens/onb-3-compact.png": {},
+    "design-system-spec/screenshots/screens/onb-3-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-3-font200.png": {},
+    "design-system-spec/screenshots/screens/onb-3-landscape.png": {},
+    "design-system-spec/screenshots/screens/onb-3.png": {},
+    "design-system-spec/screenshots/screens/onb-4-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-4.png": {},
+    "design-system-spec/screenshots/screens/onb-5-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-5.png": {},
+    "design-system-spec/screenshots/screens/onb-6-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-6.png": {},
+    "docs/product_requirements/onboarding/REQ-ONB-1.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-1.md": {},
+    "docs/technical_designs/onboarding/index.md": {},
+    "docs/user_stories/onboarding/US-ONB-1.md": {},
+    "feature/onboarding/build.gradle.kts": {
+      "critical": true,
+      "review": "Build file change: adds activity-compose to the onboarding module."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/OnboardingScreen.kt": {
+      "critical": true,
+      "review": "Check the back handler (slide back only when past slide 1) and that slide content scrolls without hiding Get started.",
+      "concerns": [
+        "Slide-level system back was not in the original requirement; it was added from the approved technical design's open question."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Burmese wording is a machine draft; a native speaker should check it."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Thai wording is a machine draft; a native speaker should check it."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingIllustrationDrawing.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingIllustrations.kt": {
+      "critical": true,
+      "review": "Shared design-system drawing used by the intro only; check colours come from tokens and the six drawings match the approved mockups."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingPageIndicator.kt": {}
+  },
+  "impact": [
+    "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
+    "`feature:onboarding` now depends on `androidx.activity:activity-compose` for the slide-level back handler.",
+    "Thai and Burmese strings are machine drafts and need a native check."
+  ],
+  "screens": {
+    "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {
+      "description": "Intro slides redrawn with the shared card style; dark and large-text variants added",
+      "screen": "Onboarding intro"
+    }
+  }
+}

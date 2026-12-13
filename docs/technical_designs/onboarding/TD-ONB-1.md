@@ -1,7 +1,7 @@
 # TD-ONB-1 — Six intro slides with redrawn illustrations
 
 > **Service:** `app` (first launch, `feature:onboarding`, `shared` design) · **Requirements:** REQ-ONB-1 A1 (R10–R14, C8–C11) · **Screens:** 02 Onboarding
-> **Status:** 📝 Proposed  *(light review: UI-only, one module plus shared illustrations, no data)*
+> **Status:** ✅ Implemented (approved at stage 3, 2026-12-13)  *(light review: UI-only, one module plus shared illustrations, no data)*
 
 ## Scope
 
@@ -130,5 +130,12 @@ Mockups drawn from `design-system-spec/tokens.md`, not a Design canvas (none ava
 
 ## Open questions
 
-- **Q1 System back on the slides.** Today it exits the app while on-screen Back goes to the previous slide. Proposed: system back goes to the previous slide (R15 added at approval).
+- **Q1 System back on the slides.** Today it exits the app while on-screen Back goes to the previous slide. Proposed: system back goes to the previous slide (added as R15).
 - **Q2 Illustration sample figures.** Proposed: fixed "$" samples as today's art; not localised.
+
+## As built
+
+- Drawing helpers take a 214-unit space and draw the card shadow as three translucent layers (no `setShadowLayer`, which is unreliable below API 28).
+- `OnboardingSlideContent` is its own private composable; slide content scrolls inside `BoxWithConstraints` with `heightIn(min = maxHeight)` so it stays centred when it fits.
+- `OnboardingPageIndicator` gained an optional `description` parameter used for the "Page n of 6" announcement.
+- Detekt baselines for `shared` and `feature:onboarding` were regenerated for the redrawn drawing code.

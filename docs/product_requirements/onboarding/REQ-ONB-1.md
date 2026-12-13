@@ -1,7 +1,7 @@
 # REQ-ONB-1 — Splash, intro and one-step profile setup
 
 > **Service:** `app` (first launch) · **Screens:** 01 Splash · 02 Onboarding (Welcome, Quick Log) · 02P Profile Setup · **Priority:** 🔴 Must
-> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Approved — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
+> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Builds on:** US-ONB-1…5
 
 ## Summary
@@ -44,6 +44,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R12 | **(A1)** The Reports slide shall say that the month's spending is shown in a report: title "Reports", body "See where the month went." |
 | R13 | **(A1)** All six slide illustrations shall be redrawn in one consistent style: white cards with a soft shadow on the tint circle, brand-blue accents and one gold accent, no heavy outlines; same size and position on every slide. They reuse the shared page indicator, nav row and buttons; no new component or token. Slides carry sample figures only, never the user's balances or amounts. |
 | R14 | **(A1)** The illustrations shall show the current product: Welcome (notebook and coin), Quick Log (add button with a sample amount), Money with friends (two balances and Settle up), Event Budget (tagged event with amount left and progress), Reports (month-total donut), Journal (day cards). |
+| R15 | **(A1)** System back on slides 2–6 shall move to the previous slide, the same target as the on-screen Back; on slide 1 it leaves the app as before. The page indicator shall announce "Page n of 6". |
 
 ## Cases
 
