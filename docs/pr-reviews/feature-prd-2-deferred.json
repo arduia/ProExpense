@@ -1,0 +1,180 @@
+{
+  "title": "REQ-PRD-2 deferred items — stress states, long lines, import and chip fixes",
+  "summary": "Takes the deferred items from the people and reminders follow-up: refuses a backup whose format.json has no readable version, keeps the Reports selected-day amount inside its chip at large fonts, stacks the same-person answers at 150% font or more, adds stress baselines (compact, landscape, 130%, 200% font) and screen annotations, and wraps the long lines the people phases had baselined. Drive sync of people data (R2) waits for a sync engine and is not built.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export JSON and CSV header lines were re-wrapped only; output unchanged (existing export tests pass). Import now refuses an unreadable format.json."
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-PRD-2 R1",
+        "title": "Backup format version",
+        "change": "updated",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R10",
+        "title": "Stress states of the new surfaces",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R12",
+        "title": "Baselined long lines wrapped",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-PRD-2 R1",
+        "scenario": "C2 unreadable format.json is refused",
+        "verifies": "A zip whose format.json has no readable version is refused as unreadable instead of imported as version 1.",
+        "status": "pass",
+        "tests": [
+          "ExportImportZipRoundTripTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R10",
+        "scenario": "Compact, landscape, 130% and 200% font renders",
+        "verifies": "Nudge, loan prompt, settle sheet and event picker render without cut labels at each size; the prompt answers stack at 150% font or more.",
+        "status": "pass",
+        "tests": [
+          "FollowUpStressScreenshotTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R12",
+        "scenario": "No new or old people-phase MaxLineLength baseline entry",
+        "verifies": "detekt passes with those entries removed from every baseline.",
+        "status": "pass",
+        "tests": [
+          "verifyStyle (detekt)"
+        ]
+      }
+    ]
+  },
+  "files": {
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpStressScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.loan_prompt_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.loan_prompt_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.loan_prompt_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.loan_prompt_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.settle_paid_on_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.settle_paid_on_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.settle_paid_on_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.settle_paid_on_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {},
+    "core/data/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/data/detekt-baseline-MetadataMain.xml": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/ImportExportRepository.kt": {},
+    "core/domain/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/domain/detekt-baseline-MetadataMain.xml": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonLedger.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/SharedCostMapper.kt": {
+      "critical": true,
+      "review": "Pure re-wrapping of the id-array and custom-share JSON helpers; behaviour must be unchanged."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "The JSON export line was split into parts; check the output string is byte-identical to before (keys, order, commas)."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositories.kt": {},
+    "design-system-spec/screens/09-debt-tracker.md": {},
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/18-people.md": {},
+    "docs/product_requirements/product/REQ-PRD-2.md": {},
+    "docs/product_requirements/product/index.md": {},
+    "docs/technical_designs/product/TD-PRD-2.md": {},
+    "docs/technical_designs/product/index.md": {},
+    "feature/debt/detekt-baseline-AndroidDebug.xml": {},
+    "feature/debt/detekt-baseline-AndroidRelease.xml": {},
+    "feature/debt/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/debt/detekt-baseline-MetadataMain.xml": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/SamePersonPrompt.kt": {
+      "critical": true,
+      "review": "At 150% font or more the two answers stack full width; below that they stay side by side."
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleScreen.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/PeopleUseCases.kt": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/di/DebtModule.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ImportZipReader.kt": {
+      "critical": true,
+      "review": "A format.json without a readable version now returns Unreadable; a missing file still means version 1."
+    },
+    "feature/importexport/src/androidUnitTest/kotlin/com/arduia/expense/feature/importexport/ExportImportZipRoundTripTest.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsWeekCard.kt": {
+      "critical": true,
+      "review": "Horizontal padding added to the selected-day amount so it fits its chip at 200% font; check the unscaled render is unchanged."
+    },
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {},
+    "feature/sharedcost/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/sharedcost/detekt-baseline-MetadataMain.xml": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {
+      "concerns": [
+        "Renamed the update lambda's customShareRaws parameter to shareRaws; the create lambda keeps the old name."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {},
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostUseCases.kt": {},
+    "shared/detekt-baseline-MetadataMain.xml": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.*.png": {
+      "description": "Stress renders of the nudge, loan prompt, settle sheet and event picker at compact, landscape, 130% and 200% font.",
+      "screen": "Follow-up stress states"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {
+      "description": "Reports selected-day amount now fits its chip at 200% font instead of being clipped.",
+      "screen": "Reports week"
+    }
+  }
+}
