@@ -1,0 +1,141 @@
+{
+  "title": "Remove the superseded monthly Drive sync",
+  "summary": "Deletes the old month-by-month Drive sync that the sync engine replaced: its repository contract and implementation, the per-month bookkeeping table and queries, the monthly payload database, and the backdating hook that fed them. Nothing the user sees, no file Export, Import or sync reads or writes, changes; the two leftover record columns stay (stage 1 option B).",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Removes a table, a database definition and queries only; no stored record or file layout is changed, and the pre-launch schema is edited in place like earlier phases."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-SYNC-1 R14",
+        "title": "Superseded monthly sync removed",
+        "source": "docs/product_requirements/sync/REQ-SYNC-1.md"
+      },
+      {
+        "id": "REQ-SYNC-1 R15",
+        "title": "No visible or file-format change",
+        "source": "docs/product_requirements/sync/REQ-SYNC-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-SYNC-1 R14 / C19",
+        "requirement": "REQ-SYNC-1 R14",
+        "scenario": "Build and iOS compile pass with the old code, table and queries gone",
+        "verifies": "Nothing references the removed code; a names search is empty outside history and the full gate passes.",
+        "tests": [
+          "verifyAll (build, all unit tests, iOS klib compile)",
+          "names search over code, schema and baselines"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-SYNC-1 R15 / C20",
+        "requirement": "REQ-SYNC-1 R15",
+        "scenario": "A backup from before the removal imports and a sync round trip returns the same result",
+        "verifies": "The file set and format.json are unchanged: an older-format importer still reads the synced files and the sync merge and engine behave as before.",
+        "tests": [
+          "SyncFormatCompatibilityTest",
+          "SqlDelightSyncDataRepositoryTest",
+          "SqlDelightImportExportRepositoryTest",
+          "SqlDelightFinanceRecordRepositoryTest"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncStateRepository.kt": {
+      "critical": true,
+      "review": "Deleted repository contract in a shared module: confirm no feature module used it."
+    },
+    "core/storage/build.gradle.kts": {
+      "critical": true,
+      "review": "Check that only the monthly payload database block was removed and the main database setup is untouched."
+    },
+    "core/storage/detekt-baseline-AndroidDebug.xml": {},
+    "core/storage/detekt-baseline-AndroidRelease.xml": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated: entries for deleted generated classes dropped, one new signature for the changed storage constructor. Check nothing else was whitelisted."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated: entries for deleted generated classes dropped, one new signature for the changed storage constructor. Check nothing else was whitelisted."
+    },
+    "core/storage/src/androidMain/kotlin/com/arduia/expense/storage/syncpayload/SyncPayloadDatabaseIO.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryEventDebtRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncStateRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/syncpayload/SyncPayloadDatabaseTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {
+      "critical": true,
+      "review": "Storage wiring: check no remaining construction refers to the removed repository."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {
+      "critical": true,
+      "review": "Expense update and delete guard money data: check the update path lost only the month-dirty hook and the delete path still writes its tombstone."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncStateRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/sync/SyncMonthBucket.kt": {},
+    "core/storage/src/commonMain/sqldelight-syncpayload/com/arduia/expense/storage/syncpayload/db/SyncPayload.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {
+      "critical": true,
+      "review": "Check that insert, select and the dirty/last_synced_at columns are intact and only the four month-sync queries went.",
+      "concerns": [
+        "The record `dirty` / `last_synced_at` columns, and the deletion record's `dirty` column, are now written but never read; they stay by the approved option B and need a table rebuild to drop later."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecordMonthSync.sq": {
+      "critical": true,
+      "review": "Deleted: the per-month bookkeeping table. Confirm nothing reads it (names search is empty)."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecordTombstone.sq": {
+      "critical": true,
+      "review": "Check that the deletion record the new sync uses (insert, remote apply, select) is intact."
+    },
+    "docs/finance_tracker_product.md": {},
+    "docs/module_structure.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
+    "docs/technical_designs/sync/TD-SYNC-2.md": {},
+    "docs/technical_designs/sync/index.md": {},
+    "docs/user_stories/sync/US-SYNC-3.md": {},
+    "docs/user_stories/sync/US-SYNC-4.md": {}
+  },
+  "impact": [
+    "The new sync, Export and Import share the storage module; their tests run unchanged apart from one removed constructor argument.",
+    "Documents that described the monthly design (module map, TD-PRD-1, US-SYNC-3 and 4, product notes) now say it was removed."
+  ]
+}
