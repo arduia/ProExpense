@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.debt.ui.people
 
 import androidx.compose.foundation.BorderStroke
+import com.arduia.expense.feature.debt.ui.DebtDatePill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -167,9 +168,10 @@ fun SettleUpSheet(
     onAmountChange: (String) -> Unit,
     onRecord: () -> Unit,
     onClose: () -> Unit,
+    onPickPaidOn: () -> Unit = {},
 ) {
     ProBottomSheetHost(visible = visible, title = stringResource(R.string.people_settle_title, settle.personName), onClose = onClose) {
-        SettleUpContent(settle, onAmountChange, onRecord)
+        SettleUpContent(settle, onAmountChange, onRecord, onPickPaidOn)
     }
 }
 
@@ -178,6 +180,7 @@ internal fun SettleUpContent(
     settle: SettleUi,
     onAmountChange: (String) -> Unit,
     onRecord: () -> Unit,
+    onPickPaidOn: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -210,8 +213,13 @@ internal fun SettleUpContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (settle.paidOnLabel.isNotEmpty()) {
+            Text(stringResource(R.string.people_settle_paid_on), style = typography.caption, color = colors.onSurfaceMuted)
+            DebtDatePill(label = settle.paidOnLabel, isPlaceholder = false, onClick = onPickPaidOn)
+        }
         val note =
             when (settle.problem) {
+                SettleProblem.InFuture -> stringResource(R.string.people_settle_future)
                 SettleProblem.TooMuch -> stringResource(R.string.people_settle_too_much, settle.maxLabel)
                 SettleProblem.NotPositive -> stringResource(R.string.people_settle_not_positive)
                 SettleProblem.None -> settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }

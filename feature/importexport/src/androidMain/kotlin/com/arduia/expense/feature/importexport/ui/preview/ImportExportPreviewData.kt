@@ -20,6 +20,7 @@ data class MoreImportUiState(
     val resultMessage: String? = null,
     val needsPassword: Boolean = false,
     val password: String = "",
+    val newerVersion: Boolean = false,
 )
 
 val previewMoreExportFiles =

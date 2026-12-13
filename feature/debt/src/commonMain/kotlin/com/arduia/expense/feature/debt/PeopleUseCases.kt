@@ -130,6 +130,7 @@ class RecordSettlementUseCase(
         atEpochMillis: Long = nowEpochMillis(),
         note: String? = null,
     ): SettleOutcome {
+        if (atEpochMillis > nowEpochMillis()) return SettleOutcome.Invalid(SettleCheck.InFuture)
         val amount = Amount.parseOrNull(rawAmount)
         val cents = amount?.valueInCents ?: return SettleOutcome.Invalid(SettleCheck.NotPositive)
         val check = PersonLedger.checkSettle(balance, cents)

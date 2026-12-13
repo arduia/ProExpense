@@ -20,12 +20,25 @@ object ImportZipReader {
             val peopleFiles: Map<String, String> = emptyMap(),
         ) : ZipRead
 
+        data class NewerVersion(
+            val version: Int,
+        ) : ZipRead
+
         object NeedsPassword : ZipRead
 
         object NoExpensesCsv : ZipRead
 
         object Unreadable : ZipRead
     }
+
+    const val FORMAT_ENTRY = "format.json"
+
+    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1 (REQ-PRD-2 R1). */
+    const val FORMAT_VERSION = 2
+
+    fun formatJson(): String = "{\"version\":$FORMAT_VERSION}"
+
+    private val VERSION_FIELD = Regex("\"version\"\\s*:\\s*(\\d+)")
 
     private const val EXPENSES_CSV_ENTRY = "expenses.csv"
     private const val EXPENSES_JSON_ENTRY = "expenses.json"
@@ -39,6 +52,7 @@ object ImportZipReader {
             ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use { zip ->
                 var expenses: Pair<String, ExportFormat>? = null
                 val people = mutableMapOf<String, String>()
+                var version = 1
                 var entry = zip.nextEntry
                 while (entry != null) {
                     val fileName = entry.fileName.substringAfterLast('/')
@@ -48,13 +62,17 @@ object ImportZipReader {
                             EXPENSES_JSON_ENTRY -> ExportFormat.JSON
                             else -> null
                         }
-                    if (format != null) {
+                    if (fileName == FORMAT_ENTRY) {
+                        val text = zip.readBytes().toString(Charsets.UTF_8)
+                        version = VERSION_FIELD.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+                    } else if (format != null) {
                         expenses = zip.readBytes().toString(Charsets.UTF_8) to format
                     } else if (fileName in PEOPLE_ENTRIES) {
                         people[fileName] = zip.readBytes().toString(Charsets.UTF_8)
                     }
                     entry = zip.nextEntry
                 }
+                if (version > FORMAT_VERSION) return ZipRead.NewerVersion(version)
                 expenses?.let { ZipRead.Success(it.first, it.second, people) } ?: ZipRead.NoExpensesCsv
             }
         } catch (e: ZipException) {

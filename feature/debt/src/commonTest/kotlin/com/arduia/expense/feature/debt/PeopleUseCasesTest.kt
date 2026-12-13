@@ -202,6 +202,18 @@ class PeopleUseCasesTest {
         }
 
     @Test
+    fun `a payment date in the future is refused and a past date is stored`() =
+        runTest {
+            val repo = FakeSettlements()
+            val balance = PersonLedger.build(emptyList(), listOf(loan("Aiko", 4_500)), emptyList()).balance("aiko", usd)!!
+            val use = RecordSettlementUseCase(repo, { 100L })
+            assertEquals(SettleOutcome.Invalid(SettleCheck.InFuture), use(balance, "10.00", atEpochMillis = 101L))
+            assertTrue(repo.recorded.isEmpty())
+            assertEquals(SettleOutcome.Recorded, use(balance, "10.00", atEpochMillis = 40L))
+            assertEquals(40L, repo.recorded.single().recordedAtEpochMillis)
+        }
+
+    @Test
     fun `a same person answer is stored for the pair`() =
         runTest {
             val repo = FakeAliases()

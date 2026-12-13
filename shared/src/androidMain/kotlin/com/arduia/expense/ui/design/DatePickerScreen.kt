@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -37,6 +38,7 @@ fun DatePickerScreen(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
     initialDisplayedMonthEpochMillis: Long? = null,
+    maxEpochMillis: Long? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
 
@@ -47,6 +49,10 @@ fun DatePickerScreen(
             rememberDatePickerState(
                 initialSelectedDateMillis = initialSelected,
                 initialDisplayedMonthMillis = initialDisplayedMonthEpochMillis ?: initialSelected,
+                selectableDates =
+                    object : SelectableDates {
+                        override fun isSelectableDate(utcTimeMillis: Long): Boolean = maxEpochMillis == null || utcTimeMillis <= maxEpochMillis
+                    },
             )
         }
     val selected = datePickerState.selectedDateMillis

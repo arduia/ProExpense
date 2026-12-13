@@ -39,7 +39,9 @@ import com.arduia.expense.feature.debt.ui.people.SettleProblem
 import com.arduia.expense.feature.debt.ui.people.SettleUi
 import com.arduia.expense.feature.debt.ui.people.SettleUpSheet
 import com.arduia.expense.feature.debt.ui.people.ShareSummarySheet
+import androidx.compose.ui.res.stringResource
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -85,6 +87,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         var selected by rememberSaveable { mutableStateOf(initialPersonKey) }
         var selectedCurrency by rememberSaveable { mutableStateOf<String?>(null) }
         var settleRaw by rememberSaveable { mutableStateOf<String?>(null) }
+        var paidOnMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+        var paidOnPicker by rememberSaveable { mutableStateOf(false) }
         var shareText by rememberSaveable { mutableStateOf<String?>(null) }
         var reviewPair by rememberSaveable { mutableStateOf(false) }
         val startedOnDetail = remember { initialPersonKey != null }
@@ -107,13 +111,16 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
             PersonDetailScreen(
                 detail = sheetBalance.toDetailUi(context, symbol, eventNames),
-                onSettleUp = { settleRaw = plainAmount(sheetBalance.net.amount.valueInCents) },
+                onSettleUp = {
+                    paidOnMillis = null
+                    settleRaw = plainAmount(sheetBalance.net.amount.valueInCents)
+                },
                 onShare = { shareText = buildSummaryText(context, sheetBalance, symbol) },
                 onBack = { if (startedOnDetail) onDismiss() else selected = null },
                 modifier = modifier,
             )
             val raw = settleRaw
-            val settleUi = raw?.let { settleUi(context, sheetBalance, it, symbol) }
+            val settleUi = raw?.let { settleUi(context, sheetBalance, it, symbol, paidOnMillis) }
             SettleUpSheet(
                 visible = raw != null,
                 settle = settleUi ?: SettleUi(sheetBalance.displayName, "", ""),
@@ -121,10 +128,25 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onRecord = {
                     val amount = settleRaw ?: return@SettleUpSheet
                     scope.launch {
-                        if (recordSettlement(sheetBalance, amount) == SettleOutcome.Recorded) settleRaw = null
+                        val at = paidOnMillis ?: System.currentTimeMillis()
+                        if (recordSettlement(sheetBalance, amount, at) == SettleOutcome.Recorded) settleRaw = null
                     }
                 },
                 onClose = { settleRaw = null },
+                onPickPaidOn = { paidOnPicker = true },
+            )
+            DatePickerScreen(
+                visible = paidOnPicker,
+                title = stringResource(R.string.people_settle_paid_on),
+                initialEpochMillis = paidOnMillis ?: System.currentTimeMillis(),
+                allowClear = false,
+                onApply = { picked ->
+                    paidOnMillis = pickedToPaidOn(picked, System.currentTimeMillis())
+                    paidOnPicker = false
+                },
+                onClear = {},
+                onDismiss = { paidOnPicker = false },
+                maxEpochMillis = todayAsUtcMidnight(System.currentTimeMillis()),
             )
             ShareSummarySheet(
                 visible = shareText != null,
@@ -304,7 +326,10 @@ private fun settleUi(
     balance: PersonBalance,
     raw: String,
     symbol: String,
+    paidOnMillis: Long?,
 ): SettleUi {
+    val now = System.currentTimeMillis()
+    val paidOn = paidOnMillis ?: now
     val open = balance.openItems
     val cents =
         com.arduia.expense.domain.Amount
@@ -323,11 +348,11 @@ private fun settleUi(
                 context.resources.getQuantityString(R.plurals.people_item_count, open.size, open.size),
             ),
         amountRaw = raw,
+        paidOnLabel = PlatformDateFormatter.shortDateLabel(paidOn),
         problem =
-            when (check) {
-                com.arduia.expense.domain.SettleCheck.Ok -> SettleProblem.None
-                com.arduia.expense.domain.SettleCheck.TooMuch -> SettleProblem.TooMuch
-                com.arduia.expense.domain.SettleCheck.NotPositive -> if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
+            when {
+                paidOn > now -> SettleProblem.InFuture
+                else -> amountProblem(check, raw)
             },
         maxLabel = money(balance.net, symbol),
         partRemainingLabel =
@@ -337,6 +362,43 @@ private fun settleUi(
                 null
             },
     )
+}
+
+private fun amountProblem(
+    check: com.arduia.expense.domain.SettleCheck,
+    raw: String,
+): SettleProblem =
+            when (check) {
+                com.arduia.expense.domain.SettleCheck.Ok -> SettleProblem.None
+                com.arduia.expense.domain.SettleCheck.TooMuch -> SettleProblem.TooMuch
+                com.arduia.expense.domain.SettleCheck.NotPositive -> if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
+                com.arduia.expense.domain.SettleCheck.InFuture -> SettleProblem.InFuture
+            }
+
+/** The date picker speaks UTC midnights; this is today's local date as one, the latest day it may pick. */
+private fun todayAsUtcMidnight(now: Long): Long {
+    val local = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    return java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
+        clear()
+        set(local.get(java.util.Calendar.YEAR), local.get(java.util.Calendar.MONTH), local.get(java.util.Calendar.DAY_OF_MONTH))
+    }.timeInMillis
+}
+
+/** A picked day at the current time of day, never later than now (so picking today records now). */
+private fun pickedToPaidOn(
+    pickedUtcMidnight: Long,
+    now: Long,
+): Long {
+    val picked = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = pickedUtcMidnight }
+    val nowLocal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    val at =
+        java.util.Calendar.getInstance().apply {
+            timeInMillis = now
+            set(picked.get(java.util.Calendar.YEAR), picked.get(java.util.Calendar.MONTH), picked.get(java.util.Calendar.DAY_OF_MONTH))
+            set(java.util.Calendar.HOUR_OF_DAY, nowLocal.get(java.util.Calendar.HOUR_OF_DAY))
+            set(java.util.Calendar.MINUTE, nowLocal.get(java.util.Calendar.MINUTE))
+        }.timeInMillis
+    return minOf(at, now)
 }
 
 private fun buildSummaryText(

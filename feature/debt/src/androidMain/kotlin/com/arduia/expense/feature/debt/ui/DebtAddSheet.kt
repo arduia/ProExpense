@@ -377,7 +377,7 @@ private fun DebtAmountField(
 }
 
 @Composable
-private fun DebtDatePill(
+internal fun DebtDatePill(
     label: String,
     isPlaceholder: Boolean,
     onClick: () -> Unit,

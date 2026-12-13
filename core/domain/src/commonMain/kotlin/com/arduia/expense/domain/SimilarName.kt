@@ -27,6 +27,16 @@ object SimilarName {
         return pairs
     }
 
+    /** The known name this new [name] looks like and has no answer for yet, else null (REQ-PRD-2 R5). */
+    fun closeTo(
+        name: String,
+        knownKeys: List<String>,
+        answeredPairKeys: Set<String>,
+    ): String? {
+        val key = PersonKey.of(name)
+        return knownKeys.firstOrNull { isSimilar(key, it) && PersonAlias.pairKey(key, it) !in answeredPairKeys }
+    }
+
     // R17 allows up to 2 differing letters; for names under 5 letters that matches almost any pair
     // ("Sam"/"Tom"), so short names only count at 1.
     private fun withinDistance(

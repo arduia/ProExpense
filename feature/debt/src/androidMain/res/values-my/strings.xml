@@ -116,4 +116,6 @@
     <plurals name="people_item_count">
         <item quantity="other">ပစ္စည်း %d ခု</item>
     </plurals>
+    <string name="people_settle_paid_on">ပေးချေသည့်ရက်</string>
+    <string name="people_settle_future">ယနေ့ သို့မဟုတ် ယခင်ရက်ကို ရွေးပါ။</string>
 </resources>

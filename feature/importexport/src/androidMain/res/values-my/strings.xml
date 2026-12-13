@@ -35,4 +35,8 @@
     <string name="more_clear_confirm_body">ဒါသည် ရွေးချယ်ထားသော မှတ်တမ်းများကို ဒီဖုန်းမှ အပြီးတိုင် ဖယ်ရှားပါမည်။ ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
     <string name="more_clear_confirm_action">ရှင်းလင်းရန်</string>
     <string name="more_clear_confirm_cancel">မလုပ်တော့ပါ</string>
+    <string name="more_import_newer_title">ဤဘက်ခ်အပ်ကို မသွင်းနိုင်ပါ</string>
+    <string name="more_import_newer_body">ဤဘက်ခ်အပ်သည် Pro Expense ၏ ဗားရှင်းအသစ်မှ ဖြစ်သည်။ သွင်းရန် အက်ပ်ကို အပ်ဒိတ်လုပ်ပါ။ ဘာမျှ မသွင်းခဲ့ပါ။</string>
+    <string name="more_import_newer_choose">အခြားဖိုင် ရွေးမည်</string>
+    <string name="more_import_newer_close">ပိတ်မည်</string>
 </resources>

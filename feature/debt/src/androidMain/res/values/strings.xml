@@ -150,4 +150,6 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="people_settle_paid_on">Paid on</string>
+    <string name="people_settle_future">Choose today or an earlier date.</string>
 </resources>

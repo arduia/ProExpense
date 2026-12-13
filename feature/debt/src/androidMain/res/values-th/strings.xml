@@ -116,4 +116,6 @@
     <plurals name="people_item_count">
         <item quantity="other">%d รายการ</item>
     </plurals>
+    <string name="people_settle_paid_on">จ่ายเมื่อ</string>
+    <string name="people_settle_future">เลือกวันนี้หรือวันก่อนหน้า</string>
 </resources>
