@@ -111,6 +111,7 @@ fun DebtAddSheetContent(
                     selected = friendField.selected,
                     selectedIsNew = friendField.selectedIsNew,
                     onClear = friendField.onClear,
+                    focusRequester = personFocusRequester,
                 )
             } else {
                 DebtPersonField(

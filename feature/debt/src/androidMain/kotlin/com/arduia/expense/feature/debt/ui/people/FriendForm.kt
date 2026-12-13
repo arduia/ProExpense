@@ -259,7 +259,7 @@ fun NewFriendSheet(
 }
 
 @Composable
-internal fun NewFriendContent(
+fun NewFriendContent(
     form: FriendFormUi,
     actions: FriendFormActions,
 ) {
@@ -375,8 +375,8 @@ fun FriendPictureSheet(
     }
 }
 
-private val previewFilled = FriendFormUi(name = "Ken", canSave = true, avatarIndex = 4)
-private val previewErrors =
+val previewFriendFilled = FriendFormUi(name = "Ken", canSave = true, avatarIndex = 4)
+val previewFriendErrors =
     FriendFormUi(
         name = "Aiko",
         phone = "12a",
@@ -403,27 +403,27 @@ private fun NewFriendEmptyPreview() = SheetOverPaper { NewFriendContent(FriendFo
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun NewFriendFilledPreview() = SheetOverPaper { NewFriendContent(previewFilled, FriendFormActions.None) }
+private fun NewFriendFilledPreview() = SheetOverPaper { NewFriendContent(previewFriendFilled, FriendFormActions.None) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun NewFriendExpandedPreview() =
     SheetOverPaper {
         NewFriendContent(
-            previewFilled.copy(expanded = true, phone = "+95 9 123", email = "ken@x.com"),
+            previewFriendFilled.copy(expanded = true, phone = "+95 9 123", email = "ken@x.com"),
             FriendFormActions.None,
         )
     }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun NewFriendErrorsPreview() = SheetOverPaper { NewFriendContent(previewErrors, FriendFormActions.None) }
+private fun NewFriendErrorsPreview() = SheetOverPaper { NewFriendContent(previewFriendErrors, FriendFormActions.None) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun NewFriendProcessingPreview() =
     SheetOverPaper {
-        NewFriendContent(previewFilled.copy(processing = true), FriendFormActions.None)
+        NewFriendContent(previewFriendFilled.copy(processing = true), FriendFormActions.None)
     }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
@@ -431,7 +431,7 @@ private fun NewFriendProcessingPreview() =
 private fun EditFriendHasRecordsPreview() =
     ProExpenseTheme {
         FriendEditScreen(
-            previewFilled.copy(
+            previewFriendFilled.copy(
                 name = "Aiko",
                 phone = "+95 9 123",
                 deleteBlockedText = "Aiko has splits or loans, so they can't be deleted.",
@@ -444,11 +444,11 @@ private fun EditFriendHasRecordsPreview() =
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun EditFriendDeletablePreview() =
-    ProExpenseTheme { FriendEditScreen(previewFilled.copy(canDelete = true), FriendFormActions.None, {}) }
+    ProExpenseTheme { FriendEditScreen(previewFriendFilled.copy(canDelete = true), FriendFormActions.None, {}) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun EditFriendErrorsPreview() = ProExpenseTheme { FriendEditScreen(previewErrors, FriendFormActions.None, {}) }
+private fun EditFriendErrorsPreview() = ProExpenseTheme { FriendEditScreen(previewFriendErrors, FriendFormActions.None, {}) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable

@@ -17,6 +17,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -56,6 +58,7 @@ fun ProFriendField(
     selected: FriendOption? = null,
     selectedIsNew: Boolean = false,
     onClear: () -> Unit = {},
+    focusRequester: FocusRequester? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -114,15 +117,16 @@ fun ProFriendField(
                     Modifier
                         .fillMaxWidth()
                         .clip(shape)
-                        .border(BorderStroke(1.dp, colors.line), shape)
+                        .border(BorderStroke(1.dp, colors.lineStrong), shape)
                         .background(colors.surface)
-                        .padding(horizontal = dimens.space14, vertical = dimens.space12)
+                        .proOptionRowPadding()
+                        .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                         .testTag("friend-field-input"),
-                textStyle = typography.bodyMedium.copy(color = colors.onSurface),
+                textStyle = typography.fieldValue.copy(color = colors.onSurface),
                 cursorBrush = SolidColor(colors.primary),
                 singleLine = true,
                 decorationBox = { inner ->
-                    if (text.isEmpty()) Text(placeholder, style = typography.body, color = colors.muted)
+                    if (text.isEmpty()) Text(placeholder, style = typography.fieldValue, color = colors.muted)
                     inner()
                 },
             )

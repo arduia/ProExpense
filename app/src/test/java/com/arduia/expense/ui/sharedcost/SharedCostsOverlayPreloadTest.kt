@@ -111,6 +111,10 @@ class SharedCostsOverlayPreloadTest {
     private fun sharedCostTestModule(flow: Flow<List<SharedCost>>) =
         module {
             single<SharedCostRepository> { FakeSharedCostRepository(flow) }
+            single<com.arduia.expense.data.FriendRepository> {
+                com.arduia.expense.testing
+                    .NoFriendsRepository()
+            }
             factory { CreateSharedCostUseCase(get()) { 0L } }
             factory { UpdateSharedCostUseCase(get()) { 0L } }
             factory { DeleteSharedCostUseCase(get()) }

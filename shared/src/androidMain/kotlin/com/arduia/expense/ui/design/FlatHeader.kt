@@ -75,6 +75,8 @@ fun ProFlatHeader(
     // Horizontal padding of a parent that still wraps the header: the header bleeds back out
     // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge.
     outerInset: Dp = 0.dp,
+    // Picture or mark between the back tile and the title (Friend detail's avatar).
+    titleLeading: (@Composable () -> Unit)? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -120,6 +122,7 @@ fun ProFlatHeader(
                         size = dimens.backTileIcon,
                     )
                 }
+                titleLeading?.invoke()
                 Column(modifier = Modifier.weight(1f)) {
                     if (eyebrow != null) {
                         Text(text = eyebrow, style = typography.eyebrow, color = colors.onSurfaceMuted)

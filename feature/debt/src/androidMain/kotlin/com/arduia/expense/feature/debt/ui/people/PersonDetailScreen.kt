@@ -94,7 +94,7 @@ fun PersonDetailScreen(
                     )
                 }
             },
-            content = {
+            titleLeading = {
                 ProAvatar(
                     initial =
                         detail.initial.ifEmpty {
@@ -107,7 +107,6 @@ fun PersonDetailScreen(
                     size = ProAvatarSize.Row,
                     avatarIndex = detail.avatarIndex,
                     photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
-                    modifier = Modifier.padding(top = dimens.space12),
                 )
             },
         )
