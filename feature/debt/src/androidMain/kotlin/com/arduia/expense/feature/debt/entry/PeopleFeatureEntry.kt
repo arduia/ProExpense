@@ -107,7 +107,9 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 }
             }
         // A person who disappears (their last item removed) leaves the detail rather than showing a blank one.
-        LaunchedEffect(data, selected) { if (data != null && selected != null && detailBalance == null) selected = null }
+        LaunchedEffect(data, selected) {
+            if (data != null && selected != null && detailBalance == null) selected = null
+        }
 
         val sheetBalance = detailBalance
         // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
@@ -221,7 +223,10 @@ private fun symbolFor(
 
 private const val CENTS_PER_UNIT = 100L
 
-private fun plainAmount(cents: Long): String = "${cents / CENTS_PER_UNIT}.${(cents % CENTS_PER_UNIT).toString().padStart(2, '0')}"
+private fun plainAmount(cents: Long): String {
+    val fraction = (cents % CENTS_PER_UNIT).toString().padStart(2, '0')
+    return "${cents / CENTS_PER_UNIT}.$fraction"
+}
 
 private fun money(
     value: Money,
@@ -322,8 +327,16 @@ private fun LedgerItem.toItemUi(
     eventNames: Map<String, String>,
     settled: Boolean,
 ): PersonItemUi {
-    val kind = context.getString(if (source == LedgerSource.SPLIT) R.string.people_item_split else R.string.people_item_loan)
-    val meta = listOfNotNull(kind, eventId?.let { eventNames[it.value] }, PlatformDateFormatter.shortDateLabel(atEpochMillis))
+    val kind =
+        context.getString(
+            if (source == LedgerSource.SPLIT) R.string.people_item_split else R.string.people_item_loan,
+        )
+    val meta =
+        listOfNotNull(
+            kind,
+            eventId?.let { eventNames[it.value] },
+            PlatformDateFormatter.shortDateLabel(atEpochMillis),
+        )
     val owedToMe = direction == DebtDirection.OWED_TO_ME
     val shown = if (settled) money else openAmount
     val amount = money(shown, symbol)
@@ -386,7 +399,8 @@ private fun amountProblem(
     when (check) {
         com.arduia.expense.domain.SettleCheck.Ok -> SettleProblem.None
         com.arduia.expense.domain.SettleCheck.TooMuch -> SettleProblem.TooMuch
-        com.arduia.expense.domain.SettleCheck.NotPositive -> if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
+        com.arduia.expense.domain.SettleCheck.NotPositive ->
+            if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
         com.arduia.expense.domain.SettleCheck.InFuture -> SettleProblem.InFuture
     }
 

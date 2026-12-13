@@ -208,9 +208,6 @@
     <ID>MagicNumber:HomeCaptureRow.kt$48L</ID>
     <ID>MagicNumber:MoreComponents.kt$0.5f</ID>
     <ID>MagicNumber:UiCatalogContent.kt$5</ID>
-    <ID>MaxLineLength:ExpenseApp.kt$it.recordedAtEpochMillis &gt;= monthStart.timeInMillis &amp;&amp; it.recordedAtEpochMillis &lt; monthEnd.timeInMillis</ID>
-    <ID>MaxLineLength:ExpenseApp.kt$val title = events.firstOrNull { it.id.value == eventId }?.name.orEmpty()</ID>
-    <ID>MaxLineLength:HomePeopleCard.kt$ProTextAction(text = stringResource(R.string.home_people_see_all), onClick = onSeeAll, color = colors.primary)</ID>
     <ID>MaxLineLength:MoreFlow.kt$AmountInput.formatMoney(money.amount.valueInCents, currencySymbol(homeCurrencyCode.code))</ID>
     <ID>MaxLineLength:MoreFlow.kt$monthlyBudgetLabel = AmountInput.formatMoney(budget.amount.valueInCents, currencySymbol(homeCurrencyCode.code))</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("budget", ProIconGlyph.Note, "Monthly budget", value = "Off", kind = MoreSettingKind.Nav)</ID>

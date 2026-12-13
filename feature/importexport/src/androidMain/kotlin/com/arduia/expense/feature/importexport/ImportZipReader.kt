@@ -33,7 +33,7 @@ object ImportZipReader {
 
     const val FORMAT_ENTRY = "format.json"
 
-    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1; one with no readable version is refused as unreadable. */
+    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1, an unreadable one is refused. */
     const val FORMAT_VERSION = 2
 
     fun formatJson(): String = "{\"version\":$FORMAT_VERSION}"

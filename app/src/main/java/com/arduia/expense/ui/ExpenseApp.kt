@@ -438,7 +438,8 @@ fun ExpenseApp(
             val monthEnd = (monthStart.clone() as Calendar).apply { add(Calendar.MONTH, 1) }
             val recordsThisMonth =
                 records.filter {
-                    it.recordedAtEpochMillis >= monthStart.timeInMillis && it.recordedAtEpochMillis < monthEnd.timeInMillis
+                    it.recordedAtEpochMillis >= monthStart.timeInMillis &&
+                        it.recordedAtEpochMillis < monthEnd.timeInMillis
                 }
             // "Spend this month" (US-HOME-1), not all-time — the header label promises a monthly
             // figure, and only expenses count as spend (income must not offset it).
@@ -845,7 +846,8 @@ fun ExpenseApp(
                                                 isLoading = eventsLoading,
                                                 eventBalances = eventBalances,
                                                 onShareBalances = { eventId ->
-                                                    val title = events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
+                                                    val title =
+                                                        events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
                                                     val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
                                                     val heading =
                                                         context.getString(

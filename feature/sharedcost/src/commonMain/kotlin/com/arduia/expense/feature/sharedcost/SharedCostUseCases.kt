@@ -77,7 +77,9 @@ private fun buildParticipants(
     existing: List<Participant> = emptyList(),
 ): List<Participant> =
     names.mapIndexed { index, name ->
-        val id = existing.getOrNull(index)?.id ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
+        val id =
+            existing.getOrNull(index)?.id
+                ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)
         Participant(id, name)
     }
 

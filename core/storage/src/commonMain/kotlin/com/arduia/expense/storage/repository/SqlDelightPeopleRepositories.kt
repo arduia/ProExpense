@@ -23,7 +23,10 @@ import kotlinx.coroutines.withContext
 private const val THEY_PAID_ME_CODE = 1L
 private const val I_PAID_THEM_CODE = 2L
 
-internal fun SettlementDirection.toCode(): Long = if (this == SettlementDirection.THEY_PAID_ME) THEY_PAID_ME_CODE else I_PAID_THEM_CODE
+internal fun SettlementDirection.toCode(): Long {
+    val theyPaid = this == SettlementDirection.THEY_PAID_ME
+    return if (theyPaid) THEY_PAID_ME_CODE else I_PAID_THEM_CODE
+}
 
 internal fun settlementDirectionOf(code: Long): SettlementDirection =
     if (code == I_PAID_THEM_CODE) SettlementDirection.I_PAID_THEM else SettlementDirection.THEY_PAID_ME
@@ -59,7 +62,9 @@ class SqlDelightSettlementRepository(
         }
 
     override suspend fun getAll(): Result<List<Settlement>> =
-        withContext(dispatcher) { catchingResult { queries.selectAllSettlements().executeAsList().map { it.toDomain() } } }
+        withContext(dispatcher) {
+            catchingResult { queries.selectAllSettlements().executeAsList().map { it.toDomain() } }
+        }
 
     override fun observeAll(): Flow<List<Settlement>> =
         queries

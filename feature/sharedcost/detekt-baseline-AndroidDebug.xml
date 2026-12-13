@@ -88,15 +88,9 @@
     <ID>LongParameterList:SharedCostsSummaryScreen.kt$( state: SharedCostUiState, onPayerChange: (Int) -&gt; Unit, onSettledToggle: (Int) -&gt; Unit, modifier: Modifier = Modifier, eventName: String? = null, onPickEvent: () -&gt; Unit = {}, )</ID>
     <ID>MagicNumber:SharedCostFeatureEntry.kt$100.0</ID>
     <ID>MagicNumber:SharedCostPreviewData.kt$4</ID>
-    <ID>MaxLineLength:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$onUpdateSplit</ID>
-    <ID>MaxLineLength:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$sharedCostRepository.observeAllIncludingArchived().collectAsState(initial = preloadedSharedCosts.ifEmpty { null })</ID>
-    <ID>MaxLineLength:SharedCostFeatureEntry.kt$shareLabel = AmountInput.formatMoney(shares[participant.id]?.amount?.valueInCents ?: 0L, currencySymbol)</ID>
     <ID>MaxLineLength:SharedCostsEditPersonSheet.kt$style = typography.listAmount.copy(fontFamily = typography.amountFamily, color = currencySymbolColor)</ID>
-    <ID>MaxLineLength:SharedCostsFlow.kt$if (it in draft.settledIndices) draft.settledIndices - it else draft.settledIndices + it</ID>
-    <ID>MaxLineLength:SharedCostsFlow.kt$onPayerChange = { draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it) }</ID>
-    <ID>MaxLineLength:SharedCostsSummaryScreen.kt$PeopleChip(person.name, selected = index in state.settledIndices, onClick = { onSettledToggle(index) })</ID>
-    <ID>UnreachableCode:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$scope.launch { updateSharedCost( existing, SaveSharedCostInput( title, rawTotal, mode.toSplitMode(), names, customShareRaws, recordAsTransaction, payerIndex = people.payerIndex, settledIndices = people.settledIndices, eventId = people.eventId, ), currencyCode = homeCurrencyCode, ) }</ID>
-    <ID>UnreachableCode:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$updateSharedCost( existing, SaveSharedCostInput( title, rawTotal, mode.toSplitMode(), names, customShareRaws, recordAsTransaction, payerIndex = people.payerIndex, settledIndices = people.settledIndices, eventId = people.eventId, ), currencyCode = homeCurrencyCode, )</ID>
+    <ID>UnreachableCode:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$scope.launch { updateSharedCost( existing, SaveSharedCostInput( title, rawTotal, mode.toSplitMode(), names, shareRaws, recordAsTransaction, payerIndex = people.payerIndex, settledIndices = people.settledIndices, eventId = people.eventId, ), currencyCode = homeCurrencyCode, ) }</ID>
+    <ID>UnreachableCode:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$updateSharedCost( existing, SaveSharedCostInput( title, rawTotal, mode.toSplitMode(), names, shareRaws, recordAsTransaction, payerIndex = people.payerIndex, settledIndices = people.settledIndices, eventId = people.eventId, ), currencyCode = homeCurrencyCode, )</ID>
     <ID>UnreachableCode:SharedCostFeatureEntry.kt$SharedCostFeatureEntryImpl$val existing = sharedCosts.find { it.id.value == id } ?: return@onUpdateSplit</ID>
     <ID>UnusedPrivateMember:EventPickerSheet.kt$@Preview(name = "Event picker empty", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EventPickerEmptyPreview()</ID>
     <ID>UnusedPrivateMember:EventPickerSheet.kt$@Preview(name = "Event picker", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EventPickerPreview()</ID>

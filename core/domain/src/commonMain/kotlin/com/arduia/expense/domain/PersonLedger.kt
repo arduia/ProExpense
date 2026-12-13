@@ -199,7 +199,12 @@ class PersonLedger private constructor(
                         split.recordedAtEpochMillis,
                         split.eventId,
                     )
-                Raw(canon(who.name), who.name.trim(), item, split.isArchived || debtor.id in split.settledParticipantIds)
+                Raw(
+                    canon(who.name),
+                    who.name.trim(),
+                    item,
+                    split.isArchived || debtor.id in split.settledParticipantIds,
+                )
             }
         }
     }

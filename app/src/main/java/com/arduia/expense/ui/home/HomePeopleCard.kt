@@ -52,7 +52,11 @@ internal fun HomePeopleCard(
         title = stringResource(R.string.home_people_title),
         modifier = modifier.testTag("home_people_card"),
         trailing = {
-            ProTextAction(text = stringResource(R.string.home_people_see_all), onClick = onSeeAll, color = colors.primary)
+            ProTextAction(
+                text = stringResource(R.string.home_people_see_all),
+                onClick = onSeeAll,
+                color = colors.primary,
+            )
         },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {

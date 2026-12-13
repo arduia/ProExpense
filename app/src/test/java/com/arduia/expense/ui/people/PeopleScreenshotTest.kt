@@ -99,10 +99,14 @@ class PeopleScreenshotTest {
     fun people_searchEmpty() = capture { People(previewPeopleSearchEmpty) }
 
     @Test
-    fun personDetail_owesYou() = capture { PersonDetailScreen(previewPersonDetail, onSettleUp = {}, onShare = {}, onBack = {}) }
+    fun personDetail_owesYou() {
+        capture { PersonDetailScreen(previewPersonDetail, onSettleUp = {}, onShare = {}, onBack = {}) }
+    }
 
     @Test
-    fun personDetail_youOwe() = capture { PersonDetailScreen(previewPersonDetailYouOwe, onSettleUp = {}, onShare = {}, onBack = {}) }
+    fun personDetail_youOwe() {
+        capture { PersonDetailScreen(previewPersonDetailYouOwe, onSettleUp = {}, onShare = {}, onBack = {}) }
+    }
 
     @Test
     fun personDetail_font200() =

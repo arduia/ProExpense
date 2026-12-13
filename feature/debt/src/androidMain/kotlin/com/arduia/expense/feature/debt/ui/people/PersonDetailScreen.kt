@@ -85,7 +85,11 @@ fun PersonDetailScreen(
         ) {
             ProCard {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                    Text(stringResource(R.string.people_net_balance).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
+                    Text(
+                        stringResource(R.string.people_net_balance).uppercase(),
+                        style = typography.eyebrow,
+                        color = colors.onSurfaceMuted,
+                    )
                     Text(
                         text = detail.netLabel,
                         style = typography.summaryAmount,
@@ -135,7 +139,10 @@ private fun ItemGroup(
             items.forEachIndexed { index, item ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 ) {
@@ -170,7 +177,11 @@ fun SettleUpSheet(
     onClose: () -> Unit,
     onPickPaidOn: () -> Unit = {},
 ) {
-    ProBottomSheetHost(visible = visible, title = stringResource(R.string.people_settle_title, settle.personName), onClose = onClose) {
+    ProBottomSheetHost(
+        visible = visible,
+        title = stringResource(R.string.people_settle_title, settle.personName),
+        onClose = onClose,
+    ) {
         SettleUpContent(settle, onAmountChange, onRecord, onPickPaidOn)
     }
 }
@@ -202,7 +213,7 @@ internal fun SettleUpContent(
                     .padding(horizontal = dimens.space16, vertical = dimens.space12),
             verticalArrangement = Arrangement.spacedBy(dimens.space4),
         ) {
-            Text(stringResource(R.string.people_settle_amount_label), style = typography.caption, color = colors.onSurfaceMuted)
+            SettleCaption(R.string.people_settle_amount_label)
             BasicTextField(
                 value = settle.amountRaw,
                 onValueChange = { onAmountChange(normalizeAmountInput(it)) },
@@ -214,11 +225,7 @@ internal fun SettleUpContent(
             )
         }
         if (settle.paidOnLabel.isNotEmpty()) {
-            Text(
-                stringResource(R.string.people_settle_paid_on),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-            )
+            SettleCaption(R.string.people_settle_paid_on)
             DebtDatePill(label = settle.paidOnLabel, isPlaceholder = false, onClick = onPickPaidOn)
         }
         val note =
@@ -226,7 +233,8 @@ internal fun SettleUpContent(
                 SettleProblem.InFuture -> stringResource(R.string.people_settle_future)
                 SettleProblem.TooMuch -> stringResource(R.string.people_settle_too_much, settle.maxLabel)
                 SettleProblem.NotPositive -> stringResource(R.string.people_settle_not_positive)
-                SettleProblem.None -> settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }
+                SettleProblem.None ->
+                    settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }
             }
         if (note != null) {
             Text(note, style = typography.caption, color = if (hasError) colors.danger else colors.onSurfaceMuted)
@@ -242,6 +250,17 @@ internal fun SettleUpContent(
 }
 
 @Composable
+private fun SettleCaption(
+    @androidx.annotation.StringRes label: Int,
+) {
+    Text(
+        stringResource(label),
+        style = ProExpenseTheme.typography.caption,
+        color = ProExpenseTheme.colors.onSurfaceMuted,
+    )
+}
+
+@Composable
 fun SamePersonSheet(
     visible: Boolean,
     pair: Pair<String, String>?,
@@ -250,7 +269,11 @@ fun SamePersonSheet(
     onClose: () -> Unit,
 ) {
     val (a, b) = pair ?: ("" to "")
-    ProBottomSheetHost(visible = visible && pair != null, title = stringResource(R.string.people_same_title, a), onClose = onClose) {
+    ProBottomSheetHost(
+        visible = visible && pair != null,
+        title = stringResource(R.string.people_same_title, a),
+        onClose = onClose,
+    ) {
         val dimens = ProExpenseTheme.dimensions
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
             Text(
@@ -305,7 +328,11 @@ fun ShareSummarySheet(
                         .background(colors.paper)
                         .padding(dimens.space16),
             )
-            Text(stringResource(R.string.people_share_privacy), style = typography.caption, color = colors.onSurfaceMuted)
+            Text(
+                stringResource(R.string.people_share_privacy),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
             ProButton(
                 text = stringResource(R.string.people_share_send),
                 onClick = onShare,
@@ -377,4 +404,6 @@ private fun SamePersonPreview() =
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun SharePreview() =
-    ProExpenseTheme { ShareSummarySheet(visible = true, text = PREVIEW_SHARE_TEXT, onTextChange = {}, onShare = {}, onClose = {}) }
+    ProExpenseTheme {
+        ShareSummarySheet(visible = true, text = PREVIEW_SHARE_TEXT, onTextChange = {}, onShare = {}, onClose = {})
+    }
