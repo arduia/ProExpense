@@ -6,12 +6,9 @@ read at a glance; a section with nothing to say is dropped, not filled.*
 
 ## 1. What and why
 
-- **What:** <one sentence: what the user will be able to do>
-- **Why:** <one sentence: why it matters to them>
-- **Changes for the user:** <new · different · gone — a few words each>
-- **Not in this change:** <what is left out, in a few words>
-
-**Type:** new capability / change / removal / bug fix · **Size:** small / wider
+- **What:** <one short sentence: what the user can now do>
+- **Why:** <one short sentence: what it fixes or gives them>
+- **Not included:** <a few words, or drop the line>
 
 ## 2. Key points
 
