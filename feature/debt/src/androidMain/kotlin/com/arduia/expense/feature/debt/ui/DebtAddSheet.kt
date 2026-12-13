@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +53,21 @@ import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.design.FriendOption
+import com.arduia.expense.ui.design.ProFriendField
 import com.arduia.expense.ui.theme.ProExpenseTheme
+
+/** The friend-aware person field of the loan form (REQ-PRD-3 R7); null keeps the plain name field. */
+@Immutable
+data class DebtFriendFieldState(
+    val suggestions: List<FriendOption>,
+    val addNewName: String?,
+    val selected: FriendOption?,
+    val selectedIsNew: Boolean,
+    val onPick: (FriendOption) -> Unit,
+    val onAddNew: () -> Unit,
+    val onClear: () -> Unit,
+)
 
 @Composable
 fun DebtAddSheetContent(
@@ -69,6 +84,7 @@ fun DebtAddSheetContent(
     similarPerson: String? = null,
     samePersonAnswer: Boolean? = null,
     onSamePersonAnswer: (Boolean) -> Unit = {},
+    friendField: DebtFriendFieldState? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val atNoteLimit = form.note.length >= DEBT_NOTE_MAX
@@ -83,6 +99,20 @@ fun DebtAddSheetContent(
         DebtSideToggle(side = form.side, onSideSelected = onSideSelected)
 
         DebtFieldGroup(label = stringResource(R.string.debt_person_label)) {
+            if (friendField != null) {
+                ProFriendField(
+                    text = form.person,
+                    onTextChange = { onPersonChange(it.take(DEBT_PERSON_MAX)) },
+                    placeholder = stringResource(R.string.debt_person_placeholder),
+                    suggestions = friendField.suggestions,
+                    addNewName = friendField.addNewName,
+                    onPick = friendField.onPick,
+                    onAddNew = friendField.onAddNew,
+                    selected = friendField.selected,
+                    selectedIsNew = friendField.selectedIsNew,
+                    onClear = friendField.onClear,
+                )
+            } else {
             DebtPersonField(
                 value = form.person,
                 counter =
@@ -94,6 +124,7 @@ fun DebtAddSheetContent(
                 onValueChange = { onPersonChange(it.take(DEBT_PERSON_MAX)) },
                 focusRequester = personFocusRequester,
             )
+            }
             if (similarPerson != null) {
                 SamePersonPrompt(existingName = similarPerson, answer = samePersonAnswer, onAnswer = onSamePersonAnswer)
             }
