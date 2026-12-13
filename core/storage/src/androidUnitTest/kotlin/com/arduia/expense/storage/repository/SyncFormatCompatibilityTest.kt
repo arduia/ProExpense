@@ -53,7 +53,13 @@ class SyncFormatCompatibilityTest {
                 ),
             )
             val files = (sync.exportFiles() as Result.Success).data
-            assertTrue(files.getValue("expenses.csv").lines().first().endsWith("updated_at"))
+            assertTrue(
+                files
+                    .getValue("expenses.csv")
+                    .lines()
+                    .first()
+                    .endsWith("updated_at"),
+            )
 
             val target = inMemoryDatabase()
             val targetRecords =

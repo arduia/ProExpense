@@ -65,7 +65,7 @@ class KeyValueSyncStatusRepository(
             lastSuccessAtEpochMillis = success.getOrNull(0)?.toLongOrNull(),
             lastSent = success.getOrNull(1)?.toIntOrNull() ?: 0,
             lastReceived = success.getOrNull(2)?.toIntOrNull() ?: 0,
-            lastWasFirstSync = success.getOrNull(3) == "true",
+            lastWasFirstSync = success.getOrNull(FIRST_SYNC_INDEX) == "true",
             lastFailure = failureKind,
             lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
         )
@@ -78,3 +78,5 @@ class KeyValueSyncStatusRepository(
         const val KEY_FAILURE = "sync_last_failure"
     }
 }
+
+private const val FIRST_SYNC_INDEX = 3

@@ -193,7 +193,8 @@ internal object PeopleCsv {
         val header = "key_a,key_b,same_person"
         if (stamps == null) return csv(header, aliases.map { listOf(it.keyA, it.keyB, it.isSamePerson) })
         val rows = aliases.map { listOf(it.keyA, it.keyB, it.isSamePerson, stamps[aliasId(it.keyA, it.keyB)] ?: 0L) }
-        return (listOf("$header,$UPDATED_AT") + rows.map { row -> row.joinToString(",") { quote(it) } }).joinToString("\n")
+        val lines = rows.map { row -> row.joinToString(",") { quote(it) } }
+        return (listOf("$header,$UPDATED_AT") + lines).joinToString("\n")
     }
 
     fun aliasId(

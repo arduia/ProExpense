@@ -82,7 +82,7 @@ internal data class SyncDeletion(
         fun parse(content: String?): List<SyncDeletion> =
             splitCsvRecords(content.orEmpty()).drop(1).filter { it.isNotBlank() }.mapNotNull { line ->
                 val f = parseCsvLine(line)
-                if (f.size < 3) null else f[2].toLongOrNull()?.let { SyncDeletion(f[0], f[1], it) }
+                if (f.size < DELETION_COLUMNS) null else f[2].toLongOrNull()?.let { SyncDeletion(f[0], f[1], it) }
             }
     }
 }
@@ -95,7 +95,7 @@ internal class MergeOutcome(
     val toSend: Int,
 )
 
-/** Pure per-record merge (REQ-SYNC-1 R3, R4): newest change wins, Drive wins ties, a newer deletion beats an older edit. */
+/** Pure per-record merge (REQ-SYNC-1 R3, R4): newest change wins, Drive wins ties, newer deletion beats edit. */
 internal object SyncMerger {
     fun merge(
         local: Map<String, SyncTable>,
@@ -147,3 +147,5 @@ internal object SyncMerger {
         id: String,
     ) = rows.containsKey(id)
 }
+
+private const val DELETION_COLUMNS = 3

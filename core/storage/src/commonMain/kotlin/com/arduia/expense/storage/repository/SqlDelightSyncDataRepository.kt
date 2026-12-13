@@ -49,7 +49,10 @@ class SqlDelightSyncDataRepository(
         withContext(dispatcher) {
             catchingResult {
                 val local = localTables()
-                val remote = SyncFiles.specs.associate { it.name to SyncTable.parse(files[it.name].orEmpty(), it.idColumns) }
+                val remote =
+                    SyncFiles.specs.associate {
+                        it.name to SyncTable.parse(files[it.name].orEmpty(), it.idColumns)
+                    }
                 val outcome =
                     SyncMerger.merge(
                         local = local,
@@ -79,7 +82,10 @@ class SqlDelightSyncDataRepository(
     }
 
     private fun localDeletions(): List<SyncDeletion> =
-        sync.selectExpenseTombstones().executeAsList().map { SyncDeletion(SyncFiles.KIND_EXPENSE, it.id, it.deleted_at) } +
+        sync
+            .selectExpenseTombstones()
+            .executeAsList()
+            .map { SyncDeletion(SyncFiles.KIND_EXPENSE, it.id, it.deleted_at) } +
             database.peopleTombstoneQueries
                 .selectPeopleTombstones()
                 .executeAsList()
@@ -178,7 +184,7 @@ class SqlDelightSyncDataRepository(
     private fun <T> unwrap(result: Result<T>): T =
         when (result) {
             is Result.Success -> result.data
-            is Result.Error -> throw Exception(result.message, result.cause)
+            is Result.Error -> throw IllegalStateException(result.message, result.cause)
         }
 
     private class Stamps(

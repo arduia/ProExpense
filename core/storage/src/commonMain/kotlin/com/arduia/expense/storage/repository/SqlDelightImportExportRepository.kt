@@ -246,16 +246,6 @@ class SqlDelightImportExportRepository(
         return "[" + jsonRecords.joinToString(",") + "]"
     }
 
-    private fun extractLinkParts(link: RecordLink): Pair<String, String> {
-        // Use reflection to avoid smart cast issues with public API properties
-        return when {
-            link is RecordLink.ToEvent -> "EVENT" to link.eventId.value
-            link is RecordLink.ToDebt -> "DEBT" to link.debtId.value
-            link is RecordLink.ToSharedCost -> "SHARED_COST" to link.sharedCostId.value
-            else -> "" to ""
-        }
-    }
-
     private fun buildLinkJson(link: RecordLink): String =
         when {
             link is RecordLink.ToEvent -> """{"type":"EVENT","id":"${link.eventId.value}"}"""
@@ -348,22 +338,6 @@ class SqlDelightImportExportRepository(
         }
     }
 
-    private fun parseLink(
-        linkType: String,
-        linkId: String,
-    ): RecordLink =
-        when {
-            linkType == "EVENT" && linkId.isNotEmpty() -> RecordLink.ToEvent(EventId(linkId))
-            linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToDebt(DebtId(linkId))
-            linkType == "SHARED_COST" && linkId.isNotEmpty() -> RecordLink.ToSharedCost(SharedCostId(linkId))
-            else -> RecordLink.None
-        }
-
-    /**
-     * Splits raw CSV content into per-record strings, treating a newline inside a quoted field
-     * (e.g. a multi-line note) as literal content rather than a record boundary. Mirrors
-     * [parseCsvLine]'s own quote-toggle logic so the two stay consistent.
-     */
     private fun escapeQuotes(str: String): String = str.replace("\"", "\"\"")
 }
 
