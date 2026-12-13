@@ -217,3 +217,24 @@ Markers on `onb-3-annotated.png`.
 - Reduce-motion on: the slide change snaps instead of sliding.
 - Process death or rotation: the pager restores its slide (`rememberSaveable`).
 - RTL: slide order mirrors; Back/Next swap sides.
+
+## v2 amendment A2 — language and theme control (draft, stage 2)
+
+REQ-ONB-1 R16–R24. Every intro slide shows a pill at the top left (opposite Skip): a globe with the language's short code (EN, MY, TH), a divider, the theme symbol (sun Light, moon Dark, half circle System) and a dropdown arrow. Visible height 34dp inside a 48dp touch area; only as wide as the pill.
+
+### States
+| State | Condition |
+|-------|-----------|
+| Closed | card shut; pill shows the saved language code and theme symbol |
+| Open | pill tapped; card anchored under the pill, full content width; Theme tiles (Light, Dark, System) on top, Language rows below, current choices marked with tint plus symbol/check |
+| Many languages | more language rows than fit; list scrolls inside the card with a bottom fade; Theme stays in view |
+
+### Behaviour
+- Theme: picking one applies at once, saved in the same store as More › Theme; default System follows the phone.
+- Language: picking one saves in the same store as More › Language, closes the card, and redraws the screen on the same slide with the profile name and currency kept; default English; never follows the phone's language.
+- Outside tap and system back close the card first; with it closed, back moves one slide.
+- Pill semantics: "Language English, theme System", expanded/collapsed state; card rows are selectable options with their selected state.
+- Rows and tiles at least 48dp; heights are minimums so Burmese and Thai text is never clipped.
+
+### Components
+New `ProChoicePill` and `ProAnchoredCard` (extract to `ui/design/`); theme tiles and language rows are the More components. No new tokens.
