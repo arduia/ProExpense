@@ -30,7 +30,7 @@ before asking for any input, without forcing a use-case choice that would add fr
 **In Scope**
 
 * Splash → Onboarding carousel transition.
-* Slides: Welcome → Quick Log → Shared Costs → Event Budget → Journal.
+* Slides: Welcome → Quick Log → Money with friends → Event Budget → Reports → Journal.
 * Page-dot progress indicator, `Back`/`Next` navigation.
 
 **Out of Scope**
@@ -55,7 +55,7 @@ before asking for any input, without forcing a use-case choice that would add fr
 
 **Then**
 
-* A horizontally swipeable carousel opens showing Welcome → Quick Log → Shared Costs → Event Budget → Journal, in that order.
+* A horizontally swipeable carousel opens showing Welcome → Quick Log → Money with friends → Event Budget → Reports → Journal, in that order.
 
 ### Scenario 2 — Swiping tracks progress
 
@@ -104,7 +104,7 @@ before asking for any input, without forcing a use-case choice that would add fr
 ## Functional Requirements
 
 * [ ] First launch routes from Splash into the Onboarding carousel (never returning users).
-* [ ] Carousel order is fixed: Welcome, Quick Log, Shared Costs, Event Budget, Journal.
+* [ ] Carousel order is fixed: Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal.
 * [ ] Page-dot indicator reflects current slide with a widened active dot.
 * [ ] `Back` hidden on slide 1; `Next` hidden on the last slide.
 

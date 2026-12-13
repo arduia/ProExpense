@@ -38,6 +38,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(project(":core:storage"))
+            implementation(libs.androidx.activity.compose)
         }
     }
 }

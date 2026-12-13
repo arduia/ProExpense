@@ -4,9 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -31,51 +34,75 @@ class OnboardingScreenshotTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(content: @androidx.compose.runtime.Composable () -> Unit) {
+    private fun capture(
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+        content: @androidx.compose.runtime.Composable () -> Unit,
+    ) {
         composeTestRule.setContent {
-            ProExpenseTheme {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(ProExpenseTheme.colors.paper),
-                ) {
-                    content()
+            ProExpenseTheme(darkTheme = darkTheme) {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(ProExpenseTheme.colors.paper),
+                    ) {
+                        content()
+                    }
                 }
             }
         }
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
-    @Test
-    fun onboarding_welcome() {
-        capture {
-            OnboardingScreenContent(
-                onGetStarted = {},
-                onSkip = {},
-                initialPage = 0,
-            )
-        }
+    private fun slide(
+        page: Int,
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+    ) = capture(darkTheme, fontScale) {
+        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = page)
     }
 
     @Test
-    fun onboarding_quick_log() {
-        capture {
-            OnboardingScreenContent(
-                onGetStarted = {},
-                onSkip = {},
-                initialPage = 1,
-            )
-        }
-    }
+    fun onboarding_welcome() = slide(0)
 
     @Test
-    fun onboarding_journal() {
-        capture {
-            OnboardingScreenContent(
-                onGetStarted = {},
-                onSkip = {},
-                initialPage = 4,
-            )
-        }
-    }
+    fun onboarding_quick_log() = slide(1)
+
+    @Test
+    fun onboarding_friends() = slide(2)
+
+    @Test
+    fun onboarding_event_budget() = slide(3)
+
+    @Test
+    fun onboarding_reports() = slide(4)
+
+    @Test
+    fun onboarding_journal() = slide(5)
+
+    @Test
+    fun onboarding_welcome_dark() = slide(0, darkTheme = true)
+
+    @Test
+    fun onboarding_quick_log_dark() = slide(1, darkTheme = true)
+
+    @Test
+    fun onboarding_friends_dark() = slide(2, darkTheme = true)
+
+    @Test
+    fun onboarding_event_budget_dark() = slide(3, darkTheme = true)
+
+    @Test
+    fun onboarding_reports_dark() = slide(4, darkTheme = true)
+
+    @Test
+    fun onboarding_journal_dark() = slide(5, darkTheme = true)
+
+    @Test
+    fun onboarding_friends_font200() = slide(2, fontScale = 2f)
+
+    @Test
+    fun onboarding_event_budget_font200() = slide(3, fontScale = 2f)
 }

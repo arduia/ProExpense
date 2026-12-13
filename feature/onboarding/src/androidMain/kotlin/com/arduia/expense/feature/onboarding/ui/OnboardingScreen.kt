@@ -1,17 +1,22 @@
 package com.arduia.expense.feature.onboarding.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,20 +45,71 @@ data class OnboardingSlide(
 
 private val onboardingSlides =
     listOf(
-        OnboardingSlide(OnboardingIllustration.Welcome, R.string.onboarding_welcome_title, R.string.onboarding_welcome_subtitle),
-        OnboardingSlide(OnboardingIllustration.QuickLog, R.string.onboarding_quick_log_title, R.string.onboarding_quick_log_subtitle),
         OnboardingSlide(
-            OnboardingIllustration.SharedCosts,
-            R.string.onboarding_shared_costs_title,
-            R.string.onboarding_shared_costs_subtitle,
+            OnboardingIllustration.Welcome,
+            R.string.onboarding_welcome_title,
+            R.string.onboarding_welcome_subtitle,
+        ),
+        OnboardingSlide(
+            OnboardingIllustration.QuickLog,
+            R.string.onboarding_quick_log_title,
+            R.string.onboarding_quick_log_subtitle,
+        ),
+        OnboardingSlide(
+            OnboardingIllustration.MoneyWithFriends,
+            R.string.onboarding_friends_title,
+            R.string.onboarding_friends_subtitle,
         ),
         OnboardingSlide(
             OnboardingIllustration.EventBudget,
             R.string.onboarding_event_budget_title,
             R.string.onboarding_event_budget_subtitle,
         ),
-        OnboardingSlide(OnboardingIllustration.Journal, R.string.onboarding_journal_title, R.string.onboarding_journal_subtitle),
+        OnboardingSlide(
+            OnboardingIllustration.Reports,
+            R.string.onboarding_reports_title,
+            R.string.onboarding_reports_subtitle,
+        ),
+        OnboardingSlide(
+            OnboardingIllustration.Journal,
+            R.string.onboarding_journal_title,
+            R.string.onboarding_journal_subtitle,
+        ),
     )
+
+@Composable
+private fun OnboardingSlideContent(slide: OnboardingSlide) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = maxHeight)
+                    .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            OnboardingIllustration(type = slide.illustration)
+            Text(
+                text = stringResource(slide.titleRes),
+                style = typography.onboardingSlideTitle,
+                color = colors.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = dimens.space28, start = dimens.space8, end = dimens.space8),
+            )
+            Text(
+                text = stringResource(slide.bodyRes),
+                style = typography.onboardingBody,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = dimens.space10, start = dimens.space8, end = dimens.space8),
+            )
+        }
+    }
+}
 
 @Composable
 fun OnboardingScreenContent(
@@ -68,6 +124,10 @@ fun OnboardingScreenContent(
     val pagerState = rememberPagerState(initialPage = initialPage) { onboardingSlides.size }
     val scope = rememberCoroutineScope()
     val lastPage = onboardingSlides.lastIndex
+
+    BackHandler(enabled = pagerState.currentPage > 0) {
+        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
+    }
 
     Column(
         modifier =
@@ -102,28 +162,7 @@ fun OnboardingScreenContent(
                     .weight(1f)
                     .fillMaxWidth(),
         ) { page ->
-            val slide = onboardingSlides[page]
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                OnboardingIllustration(type = slide.illustration)
-                Text(
-                    text = stringResource(slide.titleRes),
-                    style = typography.onboardingSlideTitle,
-                    color = colors.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = dimens.space28),
-                )
-                Text(
-                    text = stringResource(slide.bodyRes),
-                    style = typography.onboardingBody,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = dimens.space10, start = dimens.space8, end = dimens.space8),
-                )
-            }
+            OnboardingSlideContent(slide = onboardingSlides[page])
         }
 
         Row(
@@ -164,6 +203,12 @@ fun OnboardingScreenContent(
             OnboardingPageIndicator(
                 pageCount = onboardingSlides.size,
                 currentPage = pagerState.currentPage,
+                description =
+                    stringResource(
+                        R.string.onboarding_page_of,
+                        pagerState.currentPage + 1,
+                        onboardingSlides.size,
+                    ),
             )
 
             if (pagerState.currentPage < lastPage) {
@@ -224,6 +269,32 @@ private fun OnboardingWelcomePreview() {
 }
 
 @Preview(
+    name = "Onboarding — money with friends",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun OnboardingFriendsPreview() {
+    ProExpenseTheme {
+        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 2)
+    }
+}
+
+@Preview(
+    name = "Onboarding — reports",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun OnboardingReportsPreview() {
+    ProExpenseTheme {
+        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 4)
+    }
+}
+
+@Preview(
     name = "Onboarding — journal (last)",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
@@ -232,6 +303,6 @@ private fun OnboardingWelcomePreview() {
 @Composable
 private fun OnboardingJournalPreview() {
     ProExpenseTheme {
-        OnboardingScreenContent(onGetStarted = {}, onSkip = {})
+        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 5)
     }
 }
