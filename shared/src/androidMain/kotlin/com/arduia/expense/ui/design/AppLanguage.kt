@@ -7,10 +7,11 @@ package com.arduia.expense.ui.design
 enum class AppLanguage(
     val tag: String,
     val displayName: String,
+    val shortCode: String,
 ) {
-    ENGLISH("en", "English"),
-    MYANMAR("my", "မြန်မာ"),
-    THAI("th", "ไทย"),
+    ENGLISH("en", "English", "EN"),
+    MYANMAR("my", "မြန်မာ", "MY"),
+    THAI("th", "ไทย", "TH"),
     ;
 
     companion object {

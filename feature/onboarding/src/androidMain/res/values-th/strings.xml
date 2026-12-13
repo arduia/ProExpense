@@ -32,4 +32,13 @@
 <string name="currency_picker_title">สกุลเงินทั้งหมด</string>
 <string name="search_currency_placeholder">ค้นหาสกุลเงิน...</string>
 <string name="start_tracking">เริ่มติดตาม</string>
+<string name="onboarding_choice_title">ภาษาและรูปลักษณ์</string>
+<string name="onboarding_choice_description">ภาษา %1$s ธีม %2$s</string>
+<string name="onboarding_choice_expanded">ขยายแล้ว</string>
+<string name="onboarding_choice_collapsed">ยุบแล้ว</string>
+<string name="onboarding_theme_label">ธีม</string>
+<string name="onboarding_language_label">ภาษา</string>
+<string name="onboarding_theme_light">สว่าง</string>
+<string name="onboarding_theme_dark">มืด</string>
+<string name="onboarding_theme_system">ตามระบบ</string>
 </resources>

@@ -8,6 +8,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.ThemeMode
+import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -23,6 +25,10 @@ enum class FirstLaunchStep {
 fun FirstLaunchFlow(
     onComplete: (name: String, currencyCode: String) -> Unit,
     modifier: Modifier = Modifier,
+    language: AppLanguage = AppLanguage.DEFAULT,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+    onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
     var stepName by rememberSaveable { mutableStateOf(FirstLaunchStep.Onboarding.name) }
     var name by rememberSaveable { mutableStateOf("") }
@@ -62,6 +68,10 @@ fun FirstLaunchFlow(
                     modifier = modifier,
                     onGetStarted = { stepName = FirstLaunchStep.ProfileSetup.name },
                     onSkip = { stepName = FirstLaunchStep.ProfileSetup.name },
+                    language = language,
+                    themeMode = themeMode,
+                    onThemeModeChange = onThemeModeChange,
+                    onLanguageChange = onLanguageChange,
                 )
             }
             FirstLaunchStep.ProfileSetup -> {

@@ -238,3 +238,37 @@ REQ-ONB-1 R16–R24. Every intro slide shows a pill at the top left (opposite Sk
 
 ### Components
 New `ProChoicePill` and `ProAnchoredCard` (extract to `ui/design/`); language rows are the More option row (extracted to `ProOptionRow`, shared); theme tiles are a compact onboarding-local segmented control. No new tokens.
+
+### Annotations — amendment A2 (language and theme control)
+
+#### ③ Pill and card behaviour
+
+- **State:** every intro slide, closed and open
+- **Concern:** behaviour, state change
+- **Requirement:** REQ-ONB-1 R17–R22, R24
+- **What happens:**
+  - When a theme is picked → the intro recolours at once, the card stays open, the pill shows the sun, moon or half circle.
+  - When a language is picked → it is saved before the screen restarts; the card closes and the same slide returns in the new language; the profile name and currency already typed are kept.
+  - When system back is pressed with the card open → the card closes first and the slide stays; with it shut, back moves one slide.
+  - With no tap the intro stays English with the System theme, even on a phone set to another language.
+- **Not shown in the design because:** order, saving and back behaviour are invisible.
+
+#### ④ Pill label and touch target
+
+- **State:** closed
+- **Concern:** accessibility
+- **Requirement:** REQ-ONB-1 R21, R24
+- **What happens:**
+  - The pill is one control read as "Language English, theme System" with its expanded or collapsed state; the touch area is 48dp tall though the pill draws 34dp.
+  - Language rows and theme options are at least 48dp and never clip Burmese or Thai text.
+- **Not shown in the design because:** spoken labels and the invisible touch area cannot be drawn.
+
+#### ⑤ Many languages
+
+- **State:** open
+- **Concern:** edge case
+- **Requirement:** REQ-ONB-1 R23
+- **What happens:**
+  - When more languages are added than fit → the language list scrolls inside the card with a fade at the cut edge; Theme stays in view; the card never grows past about 40 % of the screen height for the list.
+- **Not shown in the design because:** the list length is open-ended.
+

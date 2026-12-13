@@ -19,13 +19,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.feature.onboarding.R
+import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.OnboardingIllustration
 import com.arduia.expense.ui.design.OnboardingPageIndicator
 import com.arduia.expense.ui.design.ProButton
@@ -117,6 +123,10 @@ fun OnboardingScreenContent(
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
     initialPage: Int = 0,
+    language: AppLanguage = AppLanguage.DEFAULT,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    onThemeModeChange: (ThemeMode) -> Unit = {},
+    onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -125,7 +135,10 @@ fun OnboardingScreenContent(
     val scope = rememberCoroutineScope()
     val lastPage = onboardingSlides.lastIndex
 
-    BackHandler(enabled = pagerState.currentPage > 0) {
+    var choiceOpen by rememberSaveable { mutableStateOf(false) }
+
+    // The open choice card takes back first; the slide only moves when it is shut (REQ-ONB-1 R22).
+    BackHandler(enabled = pagerState.currentPage > 0 && !choiceOpen) {
         scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
     }
 
@@ -143,7 +156,16 @@ fun OnboardingScreenContent(
                     .fillMaxWidth()
                     .padding(horizontal = dimens.screenPadding)
                     .padding(top = dimens.space8, bottom = dimens.space16),
+            contentAlignment = Alignment.CenterStart,
         ) {
+            IntroLanguageThemeControl(
+                language = language,
+                themeMode = themeMode,
+                onThemeModeChange = onThemeModeChange,
+                onLanguageChange = onLanguageChange,
+                open = choiceOpen,
+                onOpenChange = { choiceOpen = it },
+            )
             if (pagerState.currentPage < lastPage) {
                 ProTextAction(
                     text = stringResource(R.string.skip),

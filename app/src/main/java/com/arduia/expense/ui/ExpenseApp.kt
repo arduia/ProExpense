@@ -28,8 +28,11 @@ import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.EventRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.data.ThemeMode
+import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
@@ -82,6 +85,7 @@ import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -112,6 +116,8 @@ import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
+import com.arduia.expense.ui.onboarding.saveIntroLanguage
+import com.arduia.expense.ui.onboarding.saveIntroTheme
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
@@ -157,6 +163,8 @@ fun ExpenseApp(
     sharedCostRepository: SharedCostRepository = koinInject(),
     observePeople: ObservePeopleUseCase = koinInject(),
     pinAuthRepository: PinAuthRepository = koinInject(),
+    themeRepository: ThemeRepository = koinInject(),
+    localeRepository: LocaleRepository = koinInject(),
     currencyRepository: CurrencyRepository = koinInject(),
     budgetRepository: BudgetRepository = koinInject(),
     defaultCategoryRepository: DefaultCategoryRepository = koinInject(),
@@ -223,6 +231,12 @@ fun ExpenseApp(
     var quickAccessVisible by remember { mutableStateOf(QuickAccessPrefs.load(context)) }
     var budgetInviteDismissed by remember { mutableStateOf(HomePrefs.loadBudgetInviteDismissed(context)) }
     val coroutineScope = rememberCoroutineScope()
+    var introThemeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
+    var introLanguage by remember { mutableStateOf(AppLanguage.DEFAULT) }
+    LaunchedEffect(Unit) {
+        (themeRepository.getThemeMode() as? Result.Success)?.let { introThemeMode = it.data }
+        (localeRepository.getLanguageTag() as? Result.Success)?.let { introLanguage = AppLanguage.fromTag(it.data) }
+    }
     // REQ-PRD-1 phase A: Due card, Skip/Undo, Recent swipe (Log again, Edit, Delete).
     val homeCapture = rememberHomeCaptureController()
     val homeDueRaw by homeCapture.dueItems.collectAsState()
@@ -763,6 +777,18 @@ fun ExpenseApp(
             ShellGate.Splash -> SplashScreen()
             ShellGate.Onboarding ->
                 features.onboarding.FirstLaunchFlow(
+                    language = introLanguage,
+                    themeMode = introThemeMode,
+                    onThemeModeChange = { mode ->
+                        introThemeMode = mode
+                        onThemeModeChanged(mode)
+                        coroutineScope.launch { saveIntroTheme(themeRepository, mode) }
+                    },
+                    onLanguageChange = { language ->
+                        introLanguage = language
+                        // Persist before recreate: attachBaseContext re-reads the saved tag.
+                        coroutineScope.launch { saveIntroLanguage(localeRepository, language, onLanguageChanged) }
+                    },
                     onComplete = { handoff ->
                         userName = handoff.profileName
                         userCurrency = handoff.currencyCode

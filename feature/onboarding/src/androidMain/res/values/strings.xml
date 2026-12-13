@@ -38,4 +38,13 @@
 <string name="search_currency_placeholder">Search currency...</string>
 <string name="start_tracking">Start tracking</string>
 <string name="continue_label">Continue</string>
+<string name="onboarding_choice_title">Language and appearance</string>
+<string name="onboarding_choice_description">Language %1$s, theme %2$s</string>
+<string name="onboarding_choice_expanded">Expanded</string>
+<string name="onboarding_choice_collapsed">Collapsed</string>
+<string name="onboarding_theme_label">THEME</string>
+<string name="onboarding_language_label">LANGUAGE</string>
+<string name="onboarding_theme_light">Light</string>
+<string name="onboarding_theme_dark">Dark</string>
+<string name="onboarding_theme_system">System</string>
 </resources>

@@ -32,4 +32,13 @@
 <string name="currency_picker_title">ငွေကြေးအားလုံး</string>
 <string name="search_currency_placeholder">ငွေကြေး ရှာဖွေရန်...</string>
 <string name="start_tracking">ခြေရာခံစတင်ရန်</string>
+<string name="onboarding_choice_title">ဘာသာစကားနှင့် အသွင်အပြင်</string>
+<string name="onboarding_choice_description">ဘာသာစကား %1$s၊ အသွင်အပြင် %2$s</string>
+<string name="onboarding_choice_expanded">ဖွင့်ထားသည်</string>
+<string name="onboarding_choice_collapsed">ပိတ်ထားသည်</string>
+<string name="onboarding_theme_label">အသွင်အပြင်</string>
+<string name="onboarding_language_label">ဘာသာစကား</string>
+<string name="onboarding_theme_light">အလင်း</string>
+<string name="onboarding_theme_dark">အမှောင်</string>
+<string name="onboarding_theme_system">စနစ်အလိုက်</string>
 </resources>

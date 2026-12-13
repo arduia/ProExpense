@@ -8,8 +8,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
+import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -105,4 +108,28 @@ class OnboardingScreenshotTest {
 
     @Test
     fun onboarding_event_budget_font200() = slide(3, fontScale = 2f)
+
+    private fun openCard(
+        darkTheme: Boolean = false,
+        themeMode: ThemeMode = ThemeMode.SYSTEM,
+    ) {
+        composeTestRule.setContent {
+            ProExpenseTheme(darkTheme = darkTheme) {
+                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                    OnboardingScreenContent(onGetStarted = {}, onSkip = {}, themeMode = themeMode)
+                }
+            }
+        }
+        composeTestRule.onNodeWithContentDescription("Language English, theme ${themeMode.label()}").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    private fun ThemeMode.label() = name.lowercase().replaceFirstChar { it.uppercase() }
+
+    @Test
+    fun onboarding_choice_open() = openCard()
+
+    @Test
+    fun onboarding_choice_open_dark() = openCard(darkTheme = true, themeMode = ThemeMode.DARK)
 }

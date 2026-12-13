@@ -32,6 +32,7 @@ before asking for any input, without forcing a use-case choice that would add fr
 * Splash → Onboarding carousel transition.
 * Slides: Welcome → Quick Log → Money with friends → Event Budget → Reports → Journal.
 * Page-dot progress indicator, `Back`/`Next` navigation.
+* Language and theme choice on every slide (REQ-ONB-1 A2, Scenarios 5–8).
 
 **Out of Scope**
 
@@ -98,6 +99,62 @@ before asking for any input, without forcing a use-case choice that would add fr
 **Then**
 
 * `Back` is shown from slide 2 onward and `Next` is hidden on the last slide.
+
+### Scenario 5 — Language and theme control on every slide (REQ-ONB-1 R16, R21, C12, C18)
+
+**Given**
+
+* It is the first launch and the user has not touched the control.
+
+**When**
+
+* Any slide shows.
+
+**Then**
+
+* A pill with the language code and the theme symbol is visible at the top; Skip and Next are unchanged; with no tap the intro stays English with the System theme.
+
+### Scenario 6 — Theme applies at once (R17, R18, C14, C19)
+
+**Given**
+
+* The language and theme card is open.
+
+**When**
+
+* The user picks Dark.
+
+**Then**
+
+* The intro turns dark immediately, the card stays open with Dark marked, and the pill shows the moon. Theme is listed first, System is the default, and the language stays English even on a phone set to another language.
+
+### Scenario 7 — Language keeps the place (R19, R20, C13, C15)
+
+**Given**
+
+* The user is on slide 4 with the card open.
+
+**When**
+
+* The user picks ไทย.
+
+**Then**
+
+* The card closes and the intro redraws in Thai on slide 4; the choice is saved in the same store as More › Language; a profile name or currency already entered is kept.
+
+### Scenario 8 — Back closes the card first; many languages scroll (R22, R23, C16, C20)
+
+**Given**
+
+* The card is open.
+
+**When**
+
+* The user presses system back, or the list has more languages than fit.
+
+**Then**
+
+* The card closes and the slide is unchanged (a second back moves to the previous slide); with many languages the list scrolls inside the card with an edge fade and Theme stays visible.
 
 ---
 
