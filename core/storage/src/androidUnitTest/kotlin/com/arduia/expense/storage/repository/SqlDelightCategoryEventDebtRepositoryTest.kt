@@ -29,7 +29,6 @@ private fun debtRepo(database: ProExpenseDatabase): SqlDelightDebtRepository {
             queries = database.financeRecordQueries,
             eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
-            monthSyncQueries = database.financeRecordMonthSyncQueries,
             dispatcher = Dispatchers.Unconfined,
         )
     return SqlDelightDebtRepository(database.debtQueries, financeRecordRepository, Dispatchers.Unconfined)

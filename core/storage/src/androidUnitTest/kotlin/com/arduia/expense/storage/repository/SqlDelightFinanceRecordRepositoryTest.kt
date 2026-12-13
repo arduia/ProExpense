@@ -32,7 +32,6 @@ class SqlDelightFinanceRecordRepositoryTest {
             queries = database.financeRecordQueries,
             eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
-            monthSyncQueries = database.financeRecordMonthSyncQueries,
             dispatcher = Dispatchers.Unconfined,
         )
 

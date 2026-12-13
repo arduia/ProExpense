@@ -19,7 +19,6 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
-import com.arduia.expense.data.SyncStateRepository
 import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.DEFAULT_CATEGORIES
@@ -48,7 +47,6 @@ import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
-import com.arduia.expense.storage.repository.SqlDelightSyncStateRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -79,7 +77,6 @@ class ProExpenseStorage internal constructor(
     val localeRepository: LocaleRepository,
     val defaultCategoryRepository: DefaultCategoryRepository,
     val themeRepository: ThemeRepository,
-    val syncStateRepository: SyncStateRepository,
     val syncAccountRepository: SyncAccountRepository,
     val repeatRuleRepository: RepeatRuleRepository,
     val settlementRepository: SettlementRepository,
@@ -128,7 +125,6 @@ class ProExpenseStorage internal constructor(
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     integrityVerifier = integrityVerifier,
                     dispatcher = dispatcher,
                     repeatRuleQueries = database.repeatRuleQueries,
@@ -178,14 +174,6 @@ class ProExpenseStorage internal constructor(
                 localeRepository = AppMetaLocaleRepository(appMetaStore, keyValueStore),
                 defaultCategoryRepository = AppMetaDefaultCategoryRepository(appMetaStore),
                 themeRepository = AppMetaThemeRepository(appMetaStore),
-                syncStateRepository =
-                    SqlDelightSyncStateRepository(
-                        queries = database.financeRecordQueries,
-                        tombstoneQueries = database.financeRecordTombstoneQueries,
-                        monthSyncQueries = database.financeRecordMonthSyncQueries,
-                        integrityVerifier = integrityVerifier,
-                        dispatcher = dispatcher,
-                    ),
                 syncAccountRepository = AppMetaSyncRepository(appMetaStore),
                 repeatRuleRepository = repeatRuleRepository,
                 settlementRepository = settlementRepository,

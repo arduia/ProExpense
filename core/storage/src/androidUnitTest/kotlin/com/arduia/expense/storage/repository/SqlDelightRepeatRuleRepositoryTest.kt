@@ -102,7 +102,6 @@ class SqlDelightRepeatRuleRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val export =
@@ -129,7 +128,6 @@ class SqlDelightRepeatRuleRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                     repeatRuleQueries = database.repeatRuleQueries,
                 )

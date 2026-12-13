@@ -70,7 +70,7 @@ script to the APK instead of a user-chosen download. Android's on-device `Speech
   form `v2`); adding a column to `finance_record` bumps it — avoided here.
 - **Export:** `SqlDelightImportExportRepository` — grouped CSV export (records, events, debts,
   shared costs); import restores finance records only.
-- **Drive sync:** `SyncPayloadDatabase` carries finance records (`sync_record`) only.
+- **Drive sync:** carries the export file set (see TD-SYNC-1); the earlier monthly payload database was removed (TD-SYNC-2).
 - **Home:** `HomeUiState` (`app/.../ui/preview/HandoffPreviewData.kt`) is assembled in
   `ExpenseApp.kt` from repository flows (no ViewModel); `HomeScreen.kt` is a `LazyColumn` with a header
   block (greeting, PIN banner, budget ring, week card, active event, quick access) and Recent day groups

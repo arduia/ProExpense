@@ -17,7 +17,6 @@ import com.arduia.expense.domain.toCode
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.EventQueries
-import com.arduia.expense.storage.db.FinanceRecordMonthSyncQueries
 import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
 import com.arduia.expense.storage.db.RepeatRuleQueries
@@ -36,7 +35,6 @@ class SqlDelightFinanceRecordRepository(
     private val queries: FinanceRecordQueries,
     private val eventQueries: EventQueries,
     private val tombstoneQueries: FinanceRecordTombstoneQueries,
-    private val monthSyncQueries: FinanceRecordMonthSyncQueries,
     private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val repeatRuleQueries: RepeatRuleQueries? = null,
@@ -82,15 +80,6 @@ class SqlDelightFinanceRecordRepository(
                     // can never leave a cache drifted.
                     recomputeEventCacheIfLinked(previousLink)
                     recomputeEventCacheIfLinked(record.link)
-                    // A backdated recorded_at can move a record out of its previous sync month —
-                    // that month's own dirty=1 rows no longer include this record, so explicitly
-                    // flag it for re-push (US-SYNC-3 Business Rule).
-                    val previousYearMonth = previousRow?.let { yearMonthOf(it.recorded_at) }
-                    val newYearMonth = yearMonthOf(record.recordedAtEpochMillis)
-                    if (previousYearMonth != null && previousYearMonth != newYearMonth) {
-                        monthSyncQueries.insertMonthSyncRowIfAbsent(previousYearMonth.value)
-                        monthSyncQueries.markMonthDirty(previousYearMonth.value)
-                    }
                 }
                 Unit
             }
@@ -111,7 +100,7 @@ class SqlDelightFinanceRecordRepository(
                     if (row != null) {
                         tombstoneQueries.insertTombstone(
                             id = id.value,
-                            year_month = yearMonthOf(row.recorded_at).value,
+                            year_month = yearMonthOf(row.recorded_at),
                             deleted_at = currentEpochMillis(),
                         )
                     }
