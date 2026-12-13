@@ -89,4 +89,9 @@
     <string name="shared_paid_by_label">ပေးချေသူ</string>
     <string name="shared_paid_back_label">ပြန်ပေးပြီး</string>
     <string name="shared_paid_back_caption">ပိုက်ဆံပြန်ပေးပြီးသူကို နှိပ်ပါ</string>
+    <string name="shared_event_label">အစီအစဉ်</string>
+    <string name="shared_event_none">မရှိ</string>
+    <string name="shared_event_picker_title">အစီအစဉ်တစ်ခုသို့ မှတ်မည်</string>
+    <string name="shared_event_empty_title">ဖွင့်ထားသော အစီအစဉ် မရှိပါ</string>
+    <string name="shared_event_empty_body">ခွဲဝေမှုများကို အုပ်စုဖွဲ့ရန် Events တွင် အစီအစဉ်တစ်ခု ဖန်တီးပါ။</string>
 </resources>

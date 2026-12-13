@@ -53,6 +53,7 @@ import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
 import com.arduia.expense.domain.LoanNudge
+import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
@@ -531,6 +532,13 @@ fun ExpenseApp(
                 .take(HOME_PEOPLE_CARD_ROWS)
                 .map { it.toHomePersonItem(context) }
         }
+    val splitEventOptions =
+        remember(events) {
+            events
+                .filter { it.status == EventStatus.ACTIVE }
+                .sortedByDescending { it.startEpochMillis }
+                .map { EventOptionUi(it.id.value, it.name, eventDatesLabel(it.startEpochMillis, it.endEpochMillis)) }
+        }
     val homePeopleNudge =
         peopleData?.let { data -> LoanNudge.of(data.ledger, nowMillis, endOfLocalDay(nowMillis))?.toHomeNudge(context) }
     val eventBalanceLines =
@@ -839,7 +847,6 @@ fun ExpenseApp(
                                                 onShareBalances = { eventId ->
                                                     val title = events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
                                                     val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
-                                                    val body = lines.joinToString("\n") { it.first }
                                                     val heading =
                                                         context.getString(
                                                             com.arduia.expense.feature.debt.R.string.people_event_title,
@@ -848,7 +855,7 @@ fun ExpenseApp(
                                                     val send =
                                                         Intent(Intent.ACTION_SEND)
                                                             .setType("text/plain")
-                                                            .putExtra(Intent.EXTRA_TEXT, heading + "\n" + body)
+                                                            .putExtra(Intent.EXTRA_TEXT, eventShareText(heading, lines.map { it.first }))
                                                     context.startActivity(
                                                         Intent
                                                             .createChooser(send, null)
@@ -1048,6 +1055,7 @@ fun ExpenseApp(
                                 startAtNewSplit = sharedCostStartAtNewSplit,
                                 preloadedSharedCosts = sharedCosts,
                                 newSplitPrefill = sharedCostSplitPrefill,
+                                eventOptions = splitEventOptions,
                             )
                         ShellRoute.Debt ->
                             features.debt.DebtOverlay(
@@ -1442,6 +1450,22 @@ private fun buildMonthLabel(): String {
 }
 
 private const val HOME_PEOPLE_CARD_ROWS = 3
+
+/** What sharing an event's balances sends: its title, then one line per person who owes or is owed (REQ-PRD-1 R20). */
+internal fun eventShareText(
+    heading: String,
+    lines: List<String>,
+): String = heading + "\n" + lines.joinToString("\n")
+
+private fun eventDatesLabel(
+    start: Long,
+    end: Long,
+): String {
+    val format = SimpleDateFormat("MMM d", Locale.getDefault())
+    val from = format.format(start)
+    val to = format.format(end)
+    return if (from == to) from else "$from – $to"
+}
 
 private fun endOfLocalDay(nowMillis: Long): Long =
     Calendar

@@ -20,6 +20,7 @@ import com.arduia.expense.feature.sharedcost.UnarchiveSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.UpdateSharedCostUseCase
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
+import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
@@ -46,6 +47,7 @@ interface SharedCostFeatureEntry {
         // Flow emission it already has the answer to.
         preloadedSharedCosts: List<SharedCost> = emptyList(),
         newSplitPrefill: SplitPrefill? = null,
+        eventOptions: List<EventOptionUi> = emptyList(),
     )
 }
 
@@ -62,6 +64,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         startAtNewSplit: Boolean,
         preloadedSharedCosts: List<SharedCost>,
         newSplitPrefill: SplitPrefill?,
+        eventOptions: List<EventOptionUi>,
     ) {
         val scope = rememberCoroutineScope()
         val sharedCostRepository: SharedCostRepository = koinInject()
@@ -112,6 +115,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                             recordAsTransaction,
                             payerIndex = people.payerIndex,
                             settledIndices = people.settledIndices,
+                            eventId = people.eventId,
                         ),
                         currencyCode = homeCurrencyCode,
                     )
@@ -131,11 +135,13 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                             recordAsTransaction,
                             payerIndex = people.payerIndex,
                             settledIndices = people.settledIndices,
+                            eventId = people.eventId,
                         ),
                         currencyCode = homeCurrencyCode,
                     )
                 }
             },
+            eventOptions = eventOptions,
             onDeleteSplit = { id ->
                 scope.launch { deleteSharedCost(id) }
             },
@@ -216,5 +222,6 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
                 .filter { it.value.id in settledParticipantIds }
                 .map { it.index }
                 .toSet(),
+        eventId = eventId?.value,
     )
 }

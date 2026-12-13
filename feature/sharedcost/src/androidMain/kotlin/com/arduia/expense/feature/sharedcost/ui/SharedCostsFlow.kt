@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
@@ -75,6 +76,7 @@ private data class SharedCostDraft(
     val recordAsTransaction: Boolean = false,
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
+    val eventId: String? = null,
 ) {
     fun toUiState(
         currencySymbol: String,
@@ -106,6 +108,7 @@ private data class SharedCostDraft(
             recordAsTransaction = recordAsTransaction,
             payerIndex = payerIndex,
             settledIndices = settledIndices,
+            eventId = eventId,
         )
     }
 }
@@ -126,7 +129,7 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 draft.mode.name,
                 draft.names.size,
             ) + draft.names + listOf(draft.customShareRaws.size) + draft.customShareRaws +
-                listOf(draft.showZeroValidation, draft.amountConfirmed, draft.recordAsTransaction, draft.payerIndex) +
+                listOf(draft.showZeroValidation, draft.amountConfirmed, draft.recordAsTransaction, draft.payerIndex, draft.eventId.orEmpty()) +
                 draft.settledIndices.sorted()
         },
         restore = { saved ->
@@ -143,6 +146,7 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
             val amountConfirmed = saved[i++] as Boolean
             val recordAsTransaction = saved[i++] as Boolean
             val payerIndex = saved[i++] as Int
+            val eventId = (saved[i++] as String).ifEmpty { null }
             val settledIndices = saved.drop(i).map { it as Int }.toSet()
             SharedCostDraft(
                 rawTotal = rawTotal,
@@ -156,6 +160,7 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 recordAsTransaction = recordAsTransaction,
                 payerIndex = payerIndex,
                 settledIndices = settledIndices,
+                eventId = eventId,
             )
         },
     )
@@ -216,6 +221,9 @@ private fun SharedCostUiState.toDraft(
         // reachable via the total's own edit icon (onEditAmount flips this back to false).
         amountConfirmed = true,
         recordAsTransaction = recordAsTransaction,
+        payerIndex = payerIndex,
+        settledIndices = settledIndices,
+        eventId = eventId,
     ).withParticipants(nameTemplate, firstPersonName)
 
 @Composable
@@ -263,6 +271,7 @@ fun SharedCostsFlow(
     startAtNewSplit: Boolean = false,
     // REQ-PRD-1 R7: a Voice "split" opens the new split with its total and people already set.
     newSplitPrefill: SplitPrefill? = null,
+    eventOptions: List<EventOptionUi> = emptyList(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -287,6 +296,7 @@ fun SharedCostsFlow(
         }
 
     var step by rememberSaveable { mutableStateOf(startStep.name) }
+    var showEventPicker by rememberSaveable { mutableStateOf(false) }
     // Not seeding via withParticipants() here: rawTotal is empty at this point, and
     // syncCustomShares only reseeds while the share list size differs from peopleCount — an
     // early seed off an empty/zero total would freeze custom shares at "0" forever, never
@@ -631,6 +641,8 @@ fun SharedCostsFlow(
                         onMore = if (isSummaryReadOnly) ({ showActionsSheet = true }) else null,
                         onRecordAsTransactionChange = { draft = draft.copy(recordAsTransaction = it) },
                         onPayerChange = { draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it) },
+                        eventOptions = eventOptions,
+                        onPickEvent = { showEventPicker = true },
                         onSettledToggle = {
                             draft =
                                 draft.copy(
@@ -660,7 +672,7 @@ fun SharedCostsFlow(
                                     names,
                                     draft.customShareRaws,
                                     draft.recordAsTransaction,
-                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices),
+                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId),
                                 )
                             } else {
                                 onSaveSplit(
@@ -670,7 +682,7 @@ fun SharedCostsFlow(
                                     names,
                                     draft.customShareRaws,
                                     draft.recordAsTransaction,
-                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices),
+                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId),
                                 )
                             }
                             toastMessage = savedToastMessage
@@ -737,6 +749,17 @@ fun SharedCostsFlow(
                 visitedIndices = visitedIndices,
             )
         }
+
+        EventPickerSheet(
+            visible = showEventPicker,
+            options = eventOptions,
+            selectedId = draft.eventId,
+            onSelect = {
+                draft = draft.copy(eventId = it)
+                showEventPicker = false
+            },
+            onClose = { showEventPicker = false },
+        )
 
         ProBottomSheetHost(
             visible = showActionsSheet,

@@ -22,6 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +70,8 @@ fun SharedCostsSummaryScreen(
     onMore: (() -> Unit)? = null,
     onPayerChange: (Int) -> Unit = {},
     onSettledToggle: (Int) -> Unit = {},
+    eventOptions: List<EventOptionUi> = emptyList(),
+    onPickEvent: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -247,6 +254,8 @@ fun SharedCostsSummaryScreen(
                 state = state,
                 onPayerChange = onPayerChange,
                 onSettledToggle = onSettledToggle,
+                eventName = eventOptions.firstOrNull { it.id == state.eventId }?.name,
+                onPickEvent = onPickEvent,
                 modifier = Modifier.padding(top = dimens.space16),
             )
         }
@@ -275,11 +284,42 @@ internal fun SharedCostPeopleSection(
     onPayerChange: (Int) -> Unit,
     onSettledToggle: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    eventName: String? = null,
+    onPickEvent: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+        Text(
+            text = stringResource(R.string.shared_event_label),
+            style = typography.bodyMedium,
+            color = colors.onSurface,
+        )
+        val rowShape = ProExpenseTheme.shapes.searchField
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(rowShape)
+                    .border(BorderStroke(1.dp, colors.lineStrong), rowShape)
+                    .background(colors.surface)
+                    .proClickable(onClick = onPickEvent, shape = rowShape, role = Role.Button)
+                    .proOptionRowPadding()
+                    .testTag("split_event_row"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            Text(
+                text = eventName ?: stringResource(R.string.shared_event_none),
+                style = typography.bodyMedium,
+                color = if (eventName == null) colors.onSurfaceMuted else colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        }
         Text(
             text = stringResource(R.string.shared_paid_by_label),
             style = typography.bodyMedium,

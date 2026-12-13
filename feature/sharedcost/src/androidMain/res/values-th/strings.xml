@@ -89,4 +89,9 @@
     <string name="shared_paid_by_label">ผู้จ่าย</string>
     <string name="shared_paid_back_label">จ่ายคืนแล้ว</string>
     <string name="shared_paid_back_caption">แตะคนที่จ่ายคืนแล้ว</string>
+    <string name="shared_event_label">อีเวนต์</string>
+    <string name="shared_event_none">ไม่มี</string>
+    <string name="shared_event_picker_title">บันทึกลงอีเวนต์</string>
+    <string name="shared_event_empty_title">ไม่มีอีเวนต์ที่เปิดอยู่</string>
+    <string name="shared_event_empty_body">สร้างอีเวนต์ใน Events เพื่อจัดกลุ่มการหารและดูยอดคงเหลือ</string>
 </resources>
