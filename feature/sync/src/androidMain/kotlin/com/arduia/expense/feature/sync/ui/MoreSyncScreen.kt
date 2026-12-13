@@ -382,7 +382,10 @@ private fun FailureBanner(
     }
 }
 
-private val previewResult = SyncResultSummary(1_700_000_000_000, 3, 2, false, null)
+private const val PREVIEW_TIME = 1_700_000_000_000
+private const val PREVIEW_SENT = 3
+private const val PREVIEW_RECEIVED = 2
+private val previewResult = SyncResultSummary(PREVIEW_TIME, PREVIEW_SENT, PREVIEW_RECEIVED, false, null)
 
 private fun connected(
     auto: Boolean = false,
@@ -405,36 +408,54 @@ private const val H = ProArtboard.PIXEL_9_PRO_HEIGHT_DP
 
 @Preview(name = "Sync — not connected", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun NotConnectedPreview() = SyncPreview(SyncUiState.NotConnected, null)
+private fun NotConnectedPreview() {
+    SyncPreview(SyncUiState.NotConnected, null)
+}
 
 @Preview(name = "Sync — idle", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun IdlePreview() = SyncPreview(connected())
+private fun IdlePreview() {
+    SyncPreview(connected())
+}
 
 @Preview(name = "Sync — syncing", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun SyncingPreview() = SyncPreview(connected(auto = true, syncing = true), "Last synced today 9:41 AM")
+private fun SyncingPreview() {
+    SyncPreview(connected(auto = true, syncing = true), "Last synced today 9:41 AM")
+}
 
 @Preview(name = "Sync — auto on with result", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun AutoOnPreview() = SyncPreview(connected(auto = true))
+private fun AutoOnPreview() {
+    SyncPreview(connected(auto = true))
+}
 
 @Preview(name = "Sync — paused offline", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun PausedPreview() = SyncPreview(connected(auto = true, result = previewResult.copy(failure = SyncFailureKind.OFFLINE)))
+private fun PausedPreview() {
+    SyncPreview(connected(auto = true, result = previewResult.copy(failure = SyncFailureKind.OFFLINE)))
+}
 
 @Preview(name = "Sync — reconnect", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun ReconnectPreview() = SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.SIGN_IN_EXPIRED)))
+private fun ReconnectPreview() {
+    SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.SIGN_IN_EXPIRED)))
+}
 
 @Preview(name = "Sync — newer version", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun NewerVersionPreview() = SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.NEWER_VERSION)))
+private fun NewerVersionPreview() {
+    SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.NEWER_VERSION)))
+}
 
 @Preview(name = "Sync — unreadable", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun UnreadablePreview() = SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.UNREADABLE)))
+private fun UnreadablePreview() {
+    SyncPreview(connected(result = previewResult.copy(failure = SyncFailureKind.UNREADABLE)))
+}
 
 @Preview(name = "Sync — first merge", widthDp = W, heightDp = H, showBackground = true)
 @Composable
-private fun FirstMergePreview() = SyncPreview(connected(result = previewResult.copy(firstSync = true)))
+private fun FirstMergePreview() {
+    SyncPreview(connected(result = previewResult.copy(firstSync = true)))
+}
