@@ -71,7 +71,13 @@ class FollowUpStressScreenshotTest {
             EventOptionUi("ofc", "Office lunch", "Dec 1"),
         )
     private val settle =
-        SettleUi("Aiko", "Open: \$45.00 across 2 items", "20.00", partRemainingLabel = "\$25.00", paidOnLabel = "Dec 10")
+        SettleUi(
+            "Aiko",
+            "Open: \$45.00 across 2 items",
+            "20.00",
+            partRemainingLabel = "\$25.00",
+            paidOnLabel = "Dec 10",
+        )
 
     @Composable
     private fun Nudge() = HomePeopleCard(people, {}, {}, Modifier.padding(16.dp), nudge = nudge)
