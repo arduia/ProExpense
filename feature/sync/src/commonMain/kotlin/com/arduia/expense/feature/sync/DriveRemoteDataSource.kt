@@ -1,35 +1,35 @@
 package com.arduia.expense.feature.sync
 
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.YearMonth
 
-/** One month's remote Drive file identity/version — used to decide files.create vs files.update on push. */
-data class RemoteMonthFileMeta(
-    val yearMonth: YearMonth,
-    val remoteFileId: String,
-    val modifiedAtEpochMillis: Long,
+data class RemoteFile(
+    val id: String,
+    val name: String,
 )
 
-data class RemoteMonthFilePage(
-    val files: List<RemoteMonthFileMeta>,
-    val nextPageToken: String?,
-)
+/** Failure causes the engine maps to a user-facing reason (REQ-SYNC-1 R8). */
+class DriveOfflineException(
+    cause: Throwable? = null,
+) : Exception("No connection to Drive", cause)
+
+class DriveSignInExpiredException : Exception("Drive sign-in expired")
+
+class DriveApiException(
+    val status: Int,
+) : Exception("Drive answered $status")
 
 /**
- * Drive REST v3 transport for the monthly sync-payload SQLite files (US-SYNC-3/US-SYNC-4), scoped
- * to the private `appDataFolder`. A plain interface (not `HttpClient`-typed) so `commonTest` can
- * fake it with no Ktor test harness, per the Testing Contract's "fakes at repository boundary."
- * Implemented in androidMain (`KtorDriveRemoteDataSource`); not yet called by any use case in
- * Phase 1 — the push/pull logic that will call this lands in Phase 2/3.
+ * Drive REST v3 transport for the synced file set, scoped to the private `appDataFolder`. A plain
+ * interface so `commonTest` can fake it. Errors carry one of the exceptions above as `cause`.
  */
 interface DriveRemoteDataSource {
-    suspend fun listRemoteMonthFiles(pageToken: String?): Result<RemoteMonthFilePage>
+    suspend fun listFiles(): Result<List<RemoteFile>>
 
-    suspend fun uploadMonthFile(
-        yearMonth: YearMonth,
-        existingRemoteFileId: String?,
-        dbFileBytes: ByteArray,
-    ): Result<RemoteMonthFileMeta>
+    suspend fun download(fileId: String): Result<ByteArray>
 
-    suspend fun downloadMonthFile(remoteFileId: String): Result<ByteArray>
+    suspend fun upload(
+        name: String,
+        existingFileId: String?,
+        bytes: ByteArray,
+    ): Result<RemoteFile>
 }
