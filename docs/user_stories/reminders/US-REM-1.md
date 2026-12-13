@@ -69,6 +69,20 @@ REQ-PRD-1 R22: Reminders are local checks once a day. The switch is off by defau
 
 * The switch returns to off with a short explanation (C17).
 
+### Scenario 3b — Blocked, then open settings (REQ-PRD-2 R4)
+
+**Given**
+
+* I denied the notification permission (or the system blocks the dialog)
+
+**When**
+
+* I look at More after the attempt
+
+**Then**
+
+* A "Notifications are blocked" row with **Open settings** appears under Reminders; it opens the app's system notification settings and disappears on return once the permission is granted.
+
 ### Scenario 4 — Turn off
 
 **Given**
