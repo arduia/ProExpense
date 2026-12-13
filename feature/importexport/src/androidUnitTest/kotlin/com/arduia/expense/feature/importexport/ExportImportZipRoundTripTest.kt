@@ -143,4 +143,11 @@ class ExportImportZipRoundTripTest {
 
         assertEquals(ZipRead.NewerVersion(3), zip.inputStream().use { ImportZipReader.readExpensesCsv(it) })
     }
+
+    @Test
+    fun zipWithAnUnreadableFormatFile_isRefusedAsUnreadable() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to "not json"), "export.zip")
+
+        assertEquals(ZipRead.Unreadable, zip.inputStream().use { ImportZipReader.readExpensesCsv(it) })
+    }
 }

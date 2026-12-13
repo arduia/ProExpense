@@ -33,7 +33,7 @@ object ImportZipReader {
 
     const val FORMAT_ENTRY = "format.json"
 
-    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1 (REQ-PRD-2 R1). */
+    /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1; one with no readable version is refused as unreadable. */
     const val FORMAT_VERSION = 2
 
     fun formatJson(): String = "{\"version\":$FORMAT_VERSION}"
@@ -68,7 +68,7 @@ object ImportZipReader {
                             .find(text)
                             ?.groupValues
                             ?.get(1)
-                            ?.toIntOrNull() ?: 1
+                            ?.toIntOrNull() ?: return ZipRead.Unreadable
                     } else if (format != null) {
                         expenses = zip.readBytes().toString(Charsets.UTF_8) to format
                     } else if (fileName in PEOPLE_ENTRIES) {
