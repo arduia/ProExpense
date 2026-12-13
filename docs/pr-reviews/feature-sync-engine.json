@@ -1,6 +1,6 @@
 {
   "title": "feature/sync-engine",
-  "summary": "Adds the Google Drive sync engine (REQ-SYNC-1): expenses and people data are stamped, merged per record by newest change (deletions carried by tombstones) and exchanged through the opt-in Drive appDataFolder using the export file set and format.json version 2. The sync screen gains Sync now, Sync automatically and Wi-Fi only; closes REQ-PRD-2 R2.",
+  "summary": "Adds the Google Drive sync engine (REQ-SYNC-1): expenses and people data are stamped, merged per record by newest change (deletions carried by tombstones) and exchanged through the opt-in Drive appDataFolder using the export file set and format.json version 2. The sync screen gains Sync now, Sync automatically and Wi-Fi only; closes REQ-PRD-2 R2. It also reworks the pipeline's gate audits (requirement, technical solution, UI/UX design, final) into short, code-free review pages that link the detailed documents.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -264,7 +264,43 @@
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUiState.kt": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
     "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncControllerTest.kt": {},
-    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {}
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
+    ".agents/skills/pipeline/templates/audit-stage-1.md": {
+      "critical": true,
+      "review": "Check that every gate's audit still shows the decision, the recommendation and the approval keyword, and that no gate was dropped.",
+      "impact": [
+        "Every agent that follows the pipeline (Claude Code and Cursor) writes the audits from these templates; the review page builder reads the same documents."
+      ]
+    },
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {
+      "critical": true,
+      "review": "Check that every gate's audit still shows the decision, the recommendation and the approval keyword, and that no gate was dropped.",
+      "impact": [
+        "Every agent that follows the pipeline (Claude Code and Cursor) writes the audits from these templates; the review page builder reads the same documents."
+      ]
+    },
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {
+      "critical": true,
+      "review": "Check that every gate's audit still shows the decision, the recommendation and the approval keyword, and that no gate was dropped.",
+      "impact": [
+        "Every agent that follows the pipeline (Claude Code and Cursor) writes the audits from these templates; the review page builder reads the same documents."
+      ]
+    },
+    ".agents/skills/pipeline/templates/audit-final.md": {
+      "critical": true,
+      "review": "Check that every gate's audit still shows the decision, the recommendation and the approval keyword, and that no gate was dropped.",
+      "impact": [
+        "Every agent that follows the pipeline (Claude Code and Cursor) writes the audits from these templates; the review page builder reads the same documents."
+      ]
+    },
+    ".agents/skills/pipeline/references/stage-1-requirement.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-7-working-feature.md": {},
+    "docs/feature_delivery_pipeline.md": {
+      "impact": [
+        "Describes the same audit layouts as the templates; the two must stay in step."
+      ]
+    }
   },
   "impact": [
     "Closes REQ-PRD-2 R2 (people data now reaches Drive); the older monthly sync tables and payload database stay in place, unused by the engine, for a later cleanup.",
@@ -273,43 +309,43 @@
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_auto_on.png": {
       "description": "Automatic sync on with Wi-Fi only and the last result",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_connected.png": {
       "description": "Replaced by the idle and syncing states",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_first_merge.png": {
       "description": "First sync result notes both sets were kept",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_idle.png": {
       "description": "Connected with Sync now and the automatic switch off",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_newer_version.png": {
       "description": "Banner: Drive copy is from a newer app version",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_not_connected.png": {
       "description": "Connect screen restyled with the new top bar and button",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_paused_offline.png": {
       "description": "Sync paused banner with Try again when offline",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_reconnect.png": {
       "description": "Reconnect banner when sign-in expired",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_syncing.png": {
       "description": "Sync now disabled with progress while syncing",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_unreadable.png": {
       "description": "Banner: the Drive copy could not be read",
-      "screen": "More \u2192 Google Drive Sync"
+      "screen": "More → Google Drive Sync"
     }
   }
 }
