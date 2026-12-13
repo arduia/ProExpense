@@ -108,8 +108,8 @@ recommendation, a **screen map** (every user-visible requirement → its screen,
 design-system delta.
 
 **Audit document** (`audit-stage-1.md`): description (the agent's own reading; original request as a small reference line); impact areas; change summary;
-the requirement (or summary); the design sample — options with embedded images, trade-offs,
-recommendation, screen map; design-system delta; assumptions and open questions; impact and the
+the requirement (or summary); out of scope and risks; security and privacy; the design sample — options with embedded images, trade-offs,
+recommendation, screen map; design-system delta; navigation and states; test approach; cost and effort; assumptions and open questions; impact and the
 stage 3 recommendation; decision — approve the requirement **and pick an option**, or request
 changes to either. Canvas comments count as change requests. On approval the requirement becomes
 `✅ Approved` and the chosen option is recorded in it and in `status.md`.

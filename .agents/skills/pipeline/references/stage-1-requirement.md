@@ -124,8 +124,10 @@ gated.
 ## Audit document — `audit-stage-1.md`
 
 Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): description (the agent's own reading; original request as a small reference line);
-impact areas; change summary; the requirement (or the summary for a small change); the design
+impact areas; change summary; the requirement (or the summary for a small change); out of scope and
+risks; security and privacy (every checklist item answered); the design
 sample — options with embedded images, trade-offs, recommendation, screen map; design-system delta;
+navigation and states (back stack, state list, forbidden intermediate states); test approach; cost and effort per option;
 assumptions & sources and open questions; impact and the stage 3 recommendation; decision requested
 (approve the requirement **and pick an option**, or request changes). Changes can be requested in the
 document or as comments on the canvas.

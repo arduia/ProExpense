@@ -39,7 +39,36 @@ in scope and, if it helps, what is not.>
 
 <Small change: the summary — intent, rules R…, cases C…, required verification — and the amendment made to `<path to REQ file>`.>
 
-## 5. The design sample
+## 5. Out of scope · Risks
+
+*What this change deliberately does not do, and what could go wrong. One bullet each; a risk names
+its mitigation or says it is accepted.*
+
+| Out of scope | Why / where it goes instead |
+|--------------|------------------------------|
+| | |
+
+| Risk | Likelihood · impact | Mitigation or "accepted" |
+|------|---------------------|--------------------------|
+| | | |
+
+## 6. Security & privacy
+
+*Answer every line: **untouched**, **ok** (touched, with why it is safe) or **risk** (what is at risk). The same checklist
+becomes the PR review report's security checklist, so a `risk` here is already known at review.*
+
+| Item | Status | Note |
+|------|--------|------|
+| PIN / lock | | |
+| Data export and import | | |
+| Local storage | | |
+| Network and third parties | | |
+| Permissions | | |
+| Secrets and config | | |
+| Personal data in logs | | |
+| Dependencies | | |
+
+## 7. The design sample
 
 *Every screen that will be implemented, main state, realistic sample data, light theme. Remaining
 states and dark theme follow in stage 2 on the approved option (reviewed at stage 3); stress
@@ -82,11 +111,33 @@ variants, edge cases and annotations in stage 4, after that review.*
 |-------------|-----------------|-----------------|-----------------|
 | R1 | | | |
 
-## 6. Design-system delta
+## 8. Design-system delta
 
 <New or changed components and tokens with justification, per option, or "none".>
 
-## 7. Assumptions & sources · Open questions
+## 9. Navigation & states
+
+*Stage 1 states the intent only; stages 2 and 3 draw and prove it.*
+
+- **Back stack:** <entry → screen → on-screen back → system back; root rule; with a sheet, keyboard or dialog open; PIN lock>
+- **States per screen:** <content, empty, loading, error, selected, partial — the condition for each>
+- **Transitions with a forbidden intermediate state:** <the user actions that change the data on screen, and what must never flash in between (an empty or error state before the new data settles)>
+
+## 10. Test approach
+
+| Requirement / case | How it will be proven | Kind |
+|--------------------|-----------------------|------|
+| R1 / C1 | | unit · UI · screenshot · device |
+
+*Anything that can only be checked on a device or with an outside account is listed here, so it reaches the manual audit as a known gap.*
+
+## 11. Cost & effort
+
+| Option | Size (S/M/L) | Touches | Main cost |
+|--------|--------------|---------|-----------|
+| A | | | |
+
+## 12. Assumptions & sources · Open questions
 
 | Assumption | Source |
 |------------|--------|
@@ -94,12 +145,12 @@ variants, edge cases and annotations in stage 4, after that review.*
 | Question | Proposed default |
 |----------|------------------|
 
-## 8. Impact and recommendations
+## 13. Impact and recommendations
 
 - Screens / modules / other requirements: <…>
 - Stages 2 and 4 (mockups and design detail of the chosen option): needed / skip — <reason>
 - Stage 3 (technical design): needed / skip — <reason>
 
-## 9. Decision requested
+## 14. Decision requested
 
 ☐ **Approve the requirement and option** ☐ A ☐ B ☐ C  ☐ **Changes requested** — to the requirement, the design, or both; answer open questions inline if you can. Canvas comments count as change requests.
