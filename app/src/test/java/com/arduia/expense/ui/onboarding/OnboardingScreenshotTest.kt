@@ -132,4 +132,8 @@ class OnboardingScreenshotTest {
 
     @Test
     fun onboarding_choice_open_dark() = openCard(darkTheme = true, themeMode = ThemeMode.DARK)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp-h${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp")
+    fun onboarding_choice_open_landscape() = openCard()
 }
