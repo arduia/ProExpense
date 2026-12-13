@@ -42,7 +42,8 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R10 | **(A1)** The intro shall have six slides in this order: Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal. Each newer feature has its own slide; Journal is unchanged. |
 | R11 | **(A1)** The Money with friends slide shall say that one balance is kept per person across splits and loans and that it can be settled: title "Money with friends", body "One balance per person across splits and loans — then settle up." It replaces the Shared Costs slide; splitting a bill stays discoverable from the People empty state (REQ-PRD-1 R14). |
 | R12 | **(A1)** The Reports slide shall say that the month's spending is shown in a report: title "Reports", body "See where the month went." |
-| R13 | **(A1)** Slide illustrations shall use the existing Blue Banking illustration style (outlined cards, tint backdrop) and the shared page indicator and nav row; no new component or token. Slides carry no real balances or amounts of the user. |
+| R13 | **(A1)** All six slide illustrations shall be redrawn in one consistent style: white cards with a soft shadow on the tint circle, brand-blue accents and one gold accent, no heavy outlines; same size and position on every slide. They reuse the shared page indicator, nav row and buttons; no new component or token. Slides carry sample figures only, never the user's balances or amounts. |
+| R14 | **(A1)** The illustrations shall show the current product: Welcome (notebook and coin), Quick Log (add button with a sample amount), Money with friends (two balances and Settle up), Event Budget (tagged event with amount left and progress), Reports (month-total donut), Journal (day cards). |
 
 ## Cases
 
@@ -63,7 +64,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 ## Required verification
 
 - Unit/Compose: slide order and count (C8); Skip routing unchanged (`OnboardingSkipRoutingTest`).
-- Roborazzi baselines for the People and Journal & reports slides, light and dark, plus 200 % font scale (C9–C11).
+- Roborazzi baselines for all six slides, light and dark, plus 200 % font scale (C9–C11).
 - `compose-product-auditor` pass; shared-component check (page indicator, nav row unchanged).
 - Story update: US-ONB-1 carousel order (Step 4.5).
 
