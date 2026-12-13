@@ -2,7 +2,8 @@
 
 > **Service:** `app` (first launch) · **Screens:** 01 Splash · 02 Onboarding (Welcome, Quick Log) · 02P Profile Setup · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
-> **Builds on:** US-ONB-1…5
+> **Amendment A2 (2026-12-13, 📝 Proposed — awaiting requester approval):** language and theme can be chosen from the intro (R16–R22)
+> **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
 
@@ -17,9 +18,11 @@ and tagline "Your private money notebook") and non-interactive.
 - Intro slides: Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal (A1; today Shared Costs replaced and one slide added); Skip, Back/Next, Get started.
 - Profile Setup: profile name + home currency on one screen with a live identity preview, a quick currency grid, "More currencies" search, **Start tracking**.
 - Routing after splash (US-ONB-5).
+- **(A2)** A language and theme choice reachable from the intro before the profile step; it reuses the Language and Theme preferences of More (REQ-MORE-1 R9, R10) — same options, same storage.
 
 **Out of scope**
 - Accounts or sign-in (none exist); permission prompts; PIN setup (REQ-AUTH-1).
+- **(A2)** New languages or themes beyond those More offers; picking the language from the device settings or the system locale automatically; the choice on Profile Setup (open question A2-Q2).
 
 ## Current behaviour
 
@@ -45,6 +48,13 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R13 | **(A1)** All six slide illustrations shall be redrawn in one consistent style: white cards with a soft shadow on the tint circle, brand-blue accents and one gold accent, no heavy outlines; same size and position on every slide. They reuse the shared page indicator, nav row and buttons; no new component or token. Slides carry sample figures only, never the user's balances or amounts. |
 | R14 | **(A1)** The illustrations shall show the current product: Welcome (notebook and coin), Quick Log (add button with a sample amount), Money with friends (two balances and Settle up), Event Budget (tagged event with amount left and progress), Reports (month-total donut), Journal (day cards). |
 | R15 | **(A1)** System back on slides 2–6 shall move to the previous slide, the same target as the on-screen Back; on slide 1 it leaves the app as before. The page indicator shall announce "Page n of 6". |
+| R16 | **(A2)** The intro shall let the user change the app language and the theme at any time before Get started. It is optional: Skip, Next, Back and Get started behave exactly as before whether or not the user opens it. |
+| R17 | **(A2)** The languages offered are exactly those of More (English, မြန်မာ, ไทย), each written in its own language; the current one is marked; the default is English. The themes offered are Light, Dark and System (default System), the same as More. |
+| R18 | **(A2)** Choosing a theme shall apply at once, without leaving or restarting the intro. |
+| R19 | **(A2)** Choosing a language shall apply at once: the intro redraws in that language and stays on the same slide; nothing typed or chosen so far (slide position, profile name, currency) is lost. |
+| R20 | **(A2)** Both choices are saved when made, in the same place as the More preferences (REQ-MORE-1 R9, R10): they survive Skip, a relaunch and the profile step, and More shows them afterwards. Nothing else is written. |
+| R21 | **(A2)** The control that opens the choice shall be reachable on every intro slide, have a touch target of at least 48 dp, announce itself as "Language and appearance" with the current language, and stay fully usable at 200 % font scale (the choice scrolls instead of cutting off). The selected language and theme are announced as selected. |
+| R22 | **(A2)** System back closes the choice first (when it is open); the on-screen close and system back reach the same target. The choice never draws above or around the PIN lock (no PIN exists before setup). The choice makes no network call and stores no personal data. |
 
 ## Cases
 
@@ -61,6 +71,13 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C9 | **(A1)** Open slide 3 | "Money with friends" with its body copy and an illustration of two balances and Settle up | R11, R13 |
 | C10 | **(A1)** Open slide 5 | "Reports" with its body copy and a month-total donut illustration with no category names; Journal follows as slide 6 and Get started leads to Profile Setup | R12, R4 |
 | C11 | **(A1)** Font scale 200 % on slides 3 and 5 | Title and body wrap and stay fully visible; nothing is cut off | R11, R12 |
+| C12 | **(A2)** Open the intro on a phone whose app language is English | Language control is visible on slide 1 and on every later slide; Skip and Next unchanged | R16, R21 |
+| C13 | **(A2)** Open the choice, pick ไทย | The intro redraws in Thai on the same slide; ไทย is marked; More › Language later shows ไทย | R17, R19, R20 |
+| C14 | **(A2)** Open the choice, pick Dark | The intro turns dark at once; the choice stays open; Skip/Get started still lead to Profile Setup in dark | R16, R18 |
+| C15 | **(A2)** On slide 4 pick ไทย, then Get started and type a name | The intro stays on slide 4 after the language change; Profile Setup opens in Thai; a name typed before a second language change is still there; the language stays after relaunch | R19, R20 |
+| C16 | **(A2)** Choice open, system back | The choice closes; the slide is unchanged; a second back moves to the previous slide (R15) | R22, R15 |
+| C17 | **(A2)** Font scale 200 % with the choice open | All three languages and three themes remain reachable by scrolling; nothing cut off | R21 |
+| C18 | **(A2)** Never touch the control | First launch behaves exactly as before: English, System theme, same routing | R16 |
 
 ## Required verification
 
@@ -68,11 +85,17 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 - Roborazzi baselines for all six slides, light and dark, plus 200 % font scale (C9–C11).
 - `compose-product-auditor` pass; shared-component check (page indicator, nav row unchanged).
 - Story update: US-ONB-1 carousel order (Step 4.5).
+- **(A2)** Unit/Compose: the choice shows the More options, marks the current one, calls back with the selection (C12–C14, C18); system back order (C16). A fake language/theme repository proves persistence is the More store (C13, C15). Roborazzi baselines: intro with the control, the choice open, light and dark, 200 % font (C12, C14, C17). Language recreation keeps the slide and typed profile data (C15; instrumented or Robolectric recreate test). `compose-product-auditor` pass, navigation/back-stack proof (C16), shared-component check (reuse the More option rows), iOS compile (`verifyIosCompat`) if a `commonMain` contract changes. Story update: US-ONB-1 (new scenarios).
 
 ## Open questions
 
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
+
+- **A2-Q1 Where the choice lives.** Three options are on the table (control on every slide + sheet; a language step before the intro; chips on the Welcome slide). Proposed: the control on every slide, opening one sheet.
+- **A2-Q2 Profile Setup.** Should the control also appear on Profile Setup? Proposed: no — the intro is where the app is read; Profile Setup is one screen and More holds the rest.
+- **A2-Q3 Device language.** Should the first-launch language follow the phone's language when it is one of the three? Proposed: out of scope here (a product decision for REQ-MORE-1); the control makes the manual choice one tap.
+- **A2-Q4 Translations.** Thai and Burmese intro copy is still machine-drafted (A1). Proposed: unchanged; flagged for native review.
 
 - **Q1 Splash progress.** The canvas has a short static accent line at the bottom, not a progress bar. Proposed: it is decoration; animate only when reduce-motion is off.
 - **Q2 Locale default currency.** Proposed: map device region to currency, falling back to USD.
