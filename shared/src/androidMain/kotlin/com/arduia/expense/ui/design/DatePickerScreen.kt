@@ -51,7 +51,8 @@ fun DatePickerScreen(
                 initialDisplayedMonthMillis = initialDisplayedMonthEpochMillis ?: initialSelected,
                 selectableDates =
                     object : SelectableDates {
-                        override fun isSelectableDate(utcTimeMillis: Long): Boolean = maxEpochMillis == null || utcTimeMillis <= maxEpochMillis
+                        override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                            maxEpochMillis == null || utcTimeMillis <= maxEpochMillis
                     },
             )
         }
