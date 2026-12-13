@@ -24,8 +24,9 @@ import com.arduia.expense.ui.design.ProAnchoredCard
 import com.arduia.expense.ui.design.ProCardSectionLabel
 import com.arduia.expense.ui.design.ProChoicePill
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProIconTile
+import com.arduia.expense.ui.design.ProIconTileRow
 import com.arduia.expense.ui.design.ProOptionRow
-import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -75,11 +76,10 @@ fun IntroLanguageThemeControl(
                 modifier = Modifier.semantics { paneTitle = title },
             ) {
                 ProCardSectionLabel(stringResource(R.string.onboarding_theme_label))
-                SegmentedToggle(
-                    options = themeNames.map { it.second },
+                ProIconTileRow(
+                    tiles = themeNames.map { ProIconTile(it.second, it.first.glyph()) },
                     selectedIndex = themeNames.indexOfFirst { it.first == themeMode },
                     onSelected = { onThemeModeChange(themeNames[it].first) },
-                    usePrimarySelection = true,
                 )
                 ProCardSectionLabel(
                     text = stringResource(R.string.onboarding_language_label),

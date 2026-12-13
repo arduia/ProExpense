@@ -1,6 +1,6 @@
 {
   "title": "Onboarding: six intro slides with redrawn illustrations + language and theme in the intro",
-  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode. The intro also gets a small pill on every slide (🌐 EN │ ◐ ▾) that opens a card to change the theme (Light, Dark, System) and the language (English, Burmese, Thai) before setup; both choices are saved where More › Theme and More › Language save them and apply at once.",
+  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode. The intro also gets a small pill on every slide (🌐 EN │ ◐ ▾) that opens a card to change the theme (Light, Dark, System as icon tiles, as in the approved design) and the language (English, Burmese, Thai) before setup; both choices are saved where More › Theme and More › Language save them and apply at once.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -341,7 +341,11 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_dark.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_landscape.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_landscape.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/IconTileRow.kt": {
+      "critical": true,
+      "review": "New shared tile row (icon + label, tinted when selected) used for the intro theme choice; 48dp minimum height, radio-button role."
+    }
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",

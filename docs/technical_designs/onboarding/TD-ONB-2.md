@@ -174,7 +174,7 @@ Mockups are drawn from `design-system-spec/tokens.md` and the Pro Expense compon
 
 ## As built
 
-- The pill and card are `ProChoicePill` and `ProAnchoredCard` in `shared`; the intro control composes them with the existing `SegmentedToggle` for the theme (text, not the icon tiles in the mockup).
+- The pill and card are `ProChoicePill` and `ProAnchoredCard` in `shared`; the intro control composes them with the new shared `ProIconTileRow` (icon tiles, as in the approved mockup) for the theme.
 - The language list is a scrolling column with `verticalFadingEdge`, not a lazy list.
 - The card's open state lives in `OnboardingScreenContent` so the slide's back handler is off while the card is open.
 - Save helpers sit in `app/.../ui/onboarding/IntroChoicePersistence.kt`; a language pick saves first, then restarts the screen.

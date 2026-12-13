@@ -155,6 +155,8 @@
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
+    <ID>FunctionNaming:IconTileRow.kt$@Composable fun ProIconTileRow( tiles: List&lt;ProIconTile&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
     <ID>FunctionNaming:Icons.kt$@Composable fun ProIcon( glyph: ProIconGlyph, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, size: Dp = ProExpenseTheme.dimensions.iconNav, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Composable fun ProTextAction( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, style: TextStyle = ProExpenseTheme.typography.navAction, color: Color = ProExpenseTheme.colors.onSurface, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
@@ -566,6 +568,7 @@
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
     <ID>MatchingDeclarationName:EventBudgetCard.kt$EventBudgetCardState</ID>
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
+    <ID>MatchingDeclarationName:IconTileRow.kt$ProIconTile</ID>
     <ID>MatchingDeclarationName:Icons.kt$ProIconGlyph</ID>
     <ID>MatchingDeclarationName:Motion.kt$ProMotion</ID>
     <ID>MatchingDeclarationName:OnboardingIllustrations.kt$OnboardingIllustration</ID>
@@ -638,6 +641,7 @@
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
+    <ID>UnusedPrivateMember:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
     <ID>UnusedPrivateMember:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupCardPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupFlatPreview()</ID>
