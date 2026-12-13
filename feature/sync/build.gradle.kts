@@ -47,6 +47,7 @@ kotlin {
             implementation(libs.googleid)
             implementation(libs.play.services.auth)
             implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.work.runtime.ktx)
             implementation(libs.androidx.activity.compose)
             implementation("io.insert-koin:koin-compose:4.1.1")
         }

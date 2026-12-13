@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private class FakeDrive : DriveRemoteDataSource {
+internal class FakeDrive : DriveRemoteDataSource {
     val files = mutableMapOf<String, String>()
     val uploads = mutableListOf<String>()
     var listError: Result.Error? = null
@@ -42,7 +42,7 @@ private class FakeDrive : DriveRemoteDataSource {
     }
 }
 
-private class FakeData(
+internal class FakeData(
     var local: Map<String, String> = mapOf("expenses.csv" to "a", "debts.csv" to "b"),
 ) : SyncDataRepository {
     var merged: Map<String, String>? = null
@@ -57,14 +57,19 @@ private class FakeData(
     override fun observeChangeToken(): Flow<Long> = emptyFlow()
 }
 
-private class FakeStatus : SyncStatusRepository {
-    override val status: StateFlow<SyncStatus> = MutableStateFlow(SyncStatus())
+internal class FakeStatus : SyncStatusRepository {
+    private val flow = MutableStateFlow(SyncStatus())
+    override val status: StateFlow<SyncStatus> = flow
     var success: Triple<Int, Int, Long>? = null
     var failure: SyncFailureKind? = null
 
-    override fun setAuto(enabled: Boolean) = Unit
+    override fun setAuto(enabled: Boolean) {
+        flow.value = flow.value.copy(autoEnabled = enabled)
+    }
 
-    override fun setWifiOnly(wifiOnly: Boolean) = Unit
+    override fun setWifiOnly(wifiOnly: Boolean) {
+        flow.value = flow.value.copy(wifiOnly = wifiOnly)
+    }
 
     override fun recordSuccess(
         sent: Int,
@@ -72,6 +77,7 @@ private class FakeStatus : SyncStatusRepository {
         atEpochMillis: Long,
     ) {
         success = Triple(sent, received, atEpochMillis)
+        flow.value = flow.value.copy(lastSuccessAtEpochMillis = atEpochMillis, lastSent = sent, lastReceived = received, lastFailure = null)
     }
 
     override fun recordFailure(
@@ -79,19 +85,26 @@ private class FakeStatus : SyncStatusRepository {
         atEpochMillis: Long,
     ) {
         failure = kind
+        flow.value = flow.value.copy(lastFailure = kind, lastFailureAtEpochMillis = atEpochMillis)
     }
 
-    override fun reset() = Unit
+    override fun reset() {
+        flow.value = SyncStatus()
+    }
 }
 
-private class FakeAccount : SyncAccountRepository {
+internal class FakeAccount : SyncAccountRepository {
     var lastSync: Long? = null
+    var connected = true
 
-    override suspend fun getState(): Result<SyncAccountState> = Result.Success(SyncAccountState(true, "a@b.c", lastSync))
+    override suspend fun getState(): Result<SyncAccountState> = Result.Success(SyncAccountState(connected, if (connected) "a@b.c" else null, lastSync))
 
     override suspend fun setConnected(accountEmail: String): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun setDisconnected(): Result<Unit> = Result.Success(Unit)
+    override suspend fun setDisconnected(): Result<Unit> {
+        connected = false
+        return Result.Success(Unit)
+    }
 
     override suspend fun setLastSyncAt(epochMillis: Long): Result<Unit> {
         lastSync = epochMillis

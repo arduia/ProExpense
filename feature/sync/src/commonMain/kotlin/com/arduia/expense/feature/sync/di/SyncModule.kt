@@ -2,7 +2,12 @@ package com.arduia.expense.feature.sync.di
 
 import com.arduia.expense.feature.sync.ConnectDriveAccountUseCase
 import com.arduia.expense.feature.sync.DisconnectDriveAccountUseCase
+import com.arduia.expense.feature.sync.AutoSyncCoordinator
+import com.arduia.expense.feature.sync.SyncController
 import com.arduia.expense.feature.sync.SyncEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import com.arduia.expense.shared.currentEpochMillis
 import org.koin.dsl.module
 
@@ -12,5 +17,27 @@ val syncModule =
     module {
         factory { ConnectDriveAccountUseCase(get(), get()) }
         factory { DisconnectDriveAccountUseCase(get(), get()) }
+        single {
+            SyncController(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                account = get(),
+                status = get(),
+                engine = get(),
+                connectDrive = get(),
+                disconnectDrive = get(),
+                autoControl = get(),
+            )
+        }
+        single {
+            AutoSyncCoordinator(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                data = get(),
+                status = get(),
+                account = get(),
+                engine = get(),
+                control = get(),
+                now = { currentEpochMillis() },
+            )
+        }
         single { SyncEngine(get(), get(), get(), get()) { currentEpochMillis() } }
     }
