@@ -1,6 +1,6 @@
 {
-  "title": "Onboarding: six intro slides with redrawn illustrations",
-  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode.",
+  "title": "Onboarding: six intro slides with redrawn illustrations + language and theme in the intro",
+  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode. The intro also gets a small pill on every slide (🌐 EN │ ◐ ▾) that opens a card to change the theme (Light, Dark, System) and the language (English, Burmese, Thai) before setup; both choices are saved where More › Theme and More › Language save them and apply at once.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -9,7 +9,8 @@
       "status": "untouched"
     },
     "storage": {
-      "status": "untouched"
+      "status": "ok",
+      "note": "Writes the two existing preferences (theme, language tag) through their existing contracts; no new stored value."
     },
     "network": {
       "status": "untouched"
@@ -33,6 +34,11 @@
       {
         "id": "REQ-ONB-1",
         "title": "Splash, intro and one-step profile setup (A1: six slides)",
+        "source": "docs/product_requirements/onboarding/REQ-ONB-1.md"
+      },
+      {
+        "id": "REQ-ONB-1 A2",
+        "title": "Language and theme choice in the intro (R16–R24)",
         "source": "docs/product_requirements/onboarding/REQ-ONB-1.md"
       }
     ],
@@ -114,6 +120,63 @@
           "OnboardingSlidesTest.indicatorAnnouncesPageOfSix_annotation4"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 5",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Language and theme control on every slide",
+        "verifies": "The pill is visible on every slide with a 48dp target and a spoken label naming both choices; with no tap the defaults stay",
+        "tests": [
+          "IntroLanguageThemeControlTest.c12_closed_pillSpeaksBothChoices_andHasA48dpTarget",
+          "IntroLanguageThemeControlTest.c12_pill_isOnEverySlide",
+          "OnboardingSkipRoutingTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 6",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Theme applies at once",
+        "verifies": "Theme is listed first with System and English marked; picking Dark keeps the card open with no frame that closes it",
+        "tests": [
+          "IntroLanguageThemeControlTest.c19_open_themeFirst_defaultsMarked",
+          "IntroLanguageThemeControlTest.c14_pickTheme_appliesAndKeepsTheCardOpen",
+          "IntroLanguageThemeControlTest.r21_languageRowsAndThemeToggle_haveA48dpTarget"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 7",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Language keeps the place",
+        "verifies": "Picking a language reports it, closes the card, saves before the restart, and slide and typed name survive a restart",
+        "tests": [
+          "IntroLanguageThemeControlTest.c13_pickLanguage_reportsItAndClosesTheCard",
+          "IntroChoicePersistenceTest",
+          "IntroRecreationTest.recreation_keepsTheSlide_neverJumpsToSlideOne",
+          "IntroRecreationTest.recreation_keepsTheTypedProfileName"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 8",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Back closes the card first; many languages scroll",
+        "verifies": "System back closes the card and keeps the slide; a second back goes to the previous slide; the card fits a landscape screen",
+        "tests": [
+          "IntroLanguageThemeControlTest.c16_systemBack_closesTheCard",
+          "IntroLanguageThemeControlTest.c16_backWithCardOpen_closesTheCardAndKeepsTheSlide",
+          "OnboardingScreenshotTest.onboarding_choice_open_landscape"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 8 (200 % text)",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Card at 200 % text",
+        "verifies": "All options stay reachable by scrolling at 200 % text",
+        "tests": [],
+        "status": "gap"
       }
     ]
   },
@@ -164,10 +227,7 @@
     },
     "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/OnboardingScreen.kt": {
       "critical": true,
-      "review": "Check the back handler (slide back only when past slide 1) and that slide content scrolls without hiding Get started.",
-      "resolved": [
-        "System back on the slides was missing from the requirement; it is now REQ-ONB-1 R15 and tested by OnboardingSlidesTest."
-      ]
+      "review": "The slide back handler is off while the choice card is open; the pill sits above the pager so slides still swipe edge to edge."
     },
     "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
       "concerns": [
@@ -212,16 +272,89 @@
       "impact": [
         "Every PR report now opens on the Overview tab; the old top-of-page facts moved under 'Technical details'. The new 'overview' notes block is optional, so existing notes keep working."
       ]
-    }
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Onboarding gate wiring: saved theme and language are read, picks are saved through the same repositories as More before the screen restarts; first launch with no tap is unchanged."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreLanguageScreen.kt": {
+      "impact": [
+        "Row now comes from shared ProOptionRow; baseline unchanged."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreThemeScreen.kt": {
+      "impact": [
+        "Row now comes from shared ProOptionRow; baseline unchanged."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/onboarding/IntroChoicePersistence.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroChoicePersistenceTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroLanguageThemeControlTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroRecreationTest.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/entry/OnboardingFeatureEntry.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AppLanguage.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/res/drawable/ic_globe.xml": {},
+    "shared/src/androidMain/res/drawable/ic_half_circle.xml": {},
+    "shared/src/androidMain/res/drawable/ic_moon.xml": {},
+    "shared/src/androidMain/res/drawable/ic_sun.xml": {},
+    "docs/technical_designs/onboarding/TD-ONB-2.md": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AnchoredCard.kt": {
+      "critical": true,
+      "review": "New shared popup: outside tap and system back dismiss it; the card width and the offset under the anchor hold in landscape and on wide screens."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ChoicePill.kt": {
+      "critical": true,
+      "review": "New shared pill: 34dp shape inside a 48dp touch area, ripple only on the visible pill, one merged spoken label."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OptionRow.kt": {
+      "critical": true,
+      "review": "Extracted from the two More screens; must stay pixel-identical there (More baselines are unchanged)."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/IntroLanguageThemeControl.kt": {
+      "concerns": [
+        "The card at 200 % text has no render proof; the list scrolls and rows wrap by construction."
+      ],
+      "critical": true,
+      "review": "Card content order (Theme above Language), the language pick closes the card before the restart, back closes the card first."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_landscape.png": {}
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
     "`feature:onboarding` now depends on `androidx.activity:activity-compose` for the slide-level back handler.",
-    "Thai and Burmese strings are machine drafts and need a native check."
+    "Thai and Burmese strings are machine drafts and need a native check.",
+    "`FirstLaunchFlow` and `OnboardingScreenContent` gain four optional parameters (language, theme and two callbacks); their only callers are `ExpenseApp`, the UI catalog, previews and tests.",
+    "More › Theme and More › Language now draw their rows with the shared `ProOptionRow`; their screenshot baselines are unchanged.",
+    "`AppLanguage` gains `shortCode` (EN, MY, TH); a new language needs one code and no layout change.",
+    "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature."
   ],
   "screens": {
     "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {
-      "description": "Intro slides redrawn with the shared card style; dark and large-text variants added",
+      "description": "Intro slides redrawn; each shows the language and theme pill, plus the open card in light, dark and landscape",
       "screen": "Onboarding intro"
     }
   },
@@ -233,8 +366,16 @@
       "System back on slides 2 to 6 goes to the previous slide, like the on-screen Back button.",
       "The page dots are read out as \"Page 3 of 6\" for screen readers.",
       "Skip and Get started work exactly as before.",
-      "The report itself now opens with a plain-language Overview tab, so reviewers get this summary before the detail tabs."
+      "The report itself now opens with a plain-language Overview tab, so reviewers get this summary before the detail tabs.",
+      "A small pill at the top left of every intro slide shows the language code and the theme symbol and opens a card with Theme (Light, Dark, System) above Language.",
+      "Picking a theme recolours the screen at once; picking a language restarts the screen on the same slide and keeps a typed profile name and currency.",
+      "With no tap nothing changes: English, System theme. Only the theme follows the phone, the language never does.",
+      "System back closes the card first, then moves back one slide as before."
     ],
-    "checked": "The full build, unit tests and screenshot tests pass. Not yet tried on a real device."
+    "checked": "The full build (`verifyAll`: style, lint, unit and screenshot tests, release build, iOS compile) passes. The card was rendered in light, dark and landscape. Not yet tried on a real device.",
+    "risks": [
+      "The card at 200 % text could not be rendered in the test setup (popup windows ignore the test font scale); it scrolls and wraps by construction but should be looked at on a device.",
+      "Thai and Burmese wording for the new labels is machine-drafted and needs a native check."
+    ]
   }
 }
