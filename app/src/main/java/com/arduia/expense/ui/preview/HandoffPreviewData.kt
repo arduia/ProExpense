@@ -509,6 +509,10 @@ data class HomePersonItem(
     val name: String,
     val amountText: String,
     val owedToYou: Boolean,
+    val friendId: String? = null,
+    val avatarIndex: Int? = null,
+    val hasPhoto: Boolean = false,
+    val photoVersion: Long = 0L,
 )
 
 /** The People card's loan nudge: [message] names the loan, [moreLine] the others still to follow up. */

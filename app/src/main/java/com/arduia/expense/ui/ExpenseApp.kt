@@ -36,6 +36,7 @@ import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
+import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.EventStatus
 import com.arduia.expense.domain.FinanceRecord
@@ -1572,5 +1573,9 @@ private fun PeopleRow.toHomePersonItem(context: android.content.Context): HomePe
                 amount,
             ),
         owedToYou = balance.isOwedToYou,
+        friendId = friend?.id,
+        avatarIndex = (friend?.picture as? FriendPicture.Avatar)?.index,
+        hasPhoto = friend?.hasPhoto == true,
+        photoVersion = friend?.updatedAtEpochMillis ?: 0L,
     )
 }

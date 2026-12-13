@@ -1,19 +1,14 @@
 package com.arduia.expense.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -24,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.ProAlertBanner
 import com.arduia.expense.ui.design.ProAlertTone
+import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProSectionCard
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
@@ -95,24 +92,13 @@ internal fun HomePeopleCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(dimens.space32)
-                                .clip(CircleShape)
-                                .background(if (person.owedToYou) colors.successSoft else colors.dangerSoft),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            person.name
-                                .firstOrNull()
-                                ?.uppercaseChar()
-                                ?.toString()
-                                .orEmpty(),
-                            style = typography.bodySemiBold,
-                            color = accent,
-                        )
-                    }
+                    ProAvatar(
+                        initial = person.name.firstOrNull()?.uppercaseChar()?.toString().orEmpty(),
+                        size = ProAvatarSize.Small,
+                        avatarIndex = person.avatarIndex,
+                        photoFriendId = person.friendId.takeIf { person.hasPhoto },
+                        photoVersion = person.photoVersion,
+                    )
                     Text(
                         text = person.name,
                         style = typography.bodyMedium,
