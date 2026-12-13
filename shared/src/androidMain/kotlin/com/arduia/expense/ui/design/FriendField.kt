@@ -115,7 +115,7 @@ fun ProFriendField(
                 },
             )
             suggestions.forEach { option ->
-                FriendRow(option, onClick = { onPick(option) })
+                ProFriendSuggestionRow(option, onClick = { onPick(option) })
             }
             if (addNewName != null) {
                 Row(
@@ -146,7 +146,7 @@ fun ProFriendField(
 }
 
 @Composable
-private fun FriendRow(
+fun ProFriendSuggestionRow(
     option: FriendOption,
     onClick: () -> Unit,
 ) {

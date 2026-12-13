@@ -137,7 +137,7 @@ class SqlDelightFriendRepository(
                     val seen = mutableListOf<Triple<Long, String, String>>()
                     database.debtQueries.selectAllDebts().executeAsList().forEach { seen += Triple(it.recorded_at, PersonKey.of(it.person_name), it.person_name.trim()) }
                     database.sharedCostQueries.selectEverySharedCost().executeAsList().forEach { cost ->
-                        parseParticipantsJson(cost.participants_json).forEach { seen += Triple(cost.recorded_at, PersonKey.of(it.name), it.name.trim()) }
+                        parseParticipantsJson(cost.participants_json).drop(1).forEach { seen += Triple(cost.recorded_at, PersonKey.of(it.name), it.name.trim()) }
                     }
                     // Oldest first so the most recent spelling of a person wins (R9).
                     val wanted = linkedMapOf<String, String>()

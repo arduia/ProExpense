@@ -19,6 +19,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendMatcher
+import com.arduia.expense.domain.FriendPicture
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
@@ -29,6 +33,7 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputEqual
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -235,6 +240,8 @@ private fun SharedCostUiState.toDraft(
 @Composable
 fun SharedCostsFlow(
     onDismiss: () -> Unit,
+    friends: List<Friend> = emptyList(),
+    recentFriendKeys: List<String> = emptyList(),
     history: List<SharedCostHistoryItemUi> = previewSharedHistoryItems,
     archivedHistory: List<SharedCostHistoryItemUi> = emptyList(),
     isLoading: Boolean = false,
@@ -758,6 +765,21 @@ fun SharedCostsFlow(
                     }
                 },
                 homeCurrencySymbol = homeCurrencySymbol,
+                friendSuggestions = { typed ->
+                    val others =
+                        draft
+                            .toUiState(homeCurrencySymbol, nameTemplate)
+                            .participants
+                            .filterIndexed { i, _ -> i != index }
+                            .map { PersonKey.of(it.name) }
+                            .toSet()
+                    FriendMatcher
+                        .suggest(typed, friends.filter { it.key !in others }, recentFriendKeys)
+                        .friends
+                        .filter { typed.isBlank() || it.key != PersonKey.of(typed) }
+                        .take(SUGGESTION_ROWS)
+                        .map { FriendOption(it.id, it.name, it.initial, (it.picture as? FriendPicture.Avatar)?.index, it.hasPhoto) }
+                },
                 visitedIndices = visitedIndices,
             )
         }
@@ -946,3 +968,5 @@ private fun SharedCostsFlowInputPreview() {
         )
     }
 }
+
+private const val SUGGESTION_ROWS = 3
