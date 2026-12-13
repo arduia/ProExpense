@@ -262,8 +262,14 @@
       "critical": true,
       "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
     },
-    "AGENTS.md": {},
-    "CLAUDE.md": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Workflow rule: UI is built exactly as the approved design; a difference is a flagged deviation. Applies to every agent that follows this file."
+    },
+    "CLAUDE.md": {
+      "critical": true,
+      "review": "Workflow rule: UI is built exactly as the approved design; a difference is a flagged deviation. Applies to every agent that follows this file."
+    },
     "docs/pr-reviews/README.md": {},
     "scripts/tests/test_pr_review_sheet.py": {},
     "scripts/pr-review-sheet.py": {
@@ -345,7 +351,13 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/IconTileRow.kt": {
       "critical": true,
       "review": "New shared tile row (icon + label, tinted when selected) used for the intro theme choice; 48dp minimum height, radio-button role."
-    }
+    },
+    ".agents/skills/pipeline/SKILL.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {},
+    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {}
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
@@ -354,7 +366,8 @@
     "`FirstLaunchFlow` and `OnboardingScreenContent` gain four optional parameters (language, theme and two callbacks); their only callers are `ExpenseApp`, the UI catalog, previews and tests.",
     "More › Theme and More › Language now draw their rows with the shared `ProOptionRow`; their screenshot baselines are unchanged.",
     "`AppLanguage` gains `shortCode` (EN, MY, TH); a new language needs one code and no layout change.",
-    "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature."
+    "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature.",
+    "Workflow change for all future UI work: the UI/UX Design Audit gains a Final design table per screen, stage 5 builds it exactly and stage 6 checks it (AGENTS.md, CLAUDE.md, pipeline skill)."
   ],
   "screens": {
     "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {

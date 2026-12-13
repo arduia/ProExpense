@@ -46,6 +46,10 @@ before diagnosing any lint failure.
      back (filter → select → search → clear, week forward and back) and look for flicker, stale
      content and an empty or "no results" flash. A row without proof, or any transient empty/error
      state, is a finding.
+3a. **Design-match check.** For every row of every **Final design** table, confirm in the recorded
+   screenshot that the element is built as stated (component form, icon, shape, selected/unselected
+   look). Any difference from the approved mockup is a finding returned to stage 5 — not a decision to
+   log. Report it in `verification.md` as ✅ matches / ❌ differs, per screen state.
 4. **Regression check.** Run the tests of every module and screen in the technical design's impact
    analysis; confirm the behaviour marked "must not regress" is still covered.
 5. **Return findings to implementation (the 5 ⇄ 6 loop).** Send each finding to stage 5 as a fix

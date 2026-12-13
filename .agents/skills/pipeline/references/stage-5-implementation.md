@@ -42,15 +42,24 @@ were checked in the earlier stages they belong to, if those stages ran.
      and the settled result (`AGENTS.md` Testing Contract rule 10) and fails on a forbidden one. Give
      the fake repository a controllable delay so the in-between state exists in the test; a fake
      that answers instantly cannot catch an empty-state flash.
-4. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
+4. **Build the design exactly.** The approved mockups and the **Final design** tables of the UI/UX
+   Design Audit are a contract, not a sketch: every element is built as drawn (the same component
+   form, icons, shapes, states and copy) — never swapped for a simpler existing component because it is
+   quicker (a text toggle for drawn icon tiles, a plain list for a drawn card). When no existing
+   component draws it, build the new shared one. Before the first push of a screen, render it and
+   compare it side by side with the approved mockup of each state, light and dark; a visible
+   difference is fixed, not logged. A difference the code truly cannot produce is the only exception:
+   it is a **design deviation**, listed with a rendered comparison at the manual audit, and never
+   decided for convenience or speed.
+5. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
    reason; stage 7 folds it into the technical design. *Material* (a contract, data model,
    behaviour, scope or screen design differing from the approved ones): **decide and continue** —
    take the agent's recommended option, update the owning approved document first, and add a row to
    the Decision log ([`../templates/decision-log.md`](../templates/decision-log.md)). Never wait for
    an answer; the requester sees it at the manual audit. Only a hard blocker stops the run.
-5. **Hand to verification** when every build-plan step is done and the project compiles and its unit
+6. **Hand to verification** when every build-plan step is done and the project compiles and its unit
    tests pass locally.
-6. **Re-entry from verification.** For each returned finding: write a failing test that reproduces
+7. **Re-entry from verification.** For each returned finding: write a failing test that reproduces
    it, fix, commit, hand back to stage 6. Only the findings are in scope; change nothing else.
 
 ## Requirements for the output

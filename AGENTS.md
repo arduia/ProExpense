@@ -278,6 +278,13 @@ get tests. When the design arrives raw
 Do not implement spec-backed UI from memory or general Compose knowledge alone.
 If no entry exists in `design-system-spec/screens/`, add or extend the spec before implementing.
 
+**Build the approved design exactly.** The approved mockup (and, in a pipeline run, the UI/UX Design
+Audit's *Final design* table that describes it element by element) is the contract: build each element
+as drawn — the same component form, icon, shape and states — and never swap it for a simpler existing
+component for convenience. Render each state and compare it side by side with the approved image
+before push; a visible difference is fixed. Only a difference the code cannot produce is allowed, and
+then it is listed as a design deviation with a rendered comparison, never silently accepted.
+
 **Push is blocked** for spec-driven UI until the skill’s per-screen checklist is satisfied
 (previews, Roborazzi baselines, `verifyAll`, tokenized styling — see skill body) **and** Step 3.1's
 canvas render-and-compare has been run and passed.

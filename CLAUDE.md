@@ -41,6 +41,10 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
+- **Exact design** — the UI/UX Design Audit describes the possible final design element by element
+  (*Final design* table per screen); implementation builds exactly that and compares each rendered
+  state with the approved mockup before push. A difference the code cannot produce is a flagged design
+  deviation, never a quiet simplification (AGENTS.md Step 2.1; `pipeline` skill, stages 3, 5, 6).
 - **Approval keyword** — at every gate (stages 1, 3 and the final manual audit) the agent waits until
   the requester's own message says `approve`/`approved`; nothing else counts. The final approval lets
   the agent clean up and open the PR with the review report in the same run (AGENTS.md).

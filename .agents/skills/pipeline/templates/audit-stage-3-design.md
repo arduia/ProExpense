@@ -99,6 +99,17 @@ Entered from: <graph row #…> · On-screen back → <…> · System back → <�
 
 *One row per state of this screen.*
 
+**Final design (what will be built — approving this approves exactly this):**
+
+| Element | Exact form in the final design |
+|---------|--------------------------------|
+| {each control, row, tile, icon, label, container} | {component (existing `ui/design/` name, or "new") · shape and size · icon glyph · colours/tokens in each state · text style · what the mockup draws, in words} |
+
+*Written so a reader can picture the screen without the image: name every component the mockup shows
+(icon tiles, not a text toggle; a pill, not a drop-down), its selected, unselected and pressed look, and
+anything the implementation could be tempted to simplify. A component with no existing match is listed as
+new, with its reason. What is listed here is the **design contract** stage 5 builds and stage 6 checks.*
+
 **Inert areas:** <…> · **Accidental-action check:** <…> · **Non-gesture alternative:** <…>
 
 *Next screen block.*
