@@ -1,6 +1,6 @@
 {
   "title": "Onboarding: six intro slides with redrawn illustrations",
-  "summary": "The first-launch intro now has six slides (Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal) with all illustrations redrawn in one theme-aware style. Slides scroll and wrap at large text, system back moves one slide, and the new copy ships in English, Thai and Burmese. Shared Costs is replaced by Money with friends; Reports is new. Verified with ./gradlew verifyAll (exit 0).",
+  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -213,5 +213,16 @@
       "description": "Intro slides redrawn with the shared card style; dark and large-text variants added",
       "screen": "Onboarding intro"
     }
+  },
+  "overview": {
+    "not_included": "Categories, Backup and Drive sync, and reminders slides; the splash and profile setup are unchanged.",
+    "key_points": [
+      "Money with friends replaces Shared Costs, and Reports is a new slide before Journal.",
+      "Slides scroll and wrap, so nothing is cut off at large text sizes.",
+      "System back on slides 2 to 6 goes to the previous slide, like the on-screen Back button.",
+      "The page dots are read out as \"Page 3 of 6\" for screen readers.",
+      "Skip and Get started work exactly as before."
+    ],
+    "checked": "The full build, unit tests and screenshot tests pass. Not yet tried on a real device."
   }
 }

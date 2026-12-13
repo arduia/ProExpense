@@ -30,7 +30,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
 - **PR review report** — every PR gets one private Claude artifact (`#<n> PR Report: <branch>`,
-  AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
+  AGENTS.md Step 7.2) with four tabs: an **overview** in plain language (what it does, key points, what it touches, risks, how it was checked), then **code changes** (security checklist + highlights, open
   concerns for the fix, every changed file), **changed screens** (each created/updated/removed
   screenshot baseline with a short description and before → after) and **test cases** (the requirement →
   scenario → related test cases summary per added/updated requirement). Built once all changes are complete and before the PR; the agent
