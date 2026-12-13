@@ -10,6 +10,7 @@
 <string name="onboarding_event_budget_subtitle">မည်သည့်ပွဲဘတ်ဂျက်ကိုမဆို စီစဉ်၍ ခြေရာခံပါ — ခရီးစဉ်၊ မင်္ဂလာဆောင်၊ ပါတီများ။</string>
 <string name="onboarding_reports_title">အစီရင်ခံစာ</string>
 <string name="onboarding_reports_subtitle">ဒီလ ပိုက်ဆံ ဘယ်ကိုရောက်သွားလဲ ကြည့်ပါ။</string>
+<string name="onboarding_page_of">စာမျက်နှာ %1$d / %2$d</string>
 <string name="onboarding_journal_title">မှတ်တမ်း</string>
 <string name="onboarding_journal_subtitle">သင့်အသုံးစရိတ်ကို နေ့စဉ်မှတ်စုကဲ့သို့ ပြန်လည်ကြည့်ရှုပါ။</string>
 <string name="profile_setup_eyebrow">ပရိုဖိုင် · တစ်ဆင့်တည်းဖြင့် ပြီးပါပြီ</string>
