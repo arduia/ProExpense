@@ -43,7 +43,11 @@ class SqlDelightFriendRepository(
     private val q get() = database.friendQueries
 
     override fun observeAll(): Flow<List<Friend>> =
-        q.selectAllFriends().asFlow().mapToList(dispatcher).map { rows -> rows.map { it.toDomain() } }
+        q
+            .selectAllFriends()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun getAll(): Result<List<Friend>> =
         withContext(dispatcher) { catchingResult { q.selectAllFriends().executeAsList().map { it.toDomain() } } }
@@ -133,11 +137,22 @@ class SqlDelightFriendRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.transactionWithResult {
-                    val known = q.selectAllFriends().executeAsList().map { it.name_key }.toMutableSet()
+                    val known =
+                        q
+                            .selectAllFriends()
+                            .executeAsList()
+                            .map { it.name_key }
+                            .toMutableSet()
                     val seen = mutableListOf<Triple<Long, String, String>>()
-                    database.debtQueries.selectAllDebts().executeAsList().forEach { seen += Triple(it.recorded_at, PersonKey.of(it.person_name), it.person_name.trim()) }
+                    database.debtQueries.selectAllDebts().executeAsList().forEach {
+                        seen +=
+                            Triple(it.recorded_at, PersonKey.of(it.person_name), it.person_name.trim())
+                    }
                     database.sharedCostQueries.selectEverySharedCost().executeAsList().forEach { cost ->
-                        parseParticipantsJson(cost.participants_json).drop(1).forEach { seen += Triple(cost.recorded_at, PersonKey.of(it.name), it.name.trim()) }
+                        parseParticipantsJson(cost.participants_json).drop(1).forEach {
+                            seen +=
+                                Triple(cost.recorded_at, PersonKey.of(it.name), it.name.trim())
+                        }
                     }
                     // Oldest first so the most recent spelling of a person wins (R9).
                     val wanted = linkedMapOf<String, String>()
@@ -198,12 +213,20 @@ class SqlDelightFriendRepository(
     }
 
     private fun countRecords(key: String): Int {
-        val loans = database.debtQueries.selectAllDebts().executeAsList().count { PersonKey.of(it.person_name) == key }
+        val loans =
+            database.debtQueries
+                .selectAllDebts()
+                .executeAsList()
+                .count { PersonKey.of(it.person_name) == key }
         val splits =
             database.sharedCostQueries.selectEverySharedCost().executeAsList().count { cost ->
                 parseParticipantsJson(cost.participants_json).any { PersonKey.of(it.name) == key }
             }
-        val payments = database.settlementQueries.countSettlementsByKey(key).executeAsOne().toInt()
+        val payments =
+            database.settlementQueries
+                .countSettlementsByKey(key)
+                .executeAsOne()
+                .toInt()
         return loans + splits + payments
     }
 

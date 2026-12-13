@@ -20,8 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.domain.Friend
-import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.FriendMatcher
+import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.preview.DEBT_NOTE_MAX

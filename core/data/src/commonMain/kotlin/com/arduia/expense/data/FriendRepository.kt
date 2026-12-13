@@ -15,15 +15,21 @@ data class FriendDraft(
 )
 
 sealed interface FriendSaveResult {
-    data class Saved(val friend: Friend) : FriendSaveResult
+    data class Saved(
+        val friend: Friend,
+    ) : FriendSaveResult
 
-    data class Invalid(val errors: Map<FriendField, FriendError>) : FriendSaveResult
+    data class Invalid(
+        val errors: Map<FriendField, FriendError>,
+    ) : FriendSaveResult
 }
 
 sealed interface FriendDeleteResult {
     data object Deleted : FriendDeleteResult
 
-    data class HasRecords(val count: Int) : FriendDeleteResult
+    data class HasRecords(
+        val count: Int,
+    ) : FriendDeleteResult
 }
 
 /** Saved friends and their pictures (REQ-PRD-3). Records keep linking by name; see TD-PRD-3 D2. */
@@ -65,5 +71,7 @@ sealed interface PhotoChange {
 
     data object Remove : PhotoChange
 
-    class Set(val jpeg: ByteArray) : PhotoChange
+    class Set(
+        val jpeg: ByteArray,
+    ) : PhotoChange
 }

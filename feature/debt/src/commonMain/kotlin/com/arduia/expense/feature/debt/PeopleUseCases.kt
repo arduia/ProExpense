@@ -71,7 +71,9 @@ object PeopleModel {
         tab: PeopleTab,
         nowEpochMillis: Long,
         friends: List<Friend> = emptyList(),
-        emptyCurrency: com.arduia.expense.domain.CurrencyCode = com.arduia.expense.domain.CurrencyCode("USD"),
+        emptyCurrency: com.arduia.expense.domain.CurrencyCode =
+            com.arduia.expense.domain
+                .CurrencyCode("USD"),
     ): List<PeopleRow> {
         val all = ledger.people()
         val byKey = friends.associateBy { it.key }

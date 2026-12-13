@@ -245,7 +245,12 @@ class PeopleUseCasesTest {
             val ken = Friend("k", "Ken")
             val settled = PeopleModel.rows(data.ledger, PeopleTab.SETTLED, 0, friends = listOf(ken, Friend("d", "Dewi")))
             assertEquals(listOf("Ken"), settled.map { it.balance.displayName })
-            assertTrue(settled.single().balance.items.isEmpty())
+            assertTrue(
+                settled
+                    .single()
+                    .balance.items
+                    .isEmpty(),
+            )
             assertEquals(ken, settled.single().friend)
             val open = PeopleModel.rows(data.ledger, PeopleTab.OPEN, 0, friends = listOf(ken, Friend("d", "Dewi")))
             assertEquals(listOf("Dewi"), open.map { it.balance.displayName })
@@ -256,11 +261,22 @@ class PeopleUseCasesTest {
     fun `friends are part of what must load before the ledger is shown`() =
         runTest {
             val gate = CompletableDeferred<Unit>()
-            val slowFriends = flow<List<Friend>> { gate.await(); emit(emptyList()) }
+            val slowFriends =
+                flow<List<Friend>> {
+                    gate.await()
+                    emit(emptyList())
+                }
             val seen = mutableListOf<PeopleData>()
-            val job = launch(UnconfinedTestDispatcher(testScheduler)) {
-                ObservePeopleUseCase(flowOf(emptyList()), flowOf(emptyList()), flowOf(emptyList()), flowOf(emptyList()), slowFriends)().toList(seen)
-            }
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    ObservePeopleUseCase(
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        slowFriends,
+                    )().toList(seen)
+                }
             assertTrue(seen.isEmpty())
             gate.complete(Unit)
             assertEquals(1, seen.size)

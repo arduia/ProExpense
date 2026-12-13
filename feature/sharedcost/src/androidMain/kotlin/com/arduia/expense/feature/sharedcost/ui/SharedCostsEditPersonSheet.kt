@@ -55,13 +55,13 @@ import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonCustom
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonEqual
-import com.arduia.expense.ui.design.FriendOption
-import com.arduia.expense.ui.design.ProFriendSuggestionRow
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DigitKeypadGrid
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFriendSuggestionRow
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proRippleClickable

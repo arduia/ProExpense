@@ -1,18 +1,14 @@
 package com.arduia.expense.feature.debt.entry
 
-import android.content.Context
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,40 +19,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.FriendError
-import com.arduia.expense.domain.FriendField
-import com.arduia.expense.domain.PhotoProcessor
-import com.arduia.expense.domain.PhotoResult
-import com.arduia.expense.domain.PhotoSizing
-import com.arduia.expense.feature.debt.FriendFormController
-import com.arduia.expense.feature.debt.FriendFormOutcome
-import com.arduia.expense.feature.debt.FriendFormSnapshot
-import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
-import com.arduia.expense.feature.debt.ui.people.FriendFormActions
-import com.arduia.expense.feature.debt.ui.people.FriendFormUi
-import com.arduia.expense.feature.debt.ui.people.FriendPictureSheet
-import com.arduia.expense.feature.debt.ui.people.NewFriendSheet
-import com.arduia.expense.ui.design.ProAlertDialog
-import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.ProToastAction
-import com.arduia.expense.ui.design.ProToastHost
-import com.arduia.expense.ui.theme.ProExpenseTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonBalance
+import com.arduia.expense.domain.PhotoProcessor
+import com.arduia.expense.domain.PhotoResult
+import com.arduia.expense.domain.PhotoSizing
 import com.arduia.expense.feature.debt.AnswerSamePersonUseCase
+import com.arduia.expense.feature.debt.FriendFormController
+import com.arduia.expense.feature.debt.FriendFormOutcome
+import com.arduia.expense.feature.debt.FriendFormSnapshot
 import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleData
 import com.arduia.expense.feature.debt.PeopleModel
@@ -66,6 +48,12 @@ import com.arduia.expense.feature.debt.PersonSummary
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.RecordSettlementUseCase
 import com.arduia.expense.feature.debt.SettleOutcome
+import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
+import com.arduia.expense.feature.debt.ui.people.FriendFormActions
+import com.arduia.expense.feature.debt.ui.people.FriendFormUi
+import com.arduia.expense.feature.debt.ui.people.FriendPictureSheet
+import com.arduia.expense.feature.debt.ui.people.NewFriendSheet
 import com.arduia.expense.feature.debt.ui.people.PeopleScreen
 import com.arduia.expense.feature.debt.ui.people.PeopleUiState
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
@@ -80,7 +68,15 @@ import com.arduia.expense.feature.debt.ui.people.ShareSummarySheet
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 private const val SEARCH_THRESHOLD = 10
@@ -185,7 +181,13 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val sheetBalance =
             detailBalance
                 ?: selectedFriend?.let {
-                    PersonBalance(it.key, it.name, com.arduia.expense.domain.CurrencyCode(homeCurrency), emptyList())
+                    PersonBalance(
+                        it.key,
+                        it.name,
+                        com.arduia.expense.domain
+                            .CurrencyCode(homeCurrency),
+                        emptyList(),
+                    )
                 }
         // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
         LaunchedEffect(sheetBalance, startWithShare) {
@@ -336,7 +338,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             val out = addController.save()
                             if (out is FriendFormOutcome.Saved) {
                                 val friend = out.friend
-                                val hasOpen = data?.ledger?.people()?.any { it.personKey == friend.key && it.openItems.isNotEmpty() } == true
+                                val hasOpen =
+                                    data?.ledger?.people()?.any { it.personKey == friend.key && it.openItems.isNotEmpty() } == true
                                 openTab = hasOpen
                                 query = ""
                                 highlightKey = friend.key
@@ -358,7 +361,13 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val pickerPhoto = if (pickerFor == PICKER_ADD) addPhoto else editPhoto
         FriendPictureSheet(
             visible = pickerFor != PICKER_NONE && pickerController != null,
-            initial = pickerForm?.name?.trim()?.firstOrNull()?.uppercase().orEmpty(),
+            initial =
+                pickerForm
+                    ?.name
+                    ?.trim()
+                    ?.firstOrNull()
+                    ?.uppercase()
+                    .orEmpty(),
             selectedAvatar = pickerForm?.avatarIndex,
             photo = pickerPhoto,
             refused = pickerForm?.photoRefused == true,
@@ -453,7 +462,9 @@ private fun peopleState(
             if (openTab) PeopleTab.OPEN else PeopleTab.SETTLED,
             now,
             friends = data.friends,
-            emptyCurrency = com.arduia.expense.domain.CurrencyCode(homeCode),
+            emptyCurrency =
+                com.arduia.expense.domain
+                    .CurrencyCode(homeCode),
         )
     val shown = PeopleModel.filterByName(all, query)
     val totals =
@@ -718,7 +729,6 @@ internal fun sendText(
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-
 private const val PICKER_NONE = 0
 private const val PICKER_ADD = 1
 private const val PICKER_EDIT = 2
@@ -790,7 +800,14 @@ private fun FriendFormSnapshot.toUi(
         saving = saving,
         canSave = canSave,
         errors = errors.mapValues { (_, error) -> message(error) },
-        deleteBlockedText = if (friend != null && recordCount > 0) context.getString(R.string.friends_delete_blocked, friend.name) else null,
+        deleteBlockedText =
+            if (friend != null &&
+                recordCount > 0
+            ) {
+                context.getString(R.string.friends_delete_blocked, friend.name)
+            } else {
+                null
+            },
         canDelete = friend != null && recordCount == 0,
     )
 }

@@ -93,7 +93,12 @@ internal fun HomePeopleCard(
                     horizontalArrangement = Arrangement.spacedBy(dimens.space12),
                 ) {
                     ProAvatar(
-                        initial = person.name.firstOrNull()?.uppercaseChar()?.toString().orEmpty(),
+                        initial =
+                            person.name
+                                .firstOrNull()
+                                ?.uppercaseChar()
+                                ?.toString()
+                                .orEmpty(),
                         size = ProAvatarSize.Small,
                         avatarIndex = person.avatarIndex,
                         photoFriendId = person.friendId.takeIf { person.hasPhoto },

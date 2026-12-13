@@ -42,7 +42,8 @@ object ImportZipReader {
 
     private const val EXPENSES_CSV_ENTRY = "expenses.csv"
     private const val EXPENSES_JSON_ENTRY = "expenses.json"
-    private val PEOPLE_ENTRIES = setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")
+    private val PEOPLE_ENTRIES =
+        setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")
 
     fun readExpensesCsv(
         inputStream: InputStream,

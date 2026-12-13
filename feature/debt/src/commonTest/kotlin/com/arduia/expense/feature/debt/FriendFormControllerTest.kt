@@ -38,13 +38,20 @@ private class FakeFriends : FriendRepository {
 
     override suspend fun getById(id: String) = Result.Success<Friend?>(null)
 
-    override suspend fun create(draft: FriendDraft, photo: ByteArray?): Result<FriendSaveResult> {
+    override suspend fun create(
+        draft: FriendDraft,
+        photo: ByteArray?,
+    ): Result<FriendSaveResult> {
         gate?.await()
         created = draft to photo
         return Result.Success(FriendSaveResult.Saved(Friend("n1", draft.name.trim(), draft.avatarIndex, photo != null)))
     }
 
-    override suspend fun update(id: String, draft: FriendDraft, photo: PhotoChange): Result<FriendSaveResult> {
+    override suspend fun update(
+        id: String,
+        draft: FriendDraft,
+        photo: PhotoChange,
+    ): Result<FriendSaveResult> {
         updated = Triple(id, draft, photo)
         return Result.Success(FriendSaveResult.Saved(Friend(id, draft.name.trim())))
     }
@@ -67,7 +74,10 @@ class FriendFormControllerTest {
 
     @Test fun `empty name is not an error until a save was tried`() {
         val c = FriendFormController(repo)
-        assertTrue(c.state.value.errors.isEmpty())
+        assertTrue(
+            c.state.value.errors
+                .isEmpty(),
+        )
         assertFalse(c.state.value.canSave)
     }
 

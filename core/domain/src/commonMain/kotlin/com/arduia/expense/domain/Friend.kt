@@ -27,7 +27,9 @@ data class Friend(
 sealed interface FriendPicture {
     data object None : FriendPicture
 
-    data class Avatar(val index: Int) : FriendPicture
+    data class Avatar(
+        val index: Int,
+    ) : FriendPicture
 
     data object Photo : FriendPicture
 }

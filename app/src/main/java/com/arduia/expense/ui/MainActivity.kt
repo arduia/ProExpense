@@ -120,16 +120,16 @@ private fun ThemedExpenseApp(
 
     ProExpenseTheme(darkTheme = darkTheme) {
         com.arduia.expense.ui.design.ProProvideFriendPhotos(photoSource) {
-        ExpenseApp(
-            onThemeModeChanged = { themeMode = it },
-            // The language is already persisted by the caller before this fires (see MoreFlow /
-            // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
-            onLanguageChanged = onLanguageChanged,
-            pendingCapture = pendingCapture,
-            onCaptureHandled = onCaptureHandled,
-            pendingDestination = pendingDestination,
-            onDestinationHandled = onDestinationHandled,
-        )
+            ExpenseApp(
+                onThemeModeChanged = { themeMode = it },
+                // The language is already persisted by the caller before this fires (see MoreFlow /
+                // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
+                onLanguageChanged = onLanguageChanged,
+                pendingCapture = pendingCapture,
+                onCaptureHandled = onCaptureHandled,
+                pendingDestination = pendingDestination,
+                onDestinationHandled = onDestinationHandled,
+            )
         }
     }
 }

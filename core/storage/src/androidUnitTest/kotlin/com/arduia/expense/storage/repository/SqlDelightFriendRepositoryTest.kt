@@ -62,12 +62,44 @@ class SqlDelightFriendRepositoryTest {
             val f = saved("Aiko")
             db.debtQueries.insertDebt("d1", "aiko", 1000, "USD", 0, null, 0, null, 1, 0)
             db.settlementQueries.insertSettlement("s1", "aiko", 500, "USD", 1, 2, null)
-            db.sharedCostQueries.insertSharedCost("c1", "Dinner", 3000, "USD", 1, """[{"id":"p1","name":"Aiko"},{"id":"p2","name":"Me"}]""", null, 0, 0, null, "[]", null)
+            db.sharedCostQueries.insertSharedCost(
+                "c1",
+                "Dinner",
+                3000,
+                "USD",
+                1,
+                """[{"id":"p1","name":"Aiko"},{"id":"p2","name":"Me"}]""",
+                null,
+                0,
+                0,
+                null,
+                "[]",
+                null,
+            )
             val r = ok(repo.update(f.id, FriendDraft("Aiko Tanaka")))
             assertIs<FriendSaveResult.Saved>(r)
-            assertEquals("Aiko Tanaka", db.debtQueries.selectDebtById("d1").executeAsOne().person_name)
-            assertEquals("aiko tanaka", db.settlementQueries.selectAllSettlements().executeAsList().single().person_key)
-            assertTrue(db.sharedCostQueries.selectSharedCostById("c1").executeAsOne().participants_json.contains("Aiko Tanaka"))
+            assertEquals(
+                "Aiko Tanaka",
+                db.debtQueries
+                    .selectDebtById("d1")
+                    .executeAsOne()
+                    .person_name,
+            )
+            assertEquals(
+                "aiko tanaka",
+                db.settlementQueries
+                    .selectAllSettlements()
+                    .executeAsList()
+                    .single()
+                    .person_key,
+            )
+            assertTrue(
+                db.sharedCostQueries
+                    .selectSharedCostById("c1")
+                    .executeAsOne()
+                    .participants_json
+                    .contains("Aiko Tanaka"),
+            )
             assertEquals(3, ok(repo.recordCount(f.id)))
         }
 
@@ -89,7 +121,12 @@ class SqlDelightFriendRepositoryTest {
             val f = (ok(repo.create(FriendDraft("Ken"), photo = byteArrayOf(9))) as FriendSaveResult.Saved).friend
             ok(repo.delete(f.id))
             assertNull(db.friendQueries.selectPhoto(f.id).executeAsOneOrNull())
-            assertTrue(db.peopleTombstoneQueries.selectPeopleTombstones().executeAsList().any { it.kind == "FRIEND" && it.id == f.id })
+            assertTrue(
+                db.peopleTombstoneQueries
+                    .selectPeopleTombstones()
+                    .executeAsList()
+                    .any { it.kind == "FRIEND" && it.id == f.id },
+            )
         }
 
     @Test
@@ -97,7 +134,20 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             db.debtQueries.insertDebt("d1", "aiko", 1000, "USD", 0, null, 0, null, 1, 0)
             db.debtQueries.insertDebt("d2", "Aiko  ", 1000, "USD", 0, null, 0, null, 5, 0)
-            db.sharedCostQueries.insertSharedCost("c1", "Dinner", 3000, "USD", 3, """[{"id":"p0","name":"You"},{"id":"p1","name":"Ben"},{"id":"p2","name":"AIKO"}]""", null, 0, 0, null, "[]", null)
+            db.sharedCostQueries.insertSharedCost(
+                "c1",
+                "Dinner",
+                3000,
+                "USD",
+                3,
+                """[{"id":"p0","name":"You"},{"id":"p1","name":"Ben"},{"id":"p2","name":"AIKO"}]""",
+                null,
+                0,
+                0,
+                null,
+                "[]",
+                null,
+            )
             assertEquals(2, ok(repo.linkAll()))
             val names = ok(repo.getAll()).map { it.name }.sorted()
             assertEquals(listOf("Aiko", "Ben"), names)

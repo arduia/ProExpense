@@ -82,12 +82,24 @@ fun ProFriendField(
                     avatarIndex = selected?.avatarIndex,
                     photoFriendId = selected?.id?.takeIf { selected.hasPhoto },
                 )
-                Text(label, style = typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(
+                    label,
+                    style = typography.bodyMedium,
+                    color = colors.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 ProIcon(
                     ProIconGlyph.Close,
                     stringResource(R.string.friend_field_clear_cd),
                     tint = colors.muted,
-                    modifier = Modifier.clip(shape).clickable(onClick = onClear).padding(dimens.space12).testTag("friend-field-clear"),
+                    modifier =
+                        Modifier
+                            .clip(shape)
+                            .clickable(onClick = onClear)
+                            .padding(dimens.space12)
+                            .testTag("friend-field-clear"),
                     size = 20.dp,
                 )
             }
@@ -171,6 +183,12 @@ fun ProFriendSuggestionRow(
             avatarIndex = option.avatarIndex,
             photoFriendId = option.id.takeIf { option.hasPhoto },
         )
-        Text(option.name, style = ProExpenseTheme.typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            option.name,
+            style = ProExpenseTheme.typography.bodyMedium,
+            color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

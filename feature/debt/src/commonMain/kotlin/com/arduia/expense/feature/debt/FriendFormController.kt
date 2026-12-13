@@ -41,7 +41,9 @@ data class FriendFormSnapshot(
 
 /** What a finished save produced. */
 sealed interface FriendFormOutcome {
-    data class Saved(val friend: Friend) : FriendFormOutcome
+    data class Saved(
+        val friend: Friend,
+    ) : FriendFormOutcome
 
     data object Blocked : FriendFormOutcome
 }
@@ -94,7 +96,8 @@ class FriendFormController(
 
     fun expand() = change { copy(expanded = true) }
 
-    fun chooseAvatar(index: Int) = change { copy(avatarIndex = index, newPhoto = null, photoRemoved = hasStoredPhoto, photoRefused = false) }
+    fun chooseAvatar(index: Int) =
+        change { copy(avatarIndex = index, newPhoto = null, photoRemoved = hasStoredPhoto, photoRefused = false) }
 
     fun removePicture() = change { copy(avatarIndex = null, newPhoto = null, photoRemoved = true, photoRefused = false) }
 

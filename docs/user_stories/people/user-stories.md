@@ -10,3 +10,4 @@
 | [US-PPL-2](US-PPL-2.md) | Settle up with someone, in part or in full | 🔴 Must |
 | [US-PPL-3](US-PPL-3.md) | Do not double-count the same person under two spellings | 🟡 Should |
 | [US-PPL-4](US-PPL-4.md) | Send a friend the summary, only when I choose | 🟡 Should |
+| [US-PPL-5](US-PPL-5.md) | Keep my friends like contacts: a name, a picture and a few details | 🟠 Should |

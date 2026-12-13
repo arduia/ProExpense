@@ -56,7 +56,10 @@ class FriendSyncAndExportTest {
             val a = Phone()
             val b = Phone()
             val drive = mutableMapOf<String, String>()
-            val saved = ok(a.friends.create(FriendDraft("Aiko", 3, "0812", null, "classmate"), byteArrayOf(1, 2, 3))) as FriendSaveResult.Saved
+            val saved =
+                ok(
+                    a.friends.create(FriendDraft("Aiko", 3, "0812", null, "classmate"), byteArrayOf(1, 2, 3)),
+                ) as FriendSaveResult.Saved
             a.syncWith(drive)
             b.syncWith(drive)
 

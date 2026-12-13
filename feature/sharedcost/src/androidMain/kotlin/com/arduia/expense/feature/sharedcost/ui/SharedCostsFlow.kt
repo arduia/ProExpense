@@ -33,8 +33,8 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputEqual
-import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant

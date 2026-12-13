@@ -36,10 +36,10 @@ import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.EventStatus
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.LoanNudge
 import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.domain.Money

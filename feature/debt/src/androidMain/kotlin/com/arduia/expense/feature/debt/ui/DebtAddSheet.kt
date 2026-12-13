@@ -41,10 +41,12 @@ import com.arduia.expense.feature.debt.ui.preview.DebtSide
 import com.arduia.expense.feature.debt.ui.preview.previewDebtAddLent
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DetailNoteField
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFriendField
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSwitch
@@ -53,8 +55,6 @@ import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
-import com.arduia.expense.ui.design.FriendOption
-import com.arduia.expense.ui.design.ProFriendField
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /** The friend-aware person field of the loan form (REQ-PRD-3 R7); null keeps the plain name field. */
@@ -113,17 +113,17 @@ fun DebtAddSheetContent(
                     onClear = friendField.onClear,
                 )
             } else {
-            DebtPersonField(
-                value = form.person,
-                counter =
-                    stringResource(
-                        R.string.debt_person_counter,
-                        form.person.length,
-                        DEBT_PERSON_MAX,
-                    ),
-                onValueChange = { onPersonChange(it.take(DEBT_PERSON_MAX)) },
-                focusRequester = personFocusRequester,
-            )
+                DebtPersonField(
+                    value = form.person,
+                    counter =
+                        stringResource(
+                            R.string.debt_person_counter,
+                            form.person.length,
+                            DEBT_PERSON_MAX,
+                        ),
+                    onValueChange = { onPersonChange(it.take(DEBT_PERSON_MAX)) },
+                    focusRequester = personFocusRequester,
+                )
             }
             if (similarPerson != null) {
                 SamePersonPrompt(existingName = similarPerson, answer = samePersonAnswer, onAnswer = onSamePersonAnswer)

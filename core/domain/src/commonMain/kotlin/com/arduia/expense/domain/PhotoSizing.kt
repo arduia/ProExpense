@@ -1,7 +1,12 @@
 package com.arduia.expense.domain
 
 /** The centred square and the output edge for a picked photo (REQ-PRD-3 R10). */
-data class PhotoCrop(val left: Int, val top: Int, val side: Int, val outputSide: Int)
+data class PhotoCrop(
+    val left: Int,
+    val top: Int,
+    val side: Int,
+    val outputSide: Int,
+)
 
 object PhotoSizing {
     const val MAX_SIDE = 512
@@ -19,7 +24,9 @@ object PhotoSizing {
 }
 
 sealed interface PhotoResult {
-    class Ready(val jpeg: ByteArray) : PhotoResult
+    class Ready(
+        val jpeg: ByteArray,
+    ) : PhotoResult
 
     data object Refused : PhotoResult
 }

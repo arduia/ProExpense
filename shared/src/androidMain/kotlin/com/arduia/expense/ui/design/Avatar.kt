@@ -22,11 +22,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -63,12 +63,30 @@ private val AvatarHues =
 
 private val AvatarGlyphs =
     listOf(
-        ProIconGlyph.CatPet, ProIconGlyph.CatCoffee, ProIconGlyph.CatFood, ProIconGlyph.CatTravel,
-        ProIconGlyph.CatFitness, ProIconGlyph.CatGift, ProIconGlyph.CatEducation, ProIconGlyph.CatHome,
-        ProIconGlyph.CatBeauty, ProIconGlyph.CatEntertainment, ProIconGlyph.CatShopping, ProIconGlyph.CatTransport,
-        ProIconGlyph.Sparkle, ProIconGlyph.User, ProIconGlyph.Bell, ProIconGlyph.Globe,
-        ProIconGlyph.Sun, ProIconGlyph.Moon, ProIconGlyph.CatSavings, ProIconGlyph.CatFamily,
-        ProIconGlyph.CatHealth, ProIconGlyph.CatSalary, ProIconGlyph.FeatEvents, ProIconGlyph.At,
+        ProIconGlyph.CatPet,
+        ProIconGlyph.CatCoffee,
+        ProIconGlyph.CatFood,
+        ProIconGlyph.CatTravel,
+        ProIconGlyph.CatFitness,
+        ProIconGlyph.CatGift,
+        ProIconGlyph.CatEducation,
+        ProIconGlyph.CatHome,
+        ProIconGlyph.CatBeauty,
+        ProIconGlyph.CatEntertainment,
+        ProIconGlyph.CatShopping,
+        ProIconGlyph.CatTransport,
+        ProIconGlyph.Sparkle,
+        ProIconGlyph.User,
+        ProIconGlyph.Bell,
+        ProIconGlyph.Globe,
+        ProIconGlyph.Sun,
+        ProIconGlyph.Moon,
+        ProIconGlyph.CatSavings,
+        ProIconGlyph.CatFamily,
+        ProIconGlyph.CatHealth,
+        ProIconGlyph.CatSalary,
+        ProIconGlyph.FeatEvents,
+        ProIconGlyph.At,
     )
 
 @Composable
@@ -186,4 +204,3 @@ fun ProAvatarBadge(modifier: Modifier = Modifier) {
         ProIcon(ProIconGlyph.Camera, null, tint = colors.onPrimary, size = ProExpenseTheme.dimensions.iconNav * 0.56f)
     }
 }
-

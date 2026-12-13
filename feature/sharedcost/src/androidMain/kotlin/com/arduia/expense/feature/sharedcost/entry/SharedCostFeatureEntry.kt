@@ -74,9 +74,14 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         val friendRepository: FriendRepository = koinInject()
         val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())
         val nameTemplate = stringResource(R.string.shared_default_person_name)
+
         suspend fun linkFriends(names: List<String>) {
             val placeholders = names.indices.map { String.format(Locale.ROOT, nameTemplate, it + 1) }.toSet()
-            names.drop(1).map { it.trim() }.filter { it.isNotEmpty() && it !in placeholders }.forEach { friendRepository.ensure(it) }
+            names
+                .drop(1)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it !in placeholders }
+                .forEach { friendRepository.ensure(it) }
         }
         val createSharedCost: CreateSharedCostUseCase = koinInject()
         val updateSharedCost: UpdateSharedCostUseCase = koinInject()

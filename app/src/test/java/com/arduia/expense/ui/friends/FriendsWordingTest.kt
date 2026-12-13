@@ -1,0 +1,50 @@
+package com.arduia.expense.ui.friends
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// REQ-PRD-1 -> REQ-PRD-3 R1 / US-PPL-5: the Friends area never says "People" or "Person" in any shipped language.
+class FriendsWordingTest {
+    private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
+
+    private fun values(
+        module: String,
+        locale: String,
+    ): Map<String, String> {
+        val file = File(root, "$module/src/${if (module == "app") "main" else "androidMain"}/res/values$locale/strings.xml")
+        if (!file.exists()) return emptyMap()
+        val text = file.readText()
+        return Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
+            .findAll(text)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+    }
+
+    private val forbidden =
+        mapOf(
+            "" to Regex("\\b(people|person)\\b", RegexOption.IGNORE_CASE),
+            "-th" to Regex("ผู้คน|บุคคล"),
+            "-my" to Regex("လူများ|လူ(?!များ)\\s"),
+        )
+
+    @Test
+    fun friendsAreaStringsAvoidTheOldWordInEveryLanguage() {
+        val areaKeys = Regex("^(people_|debt_person_|friends_|friend_)")
+        forbidden.forEach { (locale, word) ->
+            val offenders =
+                values("feature/debt", locale).filterKeys { areaKeys.containsMatchIn(it) }.filterValues { word.containsMatchIn(it) }
+            assertTrue("feature/debt$locale still says the old word: ${offenders.keys}", offenders.isEmpty())
+        }
+    }
+
+    @Test
+    fun homeAndSyncRowsSayFriends() {
+        forbidden.forEach { (locale, word) ->
+            val home = values("app", locale)["home_people_title"].orEmpty()
+            val sync = values("feature/sync", locale)["sync_item_people"].orEmpty()
+            assertTrue("home title missing", home.isNotBlank() || locale == "-my" || locale == "-th")
+            assertTrue("home card title$locale: $home", !word.containsMatchIn(home))
+            assertTrue("sync item$locale: $sync", !word.containsMatchIn(sync))
+        }
+    }
+}

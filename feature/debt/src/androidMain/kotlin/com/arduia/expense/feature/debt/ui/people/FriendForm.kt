@@ -70,7 +70,12 @@ data class FriendFormUi(
     val deleteBlockedText: String? = null,
     val canDelete: Boolean = false,
 ) {
-    val initial: String get() = name.trim().firstOrNull()?.uppercase().orEmpty()
+    val initial: String get() =
+        name
+            .trim()
+            .firstOrNull()
+            ?.uppercase()
+            .orEmpty()
 }
 
 class FriendFormActions(
@@ -148,7 +153,13 @@ private fun FriendPictureSlot(
 ) {
     ProAvatarEditSlot(
         contentDescription =
-            if (form.name.isBlank()) stringResource(R.string.friends_picture_new_cd) else stringResource(R.string.friends_picture_cd, form.name.trim()),
+            if (form.name.isBlank()) {
+                stringResource(
+                    R.string.friends_picture_new_cd,
+                )
+            } else {
+                stringResource(R.string.friends_picture_cd, form.name.trim())
+            },
         onClick = onClick,
         size = size,
         busy = form.processing,
@@ -397,7 +408,12 @@ private fun NewFriendFilledPreview() = SheetOverPaper { NewFriendContent(preview
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun NewFriendExpandedPreview() =
-    SheetOverPaper { NewFriendContent(previewFilled.copy(expanded = true, phone = "+95 9 123", email = "ken@x.com"), FriendFormActions.None) }
+    SheetOverPaper {
+        NewFriendContent(
+            previewFilled.copy(expanded = true, phone = "+95 9 123", email = "ken@x.com"),
+            FriendFormActions.None,
+        )
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
@@ -405,14 +421,21 @@ private fun NewFriendErrorsPreview() = SheetOverPaper { NewFriendContent(preview
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun NewFriendProcessingPreview() = SheetOverPaper { NewFriendContent(previewFilled.copy(processing = true), FriendFormActions.None) }
+private fun NewFriendProcessingPreview() =
+    SheetOverPaper {
+        NewFriendContent(previewFilled.copy(processing = true), FriendFormActions.None)
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun EditFriendHasRecordsPreview() =
     ProExpenseTheme {
         FriendEditScreen(
-            previewFilled.copy(name = "Aiko", phone = "+95 9 123", deleteBlockedText = "Aiko has splits or loans, so they can't be deleted."),
+            previewFilled.copy(
+                name = "Aiko",
+                phone = "+95 9 123",
+                deleteBlockedText = "Aiko has splits or loans, so they can't be deleted.",
+            ),
             FriendFormActions.None,
             {},
         )
@@ -430,14 +453,38 @@ private fun EditFriendErrorsPreview() = ProExpenseTheme { FriendEditScreen(previ
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun PickerNonePreview() =
-    SheetOverPaper { ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {}) }
+    SheetOverPaper {
+        ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {})
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun PickerAvatarPreview() =
-    SheetOverPaper { ProPicturePicker("K", 4, null, hasPicture = true, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {}) }
+    SheetOverPaper {
+        ProPicturePicker(
+            "K",
+            4,
+            null,
+            hasPicture = true,
+            refused = false,
+            onPickPhoto = {},
+            onPickAvatar = {},
+            onRemove = {},
+        )
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun PickerRefusedPreview() =
-    SheetOverPaper { ProPicturePicker("K", null, null, hasPicture = false, refused = true, onPickPhoto = {}, onPickAvatar = {}, onRemove = {}) }
+    SheetOverPaper {
+        ProPicturePicker(
+            "K",
+            null,
+            null,
+            hasPicture = false,
+            refused = true,
+            onPickPhoto = {},
+            onPickAvatar = {},
+            onRemove = {},
+        )
+    }

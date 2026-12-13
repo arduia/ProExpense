@@ -14,8 +14,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,8 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -33,15 +33,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.ui.design.ProAlertBanner
+import com.arduia.expense.ui.design.ProAlertTone
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
-import com.arduia.expense.ui.design.ProHeaderIconButton
-import com.arduia.expense.ui.design.ProAlertTone
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.SearchField
@@ -232,7 +232,14 @@ internal fun PersonRow(
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
             ProAvatar(
-                initial = row.initial.ifEmpty { row.name.trim().firstOrNull()?.uppercase().orEmpty() },
+                initial =
+                    row.initial.ifEmpty {
+                        row.name
+                            .trim()
+                            .firstOrNull()
+                            ?.uppercase()
+                            .orEmpty()
+                    },
                 size = ProAvatarSize.Row,
                 avatarIndex = row.avatarIndex,
                 photoFriendId = row.friendId.takeIf { row.hasPhoto },

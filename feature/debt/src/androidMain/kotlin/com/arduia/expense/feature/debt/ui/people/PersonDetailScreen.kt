@@ -1,8 +1,10 @@
 package com.arduia.expense.feature.debt.ui.people
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,13 +38,13 @@ import com.arduia.expense.feature.debt.ui.DebtDatePill
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProBottomSheetHost
-import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderIconButton
+import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.theme.ProArtboard
@@ -96,7 +96,14 @@ fun PersonDetailScreen(
             },
             content = {
                 ProAvatar(
-                    initial = detail.initial.ifEmpty { detail.name.trim().firstOrNull()?.uppercase().orEmpty() },
+                    initial =
+                        detail.initial.ifEmpty {
+                            detail.name
+                                .trim()
+                                .firstOrNull()
+                                ?.uppercase()
+                                .orEmpty()
+                        },
                     size = ProAvatarSize.Row,
                     avatarIndex = detail.avatarIndex,
                     photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
