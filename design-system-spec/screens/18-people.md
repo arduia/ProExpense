@@ -76,3 +76,48 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 1. **Nudge banner (Home People card)** — When a loan others owe me is 30+ days old, or past its due date → one banner for the oldest, "+N more" for the rest; nothing shows otherwise. When **Remind** is tapped → the person's editable share summary opens; back returns to Home (R3; `LoanNudgeTest`, `FollowUpInteractionTest`).
 2. **Paid on** — When a future date is picked or typed → refused with the future-date message; today records the current time; a past date is kept as picked (R6; `PeopleUseCasesTest`).
 3. **Stress** — At 200% font the banner action wraps under the text; at 360×640 and landscape the settle sheet scrolls so Record payment stays reachable (`FollowUpStressScreenshotTest`).
+
+## REQ-PRD-3 — Friends (draft, stage 2)
+
+> People becomes **Friends**; the eyebrow "Money with people" becomes **Splits & loans**. List and
+> detail keep their layout (approved option B). `## Annotations` for these states follow at stage 4.
+
+### States
+
+| State | Condition | Requirement / case |
+|-------|-----------|--------------------|
+| Friends · list | as People · list, each row shows the friend's picture | R1, R4, R11 |
+| Friends · Settled with new friend | friend with no records → Settled tab, "No splits or loans yet" | R3 |
+| Friends · after add | Save in the sheet → tab holding the friend, row highlighted, toast "Ken added to your friends · View" | R3 |
+| New friend · empty / filled | `+` in the header; name focused, keyboard up; **Save friend** enabled with a valid name | R3, R2 |
+| New friend · expanded | "+ Add phone, email or note" reveals the three fields | R3 |
+| New friend · duplicate / email error | "You already have a friend called <name>." · email format message | R2, C3, C4 |
+| New friend · photo processing | progress ring on the picture slot; Save disabled | R10 |
+| Edit friend · has records / deletable | full-screen form; **Delete friend** only without records, otherwise the reason line | R5, R6 |
+| Edit friend · errors · delete confirm | inline errors; confirm dialog "Delete <name>?" | R5, R6 |
+| Picture picker · none / avatar / photo / refused | Photo tile, 24 avatars, Remove picture; "Couldn't use that photo. Try another." | R10 |
+| Friend detail · Info / no Info | picture in header, **Edit** beside **Share**, Info card (phone, email, note) under the balance when any is set | R4, R12 |
+| Loan friend field · suggestions / exact match / no match / selected | up to 5 friends, most recent first; exact match links; otherwise "Add "<name>" as a friend" | R7, R8 |
+| Split participants | each participant row uses the same friend field and picture | R7 |
+| Home card | rows show pictures | R11 |
+
+### Behaviour
+
+- Pictures: one shared avatar component; initial while a photo loads or when it is missing (R11).
+- Rename updates every screen; records keep their stored name only as a fallback (R5).
+- Save is disabled while saving or while a photo is processed; validation shows on blur or Save.
+- Back: picker closes first (over the sheet or Edit); Edit → detail; after delete → Friends list.
+- Tapping phone opens the dialer, email the mail app; long-press copies (R12).
+
+### Component composition
+
+| Component | Role | Compose |
+|-----------|------|---------|
+| Avatar | picture everywhere (Small 28 · List 36 · Row 44 · Hero 96) | `ProAvatar` (**extract** from `PersonRow`, `DebtAvatar`, Home card) |
+| Picture slot | camera badge, opens picker | `ProAvatarEditSlot` (new) |
+| Picture picker | sheet content | `ProPicturePicker` in `ProBottomSheetHost` (new) |
+| Friend field | input + suggestion list | `ProFriendField` (new) |
+| Fields | name, phone, email, note with counters | `Fields.kt` |
+| Header actions | `+`, Edit, Share | `FlatHeader` trailing actions |
+| Delete confirm | dialog | `AlertDialog.kt` |
+| Toast | after add, copied | `Toast.kt` |

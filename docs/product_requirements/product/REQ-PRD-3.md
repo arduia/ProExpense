@@ -1,7 +1,7 @@
 # REQ-PRD-3 — Friends: a saved friend you create and link, with a name, a picture and contact info
 
 > **Service:** product-wide, across `feature:debt`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `core:domain`, `core:data`, `core:storage`, `shared`, `app` · **Screens:** Friends list (was People), Friend detail (was Person detail), Add / Edit friend (new), Picture picker (new), Record a loan and New split (person field), Home card, More row · **Priority:** 🟠 Should
-> **Status:** 📝 Proposed · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
+> **Status:** ✅ Approved (stage 1, option B) · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
 
 ## Summary
 
@@ -42,9 +42,9 @@ an edit action and the friend's info are added to them.
 |----|-------------|
 | R1 | The area shall be named **Friends** ("Friend" for one) on the Home card, More row, list title, detail eyebrow, empty and search texts, counts, sheet titles, share summary, notifications and export file and column names; the line above the list title, "Money with people", becomes **Splits & loans**. No user-visible "People"/"Person" remains in any shipped language. |
 | R2 | A **friend** shall have: an id; a **name** (required, 1–30 characters after trimming); a **picture** — none (coloured initial, as today), avatar (one of 24 ids) or photo; and optional **phone** (up to 20 characters: digits, spaces, `+ - ( )`), **email** (up to 80 characters, must contain one `@` with text on both sides and a dot after it) and **note** (up to 200 characters). Two friends may not have the same name ignoring capitals and surrounding spaces. |
-| R3 | **Add friend** shall be offered as a `+` action in the Friends list header and opens the Add friend screen with the name field focused and the keyboard up; **Save** is enabled once the name is valid. A friend with no splits or loans is listed in the **Settled** tab with "No splits or loans yet". |
+| R3 | **Add friend** shall be offered as a `+` action in the Friends list header and opens the **New friend** sheet over the list: picture slot and name field (focused, keyboard up), a **+ Add phone, email or note** action that reveals those three fields in the sheet, and **Save friend**, enabled once the name is valid. Saving closes the sheet and the friend is in the list. A friend with no splits or loans is listed in the **Settled** tab with "No splits or loans yet". |
 | R4 | Friend detail shall keep its current layout and add: the friend's picture beside the name in the header, an **Edit** action beside Share, and — only when any is set — an **Info** card under the net balance with phone, email and note. |
-| R5 | **Edit friend** shall be the same screen as Add, prefilled; saving updates the friend everywhere at once (list, detail, Home card, splits, loans, share summary). Renaming to a name another friend has is refused with "You already have a friend called <name>." |
+| R5 | **Edit friend** shall be a full-screen form (picture, name, phone, email, note, all visible), prefilled; saving updates the friend everywhere at once (list, detail, Home card, splits, loans, share summary). Renaming to a name another friend has is refused with "You already have a friend called <name>." |
 | R6 | **Delete friend** (in Edit) shall be allowed only when the friend has no splits, loans or settlements; otherwise it is not offered and Edit says "<name> has splits or loans, so they can't be deleted." Deleting asks once to confirm and removes the friend's photo file. |
 | R7 | The person field of **Record a loan** and each participant of **New split** shall link to a friend: as the user types, matching saved friends are listed with their picture (most recent first, up to 5); tapping one selects that friend. When the typed name matches no friend, the list ends with **Add "<name>" as a friend**, and saving the loan or split with that name creates the friend (name only) — no extra step, so logging stays as fast as today. |
 | R8 | The "same person?" prompt (PRD-1 R17) shall compare a newly typed name with saved friends: **Same person** links the record to that friend; **Different people** creates a new friend. The answer is no longer stored as a name pair. |
@@ -68,7 +68,7 @@ an edit action and the friend's info are added to them.
 | C5 | Record a loan, type "Ai" | Suggestion "Aiko" with picture; tap selects her; loan links to Aiko | R7 |
 | C6 | Record a loan, type "Mira" (no friend) and save | Friend Mira created; loan linked; no extra screen | R7 |
 | C7 | Type "Dewi A." with Dewi saved → **Same person** | Loan linked to Dewi | R8 |
-| C8 | Rename Aiko to "Aiko T." | New name on list, detail, Home card, her splits and share text | R5 |
+| C8 | Rename Aiko to "Aiko T." | New name on list, detail, Home card, Aiko's splits and share text | R5 |
 | C9 | Edit Ken (no items) → Delete → confirm | Ken gone, photo file deleted | R6 |
 | C10 | Edit Aiko (has splits) | No Delete; the explanation text shows | R6 |
 | C11 | Choose a 4000×3000 photo | 512 px square JPEG stored; shown everywhere | R10, R11 |
@@ -99,7 +99,7 @@ an edit action and the friend's info are added to them.
 ## Impact
 
 - **Screens:** Friends list, Friend detail, Add/Edit friend (new), picture picker (new), Record a loan, New split, Home card, More row, Export/Import. · **Modules:** `core:domain` (Friend, ledger by friend id), `core:data` (FriendRepository), `core:storage` (friend table, links, migration, photo files), `feature:debt`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `shared` (avatar component, picker seam), `app`. · **Other requirements:** PRD-1 R11–R20, R23, R24; PRD-2 R5; SYNC-1; IE-1.
-- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — new form, picker, person-field suggestions; list and detail keep their design · approved option: <filled on approval>
+- **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — new form, picker, person-field suggestions; list and detail keep their design · approved option: **B** — quick-add sheet (name + picture, "+ Add phone, email or note" expands the rest); Edit uses the full form; list and detail keep the current design
 - **Stage 3 (technical design):** needed — new entity, data move, sync and export format changes, `expect`/`actual` seam.
 
 ## Assumptions & sources

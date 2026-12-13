@@ -6,3 +6,4 @@
 |----|-------|--------------|--------|
 | [TD-PRD-1](TD-PRD-1.md) | Private, fast capture and money with people (four phases) | REQ-PRD-1 | 📝 Proposed |
 | [TD-PRD-2](TD-PRD-2.md) | Close the gaps left by REQ-PRD-1 | REQ-PRD-2 | ✅ Implemented (R2 waits for the sync engine) |
+| [TD-PRD-3](TD-PRD-3.md) | Friends: saved friend record linked from splits, loans and settlements | REQ-PRD-3 | 📝 Proposed |

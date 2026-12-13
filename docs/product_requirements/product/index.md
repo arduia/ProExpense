@@ -6,4 +6,4 @@
 |----|-------|----------|--------|
 | [REQ-PRD-1](REQ-PRD-1.md) | Product direction: private, fast capture and money with people | 🔴 Must | ✅ Approved |
 | [REQ-PRD-2](REQ-PRD-2.md) | Close the gaps left by REQ-PRD-1 (people, reminders, backup, tests) | 🟠 Should | ✅ Implemented (R2 waits for the sync engine) |
-| [REQ-PRD-3](REQ-PRD-3.md) | Friends: rename People; photo and avatar for each friend | 🟠 Should | 📝 Proposed |
+| [REQ-PRD-3](REQ-PRD-3.md) | Friends: saved friend record linked from splits and loans, with picture and contact info | 🟠 Should | ✅ Approved |
