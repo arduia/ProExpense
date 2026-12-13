@@ -121,3 +121,17 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 | Header actions | `+`, Edit, Share | `FlatHeader` trailing actions |
 | Delete confirm | dialog | `AlertDialog.kt` |
 | Toast | after add, copied | `Toast.kt` |
+
+### Annotations — REQ-PRD-3 (stage 4)
+
+1. **New friend · name** — When the name matches another friend ignoring case and spaces → inline "You already have a friend called <name>."; Save disabled (R2, C3).
+2. **New friend · Save** — When tapped → disabled while saving; sheet closes only after the friend is stored; list switches to the tab holding the friend and shows the toast (R3).
+3. **New friend · expanded** — When the keyboard is up → the sheet scrolls so the focused field stays visible; phone ≤ 20 chars, email ≤ 80, note ≤ 200 with counters (R2, R16).
+4. **Picture slot** — When a photo is processing → ring on the slot, Save disabled; failure → "Couldn't use that photo. Try another." and the previous picture stays (R10, C11).
+5. **Picker** — When back is pressed → only the picker closes; choosing an avatar closes it; Remove picture clears to the initial (R10).
+6. **Edit · Delete friend** — When the friend has any split, loan or settlement → no delete, reason line shown; otherwise confirm, then delete friend and photo, return to the Friends list (R6, C9, C10).
+7. **Friend detail · Info** — Phone opens the dialer, email the mail app, long-press copies; the card is absent when no info (R12).
+8. **Friend field** — When the typed text equals a friend's name ignoring case → that friend is listed first and "Add as a friend" is hidden; a new name creates the friend only when the loan or split is saved (R7, R8).
+9. **Avatar** — When the photo is loading or missing → the initial shows; it uses theme tokens so it stays visible in dark (R11).
+10. **Large text (200 %) and short windows** — headers truncate the name with an ellipsis, forms and sheets scroll, actions stay reachable (R16).
+11. **Locked / notifications** — no friend name, picture or info in notifications, the widget or while the PIN lock is shown (R15).
