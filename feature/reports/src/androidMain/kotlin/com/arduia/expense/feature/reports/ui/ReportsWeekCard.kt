@@ -206,7 +206,7 @@ private fun ReportsWeekBar(
                             minFontSize = WEEK_LABEL_MIN_SP.sp,
                             maxFontSize = labelStyle.fontSize,
                         ),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.space4),
                 )
             } else {
                 Text(text = " ", style = typography.caption, maxLines = 1)
