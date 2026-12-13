@@ -32,4 +32,5 @@ val storageBindings =
         single { get<ProExpenseStorage>().repeatRuleRepository }
         single { get<ProExpenseStorage>().settlementRepository }
         single { get<ProExpenseStorage>().personAliasRepository }
+        single { get<ProExpenseStorage>().friendRepository }
     }

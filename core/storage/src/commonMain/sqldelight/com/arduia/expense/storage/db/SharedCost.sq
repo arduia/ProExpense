@@ -61,3 +61,6 @@ UPDATE shared_cost SET is_archived = 1 WHERE id = ?;
 
 unarchiveSharedCost:
 UPDATE shared_cost SET is_archived = 0 WHERE id = ?;
+
+updateParticipantsJson:
+UPDATE shared_cost SET participants_json = ? WHERE id = ?;

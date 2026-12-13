@@ -1,0 +1,68 @@
+-- Saved friends (REQ-PRD-3). name_key = PersonKey.of(name) is the join to loans, settlements and
+-- split participants, which still carry the name. A rename rewrites those names in one transaction.
+-- avatar_index: 0..23 or NULL. has_photo mirrors friend_photo (photos are local-only, never synced).
+CREATE TABLE friend (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL UNIQUE,
+    avatar_index INTEGER,
+    has_photo INTEGER NOT NULL DEFAULT 0,
+    phone TEXT,
+    email TEXT,
+    note TEXT,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE friend_photo (
+    friend_id TEXT NOT NULL PRIMARY KEY REFERENCES friend(id) ON DELETE CASCADE,
+    jpeg BLOB NOT NULL
+);
+
+CREATE TRIGGER friend_stamp_insert AFTER INSERT ON friend
+BEGIN
+    UPDATE friend SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+    DELETE FROM people_tombstone WHERE kind = 'FRIEND' AND id = new.id;
+END;
+
+CREATE TRIGGER friend_stamp_update AFTER UPDATE OF name, name_key, avatar_index, phone, email, note ON friend
+BEGIN
+    UPDATE friend SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+CREATE TRIGGER friend_tombstone AFTER DELETE ON friend
+BEGIN
+    DELETE FROM friend_photo WHERE friend_id = old.id;
+    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('FRIEND', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+END;
+
+insertFriend:
+INSERT OR REPLACE INTO friend(id, name, name_key, avatar_index, has_photo, phone, email, note)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+updateFriend:
+UPDATE friend SET name = ?, name_key = ?, avatar_index = ?, has_photo = ?, phone = ?, email = ?, note = ? WHERE id = ?;
+
+selectAllFriends:
+SELECT * FROM friend ORDER BY name_key;
+
+selectFriendById:
+SELECT * FROM friend WHERE id = ?;
+
+selectFriendByKey:
+SELECT * FROM friend WHERE name_key = ?;
+
+deleteFriend:
+DELETE FROM friend WHERE id = ?;
+
+deleteAllFriends:
+DELETE FROM friend;
+
+upsertPhoto:
+INSERT OR REPLACE INTO friend_photo(friend_id, jpeg) VALUES (?, ?);
+
+selectPhoto:
+SELECT jpeg FROM friend_photo WHERE friend_id = ?;
+
+deletePhoto:
+DELETE FROM friend_photo WHERE friend_id = ?;
+

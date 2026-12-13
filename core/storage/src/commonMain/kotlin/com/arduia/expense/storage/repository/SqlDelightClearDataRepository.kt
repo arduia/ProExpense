@@ -62,6 +62,7 @@ class SqlDelightClearDataRepository(
                 database.sharedCostQueries.deleteAllSharedCosts()
                 database.settlementQueries.deleteAllSettlements()
                 database.personAliasQueries.deleteAllAliases()
+                database.friendQueries.deleteAllFriends()
                 database.peopleTombstoneQueries.deleteAllPeopleTombstones()
                 database.repeatRuleQueries.deleteAllRules()
                 Unit
