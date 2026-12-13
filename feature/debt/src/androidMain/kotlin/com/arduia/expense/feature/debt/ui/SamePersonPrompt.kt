@@ -48,7 +48,11 @@ fun SamePersonPrompt(
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
         if (answer == null) {
-            Text(stringResource(R.string.debt_same_prompt, existingName), style = typography.bodyMedium, color = colors.onSurface)
+            Text(
+                stringResource(R.string.debt_same_prompt, existingName),
+                style = typography.bodyMedium,
+                color = colors.onSurface,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
                 ProButton(
                     text = stringResource(R.string.people_same_no),

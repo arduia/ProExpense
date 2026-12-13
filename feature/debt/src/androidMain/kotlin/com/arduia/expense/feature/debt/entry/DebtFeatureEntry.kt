@@ -3,21 +3,21 @@ package com.arduia.expense.feature.debt.entry
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
-import androidx.compose.runtime.remember
-import com.arduia.expense.feature.debt.AnswerSamePersonUseCase
-import com.arduia.expense.feature.debt.ObservePeopleUseCase
-import com.arduia.expense.domain.SimilarName
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.SimilarName
 import com.arduia.expense.feature.debt.AggregateDebtsUseCase
+import com.arduia.expense.feature.debt.AnswerSamePersonUseCase
 import com.arduia.expense.feature.debt.CheckDebtConflictUseCase
 import com.arduia.expense.feature.debt.CreateDebtUseCase
 import com.arduia.expense.feature.debt.DebtAggregate
 import com.arduia.expense.feature.debt.DeleteDebtUseCase
+import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.SettleDebtUseCase
 import com.arduia.expense.feature.debt.UpdateDebtUseCase
 import com.arduia.expense.feature.debt.ui.DebtFlow
@@ -110,9 +110,16 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
             },
             findSimilarPerson = { typed ->
                 people?.let { d ->
-                    val keys = d.ledger.people().map { it.personKey }.distinct()
+                    val keys =
+                        d.ledger
+                            .people()
+                            .map { it.personKey }
+                            .distinct()
                     SimilarName.closeTo(typed, keys, d.answeredPairKeys)?.let { key ->
-                        d.ledger.people().first { it.personKey == key }.displayName
+                        d.ledger
+                            .people()
+                            .first { it.personKey == key }
+                            .displayName
                     }
                 }
             },

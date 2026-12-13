@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.LedgerItem
 import com.arduia.expense.domain.LedgerSource
@@ -39,7 +40,6 @@ import com.arduia.expense.feature.debt.ui.people.SettleProblem
 import com.arduia.expense.feature.debt.ui.people.SettleUi
 import com.arduia.expense.feature.debt.ui.people.SettleUpSheet
 import com.arduia.expense.feature.debt.ui.people.ShareSummarySheet
-import androidx.compose.ui.res.stringResource
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -114,7 +114,12 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         LaunchedEffect(sheetBalance, startWithShare) {
             if (startWithShare && !shareOpened && sheetBalance != null) {
                 shareOpened = true
-                shareText = buildSummaryText(context, sheetBalance, symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode))
+                shareText =
+                    buildSummaryText(
+                        context,
+                        sheetBalance,
+                        symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode),
+                    )
             }
         }
         if (sheetBalance != null) {
@@ -378,20 +383,29 @@ private fun amountProblem(
     check: com.arduia.expense.domain.SettleCheck,
     raw: String,
 ): SettleProblem =
-            when (check) {
-                com.arduia.expense.domain.SettleCheck.Ok -> SettleProblem.None
-                com.arduia.expense.domain.SettleCheck.TooMuch -> SettleProblem.TooMuch
-                com.arduia.expense.domain.SettleCheck.NotPositive -> if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
-                com.arduia.expense.domain.SettleCheck.InFuture -> SettleProblem.InFuture
-            }
+    when (check) {
+        com.arduia.expense.domain.SettleCheck.Ok -> SettleProblem.None
+        com.arduia.expense.domain.SettleCheck.TooMuch -> SettleProblem.TooMuch
+        com.arduia.expense.domain.SettleCheck.NotPositive -> if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive
+        com.arduia.expense.domain.SettleCheck.InFuture -> SettleProblem.InFuture
+    }
 
 /** The date picker speaks UTC midnights; this is today's local date as one, the latest day it may pick. */
 private fun todayAsUtcMidnight(now: Long): Long {
-    val local = java.util.Calendar.getInstance().apply { timeInMillis = now }
-    return java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(local.get(java.util.Calendar.YEAR), local.get(java.util.Calendar.MONTH), local.get(java.util.Calendar.DAY_OF_MONTH))
-    }.timeInMillis
+    val local =
+        java.util.Calendar
+            .getInstance()
+            .apply { timeInMillis = now }
+    return java.util.Calendar
+        .getInstance(java.util.TimeZone.getTimeZone("UTC"))
+        .apply {
+            clear()
+            set(
+                local.get(java.util.Calendar.YEAR),
+                local.get(java.util.Calendar.MONTH),
+                local.get(java.util.Calendar.DAY_OF_MONTH),
+            )
+        }.timeInMillis
 }
 
 /** A picked day at the current time of day, never later than now (so picking today records now). */
@@ -399,15 +413,27 @@ private fun pickedToPaidOn(
     pickedUtcMidnight: Long,
     now: Long,
 ): Long {
-    val picked = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = pickedUtcMidnight }
-    val nowLocal = java.util.Calendar.getInstance().apply { timeInMillis = now }
+    val picked =
+        java.util.Calendar
+            .getInstance(java.util.TimeZone.getTimeZone("UTC"))
+            .apply { timeInMillis = pickedUtcMidnight }
+    val nowLocal =
+        java.util.Calendar
+            .getInstance()
+            .apply { timeInMillis = now }
     val at =
-        java.util.Calendar.getInstance().apply {
-            timeInMillis = now
-            set(picked.get(java.util.Calendar.YEAR), picked.get(java.util.Calendar.MONTH), picked.get(java.util.Calendar.DAY_OF_MONTH))
-            set(java.util.Calendar.HOUR_OF_DAY, nowLocal.get(java.util.Calendar.HOUR_OF_DAY))
-            set(java.util.Calendar.MINUTE, nowLocal.get(java.util.Calendar.MINUTE))
-        }.timeInMillis
+        java.util.Calendar
+            .getInstance()
+            .apply {
+                timeInMillis = now
+                set(
+                    picked.get(java.util.Calendar.YEAR),
+                    picked.get(java.util.Calendar.MONTH),
+                    picked.get(java.util.Calendar.DAY_OF_MONTH),
+                )
+                set(java.util.Calendar.HOUR_OF_DAY, nowLocal.get(java.util.Calendar.HOUR_OF_DAY))
+                set(java.util.Calendar.MINUTE, nowLocal.get(java.util.Calendar.MINUTE))
+            }.timeInMillis
     return minOf(at, now)
 }
 

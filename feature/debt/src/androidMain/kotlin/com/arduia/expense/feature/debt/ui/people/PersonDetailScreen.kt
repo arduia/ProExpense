@@ -1,7 +1,6 @@
 package com.arduia.expense.feature.debt.ui.people
 
 import androidx.compose.foundation.BorderStroke
-import com.arduia.expense.feature.debt.ui.DebtDatePill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
+import com.arduia.expense.feature.debt.ui.DebtDatePill
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
@@ -214,7 +214,11 @@ internal fun SettleUpContent(
             )
         }
         if (settle.paidOnLabel.isNotEmpty()) {
-            Text(stringResource(R.string.people_settle_paid_on), style = typography.caption, color = colors.onSurfaceMuted)
+            Text(
+                stringResource(R.string.people_settle_paid_on),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
             DebtDatePill(label = settle.paidOnLabel, isPlaceholder = false, onClick = onPickPaidOn)
         }
         val note =

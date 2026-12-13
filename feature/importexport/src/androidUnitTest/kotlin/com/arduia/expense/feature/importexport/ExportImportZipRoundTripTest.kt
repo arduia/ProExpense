@@ -111,7 +111,11 @@ class ExportImportZipRoundTripTest {
     fun export_writesFormatVersion2() {
         val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
 
-        val names = net.lingala.zip4j.ZipFile(zip).fileHeaders.map { it.fileName }
+        val names =
+            net.lingala.zip4j
+                .ZipFile(zip)
+                .fileHeaders
+                .map { it.fileName }
 
         assertTrue("format.json" in names)
         assertEquals("""{"version":2}""", ImportZipReader.formatJson())
@@ -122,8 +126,15 @@ class ExportImportZipRoundTripTest {
         val read = ExportFileWriter.writeZipTo(tempDir, files, "export.zip").inputStream().use { ImportZipReader.readExpensesCsv(it) }
         assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), read)
         val old = java.io.File(tempDir, "old.zip")
-        net.lingala.zip4j.ZipFile(old).addFile(java.io.File(tempDir, "expenses.csv"))
-        assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), old.inputStream().use { ImportZipReader.readExpensesCsv(it) })
+        net.lingala.zip4j
+            .ZipFile(old)
+            .addFile(java.io.File(tempDir, "expenses.csv"))
+        assertEquals(
+            ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV),
+            old.inputStream().use {
+                ImportZipReader.readExpensesCsv(it)
+            },
+        )
     }
 
     @Test

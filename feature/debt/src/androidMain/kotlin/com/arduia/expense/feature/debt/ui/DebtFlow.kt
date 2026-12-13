@@ -245,7 +245,12 @@ fun DebtFlow(
         ) {
             val typed = addForm.person.trim()
             val answered = samePersonAnswer?.takeIf { it.first == typed }
-            val similar = if (addForm.editingId == null && typed.isNotEmpty()) answered?.second ?: findSimilarPerson(typed) else null
+            val similar =
+                if (addForm.editingId == null && typed.isNotEmpty()) {
+                    answered?.second ?: findSimilarPerson(typed)
+                } else {
+                    null
+                }
             DebtAddSheetContent(
                 similarPerson = similar,
                 samePersonAnswer = answered?.third,

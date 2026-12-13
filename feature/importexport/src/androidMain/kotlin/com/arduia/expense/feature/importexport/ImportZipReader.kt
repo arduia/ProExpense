@@ -64,7 +64,11 @@ object ImportZipReader {
                         }
                     if (fileName == FORMAT_ENTRY) {
                         val text = zip.readBytes().toString(Charsets.UTF_8)
-                        version = VERSION_FIELD.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+                        version = VERSION_FIELD
+                            .find(text)
+                            ?.groupValues
+                            ?.get(1)
+                            ?.toIntOrNull() ?: 1
                     } else if (format != null) {
                         expenses = zip.readBytes().toString(Charsets.UTF_8) to format
                     } else if (fileName in PEOPLE_ENTRIES) {

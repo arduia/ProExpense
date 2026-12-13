@@ -78,7 +78,13 @@ fun ImportDataFlow(
                         zipRead.content
                     }
                     is ImportZipReader.ZipRead.NewerVersion -> {
-                        state = state.copy(newerVersion = true, previewCount = null, needsPassword = false, errorMessage = null)
+                        state =
+                            state.copy(
+                                newerVersion = true,
+                                previewCount = null,
+                                needsPassword = false,
+                                errorMessage = null,
+                            )
                         return
                     }
                     is ImportZipReader.ZipRead.NeedsPassword -> {
@@ -189,7 +195,8 @@ fun ImportDataFlow(
     }
 }
 
-private val IMPORT_MIME_TYPES = arrayOf("text/csv", "text/comma-separated-values", "application/json", "application/zip", "*/*")
+private val IMPORT_MIME_TYPES =
+    arrayOf("text/csv", "text/comma-separated-values", "application/json", "application/zip", "*/*")
 
 private fun queryDisplayName(
     context: Context,

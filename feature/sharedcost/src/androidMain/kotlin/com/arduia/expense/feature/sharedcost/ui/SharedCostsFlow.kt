@@ -129,7 +129,13 @@ private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
                 draft.mode.name,
                 draft.names.size,
             ) + draft.names + listOf(draft.customShareRaws.size) + draft.customShareRaws +
-                listOf(draft.showZeroValidation, draft.amountConfirmed, draft.recordAsTransaction, draft.payerIndex, draft.eventId.orEmpty()) +
+                listOf(
+                    draft.showZeroValidation,
+                    draft.amountConfirmed,
+                    draft.recordAsTransaction,
+                    draft.payerIndex,
+                    draft.eventId.orEmpty(),
+                ) +
                 draft.settledIndices.sorted()
         },
         restore = { saved ->

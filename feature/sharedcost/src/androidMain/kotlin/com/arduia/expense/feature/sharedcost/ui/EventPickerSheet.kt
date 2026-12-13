@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -18,7 +19,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.graphics.RectangleShape
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -38,7 +38,11 @@ fun EventPickerSheet(
     onSelect: (String?) -> Unit,
     onClose: () -> Unit,
 ) {
-    ProBottomSheetHost(visible = visible, title = stringResource(R.string.shared_event_picker_title), onClose = onClose) {
+    ProBottomSheetHost(
+        visible = visible,
+        title = stringResource(R.string.shared_event_picker_title),
+        onClose = onClose,
+    ) {
         EventPickerContent(options, selectedId, onSelect)
     }
 }
@@ -53,17 +57,35 @@ internal fun EventPickerContent(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        EventPickerRow(stringResource(R.string.shared_event_none), null, selectedId == null, "event_option_none") { onSelect(null) }
+        EventPickerRow(
+            stringResource(R.string.shared_event_none),
+            null,
+            selectedId == null,
+            "event_option_none",
+        ) { onSelect(null) }
         options.forEach { option ->
-            EventPickerRow(option.name, option.meta, option.id == selectedId, "event_option_${option.id}") { onSelect(option.id) }
+            EventPickerRow(
+                option.name,
+                option.meta,
+                option.id == selectedId,
+                "event_option_${option.id}",
+            ) { onSelect(option.id) }
         }
         if (options.isEmpty()) {
             Column(
                 modifier = Modifier.padding(vertical = dimens.space16).testTag("event_picker_empty"),
                 verticalArrangement = Arrangement.spacedBy(dimens.space4),
             ) {
-                Text(stringResource(R.string.shared_event_empty_title), style = typography.bodyMedium, color = colors.onSurface)
-                Text(stringResource(R.string.shared_event_empty_body), style = typography.caption, color = colors.onSurfaceMuted)
+                Text(
+                    stringResource(R.string.shared_event_empty_title),
+                    style = typography.bodyMedium,
+                    color = colors.onSurface,
+                )
+                Text(
+                    stringResource(R.string.shared_event_empty_body),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
             }
         }
     }
@@ -92,14 +114,41 @@ private fun EventPickerRow(
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(name, style = typography.bodyMedium, color = colors.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (meta != null) Text(meta, style = typography.caption, color = colors.onSurfaceMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                name,
+                style = typography.bodyMedium,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (meta !=
+                null
+            ) {
+                Text(
+                    meta,
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        if (selected) ProIcon(glyph = ProIconGlyph.Check, contentDescription = null, tint = colors.primary, size = dimens.iconInline)
+        if (selected) {
+            ProIcon(
+                glyph = ProIconGlyph.Check,
+                contentDescription = null,
+                tint = colors.primary,
+                size = dimens.iconInline,
+            )
+        }
     }
 }
 
-private val previewEvents = listOf(EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17 · \$840.00"), EventOptionUi("ofc", "Office lunch", "Dec 1 · \$62.00"))
+private val previewEvents =
+    listOf(
+        EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17 · \$840.00"),
+        EventOptionUi("ofc", "Office lunch", "Dec 1 · \$62.00"),
+    )
 
 @Preview(name = "Event picker", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
