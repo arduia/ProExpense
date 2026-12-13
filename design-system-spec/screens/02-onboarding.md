@@ -237,4 +237,4 @@ REQ-ONB-1 R16–R24. Every intro slide shows a pill at the top left (opposite Sk
 - Rows and tiles at least 48dp; heights are minimums so Burmese and Thai text is never clipped.
 
 ### Components
-New `ProChoicePill` and `ProAnchoredCard` (extract to `ui/design/`); theme tiles and language rows are the More components. No new tokens.
+New `ProChoicePill` and `ProAnchoredCard` (extract to `ui/design/`); language rows are the More option row (extracted to `ProOptionRow`, shared); theme tiles are a compact onboarding-local segmented control. No new tokens.
