@@ -418,3 +418,10 @@ Numbers match the markers on the annotated images. Only product concerns the des
 | On-device AI row | own section **On this phone**; chevron row showing the model status | R26 |
 
 - Reminders use no network; lock-screen text never shows names or amounts (R18, R21, R22).
+
+## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+
+### Reminders blocked (R4)
+
+- When notifications are blocked at system level and the switch is turned on, it returns to off, the row subtitle reads "Notifications are off for Pro Expense" in the danger colour, and an **Open settings** `ProTextAction` row opens the app's notification settings. The row returns to normal on resume once notifications are allowed.
+- Images: `reminders-{off,on,blocked}-*.png`.
