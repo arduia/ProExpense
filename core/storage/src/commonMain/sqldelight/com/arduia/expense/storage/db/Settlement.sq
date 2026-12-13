@@ -7,8 +7,22 @@ CREATE TABLE settlement (
     currency_code TEXT NOT NULL,
     direction INTEGER NOT NULL,
     recorded_at INTEGER NOT NULL,
-    note TEXT
+    note TEXT,
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
+
+-- REQ-SYNC-1 R5: every write stamps the row, every delete leaves a tombstone, whichever code path wrote it.
+-- A sync merge re-stamps explicitly afterwards with the remote time (the stamp query is not in the OF list).
+CREATE TRIGGER settlement_stamp_insert AFTER INSERT ON settlement
+BEGIN
+    UPDATE settlement SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+CREATE TRIGGER settlement_stamp_update AFTER UPDATE OF person_key, amount_cents, currency_code, direction, recorded_at, note ON settlement
+BEGIN
+    UPDATE settlement SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
 
 CREATE INDEX settlement_person_idx ON settlement(person_key);
 

@@ -1,0 +1,17 @@
+-- Deletions of people records (REQ-SYNC-1 R4/R5), written by the delete triggers of debt_record and
+-- shared_cost so every delete path leaves one; the first creator of the id clears it again.
+CREATE TABLE people_tombstone (
+    kind TEXT NOT NULL,
+    id TEXT NOT NULL,
+    deleted_at INTEGER NOT NULL,
+    PRIMARY KEY (kind, id)
+);
+
+selectPeopleTombstones:
+SELECT kind, id, deleted_at FROM people_tombstone ORDER BY kind, id;
+
+upsertPeopleTombstone:
+INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES (?, ?, ?);
+
+deleteAllPeopleTombstones:
+DELETE FROM people_tombstone;

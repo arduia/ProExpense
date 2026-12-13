@@ -18,7 +18,9 @@ import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.SyncAccountRepository
+import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncStateRepository
+import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.DEFAULT_CATEGORIES
 import com.arduia.expense.domain.RecordIntegrityVerifier
@@ -44,7 +46,9 @@ import com.arduia.expense.storage.repository.SqlDelightPersonAliasRepository
 import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
+import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncStateRepository
+import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,6 +84,8 @@ class ProExpenseStorage internal constructor(
     val repeatRuleRepository: RepeatRuleRepository,
     val settlementRepository: SettlementRepository,
     val personAliasRepository: PersonAliasRepository,
+    val syncDataRepository: SyncDataRepository,
+    val syncStatusRepository: SyncStatusRepository,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
@@ -184,6 +190,17 @@ class ProExpenseStorage internal constructor(
                 repeatRuleRepository = repeatRuleRepository,
                 settlementRepository = settlementRepository,
                 personAliasRepository = personAliasRepository,
+                syncDataRepository =
+                    SqlDelightSyncDataRepository(
+                        database = database,
+                        financeRecords = financeRecordRepository,
+                        debts = debtRepository,
+                        sharedCosts = sharedCostRepository,
+                        settlements = settlementRepository,
+                        aliases = personAliasRepository,
+                        dispatcher = dispatcher,
+                    ),
+                syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
             )
         }
     }

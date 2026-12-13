@@ -3,8 +3,22 @@ CREATE TABLE person_alias (
     key_a TEXT NOT NULL,
     key_b TEXT NOT NULL,
     is_same_person INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (key_a, key_b)
 );
+
+-- REQ-SYNC-1 R5: every write stamps the row, every delete leaves a tombstone, whichever code path wrote it.
+-- A sync merge re-stamps explicitly afterwards with the remote time (the stamp query is not in the OF list).
+CREATE TRIGGER person_alias_stamp_insert AFTER INSERT ON person_alias
+BEGIN
+    UPDATE person_alias SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE key_a = new.key_a AND key_b = new.key_b;
+END;
+
+CREATE TRIGGER person_alias_stamp_update AFTER UPDATE OF is_same_person ON person_alias
+BEGIN
+    UPDATE person_alias SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE key_a = new.key_a AND key_b = new.key_b;
+END;
+
 
 upsertAlias:
 INSERT OR REPLACE INTO person_alias(key_a, key_b, is_same_person) VALUES (?, ?, ?);

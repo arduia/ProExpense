@@ -31,18 +31,32 @@ internal object PeopleCsv {
     private const val DEBT_FULL_COLUMNS = 10
     private const val SPLIT_FULL_COLUMNS = 13
     private const val SETTLEMENT_COLUMNS = 7
+    const val UPDATED_AT = "updated_at"
 
     private fun quote(value: Any?): String = "\"" + value.toString().replace("\"", "\"\"") + "\""
 
     private fun csv(
         header: String,
         rows: List<List<Any?>>,
-    ): String = (listOf(header) + rows.map { row -> row.joinToString(",") { quote(it ?: "") } }).joinToString("\n")
+        stamps: Map<String, Long>? = null,
+    ): String {
+        if (stamps == null) {
+            return (listOf(header) + rows.map { row -> row.joinToString(",") { quote(it ?: "") } }).joinToString("\n")
+        }
+        val stamped = rows.map { row -> row + (stamps[idOf(row)] ?: 0L) }
+        return (listOf("$header,$UPDATED_AT") + stamped.map { row -> row.joinToString(",") { quote(it ?: "") } })
+            .joinToString("\n")
+    }
+
+    private fun idOf(row: List<Any?>): String = row[0].toString()
 
     private fun body(content: String): List<List<String>> =
         splitCsvRecords(content).drop(1).filter { it.isNotBlank() }.map { parseCsvLine(it) }
 
-    fun debtsToCsv(debts: List<Debt>): String =
+    fun debtsToCsv(
+        debts: List<Debt>,
+        stamps: Map<String, Long>? = null,
+    ): String =
         csv(
             "id,person_name,amount_cents,currency_code,direction,due_at,settled,note,recorded_at,record_as_transaction",
             debts.map {
@@ -59,6 +73,7 @@ internal object PeopleCsv {
                     it.recordAsTransaction,
                 )
             },
+            stamps,
         )
 
     fun parseDebts(content: String): List<Debt> =
@@ -80,7 +95,10 @@ internal object PeopleCsv {
             }.getOrNull()
         }
 
-    fun sharedCostsToCsv(costs: List<SharedCost>): String =
+    fun sharedCostsToCsv(
+        costs: List<SharedCost>,
+        stamps: Map<String, Long>? = null,
+    ): String =
         csv(
             "id,title,total_cents,currency_code,participant_count,recorded_at,archived,participants_json,shares_json," +
                 "record_as_transaction,payer_id,settled_ids_json,event_id",
@@ -101,6 +119,7 @@ internal object PeopleCsv {
                     it.eventId?.value,
                 )
             },
+            stamps,
         )
 
     // Backups from before people data hold no participants, so such a row cannot be rebuilt and is skipped.
@@ -132,7 +151,10 @@ internal object PeopleCsv {
         return Parsed(items, skipped)
     }
 
-    fun settlementsToCsv(settlements: List<Settlement>): String =
+    fun settlementsToCsv(
+        settlements: List<Settlement>,
+        stamps: Map<String, Long>? = null,
+    ): String =
         csv(
             "id,person_key,amount_cents,currency_code,direction,recorded_at,note",
             settlements.map {
@@ -146,6 +168,7 @@ internal object PeopleCsv {
                     it.note,
                 )
             },
+            stamps,
         )
 
     fun parseSettlements(content: String): List<Settlement> =
@@ -163,8 +186,20 @@ internal object PeopleCsv {
             }.getOrNull()
         }
 
-    fun aliasesToCsv(aliases: List<PersonAlias>): String =
-        csv("key_a,key_b,same_person", aliases.map { listOf(it.keyA, it.keyB, it.isSamePerson) })
+    fun aliasesToCsv(
+        aliases: List<PersonAlias>,
+        stamps: Map<String, Long>? = null,
+    ): String {
+        val header = "key_a,key_b,same_person"
+        if (stamps == null) return csv(header, aliases.map { listOf(it.keyA, it.keyB, it.isSamePerson) })
+        val rows = aliases.map { listOf(it.keyA, it.keyB, it.isSamePerson, stamps[aliasId(it.keyA, it.keyB)] ?: 0L) }
+        return (listOf("$header,$UPDATED_AT") + rows.map { row -> row.joinToString(",") { quote(it) } }).joinToString("\n")
+    }
+
+    fun aliasId(
+        keyA: String,
+        keyB: String,
+    ): String = "$keyA|$keyB"
 
     fun parseAliases(content: String): List<PersonAlias> =
         body(content).mapNotNull { f ->
