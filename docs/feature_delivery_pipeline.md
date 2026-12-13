@@ -107,7 +107,7 @@ impact, assumptions & sources, open questions with defaults. The design sample a
 recommendation, a **screen map** (every user-visible requirement → its screen, per option), and the
 design-system delta.
 
-**Audit document** (`audit-stage-1.md`), in review order: what and why as bullets (the agent's own reading; original request as a small reference line); the design options with embedded images, trade-offs, recommendation and screen map; navigation and states; impacted services and areas; the requirement (or summary); security and privacy; out of scope and risks; test approach; cost and effort; design-system delta; assumptions and open questions; impact and the stage 3 recommendation; decision — approve the requirement **and pick an option**, or request changes to either. Canvas comments count as change requests. On approval the requirement becomes
+**Audit document** (`audit-stage-1.md`), in review order: what and why as bullets (the agent's own reading; original request as a small reference line); the requirement (or summary); the design options with embedded images, trade-offs, recommendation and screen map; navigation and states; impacted services and areas; security and privacy; out of scope and risks; test approach; cost and effort; design-system delta; assumptions and open questions; impact and the stage 3 recommendation; decision — approve the requirement **and pick an option**, or request changes to either. Canvas comments count as change requests. On approval the requirement becomes
 `✅ Approved` and the chosen option is recorded in it and in `status.md`.
 
 **Bypass.** The same process without the pause; the recommended option is taken and the others are

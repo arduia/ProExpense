@@ -14,7 +14,15 @@
 
 <sub>*Original request: "<verbatim, or the document path>"*</sub>
 
-## 2. Design options
+## 2. The requirement
+
+**Requirement:** `<REQ-ID>` · full text: `<path to REQ file>`
+
+<Wider/new change: readable rendering of summary, scope, requirements R1…, cases C1…, **required verification**. Full text: `<path to REQ file>`.>
+
+<Small change: the summary — intent, rules R…, cases C…, required verification — and the amendment made to `<path to REQ file>`.>
+
+## 3. Design options
 
 *Every screen that will be implemented, main state, realistic sample data, light theme. Remaining
 states and dark theme follow in stage 2 on the approved option (reviewed at stage 3); stress
@@ -57,7 +65,7 @@ variants, edge cases and annotations in stage 4, after that review.*
 |-------------|-----------------|-----------------|-----------------|
 | R1 | | | |
 
-## 3. Navigation & states
+## 4. Navigation & states
 
 *Stage 1 states the intent only; stages 2 and 3 draw and prove it.*
 
@@ -65,7 +73,7 @@ variants, edge cases and annotations in stage 4, after that review.*
 - **States per screen:** <content, empty, loading, error, selected, partial — the condition for each>
 - **Transitions with a forbidden intermediate state:** <the user actions that change the data on screen, and what must never flash in between (an empty or error state before the new data settles)>
 
-## 4. Impacted services and areas
+## 5. Impacted services and areas
 
 *One row per area; each cell is a bullet list (`<ul><li>…</li></ul>`, one `<li>` per item).*
 
@@ -76,14 +84,6 @@ variants, edge cases and annotations in stage 4, after that review.*
 | Existing requirements | <ul><li>{ID — what it extends or relates to}</li></ul> |
 | Shared components | <ul><li>{`ui/design/` component — reused / changed}</li></ul> |
 | Data | <ul><li>{stored data or schema it touches — or "none"}</li></ul> |
-
-## 5. The requirement
-
-**Requirement:** `<REQ-ID>` · full text: `<path to REQ file>`
-
-<Wider/new change: readable rendering of summary, scope, requirements R1…, cases C1…, **required verification**. Full text: `<path to REQ file>`.>
-
-<Small change: the summary — intent, rules R…, cases C…, required verification — and the amendment made to `<path to REQ file>`.>
 
 ## 6. Security & privacy
 
