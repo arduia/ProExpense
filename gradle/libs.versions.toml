@@ -39,6 +39,7 @@ firebase-bom = "35.2.0"
 google-services = "4.6.0"
 
 [libraries]
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.3.7" }
 vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
 tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract4android" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }

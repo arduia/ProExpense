@@ -40,6 +40,8 @@ kotlin {
         androidMain.dependencies {
             implementation(project(":core:storage"))
             implementation("io.insert-koin:koin-compose:4.1.1")
+            implementation(libs.androidx.exifinterface)
+            implementation(libs.androidx.activity.compose)
         }
     }
 }

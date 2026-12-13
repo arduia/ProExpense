@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,7 +35,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.DebtDatePill
+import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -50,6 +57,10 @@ fun PersonDetailScreen(
     onShare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onEdit: (() -> Unit)? = null,
+    onPhone: (String) -> Unit = {},
+    onEmail: (String) -> Unit = {},
+    onCopy: (String) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -67,10 +78,29 @@ fun PersonDetailScreen(
             eyebrow = stringResource(R.string.people_detail_eyebrow),
             onBack = onBack,
             trailing = {
-                ProHeaderIconButton(
-                    glyph = ProIconGlyph.Share,
-                    contentDescription = stringResource(R.string.people_share_cd),
-                    onClick = onShare,
+                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                    if (onEdit != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Edit,
+                            contentDescription = stringResource(R.string.friends_edit_cd),
+                            onClick = onEdit,
+                            modifier = Modifier.testTag("friend-edit"),
+                        )
+                    }
+                    ProHeaderIconButton(
+                        glyph = ProIconGlyph.Share,
+                        contentDescription = stringResource(R.string.people_share_cd),
+                        onClick = onShare,
+                    )
+                }
+            },
+            content = {
+                ProAvatar(
+                    initial = detail.initial.ifEmpty { detail.name.trim().firstOrNull()?.uppercase().orEmpty() },
+                    size = ProAvatarSize.Row,
+                    avatarIndex = detail.avatarIndex,
+                    photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
+                    modifier = Modifier.padding(top = dimens.space12),
                 )
             },
         )
@@ -105,6 +135,9 @@ fun PersonDetailScreen(
                     Text(detail.netCaption, style = typography.body, color = colors.onSurfaceMuted)
                 }
             }
+            if (detail.phone != null || detail.email != null || detail.note != null) {
+                FriendInfoCard(detail.phone, detail.email, detail.note, onPhone, onEmail, onCopy)
+            }
             if (detail.openItems.isNotEmpty()) {
                 ProSectionHeader(label = stringResource(R.string.people_section_open).uppercase())
                 ItemGroup(detail.openItems, settled = false)
@@ -122,6 +155,57 @@ fun PersonDetailScreen(
                 fillMaxWidth = true,
                 modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16),
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun FriendInfoCard(
+    phone: String?,
+    email: String?,
+    note: String?,
+    onPhone: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onCopy: (String) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    ProCard(padding = 0.dp, modifier = Modifier.testTag("friend-info-card")) {
+        Column {
+            val rows =
+                listOfNotNull(
+                    phone?.let { Triple(ProIconGlyph.Phone, it, { onPhone(it) }) },
+                    email?.let { Triple(ProIconGlyph.Mail, it, { onEmail(it) }) },
+                    note?.let { Triple(ProIconGlyph.Note, it, null) },
+                )
+            rows.forEachIndexed { index, (glyph, value, action) ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .then(
+                                if (action != null) {
+                                    Modifier.combinedClickable(onClick = action, onLongClick = { onCopy(value) })
+                                } else {
+                                    Modifier
+                                },
+                            ).padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                ) {
+                    ProIcon(glyph, null, tint = colors.primary, size = 20.dp)
+                    Text(
+                        value,
+                        style = typography.body,
+                        color = if (action != null) colors.primaryText else colors.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
