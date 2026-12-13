@@ -14,7 +14,7 @@ and tagline "Your private money notebook") and non-interactive.
 
 **In scope**
 - Splash: icon mark, "Pro Expense", the tagline directly under it, a short accent line at the bottom; light and dark variants.
-- Intro slides: Welcome, Quick Log, People & settle up, Event Budget, Journal & reports (A1; today Shared Costs and Journal); Skip, Back/Next, Get started.
+- Intro slides: Welcome, Quick Log, People & settle up, Event Budget, Reports & categories, Journal (A1; today Shared Costs replaced and one slide added); Skip, Back/Next, Get started.
 - Profile Setup: profile name + home currency on one screen with a live identity preview, a quick currency grid, "More currencies" search, **Start tracking**.
 - Routing after splash (US-ONB-5).
 
@@ -39,9 +39,9 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R7 | The quick grid shall show four common currencies; "More currencies" opens the searchable list (US-CUR-3); the chosen currency persists across relaunch (US-ONB-4 S5). |
 | R8 | A name longer than 30 characters shall be rejected by the input (counter shown near the limit), never truncated silently. |
 | R9 | Finishing setup routes to Home empty state (US-HOME-3) and is never shown again. |
-| R10 | **(A1)** The intro shall have five slides in this order: Welcome, Quick Log, People & settle up, Event Budget, Journal & reports. The slide count shall not grow beyond five. |
+| R10 | **(A1)** The intro shall have six slides in this order: Welcome, Quick Log, People & settle up, Event Budget, Reports & categories, Journal. Each newer feature has its own slide; Journal is unchanged. |
 | R11 | **(A1)** The People & settle up slide shall say that one balance is kept per person across splits and loans and that it can be settled: title "People & settle up", body "One balance per person across splits and loans — then settle up." It replaces the Shared Costs slide; splitting a bill stays discoverable from the People empty state (REQ-PRD-1 R14). |
-| R12 | **(A1)** The Journal & reports slide shall say that spending is reviewed by day and by category: title "Journal & reports", body "Review day by day, then see where the month went by category." |
+| R12 | **(A1)** The Reports & categories slide shall say that the month's spending is broken down by category: title "Reports & categories", body "See where the month went, by the categories you choose." |
 | R13 | **(A1)** Slide illustrations shall use the existing Blue Banking illustration style (outlined cards, tint backdrop) and the shared page indicator and nav row; no new component or token. Slides carry no real balances or amounts of the user. |
 
 ## Cases
@@ -55,9 +55,9 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C5 | Type "Maya" | Card reads "Hi, Maya" live | R6 |
 | C6 | Draft expense exists on launch | Draft restore takes priority (US-ONB-5 S3) | R2 |
 | C7 | Reduce-motion on | Splash static | R3 |
-| C8 | **(A1)** Swipe through the intro | Five slides in the R10 order; the page indicator shows five dots; Skip is hidden only on the last | R4, R10 |
+| C8 | **(A1)** Swipe through the intro | Six slides in the R10 order; the page indicator shows six dots; Skip is hidden only on the last | R4, R10 |
 | C9 | **(A1)** Open slide 3 | "People & settle up" with its body copy and an illustration of two balances and Settle up | R11, R13 |
-| C10 | **(A1)** Open slide 5 | "Journal & reports" with its body copy; Get started leads to Profile Setup | R12, R4 |
+| C10 | **(A1)** Open slide 5 | "Reports & categories" with its body copy and a category breakdown illustration; Journal follows as slide 6 and Get started leads to Profile Setup | R12, R4 |
 | C11 | **(A1)** Font scale 200 % on slides 3 and 5 | Title and body wrap and stay fully visible; nothing is cut off | R11, R12 |
 
 ## Required verification
@@ -69,7 +69,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 ## Open questions
 
-- **A1-Q1 Slide set.** Option B (five slides, recommended) or option A (six slides, Reports & categories on its own slide). Settled at the stage 1 approval.
+- **A1-Q1 Slide set.** Settled by the requester (2026-12-13): six slides, each feature separate (option A); approval still pending.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
 
 - **Q1 Splash progress.** The canvas has a short static accent line at the bottom, not a progress bar. Proposed: it is decoration; animate only when reduce-motion is off.
