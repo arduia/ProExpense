@@ -1,7 +1,7 @@
 # REQ-ONB-1 — Splash, intro and one-step profile setup
 
 > **Service:** `app` (first launch) · **Screens:** 01 Splash · 02 Onboarding (Welcome, Quick Log) · 02P Profile Setup · **Priority:** 🔴 Must
-> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review
+> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, 📝 Proposed):** intro slides show the features added since the first intro (R10–R12)
 > **Builds on:** US-ONB-1…5
 
 ## Summary
@@ -14,7 +14,7 @@ and tagline "Your private money notebook") and non-interactive.
 
 **In scope**
 - Splash: icon mark, "Pro Expense", the tagline directly under it, a short accent line at the bottom; light and dark variants.
-- Intro slides: "Welcome — Your personal finance notebook." and "Quick Log — Log expenses in seconds — amount, category, done."; Skip, Back/Next, Get started.
+- Intro slides: Welcome, Quick Log, People & settle up, Event Budget, Journal & reports (A1; today Shared Costs and Journal); Skip, Back/Next, Get started.
 - Profile Setup: profile name + home currency on one screen with a live identity preview, a quick currency grid, "More currencies" search, **Start tracking**.
 - Routing after splash (US-ONB-5).
 
@@ -33,12 +33,16 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R1 | The splash shall show the icon mark, "Pro Expense" and the tagline "Your private money notebook"; it has no buttons, no loading text and no progress that implies waiting for a network. |
 | R2 | The splash shall last no longer than needed to route (target ≤ 1 s on a warm start; never blocked on I/O beyond reading local state) and then route per US-ONB-5. |
 | R3 | The splash shall follow the system theme (navy in light, deeper navy in dark) and respect reduce-motion (no animation when reduce-motion is on). |
-| R4 | The intro shall have two slides, a Skip action on every slide and Get started on the last; Skip and Get started both lead to Profile Setup (US-ONB-2). |
+| R4 | The intro shall have a Skip action on every slide but the last (slide count: R10); Get started is shown on every slide; Skip and Get started both lead to Profile Setup (US-ONB-2). |
 | R5 | Profile Setup shall hold one name field (optional) and the home currency (default from device locale, else USD) on one screen; **Start tracking** is always enabled once a currency is selected. |
 | R6 | The identity card shall update live: "Hi, {name}" (or "Hi" when blank) and "Tracking in {currency name}" with the code. |
 | R7 | The quick grid shall show four common currencies; "More currencies" opens the searchable list (US-CUR-3); the chosen currency persists across relaunch (US-ONB-4 S5). |
 | R8 | A name longer than 30 characters shall be rejected by the input (counter shown near the limit), never truncated silently. |
 | R9 | Finishing setup routes to Home empty state (US-HOME-3) and is never shown again. |
+| R10 | **(A1)** The intro shall have five slides in this order: Welcome, Quick Log, People & settle up, Event Budget, Journal & reports. The slide count shall not grow beyond five. |
+| R11 | **(A1)** The People & settle up slide shall say that one balance is kept per person across splits and loans and that it can be settled: title "People & settle up", body "One balance per person across splits and loans — then settle up." It replaces the Shared Costs slide; splitting a bill stays discoverable from the People empty state (REQ-PRD-1 R14). |
+| R12 | **(A1)** The Journal & reports slide shall say that spending is reviewed by day and by category: title "Journal & reports", body "Review day by day, then see where the month went by category." |
+| R13 | **(A1)** Slide illustrations shall use the existing Blue Banking illustration style (outlined cards, tint backdrop) and the shared page indicator and nav row; no new component or token. Slides carry no real balances or amounts of the user. |
 
 ## Cases
 
@@ -51,8 +55,22 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C5 | Type "Maya" | Card reads "Hi, Maya" live | R6 |
 | C6 | Draft expense exists on launch | Draft restore takes priority (US-ONB-5 S3) | R2 |
 | C7 | Reduce-motion on | Splash static | R3 |
+| C8 | **(A1)** Swipe through the intro | Five slides in the R10 order; the page indicator shows five dots; Skip is hidden only on the last | R4, R10 |
+| C9 | **(A1)** Open slide 3 | "People & settle up" with its body copy and an illustration of two balances and Settle up | R11, R13 |
+| C10 | **(A1)** Open slide 5 | "Journal & reports" with its body copy; Get started leads to Profile Setup | R12, R4 |
+| C11 | **(A1)** Font scale 200 % on slides 3 and 5 | Title and body wrap and stay fully visible; nothing is cut off | R11, R12 |
+
+## Required verification
+
+- Unit/Compose: slide order and count (C8); Skip routing unchanged (`OnboardingSkipRoutingTest`).
+- Roborazzi baselines for the People and Journal & reports slides, light and dark, plus 200 % font scale (C9–C11).
+- `compose-product-auditor` pass; shared-component check (page indicator, nav row unchanged).
+- Story update: US-ONB-1 carousel order (Step 4.5).
 
 ## Open questions
+
+- **A1-Q1 Slide set.** Option B (five slides, recommended) or option A (six slides, Reports & categories on its own slide). Settled at the stage 1 approval.
+- **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
 
 - **Q1 Splash progress.** The canvas has a short static accent line at the bottom, not a progress bar. Proposed: it is decoration; animate only when reduce-motion is off.
 - **Q2 Locale default currency.** Proposed: map device region to currency, falling back to USD.
