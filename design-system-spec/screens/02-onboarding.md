@@ -7,7 +7,7 @@
 
 ## States
 
-Six slides (REQ-ONB-1 A1). Images are promoted into `design-system-spec/screenshots/screens/` at the end of the pipeline's design detail stage; until then the pipeline review shows them.
+Six slides (REQ-ONB-1 A1). Images: `onb-1.png` … `onb-6.png` (light) and `onb-1-dark.png` … `onb-6-dark.png`; stress renders `onb-3-compact.png`, `onb-3-landscape.png`, `onb-3-font200.png`; annotated `onb-3-annotated.png`. Drawn from the design tokens (no Design canvas).
 
 | # | Slide | Title | Body |
 |---|-------|-------|------|
@@ -198,3 +198,22 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Back-stack behaviour is invisible.
 
 <!-- v2-redesign:end -->
+
+## Annotations
+
+Markers on `onb-3-annotated.png`.
+
+1. **Skip** — *rule, REQ-ONB-1 R4.* When the user taps Skip on any slide but the last → Profile setup opens; nothing is saved from the intro, and the intro is not shown again only after setup finishes. The design shows Skip but not that it is absent on slide 6.
+2. **Slide content** — *edge case, REQ-ONB-1 C11.* When text is large (130 %, 200 %) or the window is short (landscape, split screen) → the title wraps, the illustration shrinks no further than its designed size and the slide scrolls vertically, centred when it fits. A still image cannot show that it scrolls.
+3. **Back** — *navigation, TD-ONB-1.* When the user taps Back or presses system back on slides 2–6 → the previous slide shows; on slide 1 system back leaves the app and Back is not shown.
+4. **Page indicator** — *accessibility, REQ-ONB-1 R10.* Six dots; the active dot widens; assistive tech reads "Page 3 of 6".
+5. **Next** — *rule, REQ-ONB-1 C8.* When the user taps Next or swipes → the next slide slides in with no blank page; Next is absent on slide 6 and Get started stays on every slide.
+
+## Edge cases
+
+- Longest title "Money with friends": wraps to two lines at 200 % and on a 360×640 phone; never truncated.
+- Thai and Burmese titles may be longer than English: same wrapping and scrolling rule; no fixed height.
+- Landscape (844×390): illustration shrinks, title and body stay readable, nav row and Get started stay pinned below the scrolling slide.
+- Reduce-motion on: the slide change snaps instead of sliding.
+- Process death or rotation: the pager restores its slide (`rememberSaveable`).
+- RTL: slide order mirrors; Back/Next swap sides.
