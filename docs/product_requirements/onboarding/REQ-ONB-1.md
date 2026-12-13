@@ -22,7 +22,7 @@ and tagline "Your private money notebook") and non-interactive.
 
 **Out of scope**
 - Accounts or sign-in (none exist); permission prompts; PIN setup (REQ-AUTH-1).
-- **(A2)** New languages or themes beyond those More offers; picking the language from the device settings or the system locale automatically; the choice on Profile Setup (open question A2-Q2).
+- **(A2)** New languages or themes beyond those More offers; the choice on Profile Setup (open question A2-Q2).
 
 ## Current behaviour
 
@@ -49,12 +49,13 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R14 | **(A1)** The illustrations shall show the current product: Welcome (notebook and coin), Quick Log (add button with a sample amount), Money with friends (two balances and Settle up), Event Budget (tagged event with amount left and progress), Reports (month-total donut), Journal (day cards). |
 | R15 | **(A1)** System back on slides 2–6 shall move to the previous slide, the same target as the on-screen Back; on slide 1 it leaves the app as before. The page indicator shall announce "Page n of 6". |
 | R16 | **(A2)** The intro shall let the user change the app language and the theme at any time before Get started. It is optional: Skip, Next, Back and Get started behave exactly as before whether or not the user opens it. |
-| R17 | **(A2)** The languages offered are exactly those of More (English, မြန်မာ, ไทย), each written in its own language; the current one is marked; the default is English. The themes offered are Light, Dark and System (default System), the same as More. |
+| R17 | **(A2)** The languages offered are exactly those of More (English, မြန်မာ, ไทย), each written in its own language, and the current one is marked. The themes offered are Light, Dark and System, the same as More. **The default for both is the phone's own setting**: the app language follows the phone's language when it is one of the three, else English; the theme follows the phone's light/dark mode (System). Until the user picks something else, the choice shows "System default" selected. |
 | R18 | **(A2)** Choosing a theme shall apply at once, without leaving or restarting the intro. |
 | R19 | **(A2)** Choosing a language shall apply at once: the intro redraws in that language and stays on the same slide; nothing typed or chosen so far (slide position, profile name, currency) is lost. |
 | R20 | **(A2)** Both choices are saved when made, in the same place as the More preferences (REQ-MORE-1 R9, R10): they survive Skip, a relaunch and the profile step, and More shows them afterwards. Nothing else is written. |
 | R21 | **(A2)** The control that opens the choice shall be reachable on every intro slide, have a touch target of at least 48 dp, announce itself as "Language and appearance" with the current language, and stay fully usable at 200 % font scale (the choice scrolls instead of cutting off). The selected language and theme are announced as selected. |
 | R22 | **(A2)** System back closes the choice first (when it is open); the on-screen close and system back reach the same target. The choice never draws above or around the PIN lock (no PIN exists before setup). The choice makes no network call and stores no personal data. |
+| R23 | **(A2)** On first launch, with no language saved, the app shall start in the phone's language when it is English, Burmese or Thai, and in English otherwise; this resolution is not saved, so a later change of the phone's language is followed until the user picks a language explicitly. Picking a language saves it and ends the following; picking "System default" again clears it. More › Language shows the same "System default" row (shared with the intro choice). |
 
 ## Cases
 
@@ -77,7 +78,11 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | C15 | **(A2)** On slide 4 pick ไทย, then Get started and type a name | The intro stays on slide 4 after the language change; Profile Setup opens in Thai; a name typed before a second language change is still there; the language stays after relaunch | R19, R20 |
 | C16 | **(A2)** Choice open, system back | The choice closes; the slide is unchanged; a second back moves to the previous slide (R15) | R22, R15 |
 | C17 | **(A2)** Font scale 200 % with the choice open | All three languages and three themes remain reachable by scrolling; nothing cut off | R21 |
-| C18 | **(A2)** Never touch the control | First launch behaves exactly as before: English, System theme, same routing | R16 |
+| C19 | **(A2)** First launch on a phone set to Thai, nothing saved | The intro is in Thai; the pill reads ไทย; "System default" is marked and says it follows the phone | R17, R23 |
+| C20 | **(A2)** First launch on a phone set to German | The intro is in English; "System default" is marked | R17, R23 |
+| C21 | **(A2)** On a Thai phone pick English, then change the phone to Burmese | The app stays in English; More › Language shows English marked | R20, R23 |
+| C22 | **(A2)** After C21 pick "System default" | The app follows the phone again (Burmese) | R23 |
+| C18 | **(A2)** Never touch the control | First launch behaves as before apart from R23 (phone's language when supported, System theme); same routing, Skip and Get started | R16 |
 
 ## Required verification
 
@@ -85,16 +90,16 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 - Roborazzi baselines for all six slides, light and dark, plus 200 % font scale (C9–C11).
 - `compose-product-auditor` pass; shared-component check (page indicator, nav row unchanged).
 - Story update: US-ONB-1 carousel order (Step 4.5).
-- **(A2)** Unit/Compose: the choice shows the More options, marks the current one, calls back with the selection (C12–C14, C18); system back order (C16). A fake language/theme repository proves persistence is the More store (C13, C15). Roborazzi baselines: intro with the control, the choice open, light and dark, 200 % font (C12, C14, C17). Language recreation keeps the slide and typed profile data (C15; instrumented or Robolectric recreate test). `compose-product-auditor` pass, navigation/back-stack proof (C16), shared-component check (reuse the More option rows), iOS compile (`verifyIosCompat`) if a `commonMain` contract changes. Story update: US-ONB-1 (new scenarios).
+- **(A2)** Unit: the phone-language resolution (supported, unsupported, explicit choice wins, "System default" clears it — C19–C22). Unit/Compose: the choice shows the More options, marks the current one, calls back with the selection (C12–C14, C18); system back order (C16). A fake language/theme repository proves persistence is the More store (C13, C15). Roborazzi baselines: intro with the control, the choice open, light and dark, 200 % font (C12, C14, C17). Language recreation keeps the slide and typed profile data (C15; instrumented or Robolectric recreate test). `compose-product-auditor` pass, navigation/back-stack proof (C16), shared-component check (reuse the More option rows), iOS compile (`verifyIosCompat`) if a `commonMain` contract changes. Story update: US-ONB-1 (new scenarios).
 
 ## Open questions
 
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
 
-- **A2-Q1 How the choice opens.** The control on every slide is settled (requester kept it); three ways to build it are open: a pill opening a sheet (A), two round icon buttons with a menu (A2), a pill opening a floating card (A3). Proposed: A.
+- **A2-Q1 How the choice opens.** Settled by the requester: a pill on every slide opening a floating card (variant A3). Open: the card's content — a "System default" row in the language list (V1), one "Use phone settings" switch (V2) or compact chips (V3). Proposed: V1.
 - **A2-Q2 Profile Setup.** Should the control also appear on Profile Setup? Proposed: no — the intro is where the app is read; Profile Setup is one screen and More holds the rest.
-- **A2-Q3 Device language.** Should the first-launch language follow the phone's language when it is one of the three? Proposed: out of scope here (a product decision for REQ-MORE-1); the control makes the manual choice one tap.
+- **A2-Q3 Device language.** Settled by the requester ("use system default as default"): the language and theme follow the phone until the user picks (R17, R23). Open: More › Language gets the same "System default" row so the two screens agree. Proposed: yes (small, shared row).
 - **A2-Q4 Translations.** Thai and Burmese intro copy is still machine-drafted (A1). Proposed: unchanged; flagged for native review.
 
 - **Q1 Splash progress.** The canvas has a short static accent line at the bottom, not a progress bar. Proposed: it is decoration; animate only when reduce-motion is off.
