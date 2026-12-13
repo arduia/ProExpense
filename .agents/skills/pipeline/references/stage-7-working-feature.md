@@ -18,7 +18,7 @@
    design** match what was actually built (fold in the deviations logged in `implementation.md` and
    note the final option chosen); promote anything durable that lives only in the tracker. Build and
    publish the **PR review report** (default Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open), and give its link in the session.
-   Write `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md); its
+   Write `audit-final.md` from [`../templates/audit-final.md`](../templates/audit-final.md) — concise, no document codes in the body (detail lives in the permanent documents and the PR report); its
    "How to review" names the report by title (the link is never committed).
 2. **Manual audit (gate).** Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, the stage 4 design
