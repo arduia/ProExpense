@@ -92,7 +92,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 - **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
 
-- **A2-Q1 Where the choice lives.** Three options are on the table (control on every slide + sheet; a language step before the intro; chips on the Welcome slide). Proposed: the control on every slide, opening one sheet.
+- **A2-Q1 How the choice opens.** The control on every slide is settled (requester kept it); three ways to build it are open: a pill opening a sheet (A), two round icon buttons with a menu (A2), a pill opening a floating card (A3). Proposed: A.
 - **A2-Q2 Profile Setup.** Should the control also appear on Profile Setup? Proposed: no — the intro is where the app is read; Profile Setup is one screen and More holds the rest.
 - **A2-Q3 Device language.** Should the first-launch language follow the phone's language when it is one of the three? Proposed: out of scope here (a product decision for REQ-MORE-1); the control makes the manual choice one tap.
 - **A2-Q4 Translations.** Thai and Burmese intro copy is still machine-drafted (A1). Proposed: unchanged; flagged for native review.
