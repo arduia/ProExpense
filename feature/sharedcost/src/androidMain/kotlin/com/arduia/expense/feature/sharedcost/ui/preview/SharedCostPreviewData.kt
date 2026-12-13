@@ -21,12 +21,21 @@ data class SharedCostUiState(
     val isArchived: Boolean = false,
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
+    val eventId: String? = null,
 )
 
 /** Who paid the bill and who has paid back — the People ledger's inputs (R12). */
 data class SplitPeopleUi(
     val payerIndex: Int = 0,
     val settledIndices: Set<Int> = emptySet(),
+    val eventId: String? = null,
+)
+
+/** An open event a split can be logged to (REQ-PRD-2 R7); [meta] is "dates · spent". */
+data class EventOptionUi(
+    val id: String,
+    val name: String,
+    val meta: String,
 )
 
 data class SharedCostHistoryItemUi(

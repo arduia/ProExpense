@@ -66,6 +66,9 @@ fun DebtAddSheetContent(
     onRecordAsTransactionChange: (Boolean) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    similarPerson: String? = null,
+    samePersonAnswer: Boolean? = null,
+    onSamePersonAnswer: (Boolean) -> Unit = {},
 ) {
     val dimens = ProExpenseTheme.dimensions
     val atNoteLimit = form.note.length >= DEBT_NOTE_MAX
@@ -91,6 +94,9 @@ fun DebtAddSheetContent(
                 onValueChange = { onPersonChange(it.take(DEBT_PERSON_MAX)) },
                 focusRequester = personFocusRequester,
             )
+            if (similarPerson != null) {
+                SamePersonPrompt(existingName = similarPerson, answer = samePersonAnswer, onAnswer = onSamePersonAnswer)
+            }
         }
 
         DebtFieldGroup(label = stringResource(R.string.debt_amount_label)) {
@@ -377,7 +383,7 @@ private fun DebtAmountField(
 }
 
 @Composable
-private fun DebtDatePill(
+internal fun DebtDatePill(
     label: String,
     isPlaceholder: Boolean,
     onClick: () -> Unit,

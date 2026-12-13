@@ -46,7 +46,7 @@ data class PersonDetailUi(
     val settledItems: List<PersonItemUi>,
 )
 
-enum class SettleProblem { None, TooMuch, NotPositive }
+enum class SettleProblem { None, TooMuch, NotPositive, InFuture }
 
 @Immutable
 data class SettleUi(
@@ -56,6 +56,7 @@ data class SettleUi(
     val problem: SettleProblem = SettleProblem.None,
     val maxLabel: String = "",
     val partRemainingLabel: String? = null,
+    val paidOnLabel: String = "",
 ) {
     val canRecord: Boolean get() = amountRaw.isNotBlank() && problem == SettleProblem.None
 }

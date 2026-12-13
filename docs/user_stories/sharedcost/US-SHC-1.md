@@ -98,6 +98,22 @@ summary sub-screen.
 
 * The keypad stays available throughout — it must never disappear after a single digit.
 
+### Scenario — Pick an event for the split (REQ-PRD-2 R7)
+
+**Given**
+
+* I am on the split summary and there are active events
+
+**When**
+
+* I tap the Event row and choose one (or None)
+
+**Then**
+
+* The split is saved with that event and counts in the event's balances; with no active events the picker says "No open events".
+
+---
+
 ---
 
 ## Functional Requirements

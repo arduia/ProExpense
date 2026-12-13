@@ -68,10 +68,25 @@ system and land the records exactly where they'd appear had they been logged nat
 
 * The imported records appear there, indistinguishable from natively logged records.
 
+### Scenario 3 — Backup from a newer app version (REQ-PRD-2 R1)
+
+**Given**
+
+* The zip's `format.json` names a version newer than this app reads (a zip without it is version 1)
+
+**When**
+
+* I choose it for import
+
+**Then**
+
+* Nothing is imported; a dialog says the backup needs a newer app, with **Choose another file** and **Close**.
+
 ---
 
 ## Functional Requirements
 
+* [x] Export writes `format.json` (version 2); import refuses a higher version (`ZipRead.NewerVersion`).
 * [ ] Import reads a CSV/JSON file selected from local device storage.
 * [ ] Imported records are persisted through the same repository path as natively logged records.
 * [ ] Successfully imported records are visible in Journal/History immediately after import completes.

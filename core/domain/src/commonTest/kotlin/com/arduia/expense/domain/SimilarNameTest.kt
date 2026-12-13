@@ -3,6 +3,7 @@ package com.arduia.expense.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // REQ-PRD-1 R19 (same-person check); US-PPL-4.
@@ -49,5 +50,17 @@ class SimilarNameTest {
         val answered = setOf(PersonAlias.pairKey("dewi a.", "dewi"))
         val pairs = SimilarName.unansweredPairs(keys, answered)
         assertEquals(listOf("aiko" to "aiqo"), pairs)
+    }
+
+    // REQ-PRD-2 R5, R8 (C7, C8, C11)
+    @Test
+    fun `closeTo finds the known name a new one looks like`() {
+        assertEquals("dewi", SimilarName.closeTo("Dewi A.", listOf("aiko", "dewi"), emptySet()))
+    }
+
+    @Test
+    fun `closeTo stays quiet when the pair was answered or nothing is close`() {
+        assertNull(SimilarName.closeTo("Dewi A.", listOf("dewi"), setOf(PersonAlias.pairKey("dewi a.", "dewi"))))
+        assertNull(SimilarName.closeTo("Sam", listOf("tom", "aiko"), emptySet()))
     }
 }

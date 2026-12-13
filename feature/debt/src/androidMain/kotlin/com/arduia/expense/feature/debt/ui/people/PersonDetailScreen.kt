@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
+import com.arduia.expense.feature.debt.ui.DebtDatePill
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
@@ -167,9 +168,10 @@ fun SettleUpSheet(
     onAmountChange: (String) -> Unit,
     onRecord: () -> Unit,
     onClose: () -> Unit,
+    onPickPaidOn: () -> Unit = {},
 ) {
     ProBottomSheetHost(visible = visible, title = stringResource(R.string.people_settle_title, settle.personName), onClose = onClose) {
-        SettleUpContent(settle, onAmountChange, onRecord)
+        SettleUpContent(settle, onAmountChange, onRecord, onPickPaidOn)
     }
 }
 
@@ -178,6 +180,7 @@ internal fun SettleUpContent(
     settle: SettleUi,
     onAmountChange: (String) -> Unit,
     onRecord: () -> Unit,
+    onPickPaidOn: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -210,8 +213,17 @@ internal fun SettleUpContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (settle.paidOnLabel.isNotEmpty()) {
+            Text(
+                stringResource(R.string.people_settle_paid_on),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+            DebtDatePill(label = settle.paidOnLabel, isPlaceholder = false, onClick = onPickPaidOn)
+        }
         val note =
             when (settle.problem) {
+                SettleProblem.InFuture -> stringResource(R.string.people_settle_future)
                 SettleProblem.TooMuch -> stringResource(R.string.people_settle_too_much, settle.maxLabel)
                 SettleProblem.NotPositive -> stringResource(R.string.people_settle_not_positive)
                 SettleProblem.None -> settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }

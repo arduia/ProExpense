@@ -65,6 +65,8 @@ fun DebtFlow(
     onDeleteRecord: (String) -> Unit = {},
     onSettleRecord: (String) -> Unit = {},
     onCheckConflict: suspend (person: String, side: DebtSide) -> Boolean = { _, _ -> false },
+    findSimilarPerson: (typed: String) -> String? = { null },
+    onAnswerSamePerson: (typed: String, existing: String, same: Boolean) -> Unit = { _, _, _ -> },
     // Deep-open a specific record's detail on first composition — set by Recents/Journal when a
     // Debt-kind row is tapped, mirroring Shared Costs' `initialViewingId`.
     initialSelectedRecordId: String? = null,
@@ -100,6 +102,7 @@ fun DebtFlow(
     var addForm by remember { mutableStateOf(DebtAddFormState()) }
     var showDuePicker by remember { mutableStateOf(false) }
     var conflictPerson by remember { mutableStateOf<String?>(null) }
+    var samePersonAnswer by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
     var deleteTarget by remember { mutableStateOf<DebtRecordUi?>(null) }
 
     val listState = if (side == DebtSide.Lent) lentState else oweState
@@ -240,7 +243,23 @@ fun DebtFlow(
             // slack before the keyboard forces the whole form into a scroll.
             fullHeight = true,
         ) {
+            val typed = addForm.person.trim()
+            val answered = samePersonAnswer?.takeIf { it.first == typed }
+            val similar =
+                if (addForm.editingId == null && typed.isNotEmpty()) {
+                    answered?.second ?: findSimilarPerson(typed)
+                } else {
+                    null
+                }
             DebtAddSheetContent(
+                similarPerson = similar,
+                samePersonAnswer = answered?.third,
+                onSamePersonAnswer = { same ->
+                    similar?.let {
+                        samePersonAnswer = Triple(typed, it, same)
+                        onAnswerSamePerson(typed, it, same)
+                    }
+                },
                 form = addForm,
                 onSideSelected = { addForm = addForm.copy(side = it) },
                 onPersonChange = { addForm = addForm.copy(person = it) },

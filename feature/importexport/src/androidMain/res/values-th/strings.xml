@@ -35,4 +35,8 @@
     <string name="more_clear_confirm_body">การดำเนินการนี้จะลบรายการที่เลือกออกจากอุปกรณ์นี้อย่างถาวร ไม่สามารถย้อนกลับได้</string>
     <string name="more_clear_confirm_action">ล้าง</string>
     <string name="more_clear_confirm_cancel">ยกเลิก</string>
+    <string name="more_import_newer_title">นำเข้าข้อมูลสำรองนี้ไม่ได้</string>
+    <string name="more_import_newer_body">ข้อมูลสำรองนี้มาจาก Pro Expense เวอร์ชันที่ใหม่กว่า อัปเดตแอปเพื่อนำเข้า ยังไม่มีการนำเข้าข้อมูลใด ๆ</string>
+    <string name="more_import_newer_choose">เลือกไฟล์อื่น</string>
+    <string name="more_import_newer_close">ปิด</string>
 </resources>

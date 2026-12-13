@@ -105,4 +105,42 @@ class ExportImportZipRoundTripTest {
 
         assertTrue(read.peopleFiles.isEmpty())
     }
+
+    // REQ-PRD-2 R1 (C1, C2): the backup says which format it is, and a newer one is refused.
+    @Test
+    fun export_writesFormatVersion2() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
+
+        val names =
+            net.lingala.zip4j
+                .ZipFile(zip)
+                .fileHeaders
+                .map { it.fileName }
+
+        assertTrue("format.json" in names)
+        assertEquals("""{"version":2}""", ImportZipReader.formatJson())
+    }
+
+    @Test
+    fun zipWithoutFormatFile_isReadAsVersion1() {
+        val read = ExportFileWriter.writeZipTo(tempDir, files, "export.zip").inputStream().use { ImportZipReader.readExpensesCsv(it) }
+        assertEquals(ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV), read)
+        val old = java.io.File(tempDir, "old.zip")
+        net.lingala.zip4j
+            .ZipFile(old)
+            .addFile(java.io.File(tempDir, "expenses.csv"))
+        assertEquals(
+            ZipRead.Success(files.getValue("expenses.csv"), ExportFormat.CSV),
+            old.inputStream().use {
+                ImportZipReader.readExpensesCsv(it)
+            },
+        )
+    }
+
+    @Test
+    fun zipFromANewerVersion_isRefusedWithItsVersion() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, files + ("format.json" to """{"version":3}"""), "export.zip")
+
+        assertEquals(ZipRead.NewerVersion(3), zip.inputStream().use { ImportZipReader.readExpensesCsv(it) })
+    }
 }

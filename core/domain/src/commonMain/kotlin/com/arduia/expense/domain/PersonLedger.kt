@@ -11,6 +11,7 @@ data class LedgerItem(
     val openAmount: Money,
     val atEpochMillis: Long,
     val eventId: EventId?,
+    val dueAtEpochMillis: Long? = null,
 ) {
     val isOpen: Boolean get() = openAmount.amount.valueInCents > 0
 }
@@ -51,6 +52,8 @@ sealed interface SettleCheck {
     data object NotPositive : SettleCheck
 
     data object TooMuch : SettleCheck
+
+    data object InFuture : SettleCheck
 }
 
 private class Raw(
@@ -115,6 +118,7 @@ class PersonLedger private constructor(
                         d.money,
                         d.recordedAtEpochMillis,
                         null,
+                        d.dueEpochMillis,
                     )
                 raws += Raw(canon(d.personName), d.personName.trim(), item, d.isSettled)
             }

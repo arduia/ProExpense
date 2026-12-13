@@ -90,6 +90,7 @@ class HomeCaptureActions(
     val onTurnOnCapture: () -> Unit = {},
     val onPersonClick: (key: String, currencyCode: String) -> Unit = { _, _ -> },
     val onSeeAllPeople: () -> Unit = {},
+    val onRemindPerson: (key: String, currencyCode: String) -> Unit = { _, _ -> },
 )
 
 @Composable

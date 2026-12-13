@@ -23,6 +23,7 @@ import kotlin.random.Random
 data class PeopleData(
     val ledger: PersonLedger,
     val pendingPairs: List<Pair<String, String>>,
+    val answeredPairKeys: Set<String> = emptySet(),
 )
 
 /**
@@ -40,7 +41,7 @@ class ObservePeopleUseCase(
             val ledger = PersonLedger.build(s, d, st, PersonAlias.canonicalMap(al))
             val keys = ledger.people().map { it.personKey }.distinct()
             val answered = al.map { PersonAlias.pairKey(it.keyA, it.keyB) }.toSet()
-            PeopleData(ledger, SimilarName.unansweredPairs(keys, answered))
+            PeopleData(ledger, SimilarName.unansweredPairs(keys, answered), answered)
         }
 }
 
@@ -130,6 +131,7 @@ class RecordSettlementUseCase(
         atEpochMillis: Long = nowEpochMillis(),
         note: String? = null,
     ): SettleOutcome {
+        if (atEpochMillis > nowEpochMillis()) return SettleOutcome.Invalid(SettleCheck.InFuture)
         val amount = Amount.parseOrNull(rawAmount)
         val cents = amount?.valueInCents ?: return SettleOutcome.Invalid(SettleCheck.NotPositive)
         val check = PersonLedger.checkSettle(balance, cents)

@@ -341,3 +341,10 @@ Navigation edges: back with the More sheet or a dialog open closes that first; t
 7. **Delete forever** — When confirmed → the split and its saved expense are removed together and cannot be recovered; Cancel or back closes the dialog first; the confirm button is red *and* labelled, not colour alone (R8, C8).
 8. **Row text** — When a title is long or the amount is large → the title wraps to at most 2 lines then ellipsis, the meta line stays on one line, the amount never truncates up to 999,999,999.99 (REQ-SHC-1 R8).
 9. **Archived split from Journal or Home** — When opened from a Journal/Home row → Back returns to that origin, not to Archived; its title shows on that row even though the split is archived (R12, C12).
+
+## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+
+### New split — Event (R7)
+
+- An **Event** row (the Category picker row pattern, value "None" in the muted colour) opens a bottom sheet "Log to an event": a **None** row first, then open events (name, dates, spent), the chosen one marked with a check; empty state "No open events — Create an event in Events to group splits and see balances."
+- Images: `split-event-{none,selected,picker,picker-empty}-*.png`.

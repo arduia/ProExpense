@@ -32,7 +32,7 @@ object ExportFileWriter {
         exportDir.listFiles()?.forEach { it.delete() }
 
         val csvFiles =
-            files.map { (name, content) ->
+            (mapOf(ImportZipReader.FORMAT_ENTRY to ImportZipReader.formatJson()) + files).map { (name, content) ->
                 File(exportDir, name).apply { writeText(content) }
             }
 

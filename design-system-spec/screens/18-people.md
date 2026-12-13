@@ -62,3 +62,12 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 - **Font scale 130% / 200%:** rows wrap names and keep the amount on its own line; the screen scrolls.
 - **Lock:** while the PIN lock is up the People overlay and Home card are not drawn (shell overlay rules).
 - **Back:** People → Home; Person detail → People; system back equals the on-screen back.
+
+## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+
+### Home People card — loan nudge (R3)
+
+- A single `ProAlertBanner` (warn tone) sits above the rows: "<name> hasn't paid back <amount> in 30 days" or "… — due today". It names the oldest late unsettled loan; with more, a second line reads "+N more loan(s) to follow up · See all".
+- **Remind** (`ProTextAction`, 48dp target; content description "Remind <name> about <amount>") opens the editable share summary (R19). It shows with Reminders on or off; nothing is sent until the user shares.
+- No banner when no loan is 30 days old with no due date or at its due date.
+- Images: `people-nudge-{default,due-today,two,none}-{light,dark}.png`.

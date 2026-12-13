@@ -35,4 +35,8 @@
     <string name="more_clear_confirm_body">This permanently removes the selected records from this device. It can\'t be undone.</string>
     <string name="more_clear_confirm_action">Clear</string>
     <string name="more_clear_confirm_cancel">Cancel</string>
+    <string name="more_import_newer_title">Can\'t import this backup</string>
+    <string name="more_import_newer_body">This backup is from a newer version of Pro Expense. Update the app to import it. Nothing was imported.</string>
+    <string name="more_import_newer_choose">Choose another file</string>
+    <string name="more_import_newer_close">Close</string>
 </resources>

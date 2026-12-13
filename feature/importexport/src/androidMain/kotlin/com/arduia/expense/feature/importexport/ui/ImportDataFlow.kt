@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.Result
@@ -25,6 +26,8 @@ import com.arduia.expense.feature.importexport.ImportZipReader
 import com.arduia.expense.feature.importexport.PreviewImportUseCase
 import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.preview.MoreImportUiState
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.launch
@@ -73,6 +76,16 @@ fun ImportDataFlow(
                         format = zipRead.format
                         peopleFiles = zipRead.peopleFiles
                         zipRead.content
+                    }
+                    is ImportZipReader.ZipRead.NewerVersion -> {
+                        state =
+                            state.copy(
+                                newerVersion = true,
+                                previewCount = null,
+                                needsPassword = false,
+                                errorMessage = null,
+                            )
+                        return
                     }
                     is ImportZipReader.ZipRead.NeedsPassword -> {
                         state =
@@ -128,9 +141,7 @@ fun ImportDataFlow(
         MoreImportScreen(
             state = state,
             onChooseFile = {
-                pickerLauncher.launch(
-                    arrayOf("text/csv", "text/comma-separated-values", "application/json", "application/zip", "*/*"),
-                )
+                pickerLauncher.launch(IMPORT_MIME_TYPES)
             },
             onPasswordChange = { state = state.copy(password = it) },
             onUnlock = {
@@ -165,8 +176,27 @@ fun ImportDataFlow(
             },
             onBack = onBack,
         )
+        val colors = ProExpenseTheme.colors
+        ProAlertDialog(
+            visible = state.newerVersion,
+            icon = ProIconGlyph.Warning,
+            iconTint = colors.warning,
+            iconBackground = colors.warningTint,
+            title = stringResource(R.string.more_import_newer_title),
+            body = AnnotatedString(stringResource(R.string.more_import_newer_body)),
+            confirmLabel = stringResource(R.string.more_import_newer_choose),
+            onConfirm = {
+                state = state.copy(newerVersion = false)
+                pickerLauncher.launch(IMPORT_MIME_TYPES)
+            },
+            dismissLabel = stringResource(R.string.more_import_newer_close),
+            onDismiss = { state = state.copy(newerVersion = false, fileName = null) },
+        )
     }
 }
+
+private val IMPORT_MIME_TYPES =
+    arrayOf("text/csv", "text/comma-separated-values", "application/json", "application/zip", "*/*")
 
 private fun queryDisplayName(
     context: Context,

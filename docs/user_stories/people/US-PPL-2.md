@@ -89,13 +89,14 @@ R15/R16: a person's detail lists open items oldest first; Settle up prefills the
 
 * [x] `PersonLedger.checkSettle` returns Ok, NotPositive or TooMuch.
 * [x] `RecordSettlementUseCase` stores the settlement only on Ok.
+* [x] `RecordSettlementUseCase` refuses a payment dated in the future (`SettleCheck.InFuture`) — REQ-PRD-2 R6.
 * [x] Allocation is oldest first over items dated at or before the settlement and of the matching direction; an excess is ignored.
 
 ---
 
 ## Business Rules
 
-* Settlements are dated now; the sheet has no date field (agent decision D-PPL-3, flagged at the audit).
+* A settlement is dated by the **Paid on** field, which defaults to today and cannot be a future day (REQ-PRD-2 R6); a payment dated today is recorded at the current time. A future date is refused (`SettleCheck.InFuture`).
 
 ---
 

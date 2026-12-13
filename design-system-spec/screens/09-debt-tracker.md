@@ -266,3 +266,11 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Result after the tap.
 
 <!-- v2-redesign:end -->
+
+## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+
+### Record a loan (sheet) — same person (R5, R8)
+
+- After the Person field loses focus, a `ProAlertBanner` (warn tone) appears under it: "Same person as <name>? You already have a loan with <name>." with **Same person** and **Different people** chips. The answered state shows a one-line "Same person as <name> · will be counted together".
+- The prompt is never shown for an exact match or when no name is close; Save is allowed without an answer.
+- Images: `loan-same-person-{prompt,answered}-*.png`, `loan-no-prompt-*.png`.

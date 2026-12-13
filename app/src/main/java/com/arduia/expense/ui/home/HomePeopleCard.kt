@@ -22,9 +22,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
+import com.arduia.expense.ui.design.ProAlertBanner
+import com.arduia.expense.ui.design.ProAlertTone
 import com.arduia.expense.ui.design.ProSectionCard
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.preview.HomeLoanNudge
 import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -38,6 +41,8 @@ internal fun HomePeopleCard(
     onPersonClick: (HomePersonItem) -> Unit,
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
+    nudge: HomeLoanNudge? = null,
+    onRemind: (HomeLoanNudge) -> Unit = {},
 ) {
     if (people.isEmpty()) return
     val colors = ProExpenseTheme.colors
@@ -51,6 +56,26 @@ internal fun HomePeopleCard(
         },
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+            if (nudge != null) {
+                ProAlertBanner(
+                    message = nudge.message,
+                    tone = ProAlertTone.Warning,
+                    actionLabel = nudge.remindLabel,
+                    onAction = { onRemind(nudge) },
+                    modifier = Modifier.padding(horizontal = dimens.cardPadding).testTag("home_people_nudge"),
+                )
+                nudge.moreLine?.let {
+                    Text(
+                        text = it,
+                        style = typography.caption,
+                        color = colors.onSurfaceMuted,
+                        modifier =
+                            Modifier
+                                .padding(horizontal = dimens.cardPadding, vertical = dimens.space4)
+                                .testTag("home_people_nudge_more"),
+                    )
+                }
+            }
             people.take(HOME_PEOPLE_VISIBLE_ROWS).forEach { person ->
                 val accent = if (person.owedToYou) colors.success else colors.danger
                 Row(
@@ -105,6 +130,43 @@ private val previewPeople =
         HomePersonItem("aiko", "USD", "Aiko", "owes you $45.00", true),
         HomePersonItem("sam", "USD", "Sam", "you owe $12.50", false),
     )
+
+internal val previewNudge =
+    HomeLoanNudge(
+        key = "aiko",
+        currencyCode = "USD",
+        message = "Aiko hasn't paid back \$45.00 in 34 days",
+        remindLabel = "Remind",
+        remindDescription = "Remind Aiko about \$45.00",
+    )
+
+@Preview(name = "People card nudge", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun HomePeopleCardNudgePreview() {
+    ProExpenseTheme {
+        HomePeopleCard(
+            previewPeople,
+            onPersonClick = {},
+            onSeeAll = {},
+            modifier = Modifier.padding(16.dp),
+            nudge = previewNudge,
+        )
+    }
+}
+
+@Preview(name = "People card nudge, more", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun HomePeopleCardNudgeMorePreview() {
+    ProExpenseTheme {
+        HomePeopleCard(
+            previewPeople,
+            onPersonClick = {},
+            onSeeAll = {},
+            modifier = Modifier.padding(16.dp),
+            nudge = previewNudge.copy(moreLine = "+1 more loan to follow up"),
+        )
+    }
+}
 
 @Preview(name = "People card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable

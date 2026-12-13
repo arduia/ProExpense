@@ -97,4 +97,9 @@
     <string name="shared_paid_by_label">Paid by</string>
     <string name="shared_paid_back_label">Already paid back</string>
     <string name="shared_paid_back_caption">Tap anyone who has already paid you back</string>
+    <string name="shared_event_label">Event</string>
+    <string name="shared_event_none">None</string>
+    <string name="shared_event_picker_title">Log to an event</string>
+    <string name="shared_event_empty_title">No open events</string>
+    <string name="shared_event_empty_body">Create an event in Events to group splits and see balances.</string>
 </resources>

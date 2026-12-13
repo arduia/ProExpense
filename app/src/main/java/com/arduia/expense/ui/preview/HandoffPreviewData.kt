@@ -46,6 +46,8 @@ data class HomeUiState(
     val budgetAlert: HomeBudgetAlertState? = null,
     /** REQ-PRD-1 R13: null until people have loaded; empty (no card) when nobody has an open balance. */
     val people: List<HomePersonItem>? = null,
+    /** REQ-PRD-2 R3: the oldest late loan, shown as a banner on the People card; null when none is late. */
+    val peopleNudge: HomeLoanNudge? = null,
 ) {
     val isEmpty: Boolean get() = dayGroups.isEmpty() && showEmptyHint && !isLoading
     val greetingPrefixRes: String get() = if (isEmpty) "welcome" else "hi"
@@ -507,4 +509,14 @@ data class HomePersonItem(
     val name: String,
     val amountText: String,
     val owedToYou: Boolean,
+)
+
+/** The People card's loan nudge: [message] names the loan, [moreLine] the others still to follow up. */
+data class HomeLoanNudge(
+    val key: String,
+    val currencyCode: String,
+    val message: String,
+    val remindLabel: String,
+    val remindDescription: String,
+    val moreLine: String? = null,
 )

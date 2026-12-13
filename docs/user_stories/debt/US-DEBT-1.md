@@ -69,6 +69,22 @@ correct side so the user never has to manually pick the type when adding.
 
 * Active records are on top (colored by type) and Settled records are below (greyed).
 
+### Scenario — Same person on the loan form (REQ-PRD-2 R5)
+
+**Given**
+
+* I type a name close to a known person
+
+**When**
+
+* The form shows "Same person as <name>?" and I answer
+
+**Then**
+
+* **Same person** counts the loan with that person; **Different people** keeps them separate and the question is not asked again for that pair.
+
+---
+
 ---
 
 ## Functional Requirements

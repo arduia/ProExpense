@@ -1,0 +1,316 @@
+{
+  "title": "REQ-PRD-2 — close the gaps left by the people and reminders phases",
+  "summary": "Follow-up to REQ-PRD-1. Adds a backup format version with a newer-version refusal, a late-loan nudge on the Home People card with Remind, a same-person prompt on the loan form, a Paid on date on Settle up, an Event picker on the split, a blocked-notifications row with Open settings, tests for the reminder worker, and the release check. Google Drive sync (R2) and wrapping every previously baselined long line (R12) are deferred.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export adds format.json (a version number only); import refuses a newer version before reading any data."
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "No new permission; the blocked row only opens the app's own system notification settings."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-PRD-2 R1",
+        "title": "Backup format version",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R3",
+        "title": "Late-loan nudge on Home",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R4",
+        "title": "Blocked notifications row",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R5",
+        "title": "Same-person prompt on the loan form",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R6",
+        "title": "Settlement date",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R7",
+        "title": "Event picker on the split",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      },
+      {
+        "id": "REQ-PRD-2 R9",
+        "title": "Reminder worker run is tested",
+        "change": "added",
+        "source": "docs/product_requirements/product/REQ-PRD-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-PRD-2 R1",
+        "scenario": "C1/C2 export, import, newer version refused",
+        "verifies": "Export writes format.json v2, a zip without it imports, version 3 is refused.",
+        "status": "pass",
+        "tests": [
+          "ExportImportZipRoundTripTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R3",
+        "scenario": "C3-C5 nudge shows, due today, none",
+        "verifies": "Only 30-day or overdue owed-to-me loans nudge; Remind and the transition show no in-between state.",
+        "status": "pass",
+        "tests": [
+          "LoanNudgeTest",
+          "FollowUpInteractionTest",
+          "FollowUpScreenshotTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R4",
+        "scenario": "C6 blocked row",
+        "verifies": "The blocked row renders with Open settings after a denied attempt.",
+        "status": "pass",
+        "tests": [
+          "FollowUpScreenshotTest.reminders_blocked_row"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R5",
+        "scenario": "C7/C8 same-person prompt",
+        "verifies": "A close name shows the prompt, answers settle without a flash, exact or distant names do not prompt.",
+        "status": "pass",
+        "tests": [
+          "SimilarNameTest",
+          "FollowUpInteractionTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R6",
+        "scenario": "C9 paid-on date",
+        "verifies": "A past date is recorded and a future date is refused.",
+        "status": "pass",
+        "tests": [
+          "PeopleUseCasesTest",
+          "FollowUpScreenshotTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R7",
+        "scenario": "C10 event on a split",
+        "verifies": "The picker offers None and active events and the choice is kept; the empty picker guides the user.",
+        "status": "pass",
+        "tests": [
+          "FollowUpInteractionTest",
+          "FollowUpScreenshotTest"
+        ]
+      },
+      {
+        "id": "REQ-PRD-2 R9",
+        "scenario": "C12 worker posts once",
+        "verifies": "A late loan posts one reminder and a second run posts none.",
+        "status": "pass",
+        "tests": [
+          "RunRemindersUseCaseTest"
+        ]
+      }
+    ]
+  },
+  "files": {
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/RunRemindersUseCase.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Nudge computed from the ledger; Remind opens the share summary; split event options and share text wiring.",
+      "concerns": [
+        "The Remind → Person detail → back path has no test; only the screens are covered."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureCore.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "critical": true,
+      "review": "Blocked row appears after a denied attempt and clears on resume once granted."
+    },
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/reminders/RunRemindersUseCaseTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_selected.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.import_newer_version_dialog.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.loan_same_person_answered_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.loan_same_person_prompt.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_default.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_default_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_more_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_none.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.reminders_blocked_row.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.settle_paid_on_future_refused.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.settle_paid_on_past.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_set.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LoanNudge.kt": {
+      "critical": true,
+      "review": "Late rule: no due date → 30 days; due date → due before end of today; only owed-to-me loans."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonLedger.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SimilarName.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LoanNudgeTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SimilarNameTest.kt": {},
+    "design-system-spec/screens/09-debt-tracker.md": {},
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/18-people.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/product_requirements/product/REQ-PRD-2.md": {},
+    "docs/product_requirements/product/index.md": {},
+    "docs/release_readiness.md": {
+      "critical": true,
+      "review": "Recorded APK size is 91.37 MiB; native libraries are 93.3% — confirm that is expected."
+    },
+    "docs/technical_designs/product/TD-PRD-2.md": {},
+    "docs/technical_designs/product/index.md": {},
+    "docs/user_stories/debt/US-DEBT-1.md": {},
+    "docs/user_stories/importexport/US-IE-2.md": {},
+    "docs/user_stories/people/US-PPL-2.md": {},
+    "docs/user_stories/people/US-PPL-4.md": {},
+    "docs/user_stories/reminders/US-REM-1.md": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "feature/debt/detekt-baseline-AndroidDebug.xml": {},
+    "feature/debt/detekt-baseline-AndroidRelease.xml": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/DebtFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtAddSheet.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/SamePersonPrompt.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
+    "feature/debt/src/androidMain/res/values-my/strings.xml": {},
+    "feature/debt/src/androidMain/res/values-th/strings.xml": {},
+    "feature/debt/src/androidMain/res/values/strings.xml": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/PeopleUseCases.kt": {
+      "critical": true,
+      "review": "Settlements dated in the future are refused (SettleCheck.InFuture); today records the current time."
+    },
+    "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/PeopleUseCasesTest.kt": {},
+    "feature/importexport/detekt-baseline-AndroidDebug.xml": {},
+    "feature/importexport/detekt-baseline-AndroidRelease.xml": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ExportFileWriter.kt": {
+      "critical": true,
+      "review": "format.json is written for every export and explicit entries win."
+    },
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ImportZipReader.kt": {
+      "critical": true,
+      "review": "Check that a version above 2 is refused before any row is read, and that a missing format.json still means version 1.",
+      "concerns": [
+        "A malformed format.json is treated as version 1 rather than refused."
+      ]
+    },
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ImportDataFlow.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/preview/ImportExportPreviewData.kt": {},
+    "feature/importexport/src/androidMain/res/values-my/strings.xml": {},
+    "feature/importexport/src/androidMain/res/values-th/strings.xml": {},
+    "feature/importexport/src/androidMain/res/values/strings.xml": {},
+    "feature/importexport/src/androidUnitTest/kotlin/com/arduia/expense/feature/importexport/ExportImportZipRoundTripTest.kt": {},
+    "feature/notifications/build.gradle.kts": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/ReminderPolicy.kt": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/EventPickerSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/preview/SharedCostPreviewData.kt": {},
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "scripts/release-check.sh": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DatePickerScreen.kt": {
+      "critical": true,
+      "review": "Shared component: new optional maxEpochMillis; check other callers are unchanged."
+    }
+  },
+  "impact": [
+    "Backup zips now carry format.json; older zips (no file) still import as version 1.",
+    "feature:notifications now depends on core:domain (LoanNudge.DAYS shared with the Home nudge).",
+    "DatePickerScreen gained an optional maxEpochMillis used by other callers only through its default."
+  ],
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_*.png": {
+      "description": "Home People card with the late-loan banner, its dark and 200% font states and the no-nudge state.",
+      "screen": "Home People nudge"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.loan_same_person_*.png": {
+      "description": "Record a loan asks whether a similar name is the same person, then shows the answer.",
+      "screen": "Record a loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.settle_paid_on_*.png": {
+      "description": "Settle up has a Paid on date; a future date is refused with a message.",
+      "screen": "Settle up"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_*.png": {
+      "description": "New split Event picker with None, active events, and an empty state.",
+      "screen": "Split event picker"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.reminders_blocked_row.png": {
+      "description": "More shows a Notifications blocked row with Open settings under Reminders.",
+      "screen": "More reminders"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.import_newer_version_dialog.png": {
+      "description": "Import refuses a backup from a newer app version with a dialog.",
+      "screen": "Import"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.*.png": {
+      "description": "More budget baselines restored to the earlier render; no visual change intended."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {
+      "description": "Reports week stress baseline restored to the earlier render; no visual change intended."
+    }
+  }
+}

@@ -55,6 +55,22 @@ R19: Share shows the exact text, editable, then hands it to the phone's share sh
 
 * Nothing is sent (C23).
 
+### Scenario — Late loan nudge on Home (REQ-PRD-2 R3)
+
+**Given**
+
+* Someone owes me and the loan is 30+ days old (or past its due date)
+
+**When**
+
+* I open Home
+
+**Then**
+
+* The People card shows one banner for the oldest late loan with a **Remind** action (opens the share summary) and a "+N more" line; nothing shows when no loan is late.
+
+---
+
 ---
 
 ## Functional Requirements
