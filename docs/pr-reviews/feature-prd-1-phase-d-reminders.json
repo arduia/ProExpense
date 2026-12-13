@@ -1,0 +1,299 @@
+{
+ "title": "REQ-PRD-1 phase D \u2014 local reminders (loan nudges, budget thresholds, Reminders switch)",
+ "summary": "Adds a Reminders switch in More (off by default, separate from push, no network) and a once-a-day local check that sends one notification per trigger: a loan 30 days old or due today, and the monthly budget at 80% and 100%. Texts are fixed (no names or amounts) and a tap opens Home behind the PIN lock. Stacked on phase C; the report is built against it so only phase D files are listed.",
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "Notification text is fixed (no names or amounts) and the tap opens Home through the existing shell gate, which asks for the PIN first."
+  },
+  "data-export": {
+   "status": "untouched"
+  },
+  "storage": {
+   "status": "ok",
+   "note": "Switch and sent markers (loan ids, month keys) are in app-private preferences."
+  },
+  "network": {
+   "status": "ok",
+   "note": "The check reads local storage only and makes no network call."
+  },
+  "permissions": {
+   "status": "ok",
+   "note": "Uses the POST_NOTIFICATIONS permission already declared; asked only when the user turns Reminders on, and the switch returns to off if denied."
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "ok",
+   "note": "Nothing is logged; reminders carry no personal data."
+  },
+  "dependencies": {
+   "status": "untouched"
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "US-REM-1",
+    "title": "Reminders switch (R22)",
+    "source": "docs/user_stories/reminders/US-REM-1.md"
+   },
+   {
+    "id": "US-REM-2",
+    "title": "Loan nudges (R18)",
+    "source": "docs/user_stories/reminders/US-REM-2.md"
+   },
+   {
+    "id": "US-REM-3",
+    "title": "Budget thresholds (R21)",
+    "source": "docs/user_stories/reminders/US-REM-3.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "US-REM-1 / Scenario 1",
+    "scenario": "Off by default",
+    "verifies": "A new store is off and nothing is scheduled.",
+    "tests": [
+     "RemindersControllerTest.reminders are off by default and nothing is scheduled"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-1 / Scenario 2",
+    "scenario": "Turn on",
+    "verifies": "Turning on stores the choice and schedules the daily check.",
+    "tests": [
+     "RemindersControllerTest.turning on stores the choice and schedules the daily check"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-1 / Scenario 3",
+    "scenario": "Permission denied",
+    "verifies": "The switch returns to off with an explanation; the check sends nothing without permission.",
+    "tests": [
+     "RemindersControllerTest.a check sends nothing while reminders are off or notifications are not permitted"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-1 / Scenario 4",
+    "scenario": "Turn off",
+    "verifies": "Turning off cancels the schedule and forgets what was sent.",
+    "tests": [
+     "RemindersControllerTest.turning off cancels the schedule and forgets what was sent"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-2 / Scenario 1",
+    "scenario": "30 days",
+    "verifies": "A loan with no due date reminds at 30 days, not before.",
+    "tests": [
+     "ReminderPolicyTest.a loan with no due date reminds once it is 30 days old",
+     "ReminderPolicyTest.a loan with a due date never gets the 30 day nudge"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-2 / Scenario 2",
+    "scenario": "Due today",
+    "verifies": "A loan reminds on its due day only.",
+    "tests": [
+     "ReminderPolicyTest.a loan reaching its due date reminds on that day only"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-2 / Scenario 3",
+    "scenario": "Settled",
+    "verifies": "A settled loan never reminds; open means open in the ledger.",
+    "tests": [
+     "ReminderPolicyTest.a settled loan never reminds",
+     "ReminderFactsBuilderTest.an open loan is not settled and a settled one is"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-2 / Scenario 4",
+    "scenario": "Once",
+    "verifies": "The same trigger is not sent twice.",
+    "tests": [
+     "ReminderPolicyTest.one reminder per loan per trigger",
+     "RemindersControllerTest.a check lists due reminders and records them as sent so the next check is quiet"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-3 / Scenario 1",
+    "scenario": "Below 80%",
+    "verifies": "Silent under 80%.",
+    "tests": [
+     "ReminderPolicyTest.budget is silent below 80 percent"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-3 / Scenario 2",
+    "scenario": "80%",
+    "verifies": "Warns from 80%.",
+    "tests": [
+     "ReminderPolicyTest.budget warns from 80 percent and is used up from 100 percent"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-3 / Scenario 3",
+    "scenario": "100%",
+    "verifies": "Used up from 100%, and the close warning is not sent afterwards.",
+    "tests": [
+     "ReminderPolicyTest.jumping straight past 100 percent sends only used up and never the close warning later",
+     "ReminderPolicyTest.each budget threshold fires once per month"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "US-REM-3 / Scenario 4",
+    "scenario": "New month",
+    "verifies": "A new month starts fresh.",
+    "tests": [
+     "ReminderPolicyTest.a new month starts fresh",
+     "ReminderFactsBuilderTest.the budget fact carries the month key"
+    ],
+    "status": "pass"
+   }
+  ]
+ },
+ "files": {
+  "app/build.gradle.kts": {
+   "critical": true,
+   "review": "Adds a dependency to the app module."
+  },
+  "app/src/main/java/com/arduia/expense/di/AppModule.kt": {},
+  "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {},
+  "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {
+   "critical": true,
+   "review": "Runs in the background: check it reads local data only, respects the switch and permission, and posts fixed text."
+  },
+  "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+   "concerns": [
+    "The Reminders switch repeats the Notifications permission flow in a smaller form (no system-settings detour); extract one shared flow if a third switch appears.",
+    "Reminders and Notifications use the same Bell icon."
+   ]
+  },
+  "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+  "app/src/main/res/values-cn/strings.xml": {},
+  "app/src/main/res/values-de/strings.xml": {},
+  "app/src/main/res/values-my/strings.xml": {},
+  "app/src/main/res/values-ru/strings.xml": {},
+  "app/src/main/res/values-th/strings.xml": {},
+  "app/src/main/res/values/strings.xml": {},
+  "app/src/test/java/com/arduia/expense/reminders/ReminderFactsBuilderTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_compact.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_off.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_set.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_landscape.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font130.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {
+   "concerns": [
+    "A Reports baseline changed although Reports was not touched; likely re-record noise \u2014 confirm before merge."
+   ]
+  },
+  "docs/technical_designs/product/TD-PRD-1.md": {},
+  "docs/user_stories/README.md": {},
+  "docs/user_stories/reminders/US-REM-1.md": {},
+  "docs/user_stories/reminders/US-REM-2.md": {},
+  "docs/user_stories/reminders/US-REM-3.md": {},
+  "docs/user_stories/reminders/user-stories.md": {},
+  "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/SharedPrefsReminderStore.kt": {},
+  "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsPlatformModule.kt": {},
+  "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/ReminderPolicy.kt": {
+   "critical": true,
+   "review": "Trigger rules and the once-per-month markers; money percent math."
+  },
+  "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/RemindersController.kt": {},
+  "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsModule.kt": {},
+  "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/ReminderPolicyTest.kt": {},
+  "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/RemindersControllerTest.kt": {}
+ },
+ "impact": [
+  "Adds work-runtime to the app module (already in the catalog, used by phase B) and a daily periodic job that runs only while Reminders is on.",
+  "New app strings in six locales; the More hub gains a row, so every More baseline changed.",
+  "The switch and sent markers live in SharedPreferences (not app_meta) so the worker can read them without the database."
+ ],
+ "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_compact.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_font200.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_off.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_empty_dark.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_budget_set.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_landscape.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font130.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font200.png": {
+   "screen": "More",
+   "description": "More hub with the new Reminders switch under Notifications."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {
+   "screen": "More",
+   "description": "Reports stress baseline re-recorded (no intended change)."
+  }
+ }
+}

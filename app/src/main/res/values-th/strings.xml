@@ -135,4 +135,9 @@
     <string name="widget_no_amounts">ไม่แสดงจำนวนเงิน</string>
     <string name="home_people_title">ผู้คน</string>
     <string name="home_people_see_all">ดูทั้งหมด</string>
+    <string name="reminder_loan_30_days">เงินยืมครบ 30 วันแล้ว — แตะเพื่อดู</string>
+    <string name="reminder_loan_due_today">เงินยืมครบกำหนดวันนี้ — แตะเพื่อดู</string>
+    <string name="reminder_budget_close">ใกล้ถึงงบประมาณของเดือนนี้แล้ว — แตะเพื่อดู</string>
+    <string name="reminder_budget_used_up">ใช้งบประมาณของเดือนนี้หมดแล้ว — แตะเพื่อดู</string>
+    <string name="reminders_permission_denied">อนุญาตการแจ้งเตือนในการตั้งค่าระบบเพื่อเปิดการเตือน</string>
 </resources>

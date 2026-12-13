@@ -135,4 +135,9 @@
     <string name="widget_no_amounts">ငွေပမာဏ မပြပါ</string>
     <string name="home_people_title">လူများ</string>
     <string name="home_people_see_all">အားလုံးကြည့်ရန်</string>
+    <string name="reminder_loan_30_days">ချေးငွေတစ်ခု ၃၀ ရက်ပြည့်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>
+    <string name="reminder_loan_due_today">ချေးငွေတစ်ခု ယနေ့ပေးရက်ရောက်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>
+    <string name="reminder_budget_close">ဤလ ဘတ်ဂျက် ပြည့်ခါနီးပြီ — ကြည့်ရန် နှိပ်ပါ</string>
+    <string name="reminder_budget_used_up">ဤလ ဘတ်ဂျက် ကုန်သွားပြီ — ကြည့်ရန် နှိပ်ပါ</string>
+    <string name="reminders_permission_denied">သတိပေးချက်များဖွင့်ရန် စနစ်ဆက်တင်တွင် အကြောင်းကြားချက်များကို ခွင့်ပြုပါ။</string>
 </resources>

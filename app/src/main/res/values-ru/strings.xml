@@ -244,4 +244,9 @@
     <string name="widget_no_amounts">Суммы не показываются</string>
     <string name="home_people_title">Люди</string>
     <string name="home_people_see_all">Показать все</string>
+    <string name="reminder_loan_30_days">Займу исполнилось 30 дней — нажмите, чтобы посмотреть</string>
+    <string name="reminder_loan_due_today">Срок займа наступает сегодня — нажмите, чтобы посмотреть</string>
+    <string name="reminder_budget_close">Вы близки к бюджету месяца — нажмите, чтобы посмотреть</string>
+    <string name="reminder_budget_used_up">Бюджет месяца исчерпан — нажмите, чтобы посмотреть</string>
+    <string name="reminders_permission_denied">Разрешите уведомления в настройках системы, чтобы включить напоминания.</string>
 </resources>

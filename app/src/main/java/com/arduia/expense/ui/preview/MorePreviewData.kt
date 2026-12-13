@@ -61,6 +61,8 @@ val previewMoreHub =
                 MoreSettingRowUi("theme", ProIconGlyph.Sparkle, "Theme", value = "System", kind = MoreSettingKind.Nav),
                 // Opt-in push notifications (REQ-NOTIF-1) — off by default.
                 MoreSettingRowUi("notifications", ProIconGlyph.Bell, "Notifications", kind = MoreSettingKind.Toggle),
+                // Local reminders (REQ-PRD-1 R22) — off by default, no network.
+                MoreSettingRowUi("reminders", ProIconGlyph.Bell, "Reminders", kind = MoreSettingKind.Toggle),
                 MoreSettingRowUi("export", ProIconGlyph.Note, "Data export", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("import", ProIconGlyph.Note, "Data import", kind = MoreSettingKind.Nav),
                 MoreSettingRowUi("clear", ProIconGlyph.Close, "Clear data", kind = MoreSettingKind.Nav),

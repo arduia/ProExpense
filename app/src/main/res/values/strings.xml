@@ -381,4 +381,9 @@
     <string name="widget_no_amounts">No amounts shown</string>
     <string name="home_people_title">People</string>
     <string name="home_people_see_all">See all</string>
+    <string name="reminder_loan_30_days">A loan is 30 days old — tap to see</string>
+    <string name="reminder_loan_due_today">A loan is due today — tap to see</string>
+    <string name="reminder_budget_close">You\'re close to this month\'s budget — tap to see</string>
+    <string name="reminder_budget_used_up">This month\'s budget is used up — tap to see</string>
+    <string name="reminders_permission_denied">Allow notifications in system settings to turn Reminders on.</string>
 </resources>

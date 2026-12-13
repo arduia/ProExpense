@@ -236,4 +236,9 @@
     <string name="widget_no_amounts">Keine Beträge sichtbar</string>
     <string name="home_people_title">Personen</string>
     <string name="home_people_see_all">Alle anzeigen</string>
+    <string name="reminder_loan_30_days">Ein Darlehen ist 30 Tage alt – zum Ansehen tippen</string>
+    <string name="reminder_loan_due_today">Ein Darlehen ist heute fällig – zum Ansehen tippen</string>
+    <string name="reminder_budget_close">Du näherst dich deinem Monatsbudget – zum Ansehen tippen</string>
+    <string name="reminder_budget_used_up">Das Monatsbudget ist aufgebraucht – zum Ansehen tippen</string>
+    <string name="reminders_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um Erinnerungen einzuschalten.</string>
 </resources>
