@@ -1,0 +1,315 @@
+{
+  "title": "feature/sync-engine",
+  "summary": "Adds the Google Drive sync engine (REQ-SYNC-1): expenses and people data are stamped, merged per record by newest change (deletions carried by tombstones) and exchanged through the opt-in Drive appDataFolder using the export file set and format.json version 2. The sync screen gains Sync now, Sync automatically and Wi-Fi only; closes REQ-PRD-2 R2.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "The synced file set is the export file set; unreadable or newer-format Drive copies change nothing."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Schema gains updated_at columns, triggers and a people_tombstone table in the encrypted database; Clear data also clears tombstones so a wipe is never sent as a deletion."
+    },
+    "network": {
+      "status": "ok",
+      "note": "Only the Drive transport touches the network, to the private appDataFolder with the narrow drive.appdata scope; it runs only when connected and automatic sync is on or the user taps Sync now. No record content or tokens are logged."
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "WorkManager is already used for reminders; automatic sync is off by default and Wi-Fi only is on by default."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "The engine and transport log no record content, file text or tokens."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "feature:sync adds androidx.work (already in the catalog and used by the app)."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-SYNC-1",
+        "title": "Drive sync engine",
+        "source": "docs/product_requirements/sync/REQ-SYNC-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-SYNC-1 / R1-R3 push and pull",
+        "scenario": "A second phone receives expenses and people data; a repeat sync changes nothing",
+        "verifies": "Records, loans, settlements and answers reach the other phone; a second run sends nothing.",
+        "tests": [
+          "SqlDelightSyncDataRepositoryTest: two-phone round trip",
+          "SqlDelightSyncDataRepositoryTest: repeat sync is a no-op",
+          "SyncEngineTest.repeatSync_uploadsNothing",
+          "SyncEngineTest.changedFile_isTheOnlyUpload"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R3 first sync",
+        "scenario": "First sync keeps both sets and writes format.json last",
+        "verifies": "Both phones' data is kept; format.json is uploaded after the data files.",
+        "tests": [
+          "SqlDelightSyncDataRepositoryTest: first sync keeps both sets",
+          "SyncEngineTest.firstSync_uploadsFilesThenFormatJson",
+          "SyncEngineTest.versionOneRemote_isUpgradedLast"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R4 conflicts and deletions",
+        "scenario": "Newest change wins; deletions carry over and respect newer edits",
+        "verifies": "Newest updated_at wins, Drive wins ties, a deletion newer than an edit removes it and an edit newer than a deletion keeps it.",
+        "tests": [
+          "SyncMergerTest",
+          "SqlDelightSyncDataRepositoryTest: newer edit wins",
+          "SqlDelightSyncDataRepositoryTest: delete propagates and stays deleted",
+          "SqlDelightSyncDataRepositoryTest: edit newer than deletion keeps the record",
+          "SqlDelightSyncDataRepositoryTest: clear leaves no tombstones"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R1 format",
+        "scenario": "Older format-2 readers import the synced files",
+        "verifies": "The updated_at column and deletions.csv do not stop the importer.",
+        "tests": [
+          "SyncFormatCompatibilityTest"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R6, R8 failures",
+        "scenario": "Newer format, unreadable copy and transport failures",
+        "verifies": "A newer or unreadable Drive copy changes nothing; offline, expired sign-in and Drive errors map to their reasons and keep the last success.",
+        "tests": [
+          "SyncEngineTest.newerRemoteVersion_failsWithoutChanges",
+          "SyncEngineTest.unreadableFormat_failsWithoutChanges",
+          "SyncEngineTest.transportFailures_mapToKinds",
+          "SyncControllerTest.failedSync_keepsLastSuccessAndShowsReason"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R9 states",
+        "scenario": "The sync screen never flashes Not connected or Never synced while syncing",
+        "verifies": "Every emitted state from tap to result stays Connected with the last result kept.",
+        "tests": [
+          "SyncControllerTest.syncNow_neverShowsNotConnectedOrLoadingBetween"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R13 automatic sync",
+        "scenario": "Disconnect turns automatic sync off and forgets the result",
+        "verifies": "Auto and Wi-Fi switches reach the scheduler; disconnect cancels work and resets status.",
+        "tests": [
+          "SyncControllerTest.disconnect_turnsAutoOffAndResets"
+        ],
+        "status": "pass",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R13 scheduler",
+        "scenario": "WorkManager scheduling and the hourly app-open check",
+        "verifies": "Not covered by a unit test; needs a device.",
+        "tests": [
+          "manual: device check"
+        ],
+        "status": "gap",
+        "requirement": "REQ-SYNC-1"
+      },
+      {
+        "id": "REQ-SYNC-1 / R11 real Drive",
+        "scenario": "Real Google sign-in and a two-phone Drive round trip",
+        "verifies": "Needs a real OAuth client and Drive account.",
+        "tests": [
+          "manual: device check"
+        ],
+        "status": "not-run",
+        "requirement": "REQ-SYNC-1"
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {
+      "critical": true,
+      "review": "Starts the auto-sync coordinator at app start."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_auto_on.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_connected.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_first_merge.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_idle.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_newer_version.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_not_connected.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_paused_offline.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_reconnect.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_syncing.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_unreadable.png": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/SyncDataRepository.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncMergerTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/KeyValueSyncStatusRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PeopleCsv.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "Export/import code moved to top-level helpers; export output must stay byte-identical."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "Applies remote rows and deletions to local data; check idempotence and that unknown tombstones are adopted safely."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {
+      "critical": true,
+      "review": "The merge rule decides which copy of money data survives; check ties, deletions against edits and id columns."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {
+      "critical": true,
+      "review": "Triggers stamp updated_at and write tombstones; check every write path and the trigger recursion guard.",
+      "concerns": [
+        "updated_at is stamped by triggers, so a clock set backwards on a phone can lose to older edits; the requirement accepts newest-clock-wins."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/PeopleTombstone.sq": {
+      "critical": true,
+      "review": "New table for people deletions."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/PersonAlias.sq": {
+      "critical": true,
+      "review": "Adds updated_at with the composite key."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {
+      "critical": true,
+      "review": "Adds updated_at and stamp triggers."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {
+      "critical": true,
+      "review": "Same trigger scheme as Debt.sq."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {
+      "critical": true,
+      "review": "Change token and stamp queries."
+    },
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/DebtMapperTest.kt": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/product/REQ-PRD-2.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+    "docs/product_requirements/sync/index.md": {},
+    "docs/technical_designs/sync/TD-SYNC-1.md": {},
+    "docs/technical_designs/sync/index.md": {},
+    "docs/user_stories/sync/US-SYNC-2.md": {},
+    "docs/user_stories/sync/US-SYNC-3.md": {},
+    "docs/user_stories/sync/US-SYNC-4.md": {},
+    "docs/user_stories/sync/US-SYNC-5.md": {},
+    "docs/user_stories/sync/US-SYNC-7.md": {},
+    "docs/user_stories/sync/user-stories.md": {},
+    "feature/sync/build.gradle.kts": {
+      "critical": true,
+      "review": "Adds the WorkManager dependency."
+    },
+    "feature/sync/detekt-baseline-AndroidDebug.xml": {},
+    "feature/sync/detekt-baseline-AndroidRelease.xml": {},
+    "feature/sync/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/sync/detekt-baseline-MetadataMain.xml": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {
+      "critical": true,
+      "review": "Network transport: scope, status mapping and no content logged."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/WorkManagerAutoSync.kt": {
+      "critical": true,
+      "review": "Background work constraints, debounce and unique work.",
+      "concerns": [
+        "No unit or device test covers the scheduling; listed as a gap in the tests tab."
+      ]
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/MoreSyncScreen.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},
+    "feature/sync/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/DriveRemoteDataSource.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncController.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
+      "critical": true,
+      "review": "Order of pull, merge, upload and format.json, and the version gate.",
+      "concerns": [
+        "A failed download of format.json is reported as an unreadable copy rather than offline."
+      ]
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUiState.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncControllerTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {}
+  },
+  "impact": [
+    "Closes REQ-PRD-2 R2 (people data now reaches Drive); the older monthly sync tables and payload database stay in place, unused by the engine, for a later cleanup.",
+    "Synced CSV files gain a trailing updated_at column and a deletions.csv; older format-2 readers ignore them (fixture test)."
+  ],
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_auto_on.png": {
+      "description": "Automatic sync on with Wi-Fi only and the last result",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_connected.png": {
+      "description": "Replaced by the idle and syncing states",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_first_merge.png": {
+      "description": "First sync result notes both sets were kept",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_idle.png": {
+      "description": "Connected with Sync now and the automatic switch off",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_newer_version.png": {
+      "description": "Banner: Drive copy is from a newer app version",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_not_connected.png": {
+      "description": "Connect screen restyled with the new top bar and button",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_paused_offline.png": {
+      "description": "Sync paused banner with Try again when offline",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_reconnect.png": {
+      "description": "Reconnect banner when sign-in expired",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_syncing.png": {
+      "description": "Sync now disabled with progress while syncing",
+      "screen": "More \u2192 Google Drive Sync"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_unreadable.png": {
+      "description": "Banner: the Drive copy could not be read",
+      "screen": "More \u2192 Google Drive Sync"
+    }
+  }
+}
