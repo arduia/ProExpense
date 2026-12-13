@@ -132,7 +132,7 @@ understands it at a glance. Rules:
   cases and required verification are described in full in the requirement document, not repeated here.
 - **Concise:** one sentence per bullet, short tables, at most two screens per image row; a section with
   nothing to say is dropped.
-- **Order:** what and why; key points; options (with the recommendation and cost per option); how it
+- **Order:** description; key points; options (with the recommendation and cost per option); how it
   moves (back stack, states, what must never flash); what it touches; other things to know (privacy and
   security, risks, how it is checked, assumptions); open questions; the decision (approve and pick an
   option, or request changes) with the next stages in one line. The PR review report keeps the full

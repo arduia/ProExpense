@@ -4,11 +4,11 @@
 detail lives in the requirement document, linked once in section 2. Keep every line short enough to
 read at a glance; a section with nothing to say is dropped, not filled.*
 
-## 1. What and why
+## 1. Description
 
-- **What:** <one short sentence: what the user can now do>
-- **Why:** <one short sentence: what it fixes or gives them>
-- **Not included:** <a few words, or drop the line>
+<Two short sentences: what the user can now do, and why it matters to them.>
+
+**Not included:** <a few words, or drop the line>
 
 ## 2. Key points
 
