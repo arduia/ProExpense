@@ -6,13 +6,16 @@ import java.io.File
 
 // REQ-PRD-1 -> REQ-PRD-3 R1 / US-PPL-5: the Friends area never says "People" or "Person" in any shipped language.
 class FriendsWordingTest {
-    private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "settings.gradle.kts").exists() }
+    private val root =
+        generateSequence(File("").absoluteFile) { it.parentFile }
+            .first { File(it, "settings.gradle.kts").exists() }
 
     private fun values(
         module: String,
         locale: String,
     ): Map<String, String> {
-        val file = File(root, "$module/src/${if (module == "app") "main" else "androidMain"}/res/values$locale/strings.xml")
+        val source = if (module == "app") "main" else "androidMain"
+        val file = File(root, "$module/src/$source/res/values$locale/strings.xml")
         if (!file.exists()) return emptyMap()
         val text = file.readText()
         return Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
@@ -32,7 +35,9 @@ class FriendsWordingTest {
         val areaKeys = Regex("^(people_|debt_person_|friends_|friend_)")
         forbidden.forEach { (locale, word) ->
             val offenders =
-                values("feature/debt", locale).filterKeys { areaKeys.containsMatchIn(it) }.filterValues { word.containsMatchIn(it) }
+                values("feature/debt", locale)
+                    .filterKeys { areaKeys.containsMatchIn(it) }
+                    .filterValues { word.containsMatchIn(it) }
             assertTrue("feature/debt$locale still says the old word: ${offenders.keys}", offenders.isEmpty())
         }
     }

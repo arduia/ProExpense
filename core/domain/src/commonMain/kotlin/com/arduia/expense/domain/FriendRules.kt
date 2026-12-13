@@ -10,6 +10,7 @@ object FriendRules {
     const val NOTE_MAX = 200
     private val phoneChars = Regex("^[0-9 +\\-()]+$")
 
+    @Suppress("LongParameterList")
     fun validate(
         id: String?,
         name: String,
@@ -27,7 +28,9 @@ object FriendRules {
             others.any { it.id != id && it.key == key } -> errors[FriendField.NAME] = FriendError.NAME_TAKEN
         }
         val p = phone?.trim().orEmpty()
-        if (p.isNotEmpty() && (p.length > PHONE_MAX || !phoneChars.matches(p))) errors[FriendField.PHONE] = FriendError.PHONE_INVALID
+        if (p.isNotEmpty() && (p.length > PHONE_MAX || !phoneChars.matches(p))) {
+            errors[FriendField.PHONE] = FriendError.PHONE_INVALID
+        }
         val e = email?.trim().orEmpty()
         if (e.isNotEmpty() && !isEmail(e)) errors[FriendField.EMAIL] = FriendError.EMAIL_INVALID
         if ((note?.trim()?.length ?: 0) > NOTE_MAX) errors[FriendField.NOTE] = FriendError.NOTE_TOO_LONG
@@ -35,12 +38,11 @@ object FriendRules {
     }
 
     private fun isEmail(text: String): Boolean {
-        if (text.length > EMAIL_MAX || text.any { it.isWhitespace() }) return false
         val at = text.indexOf('@')
-        if (at <= 0 || at != text.lastIndexOf('@')) return false
         val domain = text.substring(at + 1)
         val dot = domain.lastIndexOf('.')
-        return dot > 0 && dot < domain.length - 1
+        val shapeOk = at > 0 && at == text.lastIndexOf('@') && dot > 0 && dot < domain.length - 1
+        return shapeOk && text.length <= EMAIL_MAX && text.none { it.isWhitespace() }
     }
 
     /** A friend can be deleted only when nothing refers to them (R6). */
