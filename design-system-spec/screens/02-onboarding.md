@@ -1,35 +1,29 @@
 # 02 · Onboarding
 
 **Flow:** First launch  
-**Purpose:** Five swipeable slides introducing MVP features. First launch only.
+**Purpose:** Six swipeable slides introducing the app's main features. First launch only.
 
 ---
 
 ## States
 
-### 1 · Welcome
+Six slides (REQ-ONB-1 A1). Images are promoted into `design-system-spec/screenshots/screens/` at the end of the pipeline's design detail stage; until then the pipeline review shows them.
 
-![1 · Welcome](../screenshots/screens/onb-1.png)
+| # | Slide | Title | Body |
+|---|-------|-------|------|
+| 1 | Welcome | Welcome | Your personal finance notebook. |
+| 2 | Quick Log | Quick Log | Log expenses in seconds — amount, category, done. |
+| 3 | Money with friends | Money with friends | One balance per person across splits and loans — then settle up. |
+| 4 | Event Budget | Event Budget | Plan and track any event budget — trips, weddings, parties. |
+| 5 | Reports | Reports | See where the month went. |
+| 6 | Journal | Journal | Review your spending like a diary, day by day. |
 
-### 2 · Quick Log
-
-![2 · Quick Log](../screenshots/screens/onb-2.png)
-
-### 3 · Shared Costs
-
-![3 · Shared Costs](../screenshots/screens/onb-3.png)
-
-### 4 · Event Budget
-
-![4 · Event Budget](../screenshots/screens/onb-4.png)
-
-### 5 · Journal
-
-![5 · Journal](../screenshots/screens/onb-5.png)
+Illustration style: white `card` surfaces with a soft shadow (1dp `line` border in dark) on a `primaryTint` circle, blue accents and one gold accent; same size and position on every slide.
 
 ## Behavior & interactions
 
 - Horizontally swipeable; the page-dot indicator tracks position (active dot widens to 22dp).
+- Slide content scrolls and titles wrap when text is large or the window is short (REQ-ONB-1 C11).
 - Skip (top-right) is present on every slide except the last; it jumps straight to Profile Setup → Home.
 - “Get started” CTA is bottom-anchored and present on EVERY slide — an eager user can start from anywhere.
 - Back appears from slide 2 onward; Next is hidden on the last slide.
@@ -40,7 +34,7 @@
 | Component | Role | Compose / M3 |
 |---|---|---|
 | Soft-illustrated hero | One pastel illustration per slide | `Image` |
-| Page indicator | 5 dots, active widens | `custom Row + animateDpAsState` |
+| Page indicator | 6 dots, active widens | `custom Row + animateDpAsState` |
 | Button (primary, lg, fullWidth) | “Get started” CTA | `Button` |
 | Text button | Skip / Back / Next | `TextButton` |
 

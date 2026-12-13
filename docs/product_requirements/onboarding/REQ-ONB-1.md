@@ -1,7 +1,7 @@
 # REQ-ONB-1 — Splash, intro and one-step profile setup
 
 > **Service:** `app` (first launch) · **Screens:** 01 Splash · 02 Onboarding (Welcome, Quick Log) · 02P Profile Setup · **Priority:** 🔴 Must
-> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, 📝 Proposed):** intro slides show the features added since the first intro (R10–R12)
+> **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Approved — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Builds on:** US-ONB-1…5
 
 ## Summary
@@ -70,7 +70,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 
 ## Open questions
 
-- **A1-Q1 Slide set.** Settled by the requester (2026-12-13): six slides, each feature separate (option A); approval still pending.
+- **A1-Q1 Slide set.** Settled and approved by the requester (2026-12-13): six slides, each feature separate.
 - **A1-Q2 Shared Costs.** Proposed: the People slide replaces it; the split flow stays reachable from People and Add expense.
 
 - **Q1 Splash progress.** The canvas has a short static accent line at the bottom, not a progress bar. Proposed: it is decoration; animate only when reduce-motion is off.
