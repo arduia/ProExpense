@@ -9,7 +9,6 @@ import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
-import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.feature.auth.DisablePinUseCase
 import com.arduia.expense.feature.auth.PinAuthRepository
@@ -59,7 +58,7 @@ class MoreFlowBackTest {
             single { DisablePinUseCase(get()) }
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
-            single<SyncAccountRepository> { FakeSyncAccountRepository() }
+            single { fakeSyncController() }
             single {
                 NotificationsController(
                     store =

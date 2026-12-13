@@ -44,7 +44,13 @@ class SyncMergerTest {
         val local = SyncTable("id,value,updated_at", mapOf("a" to SyncRow("a", 5, "\"a\",\"local\",\"5\"")))
         val remote = SyncTable("id,value,updated_at", mapOf("a" to SyncRow("a", 5, "\"a\",\"remote\",\"5\"")))
         val out = merge(local, remote)
-        assertEquals("\"a\",\"remote\",\"5\"", out.applyRows.getValue(SyncFiles.DEBTS).single().line)
+        assertEquals(
+            "\"a\",\"remote\",\"5\"",
+            out.applyRows
+                .getValue(SyncFiles.DEBTS)
+                .single()
+                .line,
+        )
     }
 
     @Test

@@ -67,5 +67,7 @@ class ExpenseApplication :
             )
         }
         appScope.launch { get<ProExpenseStorage>().seedDefaultCategories() }
+        get<com.arduia.expense.feature.sync.AutoSyncCoordinator>().start()
+        appScope.launch { get<com.arduia.expense.feature.sync.AutoSyncCoordinator>().onAppOpen() }
     }
 }

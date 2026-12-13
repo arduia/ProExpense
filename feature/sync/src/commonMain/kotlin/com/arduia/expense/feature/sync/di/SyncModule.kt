@@ -1,14 +1,14 @@
 package com.arduia.expense.feature.sync.di
 
+import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.ConnectDriveAccountUseCase
 import com.arduia.expense.feature.sync.DisconnectDriveAccountUseCase
-import com.arduia.expense.feature.sync.AutoSyncCoordinator
 import com.arduia.expense.feature.sync.SyncController
 import com.arduia.expense.feature.sync.SyncEngine
+import com.arduia.expense.shared.currentEpochMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.arduia.expense.shared.currentEpochMillis
 import org.koin.dsl.module
 
 /** [com.arduia.expense.feature.sync.DriveAuthManager] and [com.arduia.expense.feature.sync.DriveRemoteDataSource]

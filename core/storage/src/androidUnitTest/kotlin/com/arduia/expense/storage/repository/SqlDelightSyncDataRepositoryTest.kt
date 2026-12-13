@@ -98,7 +98,14 @@ class SqlDelightSyncDataRepositoryTest {
 
             assertEquals(4, report.received)
             assertEquals("lunch", (b.records.getById(RecordId("e1")) as Result.Success).data?.note)
-            assertEquals(3_000L, (b.debts.getById(DebtId("d1")) as Result.Success).data?.money?.amount?.valueInCents)
+            assertEquals(
+                3_000L,
+                (b.debts.getById(DebtId("d1")) as Result.Success)
+                    .data
+                    ?.money
+                    ?.amount
+                    ?.valueInCents,
+            )
             assertEquals(1, (b.settlements.getAll() as Result.Success).data.size)
             assertEquals(true, (b.aliases.getAll() as Result.Success).data.single().isSamePerson)
         }
@@ -139,8 +146,22 @@ class SqlDelightSyncDataRepositoryTest {
             b.syncWith(drive)
             a.syncWith(drive)
 
-            assertEquals(5_000L, (a.debts.getById(DebtId("d1")) as Result.Success).data?.money?.amount?.valueInCents)
-            assertEquals(5_000L, (b.debts.getById(DebtId("d1")) as Result.Success).data?.money?.amount?.valueInCents)
+            assertEquals(
+                5_000L,
+                (a.debts.getById(DebtId("d1")) as Result.Success)
+                    .data
+                    ?.money
+                    ?.amount
+                    ?.valueInCents,
+            )
+            assertEquals(
+                5_000L,
+                (b.debts.getById(DebtId("d1")) as Result.Success)
+                    .data
+                    ?.money
+                    ?.amount
+                    ?.valueInCents,
+            )
         }
 
     @Test
@@ -198,7 +219,14 @@ class SqlDelightSyncDataRepositoryTest {
             b.syncWith(drive)
             a.syncWith(drive)
 
-            assertEquals(9_000L, (a.debts.getById(DebtId("d1")) as Result.Success).data?.money?.amount?.valueInCents)
+            assertEquals(
+                9_000L,
+                (a.debts.getById(DebtId("d1")) as Result.Success)
+                    .data
+                    ?.money
+                    ?.amount
+                    ?.valueInCents,
+            )
         }
 
     @Test
@@ -226,7 +254,12 @@ class SqlDelightSyncDataRepositoryTest {
             a.debts.delete(DebtId("d1"))
             a.db.peopleTombstoneQueries.deleteAllPeopleTombstones()
 
-            assertTrue(a.db.peopleTombstoneQueries.selectPeopleTombstones().executeAsList().isEmpty())
+            assertTrue(
+                a.db.peopleTombstoneQueries
+                    .selectPeopleTombstones()
+                    .executeAsList()
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -240,6 +273,13 @@ class SqlDelightSyncDataRepositoryTest {
             val report = (a.sync.mergeRemote(oldCopy) as Result.Success).data
 
             assertEquals(0, report.received)
-            assertEquals(7_000L, (a.debts.getById(DebtId("d1")) as Result.Success).data?.money?.amount?.valueInCents)
+            assertEquals(
+                7_000L,
+                (a.debts.getById(DebtId("d1")) as Result.Success)
+                    .data
+                    ?.money
+                    ?.amount
+                    ?.valueInCents,
+            )
         }
 }

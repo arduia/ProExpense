@@ -368,8 +368,8 @@ class SqlDelightImportExportRepository(
 }
 
 internal fun expensesToCsv(
-records: List<FinanceRecord>,
-stamps: Map<String, Long>? = null,
+    records: List<FinanceRecord>,
+    stamps: Map<String, Long>? = null,
 ): String {
     val header =
         "id,money_cents,money_code,category_id,type,note,recorded_at," +

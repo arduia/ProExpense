@@ -36,6 +36,7 @@ import com.arduia.expense.storage.repository.AppMetaProfileRepository
 import com.arduia.expense.storage.repository.AppMetaSecurityStateReader
 import com.arduia.expense.storage.repository.AppMetaSyncRepository
 import com.arduia.expense.storage.repository.AppMetaThemeRepository
+import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
 import com.arduia.expense.storage.repository.SqlDelightDebtRepository
@@ -48,7 +49,6 @@ import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncDataRepository
 import com.arduia.expense.storage.repository.SqlDelightSyncStateRepository
-import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

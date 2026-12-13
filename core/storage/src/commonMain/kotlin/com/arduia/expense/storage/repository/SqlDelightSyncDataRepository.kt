@@ -39,7 +39,11 @@ class SqlDelightSyncDataRepository(
         withContext(dispatcher) { catchingResult { localTables().mapValues { it.value.render() } + deletionsFile() } }
 
     override fun observeChangeToken(): Flow<Long> =
-        sync.selectChangeToken().asFlow().mapToOne(dispatcher).map { it }
+        sync
+            .selectChangeToken()
+            .asFlow()
+            .mapToOne(dispatcher)
+            .map { it }
 
     override suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport> =
         withContext(dispatcher) {

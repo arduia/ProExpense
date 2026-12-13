@@ -24,8 +24,7 @@ internal class FakeDrive : DriveRemoteDataSource {
     var listError: Result.Error? = null
     var uploadError: Result.Error? = null
 
-    override suspend fun listFiles(): Result<List<RemoteFile>> =
-        listError ?: Result.Success(files.keys.map { RemoteFile("id-$it", it) })
+    override suspend fun listFiles(): Result<List<RemoteFile>> = listError ?: Result.Success(files.keys.map { RemoteFile("id-$it", it) })
 
     override suspend fun download(fileId: String): Result<ByteArray> =
         Result.Success(files.getValue(fileId.removePrefix("id-")).encodeToByteArray())
@@ -97,7 +96,8 @@ internal class FakeAccount : SyncAccountRepository {
     var lastSync: Long? = null
     var connected = true
 
-    override suspend fun getState(): Result<SyncAccountState> = Result.Success(SyncAccountState(connected, if (connected) "a@b.c" else null, lastSync))
+    override suspend fun getState(): Result<SyncAccountState> =
+        Result.Success(SyncAccountState(connected, if (connected) "a@b.c" else null, lastSync))
 
     override suspend fun setConnected(accountEmail: String): Result<Unit> = Result.Success(Unit)
 

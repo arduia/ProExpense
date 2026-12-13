@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +31,6 @@ import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.CurrencyCode
@@ -140,7 +140,8 @@ fun MoreFlow(
     val disablePin: DisablePinUseCase = koinInject()
     val budgetRepository: BudgetRepository = koinInject()
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
-    val syncAccountRepository: SyncAccountRepository = koinInject()
+    val syncController: com.arduia.expense.feature.sync.SyncController = koinInject()
+    val syncState by syncController.state.collectAsState()
     val notificationsController: NotificationsController = koinInject()
     val remindersController: RemindersController = koinInject()
     val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
@@ -172,7 +173,9 @@ fun MoreFlow(
     var themeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
     var languageTag by remember { mutableStateOf(AppLanguage.DEFAULT.tag) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
-    var syncRowValue by remember { mutableStateOf("Not connected") }
+    val syncRowValue =
+        com.arduia.expense.feature.sync.ui
+            .syncRowSummary(syncState)
     // Mirrors the stored choice synchronously: setEnabled persists in a coroutine that can land after ON_RESUME.
     var notificationsStored by remember { mutableStateOf(notificationsController.isEnabled()) }
 
@@ -294,17 +297,6 @@ fun MoreFlow(
         // Load language
         when (val result = localeRepository.getLanguageTag()) {
             is Result.Success -> if (result.data.isNotBlank()) languageTag = result.data
-            is Result.Error -> Unit
-        }
-        // Load Google Drive sync connection state (opt-in, off by default)
-        when (val result = syncAccountRepository.getState()) {
-            is Result.Success ->
-                syncRowValue =
-                    if (result.data.isConnected) {
-                        "Connected as ${result.data.connectedAccountEmail}"
-                    } else {
-                        "Not connected"
-                    }
             is Result.Error -> Unit
         }
         // Load app version
@@ -567,21 +559,7 @@ fun MoreFlow(
                 MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
                     features.sync.ConnectFlow(
-                        onBack = {
-                            step = MoreStep.Hub
-                            scope.launch {
-                                when (val result = syncAccountRepository.getState()) {
-                                    is Result.Success ->
-                                        syncRowValue =
-                                            if (result.data.isConnected) {
-                                                "Connected as ${result.data.connectedAccountEmail}"
-                                            } else {
-                                                "Not connected"
-                                            }
-                                    is Result.Error -> Unit
-                                }
-                            }
-                        },
+                        onBack = { step = MoreStep.Hub },
                     )
                 MoreStep.Reports ->
                     features.reports.ReportsFlow(
