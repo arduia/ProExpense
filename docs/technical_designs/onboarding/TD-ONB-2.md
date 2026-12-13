@@ -1,7 +1,7 @@
 # TD-ONB-2 — Language and theme control in the first-launch intro
 
 > **Service:** `app` (first launch, `feature:onboarding`, `shared` design) · **Requirements:** REQ-ONB-1 A2 (R16–R24, C12–C20) · **Screens:** 02 Onboarding
-> **Status:** 📝 Proposed (stage 3, awaiting approval)
+> **Status:** ✅ Implemented (stage 3 approved by the requester)
 
 ## Scope
 
@@ -171,3 +171,11 @@ Mockups are drawn from `design-system-spec/tokens.md` and the Pro Expense compon
 
 - **Q1 Profile screen control.** Proposed: none (intro only).
 - **Q2 Native-language review** of the Thai and Burmese strings. Proposed: machine drafts, flagged at the manual audit.
+
+## As built
+
+- The pill and card are `ProChoicePill` and `ProAnchoredCard` in `shared`; the intro control composes them with the existing `SegmentedToggle` for the theme (text, not the icon tiles in the mockup).
+- The language list is a scrolling column with `verticalFadingEdge`, not a lazy list.
+- The card's open state lives in `OnboardingScreenContent` so the slide's back handler is off while the card is open.
+- Save helpers sit in `app/.../ui/onboarding/IntroChoicePersistence.kt`; a language pick saves first, then restarts the screen.
+- Not proven: the card at 200 % text (popup windows ignore the test font scale). Thai and Burmese strings are machine drafts awaiting native review.
