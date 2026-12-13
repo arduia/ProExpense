@@ -14,15 +14,6 @@ insertTombstone:
 INSERT OR REPLACE INTO finance_record_tombstone(id, year_month, deleted_at, dirty)
 VALUES (?, ?, ?, 1);
 
-selectTombstonesByMonth:
-SELECT * FROM finance_record_tombstone WHERE year_month = :yearMonth;
-
-selectDirtyTombstoneMonths:
-SELECT DISTINCT year_month FROM finance_record_tombstone WHERE dirty = 1;
-
-markTombstonesSyncedForMonth:
-UPDATE finance_record_tombstone SET dirty = 0 WHERE year_month = :yearMonth;
-
 -- Applying a remote tombstone (pull) — same shape, dirty = 0 since it came from the remote copy.
 applyRemoteTombstone:
 INSERT OR REPLACE INTO finance_record_tombstone(id, year_month, deleted_at, dirty)

@@ -333,7 +333,7 @@ Since the product targets a global audience, multi-currency support is a core re
 - **FinanceRecord** → reserves a nullable `walletId` for future multi-wallet support (see
   [US-LOG-8](user_stories/logging/US-LOG-8.md)); no wallet entity or UI yet
 - **FinanceRecord** → gains `dirty`/`last_synced_at` columns and a companion
-  `finance_record_tombstone` / `finance_record_month_sync` table for Drive sync bookkeeping (see
+  `finance_record_tombstone` table for Drive sync bookkeeping (the earlier `finance_record_month_sync` table was removed; see
   [US-SYNC-3](user_stories/sync/US-SYNC-3.md)); none of this is exposed on the shared domain model
 
 ---

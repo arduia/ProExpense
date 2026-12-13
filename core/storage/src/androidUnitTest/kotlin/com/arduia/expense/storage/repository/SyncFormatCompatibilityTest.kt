@@ -26,7 +26,6 @@ class SyncFormatCompatibilityTest {
                     queries = db.financeRecordQueries,
                     eventQueries = db.eventQueries,
                     tombstoneQueries = db.financeRecordTombstoneQueries,
-                    monthSyncQueries = db.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)
@@ -67,7 +66,6 @@ class SyncFormatCompatibilityTest {
                     queries = target.financeRecordQueries,
                     eventQueries = target.eventQueries,
                     tombstoneQueries = target.financeRecordTombstoneQueries,
-                    monthSyncQueries = target.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val importer =

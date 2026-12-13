@@ -51,7 +51,7 @@ iosApp/                      SwiftUI shell (future)
 | Shared Costs | `:feature:sharedcost` | `SharedCostRepository`, `SettlementSummary` |
 | Auth Setup (PIN) | `:feature:auth` | `PinAuthRepository` |
 | Secure Import & Export | `:feature:importexport` | `ImportExportRepository`, `ExportFormat` |
-| Google Drive Cloud Sync (opt-in) | `:feature:sync` | `SyncStateRepository`, `SyncAccountRepository`, `DriveRemoteDataSource` |
+| Google Drive Cloud Sync (opt-in) | `:feature:sync` | `SyncDataRepository`, `SyncAccountRepository`, `DriveRemoteDataSource` |
 | Push notifications (opt-in) | `:feature:notifications` | `NotificationsController`, `NotificationSettingsStore`, `PushRegistration`, `IncomingMessagePolicy` |
 | Local Storage / Offline | `:core:storage` | `LocalDataStore` |
 

@@ -31,7 +31,6 @@ private class Phone {
             queries = db.financeRecordQueries,
             eventQueries = db.eventQueries,
             tombstoneQueries = db.financeRecordTombstoneQueries,
-            monthSyncQueries = db.financeRecordMonthSyncQueries,
             dispatcher = Dispatchers.Unconfined,
         )
     val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)

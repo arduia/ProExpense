@@ -45,6 +45,8 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | R11 | Sync shall work behind the PIN lock (never draws above it), and all synced data is also in export and import. Disconnect keeps local and Drive data (US-SYNC-6). |
 | R12 | The sync screen and More row shall name what syncs ("Expenses and income", "People") and no longer claim less or more than R1. The Drive copy's privacy note is shown on connect: stored in the user's private app folder, readable by Google as any Drive file, not encrypted by the app. |
 | R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour. An automatic sync that fails shows "Sync paused" with the reason, retries only on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. |
+| R14 | The superseded monthly-file sync shall be removed: its repository contract and implementation, the per-month bookkeeping table and queries, the monthly payload database and its file format code. Nothing in the app shall read or write them. The record-level `dirty` / `last_synced_at` columns stay for now (stage 1 option B). |
+| R15 | Removing them shall change nothing the user can see or any file Export, Import or sync reads or writes: sync, export, import, backup and the sync screen behave as before. |
 
 ## Cases
 
@@ -68,6 +70,8 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 | C17 | Automatic sync fails offline | "Sync paused", no notification, next change or app open retries | R9, R13 |
 | C18 | Switch turned off while a sync is waiting | Waiting sync cancelled; none runs | R13 |
 | C14 | Records from before R5 on both phones | Treated as oldest; Drive wins ties; no record lost | R3, R5 |
+| C19 | The app builds, all tests pass and the iOS klibs compile with the monthly sync code, tables, queries and columns removed | No reference to the removed code, table, queries or payload database remains in code, schema, docs or tests; a search for their names finds none | R14 |
+| C20 | A backup made before the removal is imported, and a sync round trip runs after it | Same records and result as before the removal; the file set and `format.json` are unchanged | R15 |
 
 ## Non-functional constraints
 
@@ -78,6 +82,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing s
 - Money: amounts stay integer ×100; merge never changes an amount except by taking a whole record.
 
 ## Required verification
+- Removal (R14, R15): full build, iOS klib compile and `verifyAll` pass; a search for the removed names (`SyncStateRepository`, `SyncPayloadDatabase`, `finance_record_month_sync`) finds none outside history; the export/import and sync round-trip tests pass unchanged (C19, C20).
 
 - Unit tests for R1–R6 and R9 (merge, tombstones, version gate, failure paths) against a fake Drive; two-phone round trip test (C1–C5, C14).
 - Storage migration test for R5 (schema edited in place pre-launch; confirm no released install).

@@ -27,7 +27,6 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
             queries = database.financeRecordQueries,
             eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
-            monthSyncQueries = database.financeRecordMonthSyncQueries,
             dispatcher = Dispatchers.Unconfined,
         )
     val eventRepository = SqlDelightEventRepository(database.eventQueries, Dispatchers.Unconfined)
@@ -66,7 +65,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             financeRecordRepository.upsert(
@@ -141,7 +139,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val splits = SqlDelightSharedCostRepository(database.sharedCostQueries, financeRecordRepository, Dispatchers.Unconfined)
@@ -203,7 +200,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val repo = importExportRepo(database)
@@ -242,7 +238,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val repo = importExportRepo(database)
@@ -268,7 +263,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val repo = importExportRepo(database)
@@ -295,7 +289,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val repo = importExportRepo(database)
@@ -340,7 +333,6 @@ class SqlDelightImportExportRepositoryTest {
                     queries = database.financeRecordQueries,
                     eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
-                    monthSyncQueries = database.financeRecordMonthSyncQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val repo = importExportRepo(database)

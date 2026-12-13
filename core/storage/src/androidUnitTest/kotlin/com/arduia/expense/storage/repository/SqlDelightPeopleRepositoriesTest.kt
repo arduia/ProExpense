@@ -26,7 +26,6 @@ class SqlDelightPeopleRepositoriesTest {
             queries = db.financeRecordQueries,
             eventQueries = db.eventQueries,
             tombstoneQueries = db.financeRecordTombstoneQueries,
-            monthSyncQueries = db.financeRecordMonthSyncQueries,
             integrityVerifier =
                 com.arduia.expense.domain
                     .RecordIntegrityVerifier(),
@@ -122,7 +121,6 @@ class PeopleDataRoundTripTest {
                 queries = db.financeRecordQueries,
                 eventQueries = db.eventQueries,
                 tombstoneQueries = db.financeRecordTombstoneQueries,
-                monthSyncQueries = db.financeRecordMonthSyncQueries,
                 dispatcher = d,
             )
         val debts = SqlDelightDebtRepository(db.debtQueries, records, d)

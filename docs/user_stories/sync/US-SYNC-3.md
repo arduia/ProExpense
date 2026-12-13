@@ -143,6 +143,5 @@ are never re-uploaded.
 
 ## Notes
 
-* Not implemented in Phase 1 (this branch). The local schema/columns this story depends on (`dirty`,
-  `finance_record_tombstone`, `finance_record_month_sync`) ship in Phase 1; the push logic itself
-  (`TriggerManualSyncUseCase`'s push half) is Phase 2.
+* Historical note: the monthly bookkeeping this story first described (`finance_record_month_sync`, the
+  `dirty` flag) was replaced by the per-record merge in REQ-SYNC-1 and removed (TD-SYNC-2).
