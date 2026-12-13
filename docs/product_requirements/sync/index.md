@@ -4,4 +4,4 @@
 
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
-| [REQ-SYNC-1](REQ-SYNC-1.md) | Sync engine: push and pull of expenses and people data | 🔴 Must | 📝 Proposed |
+| [REQ-SYNC-1](REQ-SYNC-1.md) | Sync engine: push and pull of expenses and people data | 🔴 Must | ✅ Approved |

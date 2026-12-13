@@ -1,14 +1,14 @@
 # REQ-SYNC-1 — Sync engine: push and pull of expenses and people data
 
 > **Service:** `feature:sync` · **Screens:** 13 More → Google Drive Sync · **Priority:** 🔴 Must
-> **Status:** 📝 Proposed · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
+> **Status:** ✅ Approved (stage 1, option B) · closes [REQ-PRD-2](../product/REQ-PRD-2.md) R2 · supersedes the monthly-payload design of US-SYNC-2…5
 
 ## Summary
 
 Connected users can keep their notebook on their own Google Drive: the app pushes local changes and
 pulls changes made on another phone, so two devices end up with the same expenses and people data.
 The Drive copy uses the same files and `format.json` version as export, so it is also a readable,
-portable backup. Nothing leaves the phone until the user connects, and syncing is the user's action.
+portable backup. Nothing leaves the phone until the user connects, and syncing starts from the user's tap, or automatically only when the user turns that switch on.
 
 ## Scope
 
@@ -18,7 +18,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 
 **Out of scope**
 - Categories, events, repeat rules, wallets and settings — reference-only in export today; owned by a later requirement.
-- Background or scheduled sync (only if the approved option adds the auto switch), end-to-end encryption of the Drive copy, sharing with other people, any server.
+- Scheduled or periodic sync (only change-triggered automatic sync is in), end-to-end encryption of the Drive copy, sharing with other people, any server.
 - Connect/disconnect — unchanged (US-SYNC-1, US-SYNC-6).
 
 ## Current behaviour
@@ -41,9 +41,10 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 | R7 | The first sync on a phone that already has data and finds a Drive copy shall merge both (R3); neither side is replaced. The result shows how many records were sent and received. |
 | R8 | A sync shall report its result on the sync screen — records sent, records received, time — and shows "Syncing…" while it runs. The last result and time stay after the screen is left. |
 | R9 | When sync fails (offline, sign-in expired, Drive error, unreadable file) the screen shall say what happened in plain words, that local records are safe, offer **Try again**, and keep the last successful time. Sign-in expired asks the user to reconnect. A failed sync never deletes or overwrites a local record, and a failed push never leaves Drive with a half-written file set (R2 order). |
-| R10 | Sync shall run only after the user has connected, only on the user's action (the approved option may add an off-by-default automatic switch), and only talks to Google Drive's `appDataFolder` with the narrow Drive scope. Tokens stay in encrypted storage; nothing in sync is logged with record content. |
+| R10 | Sync shall run only after the user has connected, on the user's tap or, when the user has turned **Sync automatically** on, after a local change; and only talks to Google Drive's `appDataFolder` with the narrow Drive scope. Tokens stay in encrypted storage; nothing in sync is logged with record content. |
 | R11 | Sync shall work behind the PIN lock (never draws above it), and all synced data is also in export and import. Disconnect keeps local and Drive data (US-SYNC-6). |
 | R12 | The sync screen and More row shall name what syncs ("Expenses and income", "People") and no longer claim less or more than R1. The Drive copy's privacy note is shown on connect: stored in the user's private app folder, readable by Google as any Drive file, not encrypted by the app. |
+| R13 | The sync screen shall offer **Sync automatically** (default off) and **Wi-Fi only** (default on, shown only while automatic is on). With automatic on, a local change to a synced record starts a sync about 30 seconds after the last change, only when connected to the allowed network; changes made meanwhile are carried by that run. It runs on app open too if the last sync is older than 1 hour. An automatic sync that fails shows "Sync paused" with the reason, retries only on the next change or app open, never notifies, and never blocks logging. Turning the switch off cancels a waiting sync. Disconnect turns it off. |
 
 ## Cases
 
@@ -62,6 +63,10 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 | C11 | Phone with existing data connects to a Drive copy | Both sets kept after merge | R7 |
 | C12 | PIN lock engages during sync | Sync finishes in background; nothing shown above the lock | R11 |
 | C13 | Not connected | No Drive call is made anywhere | R10 |
+| C15 | Automatic on, user logs 3 expenses in a minute | One sync ~30 s after the last, carrying all 3 | R13 |
+| C16 | Automatic on, Wi-Fi only on, phone on mobile data | "Waiting for Wi-Fi"; syncs when Wi-Fi returns or on tap of Sync now | R13 |
+| C17 | Automatic sync fails offline | "Sync paused", no notification, next change or app open retries | R9, R13 |
+| C18 | Switch turned off while a sync is waiting | Waiting sync cancelled; none runs | R13 |
 | C14 | Records from before R5 on both phones | Treated as oldest; Drive wins ties; no record lost | R3, R5 |
 
 ## Non-functional constraints
@@ -82,7 +87,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 ## Impact
 
 - **Screens:** 13 More → Google Drive Sync (changed), More row (subtitle states).  · **Modules:** `feature:sync`, `core:storage`, `core:data`, `core:domain`, `app`.  · **Other requirements:** REQ-PRD-2 R2 (closed), REQ-IE-1 (file format shared), US-SYNC-1…7 (updated).
-- **Design:** needed — approved option: pending.
+- **Design:** needed — approved option: B (manual plus automatic and Wi-Fi-only switches, off by default).
 - **Stage 3 (technical design):** needed — storage schema, repository contracts and a new engine.
 
 ## Assumptions & sources
@@ -91,7 +96,7 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 |------------|--------|
 | Drive copy is the export file set (not monthly SQLite payloads) | REQ-PRD-2 R2 |
 | `appDataFolder` and narrow scope stay | `DriveRemoteDataSource`, AGENTS.md product constraints |
-| Manual "Sync now" is the default trigger | US-SYNC-7; opt-in, offline-first |
+| Manual "Sync now" stays; automatic is an off-by-default switch (approved option B); 30 s debounce, 1 h app-open staleness, Wi-Fi only default on are the agent's defaults | stage 1 approval; US-SYNC-7 reversed for the opt-in switch |
 | People records need a change time and tombstones | Debt/Settlement/SharedCost schemas have none |
 | Categories/events not synced | export marks them reference-only |
 | Privacy: no app-level encryption of the Drive copy | `13-more.md` Drive note |
@@ -100,6 +105,5 @@ portable backup. Nothing leaves the phone until the user connects, and syncing i
 
 | Question | Proposed default |
 |----------|------------------|
-| Automatic sync (option B) or manual only? | Manual only (option A) |
-| Let users choose what syncs (option C)? | No — one switch of data is simpler |
+| Let users choose what syncs (option C)? | No — one set of data is simpler |
 | Encrypt the Drive copy with a password? | Not now; disclosed on connect |
