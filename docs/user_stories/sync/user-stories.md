@@ -16,12 +16,6 @@
 | [US-SYNC-6](US-SYNC-6.md) | Disconnect my Google Drive account | 🔴 Must |
 | [US-SYNC-7](US-SYNC-7.md) | Sync fails gracefully | 🟡 Should |
 
-**Scope note:** v1 syncs `finance_record` entries only (plain expense/income, no debt/event/shared-
-cost link — those features aren't synced yet, so a linked record would dangle on another device
-without its parent). Categories aren't synced; an unknown `category_id` pulled from Drive falls
-back to Uncategorized rather than crashing.
+**Scope note:** sync carries the same file set as export — expenses, loans, splits, settlements, same-person answers and deletions (`expenses.csv`, `debts.csv`, `shared_costs.csv`, `settlements.csv`, `person_aliases.csv`, `deletions.csv`, `format.json`) — through the private Drive `appDataFolder`. Categories and events are not synced yet, so an unknown `category_id` falls back to Uncategorized and an expense linked to an event may point at an event this phone lacks.
 
-**Status (2026-07):** Phase 1 (this branch) implements connect/disconnect and the local schema/
-module scaffold only — no record is actually pushed or pulled yet. Push (US-SYNC-3) and pull
-(US-SYNC-4, US-SYNC-5) are tracked as explicit follow-up phases; see the branch's implementation
-plan for the phase breakdown.
+**Status (2026-12):** REQ-SYNC-1 implements push, pull and merge (US-SYNC-2…5, US-SYNC-7) plus the opt-in "Sync automatically" and "Wi-Fi only" switches. Requirement: `docs/product_requirements/sync/REQ-SYNC-1.md`; design: `docs/technical_designs/sync/TD-SYNC-1.md`.

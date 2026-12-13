@@ -226,30 +226,7 @@ class SqlDelightImportExportRepository(
             }
         }
 
-    private fun toCsv(records: List<FinanceRecord>): String {
-        val header =
-            "id,money_cents,money_code,category_id,type,note,recorded_at," +
-                "link_type,link_id,home_money_cents,home_money_code"
-        val rows =
-            records.map { record ->
-                val (linkType, linkId) = extractLinkParts(record.link)
-
-                listOf(
-                    record.id.value,
-                    record.money.amount.valueInCents,
-                    record.money.currency.code,
-                    record.categoryId.value,
-                    record.type.name,
-                    record.note?.let { escapeQuotes(it) } ?: "",
-                    record.recordedAtEpochMillis,
-                    linkType,
-                    linkId,
-                    record.homeCurrencyMoney.amount.valueInCents,
-                    record.homeCurrencyMoney.currency.code,
-                ).joinToString(",") { "\"$it\"" }
-            }
-        return (listOf(header) + rows).joinToString("\n")
-    }
+    private fun toCsv(records: List<FinanceRecord>): String = expensesToCsv(records)
 
     private fun toJson(records: List<FinanceRecord>): String {
         val jsonRecords =
@@ -269,16 +246,6 @@ class SqlDelightImportExportRepository(
         return "[" + jsonRecords.joinToString(",") + "]"
     }
 
-    private fun extractLinkParts(link: RecordLink): Pair<String, String> {
-        // Use reflection to avoid smart cast issues with public API properties
-        return when {
-            link is RecordLink.ToEvent -> "EVENT" to link.eventId.value
-            link is RecordLink.ToDebt -> "DEBT" to link.debtId.value
-            link is RecordLink.ToSharedCost -> "SHARED_COST" to link.sharedCostId.value
-            else -> "" to ""
-        }
-    }
-
     private fun buildLinkJson(link: RecordLink): String =
         when {
             link is RecordLink.ToEvent -> """{"type":"EVENT","id":"${link.eventId.value}"}"""
@@ -287,50 +254,7 @@ class SqlDelightImportExportRepository(
             else -> """{"type":"NONE"}"""
         }
 
-    private fun parseCsv(content: String): List<FinanceRecord> {
-        // Every field is written quoted (see toCsv), so a note containing a literal newline is
-        // valid CSV — but naively splitting the whole file on "\n" breaks that one quoted record
-        // into multiple fragments. splitCsvRecords tracks quote state so only an *unquoted*
-        // newline ends a record.
-        val lines = splitCsvRecords(content)
-        if (lines.size < 2) return emptyList()
-
-        val records = mutableListOf<FinanceRecord>()
-        for (i in 1 until lines.size) {
-            val line = lines[i]
-            if (line.isBlank()) continue
-
-            val fields = parseCsvLine(line)
-            if (fields.size < 9) continue
-
-            try {
-                val link = parseLink(fields[7], fields[8])
-                val money = Money(Amount(fields[1].toLong()), CurrencyCode(fields[2]))
-                // Older exports (9 columns) predate multi-currency — home money always equals money.
-                val homeCurrencyMoney =
-                    if (fields.size >= 11 && fields[9].isNotEmpty() && fields[10].isNotEmpty()) {
-                        Money(Amount(fields[9].toLong()), CurrencyCode(fields[10]))
-                    } else {
-                        money
-                    }
-                records.add(
-                    FinanceRecord(
-                        id = RecordId(fields[0]),
-                        money = money,
-                        homeCurrencyMoney = homeCurrencyMoney,
-                        categoryId = CategoryId(fields[3]),
-                        type = RecordType.valueOf(fields[4]),
-                        note = if (fields[5].isEmpty()) null else fields[5],
-                        recordedAtEpochMillis = fields[6].toLong(),
-                        link = link,
-                    ),
-                )
-            } catch (e: Exception) {
-                // Skip malformed records
-            }
-        }
-        return records
-    }
+    private fun parseCsv(content: String): List<FinanceRecord> = parseExpensesCsv(content)
 
     private fun parseJson(content: String): List<FinanceRecord> {
         val records = mutableListOf<FinanceRecord>()
@@ -414,21 +338,100 @@ class SqlDelightImportExportRepository(
         }
     }
 
-    private fun parseLink(
-        linkType: String,
-        linkId: String,
-    ): RecordLink =
-        when {
-            linkType == "EVENT" && linkId.isNotEmpty() -> RecordLink.ToEvent(EventId(linkId))
-            linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToDebt(DebtId(linkId))
-            linkType == "SHARED_COST" && linkId.isNotEmpty() -> RecordLink.ToSharedCost(SharedCostId(linkId))
-            else -> RecordLink.None
-        }
-
-    /**
-     * Splits raw CSV content into per-record strings, treating a newline inside a quoted field
-     * (e.g. a multi-line note) as literal content rather than a record boundary. Mirrors
-     * [parseCsvLine]'s own quote-toggle logic so the two stay consistent.
-     */
     private fun escapeQuotes(str: String): String = str.replace("\"", "\"\"")
 }
+
+internal fun expensesToCsv(
+    records: List<FinanceRecord>,
+    stamps: Map<String, Long>? = null,
+): String {
+    val header =
+        "id,money_cents,money_code,category_id,type,note,recorded_at," +
+            "link_type,link_id,home_money_cents,home_money_code" + if (stamps != null) ",updated_at" else ""
+    val rows =
+        records.map { record ->
+            val (linkType, linkId) = exportLinkParts(record.link)
+
+            listOf(
+                record.id.value,
+                record.money.amount.valueInCents,
+                record.money.currency.code,
+                record.categoryId.value,
+                record.type.name,
+                record.note?.let { escapeCsvQuotes(it) } ?: "",
+                record.recordedAtEpochMillis,
+                linkType,
+                linkId,
+                record.homeCurrencyMoney.amount.valueInCents,
+                record.homeCurrencyMoney.currency.code,
+            ).let { if (stamps != null) it + (stamps[record.id.value] ?: 0L) else it }
+                .joinToString(",") { "\"$it\"" }
+        }
+    return (listOf(header) + rows).joinToString("\n")
+}
+
+internal fun parseExpensesCsv(content: String): List<FinanceRecord> {
+    // Every field is written quoted (see toCsv), so a note containing a literal newline is
+    // valid CSV — but naively splitting the whole file on "\n" breaks that one quoted record
+    // into multiple fragments. splitCsvRecords tracks quote state so only an *unquoted*
+    // newline ends a record.
+    val lines = splitCsvRecords(content)
+    if (lines.size < 2) return emptyList()
+
+    val records = mutableListOf<FinanceRecord>()
+    for (i in 1 until lines.size) {
+        val line = lines[i]
+        if (line.isBlank()) continue
+
+        val fields = parseCsvLine(line)
+        if (fields.size < 9) continue
+
+        try {
+            val link = parseExportLink(fields[7], fields[8])
+            val money = Money(Amount(fields[1].toLong()), CurrencyCode(fields[2]))
+            // Older exports (9 columns) predate multi-currency — home money always equals money.
+            val homeCurrencyMoney =
+                if (fields.size >= 11 && fields[9].isNotEmpty() && fields[10].isNotEmpty()) {
+                    Money(Amount(fields[9].toLong()), CurrencyCode(fields[10]))
+                } else {
+                    money
+                }
+            records.add(
+                FinanceRecord(
+                    id = RecordId(fields[0]),
+                    money = money,
+                    homeCurrencyMoney = homeCurrencyMoney,
+                    categoryId = CategoryId(fields[3]),
+                    type = RecordType.valueOf(fields[4]),
+                    note = if (fields[5].isEmpty()) null else fields[5],
+                    recordedAtEpochMillis = fields[6].toLong(),
+                    link = link,
+                ),
+            )
+        } catch (e: Exception) {
+            // Skip malformed records
+        }
+    }
+    return records
+}
+
+internal fun escapeCsvQuotes(str: String): String = str.replace("\"", "\"\"")
+
+internal fun parseExportLink(
+    linkType: String,
+    linkId: String,
+): RecordLink =
+    when {
+        linkType == "EVENT" && linkId.isNotEmpty() -> RecordLink.ToEvent(EventId(linkId))
+        linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToDebt(DebtId(linkId))
+        linkType == "SHARED_COST" && linkId.isNotEmpty() -> RecordLink.ToSharedCost(SharedCostId(linkId))
+        else -> RecordLink.None
+    }
+
+internal fun exportLinkParts(link: RecordLink): Pair<String, String> =
+    when (link) {
+        is RecordLink.ToEvent -> "EVENT" to link.eventId.value
+        is RecordLink.ToDebt -> "DEBT" to link.debtId.value
+        is RecordLink.ToSharedCost -> "SHARED_COST" to link.sharedCostId.value
+        else -> "" to ""
+    }

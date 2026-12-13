@@ -14,8 +14,28 @@ CREATE TABLE shared_cost (
     record_as_transaction INTEGER NOT NULL DEFAULT 0,
     payer_participant_id TEXT,
     settled_participant_ids_json TEXT NOT NULL DEFAULT '[]',
-    event_id TEXT
+    event_id TEXT,
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
+
+-- REQ-SYNC-1 R5: every write stamps the row, every delete leaves a tombstone, whichever code path wrote it.
+-- A sync merge re-stamps explicitly afterwards with the remote time (the stamp query is not in the OF list).
+CREATE TRIGGER shared_cost_stamp_insert AFTER INSERT ON shared_cost
+BEGIN
+    UPDATE shared_cost SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+    DELETE FROM people_tombstone WHERE kind = 'SHARED_COST' AND id = new.id;
+END;
+
+CREATE TRIGGER shared_cost_stamp_update AFTER UPDATE OF title, total_cents, currency_code, recorded_at, participants_json, custom_shares_json, is_archived, record_as_transaction, payer_participant_id, settled_participant_ids_json, event_id ON shared_cost
+BEGIN
+    UPDATE shared_cost SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+CREATE TRIGGER shared_cost_tombstone AFTER DELETE ON shared_cost
+BEGIN
+    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('SHARED_COST', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+END;
+
 
 insertSharedCost:
 INSERT OR REPLACE INTO shared_cost(id, title, total_cents, currency_code, recorded_at, participants_json, custom_shares_json, is_archived, record_as_transaction, payer_participant_id, settled_participant_ids_json, event_id)

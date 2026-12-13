@@ -1,7 +1,7 @@
 # User Story
 
 > **ID:** US-SYNC-3 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🔴 Must · **Status:** 📋 Planned (Phase 2) · **Persona:** 👫 Aiko (Cost Sharer)
+> **Priority:** 🔴 Must · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title
 
@@ -25,6 +25,8 @@ Bandwidth is reduced by batching at the calendar-month level: every edit within 
 month "dirty," and a sync uploads one file per dirty month (built fresh from all of that month's
 records, including tombstoned deletes) rather than one API call per record. Months with no changes
 are never re-uploaded.
+
+**Current model (REQ-SYNC-1, supersedes the monthly-file wording below):** Replaces the monthly dirty-file model. Every synced table carries `updated_at` (stamped by SQLite triggers on any write) and deletions leave a tombstone; a sync uploads only the export files whose text changed, so an unchanged file is never re-uploaded (REQ-SYNC-1 R1, R2). Tests: `SyncEngineTest.changedFile_isTheOnlyUpload`, `repeatSync_uploadsNothing`, `SqlDelightSyncDataRepositoryTest` (repeat sync is a no-op, delete propagates).
 
 ### Scope
 

@@ -107,11 +107,7 @@ impact, assumptions & sources, open questions with defaults. The design sample a
 recommendation, a **screen map** (every user-visible requirement → its screen, per option), and the
 design-system delta.
 
-**Audit document** (`audit-stage-1.md`): description (the agent's own reading; original request as a small reference line); impact areas; change summary;
-the requirement (or summary); the design sample — options with embedded images, trade-offs,
-recommendation, screen map; design-system delta; assumptions and open questions; impact and the
-stage 3 recommendation; decision — approve the requirement **and pick an option**, or request
-changes to either. Canvas comments count as change requests. On approval the requirement becomes
+**Audit document** (`audit-stage-1.md`) — written for a reviewer who wants the idea, the layout, the important points, the trade-offs, other considerations and the options at a glance: a short description (what and why in two sentences); key points in plain words (the requirement document is linked once; no `REQ`/`R`/`C`/`US` codes in the audit); options with images, strengths, watch-outs, size and a recommendation; how it moves (back stack, states, what must never flash); what it touches; other things to know (privacy and security, risks, how it is checked, assumptions); open questions; decision — approve the requirement **and pick an option**, or request changes to either. Canvas comments count as change requests. On approval the requirement becomes
 `✅ Approved` and the chosen option is recorded in it and in `status.md`.
 
 **Bypass.** The same process without the pause; the recommended option is taken and the others are
@@ -274,25 +270,12 @@ The technical design document contains (in addition to a header with ID, service
 When no bypass was given, the agent writes two documents in the session folder and stops at **one**
 approval for both:
 
-**`audit-stage-3.md` — Technical Solution Audit** (the technical challenges and how the implementation
-solves them), in this order:
-
-1. **Solution per requirement** — a short summary, and for a wider or new change one line per
-   requirement: what is done and where it lives (module, storage, component).
-2. **New dependencies** — only when a new library or SDK is needed: stability, community support,
-   security and market feedback for each; otherwise one line saying no new dependency.
-3. **Options and recommendation** — a comparison table of the alternatives against the criteria,
-   the recommended option, and why the others were rejected.
-4. **Engineering trade-offs** — one row per decision that needs alignment.
-5. **Planned technical design** — module impact, contracts, logic placement, UI architecture and
-   state model, at a readable level (full detail lives in the technical design document).
-6. **Class relationships** and 7. **Database schema** — Mermaid diagrams, column table, migration.
-8. **Shared components** — reuse, extract or new, per UI role.
-9. **Impact and side effects** — what else changes or could regress, with evidence from the caller
-   search, and how each is protected.
-10. **Build plan and test plan** — the ordered steps and size; the planned test scenarios as short
-    bullets by area, and a flagged list of what cannot be tested in-session with the manual check.
-11. **Risks, assumptions and technical open questions**, with proposed defaults.
+**`audit-stage-3.md` — Technical Solution Audit** (the approach, options and trade-offs, concise; no
+`REQ`/`R`/`C`/`US`/`TD` codes in the body — the technical design document is linked once and carries
+the detail), in this order: description; key points; options (how it works, good, watch out, size) with
+the recommendation; what it touches (modules and data, other work it can affect, shared components,
+new dependency); other things to know (privacy and security, risks, how we will check it, what cannot
+be checked in-session, assumptions); open questions with proposed answers.
 
 **`audit-stage-3-design.md` — UI/UX Design Audit** (the product design, for a non-technical reader):
 first the **screen navigation graph** — an SVG drawn inside the audit document by `scripts/nav-graph.py --embed` (screens as tall rectangles, sheets and dialogs as short ones below their screen, aligned on a grid) and an edge table of the new or updated
@@ -484,7 +467,7 @@ approval, and leave only the durable documents behind.
    and the **technical design** match what was actually built (fold in the deviations logged in
    `implementation.md`, and note the final option chosen); promote anything durable that lives only
    in the tracking (§5). Build and publish the **PR review report** (AGENTS.md Step 7.2), titled `PR Report: <branch> (no PR yet)`, since PRs are opened by hand (`#<n> PR Report: <branch>` only if a PR is already open),
-   and give its link in the session. Write `audit-final.md`; its "How to review" names the report
+   and give its link in the session. Write `audit-final.md` (concise, no document codes in the body); its "How to review" names the report
    by title (the link is never committed).
 2. **Manual audit (gate).** A human reviews the working feature; the agent never self-approves. Set the stage to `⏸ awaiting approval` and present `audit-final.md`:
    requirements delivered, what changed (modules, screens), the final screen images, verification

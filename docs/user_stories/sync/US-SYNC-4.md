@@ -1,7 +1,7 @@
 # User Story
 
 > **ID:** US-SYNC-4 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🔴 Must · **Status:** 📋 Planned (Phase 3) · **Persona:** 👫 Aiko (Cost Sharer)
+> **Priority:** 🔴 Must · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title
 
@@ -24,6 +24,8 @@
 Pull only re-downloads month files whose remote copy is newer than what's already merged locally
 (tracked via `finance_record_month_sync.remote_updated_at`), so an unrelated month's edits never
 cost this device a download.
+
+**Current model (REQ-SYNC-1, supersedes the monthly-file wording below):** Replaces monthly pull. The engine downloads the Drive CSV files and `SyncDataRepository.mergeRemote` applies each remote-winning row and deletion, expenses and people data alike (REQ-SYNC-1 R3, closes REQ-PRD-2 R2). An unknown category falls back to Uncategorized as before. Tests: `SqlDelightSyncDataRepositoryTest` (two-phone round trip, delete propagates and stays deleted), `SyncMergerTest`.
 
 ### Scope
 

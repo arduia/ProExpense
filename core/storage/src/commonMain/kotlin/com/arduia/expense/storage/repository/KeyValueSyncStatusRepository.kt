@@ -1,0 +1,82 @@
+package com.arduia.expense.storage.repository
+
+import com.arduia.expense.data.SyncFailureKind
+import com.arduia.expense.data.SyncStatus
+import com.arduia.expense.data.SyncStatusRepository
+import com.arduia.expense.storage.PlatformKeyValueStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * Sync result and switches in the platform key-value store: synchronous, readable from the
+ * background worker, and holds only counts, times and two switches — never record content.
+ */
+class KeyValueSyncStatusRepository(
+    private val store: PlatformKeyValueStore,
+) : SyncStatusRepository {
+    private val state = MutableStateFlow(read())
+    override val status: StateFlow<SyncStatus> = state.asStateFlow()
+
+    override fun setAuto(enabled: Boolean) {
+        store.putBoolean(KEY_AUTO, enabled)
+        state.value = state.value.copy(autoEnabled = enabled)
+    }
+
+    override fun setWifiOnly(wifiOnly: Boolean) {
+        store.putBoolean(KEY_WIFI, wifiOnly)
+        state.value = state.value.copy(wifiOnly = wifiOnly)
+    }
+
+    override fun recordSuccess(
+        sent: Int,
+        received: Int,
+        atEpochMillis: Long,
+    ) {
+        val first = state.value.lastSuccessAtEpochMillis == null && received > 0
+        store.putString(KEY_SUCCESS, "$atEpochMillis,$sent,$received,$first")
+        store.putString(KEY_FAILURE, "")
+        state.value = read()
+    }
+
+    override fun recordFailure(
+        kind: SyncFailureKind,
+        atEpochMillis: Long,
+    ) {
+        store.putString(KEY_FAILURE, "${kind.name},$atEpochMillis")
+        state.value = read()
+    }
+
+    override fun reset() {
+        store.putString(KEY_SUCCESS, "")
+        store.putString(KEY_FAILURE, "")
+        store.putBoolean(KEY_AUTO, false)
+        store.putBoolean(KEY_WIFI, true)
+        state.value = read()
+    }
+
+    private fun read(): SyncStatus {
+        val success = store.getString(KEY_SUCCESS).orEmpty().split(",")
+        val failure = store.getString(KEY_FAILURE).orEmpty().split(",")
+        val failureKind = failure.firstOrNull()?.let { name -> SyncFailureKind.entries.firstOrNull { it.name == name } }
+        return SyncStatus(
+            autoEnabled = store.getBoolean(KEY_AUTO, false),
+            wifiOnly = store.getBoolean(KEY_WIFI, true),
+            lastSuccessAtEpochMillis = success.getOrNull(0)?.toLongOrNull(),
+            lastSent = success.getOrNull(1)?.toIntOrNull() ?: 0,
+            lastReceived = success.getOrNull(2)?.toIntOrNull() ?: 0,
+            lastWasFirstSync = success.getOrNull(FIRST_SYNC_INDEX) == "true",
+            lastFailure = failureKind,
+            lastFailureAtEpochMillis = if (failureKind == null) null else failure.getOrNull(1)?.toLongOrNull(),
+        )
+    }
+
+    private companion object {
+        const val KEY_AUTO = "sync_auto"
+        const val KEY_WIFI = "sync_wifi_only"
+        const val KEY_SUCCESS = "sync_last_success"
+        const val KEY_FAILURE = "sync_last_failure"
+    }
+}
+
+private const val FIRST_SYNC_INDEX = 3

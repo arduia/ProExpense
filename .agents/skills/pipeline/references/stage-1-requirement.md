@@ -123,11 +123,21 @@ gated.
 
 ## Audit document — `audit-stage-1.md`
 
-Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md): description (the agent's own reading; original request as a small reference line);
-impact areas; change summary; the requirement (or the summary for a small change); the design
-sample — options with embedded images, trade-offs, recommendation, screen map; design-system delta;
-assumptions & sources and open questions; impact and the stage 3 recommendation; decision requested
-(approve the requirement **and pick an option**, or request changes). Changes can be requested in the
+Use [`../templates/audit-stage-1.md`](../templates/audit-stage-1.md). The audit is for the **idea, the
+layout, the important points, the trade-offs, other considerations and the options** — a reviewer
+understands it at a glance. Rules:
+
+- **No document codes in the audit body** (no `REQ-…`, `R1`, `C1`, `US-…`): rules are written in plain
+  words, and the requirement document is linked once, in "Key points". The requirement, its rules,
+  cases and required verification are described in full in the requirement document, not repeated here.
+- **Concise:** one sentence per bullet, short tables, at most two screens per image row; a section with
+  nothing to say is dropped.
+- **Order:** description; key points; options (with the recommendation and cost per option); how it
+  moves (back stack, states, what must never flash); what it touches; other things to know (privacy and
+  security, risks, how it is checked, assumptions); open questions; the decision (approve and pick an
+  option, or request changes) with the next stages in one line. The PR review report keeps the full
+  security checklist.
+- Changes can be requested in the
 document or as comments on the canvas.
 
 On approval: stage row ✅ with the chosen option, requirement status `✅ Approved`, the chosen option

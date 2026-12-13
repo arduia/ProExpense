@@ -22,6 +22,7 @@ class DebtMapperTest {
         note = null,
         recorded_at = recordedAt,
         record_as_transaction = recordAsTransaction,
+        updated_at = 0L,
     )
 
     @Test

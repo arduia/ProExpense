@@ -1,12 +1,13 @@
-# Stage 3: UI/UX design
+# <Feature name in plain words> — UI/UX design
 
-> Requirement: <REQ-ID> · Approved design option: <A/B/C, canvas title — link given in the session, never committed>
+*A review page for the screens, for a non-technical reader: where they sit in the app, what the user
+sees and does, and the alternatives. No requirement or case codes here — the detail lives in the screen
+specs and the design report. Every screen of the approved option is shown in every state, light and
+dark; stress variants and edge cases follow after approval. A change requested here is made and
+presented again. "No UI/UX impact" when there is no design. Keep every line short; drop a section with
+nothing to say.*
 
-*UI/UX Design Audit — the product design, for a non-technical reader: first the screen navigation graph, then what the user sees and does,
-the suggestions and alternatives considered. Stage 2 refined every screen of the approved option in
-every state, light and dark; stage 4 then adds stress variants, component and content edge cases and
-annotations before implementation, so they are not shown here. A change requested here is made in
-stage 2 and presented again. "No UI/UX impact" when there is no design.*
+> Approved design option: <A/B/C — canvas title, link given in the session, never committed>
 
 ## 1. Screen navigation graph
 
@@ -77,12 +78,9 @@ the arrow is new, rerouted, removed or unchanged. Then one line each on: **Root 
 exit) · **PIN lock** (what covers what) · **Deep links / entry points** that reach these screens from
 outside the normal flow.*
 
-## 2. Deviations from the approved sample
+## 2. What changed from the approved sample
 
-| # | Screen | Approved sample | Now | Why | Requirement affected? |
-|---|--------|-----------------|-----|-----|-----------------------|
-
-<"None" when the refinement stayed inside the approved direction.>
+<One line per difference and why — or "Nothing: the refinement stayed inside the approved direction.">
 
 ## 3. Screens — design, transitions and outcomes
 
@@ -97,7 +95,7 @@ Entered from: <graph row #…> · On-screen back → <…> · System back → <�
 
 | Design (light · dark) | When it shows · what the user can do · what it affects |
 |-----------------------|--------------------------------------------------------|
-| **{State}** (case {C#})<br>![light](design/{screen}-{state}-light.png) ![dark](design/{screen}-{state}-dark.png) | <ul><li>**Shows when:** {condition}</li><li>**{Action} ({where})** → {goes to / becomes}; while it settles: {what stays on screen}; {motion · feedback}</li><li>**Affects:** {back stack · state kept or reset · other screens}</li><li>**Never shows:** {forbidden in-between state}</li><li>**Undo:** {how, or "not reversible"}</li></ul> |
+| **{State}**<br>![light](design/{screen}-{state}-light.png) ![dark](design/{screen}-{state}-dark.png) | <ul><li>**Shows when:** {condition}</li><li>**{Action} ({where})** → {goes to / becomes}; while it settles: {what stays on screen}; {motion · feedback}</li><li>**Affects:** {back stack · state kept or reset · other screens}</li><li>**Never shows:** {forbidden in-between state}</li><li>**Undo:** {how, or "not reversible"}</li></ul> |
 
 *One row per state of this screen.*
 
@@ -105,23 +103,22 @@ Entered from: <graph row #…> · On-screen back → <…> · System back → <�
 
 *Next screen block.*
 
-## 4. Navigation notes
+## 4. Alternatives
 
-<Anything that spans several screens and does not belong to one block or to the graph above, or "Nothing beyond the graph and the screen blocks.">
+| Choice | Alternatives | Suggested | Why |
+|--------|--------------|-----------|-----|
 
-## 5. Suggestions and alternatives
+## 5. Other things to know
 
-*Design choices that were open, the alternatives, and what the agent suggests — in product terms.*
+- **Navigation notes:** <anything that spans screens, or drop the line>
+- **New components or tokens:** <or "none">
+- **UX audit:** <planning-audit findings and what was done, or "clean">
+- **Open questions:** <question → proposed answer>
 
-| # | Choice | Alternatives | Suggested | Why (for the user) |
-|---|--------|--------------|-----------|--------------------|
+Full design report: `design/design-report.md`
 
-## 6. Design-system delta · Auditor verdict · Design open questions
+## 6. Your decision
 
-<New or changed components and tokens, or "none". `compose-product-auditor` (planning) findings on the mockups and what was done, or "clean". Open questions with proposed defaults. Full report: `design/design-report.md`.>
-
-# Decision requested — stage 3
-
-*One decision covers both pages: the Technical Solution Audit and this UI/UX Design Audit.*
+*One decision covers both pages: the technical solution and this UI/UX design.*
 
 ☐ **Approve the technical solution and the UI/UX design**  ☐ **Approve a different option:** <…>  ☐ **Changes requested** — on the Technical Solution Audit, the UI/UX Design Audit, or both

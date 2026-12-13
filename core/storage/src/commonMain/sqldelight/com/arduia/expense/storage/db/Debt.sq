@@ -14,8 +14,28 @@ CREATE TABLE debt_record (
     is_settled INTEGER NOT NULL,
     note TEXT,
     recorded_at INTEGER NOT NULL DEFAULT 0,
-    record_as_transaction INTEGER NOT NULL DEFAULT 0
+    record_as_transaction INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
 );
+
+-- REQ-SYNC-1 R5: every write stamps the row, every delete leaves a tombstone, whichever code path wrote it.
+-- A sync merge re-stamps explicitly afterwards with the remote time (the stamp query is not in the OF list).
+CREATE TRIGGER debt_record_stamp_insert AFTER INSERT ON debt_record
+BEGIN
+    UPDATE debt_record SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+    DELETE FROM people_tombstone WHERE kind = 'DEBT' AND id = new.id;
+END;
+
+CREATE TRIGGER debt_record_stamp_update AFTER UPDATE OF person_name, amount_cents, currency_code, direction, due_epoch_millis, is_settled, note, recorded_at, record_as_transaction ON debt_record
+BEGIN
+    UPDATE debt_record SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;
+
+CREATE TRIGGER debt_record_tombstone AFTER DELETE ON debt_record
+BEGIN
+    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('DEBT', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+END;
+
 
 CREATE INDEX debt_record_recorded_at_idx ON debt_record(recorded_at DESC, id DESC);
 

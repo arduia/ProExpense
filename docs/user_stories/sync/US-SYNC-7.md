@@ -1,7 +1,7 @@
 # User Story
 
 > **ID:** US-SYNC-7 · **Service:** `feature:sync` · **Screen:** 13 More → Google Drive Sync
-> **Priority:** 🟡 Should · **Status:** 🚧 In Progress (Phase 1 partial) · **Persona:** 🛒 Amara (Vendor)
+> **Priority:** 🟡 Should · **Status:** ✅ Implemented (REQ-SYNC-1) · **Persona:** 🛒 Amara (Vendor)
 
 ## Title
 
@@ -23,6 +23,8 @@
 
 Sync is additive and opt-in (belief #4) — a sync failure must never degrade the core offline
 logging experience, which remains the app's primary job regardless of connection state.
+
+**Current model (REQ-SYNC-1, supersedes the monthly-file wording below):** Failures map to a reason shown on the sync screen: offline, sign-in expired (Reconnect), Drive error, unreadable Drive copy, or a Drive copy from a newer app version, which changes nothing (REQ-SYNC-1 R6, R8). A failed automatic sync shows "Sync paused" and never notifies. The last successful sync stays visible. Tests: `SyncEngineTest.transportFailures_mapToKinds`, `newerRemoteVersion_failsWithoutChanges`, `unreadableFormat_failsWithoutChanges`, `SyncControllerTest.failedSync_keepsLastSuccessAndShowsReason`.
 
 ### Scope
 

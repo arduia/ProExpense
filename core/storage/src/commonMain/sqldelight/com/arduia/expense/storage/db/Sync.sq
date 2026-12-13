@@ -1,0 +1,44 @@
+-- Read and stamp queries of the sync engine (REQ-SYNC-1): change times per synced row, the stamps
+-- a merge writes back, and the token the auto-sync scheduler watches.
+selectExpenseStamps:
+SELECT id, updated_at FROM finance_record;
+
+selectDebtStamps:
+SELECT id, updated_at FROM debt_record;
+
+selectSharedCostStamps:
+SELECT id, updated_at FROM shared_cost;
+
+selectSettlementStamps:
+SELECT id, updated_at FROM settlement;
+
+selectAliasStamps:
+SELECT key_a, key_b, updated_at FROM person_alias;
+
+selectExpenseTombstones:
+SELECT id, deleted_at FROM finance_record_tombstone;
+
+setExpenseStamp:
+UPDATE finance_record SET updated_at = :stamp WHERE id = :id;
+
+setDebtStamp:
+UPDATE debt_record SET updated_at = :stamp WHERE id = :id;
+
+setSharedCostStamp:
+UPDATE shared_cost SET updated_at = :stamp WHERE id = :id;
+
+setSettlementStamp:
+UPDATE settlement SET updated_at = :stamp WHERE id = :id;
+
+setAliasStamp:
+UPDATE person_alias SET updated_at = :stamp WHERE key_a = :keyA AND key_b = :keyB;
+
+selectChangeToken:
+SELECT
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM finance_record) +
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM debt_record) +
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM shared_cost) +
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM settlement) +
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM person_alias) +
+    (SELECT COUNT(*) FROM finance_record_tombstone) +
+    (SELECT COUNT(*) FROM people_tombstone) AS token;

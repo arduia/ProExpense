@@ -1,0 +1,70 @@
+package com.arduia.expense.data
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+/** What one merge did on this phone: records taken from Drive, and records Drive still lacks (REQ-SYNC-1 R3). */
+data class MergeReport(
+    val received: Int,
+    val toSend: Int,
+)
+
+/**
+ * The phone's side of Drive sync (REQ-SYNC-1): the export file set with change times, and the
+ * per-record merge of a Drive copy into the local data. The Drive transport lives in `feature:sync`.
+ */
+interface SyncDataRepository {
+    /** The synced file set by file name (expenses, people files, deletions), stable order and text. */
+    suspend fun exportFiles(): Result<Map<String, String>>
+
+    /**
+     * Merges the Drive copy into local data: for the same id the newest change wins, Drive wins ties,
+     * deletions carry over (R3, R4). Safe to repeat — a second run with the same files changes nothing.
+     */
+    suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport>
+
+    /** Changes whenever a synced record or deletion changes, for the automatic sync (R13). */
+    fun observeChangeToken(): Flow<Long>
+}
+
+enum class SyncFailureKind {
+    OFFLINE,
+    SIGN_IN_EXPIRED,
+    DRIVE_ERROR,
+    UNREADABLE,
+    NEWER_VERSION,
+}
+
+/** Persisted result and settings of Drive sync, shown on the sync screen and the More row (R8, R9, R13). */
+data class SyncStatus(
+    val autoEnabled: Boolean = false,
+    val wifiOnly: Boolean = true,
+    val lastSuccessAtEpochMillis: Long? = null,
+    val lastSent: Int = 0,
+    val lastReceived: Int = 0,
+    val lastWasFirstSync: Boolean = false,
+    val lastFailure: SyncFailureKind? = null,
+    val lastFailureAtEpochMillis: Long? = null,
+)
+
+interface SyncStatusRepository {
+    val status: StateFlow<SyncStatus>
+
+    fun setAuto(enabled: Boolean)
+
+    fun setWifiOnly(wifiOnly: Boolean)
+
+    fun recordSuccess(
+        sent: Int,
+        received: Int,
+        atEpochMillis: Long,
+    )
+
+    fun recordFailure(
+        kind: SyncFailureKind,
+        atEpochMillis: Long,
+    )
+
+    /** Forgets the last result and the automatic switch — used on disconnect (R13). */
+    fun reset()
+}

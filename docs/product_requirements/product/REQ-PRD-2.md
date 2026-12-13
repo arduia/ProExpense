@@ -1,7 +1,7 @@
 # REQ-PRD-2 — Close the gaps left by REQ-PRD-1 (people, reminders, backup, tests)
 
 > **Service:** product-wide, across `feature:debt`, `feature:sharedcost`, `feature:notifications`, `feature:importexport`, `core:domain`, `core:storage`, `app` · **Screens:** Home People card, Record a loan, Settle up, New split, More (Reminders) · **Priority:** 🟠 Should
-> **Status:** ✅ Implemented — except R2, which waits for the sync engine (sync has no push or pull yet) · extends [REQ-PRD-1](REQ-PRD-1.md); the numbering below is new (`R1…`) and cross-references REQ-PRD-1 as `PRD-1 R<n>`.
+> **Status:** ✅ Implemented — R2 (Drive sync of people data) is delivered by [REQ-SYNC-1](../sync/REQ-SYNC-1.md), the sync engine · extends [REQ-PRD-1](REQ-PRD-1.md); the numbering below is new (`R1…`) and cross-references REQ-PRD-1 as `PRD-1 R<n>`.
 
 ## Summary
 

@@ -7,10 +7,15 @@ import androidx.compose.ui.test.onNodeWithText
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
+import com.arduia.expense.data.MergeReport
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncAccountState
+import com.arduia.expense.data.SyncDataRepository
+import com.arduia.expense.data.SyncFailureKind
+import com.arduia.expense.data.SyncStatus
+import com.arduia.expense.data.SyncStatusRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
 import com.arduia.expense.domain.CurrencyCode
@@ -26,6 +31,15 @@ import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
+import com.arduia.expense.feature.sync.AutoSyncControl
+import com.arduia.expense.feature.sync.ConnectDriveAccountUseCase
+import com.arduia.expense.feature.sync.DisconnectDriveAccountUseCase
+import com.arduia.expense.feature.sync.DriveAccount
+import com.arduia.expense.feature.sync.DriveAuthManager
+import com.arduia.expense.feature.sync.DriveRemoteDataSource
+import com.arduia.expense.feature.sync.RemoteFile
+import com.arduia.expense.feature.sync.SyncController
+import com.arduia.expense.feature.sync.SyncEngine
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
@@ -71,7 +85,7 @@ class MoreBiometricGatingTest {
             single { DisablePinUseCase(get()) }
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
-            single<SyncAccountRepository> { FakeSyncAccountRepository() }
+            single { fakeSyncController() }
             single {
                 NotificationsController(
                     store =
@@ -234,4 +248,77 @@ internal class FakeGatingPinAuthRepository(
     override suspend fun getLockoutUntilMs(): Result<Long?> = Result.Success(null)
 
     override suspend fun setLockoutUntilMs(lockedUntilMs: Long): Result<Unit> = Result.Success(Unit)
+}
+
+internal fun fakeSyncController(): SyncController {
+    val account = FakeSyncAccountRepository()
+    val flow = kotlinx.coroutines.flow.MutableStateFlow(SyncStatus())
+    val status =
+        object : SyncStatusRepository {
+            override val status = flow
+
+            override fun setAuto(enabled: Boolean) = Unit
+
+            override fun setWifiOnly(wifiOnly: Boolean) = Unit
+
+            override fun recordSuccess(
+                sent: Int,
+                received: Int,
+                atEpochMillis: Long,
+            ) = Unit
+
+            override fun recordFailure(
+                kind: SyncFailureKind,
+                atEpochMillis: Long,
+            ) = Unit
+
+            override fun reset() = Unit
+        }
+    val remote =
+        object : DriveRemoteDataSource {
+            override suspend fun listFiles(): Result<List<RemoteFile>> = Result.Success(emptyList())
+
+            override suspend fun download(fileId: String): Result<ByteArray> = Result.Success(ByteArray(0))
+
+            override suspend fun upload(
+                name: String,
+                existingFileId: String?,
+                bytes: ByteArray,
+            ): Result<RemoteFile> = Result.Success(RemoteFile("id", name))
+        }
+    val data =
+        object : SyncDataRepository {
+            override suspend fun exportFiles(): Result<Map<String, String>> = Result.Success(emptyMap())
+
+            override suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport> {
+                val report = MergeReport(0, 0)
+                return Result.Success(report)
+            }
+
+            override fun observeChangeToken() = kotlinx.coroutines.flow.emptyFlow<Long>()
+        }
+    val auth =
+        object : DriveAuthManager {
+            override suspend fun signIn(): Result<DriveAccount> = Result.Success(DriveAccount("a@b.c"))
+
+            override suspend fun signOut(): Result<Unit> = Result.Success(Unit)
+        }
+    val control =
+        object : AutoSyncControl {
+            override fun apply(
+                autoEnabled: Boolean,
+                wifiOnly: Boolean,
+            ) = Unit
+
+            override fun scheduleSoon(wifiOnly: Boolean) = Unit
+        }
+    return SyncController(
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default),
+        account = account,
+        status = status,
+        engine = SyncEngine(remote, data, status, account) { 0L },
+        connectDrive = ConnectDriveAccountUseCase(auth, account),
+        disconnectDrive = DisconnectDriveAccountUseCase(auth, account),
+        autoControl = control,
+    )
 }
