@@ -37,7 +37,10 @@ cases, annotations) before implementation.
    design-system component that will change, search all callers and consumers. List everything
    affected outside the touched module and the behaviour that must not regress. This is the core
    output of the stage.
-5. **Generate options.** At least two realistic options for each decision that matters (module
+5. **Name the challenges, then generate solutions.** First list the technical challenges the approved
+   requirements create (a data rule, storage, motion, algorithm, entity or state problem) and why each is
+   hard in this project. Then, for each challenge, **two or three realistic solutions at most** (module placement, contract shape, data model, state management, offline handling, reuse vs new
+   component, animation or algorithm approach) (module
    placement, contract shape, data model, state management, offline handling, reuse vs new
    component); always include "extend what exists" and, where relevant, "do the minimum". If only
    one is viable, say why the alternatives were rejected.
@@ -118,7 +121,8 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 
 - [ ] Every requirement, case and designed state is covered by the design and the test plan.
 - [ ] The research (sources opened, what each changed, what could not be confirmed) and the cover-check (every need mapped, gaps stated) are recorded in the technical design, and their outcome shows in the audit's description, key points and options — without a section describing the process.
-- [ ] At least two options considered, or the reason there is only one is stated.
+- [ ] Every technical challenge has two or three solutions (no more), or the reason there is only one is stated.
+- [ ] The engineering report covers schema, code relationships, data storage, APIs and integration, each with how a future change is absorbed.
 - [ ] The recommendation is justified against the criteria.
 - [ ] The impact analysis comes from an actual caller/consumer search, not memory.
 - [ ] Respects dependency rules, iOS compatibility rules and Product Guards (amount limit, privacy,
@@ -147,10 +151,7 @@ a single `approved`.
 - **Technical Solution Audit** — [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md): a
   concise page for the approach, the options and the trade-offs. **No document codes in the body**
   (no `REQ`/`R`/`C`/`US`/`TD` IDs); the technical design document is linked once and carries the detail
-  (class relationships, schema tables, trade-off rows, test plan). Order: description; key points; options (how it works, good, watch out, fits the rules, size) with the recommendation; what it touches (modules and
-  data, other work it can affect, shared components, new dependency); other things to know (privacy and
-  security, risks, how we will check it, what cannot be checked in-session, assumptions); open
-  questions with proposed answers. A section with nothing to say is dropped.
+  (class relationships, schema tables, trade-off rows, test plan). Order: description; **technical challenges** (what makes the approved requirements hard to build here); **available solutions and recommendation** per challenge (two or three at most — data saving, animation, algorithm, entity, state — each with the idea, good, watch out, fit with the project, size, the recommended one and why it suits the project and its goal); **engineering report** (database schema, code relationships, data storage, APIs and contracts, integration — each with the design and how a future update or change is absorbed); what it touches; other things to know (privacy and security, risks, how we will check it, what cannot be checked in-session, assumptions); open questions with proposed answers. A section with nothing to say is dropped.
 - **UI/UX Design Audit** — [`../templates/audit-stage-3-design.md`](../templates/audit-stage-3-design.md):
   the product design for a non-technical reader. It opens with the **screen navigation graph** (an SVG drawn **inside the audit document** by `python3 scripts/nav-graph.py --embed audit-stage-3-design.md` from a spec comment — tall rectangles for screens, short ones stacked below the screen that opens them for sheets and dialogs, aligned on a grid — plus an edge table: the new or updated screens, dialogs and sheets, and the screens one step away that open them or that they open — drawn from the real navigation code, with root rule, PIN lock and deep links; a filled-in example is [`../examples/audit-stage-3-design.sample.md`](../examples/audit-stage-3-design.sample.md)); then what changed from the approved sample (a line each); then **one block
   per new or updated screen**: its mockups in every state, both themes, with right beside them when each

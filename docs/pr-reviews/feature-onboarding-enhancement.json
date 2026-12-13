@@ -358,7 +358,8 @@
     ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
     ".agents/skills/pipeline/templates/audit-stage-3-design.md": {},
     ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {},
-    ".agents/skills/pipeline/templates/audit-stage-3.md": {}
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {}
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
@@ -369,7 +370,7 @@
     "`AppLanguage` gains `shortCode` (EN, MY, TH); a new language needs one code and no layout change.",
     "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature.",
     "Workflow change for all future UI work: the UI/UX Design Audit gains a Final design table per screen, stage 5 builds it exactly and stage 6 checks it (AGENTS.md, CLAUDE.md, pipeline skill).",
-    "Stage 3 now has the agent keep a research log and a cover-check; the outcome shows in the technical solution audit's description, key points and options (and fully in the technical design), without a process section."
+    "The technical solution audit is now challenge-first (challenges, two or three solutions each with a recommendation, then an engineering report on schema, code relationships, storage, APIs and integration for future change); the technical design template matches (pipeline skill, stage 3)."
   ],
   "screens": {
     "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {

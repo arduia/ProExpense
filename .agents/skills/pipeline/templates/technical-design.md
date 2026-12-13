@@ -25,7 +25,14 @@
 
 <As-is code relevant to the change, with file paths.>
 
+## Technical challenges
+
+| # | Challenge | Why it is hard here | Requirement it serves |
+|---|-----------|---------------------|-----------------------|
+
 ## Options
+
+*Per challenge: two or three solutions at most, the recommendation and why it suits the project and its goal.*
 
 | Criterion | Option A — <name> | Option B — <name> | Option C — <minimum / extend existing> |
 |-----------|-------------------|-------------------|-----------------------------------------|
@@ -132,6 +139,18 @@ Root rule: tab → Home → exit. PIN lock: <what covers what>.
 
 | UI role | Reuse / extract / new | Component (`ui/design/`) | Screens using it |
 |---------|-----------------------|--------------------------|------------------|
+
+## Engineering report
+
+*How the solution absorbs future updates and changes.*
+
+| Area | The design | When this changes later |
+|------|------------|-------------------------|
+| Database schema | | |
+| Code relationships | | |
+| Data storage | | |
+| APIs and contracts | | |
+| Integration | | |
 
 ## Engineering trade-offs
 
