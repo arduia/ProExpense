@@ -52,6 +52,12 @@ class LoanNudgeTest {
     }
 
     @Test
+    fun `a loan you owe does not nudge`() {
+        val owed = loan("Sam", now - 90 * day).copy(direction = DebtDirection.I_OWE)
+        assertNull(of(owed))
+    }
+
+    @Test
     fun `isLate agrees with the same rule the worker uses`() {
         assertTrue(LoanNudge.isLate(0, null, 30 * day, 31 * day))
         assertFalse(LoanNudge.isLate(0, null, 30 * day - 1, 31 * day))

@@ -118,4 +118,7 @@
     </plurals>
     <string name="people_settle_paid_on">ပေးချေသည့်ရက်</string>
     <string name="people_settle_future">ယနေ့ သို့မဟုတ် ယခင်ရက်ကို ရွေးပါ။</string>
+    <string name="debt_same_prompt">%1$s နှင့် တူညီသူလား။</string>
+    <string name="debt_same_counted">%1$s နှင့် ပေါင်းထားသည်</string>
+    <string name="debt_same_separate">%1$s နှင့် သီးခြားထားသည်</string>
 </resources>

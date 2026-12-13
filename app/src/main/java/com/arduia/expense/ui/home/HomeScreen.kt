@@ -181,6 +181,8 @@ fun HomeScreenContent(
                             people = people,
                             onPersonClick = { captureActions?.onPersonClick?.invoke(it.key, it.currencyCode) },
                             onSeeAll = { captureActions?.onSeeAllPeople?.invoke() },
+                            nudge = state.peopleNudge,
+                            onRemind = { captureActions?.onRemindPerson?.invoke(it.key, it.currencyCode) },
                         )
                     }
                 },

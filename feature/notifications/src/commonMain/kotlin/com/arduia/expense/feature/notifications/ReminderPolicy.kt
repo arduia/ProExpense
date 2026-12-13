@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.notifications
 
+import com.arduia.expense.domain.LoanNudge
+
 data class LoanFact(
     val id: String,
     val recordedAtMillis: Long,
@@ -25,7 +27,6 @@ data class Reminder(
 /** Which local reminders are due now — REQ-PRD-1 R18 and R21. Pure: callers pass the facts and the sent markers. */
 object ReminderPolicy {
     const val DAY_MILLIS = 86_400_000L
-    const val LOAN_NUDGE_DAYS = 30
     private const val CLOSE_PERCENT = 80L
     private const val FULL_PERCENT = 100L
 
@@ -50,7 +51,7 @@ object ReminderPolicy {
     ): List<Reminder> {
         if (loan.settled) return emptyList()
         val dueAt = loan.dueAtMillis
-        val old = dueAt == null && nowMillis - loan.recordedAtMillis >= LOAN_NUDGE_DAYS * DAY_MILLIS
+        val old = dueAt == null && nowMillis - loan.recordedAtMillis >= LoanNudge.DAYS * DAY_MILLIS
         val today = dueAt != null && dueAt >= dayStartMillis && dueAt < dayEndMillis
         return listOfNotNull(
             reminder(ReminderKind.LOAN_30_DAYS, "loan30:${loan.id}", old, sent),

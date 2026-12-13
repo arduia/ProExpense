@@ -152,4 +152,7 @@
     </plurals>
     <string name="people_settle_paid_on">Paid on</string>
     <string name="people_settle_future">Choose today or an earlier date.</string>
+    <string name="debt_same_prompt">Is this the same person as %1$s?</string>
+    <string name="debt_same_counted">Counted with %1$s</string>
+    <string name="debt_same_separate">Kept separate from %1$s</string>
 </resources>

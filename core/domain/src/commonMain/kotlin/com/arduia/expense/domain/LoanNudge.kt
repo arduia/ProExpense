@@ -7,6 +7,8 @@ data class LateLoan(
     val loanId: String,
     val atEpochMillis: Long,
     val dueAtEpochMillis: Long?,
+    val amount: Money,
+    val currency: CurrencyCode,
 )
 
 data class LoanNudgeResult(
@@ -31,7 +33,7 @@ object LoanNudge {
             dueAtMillis < dayEndMillis
         }
 
-    /** The oldest late open loan first; [LoanNudgeResult.others] counts the rest. Null when none is late. */
+    /** Only loans others owe you nudge — "Remind" has no meaning for a loan you owe. The oldest late open loan first; [LoanNudgeResult.others] counts the rest. Null when none is late. */
     fun of(
         ledger: PersonLedger,
         nowMillis: Long,
@@ -44,8 +46,9 @@ object LoanNudge {
                     b.openItems
                         .filter {
                             it.source == LedgerSource.LOAN &&
+                                it.direction == DebtDirection.OWED_TO_ME &&
                                 isLate(it.atEpochMillis, it.dueAtEpochMillis, nowMillis, dayEndMillis)
-                        }.map { LateLoan(b.personKey, b.displayName, it.sourceId, it.atEpochMillis, it.dueAtEpochMillis) }
+                        }.map { LateLoan(b.personKey, b.displayName, it.sourceId, it.atEpochMillis, it.dueAtEpochMillis, it.openAmount, b.currency) }
                 }.sortedBy { it.atEpochMillis }
         val first = late.firstOrNull() ?: return null
         return LoanNudgeResult(first, late.size - 1)

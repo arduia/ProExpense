@@ -140,4 +140,16 @@
     <string name="reminder_budget_close">ဤလ ဘတ်ဂျက် ပြည့်ခါနီးပြီ — ကြည့်ရန် နှိပ်ပါ</string>
     <string name="reminder_budget_used_up">ဤလ ဘတ်ဂျက် ကုန်သွားပြီ — ကြည့်ရန် နှိပ်ပါ</string>
     <string name="reminders_permission_denied">သတိပေးချက်များဖွင့်ရန် စနစ်ဆက်တင်တွင် အကြောင်းကြားချက်များကို ခွင့်ပြုပါ။</string>
+    <plurals name="home_people_nudge_days">
+        <item quantity="other">%1$s သည် %2$s ကို %3$d ရက်ရှိပြီ မပြန်ပေးသေးပါ</item>
+    </plurals>
+    <string name="home_people_nudge_due_today">%1$s သည် %2$s ကို မပြန်ပေးသေးပါ — ယနေ့ ကျေးရမည်</string>
+    <string name="home_people_nudge_overdue">%1$s သည် %2$s ကို မပြန်ပေးသေးပါ — ကျော်လွန်နေပြီ</string>
+    <plurals name="home_people_nudge_more">
+        <item quantity="other">နောက်ထပ် ချေးငွေ %d ခု ဆက်လက်စုံစမ်းရန်</item>
+    </plurals>
+    <string name="home_people_nudge_remind">သတိပေးမည်</string>
+    <string name="home_people_nudge_remind_description">%1$s အား %2$s အကြောင်း သတိပေးမည်</string>
+    <string name="reminders_blocked_label">Pro Expense အတွက် အကြောင်းကြားချက်များ ပိတ်ထားသည်</string>
+    <string name="reminders_blocked_action">ဆက်တင်ဖွင့်မည်</string>
 </resources>

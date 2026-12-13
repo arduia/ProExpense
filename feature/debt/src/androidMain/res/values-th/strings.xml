@@ -118,4 +118,7 @@
     </plurals>
     <string name="people_settle_paid_on">จ่ายเมื่อ</string>
     <string name="people_settle_future">เลือกวันนี้หรือวันก่อนหน้า</string>
+    <string name="debt_same_prompt">คนเดียวกับ %1$s หรือไม่</string>
+    <string name="debt_same_counted">นับรวมกับ %1$s</string>
+    <string name="debt_same_separate">แยกจาก %1$s</string>
 </resources>

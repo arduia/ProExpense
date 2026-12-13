@@ -21,6 +21,7 @@ import com.arduia.expense.feature.notifications.NotificationPermission
 import com.arduia.expense.feature.notifications.NotificationPoster
 import com.arduia.expense.feature.notifications.PushNotification
 import com.arduia.expense.feature.notifications.Reminder
+import com.arduia.expense.feature.notifications.ReminderFacts
 import com.arduia.expense.feature.notifications.ReminderKind
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.RemindersController
@@ -45,7 +46,17 @@ class ReminderWorker(
     private val budget: BudgetRepository by inject()
 
     override suspend fun doWork(): Result {
-        if (!controller.isEnabled()) return Result.success()
+        val poster = NotificationPoster(context)
+        RunRemindersUseCase(
+            controller = controller,
+            loadFacts = ::loadFacts,
+            isPermitted = { NotificationPermission.isGranted(context) },
+            post = { poster.post(it.toNotification(context)) },
+        )()
+        return Result.success()
+    }
+
+    private suspend fun loadFacts(): ReminderFacts {
         val debtList = debts.getAll().dataOrNull().orEmpty()
         val ledger =
             PersonLedger.build(
@@ -54,23 +65,17 @@ class ReminderWorker(
                 settlements.getAll().dataOrNull().orEmpty(),
                 PersonAlias.canonicalMap(aliases.getAll().dataOrNull().orEmpty()),
             )
-        val facts =
-            ReminderFactsBuilder.build(
-                Calendar.getInstance(),
-                debtList,
-                ledger,
-                records.getAll().dataOrNull().orEmpty(),
-                budget
-                    .getMonthlyBudget()
-                    .dataOrNull()
-                    ?.amount
-                    ?.valueInCents,
-            )
-        val due = controller.pending(facts, NotificationPermission.isGranted(context))
-        val poster = NotificationPoster(context)
-        due.forEach { poster.post(it.toNotification(context)) }
-        controller.recordSent(due)
-        return Result.success()
+        return ReminderFactsBuilder.build(
+            Calendar.getInstance(),
+            debtList,
+            ledger,
+            records.getAll().dataOrNull().orEmpty(),
+            budget
+                .getMonthlyBudget()
+                .dataOrNull()
+                ?.amount
+                ?.valueInCents,
+        )
     }
 
     private fun <T> DataResult<T>.dataOrNull(): T? = (this as? DataResult.Success)?.data

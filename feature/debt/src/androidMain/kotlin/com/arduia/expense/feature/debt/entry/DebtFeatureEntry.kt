@@ -8,6 +8,11 @@ import androidx.compose.ui.Modifier
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
+import androidx.compose.runtime.remember
+import com.arduia.expense.feature.debt.AnswerSamePersonUseCase
+import com.arduia.expense.feature.debt.ObservePeopleUseCase
+import com.arduia.expense.domain.SimilarName
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.debt.AggregateDebtsUseCase
 import com.arduia.expense.feature.debt.CheckDebtConflictUseCase
 import com.arduia.expense.feature.debt.CreateDebtUseCase
@@ -54,6 +59,9 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
         val deleteDebt: DeleteDebtUseCase = koinInject()
         val settleDebt: SettleDebtUseCase = koinInject()
         val checkDebtConflict: CheckDebtConflictUseCase = koinInject()
+        val observePeople: ObservePeopleUseCase = koinInject()
+        val answerSame: AnswerSamePersonUseCase = koinInject()
+        val people by remember(observePeople) { observePeople() }.collectAsState(initial = null)
 
         // null (not emptyList()) until the first Flow emission arrives, so the summary card
         // doesn't flash "$0 · 0 active" before real data has had a chance to load.
@@ -99,6 +107,17 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
             onCheckConflict = { person, side ->
                 val direction = if (side == DebtSide.Lent) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
                 checkDebtConflict(person, direction)
+            },
+            findSimilarPerson = { typed ->
+                people?.let { d ->
+                    val keys = d.ledger.people().map { it.personKey }.distinct()
+                    SimilarName.closeTo(typed, keys, d.answeredPairKeys)?.let { key ->
+                        d.ledger.people().first { it.personKey == key }.displayName
+                    }
+                }
+            },
+            onAnswerSamePerson = { typed, existing, same ->
+                scope.launch { answerSame(PersonKey.of(typed), PersonKey.of(existing), same) }
             },
             initialSelectedRecordId = initialSelectedRecordId,
             deepLinkBackLabel = deepLinkBackLabel,

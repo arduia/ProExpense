@@ -73,6 +73,7 @@ import org.koin.compose.koinInject
 import com.arduia.expense.feature.auth.R as AuthR
 
 private const val MORE_AI_ROW_ID = "onDeviceAi"
+private const val REMINDERS_BLOCKED_ROW_ID = "remindersBlocked"
 
 @Composable
 private fun moreAiRowValue(status: AiModelStatus): String =
@@ -193,6 +194,9 @@ fun MoreFlow(
             }
         }
 
+    // Shown when Reminders was turned on but notifications are blocked in system settings (REQ-PRD-2 R4).
+    var remindersBlocked by rememberSaveable { mutableStateOf(false) }
+
     // Permission can change in system settings while More is in the background (REQ-NOTIF-1 R11, R12).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         val permitted = NotificationPermission.isGranted(context)
@@ -203,6 +207,7 @@ fun MoreFlow(
             if (notificationsPendingEnable) toastMessage = context.getString(R.string.notifications_permission_denied)
         }
         notificationsPendingEnable = false
+        if (remindersBlocked && permitted) remindersBlocked = false
     }
 
     // Reminders are local and separate from push (R22): the switch returns to off when permission is missing.
@@ -220,6 +225,7 @@ fun MoreFlow(
                 applyReminders(true)
             } else {
                 remindersOn = false
+                remindersBlocked = true
                 toastMessage = context.getString(R.string.reminders_permission_denied)
             }
         }
@@ -311,6 +317,8 @@ fun MoreFlow(
     }
 
     val aiRowLabel = stringResource(R.string.more_ai_row)
+    val remindersBlockedLabel = stringResource(R.string.reminders_blocked_label)
+    val remindersBlockedAction = stringResource(R.string.reminders_blocked_action)
     val aiRowValue = aiModelStatus?.let { moreAiRowValue(it) }
     val hubState =
         remember(
@@ -372,7 +380,18 @@ fun MoreFlow(
                         // the PIN row only once PIN is on, instead of showing it always-but-disabled.
                         .flatMap { setting ->
                             // REQ-PRD-1 R25: On-device AI sits after Sync, once its status is known.
-                            if (setting.id == "sync" && aiRowValue != null) {
+                            if (setting.id == "reminders" && remindersBlocked) {
+                                listOf(
+                                    setting,
+                                    MoreSettingRowUi(
+                                        id = REMINDERS_BLOCKED_ROW_ID,
+                                        icon = ProIconGlyph.Bell,
+                                        label = remindersBlockedLabel,
+                                        value = remindersBlockedAction,
+                                        kind = MoreSettingKind.Nav,
+                                    ),
+                                )
+                            } else if (setting.id == "sync" && aiRowValue != null) {
                                 listOf(
                                     setting,
                                     MoreSettingRowUi(
@@ -462,6 +481,11 @@ fun MoreFlow(
                                 "theme" -> step = MoreStep.Theme
                                 "language" -> step = MoreStep.Language
                                 MORE_AI_ROW_ID -> step = MoreStep.OnDeviceAi
+                                REMINDERS_BLOCKED_ROW_ID -> {
+                                    if (!NotificationPermission.openSystemSettings(context)) {
+                                        toastMessage = context.getString(R.string.notifications_permission_denied)
+                                    }
+                                }
                                 "lockNow" -> onLockNowClick()
                             }
                         },
@@ -498,6 +522,7 @@ fun MoreFlow(
                                     NotificationPermission.isGranted(context) -> applyReminders(true)
                                     else -> {
                                         remindersOn = false
+                                        remindersBlocked = true
                                         toastMessage = context.getString(R.string.reminders_permission_denied)
                                     }
                                 }

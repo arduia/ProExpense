@@ -237,4 +237,16 @@
     <string name="reminder_budget_close">本月预算即将用完——点按查看</string>
     <string name="reminder_budget_used_up">本月预算已用完——点按查看</string>
     <string name="reminders_permission_denied">请在系统设置中允许通知，以开启提醒。</string>
+    <plurals name="home_people_nudge_days">
+        <item quantity="other">%1$s 已 %3$d 天未归还 %2$s</item>
+    </plurals>
+    <string name="home_people_nudge_due_today">%1$s 未归还 %2$s — 今天到期</string>
+    <string name="home_people_nudge_overdue">%1$s 未归还 %2$s — 已逾期</string>
+    <plurals name="home_people_nudge_more">
+        <item quantity="other">另有 %d 笔借款待跟进</item>
+    </plurals>
+    <string name="home_people_nudge_remind">提醒</string>
+    <string name="home_people_nudge_remind_description">提醒 %1$s 归还 %2$s</string>
+    <string name="reminders_blocked_label">Pro Expense 的通知已关闭</string>
+    <string name="reminders_blocked_action">打开设置</string>
 </resources>

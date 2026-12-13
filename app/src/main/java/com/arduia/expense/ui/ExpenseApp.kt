@@ -52,6 +52,8 @@ import com.arduia.expense.domain.tagLabel
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
+import com.arduia.expense.domain.LoanNudge
+import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
@@ -112,6 +114,7 @@ import com.arduia.expense.ui.notifications.applyNotificationRoute
 import com.arduia.expense.ui.preview.HomeActiveEventState
 import com.arduia.expense.ui.preview.HomeBudgetSummaryState
 import com.arduia.expense.ui.preview.HomeDayGroup
+import com.arduia.expense.ui.preview.HomeLoanNudge
 import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.previewHomeEmpty
@@ -189,6 +192,7 @@ fun ExpenseApp(
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
     var peopleInitialKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var peopleStartShare by rememberSaveable { mutableStateOf(false) }
     var sharedCostSplitPrefill by remember { mutableStateOf<SplitPrefill?>(null) }
     // REQ-PRD-1 R6/R8: the Voice or Scan receipt sheet over Home; null when closed.
     var captureMode by rememberSaveable { mutableStateOf<CaptureMode?>(null) }
@@ -527,6 +531,8 @@ fun ExpenseApp(
                 .take(HOME_PEOPLE_CARD_ROWS)
                 .map { it.toHomePersonItem(context) }
         }
+    val homePeopleNudge =
+        peopleData?.let { data -> LoanNudge.of(data.ledger, nowMillis, endOfLocalDay(nowMillis))?.toHomeNudge(context) }
     val eventBalanceLines =
         remember(peopleData, events) {
             peopleData?.let { data ->
@@ -599,10 +605,17 @@ fun ExpenseApp(
             onTurnOnCapture = { shellStack.open(ShellRoute.OnDeviceAi) },
             onPersonClick = { key, _ ->
                 peopleInitialKey = key
+                peopleStartShare = false
                 shellStack.open(ShellRoute.People)
             },
             onSeeAllPeople = {
                 peopleInitialKey = null
+                peopleStartShare = false
+                shellStack.open(ShellRoute.People)
+            },
+            onRemindPerson = { key, _ ->
+                peopleInitialKey = key
+                peopleStartShare = true
                 shellStack.open(ShellRoute.People)
             },
         )
@@ -916,6 +929,7 @@ fun ExpenseApp(
                                                         dueItems = homeDueItems,
                                                         budgetAlert = homeBudgetAlert,
                                                         people = homePeople,
+                                                        peopleNudge = homePeopleNudge,
                                                     ),
                                                 captureActions = homeCaptureActions,
                                                 swipeGroup = homeSwipeGroup,
@@ -1081,6 +1095,7 @@ fun ExpenseApp(
                                 homeCurrencySymbol = homeSymbol,
                                 homeCurrencyCode = homeCurrencyCode,
                                 initialPersonKey = peopleInitialKey,
+                                startWithShare = peopleStartShare,
                                 eventNames = events.associate { it.id.value to it.name },
                             )
                         ShellRoute.PinSetup ->
@@ -1427,6 +1442,54 @@ private fun buildMonthLabel(): String {
 }
 
 private const val HOME_PEOPLE_CARD_ROWS = 3
+
+private fun endOfLocalDay(nowMillis: Long): Long =
+    Calendar
+        .getInstance()
+        .apply {
+            timeInMillis = nowMillis
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, 1)
+        }.timeInMillis
+
+/** REQ-PRD-2 R3: the banner words for the oldest late loan; "due today" or "overdue" when it has a due date. */
+private fun LoanNudgeResult.toHomeNudge(context: android.content.Context): HomeLoanNudge {
+    val loan = first
+    val amount = AmountInput.formatMoney(loan.amount.amount.valueInCents, currencySymbol(loan.currency.code))
+    val now = System.currentTimeMillis()
+    val dueAt = loan.dueAtEpochMillis
+    val message =
+        when {
+            dueAt == null -> {
+                val days = ((now - loan.atEpochMillis) / LoanNudge.DAY_MILLIS).toInt()
+                context.resources.getQuantityString(R.plurals.home_people_nudge_days, days, loan.personName, amount, days)
+            }
+            dueAt >= now - LoanNudge.DAY_MILLIS && dueAt < endOfLocalDay(now) && sameDay(dueAt, now) ->
+                context.getString(R.string.home_people_nudge_due_today, loan.personName, amount)
+            else -> context.getString(R.string.home_people_nudge_overdue, loan.personName, amount)
+        }
+    return HomeLoanNudge(
+        key = loan.personKey,
+        currencyCode = loan.currency.code,
+        message = message,
+        remindLabel = context.getString(R.string.home_people_nudge_remind),
+        remindDescription = context.getString(R.string.home_people_nudge_remind_description, loan.personName, amount),
+        moreLine =
+            others.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.home_people_nudge_more, it, it) },
+    )
+}
+
+private fun sameDay(
+    a: Long,
+    b: Long,
+): Boolean {
+    val ca = Calendar.getInstance().apply { timeInMillis = a }
+    val cb = Calendar.getInstance().apply { timeInMillis = b }
+    return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
+}
 
 /** REQ-PRD-1 R13: a person as Home's People card shows them. */
 private fun PeopleRow.toHomePersonItem(context: android.content.Context): HomePersonItem {

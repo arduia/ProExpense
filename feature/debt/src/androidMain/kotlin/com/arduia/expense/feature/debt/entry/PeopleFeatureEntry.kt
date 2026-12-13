@@ -60,6 +60,7 @@ interface PeopleFeatureEntry {
         homeCurrencyCode: String = "USD",
         initialPersonKey: String? = null,
         eventNames: Map<String, String> = emptyMap(),
+        startWithShare: Boolean = false,
     )
 }
 
@@ -74,6 +75,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         homeCurrencyCode: String,
         initialPersonKey: String?,
         eventNames: Map<String, String>,
+        startWithShare: Boolean,
     ) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -94,6 +96,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val startedOnDetail = remember { initialPersonKey != null }
 
         val data = dataOrNull
+        var shareOpened by rememberSaveable { mutableStateOf(false) }
         val detailBalance =
             data?.let { d ->
                 selected?.let { k ->
@@ -107,6 +110,13 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         LaunchedEffect(data, selected) { if (data != null && selected != null && detailBalance == null) selected = null }
 
         val sheetBalance = detailBalance
+        // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
+        LaunchedEffect(sheetBalance, startWithShare) {
+            if (startWithShare && !shareOpened && sheetBalance != null) {
+                shareOpened = true
+                shareText = buildSummaryText(context, sheetBalance, symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode))
+            }
+        }
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
             PersonDetailScreen(

@@ -386,4 +386,18 @@
     <string name="reminder_budget_close">You\'re close to this month\'s budget — tap to see</string>
     <string name="reminder_budget_used_up">This month\'s budget is used up — tap to see</string>
     <string name="reminders_permission_denied">Allow notifications in system settings to turn Reminders on.</string>
+    <plurals name="home_people_nudge_days">
+        <item quantity="one">%1$s hasn\'t paid back %2$s in %3$d day</item>
+        <item quantity="other">%1$s hasn\'t paid back %2$s in %3$d days</item>
+    </plurals>
+    <string name="home_people_nudge_due_today">%1$s hasn\'t paid back %2$s — due today</string>
+    <string name="home_people_nudge_overdue">%1$s hasn\'t paid back %2$s — overdue</string>
+    <plurals name="home_people_nudge_more">
+        <item quantity="one">+%d more loan to follow up</item>
+        <item quantity="other">+%d more loans to follow up</item>
+    </plurals>
+    <string name="home_people_nudge_remind">Remind</string>
+    <string name="home_people_nudge_remind_description">Remind %1$s about %2$s</string>
+    <string name="reminders_blocked_label">Notifications are off for Pro Expense</string>
+    <string name="reminders_blocked_action">Open settings</string>
 </resources>
