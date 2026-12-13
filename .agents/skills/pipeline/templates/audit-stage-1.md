@@ -1,151 +1,84 @@
-# Stage 1: Requirement & design sample
+# <Feature name in plain words>
+
+*A review page for the idea, the options and the trade-offs. No requirement or case codes here — the
+detail lives in the requirement document, linked once in section 2. Keep every line short enough to
+read at a glance; a section with nothing to say is dropped, not filled.*
 
 ## 1. What and why
 
-- **What:** <what the user wants to happen, on which screen — the agent's own reading in the project context, not a copy of the request>
-- **Why:** <why it matters to the user; tie it to the philosophy where it helps>
-- **In scope:** <…> · **Not in scope:** <…>
-- **Added:** <behaviour>
-- **Changed:** <behaviour>
-- **Removed:** <behaviour>
-- **Unchanged but affected:** <behaviour>
+- **What:** <one sentence: what the user will be able to do>
+- **Why:** <one sentence: why it matters to them>
+- **Changes for the user:** <new · different · gone — a few words each>
+- **Not in this change:** <what is left out, in a few words>
 
-**Classification:** new capability / change / removal / behaviour bug / non-behavioural · **Size:** small / wider-new
+**Type:** new capability / change / removal / bug fix · **Size:** small / wider
 
-<sub>*Original request: "<verbatim, or the document path>"*</sub>
+## 2. Key points
 
-## 2. The requirement
+*The few rules that shape the design, in plain language — not a copy of the requirement.*
 
-**Requirement:** `<REQ-ID>` · full text: `<path to REQ file>`
+- <rule, e.g. "The newest edit wins; if two phones edit the same loan, the later change is kept.">
+- <rule>
+- <rule>
 
-<Wider/new change: readable rendering of summary, scope, requirements R1…, cases C1…, **required verification**. Full text: `<path to REQ file>`.>
+Full requirement: `<path to the requirement document>`
 
-<Small change: the summary — intent, rules R…, cases C…, required verification — and the amendment made to `<path to REQ file>`.>
+## 3. Options
 
-## 3. Design options
+*Main screens, light theme. Two screens per row at most, so nothing is cut off. The remaining states, dark theme and stress cases follow after approval.*
 
-*Every screen that will be implemented, main state, realistic sample data, light theme. Remaining
-states and dark theme follow in stage 2 on the approved option (reviewed at stage 3); stress
-variants, edge cases and annotations in stage 4, after that review.*
-
-**Screens:** created <list> · updated <list> · unchanged but affected <list>
-**Navigation:** <entry points, transitions, exits>
+| Today | Option A |
+|-------|----------|
+| ![](design/asis-<screen>.png) | ![](design/a-<screen>.png) |
 
 ### Option A — <one-line idea> *(recommended)*
 
-| <Screen 1> | <Screen 2> | <Screen 3> |
-|------------|------------|------------|
-| ![](design/a-<screen-1>.png) | ![](design/a-<screen-2>.png) | ![](design/a-<screen-3>.png) |
-
-- **How it works:** <the direction: layout, flow, interaction model>
-- **Strengths:** <…>
-- **Trade-offs / cost:** <…>
+| | |
+|---|---|
+| **How it works** | <one or two lines> |
+| **Good** | <…> |
+| **Watch out** | <…> |
+| **Size** | S / M / L · <what it costs: modules, new background work, tests> |
 
 ### Option B — <one-line idea>
 
-<same shape>
+<same table; its own images>
 
 ### Option C — <one-line idea> *(optional)*
 
-<same shape>
+<same table>
 
-<Small change instead of options:>
+**Recommendation:** <which option, and the reason in one or two lines, tied to the product's beliefs — simple, fast, private.>
 
-| Before | After |
-|--------|-------|
-| ![](design/asis-<screen>.png) | ![](design/a-<screen>.png) |
+## 4. How it moves
 
-### Recommendation
+- **Getting there and back:** <entry → screen → back; what system back does>
+- **What the screen can show:** <the states in a few words: loading, empty, content, error…>
+- **Must never flash:** <the in-between state the user must never see, e.g. an empty list while new data loads>
 
-<Which option and why — tied to the philosophy (speed, simplicity), the requirement and the cost.>
+## 5. What it touches
 
-### Screen map
+- **Screens:** <changed · affected>
+- **Modules and data:** <services, stored data>
+- **Related work:** <other requirements or stories it extends or replaces — names, not codes>
+- **Shared components:** <reused · changed · new — or "none new">
 
-| Requirement | Option A screen | Option B screen | Option C screen |
-|-------------|-----------------|-----------------|-----------------|
-| R1 | | | |
+## 6. Other things to know
 
-## 4. Navigation & states
+*Only what applies; each is one line.*
 
-*Stage 1 states the intent only; stages 2 and 3 draw and prove it.*
+- **Privacy and security:** <what data leaves the phone or is stored, and why it is safe — or "nothing changes">
+- **Risks:** <risk → how it is handled, or "accepted">
+- **How we will check it:** <the main proof, and anything only a device or a real account can show>
+- **Assumptions:** <what was assumed and where it came from>
 
-- **Back stack:** <entry → screen → on-screen back → system back; root rule; with a sheet, keyboard or dialog open; PIN lock>
-- **States per screen:** <content, empty, loading, error, selected, partial — the condition for each>
-- **Transitions with a forbidden intermediate state:** <the user actions that change the data on screen, and what must never flash in between (an empty or error state before the new data settles)>
+## 7. Open questions
 
-## 5. Impacted services and areas
+| Question | Proposed answer |
+|----------|-----------------|
 
-*One row per area; each cell is a bullet list (`<ul><li>…</li></ul>`, one `<li>` per item).*
+## 8. Your decision
 
-| Area | Affected |
-|------|----------|
-| Service / module | <ul><li>{owning `feature:*`}</li><li>{any other module touched}</li></ul> |
-| Screens | <ul><li>Changed: {screen}</li><li>Affected without changing: {screen — how}</li></ul> |
-| Existing requirements | <ul><li>{ID — what it extends or relates to}</li></ul> |
-| Shared components | <ul><li>{`ui/design/` component — reused / changed}</li></ul> |
-| Data | <ul><li>{stored data or schema it touches — or "none"}</li></ul> |
+☐ **Approve** — option ☐ A ☐ B ☐ C  ☐ **Changes requested** (say what, here or as canvas comments)
 
-## 6. Security & privacy
-
-*Answer every line: **untouched**, **ok** (touched, with why it is safe) or **risk** (what is at risk). The same checklist
-becomes the PR review report's security checklist, so a `risk` here is already known at review.*
-
-| Item | Status | Note |
-|------|--------|------|
-| PIN / lock | | |
-| Data export and import | | |
-| Local storage | | |
-| Network and third parties | | |
-| Permissions | | |
-| Secrets and config | | |
-| Personal data in logs | | |
-| Dependencies | | |
-
-## 7. Out of scope · Risks
-
-*What this change deliberately does not do, and what could go wrong. One bullet each; a risk names
-its mitigation or says it is accepted.*
-
-| Out of scope | Why / where it goes instead |
-|--------------|------------------------------|
-| | |
-
-| Risk | Likelihood · impact | Mitigation or "accepted" |
-|------|---------------------|--------------------------|
-| | | |
-
-## 8. Test approach
-
-| Requirement / case | How it will be proven | Kind |
-|--------------------|-----------------------|------|
-| R1 / C1 | | unit · UI · screenshot · device |
-
-*Anything that can only be checked on a device or with an outside account is listed here, so it reaches the manual audit as a known gap.*
-
-## 9. Cost & effort
-
-| Option | Size (S/M/L) | Touches | Main cost |
-|--------|--------------|---------|-----------|
-| A | | | |
-
-## 10. Design-system delta
-
-<New or changed components and tokens with justification, per option, or "none".>
-
-## 11. Assumptions & sources · Open questions
-
-| Assumption | Source |
-|------------|--------|
-
-| Question | Proposed default |
-|----------|------------------|
-
-## 12. Impact and recommendations
-
-- Screens / modules / other requirements: <…>
-- Stages 2 and 4 (mockups and design detail of the chosen option): needed / skip — <reason>
-- Stage 3 (technical design): needed / skip — <reason>
-
-## 13. Decision requested
-
-☐ **Approve the requirement and option** ☐ A ☐ B ☐ C  ☐ **Changes requested** — to the requirement, the design, or both; answer open questions inline if you can. Canvas comments count as change requests.
+*Next steps if approved: <mockups and detail needed or skipped · technical design needed or skipped, one line each>.*
