@@ -47,4 +47,13 @@
     <string name="date_range_picker_pick_start">စတင်ရက်ရွေးရန်</string>
     <string name="date_range_picker_pick_end">ပြီးဆုံးရက်ရွေးရန်</string>
     <string name="date_range_picker_use">%1$s — %2$s သုံးမည်</string>
+    <!-- Friend picture picker (REQ-PRD-3 R10) -->
+    <string name="friend_picker_photo">ဓာတ်ပုံရွေးပါ</string>
+    <string name="friend_picker_avatars">သို့မဟုတ် အဗတာရွေးပါ</string>
+    <string name="friend_picker_avatar_cd">အဗတာ %1$d</string>
+    <string name="friend_picker_remove">ပုံဖယ်ရှားပါ</string>
+    <string name="friend_photo_refused">ဤဓာတ်ပုံကို မသုံးနိုင်ပါ။ တစ်ခြားတစ်ပုံ ရွေးပါ။</string>
+    <string name="friend_field_add_new">“%1$s” ကို သူငယ်ချင်းအဖြစ် ထည့်ပါ</string>
+    <string name="friend_field_new_hint">သိမ်းသည့်အခါ သူငယ်ချင်းစာရင်းသို့ ထည့်မည်။</string>
+    <string name="friend_field_clear_cd">သူငယ်ချင်းကို ဖယ်ပါ</string>
 </resources>

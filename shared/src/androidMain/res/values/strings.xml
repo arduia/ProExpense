@@ -47,4 +47,13 @@
     <string name="date_range_picker_pick_start">Pick a start date</string>
     <string name="date_range_picker_pick_end">Pick an end date</string>
     <string name="date_range_picker_use">Use %1$s — %2$s</string>
+    <!-- Friend picture picker (REQ-PRD-3 R10) -->
+    <string name="friend_picker_photo">Choose a photo</string>
+    <string name="friend_picker_avatars">OR PICK AN AVATAR</string>
+    <string name="friend_picker_avatar_cd">Avatar %1$d</string>
+    <string name="friend_picker_remove">Remove picture</string>
+    <string name="friend_photo_refused">Couldn’t use that photo. Try another.</string>
+    <string name="friend_field_add_new">Add “%1$s” as a friend</string>
+    <string name="friend_field_new_hint">Will be added to your friends when you save.</string>
+    <string name="friend_field_clear_cd">Clear friend</string>
 </resources>
