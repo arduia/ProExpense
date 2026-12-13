@@ -6,13 +6,11 @@
     <ID>ClassNaming:Debt_record.kt$Debt_record</ID>
     <ID>ClassNaming:Event_record.kt$Event_record</ID>
     <ID>ClassNaming:Finance_record.kt$Finance_record</ID>
-    <ID>ClassNaming:Finance_record_month_sync.kt$Finance_record_month_sync</ID>
     <ID>ClassNaming:Finance_record_tombstone.kt$Finance_record_tombstone</ID>
     <ID>ClassNaming:People_tombstone.kt$People_tombstone</ID>
     <ID>ClassNaming:Person_alias.kt$Person_alias</ID>
     <ID>ClassNaming:Repeat_rule.kt$Repeat_rule</ID>
     <ID>ClassNaming:Shared_cost.kt$Shared_cost</ID>
-    <ID>ClassNaming:Sync_record.kt$Sync_record</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val biometric_enrolled: Long</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val biometric_wrapped_key: ByteArray?</ID>
     <ID>ConstructorParameterNaming:App_meta.kt$App_meta$public val default_category_id: String?</ID>
@@ -66,10 +64,6 @@
     <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val tag_type: String?</ID>
     <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:Finance_record.kt$Finance_record$public val wallet_id: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record_month_sync.kt$Finance_record_month_sync$public val last_synced_at: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record_month_sync.kt$Finance_record_month_sync$public val remote_file_id: String?</ID>
-    <ID>ConstructorParameterNaming:Finance_record_month_sync.kt$Finance_record_month_sync$public val remote_updated_at: Long?</ID>
-    <ID>ConstructorParameterNaming:Finance_record_month_sync.kt$Finance_record_month_sync$public val year_month: String</ID>
     <ID>ConstructorParameterNaming:Finance_record_tombstone.kt$Finance_record_tombstone$public val deleted_at: Long</ID>
     <ID>ConstructorParameterNaming:Finance_record_tombstone.kt$Finance_record_tombstone$public val year_month: String</ID>
     <ID>ConstructorParameterNaming:People_tombstone.kt$People_tombstone$public val deleted_at: Long</ID>
@@ -112,16 +106,6 @@
     <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val settled_participant_ids_json: String</ID>
     <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val total_cents: Long</ID>
     <ID>ConstructorParameterNaming:Shared_cost.kt$Shared_cost$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val amount_cents: Long?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val category_id: String?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val currency_code: String?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val home_amount_cents: Long?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val home_currency_code: String?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val recorded_at: Long?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val tag_id: String?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val tag_type: String?</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val updated_at: Long</ID>
-    <ID>ConstructorParameterNaming:Sync_record.kt$Sync_record$public val wallet_id: Long?</ID>
     <ID>CyclomaticComplexMethod:CsvCodec.kt$internal fun splitCsvRecords(content: String): List&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$override suspend fun exportGrouped(): Result&lt;Map&lt;String, String&gt;&gt;</ID>
     <ID>CyclomaticComplexMethod:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJsonRecord(json: String): FinanceRecord?</ID>
@@ -163,10 +147,6 @@
     <ID>FunctionParameterNaming:EventQueries.kt$EventQueries$currency_code: String</ID>
     <ID>FunctionParameterNaming:EventQueries.kt$EventQueries$end_epoch_millis: Long</ID>
     <ID>FunctionParameterNaming:EventQueries.kt$EventQueries$start_epoch_millis: Long</ID>
-    <ID>FunctionParameterNaming:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$last_synced_at: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$remote_file_id: String?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$remote_updated_at: Long?</ID>
-    <ID>FunctionParameterNaming:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$year_month: String</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$category_id: String</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$currency_code: String</ID>
@@ -174,7 +154,6 @@
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$home_currency_code: String?</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$integrity_algo: String</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$integrity_hash: String</ID>
-    <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$last_synced_at: Long?</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$recorded_at: Long</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tag_id: String?</ID>
     <ID>FunctionParameterNaming:FinanceRecordQueries.kt$FinanceRecordQueries$tag_type: String?</ID>
@@ -209,16 +188,6 @@
     <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$recorded_at: Long</ID>
     <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$settled_participant_ids_json: String</ID>
     <ID>FunctionParameterNaming:SharedCostQueries.kt$SharedCostQueries$total_cents: Long</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$amount_cents: Long?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$category_id: String?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$currency_code: String?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$home_amount_cents: Long?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$home_currency_code: String?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$recorded_at: Long?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$tag_id: String?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$tag_type: String?</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$updated_at: Long</ID>
-    <ID>FunctionParameterNaming:SyncPayloadQueries.kt$SyncPayloadQueries$wallet_id: Long?</ID>
     <ID>LongMethod:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$override fun create(driver: SqlDriver): QueryResult.Value&lt;Unit&gt;</ID>
     <ID>LongMethod:ProExpenseStorage.kt$ProExpenseStorage.Companion$fun create( driverFactory: DatabaseDriverFactory, keyManager: DatabaseKeyManager, keyValueStore: PlatformKeyValueStore, dispatcher: CoroutineDispatcher = Dispatchers.Default, ): ProExpenseStorage</ID>
     <ID>LongParameterList:AppMetaQueries.kt$AppMetaQueries$( id: Long?, monthly_budget_cents: Long?, home_currency_code: String, failed_attempt_count: Long, lockout_until: Long?, security_answer_hash: String?, security_question_id: String?, biometric_enrolled: Long, biometric_wrapped_key: ByteArray?, display_name: String, onboarding_completed: Long, pin_hash: String?, language_tag: String, default_category_id: String?, theme_mode: String, stay_unlocked_in_background: Long, sync_connected: Long, sync_account_email: String?, sync_last_synced_at: Long?, )</ID>
@@ -226,18 +195,15 @@
     <ID>LongParameterList:DebtQueries.kt$DebtQueries$( id: String, person_name: String, amount_cents: Long, currency_code: String, direction: Long, due_epoch_millis: Long?, is_settled: Long, note: String?, recorded_at: Long, record_as_transaction: Long, )</ID>
     <ID>LongParameterList:EventQueries.kt$EventQueries$( id: String, name: String, start_epoch_millis: Long, end_epoch_millis: Long, budget_cents: Long, currency_code: String, status: Long, created_at: Long, cached_spent_cents: Long, cache_updated_at: Long, closed_at_epoch_millis: Long?, )</ID>
     <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, )</ID>
-    <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, last_synced_at: Long?, )</ID>
     <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, categoryId: String?, fromMillis: Long?, toMillis: Long?, query: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, )</ID>
     <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries$( kind: String?, categoryId: String?, fromMillis: Long?, toMillis: Long?, query: String?, beforeRecordedAt: Long?, beforeId: String?, limit: Long, mapper: ( id: String, amount_cents: Long, currency_code: String, home_amount_cents: Long?, category_id: String, type: Long, note: String?, recorded_at: Long, updated_at: Long, tag_type: String?, tag_id: String?, integrity_algo: String, integrity_hash: String, home_currency_code: String?, wallet_id: Long?, dirty: Long, last_synced_at: Long?, ) -&gt; T, )</ID>
     <ID>LongParameterList:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$( public val kind: String?, public val categoryId: String?, public val fromMillis: Long?, public val toMillis: Long?, public val query: String?, public val beforeRecordedAt: Long?, public val beforeId: String?, public val limit: Long, mapper: (SqlCursor) -&gt; T, )</ID>
-    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val eventRepository: EventRepository, val debtRepository: DebtRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val themeRepository: ThemeRepository, val syncStateRepository: SyncStateRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncStatusRepository: SyncStatusRepository, )</ID>
+    <ID>LongParameterList:ProExpenseStorage.kt$ProExpenseStorage$( val database: ProExpenseDatabase, val appMetaStore: AppMetaLocalStore, private val dispatcher: CoroutineDispatcher, val financeRecordRepository: FinanceRecordRepository, val categoryRepository: CategoryRepository, val eventRepository: EventRepository, val debtRepository: DebtRepository, val budgetRepository: BudgetRepository, val lockoutRepository: LockoutRepository, val securityStateReader: SecurityStateReader, val currencySettingsRepository: CurrencySettingsRepository, val sharedCostRepository: SharedCostRepository, val importExportRepository: ImportExportRepository, val clearDataRepository: ClearDataRepository, val profileRepository: ProfileRepository, val localeRepository: LocaleRepository, val defaultCategoryRepository: DefaultCategoryRepository, val themeRepository: ThemeRepository, val syncAccountRepository: SyncAccountRepository, val repeatRuleRepository: RepeatRuleRepository, val settlementRepository: SettlementRepository, val personAliasRepository: PersonAliasRepository, val syncDataRepository: SyncDataRepository, val syncStatusRepository: SyncStatusRepository, )</ID>
     <ID>LongParameterList:RepeatRuleQueries.kt$RepeatRuleQueries$( id: String, source_record_id: String?, amount_cents: Long, currency_code: String, category_id: String, note: String?, frequency: Long, anchor_day: Long, anchor_month: Long?, next_due_epoch_day: Long, is_active: Long, updated_at: Long, )</ID>
     <ID>LongParameterList:SettlementQueries.kt$SettlementQueries$( id: String, person_key: String, amount_cents: Long, currency_code: String, direction: Long, recorded_at: Long, note: String?, )</ID>
     <ID>LongParameterList:SharedCostQueries.kt$SharedCostQueries$( id: String, title: String, total_cents: Long, currency_code: String, recorded_at: Long, participants_json: String, custom_shares_json: String?, is_archived: Long, record_as_transaction: Long, payer_participant_id: String?, settled_participant_ids_json: String, event_id: String?, )</ID>
-    <ID>LongParameterList:SqlDelightFinanceRecordRepository.kt$SqlDelightFinanceRecordRepository$( private val queries: FinanceRecordQueries, private val eventQueries: EventQueries, private val tombstoneQueries: FinanceRecordTombstoneQueries, private val monthSyncQueries: FinanceRecordMonthSyncQueries, private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(), private val dispatcher: CoroutineDispatcher = Dispatchers.Default, private val repeatRuleQueries: RepeatRuleQueries? = null, )</ID>
     <ID>LongParameterList:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$( private val financeRecordRepository: FinanceRecordRepository, private val eventRepository: EventRepository, private val debtRepository: DebtRepository, private val sharedCostRepository: SharedCostRepository, private val repeatRuleRepository: RepeatRuleRepository? = null, private val settlementRepository: SettlementRepository? = null, private val personAliasRepository: PersonAliasRepository? = null, private val dispatcher: CoroutineDispatcher = Dispatchers.Default, )</ID>
     <ID>LongParameterList:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository$( private val database: ProExpenseDatabase, private val financeRecords: FinanceRecordRepository, private val debts: DebtRepository, private val sharedCosts: SharedCostRepository, private val settlements: SettlementRepository, private val aliases: PersonAliasRepository, private val dispatcher: CoroutineDispatcher = Dispatchers.Default, )</ID>
-    <ID>LongParameterList:SyncPayloadQueries.kt$SyncPayloadQueries$( id: String, updated_at: Long, deleted: Long, amount_cents: Long?, currency_code: String?, home_amount_cents: Long?, home_currency_code: String?, category_id: String?, type: Long?, note: String?, recorded_at: Long?, tag_type: String?, tag_id: String?, wallet_id: Long?, )</ID>
     <ID>LoopWithTooManyJumpStatements:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$while</ID>
     <ID>LoopWithTooManyJumpStatements:SqlDelightImportExportRepository.kt$for</ID>
     <ID>MagicNumber:AppMetaQueries.kt$AppMetaQueries$10</ID>
@@ -298,13 +264,6 @@
     <ID>MagicNumber:EventQueries.kt$EventQueries$9</ID>
     <ID>MagicNumber:EventQueries.kt$EventQueries$97_115_646</ID>
     <ID>MagicNumber:EventQueries.kt$EventQueries.SelectEventByIdQuery$764_591_476</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$1_805_513_097</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$1_867_097_464</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$2_000_009_118</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$2_007_586_466</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$3</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries$4</ID>
-    <ID>MagicNumber:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries.SelectMonthSyncQuery$510_647_499</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$10</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$11</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$12</ID>
@@ -312,11 +271,8 @@
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$14</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$15</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$16</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_364_024_281</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_365_085_908</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_615_390_532</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_810_637_417</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$1_978_116_093</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$210_014_678</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$2_058_031_079</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$3</ID>
@@ -330,7 +286,6 @@
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$970_203_913</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.ExistsByCategoryQuery$1_474_034_018</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordByIdQuery$1_949_318_004</ID>
-    <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsByMonthQuery$1_283_580_912</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$10</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$11</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$12</ID>
@@ -347,12 +302,9 @@
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$7</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$8</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsPageQuery$9</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$1_060_261_546</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$1_172_610_912</ID>
     <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$1_338_767_835</ID>
     <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$2_069_239_848</ID>
     <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries$3</ID>
-    <ID>MagicNumber:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries.SelectTombstonesByMonthQuery$1_945_071_509</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$11</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$3</ID>
     <ID>MagicNumber:PeopleCsv.kt$PeopleCsv$4</ID>
@@ -419,21 +371,6 @@
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$8</ID>
     <ID>MagicNumber:SqlDelightImportExportRepository.kt$9</ID>
     <ID>MagicNumber:SqlDelightSharedCostRepository.kt$SqlDelightSharedCostRepository$16</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$10</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$11</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$12</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$13</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$14</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$143_705_483</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$145_659_642</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$2_022_815_284</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$3</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$4</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$5</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$6</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$7</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$8</ID>
-    <ID>MagicNumber:SyncPayloadQueries.kt$SyncPayloadQueries$9</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$14_892_915</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_289_271_497</ID>
     <ID>MagicNumber:SyncQueries.kt$SyncQueries$1_349_539_040</ID>
@@ -457,15 +394,10 @@
     <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE person_name = ? ORDER BY person_name"""</ID>
     <ID>MaxLineLength:EventQueries.kt$EventQueries$"SELECT event_record.id, event_record.name, event_record.start_epoch_millis, event_record.end_epoch_millis, event_record.budget_cents, event_record.currency_code, event_record.status, event_record.created_at, event_record.cached_spent_cents, event_record.cache_updated_at, event_record.closed_at_epoch_millis FROM event_record ORDER BY start_epoch_millis DESC"</ID>
     <ID>MaxLineLength:EventQueries.kt$EventQueries.SelectEventByIdQuery$"""SELECT event_record.id, event_record.name, event_record.start_epoch_millis, event_record.end_epoch_millis, event_record.budget_cents, event_record.currency_code, event_record.status, event_record.created_at, event_record.cached_spent_cents, event_record.cache_updated_at, event_record.closed_at_epoch_millis FROM event_record WHERE id = ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordMonthSyncQueries.kt$FinanceRecordMonthSyncQueries.SelectMonthSyncQuery$"""SELECT finance_record_month_sync.year_month, finance_record_month_sync.remote_file_id, finance_record_month_sync.remote_updated_at, finance_record_month_sync.last_synced_at, finance_record_month_sync.dirty FROM finance_record_month_sync WHERE year_month = ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE finance_record SET dirty = 0, last_synced_at = ? WHERE strftime('%Y-%m', recorded_at / 1000, 'unixepoch') = ?"""</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type ${ if (tag_type == null) "IS" else "=" } ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"SELECT DISTINCT strftime('%Y-%m', recorded_at / 1000, 'unixepoch') AS year_month FROM finance_record WHERE dirty = 1"</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"SELECT finance_record.id, finance_record.amount_cents, finance_record.currency_code, finance_record.home_amount_cents, finance_record.category_id, finance_record.type, finance_record.note, finance_record.recorded_at, finance_record.updated_at, finance_record.tag_type, finance_record.tag_id, finance_record.integrity_algo, finance_record.integrity_hash, finance_record.home_currency_code, finance_record.wallet_id, finance_record.dirty, finance_record.last_synced_at FROM finance_record ORDER BY recorded_at DESC"</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordByIdQuery$"""SELECT finance_record.id, finance_record.amount_cents, finance_record.currency_code, finance_record.home_amount_cents, finance_record.category_id, finance_record.type, finance_record.note, finance_record.recorded_at, finance_record.updated_at, finance_record.tag_type, finance_record.tag_id, finance_record.integrity_algo, finance_record.integrity_hash, finance_record.home_currency_code, finance_record.wallet_id, finance_record.dirty, finance_record.last_synced_at FROM finance_record WHERE id = ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries.SelectRecordsByMonthQuery$"""SELECT finance_record.id, finance_record.amount_cents, finance_record.currency_code, finance_record.home_amount_cents, finance_record.category_id, finance_record.type, finance_record.note, finance_record.recorded_at, finance_record.updated_at, finance_record.tag_type, finance_record.tag_id, finance_record.integrity_algo, finance_record.integrity_hash, finance_record.home_currency_code, finance_record.wallet_id, finance_record.dirty, finance_record.last_synced_at FROM finance_record WHERE strftime('%Y-%m', recorded_at / 1000, 'unixepoch') = ?"""</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries.SumAmountByEventLinkQuery$"""SELECT COALESCE(SUM(COALESCE(home_amount_cents, amount_cents)), 0) FROM finance_record WHERE tag_type = 'EVENT' AND tag_id ${ if (tag_id == null) "IS" else "=" } ?"""</ID>
-    <ID>MaxLineLength:FinanceRecordTombstoneQueries.kt$FinanceRecordTombstoneQueries.SelectTombstonesByMonthQuery$"""SELECT finance_record_tombstone.id, finance_record_tombstone.year_month, finance_record_tombstone.deleted_at, finance_record_tombstone.dirty FROM finance_record_tombstone WHERE year_month = ?"""</ID>
     <ID>MaxLineLength:PersonAliasQueries.kt$PersonAliasQueries$"SELECT person_alias.key_a, person_alias.key_b, person_alias.is_same_person, person_alias.updated_at FROM person_alias ORDER BY key_a, key_b"</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"""UPDATE repeat_rule SET is_active = 0, updated_at = ?, dirty = 1 WHERE source_record_id ${ if (source_record_id == null) "IS" else "=" } ? AND is_active = 1"""</ID>
     <ID>MaxLineLength:RepeatRuleQueries.kt$RepeatRuleQueries$"SELECT repeat_rule.id, repeat_rule.source_record_id, repeat_rule.amount_cents, repeat_rule.currency_code, repeat_rule.category_id, repeat_rule.note, repeat_rule.frequency, repeat_rule.anchor_day, repeat_rule.anchor_month, repeat_rule.next_due_epoch_day, repeat_rule.is_active, repeat_rule.updated_at, repeat_rule.dirty, repeat_rule.last_synced_at FROM repeat_rule ORDER BY next_due_epoch_day, id"</ID>
@@ -476,7 +408,6 @@
     <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries$"SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost ORDER BY recorded_at DESC"</ID>
     <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries$"SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost WHERE is_archived = 0 ORDER BY recorded_at DESC"</ID>
     <ID>MaxLineLength:SharedCostQueries.kt$SharedCostQueries.SelectSharedCostByIdQuery$"""SELECT shared_cost.id, shared_cost.title, shared_cost.total_cents, shared_cost.currency_code, shared_cost.recorded_at, shared_cost.participants_json, shared_cost.custom_shares_json, shared_cost.is_archived, shared_cost.record_as_transaction, shared_cost.payer_participant_id, shared_cost.settled_participant_ids_json, shared_cost.event_id, shared_cost.updated_at FROM shared_cost WHERE id = ?"""</ID>
-    <ID>MaxLineLength:SyncPayloadQueries.kt$SyncPayloadQueries$"SELECT sync_record.id, sync_record.updated_at, sync_record.deleted, sync_record.amount_cents, sync_record.currency_code, sync_record.home_amount_cents, sync_record.home_currency_code, sync_record.category_id, sync_record.type, sync_record.note, sync_record.recorded_at, sync_record.tag_type, sync_record.tag_id, sync_record.wallet_id FROM sync_record"</ID>
     <ID>NestedBlockDepth:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJson(content: String): List&lt;FinanceRecord&gt;</ID>
     <ID>NestedBlockDepth:SyncMerger.kt$SyncMerger$fun merge( local: Map&lt;String, SyncTable&gt;, remote: Map&lt;String, SyncTable&gt;, localDeletions: List&lt;SyncDeletion&gt;, remoteDeletions: List&lt;SyncDeletion&gt;, ): MergeOutcome</ID>
     <ID>ReturnCount:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJsonRecord(json: String): FinanceRecord?</ID>
