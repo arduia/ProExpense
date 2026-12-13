@@ -89,8 +89,9 @@ class FollowUpScreenshotTest {
     fun people_nudge_default_dark() = capture(darkTheme = true) { Card(nudge) }
 
     @Test
-    fun people_nudge_more_font200() =
+    fun people_nudge_more_font200() {
         capture(fontScale = 2f) { Card(nudge.copy(moreLine = "+1 more loan to follow up")) }
+    }
 
     @Test
     fun people_nudge_none() = capture { Card(null) }
@@ -165,8 +166,9 @@ class FollowUpScreenshotTest {
         )
 
     @Test
-    fun event_picker_selected() =
+    fun event_picker_selected() {
         capture { EventPickerSheet(true, events, selectedId = "bali", onSelect = {}, onClose = {}) }
+    }
 
     @Test
     fun event_picker_empty_dark() =
