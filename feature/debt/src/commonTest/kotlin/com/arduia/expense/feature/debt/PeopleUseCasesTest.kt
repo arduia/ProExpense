@@ -1,0 +1,227 @@
+package com.arduia.expense.feature.debt
+
+import com.arduia.expense.data.PersonAliasRepository
+import com.arduia.expense.data.Result
+import com.arduia.expense.data.SettlementRepository
+import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.Debt
+import com.arduia.expense.domain.DebtDirection
+import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PersonAlias
+import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.PersonLedger
+import com.arduia.expense.domain.SettleCheck
+import com.arduia.expense.domain.Settlement
+import com.arduia.expense.domain.SettlementDirection
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+private class FakeSettlements : SettlementRepository {
+    val recorded = mutableListOf<Settlement>()
+
+    override suspend fun record(settlement: Settlement): Result<Unit> {
+        recorded += settlement
+        return Result.Success(Unit)
+    }
+
+    override suspend fun getAll() = Result.Success(recorded.toList())
+
+    override fun observeAll(): Flow<List<Settlement>> = flowOf(recorded.toList())
+}
+
+private class FakeAliases : PersonAliasRepository {
+    val answers = mutableListOf<PersonAlias>()
+
+    override suspend fun answer(alias: PersonAlias): Result<Unit> {
+        answers += alias
+        return Result.Success(Unit)
+    }
+
+    override suspend fun getAll() = Result.Success(answers.toList())
+
+    override fun observeAll(): Flow<List<PersonAlias>> = flowOf(answers.toList())
+}
+
+// REQ-PRD-1 R11–R14, R16, R19; US-PPL-1..4. Cases C11–C15, C20–C23.
+@OptIn(ExperimentalCoroutinesApi::class)
+class PeopleUseCasesTest {
+    private val usd = CurrencyCode("USD")
+
+    private fun loan(
+        name: String,
+        cents: Long,
+        at: Long = 0,
+        dir: DebtDirection = DebtDirection.OWED_TO_ME,
+    ) = Debt(DebtId("$name-$cents"), name, Money(Amount(cents), usd), dir, recordedAtEpochMillis = at)
+
+    private fun people(
+        debts: Flow<List<Debt>>,
+        aliases: Flow<List<PersonAlias>> = flowOf(emptyList()),
+    ) = ObservePeopleUseCase(flowOf(emptyList()), debts, flowOf(emptyList()), aliases)
+
+    @Test
+    fun `open rows list the oldest open item first and settled people leave the open tab`() =
+        runTest {
+            val data =
+                people(
+                    flowOf(
+                        listOf(
+                            loan("Sam", 1_250, at = 9_000, dir = DebtDirection.I_OWE),
+                            loan("Dewi", 3_000, at = 1_000),
+                            Debt(DebtId("x"), "Aiko", Money(Amount(500), usd), DebtDirection.OWED_TO_ME, isSettled = true),
+                        ),
+                    ),
+                )().toList().single()
+            val open = PeopleModel.rows(data.ledger, PeopleTab.OPEN, nowEpochMillis = 30L * 86_400_000L + 1_000)
+            assertEquals(listOf("Dewi", "Sam"), open.map { it.balance.displayName })
+            assertEquals(30, open.first().oldestOpenLoanAgeDays)
+            assertEquals(listOf("Aiko"), PeopleModel.rows(data.ledger, PeopleTab.SETTLED, 0).map { it.balance.displayName })
+        }
+
+    @Test
+    fun `search narrows rows by name ignoring case`() =
+        runTest {
+            val data = people(flowOf(listOf(loan("Dewi", 100), loan("Sam", 100))))().toList().single()
+            val rows = PeopleModel.rows(data.ledger, PeopleTab.OPEN, 0)
+            assertEquals(listOf("Sam"), PeopleModel.filterByName(rows, " sA ").map { it.balance.displayName })
+            assertTrue(PeopleModel.filterByName(rows, "zzz").isEmpty())
+        }
+
+    @Test
+    fun `nothing is emitted until every source has loaded so no empty flash`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val slowDebts =
+                flow {
+                    gate.await()
+                    emit(listOf(loan("Dewi", 100)))
+                }
+            val seen = mutableListOf<PeopleData>()
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { people(slowDebts)().toList(seen) }
+            assertTrue(seen.isEmpty())
+            gate.complete(Unit)
+            job.join()
+            assertEquals(1, seen.size)
+            assertEquals(
+                1,
+                seen
+                    .single()
+                    .ledger
+                    .people()
+                    .size,
+            )
+        }
+
+    @Test
+    fun `an answer arriving later changes the result in one emission without a people gap`() =
+        runTest {
+            val aliases = MutableStateFlow(emptyList<PersonAlias>())
+            val seen = mutableListOf<PeopleData>()
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    people(flowOf(listOf(loan("Dewi", 3_000), loan("Dewi A.", 1_500))), aliases)().toList(seen)
+                }
+            assertEquals(listOf("dewi" to "dewi a."), seen.last().pendingPairs)
+            aliases.value = listOf(PersonAlias("dewi", "dewi a.", true))
+            assertEquals(
+                1,
+                seen
+                    .last()
+                    .ledger
+                    .people()
+                    .size,
+            )
+            assertTrue(seen.last().pendingPairs.isEmpty())
+            assertTrue(seen.all { it.ledger.people().isNotEmpty() })
+            job.cancel()
+        }
+
+    @Test
+    fun `a different people answer keeps two people and stops asking`() =
+        runTest {
+            val data =
+                people(
+                    flowOf(listOf(loan("Dewi", 3_000), loan("Dewi A.", 1_500))),
+                    flowOf(listOf(PersonAlias("dewi", "dewi a.", false))),
+                )().toList().single()
+            assertEquals(2, data.ledger.people().size)
+            assertTrue(data.pendingPairs.isEmpty())
+        }
+
+    @Test
+    fun `settling in full records a payment toward the user when the person owes`() =
+        runTest {
+            val repo = FakeSettlements()
+            val ledger = PersonLedger.build(emptyList(), listOf(loan("Aiko", 4_500)), emptyList())
+            val balance = ledger.balance(PersonKey.of("Aiko"), usd)!!
+            val out = RecordSettlementUseCase(repo, { 10L })(balance, "45.00")
+            assertEquals(SettleOutcome.Recorded, out)
+            assertEquals(SettlementDirection.THEY_PAID_ME, repo.recorded.single().direction)
+            assertEquals(
+                4_500,
+                repo.recorded
+                    .single()
+                    .money.amount.valueInCents,
+            )
+        }
+
+    @Test
+    fun `settling what the user owes records the I paid them direction`() =
+        runTest {
+            val repo = FakeSettlements()
+            val ledger = PersonLedger.build(emptyList(), listOf(loan("Sam", 1_250, dir = DebtDirection.I_OWE)), emptyList())
+            RecordSettlementUseCase(repo, { 10L })(ledger.balance("sam", usd)!!, "12.50")
+            assertEquals(SettlementDirection.I_PAID_THEM, repo.recorded.single().direction)
+        }
+
+    @Test
+    fun `too much zero and unreadable amounts are refused and nothing is saved`() =
+        runTest {
+            val repo = FakeSettlements()
+            val balance = PersonLedger.build(emptyList(), listOf(loan("Aiko", 4_500)), emptyList()).balance("aiko", usd)!!
+            val use = RecordSettlementUseCase(repo, { 10L })
+            assertEquals(SettleOutcome.Invalid(SettleCheck.TooMuch), use(balance, "45.01"))
+            assertEquals(SettleOutcome.Invalid(SettleCheck.NotPositive), use(balance, "0"))
+            assertEquals(SettleOutcome.Invalid(SettleCheck.NotPositive), use(balance, "abc"))
+            assertEquals(SettleOutcome.Invalid(SettleCheck.NotPositive), use(balance, "1000000000.00"))
+            assertTrue(repo.recorded.isEmpty())
+        }
+
+    @Test
+    fun `a same person answer is stored for the pair`() =
+        runTest {
+            val repo = FakeAliases()
+            assertTrue(AnswerSamePersonUseCase(repo)("dewi", "dewi a.", true))
+            assertEquals(PersonAlias("dewi", "dewi a.", true), repo.answers.single())
+        }
+
+    @Test
+    fun `a shared summary holds open items oldest first and leaves settled ones out`() =
+        runTest {
+            val debts =
+                listOf(
+                    loan("Aiko", 3_000, at = 2),
+                    loan("Aiko", 1_000, at = 1),
+                    Debt(DebtId("done"), "Aiko", Money(Amount(900), usd), DebtDirection.OWED_TO_ME, isSettled = true),
+                )
+            val balance = PersonLedger.build(emptyList(), debts, emptyList()).balance("aiko", usd)!!
+            val summary = PersonSummary.of(balance)
+            assertEquals(listOf(1L, 2L), summary.lines.map { it.atEpochMillis })
+            assertEquals(4_000, summary.net.amount.valueInCents)
+            assertIs<Boolean>(summary.isOwedToYou)
+        }
+}

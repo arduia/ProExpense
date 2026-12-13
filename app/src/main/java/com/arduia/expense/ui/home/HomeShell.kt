@@ -46,6 +46,7 @@ fun HomeShell(
     weekControl: HomeWeekControl? = null,
     captureActions: HomeCaptureActions? = null,
     swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(),
+    capture: HomeCaptureRowState? = null,
 ) {
     val colors = ProExpenseTheme.colors
 
@@ -78,6 +79,7 @@ fun HomeShell(
             weekControl = weekControl,
             captureActions = captureActions,
             swipeGroup = swipeGroup,
+            capture = capture,
         )
 
         if (selectedTab == HomeNavTab.Home) {

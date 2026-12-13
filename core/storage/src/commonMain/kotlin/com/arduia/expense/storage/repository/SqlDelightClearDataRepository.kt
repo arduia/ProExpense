@@ -44,6 +44,8 @@ class SqlDelightClearDataRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.sharedCostQueries.deleteAllSharedCosts()
+                database.settlementQueries.deleteAllSettlements()
+                database.personAliasQueries.deleteAllAliases()
                 database.financeRecordQueries.clearTagsByType(RecordLinkTag.SHARED_COST)
                 Unit
             }
@@ -56,6 +58,8 @@ class SqlDelightClearDataRepository(
                 database.eventQueries.deleteAllEvents()
                 database.debtQueries.deleteAllDebts()
                 database.sharedCostQueries.deleteAllSharedCosts()
+                database.settlementQueries.deleteAllSettlements()
+                database.personAliasQueries.deleteAllAliases()
                 database.repeatRuleQueries.deleteAllRules()
                 Unit
             }

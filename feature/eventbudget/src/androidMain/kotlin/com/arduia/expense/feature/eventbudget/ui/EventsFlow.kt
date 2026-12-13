@@ -59,6 +59,7 @@ fun EventsFlow(
         endEpochMillis: Long,
     ) -> Unit = { _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
+    onShareBalances: (id: String) -> Unit = {},
     onArchiveEvent: (id: String) -> Unit = {},
     onDeleteEvent: (id: String) -> Unit = {},
     initialSelectedEventId: String? = null,
@@ -125,6 +126,7 @@ fun EventsFlow(
                     onMore = { if (!detail.readOnly) showActionsSheet = true },
                     onAddTagged = { onAddTaggedExpense(targetId) },
                     onExpenseClick = onExpenseClick,
+                    onShareBalances = { onShareBalances(targetId) },
                 )
             }
         }

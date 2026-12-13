@@ -1,9 +1,12 @@
-# 20 · Voice and receipt capture (draft — REQ-PRD-1)
+# 20 · Voice and receipt capture (REQ-PRD-1 phase B)
 
 **Flow:** Quick log · capture
 **Purpose:** Speak or scan an expense; always a draft the user confirms.
 
-> Draft from the REQ-PRD-1 pipeline (stage 2); images and annotations follow at stage 4.
+> Images: `prd/voice-*` and `prd/receipt-*` light/dark with stress variants; annotated `prd/voice-draft-annotated.png`,
+> `prd/voice-split-annotated.png`, `prd/receipt-draft-annotated.png`, `prd/receipt-unreadable-annotated.png`.
+
+![Voice draft, annotated](../screenshots/screens/prd/voice-draft-annotated.png)
 
 ## States
 
@@ -22,3 +25,15 @@
 - Audio and heard text are never stored or logged; the photo is discarded after reading unless **Keep
   photo** is on (R6, R8). Amount limit 999,999,999.99 applies to drafts (C25).
 - Sheets close before any screen pops; back closes the sheet and returns to Home.
+
+## Annotations
+
+| # | Component | Edge case / concern | What happens | Requirement |
+|---|-----------|---------------------|--------------|-------------|
+| ❼ | Listening → draft | first use, silence, privacy | first **Voice** tap asks for the microphone; denied → "Microphone is off"; listening ends on **Stop**, a final result or 8 s without speech; the heard text lives only in the sheet's memory and is never stored or logged | R6, R2 |
+| ❽ | Save / Edit | amount over the limit; Save failure | over 999,999,999.99 → "Didn't catch an amount"; **Save** creates one expense with the draft values (toast); **Edit** opens Add expense prefilled; a failed save keeps the sheet with an error | R6, C1, C25 |
+| ❾ | Split offer | "split one", "split fifty" | offered only for 2–20 people (US-SHC-3); **Split it** opens the split form with the total and people count; **Save as mine** saves the whole amount as an expense | R7, C3 |
+| ❿ | Keep photo | Android 9 and below; camera cancelled | off by default; on Android 10+ the photo is saved to Pictures/Pro Expense on Save; below Android 10 the switch is hidden; a cancelled camera returns Home with nothing saved; the temporary photo is always deleted from the app cache | R8, C5 |
+| ⓫ | Unreadable total | no TOTAL line found | "Couldn't read the total" with the date found (else today); **Type the amount** opens Add expense with that date; **Scan again** reopens the camera | R8, C6 |
+
+- At 200% text the sheet content scrolls and the two buttons stay on one row (stress renders).

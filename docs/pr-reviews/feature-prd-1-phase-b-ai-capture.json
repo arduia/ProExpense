@@ -1,0 +1,599 @@
+{
+  "title": "REQ-PRD-1 phase B — on-device AI capture (Voice, Scan receipt, model screen, widget)",
+  "summary": "Adds offline capture backed by a model the user downloads on purpose: an On-device AI screen (download, Wi-Fi only, stop/resume, update on request, remove), Voice and Scan receipt that turn speech or a receipt photo into an editable draft (never saved without a tap), a Home capture row, a More row and a home-screen widget. Nothing leaves the phone except the model download from a pinned, checksum-verified release; capture stays hidden until a verified model is installed. Stacked on phase A (#200).",
+  "impact": [
+    "Adds two native dependencies (vosk-android from Maven Central, tesseract4android from JitPack via exclusiveContent) — about 26 MB of AARs before ABI splits; release size should be checked.",
+    "The model catalog asset ships unconfigured, so capture stays hidden in every build until a maintainer runs scripts/ai-model/build-model-release.sh and fills the catalog with release URLs and SHA-256s.",
+    "feature:logging gains an AndroidManifest with INTERNET, ACCESS_NETWORK_STATE and RECORD_AUDIO; they merge into the app manifest.",
+    "feature:sharedcost's SharedCostsOverlay gains an optional newSplitPrefill (default null), so other callers are unchanged."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Capture sheets, the widget launch and the AI route open only when ShellGate allows Home overlays; a widget tap while locked waits until unlock (pendingCapture LaunchedEffect keyed on gate)."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Model files live in noBackupFilesDir under a version folder, unpacked only after SHA-256 verification with zip-slip refused; receipt photos are written to cache and deleted unless the user turns Keep photo on (then saved to Pictures/Pro Expense)."
+    },
+    "network": {
+      "status": "risk",
+      "severity": "medium",
+      "note": "First network use by the logging feature: model files download from the release URLs in the catalog asset. Only on the user's tap, honours Wi-Fi only, checksum-verified; no audio, photo or text is ever sent. The catalog host must be a project-controlled release."
+    },
+    "permissions": {
+      "status": "risk",
+      "severity": "medium",
+      "note": "RECORD_AUDIO and INTERNET/ACCESS_NETWORK_STATE are added. The mic is asked for only on the first Voice tap; denial shows Mic off with Type it / Open settings. Camera uses the system TakePicture intent (no CAMERA permission)."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Heard text and receipt text are kept in memory only for the draft; nothing is logged."
+    },
+    "dependencies": {
+      "status": "risk",
+      "severity": "medium",
+      "note": "New: vosk-android 0.3.75 (Maven Central), tesseract4android 4.9.0 (JitPack, restricted with exclusiveContent to that group), work-runtime 2.11.2. JitPack builds are not reproducible-signed; consider mirroring."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-LOG-9",
+        "title": "Log by voice (R6, R7, R2)",
+        "source": "docs/user_stories/logging/US-LOG-9.md"
+      },
+      {
+        "id": "US-LOG-10",
+        "title": "Scan a receipt (R8)",
+        "source": "docs/user_stories/logging/US-LOG-10.md"
+      },
+      {
+        "id": "US-LOG-11",
+        "title": "Manage the on-device AI model (R25–R28, R9)",
+        "source": "docs/user_stories/logging/US-LOG-11.md"
+      },
+      {
+        "id": "US-HOME-9",
+        "title": "Capture from Home, More and the widget (R9a, R10, R24)",
+        "source": "docs/user_stories/app-shell/US-HOME-9.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-LOG-9 / Scenario 1",
+        "scenario": "Draft from speech",
+        "verifies": "Speech with an amount gives a draft with amount, category and note dated today, shown as a sheet.",
+        "tests": [
+          "VoiceCaptureParserTest.lunchTwelveWithSam_isFoodTwelveDollarsToday",
+          "VoiceCaptureParserTest.dollarsAndCents_spokenOrWritten",
+          "CaptureSessionTest.heardAmount_givesADraftDatedTodayOrYesterday",
+          "CaptureScreenshotTest.capture_voice_draft"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 2",
+        "scenario": "No amount heard",
+        "verifies": "Speech without a saveable amount shows Not caught with Try again / Type it.",
+        "tests": [
+          "VoiceCaptureParserTest.noAmountHeard_isNotCaught",
+          "CaptureSessionTest.nothingSaveableHeard_isNotCaught",
+          "CaptureScreenshotTest.capture_not_caught"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 3",
+        "scenario": "Split offer",
+        "verifies": "'split three ways' offers Split it, prefilling total, people and title; counts outside 2–20 give no offer.",
+        "tests": [
+          "VoiceCaptureParserTest.splitThree_offersASplitAndKeepsTheTotal",
+          "VoiceCaptureParserTest.splitOutsideTwoToTwenty_isNoOffer",
+          "CaptureSessionTest.splitOffer_prefillsTheSplitFormWithTotalPeopleAndTitle",
+          "CaptureScreenshotTest.capture_split_offer_dark"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 4",
+        "scenario": "Yesterday",
+        "verifies": "'yesterday' dates the draft one day back.",
+        "tests": [
+          "VoiceCaptureParserTest.yesterday_movesTheDateBackOneDay",
+          "CaptureSessionTest.heardAmount_givesADraftDatedTodayOrYesterday"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 5",
+        "scenario": "Over the amount limit",
+        "verifies": "An amount above 999,999,999.99 is refused, not drafted.",
+        "tests": [
+          "VoiceCaptureParserTest.amountAboveTheLimit_isRefused"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 6",
+        "scenario": "Microphone off",
+        "verifies": "Denied mic shows Mic off with Type it and Open settings (rendered); the permission flow itself needs a device.",
+        "tests": [
+          "CaptureScreenshotTest.capture_mic_off"
+        ],
+        "status": "not-run"
+      },
+      {
+        "id": "US-LOG-9 / Scenario 7",
+        "scenario": "Private",
+        "verifies": "Speech runs on the downloaded model only; no network call is made during capture. Proven by design (no network client in the capture path), not by a test.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "US-LOG-10 / Scenario 1",
+        "scenario": "Readable receipt",
+        "verifies": "A receipt with a total gives total, date and shop; Amount due beats a plain total; separators parse.",
+        "tests": [
+          "ReceiptTextParserTest.readableReceipt_givesTotalDateAndShop",
+          "ReceiptTextParserTest.amountDue_winsOverAPlainTotalLine",
+          "ReceiptTextParserTest.subtotalAlone_isNotTheTotal",
+          "ReceiptTextParserTest.dateForms_dayFirstMonthFirstAndIso",
+          "ReceiptTextParserTest.thousandsSeparator_andCommaDecimals",
+          "CaptureSessionTest.readableReceipt_givesADraftWithKeepPhotoOffByDefault",
+          "CaptureSessionTest.receiptDatedAfterToday_isReadAsToday",
+          "CaptureScreenshotTest.capture_receipt_draft"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-10 / Scenario 2",
+        "scenario": "Unreadable total",
+        "verifies": "No total shows Couldn't read the total, keeping the date found (else today) for Type it.",
+        "tests": [
+          "ReceiptTextParserTest.unreadableTotal_keepsTheDate",
+          "CaptureSessionTest.unreadableTotal_keepsTheDateFoundElseToday",
+          "CaptureScreenshotTest.capture_receipt_unreadable"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-10 / Scenario 3",
+        "scenario": "Keep photo",
+        "verifies": "Keep photo is off by default; saving to Pictures needs a device.",
+        "tests": [
+          "CaptureSessionTest.readableReceipt_givesADraftWithKeepPhotoOffByDefault"
+        ],
+        "status": "not-run"
+      },
+      {
+        "id": "US-LOG-10 / Scenario 4",
+        "scenario": "Camera cancelled",
+        "verifies": "Cancelling the camera closes the sheet with nothing saved — needs a device.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 1",
+        "scenario": "Not downloaded",
+        "verifies": "A fresh install shows the size and Download; Home offers Turn on.",
+        "tests": [
+          "AiModelStatusTest.freshInstall_isNotDownloadedWithTheSize_andHomeOffersTurnOn",
+          "CaptureScreenshotTest.ai_not_downloaded"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 2",
+        "scenario": "Download",
+        "verifies": "Only a verified download is unpacked and turns capture on; a bad checksum or lost connection installs nothing.",
+        "tests": [
+          "AiModelStatusTest.captureTurnsOnOnlyOnceAVerifiedModelIsInstalled",
+          "ModelDownloaderTest.verifiedFiles_areUnpackedIntoTheVersionFolder",
+          "ModelDownloaderTest.checksumMismatch_removesThePartAndKeepsTheInstalledVersion",
+          "ModelDownloaderTest.zipEntryOutsideItsFolder_isRefused",
+          "CaptureScreenshotTest.ai_downloading"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 3",
+        "scenario": "Wi-Fi only",
+        "verifies": "On mobile data with Wi-Fi only the download waits and turns nothing on.",
+        "tests": [
+          "AiModelStatusTest.wifiOnlyOnMobileData_waitsAndTurnsNothingOn",
+          "CaptureScreenshotTest.ai_waiting_wifi"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 4",
+        "scenario": "Stopped",
+        "verifies": "A lost or cancelled download is Stopped and leaves capture as it was.",
+        "tests": [
+          "AiModelStatusTest.lostConnection_isStopped_andLeavesCaptureAsItWas",
+          "ModelDownloaderTest.connectionLostMidStream_leavesNothingInstalled",
+          "ModelDownloaderTest.cancelledDownload_removesThePart",
+          "CaptureScreenshotTest.ai_stopped"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 5",
+        "scenario": "Update on request",
+        "verifies": "An update shows only when newer (numeric compare) and the installed version keeps working.",
+        "tests": [
+          "AiModelStatusTest.update_isShownOnlyWhenNewer_andTheInstalledVersionKeepsWorking",
+          "AiModelStatusTest.versionsCompareNumerically",
+          "CaptureScreenshotTest.ai_update_dark"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 6",
+        "scenario": "Remove",
+        "verifies": "Removing the model returns Home to Turn on and the widget to the AI screen.",
+        "tests": [
+          "AiModelStatusTest.removedModel_returnsHomeToTurnOn",
+          "CaptureWidgetTest.removedOrMissingModel_opensOnDeviceAi"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-11 / Scenario 7",
+        "scenario": "Not available",
+        "verifies": "An unsupported phone or unfilled catalog hides capture everywhere.",
+        "tests": [
+          "AiModelStatusTest.unsupportedPhoneOrUnfilledCatalog_hidesCapture",
+          "HomeCaptureRowTest.unsupportedPhone_showsNothing",
+          "CaptureScreenshotTest.ai_unsupported"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-9 / Scenario 1",
+        "scenario": "Capture row",
+        "verifies": "Ready shows Voice and Scan of equal size; the row never flashes Turn on while the status loads.",
+        "tests": [
+          "HomeCaptureRowTest.readyModel_showsVoiceAndScanOfEqualSize",
+          "HomeCaptureRowTest.statusArriving_goesFromNothingStraightToReady",
+          "AiModelStatusTest.unknownStatus_drawsNoRow",
+          "CaptureScreenshotTest.home_with_capture_row"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-9 / Scenario 2",
+        "scenario": "Turn on",
+        "verifies": "No model shows one Turn on button with the size, opening the AI screen.",
+        "tests": [
+          "HomeCaptureRowTest.notDownloaded_showsOneTurnOnButton",
+          "CaptureScreenshotTest.home_capture_row_turn_on_dark"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-9 / Scenario 3",
+        "scenario": "Not supported",
+        "verifies": "An unsupported phone shows no capture row.",
+        "tests": [
+          "HomeCaptureRowTest.unsupportedPhone_showsNothing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-9 / Scenario 4",
+        "scenario": "Widget",
+        "verifies": "A widget tap starts capture when ready, else opens the AI screen, and the route survives a restore.",
+        "tests": [
+          "CaptureWidgetTest.readyModel_startsTheCapture",
+          "CaptureWidgetTest.removedOrMissingModel_opensOnDeviceAi",
+          "CaptureWidgetTest.onDeviceAiRoute_survivesTheBackStackRestore"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HOME-9 / Scenario 5",
+        "scenario": "Locked",
+        "verifies": "A widget tap while locked opens capture only after unlock; reuses the phase A ShellGate rule, the wiring itself has no test.",
+        "tests": [
+          "ShellGateTest"
+        ],
+        "status": "not-run"
+      }
+    ]
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_downloading.png": {
+      "screen": "On-device AI",
+      "description": "Downloading: progress bar with MB done of total and a Stop button."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_not_downloaded.png": {
+      "screen": "On-device AI",
+      "description": "New screen: what the model enables, its size, the Wi-Fi only switch and Download."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_not_downloaded_dark.png": {
+      "screen": "On-device AI",
+      "description": "Not downloaded, dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_ready.png": {
+      "screen": "On-device AI",
+      "description": "Ready: installed version and size, Check for update and Remove."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_ready_font200.png": {
+      "screen": "On-device AI",
+      "description": "Ready at 200% text; the page scrolls with nothing clipped."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_stopped.png": {
+      "screen": "On-device AI",
+      "description": "Stopped: download interrupted, Resume shown, capture unchanged."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_unsupported.png": {
+      "screen": "On-device AI",
+      "description": "Phone not supported: explanation, no download button."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_update_dark.png": {
+      "screen": "On-device AI",
+      "description": "Update available banner with the new version, installed one still working (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.ai_waiting_wifi.png": {
+      "screen": "On-device AI",
+      "description": "Waiting for Wi-Fi while Wi-Fi only is on."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_listening.png": {
+      "screen": "Capture sheet",
+      "description": "Voice: pulsing mic, 'Say amount and what for', on-device privacy line, Stop."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_mic_off.png": {
+      "screen": "Capture sheet",
+      "description": "Mic off: explains the permission, Type it and Open settings."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_not_caught.png": {
+      "screen": "Capture sheet",
+      "description": "Didn't catch an amount: Try again and Type it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_receipt_draft.png": {
+      "screen": "Capture sheet",
+      "description": "Receipt draft: total, shop, date and category tiles, Keep photo switch, Edit and Save."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_receipt_unreadable.png": {
+      "screen": "Capture sheet",
+      "description": "Couldn't read the total: Scan again and Type it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_split_offer_dark.png": {
+      "screen": "Capture sheet",
+      "description": "Voice draft with a 'Split 3 ways?' info banner and Split it (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_voice_draft.png": {
+      "screen": "Capture sheet",
+      "description": "Voice draft: equal-height amount, category, date and note tiles with Edit and Save."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.capture_voice_draft_font200.png": {
+      "screen": "Capture sheet",
+      "description": "Voice draft at 200% text; tiles wrap and the sheet scrolls."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_ready.png": {
+      "screen": "Home",
+      "description": "Capture row: Voice and Scan receipt tiles of equal size."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_ready_font200.png": {
+      "screen": "Home",
+      "description": "Capture row at 200% text, both tiles still equal."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_turn_on_dark.png": {
+      "screen": "Home",
+      "description": "No model yet: one Turn on Voice & Scan tile with the download size (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_turn_on_font200.png": {
+      "screen": "Home",
+      "description": "Turn on tile at 200% text; the size line stacks under the label."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
+      "screen": "Home",
+      "description": "Home with the capture row under the budget card."
+    }
+  },
+  "files": {
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.*.png": {},
+    "app/src/main/AndroidManifest.xml": {
+      "critical": true,
+      "review": "Widget receiver is exported=false and enabled=false until a model is ready."
+    },
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Capture host behind allowsHomeOverlays; widget pendingCapture waits for unlock and a known status; split prefill mapping.",
+      "resolved": [
+        "captureMode used remember and was lost across process death; now rememberSaveable.",
+        "The widget-launch effect's elvis-return chain was flagged as unreachable code; rewritten as one guarded if with the same behaviour."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {
+      "critical": true,
+      "review": "pendingCapture read from the widget intent in onCreate (not recreation) and onNewIntent."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureCore.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureRow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+    "app/src/main/java/com/arduia/expense/widget/CaptureWidget.kt": {
+      "critical": true,
+      "review": "Immutable PendingIntents; offerIfReady enables once and never disables (D28).",
+      "concerns": [
+        "After the model is removed the widget stays and opens the AI screen instead of capturing (D28) — a product choice to confirm."
+      ]
+    },
+    "app/src/main/res/drawable/ic_widget_camera.xml": {},
+    "app/src/main/res/drawable/ic_widget_mic.xml": {},
+    "app/src/main/res/drawable/widget_background.xml": {},
+    "app/src/main/res/drawable/widget_button.xml": {},
+    "app/src/main/res/layout/widget_capture.xml": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-night/widget.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/main/res/values/widget.xml": {},
+    "app/src/main/res/xml/file_paths.xml": {
+      "critical": true,
+      "review": "New cache-path 'capture/' exposed through the FileProvider for the camera intent.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "Receipt photos are shared to the camera app through FileProvider; the folder is cache-only and cleared after each scan."
+        }
+      ]
+    },
+    "app/src/main/res/xml/widget_capture_info.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/CaptureScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/HomeCaptureRowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/capture/ModelDownloaderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/widget/CaptureWidgetTest.kt": {},
+    "design-system-spec/screens/03-home.md": {},
+    "design-system-spec/screens/19-on-device-ai.md": {},
+    "design-system-spec/screens/20-capture-voice-receipt.md": {},
+    "design-system-spec/screens/21-home-widget.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
+    "docs/user_stories/app-shell/US-HOME-9.md": {},
+    "docs/user_stories/app-shell/user-stories.md": {},
+    "docs/user_stories/logging/US-LOG-10.md": {},
+    "docs/user_stories/logging/US-LOG-11.md": {},
+    "docs/user_stories/logging/US-LOG-9.md": {},
+    "docs/user_stories/logging/user-stories.md": {},
+    "feature/logging/build.gradle.kts": {
+      "critical": true,
+      "review": "androidMain gains Vosk, Tesseract, WorkManager and Ktor; commonMain unchanged (iOS compile unaffected)."
+    },
+    "feature/logging/src/androidMain/AndroidManifest.xml": {
+      "critical": true,
+      "review": "RECORD_AUDIO, INTERNET and ACCESS_NETWORK_STATE merge into the app.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "New permissions: microphone and network (network used only for the model download)."
+        }
+      ]
+    },
+    "feature/logging/src/androidMain/assets/ai-model-catalog.json": {
+      "critical": true,
+      "review": "Ships unconfigured (empty files), so capture stays hidden until a release is built (D19).",
+      "concerns": [
+        "Capture cannot be tried in any build until a maintainer publishes the model release and fills this catalog."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/AiModelCatalogJson.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/AiModelManager.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/DeviceCapability.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/KtorModelFileSource.kt": {
+      "critical": true,
+      "review": "The only network client in the capture path; check it fetches catalog URLs only."
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelDownloadWorker.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelDownloader.kt": {
+      "critical": true,
+      "review": "Checksum before unpack, zip-slip guard, part-file cleanup on failure and cancel.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "Unpacks downloaded archives; integrity rests on the SHA-256 in the catalog asset."
+        }
+      ],
+      "resolved": [
+        "Cleanup used catch (Throwable) and rethrow; replaced by finally with an installed flag (same behaviour, ModelDownloaderTest green)."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/ModelStore.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/TesseractReceiptReader.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/android/VoskSpeechCapture.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureHost.kt": {
+      "critical": true,
+      "review": "Mic permission, camera intent, cache photo cleanup, MediaStore save, recordedAt time of day.",
+      "concerns": [
+        "Speech and OCR engines, the mic permission flow and the process-death path have not run on a device in this session; the host is covered by previews, screenshots and compile only."
+      ],
+      "resolved": [
+        "Auditor (Medium): a receipt photo was lost if Android killed the app while the camera was open; capture mode and a camera-open flag are now saveable, so the restored host takes the pending photo instead of reopening the camera."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureSheets.kt": {
+      "resolved": [
+        "Draft tiles in one row had unequal heights; rows use IntrinsicSize.Min and tiles fill the height."
+      ]
+    },
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/ModelSizes.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiRoute.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/di/LoggingPlatformModule.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/AiModel.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CaptureDraft.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CaptureSession.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/CategoryKeywords.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/ReceiptTextParser.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/SpokenNumbers.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/capture/VoiceCaptureParser.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/AiModelStatusTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/CaptureSessionTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/ReceiptTextParserTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/capture/VoiceCaptureParserTest.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {
+      "critical": true,
+      "review": "New optional newSplitPrefill starts at Input with the total confirmed."
+    },
+    "gradle/libs.versions.toml": {
+      "critical": true,
+      "review": "New vosk-android, tesseract4android and work-runtime entries; check versions and licences (Apache-2.0)."
+    },
+    "scripts/ai-model/build-model-release.sh": {
+      "critical": true,
+      "review": "Maintainer script; downloads model sources and prints gh release commands, uploads nothing."
+    },
+    "settings.gradle.kts": {
+      "critical": true,
+      "review": "JitPack added inside exclusiveContent limited to cz.adaptech.tesseract4android; no other group can resolve from it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertBanner.kt": {
+      "critical": true,
+      "review": "Shared component: new Info tone with the People glyph; Warning/Danger unchanged.",
+      "resolved": [
+        "The Info tone showed the warning triangle; it now uses the People glyph."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/res/drawable/ic_camera.xml": {},
+    "shared/src/androidMain/res/drawable/ic_download.xml": {},
+    "shared/src/androidMain/res/drawable/ic_mic.xml": {},
+    "shared/src/androidMain/res/drawable/ic_people.xml": {},
+    "design-system-spec/screenshots/screens/prd/*.png": {},
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Only re-keyed signatures (ExpenseApp, MoreFlow, HomeScreen, HomeShell, HomeCaptureActions), composable naming and preview entries; new long lines and the unreachable-code flag were fixed in code."
+    },
+    "feature/logging/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "New capture code: composable naming/previews, number-word MagicNumber tables, LongMethod on CaptureHost/OnDeviceAiScreen, guard ReturnCount, NestedBlockDepth in the downloader, InjectDispatcher. No long lines or generic catches."
+    },
+    "feature/sharedcost/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "Re-keyed SharedCostsFlow/SharedCostsOverlay signatures after the newSplitPrefill parameter."
+    },
+    "shared/detekt-baseline-*.xml": {
+      "critical": true,
+      "review": "The new Info preview of ProAlertBanner."
+    },
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {}
+  }
+}

@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.eventbudget.R
+import com.arduia.expense.feature.eventbudget.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.eventbudget.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.eventbudget.ui.preview.EventLinkedExpenseUi
 import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetail
@@ -55,6 +56,7 @@ fun EventDetailScreen(
     onAddTagged: () -> Unit,
     onExpenseClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onShareBalances: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -151,6 +153,10 @@ fun EventDetailScreen(
                     style = typography.caption,
                     color = colors.onSurfaceMuted,
                 )
+            }
+
+            if (state.balances.isNotEmpty()) {
+                EventBalancesSection(state.balances, onShareBalances)
             }
         }
     }
@@ -374,6 +380,62 @@ private fun EventDetailNoLinkedPreview() {
     ProExpenseTheme {
         EventDetailScreen(
             state = previewEventDetailNoLinked,
+            onBack = {},
+            onMore = {},
+            onAddTagged = {},
+            onExpenseClick = {},
+        )
+    }
+}
+
+@Composable
+private fun EventBalancesSection(
+    balances: List<EventBalanceUi>,
+    onShare: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
+        ProSectionHeader(
+            label = stringResource(R.string.event_balances_title),
+            trailing = {
+                ProTextAction(
+                    text = stringResource(R.string.event_share_balances),
+                    onClick = onShare,
+                    style = typography.bodyMedium,
+                    color = colors.primaryText,
+                )
+            },
+        )
+        balances.forEach { balance ->
+            Text(
+                text = balance.line,
+                style = typography.bodyMedium,
+                color = if (balance.owedToMe) colors.success else colors.danger,
+            )
+        }
+    }
+}
+
+@Preview(
+    name = "Event detail — balances",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun EventDetailBalancesPreview() {
+    ProExpenseTheme {
+        EventDetailScreen(
+            state =
+                previewEventDetail.copy(
+                    balances =
+                        listOf(
+                            EventBalanceUi("Aiko", "Aiko owes me $120.00", owedToMe = true),
+                            EventBalanceUi("Sam", "I owe Sam $40.00", owedToMe = false),
+                        ),
+                ),
             onBack = {},
             onMore = {},
             onAddTagged = {},

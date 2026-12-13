@@ -269,3 +269,78 @@ class UnarchiveSharedCostUseCaseTest {
             assertEquals(SharedCostId("sc1"), repo.unarchivedId)
         }
 }
+
+// REQ-PRD-1 R12 (payer + settled), R20 (event link); US-SHC-6.
+class SharedCostPeopleFieldsTest {
+    private fun input(
+        names: List<String> = listOf("You", "Aiko", "Sam"),
+        payerIndex: Int = 0,
+        settled: Set<Int> = emptySet(),
+        event: String? = null,
+    ) = SaveSharedCostInput("Villa", "90.00", SplitMode.EQUAL, names, emptyList(), false, payerIndex, settled, event)
+
+    @Test
+    fun `a new split is paid by the user with nothing settled unless told otherwise`() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            CreateSharedCostUseCase(repo) { 5L }(input())
+            assertEquals(null, repo.lastCreateInput!!.payerId)
+            assertTrue(repo.lastCreateInput!!.settledParticipantIds.isEmpty())
+            assertEquals(null, repo.lastCreateInput!!.eventId)
+        }
+
+    @Test
+    fun `choosing another payer and settled people stores their participant ids`() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            CreateSharedCostUseCase(repo) { 5L }(input(payerIndex = 1, settled = setOf(0, 2), event = "bali"))
+            val saved = repo.lastCreateInput!!
+            assertEquals(saved.participants[1].id, saved.payerId)
+            assertEquals(setOf(saved.participants[0].id, saved.participants[2].id), saved.settledParticipantIds)
+            assertEquals("bali", saved.eventId!!.value)
+        }
+
+    @Test
+    fun `the payer is never listed as settled and a bad payer index means the user paid`() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            CreateSharedCostUseCase(repo) { 5L }(input(payerIndex = 1, settled = setOf(1, 2)))
+            assertEquals(setOf(repo.lastCreateInput!!.participants[2].id), repo.lastCreateInput!!.settledParticipantIds)
+            CreateSharedCostUseCase(repo) { 5L }(input(payerIndex = 9))
+            assertEquals(null, repo.lastCreateInput!!.payerId)
+        }
+
+    @Test
+    fun `editing a split keeps participant ids so its payer and settled stay valid`() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            val existing =
+                sampleSharedCost().copy(
+                    payerId = ParticipantId("p2"),
+                    settledParticipantIds = setOf(ParticipantId("p1")),
+                )
+            UpdateSharedCostUseCase(repo) { 9L }(existing, input(names = listOf("Alex", "Bo"), payerIndex = 1, settled = setOf(0)))
+            val saved = repo.lastUpdate!!
+            assertEquals(listOf(ParticipantId("p1"), ParticipantId("p2")), saved.participants.map { it.id })
+            assertEquals(ParticipantId("p2"), saved.payerId)
+            assertEquals(setOf(ParticipantId("p1")), saved.settledParticipantIds)
+        }
+
+    @Test
+    fun `removing the payer from an edited split falls back to the user as payer`() =
+        runTest {
+            val repo = FakeSharedCostRepository()
+            val three =
+                sampleSharedCost().copy(
+                    participants =
+                        listOf(
+                            Participant(ParticipantId("p1"), "Alex"),
+                            Participant(ParticipantId("p2"), "Bo"),
+                            Participant(ParticipantId("p3"), "Cy"),
+                        ),
+                    payerId = ParticipantId("p3"),
+                )
+            UpdateSharedCostUseCase(repo) { 9L }(three, input(names = listOf("Alex", "Bo"), payerIndex = 5))
+            assertEquals(null, repo.lastUpdate!!.payerId)
+        }
+}

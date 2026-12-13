@@ -1,0 +1,61 @@
+package com.arduia.expense.feature.debt.ui.people
+
+import androidx.compose.runtime.Immutable
+
+@Immutable
+data class PersonRowUi(
+    val key: String,
+    val currencyCode: String,
+    val name: String,
+    val subtitle: String,
+    val subtitleWarn: Boolean,
+    val amountText: String,
+    val owedToYou: Boolean,
+)
+
+@Immutable
+data class PeopleUiState(
+    val isLoading: Boolean = false,
+    val openTab: Boolean = true,
+    val owedToYouLabel: String = "",
+    val youOweLabel: String = "",
+    val rows: List<PersonRowUi> = emptyList(),
+    val totalInTab: Int = 0,
+    val query: String = "",
+    val showSearch: Boolean = false,
+    val pendingPair: Pair<String, String>? = null,
+)
+
+@Immutable
+data class PersonItemUi(
+    val title: String,
+    val meta: String,
+    val amountText: String,
+    val owedToYou: Boolean,
+    val isLoan: Boolean,
+)
+
+@Immutable
+data class PersonDetailUi(
+    val name: String,
+    val netLabel: String,
+    val netCaption: String,
+    val owedToYou: Boolean,
+    val isEven: Boolean,
+    val openItems: List<PersonItemUi>,
+    val settledItems: List<PersonItemUi>,
+)
+
+enum class SettleProblem { None, TooMuch, NotPositive }
+
+@Immutable
+data class SettleUi(
+    val personName: String,
+    val openLabel: String,
+    val amountRaw: String,
+    val problem: SettleProblem = SettleProblem.None,
+    val maxLabel: String = "",
+    val partRemainingLabel: String? = null,
+) {
+    val canRecord: Boolean get() = amountRaw.isNotBlank() && problem == SettleProblem.None
+}

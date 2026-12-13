@@ -1,0 +1,16 @@
+-- Answers to "same person?" (REQ-PRD-1 R19). key_a <= key_b so a pair has one row.
+CREATE TABLE person_alias (
+    key_a TEXT NOT NULL,
+    key_b TEXT NOT NULL,
+    is_same_person INTEGER NOT NULL,
+    PRIMARY KEY (key_a, key_b)
+);
+
+upsertAlias:
+INSERT OR REPLACE INTO person_alias(key_a, key_b, is_same_person) VALUES (?, ?, ?);
+
+selectAllAliases:
+SELECT * FROM person_alias ORDER BY key_a, key_b;
+
+deleteAllAliases:
+DELETE FROM person_alias;

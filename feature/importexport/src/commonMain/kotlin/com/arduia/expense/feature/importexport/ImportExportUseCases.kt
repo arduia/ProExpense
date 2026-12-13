@@ -38,6 +38,13 @@ class ImportDataUseCase(
     ): Result<ImportSummary> = repository.importFrom(content, format)
 }
 
+class ImportPeopleDataUseCase(
+    private val repository: ImportExportRepository,
+) {
+    suspend operator fun invoke(files: Map<String, String>): Result<ImportSummary> =
+        if (files.isEmpty()) Result.Success(ImportSummary(0, 0)) else repository.importPeopleData(files)
+}
+
 object ClearDataOptionId {
     const val EXPENSES = "expenses"
     const val EVENTS = "events"

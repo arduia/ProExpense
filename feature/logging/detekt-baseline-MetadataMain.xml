@@ -2,10 +2,43 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>MagicNumber:ReceiptTextParser.kt$ReceiptTextParser$3</ID>
+    <ID>MagicNumber:ReceiptTextParser.kt$ReceiptTextParser$4</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$10</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$100L</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$11</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$12</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$13</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$14</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$15</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$16</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$17</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$18</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$19</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$1_000L</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$1_000_000L</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$20</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$3</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$30</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$4</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$40</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$5</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$50</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$6</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$60</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$7</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$70</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$8</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$80</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$9</ID>
+    <ID>MagicNumber:SpokenNumbers.kt$SpokenNumbers$90</ID>
+    <ID>MagicNumber:VoiceCaptureParser.kt$VoiceCaptureParser.Run$10</ID>
+    <ID>MagicNumber:VoiceCaptureParser.kt$VoiceCaptureParser.Run$3</ID>
     <ID>ReturnCount:RepeatUseCases.kt$MarkDueLoggedUseCase$suspend operator fun invoke( ruleId: RepeatRuleId, dueEpochDay: Long, ): Result&lt;Unit&gt;</ID>
     <ID>ReturnCount:RepeatUseCases.kt$SetRepeatUseCase$suspend operator fun invoke( record: FinanceRecord, frequency: RepeatFrequency?, ): Result&lt;RepeatRule?&gt;</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$LogExpenseUseCase$suspend operator fun invoke(input: SaveExpenseInput): SaveExpenseOutcome</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$UpdateExpenseUseCase$suspend operator fun invoke( existing: FinanceRecord, input: SaveExpenseInput, ): SaveExpenseOutcome</ID>
     <ID>ReturnCount:SaveExpenseUseCases.kt$private fun SaveExpenseInput.toHomeCurrencyMoneyOrNull(money: Money): Money?</ID>
+    <ID>TooManyFunctions:VoiceCaptureParser.kt$VoiceCaptureParser</ID>
   </CurrentIssues>
 </SmellBaseline>

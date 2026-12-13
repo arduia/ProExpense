@@ -2,6 +2,7 @@ package com.arduia.expense.storage.mapping
 
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
@@ -22,8 +23,17 @@ internal fun Shared_cost.toDomain(): SharedCost {
         recordedAtEpochMillis = recorded_at,
         isArchived = is_archived == 1L,
         recordAsTransaction = record_as_transaction == 1L,
+        payerId = payer_participant_id?.takeIf { it.isNotBlank() }?.let { ParticipantId(it) },
+        settledParticipantIds = parseIdArrayJson(settled_participant_ids_json).map { ParticipantId(it) }.toSet(),
+        eventId = event_id?.takeIf { it.isNotBlank() }?.let { EventId(it) },
     )
 }
+
+private val JSON_STRING = Regex("\"((?:[^\"\\\\]|\\\\.)*)\"")
+
+internal fun parseIdArrayJson(json: String): List<String> = JSON_STRING.findAll(json).map { unescapeJsonString(it.groupValues[1]) }.toList()
+
+internal fun Set<ParticipantId>.toIdArrayJson(): String = joinToString(",", "[", "]") { "\"${escapeJsonString(it.value)}\"" }
 
 internal fun parseParticipantsJson(json: String): List<Participant> {
     if (json.isEmpty() || json == "[]") return emptyList()

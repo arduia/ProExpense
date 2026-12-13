@@ -9,13 +9,15 @@ import java.io.InputStream
  * Reads the expenses file out of an exported zip so the exported file round-trips through import
  * without manual extraction (US-IE-2). Both `expenses.csv` (the grouped-CSV export) and
  * `expenses.json` (the JSON export option) are recognized — the other per-type CSVs are reference
- * exports without an import path.
+ * exports without an import path — except the people files (loans, splits, settlements, aliases),
+ * which ride along so a backup restores them (REQ-PRD-1 R23).
  */
 object ImportZipReader {
     sealed interface ZipRead {
         data class Success(
             val content: String,
             val format: ExportFormat,
+            val peopleFiles: Map<String, String> = emptyMap(),
         ) : ZipRead
 
         object NeedsPassword : ZipRead
@@ -27,6 +29,7 @@ object ImportZipReader {
 
     private const val EXPENSES_CSV_ENTRY = "expenses.csv"
     private const val EXPENSES_JSON_ENTRY = "expenses.json"
+    private val PEOPLE_ENTRIES = setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv")
 
     fun readExpensesCsv(
         inputStream: InputStream,
@@ -34,6 +37,8 @@ object ImportZipReader {
     ): ZipRead =
         try {
             ZipInputStream(inputStream, password?.takeIf { it.isNotBlank() }?.toCharArray()).use { zip ->
+                var expenses: Pair<String, ExportFormat>? = null
+                val people = mutableMapOf<String, String>()
                 var entry = zip.nextEntry
                 while (entry != null) {
                     val fileName = entry.fileName.substringAfterLast('/')
@@ -44,11 +49,13 @@ object ImportZipReader {
                             else -> null
                         }
                     if (format != null) {
-                        return@use ZipRead.Success(zip.readBytes().toString(Charsets.UTF_8), format)
+                        expenses = zip.readBytes().toString(Charsets.UTF_8) to format
+                    } else if (fileName in PEOPLE_ENTRIES) {
+                        people[fileName] = zip.readBytes().toString(Charsets.UTF_8)
                     }
                     entry = zip.nextEntry
                 }
-                ZipRead.NoExpensesCsv
+                expenses?.let { ZipRead.Success(it.first, it.second, people) } ?: ZipRead.NoExpensesCsv
             }
         } catch (e: ZipException) {
             // Missing password surfaces as a generic ZipException, not Type.WRONG_PASSWORD

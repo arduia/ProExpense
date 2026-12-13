@@ -18,6 +18,7 @@ import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.SharedCostQueries
 import com.arduia.expense.storage.mapping.toDomain
+import com.arduia.expense.storage.mapping.toIdArrayJson
 import com.arduia.expense.storage.mapping.toParticipantsJson
 import com.arduia.expense.storage.mapping.toStrategyJson
 import kotlinx.coroutines.CoroutineDispatcher
@@ -47,6 +48,9 @@ class SqlDelightSharedCostRepository(
                         splitStrategy = input.splitStrategy,
                         recordedAtEpochMillis = input.recordedAtEpochMillis,
                         recordAsTransaction = input.recordAsTransaction,
+                        payerId = input.payerId,
+                        settledParticipantIds = input.settledParticipantIds,
+                        eventId = input.eventId,
                     )
 
                 persist(sharedCost)
@@ -166,6 +170,9 @@ class SqlDelightSharedCostRepository(
             custom_shares_json = sharedCost.splitStrategy.toStrategyJson(),
             is_archived = if (sharedCost.isArchived) 1L else 0L,
             record_as_transaction = if (sharedCost.recordAsTransaction) 1L else 0L,
+            payer_participant_id = sharedCost.payerId?.value,
+            settled_participant_ids_json = sharedCost.settledParticipantIds.toIdArrayJson(),
+            event_id = sharedCost.eventId?.value,
         )
     }
 

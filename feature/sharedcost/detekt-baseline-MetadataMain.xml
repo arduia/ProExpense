@@ -8,6 +8,7 @@
     <ID>MagicNumber:SharedCostSplitLogic.kt$SharedCostSplitLogic$4</ID>
     <ID>MaxLineLength:SharedCostModule.kt$factory { CreateSharedCostUseCase(get&lt;SharedCostRepository&gt;(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }</ID>
     <ID>MaxLineLength:SharedCostModule.kt$factory { UpdateSharedCostUseCase(get&lt;SharedCostRepository&gt;(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }</ID>
+    <ID>MaxLineLength:SharedCostUseCases.kt$val id = existing.getOrNull(index)?.id ?: ParticipantId(name.trim().lowercase() + "-" + index + "-" + nowEpochMillis)</ID>
     <ID>TooManyFunctions:SharedCostSplitLogic.kt$SharedCostSplitLogic</ID>
   </CurrentIssues>
 </SmellBaseline>

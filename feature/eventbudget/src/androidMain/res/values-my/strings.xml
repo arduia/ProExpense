@@ -59,4 +59,6 @@
     <string name="events_filter_all">အားလုံး</string>
     <string name="events_new_event">ပွဲအသစ်</string>
     <string name="event_ring_final">နောက်ဆုံး</string>
+    <string name="event_balances_title">လက်ကျန်များ</string>
+    <string name="event_share_balances">လက်ကျန်များ မျှဝေရန်</string>
 </resources>

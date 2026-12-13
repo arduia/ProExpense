@@ -7,9 +7,10 @@
     <ID>CyclomaticComplexMethod:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Composable fun AddHintChip(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
-    <ID>FunctionNaming:AlertBanner.kt$@Composable fun ProAlertBanner( message: String, tone: ProAlertTone, actionLabel: String, onAction: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Composable fun ProAlertBanner( message: String, tone: ProAlertTone, actionLabel: String?, onAction: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AlertBanner.kt$@Preview( name = "Alert banner — 130% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 1.3f, ) @Composable private fun AlertBannerLargeFontPreview()</ID>
     <ID>FunctionNaming:AlertBanner.kt$@Preview(name = "Alert banner — danger", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerDangerPreview()</ID>
+    <ID>FunctionNaming:AlertBanner.kt$@Preview(name = "Alert banner — info", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerInfoPreview()</ID>
     <ID>FunctionNaming:AlertBanner.kt$@Preview(name = "Alert banner — warning", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerWarningPreview()</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Composable fun ProAlertDialog( visible: Boolean, icon: ProIconGlyph, iconTint: Color, iconBackground: Color, title: String, body: AnnotatedString, confirmLabel: String, onConfirm: () -&gt; Unit, dismissLabel: String, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, confirmVariant: ProButtonVariant = ProButtonVariant.Primary, )</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
@@ -629,6 +630,7 @@
     <ID>UnusedPrivateMember:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
     <ID>UnusedPrivateMember:AlertBanner.kt$@Preview( name = "Alert banner — 130% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 1.3f, ) @Composable private fun AlertBannerLargeFontPreview()</ID>
     <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — danger", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerDangerPreview()</ID>
+    <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — info", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerInfoPreview()</ID>
     <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — warning", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerWarningPreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>

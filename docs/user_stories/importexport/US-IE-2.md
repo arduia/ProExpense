@@ -147,3 +147,10 @@ system and land the records exactly where they'd appear had they been logged nat
   `ImportExportFeatureEntry`. Covered by `MoreImportScreen`'s three `@Preview`/Roborazzi states
   (empty, file picked, error) in `MoreScreenshotTest`; the underlying preview/import use cases
   were already covered by `ImportExportUseCasesTest`.
+
+* **REQ-PRD-1 R23 (phase C):** the backup zip also carries `debts.csv` (with note and recorded-at),
+  `shared_costs.csv` (payer, settled ids, event), `settlements.csv` and `person_aliases.csv`, and
+  import restores them (`ImportZipReader.peopleFiles` → `ImportPeopleDataUseCase`). Older backups
+  without those files still import; a split row with no participants is skipped. Covered by
+  `PeopleDataRoundTripTest` and `ExportImportZipRoundTripTest` (people files). Drive sync does not
+  carry them yet (sync moves finance records only) — flagged as a gap at the manual audit.

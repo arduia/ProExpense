@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -38,6 +43,7 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -57,6 +63,8 @@ fun SharedCostsSummaryScreen(
     readOnly: Boolean = false,
     homeCurrencySymbol: String = "$",
     onMore: (() -> Unit)? = null,
+    onPayerChange: (Int) -> Unit = {},
+    onSettledToggle: (Int) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -234,6 +242,15 @@ fun SharedCostsSummaryScreen(
             }
         }
 
+        if (!readOnly && state.participants.size > 1) {
+            SharedCostPeopleSection(
+                state = state,
+                onPayerChange = onPayerChange,
+                onSettledToggle = onSettledToggle,
+                modifier = Modifier.padding(top = dimens.space16),
+            )
+        }
+
         if (!readOnly) {
             SharedCostRecordAsTransactionRow(
                 checked = state.recordAsTransaction,
@@ -249,6 +266,78 @@ fun SharedCostsSummaryScreen(
             )
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SharedCostPeopleSection(
+    state: SharedCostUiState,
+    onPayerChange: (Int) -> Unit,
+    onSettledToggle: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+        Text(
+            text = stringResource(R.string.shared_paid_by_label),
+            style = typography.bodyMedium,
+            color = colors.onSurface,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+            verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            state.participants.forEachIndexed { index, person ->
+                PeopleChip(person.name, selected = index == state.payerIndex, onClick = { onPayerChange(index) })
+            }
+        }
+        Text(
+            text = stringResource(R.string.shared_paid_back_label),
+            style = typography.bodyMedium,
+            color = colors.onSurface,
+            modifier = Modifier.padding(top = dimens.space8),
+        )
+        Text(
+            text = stringResource(R.string.shared_paid_back_caption),
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+            verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            state.participants.forEachIndexed { index, person ->
+                if (index != state.payerIndex) {
+                    PeopleChip(person.name, selected = index in state.settledIndices, onClick = { onSettledToggle(index) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PeopleChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.chip
+    Text(
+        text = label,
+        style = ProExpenseTheme.typography.bodyMedium,
+        color = if (selected) colors.onPrimary else colors.onSurface,
+        modifier =
+            Modifier
+                .clip(shape)
+                .background(if (selected) colors.primary else colors.paperAlt)
+                .proClickable(onClick = onClick, shape = shape, role = Role.RadioButton)
+                .padding(horizontal = dimens.space16, vertical = dimens.space8)
+                .semantics { this.selected = selected },
+    )
 }
 
 @Composable
@@ -280,6 +369,25 @@ private fun SharedCostRecordAsTransactionRow(
         }
         ProSwitch(
             checked = checked,
+        )
+    }
+}
+
+@Preview(
+    name = "Shared costs — summary, someone else paid",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun SharedCostsSummaryPayerPreview() {
+    ProExpenseTheme {
+        SharedCostsSummaryScreen(
+            state = previewSharedSummary.copy(payerIndex = 1, settledIndices = setOf(0)),
+            onBack = {},
+            onSwitchToCustom = {},
+            onSave = {},
+            onRecordAsTransactionChange = {},
         )
     }
 }

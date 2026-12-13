@@ -94,4 +94,7 @@
     <string name="shared_delete_forever_title">Delete forever?</string>
     <string name="shared_delete_forever_body">"%1$s" and its saved expense will be removed. This can\'t be undone.</string>
     <string name="shared_delete_forever_confirm">Delete forever</string>
+    <string name="shared_paid_by_label">Paid by</string>
+    <string name="shared_paid_back_label">Already paid back</string>
+    <string name="shared_paid_back_caption">Tap anyone who has already paid you back</string>
 </resources>

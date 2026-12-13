@@ -76,4 +76,33 @@ class ExportImportZipRoundTripTest {
 
         assertTrue(read == ZipRead.Unreadable || read == ZipRead.NoExpensesCsv)
     }
+
+    // US-IE-2 / REQ-PRD-1 R23: a backup restores people data (loans, splits, settlements, aliases).
+    @Test
+    fun zip_carriesPeopleFilesAlongsideTheExpenses() {
+        val withPeople =
+            files +
+                mapOf(
+                    "debts.csv" to "id\n\"d1\"",
+                    "shared_costs.csv" to "id\n\"s1\"",
+                    "settlements.csv" to "id\n\"t1\"",
+                    "person_aliases.csv" to "key_a\n\"sam\"",
+                )
+        val zip = ExportFileWriter.writeZipTo(tempDir, withPeople, "export.zip")
+
+        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) } as ZipRead.Success
+
+        assertEquals(withPeople.getValue("expenses.csv"), read.content)
+        assertEquals(setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv"), read.peopleFiles.keys)
+        assertEquals(withPeople.getValue("settlements.csv"), read.peopleFiles.getValue("settlements.csv"))
+    }
+
+    @Test
+    fun zip_withoutPeopleFilesHasNone() {
+        val zip = ExportFileWriter.writeZipTo(tempDir, files, "export.zip")
+
+        val read = zip.inputStream().use { ImportZipReader.readExpensesCsv(it) } as ZipRead.Success
+
+        assertTrue(read.peopleFiles.isEmpty())
+    }
 }

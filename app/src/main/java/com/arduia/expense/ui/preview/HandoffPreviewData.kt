@@ -44,6 +44,8 @@ data class HomeUiState(
     val dueItems: List<HomeDueItem>? = null,
     /** REQ-PRD-1 R21: null or NONE → no banner. */
     val budgetAlert: HomeBudgetAlertState? = null,
+    /** REQ-PRD-1 R13: null until people have loaded; empty (no card) when nobody has an open balance. */
+    val people: List<HomePersonItem>? = null,
 ) {
     val isEmpty: Boolean get() = dayGroups.isEmpty() && showEmptyHint && !isLoading
     val greetingPrefixRes: String get() = if (isEmpty) "welcome" else "hi"
@@ -497,3 +499,12 @@ val previewHomeCaptureUsedUp =
         dueItems = previewDueItems,
         budgetAlert = HomeBudgetAlertState(BudgetAlert.USED_UP, 108, "$80.90", "$75.00"),
     )
+
+/** One row of Home's People card; [amountText] already says who owes whom ("owes you $45.00"). */
+data class HomePersonItem(
+    val key: String,
+    val currencyCode: String,
+    val name: String,
+    val amountText: String,
+    val owedToYou: Boolean,
+)

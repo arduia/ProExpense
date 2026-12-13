@@ -1,0 +1,368 @@
+package com.arduia.expense.feature.debt.ui.people
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.debt.R
+import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonSize
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderIconButton
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.theme.ProExpenseTheme
+
+@Composable
+fun PersonDetailScreen(
+    detail: PersonDetailUi,
+    onSettleUp: () -> Unit,
+    onShare: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(colors.paper)
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+    ) {
+        ProFlatHeader(
+            title = detail.name,
+            eyebrow = stringResource(R.string.people_detail_eyebrow),
+            onBack = onBack,
+            trailing = {
+                ProHeaderIconButton(
+                    glyph = ProIconGlyph.Share,
+                    contentDescription = stringResource(R.string.people_share_cd),
+                    onClick = onShare,
+                )
+            },
+        )
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = dimens.screenPadding)
+                    .padding(top = dimens.space16, bottom = dimens.space16),
+            verticalArrangement = Arrangement.spacedBy(dimens.space16),
+        ) {
+            ProCard {
+                Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                    Text(stringResource(R.string.people_net_balance).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
+                    Text(
+                        text = detail.netLabel,
+                        style = typography.summaryAmount,
+                        color =
+                            if (detail.isEven) {
+                                colors.onSurfaceMuted
+                            } else if (detail.owedToYou) {
+                                colors.success
+                            } else {
+                                colors.danger
+                            },
+                    )
+                    Text(detail.netCaption, style = typography.body, color = colors.onSurfaceMuted)
+                }
+            }
+            if (detail.openItems.isNotEmpty()) {
+                ProSectionHeader(label = stringResource(R.string.people_section_open).uppercase())
+                ItemGroup(detail.openItems, settled = false)
+            }
+            if (detail.settledItems.isNotEmpty()) {
+                ProSectionHeader(label = stringResource(R.string.people_section_settled).uppercase())
+                ItemGroup(detail.settledItems, settled = true)
+            }
+        }
+        if (detail.openItems.isNotEmpty()) {
+            ProButton(
+                text = stringResource(R.string.people_settle_up),
+                onClick = onSettleUp,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ItemGroup(
+    items: List<PersonItemUi>,
+    settled: Boolean,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    ProCard(padding = 0.dp, modifier = Modifier.alpha(if (settled) SETTLED_ALPHA else 1f)) {
+        Column {
+            items.forEachIndexed { index, item ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
+                        Text(item.title, style = typography.bodyMedium, color = colors.onSurface)
+                        Text(item.meta, style = typography.caption, color = colors.onSurfaceMuted)
+                    }
+                    Text(
+                        text = item.amountText,
+                        style = typography.listAmount,
+                        color =
+                            if (settled) {
+                                colors.onSurfaceMuted
+                            } else if (item.owedToYou) {
+                                colors.success
+                            } else {
+                                colors.danger
+                            },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SettleUpSheet(
+    visible: Boolean,
+    settle: SettleUi,
+    onAmountChange: (String) -> Unit,
+    onRecord: () -> Unit,
+    onClose: () -> Unit,
+) {
+    ProBottomSheetHost(visible = visible, title = stringResource(R.string.people_settle_title, settle.personName), onClose = onClose) {
+        SettleUpContent(settle, onAmountChange, onRecord)
+    }
+}
+
+@Composable
+internal fun SettleUpContent(
+    settle: SettleUi,
+    onAmountChange: (String) -> Unit,
+    onRecord: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.searchField
+    val hasError = settle.problem != SettleProblem.None
+    Column(
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Text(settle.openLabel, style = typography.body, color = colors.onSurfaceMuted)
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(BorderStroke(1.dp, if (hasError) colors.danger else colors.lineStrong), shape)
+                    .background(colors.paper)
+                    .padding(horizontal = dimens.space16, vertical = dimens.space12),
+            verticalArrangement = Arrangement.spacedBy(dimens.space4),
+        ) {
+            Text(stringResource(R.string.people_settle_amount_label), style = typography.caption, color = colors.onSurfaceMuted)
+            BasicTextField(
+                value = settle.amountRaw,
+                onValueChange = { onAmountChange(normalizeAmountInput(it)) },
+                textStyle = typography.detailsAmount.copy(color = colors.onSurface),
+                cursorBrush = SolidColor(colors.primary),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val note =
+            when (settle.problem) {
+                SettleProblem.TooMuch -> stringResource(R.string.people_settle_too_much, settle.maxLabel)
+                SettleProblem.NotPositive -> stringResource(R.string.people_settle_not_positive)
+                SettleProblem.None -> settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }
+            }
+        if (note != null) {
+            Text(note, style = typography.caption, color = if (hasError) colors.danger else colors.onSurfaceMuted)
+        }
+        ProButton(
+            text = stringResource(R.string.people_settle_record),
+            onClick = onRecord,
+            size = ProButtonSize.Lg,
+            fillMaxWidth = true,
+            enabled = settle.canRecord,
+        )
+    }
+}
+
+@Composable
+fun SamePersonSheet(
+    visible: Boolean,
+    pair: Pair<String, String>?,
+    onSame: () -> Unit,
+    onDifferent: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val (a, b) = pair ?: ("" to "")
+    ProBottomSheetHost(visible = visible && pair != null, title = stringResource(R.string.people_same_title, a), onClose = onClose) {
+        val dimens = ProExpenseTheme.dimensions
+        Column(verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+            Text(
+                stringResource(R.string.people_same_body, b, a),
+                style = ProExpenseTheme.typography.body,
+                color = ProExpenseTheme.colors.onSurfaceMuted,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+                ProButton(
+                    text = stringResource(R.string.people_same_no),
+                    onClick = onDifferent,
+                    variant = ProButtonVariant.Secondary,
+                    size = ProButtonSize.Lg,
+                    modifier = Modifier.weight(1f),
+                )
+                ProButton(
+                    text = stringResource(R.string.people_same_yes),
+                    onClick = onSame,
+                    size = ProButtonSize.Lg,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ShareSummarySheet(
+    visible: Boolean,
+    text: String,
+    onTextChange: (String) -> Unit,
+    onShare: () -> Unit,
+    onClose: () -> Unit,
+) {
+    ProBottomSheetHost(visible = visible, title = stringResource(R.string.people_share_title), onClose = onClose) {
+        val colors = ProExpenseTheme.colors
+        val dimens = ProExpenseTheme.dimensions
+        val typography = ProExpenseTheme.typography
+        val shape = ProExpenseTheme.shapes.searchField
+        Column(verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
+            Text(stringResource(R.string.people_share_hint), style = typography.body, color = colors.onSurfaceMuted)
+            BasicTextField(
+                value = text,
+                onValueChange = onTextChange,
+                textStyle = typography.body.copy(color = colors.onSurface),
+                cursorBrush = SolidColor(colors.primary),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                        .background(colors.paper)
+                        .padding(dimens.space16),
+            )
+            Text(stringResource(R.string.people_share_privacy), style = typography.caption, color = colors.onSurfaceMuted)
+            ProButton(
+                text = stringResource(R.string.people_share_send),
+                onClick = onShare,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                enabled = text.isNotBlank(),
+            )
+        }
+    }
+}
+
+private const val SETTLED_ALPHA = 0.6f
+private const val MAX_WHOLE_DIGITS = 9
+private const val MAX_FRACTION_DIGITS = 2
+
+internal fun normalizeAmountInput(raw: String): String {
+    val cleaned = raw.filter { it.isDigit() || it == '.' }
+    val dot = cleaned.indexOf('.')
+    if (dot == -1) return cleaned.take(MAX_WHOLE_DIGITS)
+    val whole = cleaned.substring(0, dot).take(MAX_WHOLE_DIGITS)
+    val fraction = cleaned.substring(dot + 1).filter { it.isDigit() }.take(MAX_FRACTION_DIGITS)
+    return "$whole.$fraction"
+}
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PersonDetailPreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetail, {}, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PersonDetailYouOwePreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetailYouOwe, {}, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun SettleFullPreview() = SheetOverDetail { SettleUpContent(previewSettleFull, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun SettlePartPreview() = SheetOverDetail { SettleUpContent(previewSettlePart, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun SettleTooMuchPreview() = SheetOverDetail { SettleUpContent(previewSettleTooMuch, {}, {}) }
+
+@Composable
+private fun SheetOverDetail(content: @Composable () -> Unit) {
+    ProExpenseTheme {
+        Box {
+            PersonDetailScreen(previewPersonDetail, {}, {}, {})
+            Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim))
+            Column(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(ProExpenseTheme.colors.surface)
+                    .padding(ProExpenseTheme.dimensions.screenPadding),
+            ) { content() }
+        }
+    }
+}
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun SamePersonPreview() =
+    ProExpenseTheme {
+        SamePersonSheet(visible = true, pair = "dewi" to "dewi a.", onSame = {}, onDifferent = {}, onClose = {})
+    }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun SharePreview() =
+    ProExpenseTheme { ShareSummarySheet(visible = true, text = PREVIEW_SHARE_TEXT, onTextChange = {}, onShare = {}, onClose = {}) }

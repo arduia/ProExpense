@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
-enum class ProAlertTone { Warning, Danger }
+enum class ProAlertTone { Info, Warning, Danger }
 
 /** Font scale from which the action moves under the message instead of squeezing it (spec 03 stress). */
 internal const val ALERT_BANNER_STACK_FONT_SCALE = 1.3f
@@ -30,7 +30,7 @@ internal const val ALERT_BANNER_STACK_FONT_SCALE = 1.3f
 fun ProAlertBanner(
     message: String,
     tone: ProAlertTone,
-    actionLabel: String,
+    actionLabel: String?,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -44,7 +44,18 @@ fun ProAlertBanner(
             .padding(horizontal = dimens.space16, vertical = dimens.space10)
             .semantics { liveRegion = LiveRegionMode.Polite }
     val icon: @Composable () -> Unit = {
-        ProIcon(glyph = ProIconGlyph.Warning, contentDescription = null, tint = foreground)
+        ProIcon(
+            glyph =
+                if (tone ==
+                    ProAlertTone.Info
+                ) {
+                    ProIconGlyph.People
+                } else {
+                    ProIconGlyph.Warning
+                },
+            contentDescription = null,
+            tint = foreground,
+        )
     }
     val text: @Composable (Modifier) -> Unit = { textModifier ->
         Text(
@@ -54,8 +65,9 @@ fun ProAlertBanner(
             modifier = textModifier,
         )
     }
+    // A banner without an action is a plain notice; the screen's own button carries the action.
     val action: @Composable () -> Unit = {
-        ProTextAction(text = actionLabel, onClick = onAction, color = ProExpenseTheme.colors.primary)
+        actionLabel?.let { ProTextAction(text = it, onClick = onAction, color = ProExpenseTheme.colors.primary) }
     }
     if (stacked) {
         Column(modifier = boxModifier, verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
@@ -63,7 +75,7 @@ fun ProAlertBanner(
                 icon()
                 text(Modifier.weight(1f))
             }
-            action()
+            if (actionLabel != null) action()
         }
     } else {
         Row(
@@ -82,6 +94,7 @@ fun ProAlertBanner(
 private fun alertToneColors(tone: ProAlertTone): Pair<Color, Color> {
     val colors = ProExpenseTheme.colors
     return when (tone) {
+        ProAlertTone.Info -> colors.primaryTint to colors.primaryText
         ProAlertTone.Warning -> colors.warningTint to colors.warning
         ProAlertTone.Danger -> colors.dangerTint to colors.danger
     }
@@ -95,6 +108,20 @@ private fun AlertBannerWarningPreview() {
             message = "You've used 85% of this month's budget",
             tone = ProAlertTone.Warning,
             actionLabel = "View",
+            onAction = {},
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview(name = "Alert banner — info", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun AlertBannerInfoPreview() {
+    ProExpenseTheme {
+        ProAlertBanner(
+            message = "Sounds like a split between 4 people",
+            tone = ProAlertTone.Info,
+            actionLabel = "Split it",
             onAction = {},
             modifier = Modifier.padding(16.dp),
         )

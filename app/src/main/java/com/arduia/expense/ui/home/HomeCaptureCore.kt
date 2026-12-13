@@ -85,6 +85,11 @@ class HomeCaptureActions(
     val onEditRecord: (String) -> Unit = {},
     val onDeleteRecord: (String) -> Unit = {},
     val onViewBudget: () -> Unit = {},
+    val onVoice: () -> Unit = {},
+    val onScan: () -> Unit = {},
+    val onTurnOnCapture: () -> Unit = {},
+    val onPersonClick: (key: String, currencyCode: String) -> Unit = { _, _ -> },
+    val onSeeAllPeople: () -> Unit = {},
 )
 
 @Composable

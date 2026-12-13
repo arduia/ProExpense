@@ -86,4 +86,7 @@
     <string name="shared_delete_forever_title">အပြီးဖျက်မလား?</string>
     <string name="shared_delete_forever_body">"%1$s" နှင့် သိမ်းထားသော အသုံးစရိတ်ကို ဖယ်ရှားမည်။ ပြန်လည်မရနိုင်ပါ။</string>
     <string name="shared_delete_forever_confirm">အပြီးဖျက်ရန်</string>
+    <string name="shared_paid_by_label">ပေးချေသူ</string>
+    <string name="shared_paid_back_label">ပြန်ပေးပြီး</string>
+    <string name="shared_paid_back_caption">ပိုက်ဆံပြန်ပေးပြီးသူကို နှိပ်ပါ</string>
 </resources>

@@ -46,4 +46,74 @@
 <string name="debt_delete">ဖျက်ရန်</string>
 <string name="debt_delete_title">ဒီမှတ်တမ်းကို ဖျက်မလား?</string>
 <string name="debt_delete_body">%1$s ၏ ရှင်းလင်းပြီးမှတ်တမ်းကို ဖျက်ခြင်းသည် ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
+    <!-- People (REQ-PRD-1 phase C) -->
+    <string name="people_title">လူများ</string>
+    <string name="people_eyebrow">လူများနှင့် ငွေကြေး</string>
+    <string name="people_tab_open">ဆက်ရှိ</string>
+    <string name="people_tab_settled">ရှင်းပြီး</string>
+    <string name="people_owed_to_you">သင့်ကို ပေးရန်</string>
+    <string name="people_you_owe">သင် ပေးရန်</string>
+    <string name="people_owes_you">သင့်ကို %1$s ပေးရန်</string>
+    <string name="people_you_owe_amount">သင် %1$s ပေးရန်</string>
+    <string name="people_settled_label">ရှင်းပြီး</string>
+    <string name="people_empty_title">ယခု မည်သူမျှ မကြွေးပါ</string>
+    <string name="people_empty_body">အခြားသူများနှင့် ခွဲဝေမှုနှင့် ချေးငွေများကို လူတစ်ဦးလျှင် လက်ကျန်တစ်ခုနှင့် ဤနေရာတွင် ပြပါမည်။</string>
+    <string name="people_settled_empty_title">ရှင်းပြီးသူ မရှိသေးပါ</string>
+    <string name="people_settled_empty_body">လက်ကျန်အားလုံး ပေးပြီးသူများကို ဤနေရာတွင် ပြပါမည်။</string>
+    <string name="people_split_a_bill">ဘီလ် ခွဲမည်</string>
+    <string name="people_record_a_loan">ချေးငွေ မှတ်မည်</string>
+    <string name="people_search_hint">လူများကို ရှာရန်</string>
+    <string name="people_search_count">လူ %2$d ဦးအနက် %1$d ဦး</string>
+    <string name="people_search_empty">“%1$s” အမည်ဖြင့် မည်သူမျှ မရှိပါ</string>
+    <string name="people_search_clear">ရှာဖွေမှု ရှင်းမည်</string>
+    <string name="people_pending_banner">“%1$s” သည် “%2$s” နှင့် လူတစ်ယောက်တည်း ဟုတ်ပါသလား။</string>
+    <string name="people_pending_action">ဖြေမည်</string>
+    <string name="people_detail_eyebrow">လူ</string>
+    <string name="people_net_balance">စုစုပေါင်း လက်ကျန်</string>
+    <string name="people_net_owes_you">%1$s က သင့်ကို ပေးရန်</string>
+    <string name="people_net_you_owe">သင် %1$s ကို ပေးရန်</string>
+    <string name="people_net_even">အားလုံး ရှင်းပြီး</string>
+    <string name="people_section_open">ဆက်ရှိ</string>
+    <string name="people_section_settled">ရှင်းပြီး</string>
+    <string name="people_item_split">ခွဲဝေမှု</string>
+    <string name="people_item_loan">ချေးငွေ</string>
+    <string name="people_settle_up">ရှင်းမည်</string>
+    <string name="people_share_cd">အနှစ်ချုပ် မျှဝေရန်</string>
+    <string name="people_settle_title">%1$s နှင့် ရှင်းမည်</string>
+    <string name="people_settle_amount_label">ပေးငွေ</string>
+    <string name="people_settle_part_hint">တစ်စိတ်တစ်ပိုင်း ပေးချေမှု− %1$s ကျန်ပါမည်။ အဟောင်းဆုံးကို အရင် ပိတ်ပါမည်။</string>
+    <string name="people_settle_too_much">ကျန်ငွေထက် များနေသည်။ အများဆုံး %1$s ထိ မှတ်နိုင်ပါသည်။</string>
+    <string name="people_settle_not_positive">သုညထက် များသော ပမာဏ ထည့်ပါ။</string>
+    <string name="people_settle_record">ပေးချေမှု မှတ်မည်</string>
+    <string name="people_same_title">%1$s နှင့် လူတစ်ယောက်တည်းလား။</string>
+    <string name="people_same_body">“%1$s” သည် “%2$s” နှင့် တူနေသည်။ တစ်ယောက်တည်းဆိုလျှင် လက်ကျန်များကို ပေါင်းပါမည်။</string>
+    <string name="people_same_yes">တစ်ယောက်တည်း</string>
+    <string name="people_same_no">မတူသူများ</string>
+    <string name="people_share_title">အနှစ်ချုပ် မျှဝေရန်</string>
+    <string name="people_share_hint">ပို့မည့် စာသားအတိုင်း ဖြစ်ပါသည်။ ပြင်နိုင်ပါသည်။</string>
+    <string name="people_share_privacy">သင်ရွေးသော အက်ပ်မှတစ်ဆင့်သာ ဖုန်းမှ ထွက်ပါမည်။</string>
+    <string name="people_share_send">မျှဝေမည်</string>
+    <string name="people_share_balances">လက်ကျန်များ မျှဝေမည်</string>
+    <string name="people_event_balances">လက်ကျန်များ</string>
+    <string name="people_summary_title">ကျွန်ုပ်နှင့် %1$s — ကျန်ရှိသော အရာများ</string>
+    <string name="people_summary_owes_me">%1$s — %2$s က ကျွန်ုပ်ကို %3$s ပေးရန် (%4$s)</string>
+    <string name="people_summary_i_owe">%1$s — ကျွန်ုပ် %2$s ကို %3$s ပေးရန် (%4$s)</string>
+    <string name="people_summary_total_owes_me">စုစုပေါင်း− %1$s က ကျွန်ုပ်ကို %2$s ပေးရန်</string>
+    <string name="people_summary_total_i_owe">စုစုပေါင်း− ကျွန်ုပ် %1$s ကို %2$s ပေးရန်</string>
+    <string name="people_event_title">%1$s — လက်ကျန်များ</string>
+    <string name="people_event_line_owes_me">%1$s က ကျွန်ုပ်ကို %2$s ပေးရန်</string>
+    <string name="people_event_line_i_owe">ကျွန်ုပ် %1$s ကို %2$s ပေးရန်</string>
+    <string name="people_settle_open">ကျန်ငွေ− %1$s (%2$s)</string>
+    <plurals name="people_row_splits">
+        <item quantity="other">ခွဲဝေမှု %d ခု</item>
+    </plurals>
+    <plurals name="people_row_loans">
+        <item quantity="other">ချေးငွေ %d ခု</item>
+    </plurals>
+    <plurals name="people_age_days">
+        <item quantity="other">%d ရက်ရှိပြီ</item>
+    </plurals>
+    <plurals name="people_item_count">
+        <item quantity="other">ပစ္စည်း %d ခု</item>
+    </plurals>
 </resources>
