@@ -78,7 +78,8 @@ object PeopleModel {
                     balance = b,
                     openSplits = open.count { it.source == com.arduia.expense.domain.LedgerSource.SPLIT },
                     openLoans = open.count { it.source == com.arduia.expense.domain.LedgerSource.LOAN },
-                    oldestOpenLoanAgeDays = oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) },
+                    oldestOpenLoanAgeDays =
+                        oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) },
                     eventId = open.lastOrNull { it.eventId != null }?.eventId,
                 )
             }.sortedWith(
@@ -141,7 +142,8 @@ class RecordSettlementUseCase(
                 id = "${balance.personKey}-${nowEpochMillis()}-${Random.nextInt(0, ID_RANDOM_BOUND)}",
                 personKey = balance.personKey,
                 money = Money(Amount(cents), balance.currency),
-                direction = if (balance.isOwedToYou) SettlementDirection.THEY_PAID_ME else SettlementDirection.I_PAID_THEM,
+                direction =
+                    if (balance.isOwedToYou) SettlementDirection.THEY_PAID_ME else SettlementDirection.I_PAID_THEM,
                 recordedAtEpochMillis = atEpochMillis,
                 note = note?.ifBlank { null },
             )

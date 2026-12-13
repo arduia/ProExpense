@@ -168,7 +168,9 @@ class SqlDelightImportExportRepository(
                     parsed.items.forEach { tally(sharedCostRepository.update(it) is Result.Success) }
                 }
                 files["settlements.csv"]?.let { csv ->
-                    PeopleCsv.parseSettlements(csv).forEach { tally(settlementRepository?.record(it) is Result.Success) }
+                    PeopleCsv.parseSettlements(csv).forEach {
+                        tally(settlementRepository?.record(it) is Result.Success)
+                    }
                 }
                 files["person_aliases.csv"]?.let { csv ->
                     PeopleCsv.parseAliases(csv).forEach { tally(personAliasRepository?.answer(it) is Result.Success) }
@@ -225,7 +227,9 @@ class SqlDelightImportExportRepository(
         }
 
     private fun toCsv(records: List<FinanceRecord>): String {
-        val header = "id,money_cents,money_code,category_id,type,note,recorded_at,link_type,link_id,home_money_cents,home_money_code"
+        val header =
+            "id,money_cents,money_code,category_id,type,note,recorded_at," +
+                "link_type,link_id,home_money_cents,home_money_code"
         val rows =
             records.map { record ->
                 val (linkType, linkId) = extractLinkParts(record.link)
@@ -253,7 +257,14 @@ class SqlDelightImportExportRepository(
                 val linkJson = buildLinkJson(record.link)
                 val note = record.note?.let { escapeJsonString(it) } ?: ""
 
-                """{"id":"${record.id.value}","money":{"cents":${record.money.amount.valueInCents},"code":"${record.money.currency.code}"},"homeMoney":{"cents":${record.homeCurrencyMoney.amount.valueInCents},"code":"${record.homeCurrencyMoney.currency.code}"},"categoryId":"${record.categoryId.value}","type":"${record.type.name}","note":"$note","recordedAtEpochMillis":${record.recordedAtEpochMillis},"link":$linkJson}"""
+                val money = record.money
+                val moneyJson = """"money":{"cents":${money.amount.valueInCents},"code":"${money.currency.code}"}"""
+                val home = record.homeCurrencyMoney
+                val homeJson = """"homeMoney":{"cents":${home.amount.valueInCents},"code":"${home.currency.code}"}"""
+                val ids = """"id":"${record.id.value}","categoryId":"${record.categoryId.value}""""
+                val head = """$ids,$moneyJson,$homeJson,"type":"${record.type.name}","""
+                val tail = """"note":"$note","recordedAtEpochMillis":${record.recordedAtEpochMillis},"link":$linkJson"""
+                "{$head$tail}"
             }
         return "[" + jsonRecords.joinToString(",") + "]"
     }

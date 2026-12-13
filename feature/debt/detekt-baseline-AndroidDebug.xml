@@ -57,6 +57,7 @@
     <ID>FunctionNaming:PersonDetailScreen.kt$@Composable fun ShareSummarySheet( visible: Boolean, text: String, onTextChange: (String) -&gt; Unit, onShare: () -&gt; Unit, onClose: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PersonDetailScreen.kt$@Composable internal fun SettleUpContent( settle: SettleUi, onAmountChange: (String) -&gt; Unit, onRecord: () -&gt; Unit, onPickPaidOn: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:PersonDetailScreen.kt$@Composable private fun ItemGroup( items: List&lt;PersonItemUi&gt;, settled: Boolean, )</ID>
+    <ID>FunctionNaming:PersonDetailScreen.kt$@Composable private fun SettleCaption( @androidx.annotation.StringRes label: Int, )</ID>
     <ID>FunctionNaming:PersonDetailScreen.kt$@Composable private fun SheetOverDetail(content: @Composable () -&gt; Unit)</ID>
     <ID>FunctionNaming:PersonDetailScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun PersonDetailPreview()</ID>
     <ID>FunctionNaming:PersonDetailScreen.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun PersonDetailYouOwePreview()</ID>
@@ -90,22 +91,6 @@
     <ID>MagicNumber:DebtFlow.kt$100.0</ID>
     <ID>MagicNumber:DebtListScreen.kt$0.5f</ID>
     <ID>MaxLineLength:DebtFeatureEntry.kt$DebtFeatureEntryImpl$val lentState = aggregateDebts(debts, DebtDirection.OWED_TO_ME).toUiState(DebtSide.Lent, homeCurrencySymbol, isLoading)</ID>
-    <ID>MaxLineLength:PeopleFeatureEntry.kt$PeopleFeatureEntryImpl$LaunchedEffect(data, selected) { if (data != null &amp;&amp; selected != null &amp;&amp; detailBalance == null) selected = null }</ID>
-    <ID>MaxLineLength:PeopleFeatureEntry.kt$com.arduia.expense.domain.SettleCheck.NotPositive -&gt; if (raw.isBlank()) SettleProblem.None else SettleProblem.NotPositive</ID>
-    <ID>MaxLineLength:PeopleFeatureEntry.kt$private fun plainAmount(cents: Long): String</ID>
-    <ID>MaxLineLength:PeopleFeatureEntry.kt$val kind = context.getString(if (source == LedgerSource.SPLIT) R.string.people_item_split else R.string.people_item_loan)</ID>
-    <ID>MaxLineLength:PeopleFeatureEntry.kt$val meta = listOfNotNull(kind, eventId?.let { eventNames[it.value] }, PlatformDateFormatter.shortDateLabel(atEpochMillis))</ID>
-    <ID>MaxLineLength:PeopleScreen.kt$Text(stringResource(R.string.people_owed_to_you).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:PeopleScreen.kt$Text(stringResource(R.string.people_you_owe).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:PeopleScreen.kt$if (!state.isLoading) PeopleBody(state, onQueryChange, onPersonClick, onSplitBill, onRecordLoan, onReviewPair)</ID>
-    <ID>MaxLineLength:PeopleScreen.kt$options = listOf(stringResource(R.string.people_tab_open), stringResource(R.string.people_tab_settled))</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$ProBottomSheetHost</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$ProExpenseTheme { ShareSummarySheet(visible = true, text = PREVIEW_SHARE_TEXT, onTextChange = {}, onShare = {}, onClose = {}) }</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$SettleProblem.None -&gt; settle.partRemainingLabel?.let { stringResource(R.string.people_settle_part_hint, it) }</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$Text(stringResource(R.string.people_net_balance).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$Text(stringResource(R.string.people_settle_amount_label), style = typography.caption, color = colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$Text(stringResource(R.string.people_share_privacy), style = typography.caption, color = colors.onSurfaceMuted)</ID>
-    <ID>MaxLineLength:PersonDetailScreen.kt$modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.cardPadding, vertical = dimens.space12)</ID>
     <ID>TooManyFunctions:DebtAddSheet.kt$com.arduia.expense.feature.debt.ui.DebtAddSheet.kt</ID>
     <ID>TooManyFunctions:DebtListScreen.kt$com.arduia.expense.feature.debt.ui.DebtListScreen.kt</ID>
     <ID>TooManyFunctions:PeopleFeatureEntry.kt$com.arduia.expense.feature.debt.entry.PeopleFeatureEntry.kt</ID>

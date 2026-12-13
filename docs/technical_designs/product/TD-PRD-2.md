@@ -1,7 +1,7 @@
 # TD-PRD-2 — Close the gaps left by REQ-PRD-1
 
 > **Service:** product-wide · **Requirement:** [REQ-PRD-2](../../product_requirements/product/REQ-PRD-2.md) R1–R13, C1–C13 · **Screens:** Home People card, Record a loan, Settle up, New split, More (Reminders), Import
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Status:** ✅ Implemented — except R2, which waits for the sync engine (sync has no push or pull yet)
 
 ## Scope
 

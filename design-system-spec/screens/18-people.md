@@ -53,17 +53,16 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
   as loading). Test: `PeopleUseCasesTest` (no emission before all sources load).
 - **Per-currency balances.** One person in two currencies is two balances, never a mixed sum. Test:
   `PersonLedgerTest`.
-- **Settle up** is dated now (the mockup's Date tile is not built — flagged). Amount rules, error text and
+- **Settle up** is dated by the **Paid on** field (REQ-PRD-2 R6; default today, never a future day). Amount rules, error text and
   oldest-first allocation: `PersonLedgerTest`, `PeopleUseCasesTest` (settle validation).
-- **Same person** is asked from the People screen as a banner and a sheet, not inside the loan form
-  (deviation from the mockup, flagged). Names under 3 characters are never compared; names under 5
+- **Same person** is asked from the People screen as a banner and a sheet, and also inside the loan form (REQ-PRD-2 R5). Names under 3 characters are never compared; names under 5
   characters allow one letter of difference. Test: `SimilarNameTest`.
 - **Share** never sends by itself; cancelling the share sheet sends nothing.
 - **Font scale 130% / 200%:** rows wrap names and keep the amount on its own line; the screen scrolls.
 - **Lock:** while the PIN lock is up the People overlay and Home card are not drawn (shell overlay rules).
 - **Back:** People → Home; Person detail → People; system back equals the on-screen back.
 
-## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+## REQ-PRD-2 additions (built)
 
 ### Home People card — loan nudge (R3)
 
@@ -71,3 +70,9 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 - **Remind** (`ProTextAction`, 48dp target; content description "Remind <name> about <amount>") opens the editable share summary (R19). It shows with Reminders on or off; nothing is sent until the user shares.
 - No banner when no loan is 30 days old with no due date or at its due date.
 - Images: `people-nudge-{default,due-today,two,none}-{light,dark}.png`.
+
+### REQ-PRD-2 annotations
+
+1. **Nudge banner (Home People card)** — When a loan others owe me is 30+ days old, or past its due date → one banner for the oldest, "+N more" for the rest; nothing shows otherwise. When **Remind** is tapped → the person's editable share summary opens; back returns to Home (R3; `LoanNudgeTest`, `FollowUpInteractionTest`).
+2. **Paid on** — When a future date is picked or typed → refused with the future-date message; today records the current time; a past date is kept as picked (R6; `PeopleUseCasesTest`).
+3. **Stress** — At 200% font the banner action wraps under the text; at 360×640 and landscape the settle sheet scrolls so Record payment stays reachable (`FollowUpStressScreenshotTest`).

@@ -31,9 +31,15 @@ internal fun Shared_cost.toDomain(): SharedCost {
 
 private val JSON_STRING = Regex("\"((?:[^\"\\\\]|\\\\.)*)\"")
 
-internal fun parseIdArrayJson(json: String): List<String> = JSON_STRING.findAll(json).map { unescapeJsonString(it.groupValues[1]) }.toList()
+internal fun parseIdArrayJson(json: String): List<String> {
+    val matches = JSON_STRING.findAll(json)
+    return matches.map { unescapeJsonString(it.groupValues[1]) }.toList()
+}
 
-internal fun Set<ParticipantId>.toIdArrayJson(): String = joinToString(",", "[", "]") { "\"${escapeJsonString(it.value)}\"" }
+internal fun Set<ParticipantId>.toIdArrayJson(): String {
+    val quoted = map { "\"${escapeJsonString(it.value)}\"" }
+    return quoted.joinToString(",", "[", "]")
+}
 
 internal fun parseParticipantsJson(json: String): List<Participant> {
     if (json.isEmpty() || json == "[]") return emptyList()
@@ -158,7 +164,8 @@ internal fun SplitStrategy.toStrategyJson(): String? =
         is SplitStrategy.CustomSplit -> {
             val sharesJson =
                 shares.entries.joinToString(",") { (participantId, money) ->
-                    """"${participantId.value}":{"cents":${money.amount.valueInCents},"code":"${money.currency.code}"}"""
+                    val cents = money.amount.valueInCents
+                    """"${participantId.value}":{"cents":$cents,"code":"${money.currency.code}"}"""
                 }
             """{"type":"custom","shares":{$sharesJson}}"""
         }

@@ -20,7 +20,9 @@ import org.koin.dsl.module
 val debtModule =
     module {
         factory { AggregateDebtsUseCase() }
-        factory { CreateDebtUseCase(get<DebtRepository>(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }
+        factory {
+            CreateDebtUseCase(get<DebtRepository>(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() })
+        }
         factory { UpdateDebtUseCase(get<DebtRepository>()) }
         factory { DeleteDebtUseCase(get<DebtRepository>(), get<FinanceRecordRepository>()) }
         factory { SettleDebtUseCase(get<DebtRepository>()) }
@@ -33,6 +35,11 @@ val debtModule =
                 aliases = get<PersonAliasRepository>().observeAll(),
             )
         }
-        factory { RecordSettlementUseCase(get<SettlementRepository>(), nowEpochMillis = { Clock.System.now().toEpochMilliseconds() }) }
+        factory {
+            RecordSettlementUseCase(
+                get<SettlementRepository>(),
+                nowEpochMillis = { Clock.System.now().toEpochMilliseconds() },
+            )
+        }
         factory { AnswerSamePersonUseCase(get<PersonAliasRepository>()) }
     }

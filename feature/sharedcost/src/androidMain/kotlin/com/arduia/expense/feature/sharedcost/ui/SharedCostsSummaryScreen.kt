@@ -355,7 +355,11 @@ internal fun SharedCostPeopleSection(
         ) {
             state.participants.forEachIndexed { index, person ->
                 if (index != state.payerIndex) {
-                    PeopleChip(person.name, selected = index in state.settledIndices, onClick = { onSettledToggle(index) })
+                    PeopleChip(
+                        person.name,
+                        selected = index in state.settledIndices,
+                        onClick = { onSettledToggle(index) },
+                    )
                 }
             }
         }

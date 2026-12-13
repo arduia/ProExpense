@@ -646,14 +646,20 @@ fun SharedCostsFlow(
                         },
                         onMore = if (isSummaryReadOnly) ({ showActionsSheet = true }) else null,
                         onRecordAsTransactionChange = { draft = draft.copy(recordAsTransaction = it) },
-                        onPayerChange = { draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it) },
+                        onPayerChange = {
+                            draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it)
+                        },
                         eventOptions = eventOptions,
                         onPickEvent = { showEventPicker = true },
                         onSettledToggle = {
                             draft =
                                 draft.copy(
                                     settledIndices =
-                                        if (it in draft.settledIndices) draft.settledIndices - it else draft.settledIndices + it,
+                                        if (it in draft.settledIndices) {
+                                            draft.settledIndices - it
+                                        } else {
+                                            draft.settledIndices + it
+                                        },
                                 )
                         },
                         onSave = {

@@ -73,7 +73,11 @@ fun PeopleScreen(
             onBack = onBack,
             content = {
                 SegmentedToggle(
-                    options = listOf(stringResource(R.string.people_tab_open), stringResource(R.string.people_tab_settled)),
+                    options =
+                        listOf(
+                            stringResource(R.string.people_tab_open),
+                            stringResource(R.string.people_tab_settled),
+                        ),
                     selectedIndex = if (state.openTab) 0 else 1,
                     onSelected = { onTabChange(it == 0) },
                     usePrimarySelection = true,
@@ -91,7 +95,9 @@ fun PeopleScreen(
             verticalArrangement = Arrangement.spacedBy(dimens.space16),
         ) {
             // Nothing below the toggle until the data has settled, so empty never shows for data still loading.
-            if (!state.isLoading) PeopleBody(state, onQueryChange, onPersonClick, onSplitBill, onRecordLoan, onReviewPair)
+            if (!state.isLoading) {
+                PeopleBody(state, onQueryChange, onPersonClick, onSplitBill, onRecordLoan, onReviewPair)
+            }
         }
     }
 }
@@ -158,7 +164,11 @@ private fun PeopleTotals(
     ProCard {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                Text(stringResource(R.string.people_owed_to_you).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
+                Text(
+                    stringResource(R.string.people_owed_to_you).uppercase(),
+                    style = typography.eyebrow,
+                    color = colors.onSurfaceMuted,
+                )
                 Text(owedToYou, style = typography.summaryAmount, color = colors.success)
             }
             Column(
@@ -166,7 +176,11 @@ private fun PeopleTotals(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(dimens.space8),
             ) {
-                Text(stringResource(R.string.people_you_owe).uppercase(), style = typography.eyebrow, color = colors.onSurfaceMuted)
+                Text(
+                    stringResource(R.string.people_you_owe).uppercase(),
+                    style = typography.eyebrow,
+                    color = colors.onSurfaceMuted,
+                )
                 Text(youOwe, style = typography.summaryAmount, color = colors.danger)
             }
         }

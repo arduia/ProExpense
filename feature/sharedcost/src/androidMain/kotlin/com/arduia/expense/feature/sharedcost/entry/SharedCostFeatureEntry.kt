@@ -80,7 +80,9 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         // preloadedSharedCosts when the caller already has it — this composable's own
         // observeAll() still takes over on the very next emission, so it stays live either way.
         val sharedCostsOrNull by
-            sharedCostRepository.observeAllIncludingArchived().collectAsState(initial = preloadedSharedCosts.ifEmpty { null })
+            sharedCostRepository
+                .observeAllIncludingArchived()
+                .collectAsState(initial = preloadedSharedCosts.ifEmpty { null })
         val isLoading = sharedCostsOrNull == null
         val sharedCosts = sharedCostsOrNull.orEmpty()
 
@@ -121,7 +123,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                     )
                 }
             },
-            onUpdateSplit = onUpdateSplit@{ id, title, rawTotal, mode, names, customShareRaws, recordAsTransaction, people ->
+            onUpdateSplit = onUpdateSplit@{ id, title, rawTotal, mode, names, shareRaws, recordAsTransaction, people ->
                 val existing = sharedCosts.find { it.id.value == id } ?: return@onUpdateSplit
                 scope.launch {
                     updateSharedCost(
@@ -131,7 +133,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
                             rawTotal,
                             mode.toSplitMode(),
                             names,
-                            customShareRaws,
+                            shareRaws,
                             recordAsTransaction,
                             payerIndex = people.payerIndex,
                             settledIndices = people.settledIndices,
@@ -206,7 +208,8 @@ private fun SharedCost.toUiState(currencySymbol: String): SharedCostUiState {
             participants.map { participant ->
                 SharedCostParticipantUi(
                     name = participant.name,
-                    shareLabel = AmountInput.formatMoney(shares[participant.id]?.amount?.valueInCents ?: 0L, currencySymbol),
+                    shareLabel =
+                        AmountInput.formatMoney(shares[participant.id]?.amount?.valueInCents ?: 0L, currencySymbol),
                 )
             },
         shareRaws =
