@@ -1,6 +1,6 @@
 {
   "title": "Onboarding: six intro slides with redrawn illustrations",
-  "summary": "The first-launch intro now has six slides (Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal) with all illustrations redrawn in one theme-aware style. Slides scroll and wrap at large text, system back moves one slide, and the new copy ships in English, Thai and Burmese. Shared Costs is replaced by Money with friends; Reports is new.",
+  "summary": "The first-launch intro now has six slides (Welcome, Quick Log, Money with friends, Event Budget, Reports, Journal) with all illustrations redrawn in one theme-aware style. Slides scroll and wrap at large text, system back moves one slide, and the new copy ships in English, Thai and Burmese. Shared Costs is replaced by Money with friends; Reports is new. Verified with ./gradlew verifyAll (exit 0).",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -103,6 +103,17 @@
           "OnboardingSkipRoutingTest"
         ],
         "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / R15",
+        "requirement": "REQ-ONB-1",
+        "scenario": "System back on the slides",
+        "verifies": "Back moves one slide and the indicator announces Page n of 6",
+        "tests": [
+          "OnboardingSlidesTest.systemBackMovesToPreviousSlide_annotation3",
+          "OnboardingSlidesTest.indicatorAnnouncesPageOfSix_annotation4"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -154,8 +165,8 @@
     "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/OnboardingScreen.kt": {
       "critical": true,
       "review": "Check the back handler (slide back only when past slide 1) and that slide content scrolls without hiding Get started.",
-      "concerns": [
-        "Slide-level system back was not in the original requirement; it was added from the approved technical design's open question."
+      "resolved": [
+        "System back on the slides was missing from the requirement; it is now REQ-ONB-1 R15 and tested by OnboardingSlidesTest."
       ]
     },
     "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
@@ -174,7 +185,23 @@
       "critical": true,
       "review": "Shared design-system drawing used by the intro only; check colours come from tokens and the six drawings match the approved mockups."
     },
-    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingPageIndicator.kt": {}
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingPageIndicator.kt": {},
+    "feature/onboarding/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "feature/onboarding/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    }
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
