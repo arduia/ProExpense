@@ -97,7 +97,7 @@ class SqlDelightFriendRepositoryTest {
         runBlocking {
             db.debtQueries.insertDebt("d1", "aiko", 1000, "USD", 0, null, 0, null, 1, 0)
             db.debtQueries.insertDebt("d2", "Aiko  ", 1000, "USD", 0, null, 0, null, 5, 0)
-            db.sharedCostQueries.insertSharedCost("c1", "Dinner", 3000, "USD", 3, """[{"id":"p1","name":"Ben"},{"id":"p2","name":"AIKO"}]""", null, 0, 0, null, "[]", null)
+            db.sharedCostQueries.insertSharedCost("c1", "Dinner", 3000, "USD", 3, """[{"id":"p0","name":"You"},{"id":"p1","name":"Ben"},{"id":"p2","name":"AIKO"}]""", null, 0, 0, null, "[]", null)
             assertEquals(2, ok(repo.linkAll()))
             val names = ok(repo.getAll()).map { it.name }.sorted()
             assertEquals(listOf("Aiko", "Ben"), names)

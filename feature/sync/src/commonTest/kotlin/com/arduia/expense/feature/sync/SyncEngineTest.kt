@@ -127,7 +127,7 @@ class SyncEngineTest {
 
             assertIs<SyncOutcome.Done>(outcome)
             assertEquals(listOf("expenses.csv", "debts.csv", "format.json"), drive.uploads)
-            assertEquals("{\"version\":2}", drive.files["format.json"])
+            assertEquals("{\"version\":3}", drive.files["format.json"])
             assertEquals(42L, account.lastSync)
             assertEquals(Triple(2, 0, 42L), status.success)
         }
@@ -162,7 +162,7 @@ class SyncEngineTest {
     @Test
     fun newerRemoteVersion_failsWithoutChanges() =
         runTest {
-            drive.files["format.json"] = "{\"version\":3}"
+            drive.files["format.json"] = "{\"version\":4}"
 
             val outcome = engine.sync()
 

@@ -141,6 +141,7 @@ class ProExpenseStorage internal constructor(
                 )
             val repeatRuleRepository = SqlDelightRepeatRuleRepository(database.repeatRuleQueries, dispatcher)
             val settlementRepository = SqlDelightSettlementRepository(database.settlementQueries, dispatcher)
+            val friendRepository = SqlDelightFriendRepository(database, dispatcher)
             val personAliasRepository = SqlDelightPersonAliasRepository(database.personAliasQueries, dispatcher)
             val sharedCostRepository =
                 SqlDelightSharedCostRepository(
@@ -170,6 +171,7 @@ class ProExpenseStorage internal constructor(
                         repeatRuleRepository = repeatRuleRepository,
                         settlementRepository = settlementRepository,
                         personAliasRepository = personAliasRepository,
+                        friendRepository = friendRepository,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),
@@ -192,7 +194,7 @@ class ProExpenseStorage internal constructor(
                         dispatcher = dispatcher,
                     ),
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
-                friendRepository = SqlDelightFriendRepository(database, dispatcher),
+                friendRepository = friendRepository,
             )
         }
     }

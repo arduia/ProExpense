@@ -4,6 +4,10 @@ import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.EventRepository
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.FriendDraft
+import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.FriendSaveResult
+import com.arduia.expense.data.PhotoChange
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.ImportSummary
 import com.arduia.expense.data.PersonAliasRepository
@@ -18,6 +22,7 @@ import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.Event
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
@@ -42,6 +47,7 @@ class SqlDelightImportExportRepository(
     private val repeatRuleRepository: RepeatRuleRepository? = null,
     private val settlementRepository: SettlementRepository? = null,
     private val personAliasRepository: PersonAliasRepository? = null,
+    private val friendRepository: FriendRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
     override suspend fun exportAll(format: ExportFormat): Result<String> =
@@ -108,6 +114,12 @@ class SqlDelightImportExportRepository(
                     settlements?.let { put("settlements.csv", PeopleCsv.settlementsToCsv(it)) }
                     aliases?.let { put("person_aliases.csv", PeopleCsv.aliasesToCsv(it)) }
                     repeatRules?.let { put("repeat_rules.csv", repeatRulesToCsv(it)) }
+                    friendRepository?.let { repo ->
+                        val friends = unwrap(repo.getAll())
+                        put("friends.csv", FriendCsv.toCsv(friends))
+                        val photos = friends.filter { it.hasPhoto }.mapNotNull { f -> unwrap(repo.photo(f.id))?.let { f.id to it } }.toMap()
+                        if (photos.isNotEmpty()) put("friend_photos.csv", FriendCsv.photosToCsv(photos))
+                    }
                 }
             }
         }
@@ -174,6 +186,25 @@ class SqlDelightImportExportRepository(
                 }
                 files["person_aliases.csv"]?.let { csv ->
                     PeopleCsv.parseAliases(csv).forEach { tally(personAliasRepository?.answer(it) is Result.Success) }
+                }
+                friendRepository?.let { repo ->
+                    val photos = files["friend_photos.csv"]?.let { FriendCsv.parsePhotos(it) }.orEmpty()
+                    files["friends.csv"]?.let { csv ->
+                        val known = unwrap(repo.getAll()).associateBy { it.key }
+                        FriendCsv.parse(csv).forEach { row ->
+                            val draft = FriendDraft(row.name, row.avatarIndex, row.phone, row.email, row.note)
+                            val photo = photos[row.id]
+                            val existing = known[PersonKey.of(row.name)]
+                            val saved =
+                                if (existing == null) {
+                                    repo.create(draft, photo)
+                                } else {
+                                    repo.update(existing.id, draft, if (photo != null) PhotoChange.Set(photo) else PhotoChange.Keep)
+                                }
+                            tally(saved is Result.Success && saved.data is FriendSaveResult.Saved)
+                        }
+                    }
+                    repo.linkAll()
                 }
                 ImportSummary(imported, skipped)
             }

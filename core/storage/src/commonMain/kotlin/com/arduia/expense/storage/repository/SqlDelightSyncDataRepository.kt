@@ -1,5 +1,9 @@
 package com.arduia.expense.storage.repository
 
+import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.domain.FRIEND_AVATAR_COUNT
+import com.arduia.expense.domain.PersonKey
+
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToOne
 import com.arduia.expense.data.DebtRepository
@@ -34,6 +38,9 @@ class SqlDelightSyncDataRepository(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : SyncDataRepository {
     private val sync get() = database.syncQueries
+    private val friendRepository = SqlDelightFriendRepository(database, dispatcher)
+
+    private suspend fun FriendRepository.getAllNow() = unwrap(getAll())
 
     override suspend fun exportFiles(): Result<Map<String, String>> =
         withContext(dispatcher) { catchingResult { localTables().mapValues { it.value.render() } + deletionsFile() } }
@@ -63,6 +70,7 @@ class SqlDelightSyncDataRepository(
                 outcome.applyRows.forEach { (file, rows) -> apply(file, remote.getValue(file).header, rows) }
                 outcome.deleteLocal.forEach { delete(it) }
                 outcome.adoptDeletions.forEach { adopt(it) }
+                friendRepository.linkAll()
                 MergeReport(received = outcome.received, toSend = outcome.toSend)
             }
         }
@@ -77,6 +85,7 @@ class SqlDelightSyncDataRepository(
                 SyncFiles.SHARED_COSTS to PeopleCsv.sharedCostsToCsv(unwrap(sharedCosts.getAll()), stamps.sharedCosts),
                 SyncFiles.SETTLEMENTS to PeopleCsv.settlementsToCsv(unwrap(settlements.getAll()), stamps.settlements),
                 SyncFiles.ALIASES to PeopleCsv.aliasesToCsv(unwrap(aliases.getAll()), stamps.aliases),
+                SyncFiles.FRIENDS to FriendCsv.toCsv(friendRepository.getAllNow(), stamps.friends),
             )
         return SyncFiles.specs.associate { it.name to SyncTable.parse(text.getValue(it.name), it.idColumns) }
     }
@@ -114,6 +123,7 @@ class SqlDelightSyncDataRepository(
                     settlements.record(it)
                     sync.setSettlementStamp(stamps.getValue(it.id), it.id)
                 }
+            SyncFiles.FRIENDS -> FriendCsv.parse(text).forEach { putFriend(it, stamps[it.id] ?: 0L) }
             SyncFiles.ALIASES ->
                 PeopleCsv.parseAliases(text).forEach {
                     aliases.answer(it)
@@ -121,6 +131,28 @@ class SqlDelightSyncDataRepository(
                     sync.setAliasStamp(stamp, it.keyA, it.keyB)
                 }
         }
+    }
+
+    private fun putFriend(
+        row: FriendRow,
+        stamp: Long,
+    ) {
+        val q = database.friendQueries
+        val key = PersonKey.of(row.name)
+        val sameName = q.selectFriendByKey(key).executeAsOneOrNull()
+        if (sameName != null && sameName.id != row.id) {
+            val photo = q.selectPhoto(sameName.id).executeAsOneOrNull()
+            q.deletePhoto(sameName.id)
+            q.rekeyFriend(row.id, sameName.id)
+            if (photo != null) q.upsertPhoto(row.id, photo)
+        }
+        val avatar = row.avatarIndex?.takeIf { it in 0 until FRIEND_AVATAR_COUNT }?.toLong()
+        if (q.selectFriendById(row.id).executeAsOneOrNull() == null) {
+            q.insertFriend(row.id, row.name, key, avatar, 0L, row.phone, row.email, row.note)
+        } else {
+            q.updateFriendFromSync(row.name, key, avatar, row.phone, row.email, row.note, row.id)
+        }
+        sync.setFriendStamp(stamp, row.id)
     }
 
     private fun putDebt(
@@ -168,6 +200,7 @@ class SqlDelightSyncDataRepository(
             SyncFiles.KIND_EXPENSE -> financeRecords.delete(RecordId(deletion.id))
             SyncFiles.KIND_DEBT -> database.debtQueries.deleteDebt(deletion.id)
             SyncFiles.KIND_SHARED_COST -> database.sharedCostQueries.deleteSharedCost(deletion.id)
+            SyncFiles.KIND_FRIEND -> database.friendQueries.deleteFriend(deletion.id)
         }
     }
 
@@ -176,7 +209,7 @@ class SqlDelightSyncDataRepository(
         when (deletion.kind) {
             SyncFiles.KIND_EXPENSE ->
                 database.financeRecordTombstoneQueries.applyRemoteTombstone(deletion.id, NO_MONTH, deletion.deletedAt)
-            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST ->
+            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND ->
                 database.peopleTombstoneQueries.upsertPeopleTombstone(deletion.kind, deletion.id, deletion.deletedAt)
         }
     }
@@ -194,6 +227,7 @@ class SqlDelightSyncDataRepository(
         val debts = q.selectDebtStamps().executeAsList().associate { it.id to it.updated_at }
         val sharedCosts = q.selectSharedCostStamps().executeAsList().associate { it.id to it.updated_at }
         val settlements = q.selectSettlementStamps().executeAsList().associate { it.id to it.updated_at }
+        val friends = q.selectFriendStamps().executeAsList().associate { it.id to it.updated_at }
         val aliases =
             q.selectAliasStamps().executeAsList().associate { PeopleCsv.aliasId(it.key_a, it.key_b) to it.updated_at }
     }

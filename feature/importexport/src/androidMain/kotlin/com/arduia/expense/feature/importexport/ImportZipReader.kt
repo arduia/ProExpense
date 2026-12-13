@@ -34,7 +34,7 @@ object ImportZipReader {
     const val FORMAT_ENTRY = "format.json"
 
     /** The backup format this app writes; a missing [FORMAT_ENTRY] means version 1, an unreadable one is refused. */
-    const val FORMAT_VERSION = 2
+    const val FORMAT_VERSION = 3
 
     fun formatJson(): String = "{\"version\":$FORMAT_VERSION}"
 
@@ -42,7 +42,7 @@ object ImportZipReader {
 
     private const val EXPENSES_CSV_ENTRY = "expenses.csv"
     private const val EXPENSES_JSON_ENTRY = "expenses.json"
-    private val PEOPLE_ENTRIES = setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv")
+    private val PEOPLE_ENTRIES = setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")
 
     fun readExpensesCsv(
         inputStream: InputStream,

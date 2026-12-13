@@ -95,7 +95,8 @@ class SqlDelightSyncDataRepositoryTest {
             a.syncWith(drive)
             val report = b.syncWith(drive)
 
-            assertEquals(4, report.received)
+            // expense, loan, payment, alias and the friend the loan's name was linked to
+            assertEquals(5, report.received)
             assertEquals("lunch", (b.records.getById(RecordId("e1")) as Result.Success).data?.note)
             assertEquals(
                 3_000L,

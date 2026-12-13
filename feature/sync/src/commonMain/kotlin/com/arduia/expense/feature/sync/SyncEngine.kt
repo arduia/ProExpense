@@ -127,7 +127,7 @@ class SyncEngine(
 
     companion object {
         const val FORMAT_FILE = "format.json"
-        const val FORMAT_VERSION = 2
+        const val FORMAT_VERSION = 3
         private const val FORMAT_JSON = "{\"version\":$FORMAT_VERSION}"
         private const val UNREADABLE_VERSION = -1
         private val VERSION_PATTERN = Regex("\"version\"\\s*:\\s*(\\d+)")

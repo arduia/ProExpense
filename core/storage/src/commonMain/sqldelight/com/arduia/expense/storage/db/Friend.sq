@@ -66,3 +66,9 @@ SELECT jpeg FROM friend_photo WHERE friend_id = ?;
 deletePhoto:
 DELETE FROM friend_photo WHERE friend_id = ?;
 
+
+rekeyFriend:
+UPDATE friend SET id = :newId WHERE id = :oldId;
+
+updateFriendFromSync:
+UPDATE friend SET name = ?, name_key = ?, avatar_index = ?, phone = ?, email = ?, note = ? WHERE id = ?;
