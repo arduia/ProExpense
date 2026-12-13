@@ -182,7 +182,7 @@ The state model rules out the forbidden states by deriving "empty" from a **load
 |--------|--------------|------------------|---------------|---------------------|----------|
 | Home (nudge) | tab | exit rule | exit rule | `ShellBackStack` | content hidden while locked |
 | Share sheet | Remind | closes | closes | system sheet | n/a (not shown while locked) |
-| Record a loan | Debt list | Debt list | Debt list | `DebtFlow` | hidden while locked |
+| Record a loan (sheet) | Debt tracker, add | closes the sheet | closes the sheet | `DebtFlow` `ProBottomSheetHost` | hidden while locked |
 | Settle up sheet | Person detail | closes | closes | `PersonDetail` sheet host | hidden while locked |
 | Event picker sheet | New split | closes | closes | `SharedCostsFlow` sheet host | hidden while locked |
 | More → settings | More | — | back returns to More | system | n/a |
