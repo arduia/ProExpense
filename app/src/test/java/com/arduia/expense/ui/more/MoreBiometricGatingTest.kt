@@ -290,7 +290,10 @@ internal fun fakeSyncController(): SyncController {
         object : SyncDataRepository {
             override suspend fun exportFiles(): Result<Map<String, String>> = Result.Success(emptyMap())
 
-            override suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport> = Result.Success(MergeReport(0, 0))
+            override suspend fun mergeRemote(files: Map<String, String>): Result<MergeReport> {
+                val report = MergeReport(0, 0)
+                return Result.Success(report)
+            }
 
             override fun observeChangeToken() = kotlinx.coroutines.flow.emptyFlow<Long>()
         }
