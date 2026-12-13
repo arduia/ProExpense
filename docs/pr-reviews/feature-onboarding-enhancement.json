@@ -357,7 +357,8 @@
     ".agents/skills/pipeline/references/stage-6-verification.md": {},
     ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
     ".agents/skills/pipeline/templates/audit-stage-3-design.md": {},
-    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {}
+    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {}
   },
   "impact": [
     "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
