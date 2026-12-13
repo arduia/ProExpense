@@ -4,10 +4,13 @@
 <string name="onboarding_welcome_subtitle">สมุดบันทึกการเงินส่วนตัวของคุณ</string>
 <string name="onboarding_quick_log_title">บันทึกด่วน</string>
 <string name="onboarding_quick_log_subtitle">บันทึกรายจ่ายในไม่กี่วินาที — จำนวนเงิน หมวดหมู่ เสร็จเรียบร้อย</string>
-<string name="onboarding_shared_costs_title">หารค่าใช้จ่าย</string>
-<string name="onboarding_shared_costs_subtitle">หารบิลได้ทันที — ยอดรวม จำนวนคน เสร็จเรียบร้อย</string>
+<string name="onboarding_friends_title">เงินกับเพื่อน</string>
+<string name="onboarding_friends_subtitle">ยอดเดียวต่อคนทั้งจากการหารบิลและเงินยืม — แล้วเคลียร์กัน</string>
 <string name="onboarding_event_budget_title">งบประมาณกิจกรรม</string>
 <string name="onboarding_event_budget_subtitle">วางแผนและติดตามงบประมาณกิจกรรมใดก็ได้ — ทริป งานแต่งงาน งานปาร์ตี้</string>
+<string name="onboarding_reports_title">รายงาน</string>
+<string name="onboarding_reports_subtitle">ดูว่าเดือนนี้เงินไปไหนบ้าง</string>
+<string name="onboarding_page_of">หน้า %1$d จาก %2$d</string>
 <string name="onboarding_journal_title">บันทึก</string>
 <string name="onboarding_journal_subtitle">ทบทวนการใช้จ่ายของคุณเหมือนไดอารี่ วันต่อวัน</string>
 <string name="profile_setup_eyebrow">โปรไฟล์ · เสร็จในขั้นตอนเดียว</string>
@@ -29,4 +32,13 @@
 <string name="currency_picker_title">สกุลเงินทั้งหมด</string>
 <string name="search_currency_placeholder">ค้นหาสกุลเงิน...</string>
 <string name="start_tracking">เริ่มติดตาม</string>
+<string name="onboarding_choice_title">ภาษาและรูปลักษณ์</string>
+<string name="onboarding_choice_description">ภาษา %1$s ธีม %2$s</string>
+<string name="onboarding_choice_expanded">ขยายแล้ว</string>
+<string name="onboarding_choice_collapsed">ยุบแล้ว</string>
+<string name="onboarding_theme_label">ธีม</string>
+<string name="onboarding_language_label">ภาษา</string>
+<string name="onboarding_theme_light">สว่าง</string>
+<string name="onboarding_theme_dark">มืด</string>
+<string name="onboarding_theme_system">ตามระบบ</string>
 </resources>

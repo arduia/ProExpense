@@ -4,12 +4,15 @@
 <string name="onboarding_welcome_subtitle">Your personal finance notebook.</string>
 <string name="onboarding_quick_log_title">Quick Log</string>
 <string name="onboarding_quick_log_subtitle">Log expenses in seconds — amount, category, done.</string>
-<string name="onboarding_shared_costs_title">Shared Costs</string>
-<string name="onboarding_shared_costs_subtitle">Split bills instantly — total, people, done.</string>
+<string name="onboarding_friends_title">Money with friends</string>
+<string name="onboarding_friends_subtitle">One balance per person across splits and loans — then settle up.</string>
 <string name="onboarding_event_budget_title">Event Budget</string>
 <string name="onboarding_event_budget_subtitle">Plan and track any event budget — trips, weddings, parties.</string>
+<string name="onboarding_reports_title">Reports</string>
+<string name="onboarding_reports_subtitle">See where the month went.</string>
 <string name="onboarding_journal_title">Journal</string>
 <string name="onboarding_journal_subtitle">Review your spending like a diary, day by day.</string>
+<string name="onboarding_page_of">Page %1$d of %2$d</string>
 <string name="onboarding_get_started_title">You are all set</string>
 <string name="onboarding_get_started_subtitle">Start logging in seconds. Your notebook stays on your device.</string>
 <string name="profile_setup_eyebrow">PROFILE · ALL SET IN ONE STEP</string>
@@ -35,4 +38,13 @@
 <string name="search_currency_placeholder">Search currency...</string>
 <string name="start_tracking">Start tracking</string>
 <string name="continue_label">Continue</string>
+<string name="onboarding_choice_title">Language and appearance</string>
+<string name="onboarding_choice_description">Language %1$s, theme %2$s</string>
+<string name="onboarding_choice_expanded">Expanded</string>
+<string name="onboarding_choice_collapsed">Collapsed</string>
+<string name="onboarding_theme_label">THEME</string>
+<string name="onboarding_language_label">LANGUAGE</string>
+<string name="onboarding_theme_light">Light</string>
+<string name="onboarding_theme_dark">Dark</string>
+<string name="onboarding_theme_system">System</string>
 </resources>

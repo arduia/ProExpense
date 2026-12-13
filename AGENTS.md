@@ -278,6 +278,13 @@ get tests. When the design arrives raw
 Do not implement spec-backed UI from memory or general Compose knowledge alone.
 If no entry exists in `design-system-spec/screens/`, add or extend the spec before implementing.
 
+**Build the approved design exactly.** The approved mockup (and, in a pipeline run, the UI/UX Design
+Audit's *Final design* table that describes it element by element) is the contract: build each element
+as drawn — the same component form, icon, shape and states — and never swap it for a simpler existing
+component for convenience. Render each state and compare it side by side with the approved image
+before push; a visible difference is fixed. Only a difference the code cannot produce is allowed, and
+then it is listed as a design deviation with a rendered comparison, never silently accepted.
+
 **Push is blocked** for spec-driven UI until the skill’s per-screen checklist is satisfied
 (previews, Roborazzi baselines, `verifyAll`, tokenized styling — see skill body) **and** Step 3.1's
 canvas render-and-compare has been run and passed.
@@ -552,9 +559,16 @@ before that — built from the committed notes file `docs/pr-reviews/<branch-slu
 the pushed `HEAD`. The workbook itself is **not** committed (`docs/pr-reviews/*.xlsx` is
 gitignored); only the notes are.
 
-The artifact holds **three tabs** in review order, with matching sheets in the `.xlsx`:
+The artifact holds **four tabs** in review order (the first is plain language, the others are detail),
+with matching sheets in the `.xlsx`:
 
-1. **Code changes** (opens first) — **security highlights** first (red), the PR's security
+0. **Overview** (opens first) — a short, plain-language page in the style of the pipeline audits:
+   what the PR does (and what it leaves out), key points, what users will see (screenshots), what it
+   touches (modules, project effects, files to look at first), and other things to know (privacy and
+   security in words, risks and open points, how it was checked). Written for someone who has not read
+   the code; the dense facts sit under "Technical details". Fed by `summary` and the optional
+   `overview` notes block.
+1. **Code changes** — **security highlights** first (red), the PR's security
    checklist, the critical files to review first, the **open concerns for the fix**, what the agent
    **resolved** itself, then a bare list of every changed file. Files carry text only when they
    raise something — there is no per-file summary of the change; the diff itself is the summary.
@@ -660,7 +674,7 @@ checklist where that is true).
    concerns, a critical file has no review focus, or an entry still uses the old per-file fields
    (`summary`, `changes`, `verdict`, `judgment`, `light`) — fix the notes, never the outputs. It
    writes `build/pr-reviews/<branch-slug>/` (gitignored): `<branch-slug>.xlsx` (sheets Summary,
-   Code changes, Changed screens, Test cases), `index.html` — the page with the three tabs and a
+   Code changes, Changed screens, Test cases), `index.html` — the page with the four tabs and a
    **Download .xlsx** button — the before/after images under `screens/`, and `publish-files.txt`,
    the list of files to publish (`index.html` plus every `screens/` image). The workbook is
    embedded in the page, because artifacts do not serve `.xlsx` files; it lists the changed screens
@@ -1124,7 +1138,7 @@ Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 3
 - **Do not create pull requests** — push only; PRs are opened manually (not as draft, not as ready) unless the user explicitly asks **or says `approve`/`approved` at the final manual audit** (which authorizes the PR with its report)
 - **PR creation requires intentional user request** — never create or update any pull request (including draft PRs) unless the user clearly and intentionally requests PR action in that session.
 - **v2 migration PRs:** target `refactor/v2-migration`, not `main` — see [v2 migration base branch](#v2-migration-base-branch-mandatory-until-migration-completes)
-- **Every PR has a review report:** a private Claude artifact `#<n> PR Report: <branch>` with three tabs — code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
+- **Every PR has a review report:** a private Claude artifact `#<n> PR Report: <branch>` with four tabs — an overview in plain language, code changes (security highlights, open concerns for the fix, every changed file), changed screens (created/updated/removed baselines with before → after) and test cases (per scenario) — see [Step 7.2](#step-72--pr-review-report-mandatory-for-every-pr)
 - Never force-push to `main` without explicit user permission
 - Never leave work unpushed when task is complete
 - Multiple commits during implementation are fine

@@ -143,8 +143,17 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     UiCatalogEntry("onboarding_quick_log", "Onboarding · quick log") {
                         OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 1)
                     },
-                    UiCatalogEntry("onboarding_journal", "Onboarding · journal") {
+                    UiCatalogEntry("onboarding_friends", "Onboarding · money with friends") {
+                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 2)
+                    },
+                    UiCatalogEntry("onboarding_event_budget", "Onboarding · event budget") {
+                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 3)
+                    },
+                    UiCatalogEntry("onboarding_reports", "Onboarding · reports") {
                         OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 4)
+                    },
+                    UiCatalogEntry("onboarding_journal", "Onboarding · journal") {
+                        OnboardingScreenContent(onGetStarted = {}, onSkip = {}, initialPage = 5)
                     },
                     UiCatalogEntry("profile_merged", "Profile · setup") {
                         ProfileSetupScreenContent(

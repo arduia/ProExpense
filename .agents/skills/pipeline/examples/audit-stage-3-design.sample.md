@@ -235,6 +235,13 @@ Entered from: graph row 4 · On-screen back → History · System back → Histo
 | **List** (case C1)<br>`design/archived-list-light.png` `design/archived-list-dark.png` | <ul><li>**Shows when:** at least one split is archived</li><li>**Tap a split** → read-only summary; the list stays behind it</li><li>**Affects:** back stack (Archived stays under the summary); nothing is changed by opening</li><li>**Never shows:** the empty state before the archived list has loaded</li><li>**Undo:** not applicable (read-only)</li></ul> |
 | **Empty** (case C2)<br>`design/archived-empty-light.png` `design/archived-empty-dark.png` | <ul><li>**Shows when:** the last archived split is restored or deleted, once the list has settled as empty</li><li>**Back arrow** → History</li><li>**Never shows:** while a restore is still being applied</li></ul> |
 
+**Final design (what will be built):**
+
+| Element | Exact form in the final design |
+|---------|--------------------------------|
+| Summary card | New shared card · 16dp radius · card shadow · amount in the summary type style, currency symbol smaller · light and dark from the theme |
+| Row | Existing list row · category tile left, name and note, amount right · pressed: ripple bounded to the row |
+
 **Inert areas:** the list header · **Accidental-action check:** no action on a row, only on the summary · **Non-gesture alternative:** every action is in the More sheet.
 
 ### Split summary — updated

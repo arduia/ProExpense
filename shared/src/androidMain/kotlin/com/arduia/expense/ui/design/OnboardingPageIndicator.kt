@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -22,13 +24,17 @@ fun OnboardingPageIndicator(
     pageCount: Int,
     currentPage: Int,
     modifier: Modifier = Modifier,
+    description: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
 
     Row(
-        modifier = modifier,
+        modifier =
+            modifier.semantics(mergeDescendants = true) {
+                description?.let { contentDescription = it }
+            },
         horizontalArrangement = Arrangement.spacedBy(dimens.space8, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {

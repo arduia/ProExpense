@@ -56,7 +56,7 @@ class OnboardingSkipRoutingTest {
 
     @Test
     fun lastSlide_hidesSkipAndNext_showsBack() {
-        render(initialPage = 4)
+        render(initialPage = 5)
 
         rule.onNodeWithText("Skip").assertDoesNotExist()
         rule.onNodeWithText("Next").assertDoesNotExist()

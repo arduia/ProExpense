@@ -13,16 +13,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.ui.theme.ProColors
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 enum class OnboardingIllustration {
     Welcome,
     QuickLog,
-    SharedCosts,
+    MoneyWithFriends,
     EventBudget,
+    Reports,
     Journal,
 }
 
@@ -31,217 +34,124 @@ fun OnboardingIllustration(
     type: OnboardingIllustration,
     modifier: Modifier = Modifier,
 ) {
-    val dimens = ProExpenseTheme.dimensions
-    when (type) {
-        OnboardingIllustration.Welcome -> WelcomeIllustration(modifier.size(dimens.onboardingIllustrationSize))
-        OnboardingIllustration.QuickLog -> QuickLogIllustration(modifier.size(dimens.onboardingIllustrationSize))
-        OnboardingIllustration.SharedCosts -> SharedCostsIllustration(modifier.size(dimens.onboardingIllustrationSize))
-        OnboardingIllustration.EventBudget -> EventBudgetIllustration(modifier.size(dimens.onboardingIllustrationSize))
-        OnboardingIllustration.Journal -> JournalIllustration(modifier.size(dimens.onboardingIllustrationSize))
-    }
-}
-
-@Composable
-private fun WelcomeIllustration(modifier: Modifier = Modifier) {
     val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier) {
-        val (s, o) = illoTransform()
-
-        fun pt(
-            x: Float,
-            y: Float,
-        ) = Offset(x * s + o.x, y * s + o.y)
-
-        drawIlloBackdrop(s, o, colors)
-        drawCircle(color = colors.primaryTint, radius = 9f * s, center = pt(186f, 44f))
-        drawCircle(color = colors.primaryTint, radius = 6f * s, center = pt(44f, 150f))
-
-        drawNotebook(s, o, colors)
-        drawWelcomeCoin(s, o, colors)
-
-        drawLine(colors.primary, pt(180f, 120f), pt(180f, 132f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawLine(colors.primary, pt(174f, 126f), pt(186f, 126f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-    }
-}
-
-@Composable
-private fun QuickLogIllustration(modifier: Modifier = Modifier) {
-    val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier) {
-        val (s, o) = illoTransform()
-
-        fun pt(
-            x: Float,
-            y: Float,
-        ) = Offset(x * s + o.x, y * s + o.y)
-
-        drawIlloBackdrop(s, o, colors)
-        drawLine(colors.primaryTint, pt(30f, 78f), pt(56f, 78f), strokeWidth = 5f * s, cap = StrokeCap.Round)
-        drawLine(colors.primaryTint, pt(24f, 100f), pt(52f, 100f), strokeWidth = 5f * s, cap = StrokeCap.Round)
-        drawLine(colors.primaryTint, pt(32f, 122f), pt(56f, 122f), strokeWidth = 5f * s, cap = StrokeCap.Round)
-
-        drawPhone(s, o, colors)
-        drawLine(colors.onPrimary, pt(150f, 140f), pt(150f, 160f), strokeWidth = 3.6f * s, cap = StrokeCap.Round)
-        drawLine(colors.onPrimary, pt(140f, 150f), pt(160f, 150f), strokeWidth = 3.6f * s, cap = StrokeCap.Round)
-
-        val bolt =
-            Path().apply {
-                moveTo(pt(64f, 150f).x, pt(64f, 150f).y)
-                lineTo(pt(54f, 166f).x, pt(54f, 166f).y)
-                lineTo(pt(62f, 166f).x, pt(62f, 166f).y)
-                lineTo(pt(58f, 180f).x, pt(58f, 180f).y)
-                lineTo(pt(72f, 160f).x, pt(72f, 160f).y)
-                lineTo(pt(63f, 160f).x, pt(63f, 160f).y)
-                close()
-            }
-        drawPath(bolt, color = colors.primarySoft)
-        drawPath(bolt, color = colors.onSurface, style = Stroke(width = 2.4f * s, join = StrokeJoin.Round))
-    }
-}
-
-@Composable
-private fun SharedCostsIllustration(modifier: Modifier = Modifier) {
-    val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier) {
-        val (s, o) = illoTransform()
-
-        fun pt(
-            x: Float,
-            y: Float,
-        ) = Offset(x * s + o.x, y * s + o.y)
-
-        drawIlloBackdrop(s, o, colors)
-        drawReceipt(s, o, colors)
-        drawIlloText("$120", pt(120f, 98f), 16f * s, colors.primary)
-
-        listOf(60f to colors.primary, 120f to colors.primarySoft, 180f to colors.primaryDeep).forEach { (x, avatar) ->
-            drawPerson(s, o, colors, x, avatar)
+    val sized = modifier.size(ProExpenseTheme.dimensions.onboardingIllustrationSize)
+    Canvas(modifier = sized) {
+        drawIlloBackdrop(colors)
+        when (type) {
+            OnboardingIllustration.Welcome -> drawWelcome(colors)
+            OnboardingIllustration.QuickLog -> drawQuickLog(colors)
+            OnboardingIllustration.MoneyWithFriends -> drawMoneyWithFriends(colors)
+            OnboardingIllustration.EventBudget -> drawEventBudget(colors)
+            OnboardingIllustration.Reports -> drawReports(colors)
+            OnboardingIllustration.Journal -> drawJournal(colors)
         }
     }
 }
 
-@Composable
-private fun EventBudgetIllustration(modifier: Modifier = Modifier) {
-    val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier) {
-        val (s, o) = illoTransform()
+private fun DrawScope.at(
+    x: Float,
+    y: Float,
+) = Offset(x * illoScale(), y * illoScale())
 
-        fun pt(
-            x: Float,
-            y: Float,
-        ) = Offset(x * s + o.x, y * s + o.y)
-
-        drawIlloBackdrop(s, o, colors)
-        drawLine(colors.onSurface, pt(74f, 60f), pt(74f, 150f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        val flag =
-            Path().apply {
-                moveTo(pt(74f, 60f).x, pt(74f, 60f).y)
-                lineTo(pt(108f, 60f).x, pt(108f, 60f).y)
-                lineTo(pt(100f, 69f).x, pt(100f, 69f).y)
-                lineTo(pt(108f, 78f).x, pt(108f, 78f).y)
-                lineTo(pt(74f, 78f).x, pt(74f, 78f).y)
-                close()
-            }
-        drawPath(flag, color = colors.primary)
-
-        drawArc(
-            color = colors.muted2,
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            topLeft = pt(128f, 74f),
-            size = Size(60f * s, 60f * s),
-            style = Stroke(width = 9f * s),
-        )
-        drawArc(
-            color = colors.primary,
-            startAngle = -90f,
-            sweepAngle = 360f * 0.62f,
-            useCenter = false,
-            topLeft = pt(128f, 74f),
-            size = Size(60f * s, 60f * s),
-            style = Stroke(width = 9f * s, cap = StrokeCap.Round),
-        )
-        drawIlloText("62%", pt(158f, 102f), 14f * s, colors.onSurface)
-        drawIlloText("of budget", pt(158f, 116f), 8f * s, colors.onSurfaceMuted)
-
-        drawRoundRect(
-            color = colors.surface,
-            topLeft = pt(58f, 158f),
-            size = Size(40f * s, 32f * s),
-            cornerRadius = CornerRadius(6f * s),
-        )
-        drawRoundRect(
-            color = colors.onSurface,
-            topLeft = pt(58f, 158f),
-            size = Size(40f * s, 32f * s),
-            cornerRadius = CornerRadius(6f * s),
-            style = Stroke(width = 3f * s),
-        )
-        drawLine(colors.onSurface, pt(58f, 168f), pt(98f, 168f), strokeWidth = 3f * s)
-        drawLine(colors.onSurface, pt(68f, 154f), pt(68f, 162f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawLine(colors.onSurface, pt(88f, 154f), pt(88f, 162f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawCircle(color = colors.primary, radius = 4f * s, center = pt(78f, 179f))
-
-        drawLine(colors.primarySoft, pt(150f, 52f), pt(150f, 62f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawLine(colors.primarySoft, pt(145f, 57f), pt(155f, 57f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-    }
+private fun DrawScope.drawWelcome(colors: ProColors) {
+    val s = illoScale()
+    drawIlloCard(colors, 54f, 38f, 106f, 138f)
+    drawRoundRect(colors.primary, at(54f, 38f), Size(16f * s, 138f * s), CornerRadius(8f * s))
+    drawIlloBar(84f, 70f, 56f, colors.primaryTint)
+    drawIlloBar(84f, 86f, 44f, colors.primaryTint)
+    drawIlloBar(84f, 102f, 50f, colors.primaryTint)
+    drawCircle(colors.highlight, radius = 24f * s, center = at(148f, 150f))
+    drawCircle(colors.onPrimary.copy(alpha = 0.7f), radius = 17f * s, center = at(148f, 150f), style = Stroke(2f * s))
+    drawIlloText("$", 148f, 156f, 17f, colors.onPrimary)
+    drawIlloSparkle(170f, 52f, colors.highlight)
 }
 
-@Composable
-private fun JournalIllustration(modifier: Modifier = Modifier) {
-    val colors = ProExpenseTheme.colors
-    Canvas(modifier = modifier) {
-        val (s, o) = illoTransform()
-
-        fun pt(
-            x: Float,
-            y: Float,
-        ) = Offset(x * s + o.x, y * s + o.y)
-
-        drawIlloBackdrop(s, o, colors)
-        drawJournalStack(s, o, colors)
-
-        drawRoundRect(
-            color = colors.surface,
-            topLeft = pt(58f, 104f),
-            size = Size(116f * s, 56f * s),
-            cornerRadius = CornerRadius(12f * s),
-        )
-        drawRoundRect(
-            color = colors.onSurface,
-            topLeft = pt(58f, 104f),
-            size = Size(116f * s, 56f * s),
-            cornerRadius = CornerRadius(12f * s),
-            style = Stroke(width = 3f * s),
-        )
-        drawIlloText("TODAY", pt(70f, 122f), 9f * s, colors.onSurface, Paint.Align.LEFT)
-        drawCircle(color = colors.primary, radius = 8f * s, center = pt(78f, 140f))
-        drawPath(
-            Path().apply {
-                moveTo(pt(74f, 140f).x, pt(74f, 140f).y)
-                lineTo(pt(77f, 143f).x, pt(77f, 143f).y)
-                lineTo(pt(83f, 134f).x, pt(83f, 134f).y)
-            },
-            color = colors.surface,
-            style = Stroke(width = 2.4f * s, cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
-        drawLine(colors.muted2, pt(94f, 136f), pt(138f, 136f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawLine(colors.muted2, pt(94f, 146f), pt(120f, 146f), strokeWidth = 3f * s, cap = StrokeCap.Round)
-        drawIlloText("$42", pt(162f, 142f), 12f * s, colors.primary, Paint.Align.RIGHT)
-    }
+private fun DrawScope.drawQuickLog(colors: ProColors) {
+    val s = illoScale()
+    drawIlloCard(colors, 68f, 30f, 78f, 150f)
+    drawRoundRect(colors.primaryTint, at(76f, 46f), Size(62f * s, 118f * s), CornerRadius(10f * s))
+    drawIlloText("$12", 107f, 76f, 16f, colors.primary)
+    drawIlloBar(88f, 88f, 38f, colors.primarySoft.copy(alpha = 0.5f))
+    drawCircle(colors.primary, radius = 20f * s, center = at(107f, 112f))
+    drawIlloPlus(107f, 112f, 10f, colors.onPrimary)
+    drawIlloBolt(52f, 98f, colors.highlight)
+    drawIlloBolt(168f, 70f, colors.primarySoft)
 }
 
-@Preview(widthDp = 280, heightDp = 280, showBackground = true)
+private fun DrawScope.drawMoneyWithFriends(colors: ProColors) {
+    val s = illoScale()
+    drawIlloCard(colors, 34f, 44f, 146f, 122f)
+    drawIlloAvatar(colors, 58f, 72f, colors.primary, "A")
+    drawIlloText("Aiko", 76f, 70f, 11f, colors.onSurface, Paint.Align.LEFT)
+    drawIlloText("owes you", 76f, 82f, 8.5f, colors.onSurfaceMuted, Paint.Align.LEFT)
+    drawIlloText("+$24", 166f, 77f, 12f, colors.success, Paint.Align.RIGHT)
+    drawIlloAvatar(colors, 58f, 106f, colors.primaryDeep, "S")
+    drawIlloText("Sam", 76f, 104f, 11f, colors.onSurface, Paint.Align.LEFT)
+    drawIlloText("you owe", 76f, 116f, 8.5f, colors.onSurfaceMuted, Paint.Align.LEFT)
+    drawIlloText("−$12", 166f, 111f, 12f, colors.danger, Paint.Align.RIGHT)
+    drawRoundRect(colors.primary, at(52f, 130f), Size(110f * s, 24f * s), CornerRadius(12f * s))
+    drawIlloText("Settle up", 107f, 146f, 11f, colors.onPrimary)
+}
+
+private fun DrawScope.drawEventBudget(colors: ProColors) {
+    val s = illoScale()
+    drawIlloCard(colors, 34f, 40f, 146f, 134f)
+    drawRoundRect(colors.tagTint, at(48f, 54f), Size(70f * s, 20f * s), CornerRadius(10f * s))
+    drawIlloText("@Lisbon", 83f, 68f, 10f, colors.tag)
+    drawIlloText("$1,240", 48f, 106f, 20f, colors.onSurface, Paint.Align.LEFT)
+    drawIlloText("left of $2,000", 48f, 120f, 9f, colors.onSurfaceMuted, Paint.Align.LEFT)
+    drawRoundRect(colors.primaryTint, at(48f, 132f), Size(118f * s, 9f * s), CornerRadius(4.5f * s))
+    drawRoundRect(colors.primary, at(48f, 132f), Size(74f * s, 9f * s), CornerRadius(4.5f * s))
+    drawIlloText("62% used", 166f, 158f, 9f, colors.onSurfaceMuted, Paint.Align.RIGHT)
+}
+
+private fun DrawScope.drawReports(colors: ProColors) {
+    drawIlloCard(colors, 36f, 40f, 142f, 120f)
+    drawIlloDonut(
+        cx = 107f,
+        cy = 88f,
+        radius = 30f,
+        width = 15f,
+        segments =
+            listOf(
+                0.45f to colors.primary,
+                0.30f to colors.primarySoft,
+                0.15f to colors.highlight,
+                0.10f to colors.success,
+            ),
+    )
+    drawIlloText("$842", 107f, 86f, 12f, colors.onSurface)
+    drawIlloText("May", 107f, 98f, 8.5f, colors.onSurfaceMuted)
+    drawIlloText("Total spent", 107f, 148f, 9f, colors.onSurfaceMuted)
+}
+
+private fun DrawScope.drawJournal(colors: ProColors) {
+    val s = illoScale()
+    drawIlloCard(colors, 62f, 44f, 96f, 60f, colors.paper)
+    drawIlloCard(colors, 46f, 66f, 112f, 48f)
+    drawIlloText("TODAY", 60f, 86f, 8.5f, colors.onSurfaceMuted, Paint.Align.LEFT)
+    drawIlloText("$42", 150f, 88f, 12f, colors.primary, Paint.Align.RIGHT)
+    drawIlloBar(60f, 98f, 50f, colors.muted2)
+    drawIlloCard(colors, 36f, 120f, 126f, 44f)
+    drawCircle(colors.primary, radius = 8f * s, center = at(56f, 142f))
+    val check =
+        Path().apply {
+            moveTo(at(52f, 142f).x, at(52f, 142f).y)
+            lineTo(at(55f, 145f).x, at(55f, 145f).y)
+            lineTo(at(60f, 139f).x, at(60f, 139f).y)
+        }
+    drawPath(check, colors.onPrimary, style = Stroke(2f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawIlloBar(72f, 134f, 60f, colors.muted2)
+    drawIlloBar(72f, 146f, 36f, colors.muted2)
+}
+
+@Preview(widthDp = 280, heightDp = 1700, showBackground = true)
 @Composable
 private fun OnboardingIllustrationsPreview() {
     ProExpenseTheme {
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            WelcomeIllustration(Modifier.size(280.dp))
-            QuickLogIllustration(Modifier.size(280.dp))
-            SharedCostsIllustration(Modifier.size(280.dp))
-            EventBudgetIllustration(Modifier.size(280.dp))
-            JournalIllustration(Modifier.size(280.dp))
+            OnboardingIllustration.entries.forEach { OnboardingIllustration(it) }
         }
     }
 }

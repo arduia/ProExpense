@@ -111,6 +111,23 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(problems, [])
         self.assertEqual(mapping["app/src/test/screenshots/one.png"]["concerns"], ["Exact."])
 
+    def test_overview_is_optional_and_validated(self):
+        self.assertEqual(problems_of(notes()), [])
+        self.assertEqual(problems_of(notes(overview={"key_points": ["a"], "not_included": "b", "checked": "c", "risks": ["d"]})), [])
+        assert_problem(self, notes(overview={"key_points": []}), "key_points")
+        assert_problem(self, notes(overview={"bogus": "x"}), "unknown field")
+        assert_problem(self, notes(overview="text"), "'overview' must be an object")
+
+    def test_overview_data_is_plain_language_model(self):
+        n = notes(overview={"key_points": ["Kp"], "not_included": "Ni", "checked": "Ch"})
+        mapping, _ = prs.validate_notes(n, FILES)
+        data = prs.overview_data(meta(), n, FILES, mapping)
+        self.assertEqual(data["keyPoints"], ["Kp"])
+        self.assertEqual(data["notIncluded"], "Ni")
+        self.assertEqual(data["securityTouched"], [])
+        self.assertIn("test scenarios pass", data["checks"])
+        self.assertFalse(any(m["name"] == "(root)" and m["files"] == 0 for m in data["modules"]))
+
     def test_missing_file_fails(self):
         n = notes()
         del n["files"]["app/src/main/A.kt"]

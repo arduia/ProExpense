@@ -1,0 +1,401 @@
+{
+  "title": "Onboarding: six intro slides with redrawn illustrations + language and theme in the intro",
+  "summary": "New users now see six intro slides that match what the app does today: Welcome, Quick Log, Money with friends, Event Budget, Reports and Journal. Every illustration is redrawn in one consistent style that follows light and dark mode. The intro also gets a small pill on every slide (🌐 EN │ ◐ ▾) that opens a card to change the theme (Light, Dark, System as icon tiles, as in the approved design) and the language (English, Burmese, Thai) before setup; both choices are saved where More › Theme and More › Language save them and apply at once.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Writes the two existing preferences (theme, language tag) through their existing contracts; no new stored value."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "Adds the already-used androidx activity-compose library to feature:onboarding; no new artifact for the project."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-ONB-1",
+        "title": "Splash, intro and one-step profile setup (A1: six slides)",
+        "source": "docs/product_requirements/onboarding/REQ-ONB-1.md"
+      },
+      {
+        "id": "REQ-ONB-1 A2",
+        "title": "Language and theme choice in the intro (R16–R24)",
+        "source": "docs/product_requirements/onboarding/REQ-ONB-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-ONB-1 / C8",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Swipe through the intro",
+        "verifies": "Six slides in order, indicator and Skip behave, Next gone on the last",
+        "tests": [
+          "OnboardingSlidesTest.nextWalksSixSlidesInOrder_C8",
+          "OnboardingSlidesTest.lastSlideIsJournalWithoutSkip_R4"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C9",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Money with friends slide",
+        "verifies": "Title and body copy shown; Shared Costs gone; baselines light and dark",
+        "tests": [
+          "OnboardingSlidesTest.friendsSlideShowsItsCopy_R11",
+          "OnboardingSlidesTest.sharedCostsSlideIsGone_R11",
+          "OnboardingScreenshotTest.onboarding_friends"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C10",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Reports slide",
+        "verifies": "Title and body copy shown; Get started leads on; baselines",
+        "tests": [
+          "OnboardingSlidesTest.reportsSlideShowsItsCopy_R12",
+          "OnboardingScreenshotTest.onboarding_reports"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / C11",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Font scale 200 % on slides 3 and 4",
+        "verifies": "Title wraps and nothing is cut off",
+        "tests": [
+          "OnboardingScreenshotTest.onboarding_friends_font200",
+          "OnboardingScreenshotTest.onboarding_event_budget_font200"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / Annotations 3-5",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Back, indicator and transitions",
+        "verifies": "System back goes one slide, indicator says Page n of 6, no blank page between slides",
+        "tests": [
+          "OnboardingSlidesTest.systemBackMovesToPreviousSlide_annotation3",
+          "OnboardingSlidesTest.indicatorAnnouncesPageOfSix_annotation4",
+          "OnboardingTransitionTest.nextFromFirstSlide_neverShowsBlankPage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / R4",
+        "requirement": "REQ-ONB-1",
+        "scenario": "Skip and Get started routing unchanged",
+        "verifies": "Skip hidden on last slide, both buttons reach profile setup",
+        "tests": [
+          "OnboardingSkipRoutingTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-ONB-1 / R15",
+        "requirement": "REQ-ONB-1",
+        "scenario": "System back on the slides",
+        "verifies": "Back moves one slide and the indicator announces Page n of 6",
+        "tests": [
+          "OnboardingSlidesTest.systemBackMovesToPreviousSlide_annotation3",
+          "OnboardingSlidesTest.indicatorAnnouncesPageOfSix_annotation4"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 5",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Language and theme control on every slide",
+        "verifies": "The pill is visible on every slide with a 48dp target and a spoken label naming both choices; with no tap the defaults stay",
+        "tests": [
+          "IntroLanguageThemeControlTest.c12_closed_pillSpeaksBothChoices_andHasA48dpTarget",
+          "IntroLanguageThemeControlTest.c12_pill_isOnEverySlide",
+          "OnboardingSkipRoutingTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 6",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Theme applies at once",
+        "verifies": "Theme is listed first with System and English marked; picking Dark keeps the card open with no frame that closes it",
+        "tests": [
+          "IntroLanguageThemeControlTest.c19_open_themeFirst_defaultsMarked",
+          "IntroLanguageThemeControlTest.c14_pickTheme_appliesAndKeepsTheCardOpen",
+          "IntroLanguageThemeControlTest.r21_languageRowsAndThemeToggle_haveA48dpTarget"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 7",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Language keeps the place",
+        "verifies": "Picking a language reports it, closes the card, saves before the restart, and slide and typed name survive a restart",
+        "tests": [
+          "IntroLanguageThemeControlTest.c13_pickLanguage_reportsItAndClosesTheCard",
+          "IntroChoicePersistenceTest",
+          "IntroRecreationTest.recreation_keepsTheSlide_neverJumpsToSlideOne",
+          "IntroRecreationTest.recreation_keepsTheTypedProfileName"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 8",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Back closes the card first; many languages scroll",
+        "verifies": "System back closes the card and keeps the slide; a second back goes to the previous slide; the card fits a landscape screen",
+        "tests": [
+          "IntroLanguageThemeControlTest.c16_systemBack_closesTheCard",
+          "IntroLanguageThemeControlTest.c16_backWithCardOpen_closesTheCardAndKeepsTheSlide",
+          "OnboardingScreenshotTest.onboarding_choice_open_landscape"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-ONB-1 / Scenario 8 (200 % text)",
+        "requirement": "REQ-ONB-1 A2",
+        "scenario": "Card at 200 % text",
+        "verifies": "All options stay reachable by scrolling at 200 % text",
+        "tests": [],
+        "status": "gap"
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingSkipRoutingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingSlidesTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingTransitionTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_event_budget_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_friends_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_journal.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_journal_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_quick_log.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_quick_log_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_reports.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_reports_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_welcome.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_welcome_dark.png": {},
+    "design-system-spec/screens/02-onboarding.md": {},
+    "design-system-spec/screenshots/screens/onb-1-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-1.png": {},
+    "design-system-spec/screenshots/screens/onb-2-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-2.png": {},
+    "design-system-spec/screenshots/screens/onb-3-annotated.png": {},
+    "design-system-spec/screenshots/screens/onb-3-compact.png": {},
+    "design-system-spec/screenshots/screens/onb-3-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-3-font200.png": {},
+    "design-system-spec/screenshots/screens/onb-3-landscape.png": {},
+    "design-system-spec/screenshots/screens/onb-3.png": {},
+    "design-system-spec/screenshots/screens/onb-4-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-4.png": {},
+    "design-system-spec/screenshots/screens/onb-5-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-5.png": {},
+    "design-system-spec/screenshots/screens/onb-6-dark.png": {},
+    "design-system-spec/screenshots/screens/onb-6.png": {},
+    "docs/product_requirements/onboarding/REQ-ONB-1.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-1.md": {},
+    "docs/technical_designs/onboarding/index.md": {},
+    "docs/user_stories/onboarding/US-ONB-1.md": {},
+    "feature/onboarding/build.gradle.kts": {
+      "critical": true,
+      "review": "Build file change: adds activity-compose to the onboarding module."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/OnboardingScreen.kt": {
+      "critical": true,
+      "review": "The slide back handler is off while the choice card is open; the pill sits above the pager so slides still swipe edge to edge."
+    },
+    "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Burmese wording is a machine draft; a native speaker should check it."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Thai wording is a machine draft; a native speaker should check it."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingIllustrationDrawing.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingIllustrations.kt": {
+      "critical": true,
+      "review": "Shared design-system drawing used by the intro only; check colours come from tokens and the six drawings match the approved mockups."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OnboardingPageIndicator.kt": {},
+    "feature/onboarding/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "feature/onboarding/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated after the illustration redraw; only onboarding drawing entries changed (magic numbers, composable names)."
+    },
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Workflow rule: UI is built exactly as the approved design; a difference is a flagged deviation. Applies to every agent that follows this file."
+    },
+    "CLAUDE.md": {
+      "critical": true,
+      "review": "Workflow rule: UI is built exactly as the approved design; a difference is a flagged deviation. Applies to every agent that follows this file."
+    },
+    "docs/pr-reviews/README.md": {},
+    "scripts/tests/test_pr_review_sheet.py": {},
+    "scripts/pr-review-sheet.py": {
+      "critical": true,
+      "review": "Report generator used for every PR and by every agent: check the new Overview tab renders from notes, and that notes without an 'overview' block still build.",
+      "impact": [
+        "Every PR report now opens on the Overview tab; the old top-of-page facts moved under 'Technical details'. The new 'overview' notes block is optional, so existing notes keep working."
+      ]
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only entries for the changed ExpenseApp signature, the removed More row and the new composables should differ (about 10 lines)."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Onboarding gate wiring: saved theme and language are read, picks are saved through the same repositories as More before the screen restarts; first launch with no tap is unchanged."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreLanguageScreen.kt": {
+      "impact": [
+        "Row now comes from shared ProOptionRow; baseline unchanged."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreThemeScreen.kt": {
+      "impact": [
+        "Row now comes from shared ProOptionRow; baseline unchanged."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/onboarding/IntroChoicePersistence.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroChoicePersistenceTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroLanguageThemeControlTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroRecreationTest.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/entry/OnboardingFeatureEntry.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AppLanguage.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/res/drawable/ic_globe.xml": {},
+    "shared/src/androidMain/res/drawable/ic_half_circle.xml": {},
+    "shared/src/androidMain/res/drawable/ic_moon.xml": {},
+    "shared/src/androidMain/res/drawable/ic_sun.xml": {},
+    "docs/technical_designs/onboarding/TD-ONB-2.md": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AnchoredCard.kt": {
+      "critical": true,
+      "review": "New shared popup: outside tap and system back dismiss it; the card width and the offset under the anchor hold in landscape and on wide screens."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ChoicePill.kt": {
+      "critical": true,
+      "review": "New shared pill: 34dp shape inside a 48dp touch area, ripple only on the visible pill, one merged spoken label."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/OptionRow.kt": {
+      "critical": true,
+      "review": "Extracted from the two More screens; must stay pixel-identical there (More baselines are unchanged)."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/IntroLanguageThemeControl.kt": {
+      "concerns": [
+        "The card at 200 % text has no render proof; the list scrolls and rows wrap by construction."
+      ],
+      "critical": true,
+      "review": "Card content order (Theme above Language), the language pick closes the card before the restart, back closes the card first."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.OnboardingScreenshotTest.onboarding_choice_open_landscape.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/IconTileRow.kt": {
+      "critical": true,
+      "review": "New shared tile row (icon + label, tinted when selected) used for the intro theme choice; 48dp minimum height, radio-button role."
+    },
+    ".agents/skills/pipeline/SKILL.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3-design.md": {},
+    ".agents/skills/pipeline/examples/audit-stage-3-design.sample.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {}
+  },
+  "impact": [
+    "The `OnboardingIllustration` enum loses `SharedCosts` and gains `MoneyWithFriends` and `Reports`; the only caller was the onboarding screen and the UI catalog.",
+    "`feature:onboarding` now depends on `androidx.activity:activity-compose` for the slide-level back handler.",
+    "Thai and Burmese strings are machine drafts and need a native check.",
+    "`FirstLaunchFlow` and `OnboardingScreenContent` gain four optional parameters (language, theme and two callbacks); their only callers are `ExpenseApp`, the UI catalog, previews and tests.",
+    "More › Theme and More › Language now draw their rows with the shared `ProOptionRow`; their screenshot baselines are unchanged.",
+    "`AppLanguage` gains `shortCode` (EN, MY, TH); a new language needs one code and no layout change.",
+    "New shared design pieces `ProChoicePill`, `ProAnchoredCard`, `ProOptionRow` and four icons (globe, sun, moon, half circle) are available to every feature.",
+    "Workflow change for all future UI work: the UI/UX Design Audit gains a Final design table per screen, stage 5 builds it exactly and stage 6 checks it (AGENTS.md, CLAUDE.md, pipeline skill).",
+    "The technical solution audit is now challenge-first (challenges, two or three solutions each with a recommendation, then an engineering report on schema, code relationships, storage, APIs and integration for future change); the technical design template matches (pipeline skill, stage 3)."
+  ],
+  "screens": {
+    "app/src/test/screenshots/*OnboardingScreenshotTest.onboarding_*.png": {
+      "description": "Intro slides redrawn; each shows the language and theme pill, plus the open card in light, dark and landscape",
+      "screen": "Onboarding intro"
+    }
+  },
+  "overview": {
+    "not_included": "Categories, Backup and Drive sync, and reminders slides; the splash and profile setup are unchanged.",
+    "key_points": [
+      "Money with friends replaces Shared Costs, and Reports is a new slide before Journal.",
+      "Slides scroll and wrap, so nothing is cut off at large text sizes.",
+      "System back on slides 2 to 6 goes to the previous slide, like the on-screen Back button.",
+      "The page dots are read out as \"Page 3 of 6\" for screen readers.",
+      "Skip and Get started work exactly as before.",
+      "The report itself now opens with a plain-language Overview tab, so reviewers get this summary before the detail tabs.",
+      "A small pill at the top left of every intro slide shows the language code and the theme symbol and opens a card with Theme (Light, Dark, System) above Language.",
+      "Picking a theme recolours the screen at once; picking a language restarts the screen on the same slide and keeps a typed profile name and currency.",
+      "With no tap nothing changes: English, System theme. Only the theme follows the phone, the language never does.",
+      "System back closes the card first, then moves back one slide as before."
+    ],
+    "checked": "The full build (`verifyAll`: style, lint, unit and screenshot tests, release build, iOS compile) passes. The card was rendered in light, dark and landscape. Not yet tried on a real device.",
+    "risks": [
+      "The card at 200 % text could not be rendered in the test setup (popup windows ignore the test font scale); it scrolls and wraps by construction but should be looked at on a device.",
+      "Thai and Burmese wording for the new labels is machine-drafted and needs a native check."
+    ]
+  }
+}

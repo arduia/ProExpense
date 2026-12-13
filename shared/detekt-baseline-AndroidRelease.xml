@@ -16,6 +16,9 @@
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
     <ID>FunctionNaming:AmountDisplay.kt$@Composable fun AmountDisplay( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProAnchoredCard( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProCardSectionLabel( text: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
     <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, sheetContent: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Composable fun ProButtonRow( modifier: Modifier = Modifier, spacing: Dp = ProExpenseTheme.dimensions.space8, content: @Composable () -&gt; Unit, )</ID>
@@ -35,6 +38,8 @@
     <ID>FunctionNaming:CategoryPicker.kt$@Composable private fun CategoryChipCarousel( categories: List&lt;Pair&lt;String, String&gt;&gt;, rows: Int, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, edgeInset: Dp = 0.dp, trailingChip: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:CategoryPicker.kt$@Composable private fun CategoryPickerSection( title: String, modifier: Modifier = Modifier, titlePadding: Dp = 0.dp, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:CategoryPicker.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CategoryPicker( defaultCategories: List&lt;Pair&lt;String, String&gt;&gt;, customCategories: List&lt;Pair&lt;String, String&gt;&gt;, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, showCustomSection: Boolean = true, onMoreClick: (() -&gt; Unit)? = null, showAddChip: Boolean = false, onAddClick: () -&gt; Unit = {}, // Non-null caps that section to a fixed row count with horizontal swipe-to-see-more instead // of wrapping onto as many lines as needed — used by screens that must keep a fixed-height // control (e.g. a keypad) pinned below the picker. Null preserves the original wrap behavior. defaultSectionRows: Int? = null, customSectionRows: Int? = null, // Horizontal inset applied to section titles and chip rows. Leave 0 (default) when the caller // already wraps this picker in its own horizontal screen padding. Set to the screen's margin // when the caller instead renders this picker full-bleed, so a swipeable carousel row (see // defaultSectionRows/customSectionRows) can scroll all the way to the true screen edge instead // of being clipped at the margin — the inset is reproduced as inner spacing so the at-rest // layout still lines up with the rest of the screen. carouselEdgeInset: Dp = 0.dp, )</ID>
+    <ID>FunctionNaming:ChoicePill.kt$@Composable fun ProChoicePill( label: String, leadingGlyph: ProIconGlyph, trailingGlyph: ProIconGlyph, description: String, expanded: Boolean, expandedStateLabel: String, collapsedStateLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ChoicePill.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProChoicePillPreview()</ID>
     <ID>FunctionNaming:CurrencyPickerContent.kt$@Composable fun CurrencyPickerContent( options: List&lt;CurrencyOption&gt;, selectedCode: String, onSelected: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:DatePickerScreen.kt$@Composable private fun DatePickerFooter( selected: Long?, allowClear: Boolean, onApply: (Long) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:DatePickerScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun DatePickerScreen( visible: Boolean, title: String, initialEpochMillis: Long?, allowClear: Boolean, onApply: (Long) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, initialDisplayedMonthEpochMillis: Long? = null, maxEpochMillis: Long? = null, )</ID>
@@ -150,6 +155,8 @@
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>FunctionNaming:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
+    <ID>FunctionNaming:IconTileRow.kt$@Composable fun ProIconTileRow( tiles: List&lt;ProIconTile&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
     <ID>FunctionNaming:Icons.kt$@Composable fun ProIcon( glyph: ProIconGlyph, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, size: Dp = ProExpenseTheme.dimensions.iconNav, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Composable fun ProTextAction( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, style: TextStyle = ProExpenseTheme.typography.navAction, color: Color = ProExpenseTheme.colors.onSurface, enabled: Boolean = true, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
@@ -170,14 +177,11 @@
     <ID>FunctionNaming:NumericKeypad.kt$@Composable fun NumericKeypad( actionsEnabled: Boolean, onKey: (String) -&gt; Unit, onBackspace: () -&gt; Unit, onSave: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, saveLabel: String = "Save", nextLabel: String = "Next", // Some flows (e.g. shared-cost split entry) have only one action — showing "Save"/"Next" // as two identical or one dead button reads as a bug, not a choice. showSaveAction: Boolean = true, showDecimalKey: Boolean = true, // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit. fitHeight: Boolean = false, )</ID>
     <ID>FunctionNaming:NumericKeypad.kt$@Composable private fun KeypadKey( label: String, onClick: () -&gt; Unit, fitHeight: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable fun OnboardingIllustration( type: OnboardingIllustration, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable private fun EventBudgetIllustration(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable private fun JournalIllustration(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable private fun QuickLogIllustration(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable private fun SharedCostsIllustration(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Composable private fun WelcomeIllustration(modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 280, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
-    <ID>FunctionNaming:OnboardingPageIndicator.kt$@Composable fun OnboardingPageIndicator( pageCount: Int, currentPage: Int, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 1700, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
+    <ID>FunctionNaming:OnboardingPageIndicator.kt$@Composable fun OnboardingPageIndicator( pageCount: Int, currentPage: Int, modifier: Modifier = Modifier, description: String? = null, )</ID>
     <ID>FunctionNaming:OnboardingPageIndicator.kt$@Preview(showBackground = true, widthDp = 120) @Composable private fun OnboardingPageIndicatorPreview()</ID>
+    <ID>FunctionNaming:OptionRow.kt$@Composable fun ProOptionRow( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:OptionRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProOptionRowPreview()</ID>
     <ID>FunctionNaming:PeopleStepper.kt$@Composable fun PeopleStepper( count: Int, onDecrement: () -&gt; Unit, onIncrement: () -&gt; Unit, modifier: Modifier = Modifier, min: Int = 2, max: Int = 20, )</ID>
     <ID>FunctionNaming:PeopleStepper.kt$@Composable private fun StepperButton( glyph: ProIconGlyph, enabled: Boolean, onClick: () -&gt; Unit, contentDescription: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:PercentRing.kt$@Composable fun ProPercentRing( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
@@ -273,6 +277,7 @@
     <ID>LongParameterList:Category.kt$( categoryId: String, modifier: Modifier = Modifier, size: Dp = ProExpenseTheme.dimensions.iconBadge, // A custom category's own id is a generated slug, not a catalogue key — its chosen iconId // (US-CAT-2) is the real lookup key. Blank/null falls back to categoryId (default categories, // whose id already is the catalogue key). iconId: String? = null, // A custom category's own chosen tint (US-CAT color option), independent of its icon. Blank/ // null falls back to the icon-derived tint below. colorId: String? = null, // Split/Debt rows render a fixed glyph+tint identifying their kind instead of a category // lookup — set both together (see [rowKindBadgeOverride]) or leave both null for the default // category-driven badge. overrideGlyph: ProIconGlyph? = null, overrideColors: CategoryColorPair? = null, )</ID>
     <ID>LongParameterList:CategoryPicker.kt$( categories: List&lt;Pair&lt;String, String&gt;&gt;, rows: Int, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, edgeInset: Dp = 0.dp, trailingChip: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:CategoryPicker.kt$( defaultCategories: List&lt;Pair&lt;String, String&gt;&gt;, customCategories: List&lt;Pair&lt;String, String&gt;&gt;, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, showCustomSection: Boolean = true, onMoreClick: (() -&gt; Unit)? = null, showAddChip: Boolean = false, onAddClick: () -&gt; Unit = {}, // Non-null caps that section to a fixed row count with horizontal swipe-to-see-more instead // of wrapping onto as many lines as needed — used by screens that must keep a fixed-height // control (e.g. a keypad) pinned below the picker. Null preserves the original wrap behavior. defaultSectionRows: Int? = null, customSectionRows: Int? = null, // Horizontal inset applied to section titles and chip rows. Leave 0 (default) when the caller // already wraps this picker in its own horizontal screen padding. Set to the screen's margin // when the caller instead renders this picker full-bleed, so a swipeable carousel row (see // defaultSectionRows/customSectionRows) can scroll all the way to the true screen edge instead // of being clipped at the margin — the inset is reproduced as inner spacing so the at-rest // layout still lines up with the rest of the screen. carouselEdgeInset: Dp = 0.dp, )</ID>
+    <ID>LongParameterList:ChoicePill.kt$( label: String, leadingGlyph: ProIconGlyph, trailingGlyph: ProIconGlyph, description: String, expanded: Boolean, expandedStateLabel: String, collapsedStateLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:DatePickerScreen.kt$( visible: Boolean, title: String, initialEpochMillis: Long?, allowClear: Boolean, onApply: (Long) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, initialDisplayedMonthEpochMillis: Long? = null, maxEpochMillis: Long? = null, )</ID>
     <ID>LongParameterList:DateRangePickerScreen.kt$( visible: Boolean, title: String, initialStartEpochMillis: Long?, initialEndEpochMillis: Long?, onApply: (start: Long, end: Long) -&gt; Unit, onDismiss: () -&gt; Unit, initialDisplayedMonthEpochMillis: Long? = null, )</ID>
     <ID>LongParameterList:DetailFieldCard.kt$( modifier: Modifier = Modifier, leading: @Composable () -&gt; Unit, trailing: @Composable (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null, borderColor: Color? = null, content: @Composable () -&gt; Unit, )</ID>
@@ -290,6 +295,8 @@
     <ID>LongParameterList:Lists.kt$( title: String, total: String, transactions: List&lt;ProTransactionRowModel&gt;, modifier: Modifier = Modifier, freshRowId: String? = null, onRowClick: ((ProTransactionRowModel) -&gt; Unit)? = null, cardWrapped: Boolean = true, )</ID>
     <ID>LongParameterList:NoticeBanner.kt$( title: String, body: String, onClick: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph = ProIconGlyph.Fingerprint, dismissContentDescription: String = stringResource(R.string.close), )</ID>
     <ID>LongParameterList:NumericKeypad.kt$( actionsEnabled: Boolean, onKey: (String) -&gt; Unit, onBackspace: () -&gt; Unit, onSave: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, saveLabel: String = "Save", nextLabel: String = "Next", // Some flows (e.g. shared-cost split entry) have only one action — showing "Save"/"Next" // as two identical or one dead button reads as a bug, not a choice. showSaveAction: Boolean = true, showDecimalKey: Boolean = true, // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit. fitHeight: Boolean = false, )</ID>
+    <ID>LongParameterList:OnboardingIllustrationDrawing.kt$( colors: ProColors, x: Float, y: Float, w: Float, h: Float, fill: Color = colors.surface, )</ID>
+    <ID>LongParameterList:OnboardingIllustrationDrawing.kt$( text: String, x: Float, y: Float, fontSize: Float, color: Color, align: Paint.Align = Paint.Align.CENTER, )</ID>
     <ID>LongParameterList:PeopleStepper.kt$( count: Int, onDecrement: () -&gt; Unit, onIncrement: () -&gt; Unit, modifier: Modifier = Modifier, min: Int = 2, max: Int = 20, )</ID>
     <ID>LongParameterList:PercentRing.kt$( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
     <ID>LongParameterList:PinKeypad.kt$( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
@@ -439,135 +446,102 @@
     <ID>MagicNumber:Motion.kt$0.22f</ID>
     <ID>MagicNumber:Motion.kt$0.36f</ID>
     <ID>MagicNumber:Motion.kt$0.61f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$100f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$104f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$108f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$0.05f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$0.07f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$0.09f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$107f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$10f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$110f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$114f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$116f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$118f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$11f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$120f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$124f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$129f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$130f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$132f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$134f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$137f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$138f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$13f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$140f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$143f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$144f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$146f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$147f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$148f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$12f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$14f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$150f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$156f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$157f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$160f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$161f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$166f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$16f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$176f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$184f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$185f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$28f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$188f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$18f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$2.5f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$22f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$2f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$3.6f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$30f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$32f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$34f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$360f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$3f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$40f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$44f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$46f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$48f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$4f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$50f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$53f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$55f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$58f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$5f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$60f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$61f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$62f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$63f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$66f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$6f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$70f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$72f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$74f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$7f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$80f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$84f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$86f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$87f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$88f</ID>
     <ID>MagicNumber:OnboardingIllustrationDrawing.kt$8f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$92f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$93f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$94f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$96f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$97f</ID>
-    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$98f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$100f</ID>
+    <ID>MagicNumber:OnboardingIllustrationDrawing.kt$90f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$0.10f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$0.15f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$0.30f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$0.45f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$102f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$104f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$108f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$106f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$107f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$10f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$110f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$111f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$112f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$116f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$118f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$11f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$120f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$122f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$126f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$128f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$12f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$130f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$132f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$134f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$136f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$138f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$140f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$139f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$142f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$143f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$145f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$146f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$14f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$148f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$150f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$154f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$155f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$156f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$158f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$160f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$162f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$166f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$168f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$16f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$174f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$179f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$180f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$186f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$170f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$17f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$20f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$24f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$30f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$32f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$34f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$36f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$38f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$4.5f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$40f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$44f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$46f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$48f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$50f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$52f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$54f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$55f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$56f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$57f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$58f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$60f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$62f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$63f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$64f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$66f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$68f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$69f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$6f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$70f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$72f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$74f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$76f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$77f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$78f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$8.5f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$82f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$83f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$84f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$86f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$88f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$8f</ID>
-    <ID>MagicNumber:OnboardingIllustrations.kt$94f</ID>
+    <ID>MagicNumber:OnboardingIllustrations.kt$96f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$98f</ID>
     <ID>MagicNumber:OnboardingIllustrations.kt$9f</ID>
     <ID>MagicNumber:PillButton.kt$1.4f</ID>
@@ -594,6 +568,7 @@
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
     <ID>MatchingDeclarationName:EventBudgetCard.kt$EventBudgetCardState</ID>
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
+    <ID>MatchingDeclarationName:IconTileRow.kt$ProIconTile</ID>
     <ID>MatchingDeclarationName:Icons.kt$ProIconGlyph</ID>
     <ID>MatchingDeclarationName:Motion.kt$ProMotion</ID>
     <ID>MatchingDeclarationName:OnboardingIllustrations.kt$OnboardingIllustration</ID>
@@ -626,6 +601,7 @@
     <ID>TooManyFunctions:DesignSystemSpecCaptures.kt$com.arduia.expense.ui.design.DesignSystemSpecCaptures.kt</ID>
     <ID>TooManyFunctions:Interaction.kt$com.arduia.expense.ui.design.Interaction.kt</ID>
     <ID>TooManyFunctions:NavMotion.kt$com.arduia.expense.ui.theme.NavMotion.kt</ID>
+    <ID>TooManyFunctions:OnboardingIllustrationDrawing.kt$com.arduia.expense.ui.design.OnboardingIllustrationDrawing.kt</ID>
     <ID>UnusedParameter:NavMotion.kt$reduceMotion: Boolean = false</ID>
     <ID>UnusedPrivateMember:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
     <ID>UnusedPrivateMember:AlertBanner.kt$@Preview( name = "Alert banner — 130% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 1.3f, ) @Composable private fun AlertBannerLargeFontPreview()</ID>
@@ -634,10 +610,12 @@
     <ID>UnusedPrivateMember:AlertBanner.kt$@Preview(name = "Alert banner — warning", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun AlertBannerWarningPreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
+    <ID>UnusedPrivateMember:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow — 200% text, stacked", widthDp = 360) @Composable private fun ProButtonRowStackedPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProButtonRowPreview()</ID>
     <ID>UnusedPrivateMember:CardSurfaces.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProCardPreview()</ID>
     <ID>UnusedPrivateMember:CardSurfaces.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SpentTodayCardPreview()</ID>
+    <ID>UnusedPrivateMember:ChoicePill.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProChoicePillPreview()</ID>
     <ID>UnusedPrivateMember:DatePickerScreen.kt$@Preview( name = "Date picker — empty, clearable", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenEmptyPreview()</ID>
     <ID>UnusedPrivateMember:DatePickerScreen.kt$@Preview( name = "Date picker — selected", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenSelectedPreview()</ID>
     <ID>UnusedPrivateMember:DateRangePickerScreen.kt$@Preview( name = "Date range picker — empty", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DateRangePickerScreenEmptyPreview()</ID>
@@ -663,14 +641,16 @@
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, fontScale = 2f, ) @Composable private fun HomeBottomNavLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Home active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavHomeActivePreview()</ID>
     <ID>UnusedPrivateMember:HomeBottomNav.kt$@Preview( name = "HomeBottomNav — Journal active", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 160, showBackground = true, ) @Composable private fun HomeBottomNavJournalActivePreview()</ID>
+    <ID>UnusedPrivateMember:IconTileRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProIconTileRowPreview()</ID>
     <ID>UnusedPrivateMember:Interaction.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProTextActionPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupCardPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupFlatPreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedIncomeExpensePreview()</ID>
     <ID>UnusedPrivateMember:Lists.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun DayGroupMixedRowKindsPreview()</ID>
     <ID>UnusedPrivateMember:NoticeBanner.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun NoticeBannerPreview()</ID>
-    <ID>UnusedPrivateMember:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 280, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
+    <ID>UnusedPrivateMember:OnboardingIllustrations.kt$@Preview(widthDp = 280, heightDp = 1700, showBackground = true) @Composable private fun OnboardingIllustrationsPreview()</ID>
     <ID>UnusedPrivateMember:OnboardingPageIndicator.kt$@Preview(showBackground = true, widthDp = 120) @Composable private fun OnboardingPageIndicatorPreview()</ID>
+    <ID>UnusedPrivateMember:OptionRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProOptionRowPreview()</ID>
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing — large with caption", showBackground = true) @Composable private fun ProPercentRingLargePreview()</ID>
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>

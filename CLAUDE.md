@@ -30,7 +30,7 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   `checkIosTargets` fails the build if one is missing, `verifyIosCompat` cross-compiles iOS klibs
   (part of `verifyAll`). See `docs/ios_compatibility_plan.md`.
 - **PR review report** — every PR gets one private Claude artifact (`#<n> PR Report: <branch>`,
-  AGENTS.md Step 7.2) with three tabs: **code changes** (security checklist + highlights, open
+  AGENTS.md Step 7.2) with four tabs: an **overview** in plain language (what it does, key points, what it touches, risks, how it was checked), then **code changes** (security checklist + highlights, open
   concerns for the fix, every changed file), **changed screens** (each created/updated/removed
   screenshot baseline with a short description and before → after) and **test cases** (the requirement →
   scenario → related test cases summary per added/updated requirement). Built once all changes are complete and before the PR; the agent
@@ -41,6 +41,10 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   Decision log and flags it at the manual audit and in the final status. Only a hard blocker stops
   the run. Navigation stack and shared components are checked at every stage (map → design →
   build → verify); see the `pipeline` skill.
+- **Exact design** — the UI/UX Design Audit describes the possible final design element by element
+  (*Final design* table per screen); implementation builds exactly that and compares each rendered
+  state with the approved mockup before push. A difference the code cannot produce is a flagged design
+  deviation, never a quiet simplification (AGENTS.md Step 2.1; `pipeline` skill, stages 3, 5, 6).
 - **Approval keyword** — at every gate (stages 1, 3 and the final manual audit) the agent waits until
   the requester's own message says `approve`/`approved`; nothing else counts. The final approval lets
   the agent clean up and open the PR with the review report in the same run (AGENTS.md).

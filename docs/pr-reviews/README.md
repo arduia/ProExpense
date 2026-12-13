@@ -5,11 +5,12 @@ before the PR is opened, published as a **private Claude artifact** — one per 
 `#<n> PR Report: <branch>` (`PR Report: <branch> (no PR yet)` before the PR exists), so a merged PR
 keeps its own review. Only the notes are committed here.
 
-The artifact holds **three tabs**, in review order, with matching sheets in the `.xlsx`:
+The artifact holds **four tabs**, in review order, with matching sheets in the `.xlsx`:
 
 | Tab | What it shows |
 |-----|---------------|
-| **Code changes** (opens first) | **Security highlights** (checklist risks + per-file security points, most severe first, red), the full **security checklist**, "Review these first" (critical files), **open concerns — for the fix**, "Resolved by agent", then a bare list of every changed file (path, change, module, +/−) with text only where something was raised. |
+| **Overview** (opens first) | A plain-language page for someone who has not read the code, in the style of the pipeline audits: **What this PR does** (the `summary`, plus what is not included), **Key points**, **What users will see** (up to six screenshots), **What it touches** (modules, effects on the rest of the project, files to look at first), and **Other things to know** (privacy and security in words, risks and open points, how it was checked). The dense facts are folded under "Technical details". Write the notes text in plain, short sentences — no jargon or class names where a user-facing word exists. |
+| **Code changes** | **Security highlights** (checklist risks + per-file security points, most severe first, red), the full **security checklist**, "Review these first" (critical files), **open concerns — for the fix**, "Resolved by agent", then a bare list of every changed file (path, change, module, +/−) with text only where something was raised. |
 | **Changed screens** | Every screenshot baseline (`*/src/test/screenshots/*.png`) the PR creates, updates or removes, grouped by screen (screenshot test class) and state (test method), each with a **Created / Updated / Removed** tag, its one-line description from the notes, and before → after images. |
 | **Test cases** | The requirements the PR adds or updates: one row per requirement (user story or `REQ-`) mapped requirement → scenario → related test cases, with its change kind and a verdict — `covered`, `partial`, `uncovered` or `failing` (worst first). Then one row per scenario: requirement, scenario, the tests, outcome (`pass` / `fail` / `gap` / `not-run`). Fail, gap and not-run come first under "Needs attention". |
 
@@ -20,7 +21,7 @@ reviewer acts on.
 |------|-------|------------|
 | `<branch-slug>.json` | committed, here | The notes the agent writes (format below). |
 | `<branch-slug>.xlsx` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | Sheets **Summary**, **Code changes**, **Changed screens** (text only), **Test cases**, **Requirements** (the coverage matrix). Red = failing scenario, critical/blocker file or high-severity security; amber = gap/not-run scenario or a raised point. |
-| `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The page: PR facts, then the three tabs, and a **Download .xlsx** button. The workbook is embedded, because artifacts do not serve `.xlsx` files. |
+| `index.html` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The page: PR facts, then the four tabs, and a **Download .xlsx** button. The workbook is embedded, because artifacts do not serve `.xlsx` files. |
 | `screens/before/*.png`, `screens/after/*.png` | `build/pr-reviews/<branch-slug>/` (gitignored) → artifact | The changed baselines at the PR base and at `HEAD` (no before for a created screen, no after for a removed one), shown on the Changed screens tab. |
 | `publish-files.txt` | `build/pr-reviews/<branch-slug>/` (gitignored) | The files to publish: `index.html` plus every `screens/` image. |
 
@@ -86,6 +87,7 @@ reviewer acts on.
 | Field | Rule |
 |-------|------|
 | `title`, `summary` | Required, non-empty. |
+| `overview` | Optional plain-language block for the Overview tab: `not_included` (text: what the PR deliberately leaves out), `key_points` (list: 3–6 short points a non-developer understands), `risks` (list: risks that are not already an open file concern), `checked` (text: how it was verified beyond the test count, e.g. "not yet tried on a device"). `summary` is the opening description, so write it for a reader outside the team. |
 | `impact` | Optional list of points, PR-wide. Also allowed per file. Only when there is a real effect. |
 | `security` | Required. **Every** check answered: `pin-lock`, `data-export`, `storage`, `network`, `permissions`, `secrets-config`, `personal-data-logs`, `dependencies`. `status`: `untouched` / `ok` / `risk`; `ok` and `risk` need a `note`. A `risk` is a highlight (optional `severity`, default `medium`). |
 | `tests` | Required: a non-empty `scenarios` list **or** `{"none": "<reason>"}` for PRs with no test surface. Each scenario: `id`, `scenario`, optional `verifies` (one line, ≤200 chars: what the related tests verify — the behaviour or outcome checked, not how; shown in the requirement view instead of test names), `status` (`pass` ran green in-session · `fail` · `gap` no test · `not-run` written but not run), and `tests` (required unless `gap`). |

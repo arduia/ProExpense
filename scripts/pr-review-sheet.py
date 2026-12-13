@@ -287,6 +287,28 @@ def validate_entry(path, entry):
     return problems
 
 
+OVERVIEW_FIELDS = {"not_included", "key_points", "risks", "checked"}
+
+
+def validate_overview(overview):
+    """The optional plain-language 'overview' block that opens the report."""
+    if overview is None:
+        return []
+    if not isinstance(overview, dict):
+        return ["'overview' must be an object (or left out)"]
+    problems = []
+    unknown = sorted(set(overview) - OVERVIEW_FIELDS)
+    if unknown:
+        problems.append(f"overview: unknown field(s) {', '.join(unknown)} — allowed: {', '.join(sorted(OVERVIEW_FIELDS))}")
+    for field in ("key_points", "risks"):
+        if overview.get(field) is not None and not is_point_list(overview[field]):
+            problems.append(f"overview '{field}' must be a list of non-empty points (or left out)")
+    for field in ("not_included", "checked"):
+        if overview.get(field) is not None and not is_text(overview[field]):
+            problems.append(f"overview '{field}' must be non-empty text (or left out)")
+    return problems
+
+
 def validate_notes(notes, files):
     """Return (mapping, problems): mapping is path -> notes entry; problems is a sorted list of messages."""
     problems = []
@@ -312,6 +334,7 @@ def validate_notes(notes, files):
     for key, entry in notes["files"].items():
         problems += validate_entry(key, entry)
     problems += validate_screens(notes.get("screens"), files)
+    problems += validate_overview(notes.get("overview"))
     return mapping, sorted(set(problems))
 
 
@@ -992,6 +1015,21 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .pair figure { margin: 0; }
   .pair figcaption { font-size: 12px; color: var(--muted); }
   .pair img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  .overview { max-width: 760px; }
+  .overview h2 { margin: 26px 0 8px; font-size: 17px; color: var(--navy); }
+  .overview h2:first-child { margin-top: 18px; }
+  .overview p { margin: 0 0 8px; }
+  .overview ul { margin: 0 0 8px; padding-left: 20px; }
+  .overview li { margin: 3px 0; }
+  .overview .note { color: var(--muted); }
+  .overview .ok { color: #1b5e20; font-weight: 600; }
+  .overview .warn { color: var(--redink); font-weight: 600; }
+  .overview code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+  .overview .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+  .overview .thumbs img { height: 220px; width: auto; border: 1px solid var(--line); border-radius: 6px; display: block; }
+  .overview .thumbs figcaption { font-size: 12px; color: var(--muted); max-width: 110px; }
+  details.facts { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 10px; }
+  details.facts summary { cursor: pointer; font-weight: 600; color: var(--muted); }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
 </style>
 </head>
@@ -1004,16 +1042,19 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     </div>
     <button id="download" type="button" hidden>Download .xlsx</button>
   </div>
-  <dl class="meta" id="meta"></dl>
-  <section id="impact-section" hidden>
-    <h2>Project impact</h2>
-    <ul class="impact-list" id="impact"></ul>
-  </section>
   <div role="tablist" aria-label="Reports">
-    <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="true">Code changes</button>
+    <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+    <button role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code changes</button>
     <button role="tab" id="tab-screens" aria-controls="panel-screens" aria-selected="false" tabindex="-1">Changed screens</button>
     <button role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="false" tabindex="-1">Test cases</button>
   </div>
+  <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+    <div id="overview" class="overview"></div>
+    <details class="facts">
+      <summary>Technical details</summary>
+      <dl class="meta" id="meta"></dl>
+    </details>
+  </section>
   <section role="tabpanel" id="panel-screens" aria-labelledby="tab-screens" hidden>
     <p class="counts" id="screen-counts"></p>
     <div id="screen-groups"></div>
@@ -1032,7 +1073,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       </div>
     </section>
   </section>
-  <section role="tabpanel" id="panel-code" aria-labelledby="tab-code">
+  <section role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
     <h2>Security highlights</h2>
     <ul class="cards" id="highlights"></ul>
     <h2>Security checklist</h2>
@@ -1094,11 +1135,85 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     meta.appendChild(el("dt", pair[0]));
     meta.appendChild(el("dd", pair[1], pair[0] === "Summary" ? "summary" : null));
   });
-  if (data.meta.impact.length) {
-    var impact = document.getElementById("impact");
-    data.meta.impact.forEach(function (p) { impact.appendChild(el("li", p)); });
-    document.getElementById("impact-section").hidden = false;
-  }
+  (function () {
+    var o = data.overview, box = document.getElementById("overview");
+    function section(title) { box.appendChild(el("h2", title)); }
+    function bullets(points, tag) {
+      var ul = el("ul");
+      points.forEach(function (p) { ul.appendChild(el("li", p)); });
+      box.appendChild(ul);
+    }
+    function codeLine(path, text) {
+      var li = el("li");
+      li.appendChild(el("code", path));
+      if (text) li.appendChild(document.createTextNode(" — " + text));
+      return li;
+    }
+    section("What this PR does");
+    box.appendChild(el("p", o.description));
+    if (o.notIncluded) { var ni = el("p", null, "note"); ni.appendChild(el("strong", "Not included: ")); ni.appendChild(document.createTextNode(o.notIncluded)); box.appendChild(ni); }
+    if (o.keyPoints.length) { section("Key points"); bullets(o.keyPoints); }
+    if (data.screens.length) {
+      section("What users will see");
+      var thumbs = el("div", null, "thumbs"), shown = 0;
+      var plain = data.screens.filter(function (s) { return !/(dark|font[0-9]+|landscape|compact)$/.test(s.state); });
+      (plain.length ? plain : data.screens).forEach(function (s) {
+        var src = s.after || s.before;
+        if (!src || shown >= 6) return;
+        shown++;
+        var fig = el("figure"); fig.style.margin = "0";
+        var img = el("img"); img.src = src; img.loading = "lazy"; img.alt = s.screen + " " + s.state;
+        fig.appendChild(img); fig.appendChild(el("figcaption", s.state.replace(/^[a-z]+_/, "").replace(/_/g, " ")));
+        thumbs.appendChild(fig);
+      });
+      box.appendChild(thumbs);
+      box.appendChild(el("p", "Changed screenshots: " + data.screenCounts + ". The Changed screens tab shows every state, before and after.", "note"));
+    }
+    section("What it touches");
+    var ul = el("ul");
+    o.modules.forEach(function (m) { ul.appendChild(codeLine(m.name, m.files + (m.files === 1 ? " file" : " files")))});
+    box.appendChild(ul);
+    if (o.impact.length) { box.appendChild(el("p", "Effects on the rest of the project:")); bullets(o.impact); }
+    if (o.lookFirst.length) {
+      box.appendChild(el("p", "Worth a close look first:"));
+      var lf = el("ul");
+      o.lookFirst.forEach(function (f) { lf.appendChild(codeLine(f.path, f.review)); });
+      box.appendChild(lf);
+    }
+    section("Other things to know");
+    var priv = el("p");
+    priv.appendChild(el("strong", "Privacy and security: "));
+    if (!o.securityTouched.length) {
+      priv.appendChild(el("span", "nothing changes — PIN lock, export, storage, network, permissions, secrets, logs and dependencies are all untouched.", "ok"));
+      box.appendChild(priv);
+    } else {
+      box.appendChild(priv);
+      var sl = el("ul");
+      o.securityTouched.forEach(function (c) {
+        var li = el("li");
+        li.appendChild(el("span", c.label + (c.status === "risk" ? " (risk): " : ": "), c.status === "risk" ? "warn" : "ok"));
+        li.appendChild(document.createTextNode(c.note));
+        sl.appendChild(li);
+      });
+      box.appendChild(sl);
+      box.appendChild(el("p", "Not touched: " + o.securityUntouched.join(", ") + ".", "note"));
+    }
+    var hl = data.highlights.length;
+    if (hl) box.appendChild(el("p", hl + " security highlight" + (hl === 1 ? "" : "s") + " need your decision — see Code changes.", "warn"));
+    var rk = el("p"); rk.appendChild(el("strong", "Risks and open points: "));
+    if (!o.risks.length && !o.openConcerns.length) rk.appendChild(document.createTextNode("none raised."));
+    box.appendChild(rk);
+    if (o.risks.length) bullets(o.risks);
+    if (o.openConcerns.length) {
+      var oc = el("ul");
+      o.openConcerns.forEach(function (c) { c.points.forEach(function (pt) { oc.appendChild(codeLine(c.path, (c.blocker ? "must fix before merge: " : "") + pt)); }); });
+      box.appendChild(oc);
+    }
+    if (o.resolved) box.appendChild(el("p", o.resolved + " review point" + (o.resolved === 1 ? " was" : "s were") + " already fixed by the agent.", "note"));
+    var ch = el("p"); ch.appendChild(el("strong", "How it was checked: "));
+    ch.appendChild(document.createTextNode(o.checks + (o.checked ? " " + o.checked : "")));
+    box.appendChild(ch);
+  })();
 
   // Test cases
   var attention = data.scenarios.filter(function (s) { return s.status !== "pass"; });
@@ -1284,6 +1399,45 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def overview_data(meta, notes, files, mapping):
+    """The plain-language opening page: what it does, key points, what it touches, other things to know."""
+    ov = notes.get("overview") or {}
+    modules = {}
+    for _, path, *_ in files:
+        if is_screenshot(path):
+            continue
+        modules[module_of(path)] = modules.get(module_of(path), 0) + 1
+    touched = [
+        {"label": label, "status": notes["security"][key]["status"], "note": (notes["security"][key].get("note") or "").strip()}
+        for key, label in SECURITY_CHECKS.items()
+        if notes["security"][key]["status"] != "untouched"
+    ]
+    untouched = [label for key, label in SECURITY_CHECKS.items() if notes["security"][key]["status"] == "untouched"]
+    entries = unique_entries(mapping)
+    tests = notes["tests"]
+    scenarios = tests.get("scenarios") or []
+    passed = sum(1 for sc in scenarios if sc["status"] == "pass")
+    if scenarios:
+        checks = f"{passed} of {len(scenarios)} test scenarios pass."
+    else:
+        checks = f"No test surface: {(tests.get('none') or '').strip()}"
+    return {
+        "description": meta["summary"].strip(),
+        "notIncluded": (ov.get("not_included") or "").strip(),
+        "keyPoints": [p.strip() for p in ov.get("key_points") or []],
+        "modules": [{"name": n, "files": c} for n, c in sorted(modules.items(), key=lambda kv: (-kv[1], kv[0]))],
+        "impact": meta.get("impact") or [],
+        "lookFirst": [{"path": path, "review": (e.get("review") or "").strip()} for path, e in entries if e.get("critical")],
+        "securityTouched": touched,
+        "securityUntouched": untouched,
+        "risks": [p.strip() for p in ov.get("risks") or []],
+        "openConcerns": [{"path": path, "points": [c.strip() for c in e["concerns"]], "blocker": bool(e.get("blocker"))} for path, e in entries if e.get("concerns")],
+        "resolved": sum(len(e.get("resolved") or []) for _, e in entries),
+        "checks": checks,
+        "checked": (ov.get("checked") or "").strip(),
+    }
+
+
 def write_page(meta, notes, files, mapping, page_path, xlsx_path):
     # Artifacts don't serve .xlsx files, so the workbook travels inside the page for its download button.
     seen = set()
@@ -1314,6 +1468,7 @@ def write_page(meta, notes, files, mapping, page_path, xlsx_path):
             }
         )
     data = {
+        "overview": overview_data(meta, notes, files, mapping),
         "meta": {
             "title": meta["title"],
             "xlsx": xlsx_path.name,

@@ -255,6 +255,12 @@ settle, an option that turned out better or worse than planned — is **taken by
    audit the requester can overrule any of them; an overruled decision is a normal changes-requested
    loop-back to the stage that owns it.
 
+**Approved designs are not decision material.** What the approved mockups and the UI/UX Design
+Audit's Final design show is built exactly; the agent never replaces a drawn component with a simpler
+one, drops a drawn element or restyles it on its own authority. If the code truly cannot produce it,
+that is a design deviation shown at the manual audit with a rendered comparison, not a quiet
+decision.
+
 Only a **hard blocker** (above) still stops the run. A material deviation from the approved
 designs is no longer a stop: it is a decision (steps 1–4), with the approved documents updated to
 match. The model for implementation is asked **at the stage 3 approval message**, together with the
