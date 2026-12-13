@@ -45,9 +45,13 @@ class RunRemindersUseCaseTest {
         permitted: Boolean = true,
         posted: MutableList<Reminder>,
     ) = RunRemindersUseCase(
-        controller = RemindersController(store, object : ReminderScheduler {
-            override fun setScheduled(scheduled: Boolean) = Unit
-        }),
+        controller =
+            RemindersController(
+                store,
+                object : ReminderScheduler {
+                    override fun setScheduled(scheduled: Boolean) = Unit
+                },
+            ),
         loadFacts = { facts },
         isPermitted = { permitted },
         post = { posted += it },

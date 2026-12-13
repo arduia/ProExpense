@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** REQ-PRD-2 C3–C5, C7, C10: the nudge, the same-person prompt and the event picker react to taps without in-between states. */
+/** REQ-PRD-2 C3–C5, C7, C10: nudge, same-person prompt and event picker react to taps with no in-between state. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 @Category(ComposeUiTests::class)
@@ -36,13 +36,16 @@ class FollowUpInteractionTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val people = listOf(HomePersonItem("aiko", "USD", "Aiko", "owes you \$45.00", true))
-    private val nudge = HomeLoanNudge("aiko", "USD", "Aiko hasn't paid back \$45.00 in 34 days", "Remind", "Remind Aiko")
+    private val nudge =
+        HomeLoanNudge("aiko", "USD", "Aiko hasn't paid back \$45.00 in 34 days", "Remind", "Remind Aiko")
 
     @Test
     fun nudgeBannerShowsAndRemindReportsThePerson() {
         var reminded: HomeLoanNudge? = null
         rule.setContent {
-            ProExpenseTheme { HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = nudge, onRemind = { reminded = it }) }
+            ProExpenseTheme {
+                HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = nudge, onRemind = { reminded = it })
+            }
         }
         rule.onNodeWithTag("home_people_nudge").assertExists()
         rule.onNodeWithTag("home_people_nudge_more").assertDoesNotExist()
@@ -54,7 +57,9 @@ class FollowUpInteractionTest {
     @Test
     fun noNudgeMeansNoBannerAndAMoreLineOnlyWhenOthersWait() {
         var current by mutableStateOf<HomeLoanNudge?>(null)
-        rule.setContent { ProExpenseTheme { HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = current) } }
+        rule.setContent {
+            ProExpenseTheme { HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = current) }
+        }
         rule.onAllNodesWithTag("home_people_nudge").assertCountEquals(0)
         current = nudge.copy(moreLine = "+1 more loan to follow up")
         rule.waitForIdle()
@@ -95,7 +100,9 @@ class FollowUpInteractionTest {
     fun eventPickerReportsNoneAndAnEventAndExplainsWhenThereAreNone() {
         val options = listOf(EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17"))
         var picked: String? = "unset"
-        rule.setContent { ProExpenseTheme { EventPickerSheet(true, options, "bali", onSelect = { picked = it }, onClose = {}) } }
+        rule.setContent {
+            ProExpenseTheme { EventPickerSheet(true, options, "bali", onSelect = { picked = it }, onClose = {}) }
+        }
         rule.onNodeWithTag("event_option_none").performClick()
         assertEquals(null, picked)
         rule.onNodeWithTag("event_option_bali").performClick()
@@ -135,8 +142,15 @@ class FollowUpInteractionTest {
     fun eventShareTextIsTheTitleThenOneLinePerPerson() {
         assertEquals(
             "Trip to Bali\nAiko owes you \$30.00\nSam: you owe \$12.50",
-            com.arduia.expense.ui.eventShareText("Trip to Bali", listOf("Aiko owes you \$30.00", "Sam: you owe \$12.50")),
+            com.arduia.expense.ui.eventShareText(
+                "Trip to Bali",
+                listOf("Aiko owes you \$30.00", "Sam: you owe \$12.50"),
+            ),
         )
-        assertEquals("Trip to Bali\n", com.arduia.expense.ui.eventShareText("Trip to Bali", emptyList()))
+        assertEquals(
+            "Trip to Bali\n",
+            com.arduia.expense.ui
+                .eventShareText("Trip to Bali", emptyList()),
+        )
     }
 }

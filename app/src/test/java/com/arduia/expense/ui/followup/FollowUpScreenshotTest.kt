@@ -24,14 +24,14 @@ import com.arduia.expense.feature.sharedcost.ui.EventPickerSheet
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.home.HomePeopleCard
 import com.arduia.expense.ui.more.MoreSettingRow
 import com.arduia.expense.ui.preview.HomeLoanNudge
 import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
-import com.arduia.expense.ui.design.ProAlertDialog
-import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -89,7 +89,8 @@ class FollowUpScreenshotTest {
     fun people_nudge_default_dark() = capture(darkTheme = true) { Card(nudge) }
 
     @Test
-    fun people_nudge_more_font200() = capture(fontScale = 2f) { Card(nudge.copy(moreLine = "+1 more loan to follow up")) }
+    fun people_nudge_more_font200() =
+        capture(fontScale = 2f) { Card(nudge.copy(moreLine = "+1 more loan to follow up")) }
 
     @Test
     fun people_nudge_none() = capture { Card(null) }
@@ -124,7 +125,14 @@ class FollowUpScreenshotTest {
         capture {
             SettleUpSheet(
                 visible = true,
-                settle = SettleUi("Aiko", "Open: \$45.00 across 2 items", "20.00", partRemainingLabel = "\$25.00", paidOnLabel = "Dec 10"),
+                settle =
+                    SettleUi(
+                        "Aiko",
+                        "Open: \$45.00 across 2 items",
+                        "20.00",
+                        partRemainingLabel = "\$25.00",
+                        paidOnLabel = "Dec 10",
+                    ),
                 onAmountChange = {},
                 onRecord = {},
                 onClose = {},
@@ -136,26 +144,47 @@ class FollowUpScreenshotTest {
         capture {
             SettleUpSheet(
                 visible = true,
-                settle = SettleUi("Aiko", "Open: \$45.00 across 2 items", "20.00", SettleProblem.InFuture, paidOnLabel = "Dec 30"),
+                settle =
+                    SettleUi(
+                        "Aiko",
+                        "Open: \$45.00 across 2 items",
+                        "20.00",
+                        SettleProblem.InFuture,
+                        paidOnLabel = "Dec 30",
+                    ),
                 onAmountChange = {},
                 onRecord = {},
                 onClose = {},
             )
         }
 
-    private val events = listOf(EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17"), EventOptionUi("ofc", "Office lunch", "Dec 1"))
+    private val events =
+        listOf(
+            EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17"),
+            EventOptionUi("ofc", "Office lunch", "Dec 1"),
+        )
 
     @Test
-    fun event_picker_selected() = capture { EventPickerSheet(true, events, selectedId = "bali", onSelect = {}, onClose = {}) }
+    fun event_picker_selected() =
+        capture { EventPickerSheet(true, events, selectedId = "bali", onSelect = {}, onClose = {}) }
 
     @Test
-    fun event_picker_empty_dark() = capture(darkTheme = true) { EventPickerSheet(true, emptyList(), selectedId = null, onSelect = {}, onClose = {}) }
+    fun event_picker_empty_dark() =
+        capture(darkTheme = true) {
+            EventPickerSheet(true, emptyList(), selectedId = null, onSelect = {}, onClose = {})
+        }
 
     @Test
     fun reminders_blocked_row() =
         capture {
             MoreSettingRow(
-                MoreSettingRowUi("remindersBlocked", ProIconGlyph.Bell, "Notifications are off for Pro Expense", "Open settings", MoreSettingKind.Nav),
+                MoreSettingRowUi(
+                    "remindersBlocked",
+                    ProIconGlyph.Bell,
+                    "Notifications are off for Pro Expense",
+                    "Open settings",
+                    MoreSettingKind.Nav,
+                ),
                 onClick = {},
                 onToggle = {},
             )
@@ -170,7 +199,11 @@ class FollowUpScreenshotTest {
                 iconTint = ProExpenseTheme.colors.warning,
                 iconBackground = ProExpenseTheme.colors.warningTint,
                 title = "Can't import this backup",
-                body = AnnotatedString("This backup is from a newer version of Pro Expense. Update the app to import it. Nothing was imported."),
+                body =
+                    AnnotatedString(
+                        "This backup is from a newer version of Pro Expense. Update the app to import it. " +
+                            "Nothing was imported.",
+                    ),
                 confirmLabel = "Choose another file",
                 onConfirm = {},
                 dismissLabel = "Close",

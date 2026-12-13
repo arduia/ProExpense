@@ -144,7 +144,13 @@ internal val previewNudge =
 @Composable
 private fun HomePeopleCardNudgePreview() {
     ProExpenseTheme {
-        HomePeopleCard(previewPeople, onPersonClick = {}, onSeeAll = {}, modifier = Modifier.padding(16.dp), nudge = previewNudge)
+        HomePeopleCard(
+            previewPeople,
+            onPersonClick = {},
+            onSeeAll = {},
+            modifier = Modifier.padding(16.dp),
+            nudge = previewNudge,
+        )
     }
 }
 

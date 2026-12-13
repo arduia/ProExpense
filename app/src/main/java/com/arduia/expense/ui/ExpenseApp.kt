@@ -36,6 +36,8 @@ import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.EventStatus
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanNudge
+import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordLink
@@ -52,9 +54,6 @@ import com.arduia.expense.domain.tagLabel
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
-import com.arduia.expense.domain.LoanNudge
-import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
-import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
@@ -81,6 +80,7 @@ import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
+import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -855,7 +855,10 @@ fun ExpenseApp(
                                                     val send =
                                                         Intent(Intent.ACTION_SEND)
                                                             .setType("text/plain")
-                                                            .putExtra(Intent.EXTRA_TEXT, eventShareText(heading, lines.map { it.first }))
+                                                            .putExtra(
+                                                                Intent.EXTRA_TEXT,
+                                                                eventShareText(heading, lines.map { it.first }),
+                                                            )
                                                     context.startActivity(
                                                         Intent
                                                             .createChooser(send, null)
@@ -1489,7 +1492,13 @@ private fun LoanNudgeResult.toHomeNudge(context: android.content.Context): HomeL
         when {
             dueAt == null -> {
                 val days = ((now - loan.atEpochMillis) / LoanNudge.DAY_MILLIS).toInt()
-                context.resources.getQuantityString(R.plurals.home_people_nudge_days, days, loan.personName, amount, days)
+                context.resources.getQuantityString(
+                    R.plurals.home_people_nudge_days,
+                    days,
+                    loan.personName,
+                    amount,
+                    days,
+                )
             }
             dueAt >= now - LoanNudge.DAY_MILLIS && dueAt < endOfLocalDay(now) && sameDay(dueAt, now) ->
                 context.getString(R.string.home_people_nudge_due_today, loan.personName, amount)
@@ -1502,7 +1511,9 @@ private fun LoanNudgeResult.toHomeNudge(context: android.content.Context): HomeL
         remindLabel = context.getString(R.string.home_people_nudge_remind),
         remindDescription = context.getString(R.string.home_people_nudge_remind_description, loan.personName, amount),
         moreLine =
-            others.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.home_people_nudge_more, it, it) },
+            others.takeIf { it > 0 }?.let {
+                context.resources.getQuantityString(R.plurals.home_people_nudge_more, it, it)
+            },
     )
 }
 
@@ -1512,7 +1523,8 @@ private fun sameDay(
 ): Boolean {
     val ca = Calendar.getInstance().apply { timeInMillis = a }
     val cb = Calendar.getInstance().apply { timeInMillis = b }
-    return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
+    return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) &&
+        ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
 }
 
 /** REQ-PRD-1 R13: a person as Home's People card shows them. */
