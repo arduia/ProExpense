@@ -448,7 +448,10 @@ private fun EditFriendDeletablePreview() =
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun EditFriendErrorsPreview() = ProExpenseTheme { FriendEditScreen(previewFriendErrors, FriendFormActions.None, {}) }
+private fun EditFriendErrorsPreview() =
+    ProExpenseTheme {
+        FriendEditScreen(previewFriendErrors, FriendFormActions.None, {})
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable

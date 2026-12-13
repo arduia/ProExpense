@@ -39,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-PRD-3 — Friends list with pictures, detail with Info card, New friend sheet, Edit friend and the picture picker. */
+/** REQ-PRD-3 — Friends list, detail, New friend sheet, Edit friend and the picture picker. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -94,20 +94,46 @@ class FriendsScreenshotTest {
     fun friends_list_pictures_font200() = capture(fontScale = 2f) { List() }
 
     @Test
-    fun friend_detail_info() = capture { PersonDetailScreen(previewPersonDetailInfo, onSettleUp = {}, onShare = {}, onBack = {}) }
+    fun friend_detail_info() =
+        capture {
+            PersonDetailScreen(
+                previewPersonDetailInfo,
+                onSettleUp = {},
+                onShare = {},
+                onBack = {},
+            )
+        }
 
     @Test
     fun friend_detail_info_dark() =
-        capture(darkTheme = true) { PersonDetailScreen(previewPersonDetailInfo, onSettleUp = {}, onShare = {}, onBack = {}) }
+        capture(darkTheme = true) {
+            PersonDetailScreen(
+                previewPersonDetailInfo,
+                onSettleUp = {},
+                onShare = {},
+                onBack = {},
+            )
+        }
 
     @Test
-    fun friend_detail_no_info() = capture { PersonDetailScreen(previewPersonDetail, onSettleUp = {}, onShare = {}, onBack = {}) }
+    fun friend_detail_no_info() =
+        capture {
+            PersonDetailScreen(
+                previewPersonDetail,
+                onSettleUp = {},
+                onShare = {},
+                onBack = {},
+            )
+        }
 
     @Test
     fun friend_new_sheet() = capture { Sheet { NewFriendContent(previewFriendFilled, FriendFormActions.None) } }
 
     @Test
-    fun friend_new_sheet_expanded_errors() = capture { Sheet { NewFriendContent(previewFriendErrors, FriendFormActions.None) } }
+    fun friend_new_sheet_expanded_errors() =
+        capture {
+            Sheet { NewFriendContent(previewFriendErrors, FriendFormActions.None) }
+        }
 
     @Test
     fun friend_edit_deletable() =
@@ -127,7 +153,16 @@ class FriendsScreenshotTest {
     fun friend_picture_picker() =
         capture {
             Sheet {
-                ProPicturePicker("K", 4, null, hasPicture = true, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {})
+                ProPicturePicker(
+                    "K",
+                    4,
+                    null,
+                    hasPicture = true,
+                    refused = false,
+                    onPickPhoto = {},
+                    onPickAvatar = {},
+                    onRemove = {},
+                )
             }
         }
 
@@ -135,7 +170,16 @@ class FriendsScreenshotTest {
     fun friend_picture_picker_refused_font200() =
         capture(fontScale = 2f) {
             Sheet {
-                ProPicturePicker("K", null, null, hasPicture = false, refused = true, onPickPhoto = {}, onPickAvatar = {}, onRemove = {})
+                ProPicturePicker(
+                    "K",
+                    null,
+                    null,
+                    hasPicture = false,
+                    refused = true,
+                    onPickPhoto = {},
+                    onPickAvatar = {},
+                    onRemove = {},
+                )
             }
         }
 
@@ -162,7 +206,10 @@ class FriendsScreenshotTest {
 
     @Test
     fun loan_person_suggestions() =
-        loanForm("Ai", DebtFriendFieldState(listOf(ai, FriendOption("f5", "Maiko", "M")), "Ai", null, false, {}, {}, {}))
+        loanForm(
+            "Ai",
+            DebtFriendFieldState(listOf(ai, FriendOption("f5", "Maiko", "M")), "Ai", null, false, {}, {}, {}),
+        )
 
     @Test
     fun loan_person_new_name() = loanForm("Mira", DebtFriendFieldState(emptyList(), "Mira", null, false, {}, {}, {}))

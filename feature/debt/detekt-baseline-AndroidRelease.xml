@@ -42,8 +42,8 @@
     <ID>FunctionNaming:DebtListScreen.kt$@Preview( name = "Debt — settled only", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DebtListSettledPreview()</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable fun FriendEditScreen( form: FriendFormUi, actions: FriendFormActions, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable fun FriendPictureSheet( visible: Boolean, initial: String, selectedAvatar: Int?, photo: ImageBitmap?, refused: Boolean, onPickPhoto: () -&gt; Unit, onPickAvatar: (Int) -&gt; Unit, onRemove: () -&gt; Unit, onClose: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FriendForm.kt$@Composable fun NewFriendContent( form: FriendFormUi, actions: FriendFormActions, )</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable fun NewFriendSheet( visible: Boolean, form: FriendFormUi, actions: FriendFormActions, onClose: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:FriendForm.kt$@Composable internal fun NewFriendContent( form: FriendFormUi, actions: FriendFormActions, )</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable private fun FriendFields( form: FriendFormUi, actions: FriendFormActions, showAllFields: Boolean, nameFocus: FocusRequester?, )</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable private fun FriendPictureSlot( form: FriendFormUi, size: ProAvatarSize, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FriendForm.kt$@Composable private fun FriendTextField( label: String, value: String, onChange: (String) -&gt; Unit, placeholder: String, error: String?, modifier: Modifier = Modifier, counterMax: Int? = null, keyboardType: KeyboardType = KeyboardType.Text, singleLine: Boolean = true, focus: FocusRequester? = null, tag: String = "", )</ID>
@@ -124,6 +124,8 @@
     <ID>MagicNumber:DebtFlow.kt$100.0</ID>
     <ID>MagicNumber:DebtListScreen.kt$0.5f</ID>
     <ID>MagicNumber:FriendForm.kt$4</ID>
+    <ID>MagicNumber:PeoplePreviewData.kt$17</ID>
+    <ID>MagicNumber:PeoplePreviewData.kt$9</ID>
     <ID>MatchingDeclarationName:DebtAddSheet.kt$DebtFriendFieldState</ID>
     <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$/** Decodes at reduced size, fixes the phone's rotation, centre-crops, scales to 512 px and saves a JPEG (REQ-PRD-3 R10). */</ID>
     <ID>MaxLineLength:AndroidPhotoProcessor.kt$AndroidPhotoProcessor$ExifInterface(ByteArrayInputStream(bytes)).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)</ID>
