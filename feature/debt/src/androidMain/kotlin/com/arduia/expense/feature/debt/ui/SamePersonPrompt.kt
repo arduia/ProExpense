@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,6 +23,8 @@ import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+
+private const val STACK_FONT_SCALE = 1.5f
 
 /**
  * Asks, under the Person field, whether a new name is a known person (REQ-PRD-2 R5). It never blocks
@@ -53,20 +56,26 @@ fun SamePersonPrompt(
                 style = typography.bodyMedium,
                 color = colors.onSurface,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+            val stacked = LocalDensity.current.fontScale >= STACK_FONT_SCALE
+            val buttons: @Composable (Modifier) -> Unit = { fill ->
                 ProButton(
                     text = stringResource(R.string.people_same_no),
                     onClick = { onAnswer(false) },
                     variant = ProButtonVariant.Secondary,
                     size = ProButtonSize.Md,
-                    modifier = Modifier.weight(1f).testTag("same_person_no"),
+                    modifier = fill.testTag("same_person_no"),
                 )
                 ProButton(
                     text = stringResource(R.string.people_same_yes),
                     onClick = { onAnswer(true) },
                     size = ProButtonSize.Md,
-                    modifier = Modifier.weight(1f).testTag("same_person_yes"),
+                    modifier = fill.testTag("same_person_yes"),
                 )
+            }
+            if (stacked) {
+                Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) { buttons(Modifier.fillMaxWidth()) }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) { buttons(Modifier.weight(1f)) }
             }
         } else {
             Text(

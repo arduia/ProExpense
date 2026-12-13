@@ -419,9 +419,14 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 - Reminders use no network; lock-screen text never shows names or amounts (R18, R21, R22).
 
-## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+## REQ-PRD-2 additions (built)
 
 ### Reminders blocked (R4)
 
 - When notifications are blocked at system level and the switch is turned on, it returns to off, the row subtitle reads "Notifications are off for Pro Expense" in the danger colour, and an **Open settings** `ProTextAction` row opens the app's notification settings. The row returns to normal on resume once notifications are allowed.
 - Images: `reminders-{off,on,blocked}-*.png`.
+
+### REQ-PRD-2 annotations
+
+1. **Notifications blocked row** — When Reminders was switched on and the system refused or blocked the permission → the switch stays off and a "Notifications are blocked" row with **Open settings** appears; it opens the app's own notification settings and disappears on return once the permission is granted (R4).
+2. **Newer backup dialog (Import)** — When a backup's `format.json` names a newer version → nothing is imported; the dialog offers **Choose another file** and **Close**. A `format.json` with no readable version is refused as unreadable; a backup without the file imports as version 1 (R1; `ExportImportZipRoundTripTest`).

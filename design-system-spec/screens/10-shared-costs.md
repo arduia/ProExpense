@@ -342,9 +342,15 @@ Navigation edges: back with the More sheet or a dialog open closes that first; t
 8. **Row text** — When a title is long or the amount is large → the title wraps to at most 2 lines then ellipsis, the meta line stays on one line, the amount never truncates up to 999,999,999.99 (REQ-SHC-1 R8).
 9. **Archived split from Journal or Home** — When opened from a Journal/Home row → Back returns to that origin, not to Archived; its title shows on that row even though the split is archived (R12, C12).
 
-## REQ-PRD-2 additions (draft — annotations follow in stage 4)
+## REQ-PRD-2 additions (built)
 
 ### New split — Event (R7)
 
 - An **Event** row (the Category picker row pattern, value "None" in the muted colour) opens a bottom sheet "Log to an event": a **None** row first, then open events (name, dates, spent), the chosen one marked with a check; empty state "No open events — Create an event in Events to group splits and see balances."
 - Images: `split-event-{none,selected,picker,picker-empty}-*.png`.
+
+### REQ-PRD-2 annotations
+
+1. **Event row** — When tapped → the Event picker sheet opens with None first, then active events newest first; the choice is kept in the draft across rotation and shown on the row; with no active event the sheet says "No open events" and offers only None (R7; `FollowUpInteractionTest`).
+2. **Edit** — When an existing split is edited → payer, settled people and event are kept (they were dropped before).
+3. **Stress** — The picker list scrolls; its rows keep two lines at 200% font.
