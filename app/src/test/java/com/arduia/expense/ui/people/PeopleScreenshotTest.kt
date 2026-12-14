@@ -105,12 +105,16 @@ class PeopleScreenshotTest {
 
     @Test
     fun personDetail_youOwe() {
-        capture { PersonDetailScreen(previewPersonDetailYouOwe, onSettleUp = {}, onBack = {}, onEdit = {}, onInfo = {}) }
+        capture {
+            PersonDetailScreen(previewPersonDetailYouOwe, onSettleUp = {}, onBack = {}, onEdit = {}, onInfo = {})
+        }
     }
 
     @Test
     fun personDetail_font200() =
-        capture(fontScale = 2f) { PersonDetailScreen(previewPersonDetail, onSettleUp = {}, onBack = {}, onEdit = {}, onInfo = {}) }
+        capture(fontScale = 2f) {
+            PersonDetailScreen(previewPersonDetail, onSettleUp = {}, onBack = {}, onEdit = {}, onInfo = {})
+        }
 
     @Test
     fun settle_full() = capture { SettleUpSheet(true, previewSettleFull, {}, {}, {}) }

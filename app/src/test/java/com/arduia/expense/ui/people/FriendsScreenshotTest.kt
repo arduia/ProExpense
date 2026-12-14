@@ -128,7 +128,10 @@ class FriendsScreenshotTest {
     fun friend_contact_info_dark() = capture(darkTheme = true) { Detail(previewPersonDetailInfo, infoOpen = true) }
 
     @Test
-    fun friend_contact_info_one() = capture { Detail(previewPersonDetailInfo.copy(email = null, note = null), infoOpen = true) }
+    fun friend_contact_info_one() =
+        capture {
+            Detail(previewPersonDetailInfo.copy(email = null, note = null), infoOpen = true)
+        }
 
     @Test
     fun friend_contact_info_empty() = capture { Detail(previewPersonDetail, infoOpen = true) }

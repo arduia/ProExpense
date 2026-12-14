@@ -208,7 +208,10 @@ fun ContactInfoContent(
         modifier = Modifier.testTag("friend-info-sheet").verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
             ProAvatar(
                 initial =
                     detail.initial.ifEmpty {
@@ -508,7 +511,10 @@ internal fun normalizeAmountInput(raw: String): String {
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun PersonDetailPreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {}) }
+private fun PersonDetailPreview() =
+    ProExpenseTheme {
+        PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {})
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
