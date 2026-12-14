@@ -369,3 +369,71 @@ Caller search (`grep personName|person_name|personKey|PersonKey|participants_jso
 | Keep record names | keep as fallback and for older formats |
 | `androidx.exifinterface` dependency | add (rotation of phone photos is otherwise wrong) |
 | If v2 ships before merge | add `1.sqm` at stage 5 and log it |
+
+---
+
+## Amendment 2 — Friend detail is money only; contact info behind an Info button
+
+*Light review: small UI change on top of the shipped Friends work; no data, contract or module change.*
+
+**What changes (REQ-PRD-3 R4, R12, R17–R21):**
+
+| Area | Change |
+|------|--------|
+| `PersonDetailScreen` (`feature:debt`) | Header trailing = **Edit**, **Info** (in that order). `onShare` becomes optional (`null` = no button). The Info card leaves the body. New params `onInfo: (() -> Unit)?`; Edit/Info are `null` (hidden) when there is no saved friend yet, as Edit is today. |
+| `ContactInfoSheet` (new, `feature:debt`, same file group) | `ProBottomSheetHost(visible)` showing avatar + name, the rows from today's `FriendInfoCard` (phone, email, note; tap = dial/mail, long-press = copy), the hint, and **Edit friend**; empty state with **Add contact info**. `FriendInfoCard` is refactored into the sheet's row list (no `ProCard` wrapper), not duplicated. |
+| `PeopleFeatureEntry` | `var infoOpen by rememberSaveable`; Info → `infoOpen = true`; Edit friend / Add contact info → `infoOpen = false; editing = true`. Share: the `shareText`/`ShareSummarySheet` code stays; `onShare` is no longer passed, so it is unreachable (R20). |
+| `ProIconGlyph` (`shared`) | New `Info` glyph + `ic_info.xml` (outlined circle, i). |
+| Strings (`feature:debt`, en/th/my) | New: `friends_info_cd`, `friends_info_title`, `friends_info_hint`, `friends_info_empty`, `friends_info_add`, `friends_info_edit`. Changed (wording rule): `friends_delete*` → "Delete info" family (see the audit's wording table). |
+| Tests/baselines | `FriendsScreenshotTest` detail states, new Contact info states, edit/delete states re-recorded; `FriendsInteractionTest` header order and avatar bounds; wording guard extended (no "delete friend", no "remove friend" in the Friends keys). |
+
+**Class relationships (changed only):**
+
+```mermaid
+classDiagram
+  class PeopleFeatureEntry { infoOpen: Boolean; editing: Boolean }
+  class PersonDetailScreen { onEdit?; onInfo?; onShare? }
+  class ContactInfoSheet { visible; phone; email; note; onPhone; onEmail; onCopy; onEdit }
+  PeopleFeatureEntry --> PersonDetailScreen : passes onEdit, onInfo (no onShare)
+  PeopleFeatureEntry --> ContactInfoSheet : infoOpen
+  ContactInfoSheet ..> ProBottomSheetHost : reuses
+```
+
+**Database schema:** no change. **Storage, sync, export:** no change.
+
+**Navigation stack:**
+
+| Screen | Entered from | On-screen back | System back | `BackHandler` |
+|--------|--------------|----------------|-------------|---------------|
+| Friend detail | Friends row | Friends | Friends | existing overlay handler |
+| Contact info sheet | Info | closes to detail | closes to detail | `ProBottomSheetHost` (`enabled = visible`), composed after the detail so it wins |
+| Edit friend | detail Edit, sheet Edit friend / Add contact info | detail | detail | existing edit handler; the sheet is closed first, so back never returns to a sheet |
+
+PIN lock: the detail, the sheet and the dialog live inside the existing Friends overlay, so the lock covers them.
+
+**Shared components:** header (`ProFlatHeader`, `ProHeaderIconButton` — reused, Edit and Info measure like the old Edit/Share pair), `ProBottomSheetHost` (reused), `ProAvatar` (reused, 44 dp `Row`), the contact rows (extracted once from `FriendInfoCard`; used only by the sheet). New: `Info` glyph.
+
+**State matrix (Friend detail + sheet):**
+
+| State | Condition |
+|-------|-----------|
+| Detail, items | `detailBalance != null` |
+| Detail, buttons hidden | `selectedFriend == null` (a name with records but no saved friend row yet) |
+| Contact info, values | `infoOpen && (phone ∨ email ∨ note)` |
+| Contact info, empty | `infoOpen && none set` — shown only after `selectedFriend` has loaded |
+
+| Transition | Before → after | Allowed while settling | Forbidden intermediate | Proof |
+|------------|----------------|------------------------|------------------------|-------|
+| Tap Info | detail → sheet | detail stays | "Nothing added yet" before the friend has loaded; Info card on the detail | `FriendsInteractionTest` (Info hidden while `selectedFriend == null`) + detail never contains phone/email/note |
+| Edit friend from the sheet | sheet → edit | sheet closes, then edit | sheet and edit both visible | state-record test on `infoOpen`/`editing` |
+| Back in Edit | edit → detail | — | sheet reopening | back-stack test |
+
+**Engineering trade-offs:** (1) sheet vs. popup menu — the app has no popup-menu component; a sheet reuses `ProBottomSheetHost` (chosen). (2) Remove the share code vs. hide it — hidden, as requested; the cost is a dormant code path to keep compiling (accepted). (3) Extract rows vs. copy — extract (one pattern, one place).
+
+**Impact analysis:** callers of `PersonDetailScreen` (entry, previews, `PeopleScreenshotTest`, `FriendsScreenshotTest`) — `onShare` default `null` keeps them compiling; baselines `people.PeopleScreenshotTest.personDetail_*` re-record (header loses Share, gains Info). `friends_delete*` keys are used only by the Edit screen and the wording guard. No other module depends on these.
+
+**Build plan:** domain/data none → `shared` Info glyph → `feature:debt` (sheet, header, entry, strings en/th/my) → tests and baselines → docs (US-PPL-5 scenario for contact info, spec 18-people.md).
+
+**Test plan:** `FriendsWordingTest` (keys, th/my parity, banned words), `FriendsInteractionTest` (header order Edit→Info, no Share, avatar bounds, sheet back, Edit-from-sheet), Roborazzi (detail ×2 themes, Contact info values/one row/empty ×2 themes, Edit deletable/has-records, delete dialog ×2 themes), `verifyAll`.
+
+**Risks:** contact info is one tap deeper (accepted, requested); Thai/Burmese wording unreviewed by a native speaker (flagged). **Open questions:** none beyond the stage 1 defaults.
