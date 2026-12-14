@@ -43,7 +43,7 @@ an edit action and the friend's info are added to them.
 | R1 | The area shall be named **Friends** ("Friend" for one) on the Home card, More row, list title, detail eyebrow, empty and search texts, counts, sheet titles, share summary, notifications and export file and column names; the line above the list title, "Money with people", becomes **Splits & loans**. No user-visible "People"/"Person" remains in any shipped language. |
 | R2 | A **friend** shall have: an id; a **name** (required, 1–30 characters after trimming); a **picture** — none (coloured initial, as today), avatar (one of 24 ids) or photo; and optional **phone** (up to 20 characters: digits, spaces, `+ - ( )`), **email** (up to 80 characters, must contain one `@` with text on both sides and a dot after it) and **note** (up to 200 characters). Two friends may not have the same name ignoring capitals and surrounding spaces. |
 | R3 | **Add friend** shall be offered as a `+` action in the Friends list header and opens the **New friend** sheet over the list: picture slot and name field (focused, keyboard up), a **+ Add phone, email or note** action that reveals those three fields in the sheet, and **Save friend**, enabled once the name is valid. Saving closes the sheet and the friend is in the list. A friend with no splits or loans is listed in the **Settled** tab with "No splits or loans yet". |
-| R4 | Friend detail shall keep its current layout and add: the friend's picture beside the name in the header and a **⋮ More** button beside Share. It shows money only — net balance, open and settled items, Settle up — and never the friend's phone, email or note (R17). *(Amended: the Info card and the header Edit button are replaced by R17–R19.)* |
+| R4 | Friend detail shall keep its current layout and add: the friend's picture beside the name in the header, an **Edit** button and an **Info** button (in that order, Edit first). It shows money only — net balance, open and settled items, Settle up — and never the friend's phone, email or note (R17). The share-summary action is no longer shown on this screen (R20). *(Amended: the Info card is replaced by R17–R19.)* |
 | R5 | **Edit friend** shall be a full-screen form (picture, name, phone, email, note, all visible), prefilled; saving updates the friend everywhere at once (list, detail, Home card, splits, loans, share summary). Renaming to a name another friend has is refused with "You already have a friend called <name>." |
 | R6 | **Delete friend** (in Edit) shall be allowed only when the friend has no splits, loans or settlements; otherwise it is not offered and Edit says "<name> has splits or loans, so they can't be deleted." Deleting asks once to confirm and removes the friend's photo file. |
 | R7 | The person field of **Record a loan** and each participant of **New split** shall link to a friend: as the user types, matching saved friends are listed with their picture (most recent first, up to 5); tapping one selects that friend. When the typed name matches no friend, the list ends with **Add "<name>" as a friend**, and saving the loan or split with that name creates the friend (name only) — no extra step, so logging stays as fast as today. |
@@ -56,9 +56,10 @@ an edit action and the friend's info are added to them.
 | R14 | Drive sync (REQ-SYNC-1) shall carry friends and their links, including phone, email, note and avatar choice; the **photo never leaves the phone** except in an export the user starts. On another device a friend with a photo shows the initial until a photo is chosen there. |
 | R15 | Friends' pictures, phone, email and note shall never appear in a notification, the widget, or while the app is locked (PRD-1 R10, R18, R24); the share summary contains the name only. Photo files are excluded from Android cloud backup and device transfer like the database, and deleted with the friend, with **Delete all data** and on uninstall. |
 | R16 | Every new control shall have a content description ("Photo of <name>", "Avatar <n> of 24", "Add friend", "Edit <name>", "Call <name>", "Email <name>"), a 48 dp target and work at 200% font; the picker grid and the form scroll. |
-| R17 | Friend detail shall not show phone, email or note. **⋮ More** opens an actions sheet with two rows: **Contact info** (subtitle: the phone and email, or "Nothing added yet") and **Edit friend**; Share keeps its own header button. |
-| R18 | **Contact info** opens a sheet with the friend's picture and name, then the phone, email and note that are set (a row only when set), the hint "Tap to call or email · hold to copy", and an **Edit friend** button. When nothing is set, the row opens Edit friend directly instead. |
-| R19 | Both sheets dismiss with back, scrim tap or swipe down to Friend detail; **Edit friend** closes the sheet and opens the Edit form, whose back returns to Friend detail. The sheets are not shown while the app is locked (R15). |
+| R17 | Friend detail shall not show phone, email or note. The header **Info** button (ⓘ) opens the **Contact info** sheet directly. |
+| R18 | The **Contact info** sheet shows the friend's picture and name, then the phone, email and note that are set (a row only when set), the hint "Tap to call or email · hold to copy", and an **Edit friend** button. When nothing is set it says "Nothing added yet" and offers **Add contact info**, which opens Edit friend. |
+| R19 | The sheet dismisses with back, scrim tap or swipe down to Friend detail; **Edit friend** / **Add contact info** close it and open the Edit form, whose back returns to Friend detail. The sheet is not shown while the app is locked (R15). |
+| R20 | The share-summary button is removed from Friend detail's header. The share-summary code and its sheet stay in the app, unreachable from the UI, so it can return later without rework. |
 
 ## Cases
 
@@ -81,11 +82,11 @@ an edit action and the friend's info are added to them.
 | C15 | Export ZIP, import on a fresh install | Friends, links, info and photos restored | R13 |
 | C16 | Import a backup from before this version | Friends created as in C1 | R9, R13 |
 | C17 | Drive sync to a second phone | Friends, info and avatars appear; photo friend shows initial | R14 |
-| C20 | Open Aiko's detail (phone, email, note set) | Header: picture, name, Share, ⋮; no Info card; first screen is balance and items | R4, R17 |
-| C21 | Tap ⋮ | Sheet with Contact info ("+66 81 234 5678 · aiko@mail.com") and Edit friend | R17 |
-| C22 | Tap Contact info, then the phone | Contact info sheet lists the three values; tapping the phone opens the dialer, no call, no permission | R12, R18 |
-| C23 | Open Ken's detail (no info), tap ⋮ | Contact info shows "Nothing added yet"; tapping it opens Edit friend | R17, R18 |
-| C24 | ⋮ → Edit friend → back | Edit closes, Friend detail shows again with the same balance | R19 |
+| C20 | Open Aiko's detail (phone, email, note set) | Header: picture, name, Edit, Info; no Share, no Info card; first screen is balance and items | R4, R17, R20 |
+| C21 | Tap Info | Contact info sheet opens with picture, name and the set values | R17, R18 |
+| C22 | In Contact info tap the phone | Dialer opens with the number; no call, no permission | R12, R18 |
+| C23 | Open Ken's detail (no info), tap Info | "Nothing added yet"; Add contact info opens Edit friend | R18 |
+| C24 | Info → Edit friend → back | Sheet and Edit close, Friend detail shows again with the same balance | R19 |
 | C18 | PIN on, app locked; a loan reminder fires | No name, picture or info in the notification | R15 |
 | C19 | 200% font, 360×640 | Form and picker scroll; Save reachable | R16 |
 
@@ -99,7 +100,7 @@ an edit action and the friend's info are added to them.
 
 - Unit tests: R2 validation (name, duplicates, phone, email, note), R5 rename, R6 delete rule, R7 suggestions and create-on-save, R8 same-person linking, R9 move (balances equal before/after, aliases applied, idempotent, failure rolls back), R10 crop/scale and refusals, R13–R14 round trips (export/import, old backup, sync merge without photos), R1 no "People"/"Person" left in en/th/my.
 - Storage: schema migration test from the current version; foreign links valid after the move.
-- Roborazzi per designed state, light and dark: Friends list (pictures, `+`), Friend detail (money only), More sheet (with and without info), Contact info sheet, Add friend (empty, filled, errors), Edit friend (with Delete, without Delete), picture picker, person-field suggestions, split participant rows.
+- Roborazzi per designed state, light and dark: Friends list (pictures, `+`), Friend detail (money only), Contact info sheet (with and without info), Add friend (empty, filled, errors), Edit friend (with Delete, without Delete), picture picker, person-field suggestions, split participant rows.
 - State matrix (UI): Add/Edit (idle → saving → saved; forbidden: list without the new friend after Save returns), person field (typing → suggestions; forbidden: "Add as a friend" row flashing before suggestions load), list after the move (forbidden: empty state before friends load); each transition tested with its intermediate states.
 - `compose-product-auditor` planning and post-implementation passes; canvas render-and-compare; `verifyIosCompat`; `verifyAll`.
 - Device check: system photo picker with a large photo, dialer and mail hand-off, no permission prompt.
@@ -116,7 +117,7 @@ an edit action and the friend's info are added to them.
 |------------|--------|
 | List and detail keep their current design; only picture, `+`, Edit and Info are added | requester, stage 1 review |
 | "Friends" / "Splits & loans" | requester, stage 1 review |
-| Contact info is hidden behind ⋮ More; the detail is for money (amendment 2) | requester, follow-up request after PR #210 |
+| Contact info is behind the header Info button; the detail is for money (amendment 2) | requester, follow-up request after PR #210 |
 | Contact info = phone, email, note (the fields people expect from a contact, nothing more) | requester ("similar as contact"); philosophy: simplicity |
 | Typing a new name and saving still creates the friend in one step | `docs/project_philosophy.md` belief 2 (speed at log time) |
 | No phone-contacts import; dialer/mail hand-off needs no permission | AGENTS.md product constraints; Android intents `ACTION_DIAL`, `ACTION_SENDTO` (confirmed at stage 3) |
