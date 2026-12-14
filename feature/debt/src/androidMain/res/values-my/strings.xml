@@ -123,10 +123,10 @@
     <string name="debt_same_separate">%1$s နှင့် သီးခြားထားသည်</string>
     <!-- Friends (REQ-PRD-3) -->
     <string name="friends_add_cd">သူငယ်ချင်း ထည့်ရန်</string>
-    <string name="friends_edit_cd">သူငယ်ချင်း ပြင်ရန်</string>
+    <string name="friends_edit_cd">အချက်အလက် ပြင်ရန်</string>
     <string name="friends_no_records">ခွဲဝေမှု သို့မဟုတ် ချေးငွေ မရှိသေးပါ</string>
     <string name="friends_new_title">သူငယ်ချင်းအသစ်</string>
-    <string name="friends_edit_title">သူငယ်ချင်း ပြင်ရန်</string>
+    <string name="friends_edit_title">အချက်အလက် ပြင်ရန်</string>
     <string name="friends_name_label">အမည်</string>
     <string name="friends_name_hint">သူငယ်ချင်း အမည်</string>
     <string name="friends_phone_label">ဖုန်း</string>
@@ -141,12 +141,12 @@
     <string name="friends_picture_cd">%1$s ၏ ပုံ ပြောင်းရန်</string>
     <string name="friends_picture_new_cd">ပုံ ရွေးရန်</string>
     <string name="friends_picture_title">ပုံ</string>
-    <string name="friends_delete">သူငယ်ချင်း ဖျက်ရန်</string>
-    <string name="friends_delete_blocked">%1$s တွင် ခွဲဝေမှု သို့မဟုတ် ချေးငွေ ရှိသဖြင့် ဖျက်၍ မရပါ။</string>
-    <string name="friends_delete_title">%1$s ကို ဖျက်မလား</string>
-    <string name="friends_delete_body">%1$s နှင့် ပုံကို ဖယ်ရှားမည်။ ပြန်ယူ၍ မရပါ။</string>
-    <string name="friends_delete_confirm">ဖျက်ရန်</string>
-    <string name="friends_delete_cancel">မလုပ်တော့ပါ</string>
+    <string name="friends_delete">အချက်အလက် ဖျက်ရန်</string>
+    <string name="friends_delete_blocked">%1$s နှင့် ခွဲဝေမှု သို့မဟုတ် ချေးငွေ ရှိနေသရွေ့ အချက်အလက်များ ကျန်ရှိမည်</string>
+    <string name="friends_delete_title">%1$s ၏ အချက်အလက်ကို ဖျက်မလား</string>
+    <string name="friends_delete_body">ဤဖုန်းတွင် သိမ်းထားသော အမည်၊ ပုံနှင့် ဆက်သွယ်ရန် အချက်အလက်များကို ဖယ်ရှားမည်။ ပြန်ယူ၍ မရပါ။</string>
+    <string name="friends_delete_confirm">အချက်အလက် ဖျက်ရန်</string>
+    <string name="friends_delete_cancel">ထားမည်</string>
     <string name="friends_error_name_empty">အမည် ထည့်ပါ။</string>
     <string name="friends_error_name_long">စာလုံး ၃၀ နှင့်အောက် သုံးပါ။</string>
     <string name="friends_error_name_taken">%1$s အမည်ဖြင့် သူငယ်ချင်း ရှိပြီးသားပါ။</string>
@@ -157,4 +157,10 @@
     <string name="friends_added_view">ကြည့်ရန်</string>
     <string name="friends_copied">ကူးပြီး</string>
     <string name="friends_info_phone_cd">%1$s ကို ခေါ်ရန်</string>
+    <string name="friends_info_cd">ဆက်သွယ်ရန် အချက်အလက်</string>
+    <string name="friends_info_title">ဆက်သွယ်ရန် အချက်အလက်</string>
+    <string name="friends_info_hint">ခေါ်ရန် သို့မဟုတ် အီးမေးလ်ပို့ရန် နှိပ်ပါ · ကူးရန် ဖိထားပါ</string>
+    <string name="friends_info_empty">မထည့်ရသေးပါ။ ဖုန်း၊ အီးမေးလ် သို့မဟုတ် မှတ်စုကို ဤနေရာတွင် သိမ်းနိုင်ပါသည်</string>
+    <string name="friends_info_add">ဆက်သွယ်ရန် အချက်အလက် ထည့်ရန်</string>
+    <string name="friends_info_edit">အချက်အလက် ပြင်ရန်</string>
 </resources>

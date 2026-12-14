@@ -9,16 +9,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
+import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.DebtAddSheetContent
 import com.arduia.expense.feature.debt.ui.DebtFriendFieldState
+import com.arduia.expense.feature.debt.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
 import com.arduia.expense.feature.debt.ui.people.FriendFormActions
 import com.arduia.expense.feature.debt.ui.people.NewFriendContent
 import com.arduia.expense.feature.debt.ui.people.PeopleScreen
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
+import com.arduia.expense.feature.debt.ui.people.PersonDetailUi
 import com.arduia.expense.feature.debt.ui.people.previewFriendErrors
 import com.arduia.expense.feature.debt.ui.people.previewFriendFilled
 import com.arduia.expense.feature.debt.ui.people.previewPeopleListPictures
@@ -28,6 +33,9 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtAddLent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.FriendOption
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProPicturePicker
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -93,37 +101,72 @@ class FriendsScreenshotTest {
     @Test
     fun friends_list_pictures_font200() = capture(fontScale = 2f) { List() }
 
+    @Composable
+    private fun Detail(
+        detail: PersonDetailUi,
+        infoOpen: Boolean = false,
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            PersonDetailScreen(detail, onSettleUp = {}, onBack = {}, onEdit = {}, onInfo = {})
+            ContactInfoSheet(infoOpen, detail, onPhone = {}, onEmail = {}, onCopy = {}, onEdit = {}, onClose = {})
+        }
+    }
+
     @Test
-    fun friend_detail_info() =
+    fun friend_detail() = capture { Detail(previewPersonDetailInfo) }
+
+    @Test
+    fun friend_detail_dark() = capture(darkTheme = true) { Detail(previewPersonDetailInfo) }
+
+    @Test
+    fun friend_detail_font200() = capture(fontScale = 2f) { Detail(previewPersonDetailInfo) }
+
+    @Test
+    fun friend_contact_info() = capture { Detail(previewPersonDetailInfo, infoOpen = true) }
+
+    @Test
+    fun friend_contact_info_dark() = capture(darkTheme = true) { Detail(previewPersonDetailInfo, infoOpen = true) }
+
+    @Test
+    fun friend_contact_info_one() = capture { Detail(previewPersonDetailInfo.copy(email = null, note = null), infoOpen = true) }
+
+    @Test
+    fun friend_contact_info_empty() = capture { Detail(previewPersonDetail, infoOpen = true) }
+
+    @Test
+    fun friend_contact_info_empty_dark() = capture(darkTheme = true) { Detail(previewPersonDetail, infoOpen = true) }
+
+    @Test
+    fun friend_contact_info_font200() = capture(fontScale = 2f) { Detail(previewPersonDetailInfo, infoOpen = true) }
+
+    @Composable
+    private fun DeleteInfoDialog() =
+        ProAlertDialog(
+            visible = true,
+            icon = ProIconGlyph.Trash,
+            iconTint = ProExpenseTheme.colors.danger,
+            iconBackground = ProExpenseTheme.colors.dangerSoft,
+            title = stringResource(R.string.friends_delete_title, "Ken"),
+            body = AnnotatedString(stringResource(R.string.friends_delete_body, "Ken")),
+            confirmLabel = stringResource(R.string.friends_delete_confirm),
+            onConfirm = {},
+            dismissLabel = stringResource(R.string.friends_delete_cancel),
+            onDismiss = {},
+            confirmVariant = ProButtonVariant.Danger,
+        )
+
+    @Test
+    fun friend_delete_info_confirm() =
         capture {
-            PersonDetailScreen(
-                previewPersonDetailInfo,
-                onSettleUp = {},
-                onShare = {},
-                onBack = {},
-            )
+            FriendEditScreen(previewFriendFilled.copy(canDelete = true), FriendFormActions.None, onBack = {})
+            DeleteInfoDialog()
         }
 
     @Test
-    fun friend_detail_info_dark() =
+    fun friend_delete_info_confirm_dark() =
         capture(darkTheme = true) {
-            PersonDetailScreen(
-                previewPersonDetailInfo,
-                onSettleUp = {},
-                onShare = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun friend_detail_no_info() =
-        capture {
-            PersonDetailScreen(
-                previewPersonDetail,
-                onSettleUp = {},
-                onShare = {},
-                onBack = {},
-            )
+            FriendEditScreen(previewFriendFilled.copy(canDelete = true), FriendFormActions.None, onBack = {})
+            DeleteInfoDialog()
         }
 
     @Test

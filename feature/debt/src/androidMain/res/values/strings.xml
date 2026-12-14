@@ -157,10 +157,10 @@
     <string name="debt_same_separate">Kept separate from %1$s</string>
     <!-- Friends (REQ-PRD-3) -->
     <string name="friends_add_cd">Add friend</string>
-    <string name="friends_edit_cd">Edit friend</string>
+    <string name="friends_edit_cd">Edit info</string>
     <string name="friends_no_records">No splits or loans yet</string>
     <string name="friends_new_title">New friend</string>
-    <string name="friends_edit_title">Edit friend</string>
+    <string name="friends_edit_title">Edit info</string>
     <string name="friends_name_label">NAME</string>
     <string name="friends_name_hint">Friend name</string>
     <string name="friends_phone_label">PHONE</string>
@@ -175,12 +175,12 @@
     <string name="friends_picture_cd">Change picture for %1$s</string>
     <string name="friends_picture_new_cd">Choose a picture</string>
     <string name="friends_picture_title">Picture</string>
-    <string name="friends_delete">Delete friend</string>
-    <string name="friends_delete_blocked">%1$s has splits or loans, so they can\'t be deleted.</string>
-    <string name="friends_delete_title">Delete %1$s?</string>
-    <string name="friends_delete_body">This removes %1$s and their picture. It can\'t be undone.</string>
-    <string name="friends_delete_confirm">Delete</string>
-    <string name="friends_delete_cancel">Cancel</string>
+    <string name="friends_delete">Delete info</string>
+    <string name="friends_delete_blocked">Info stays while %1$s has splits or loans.</string>
+    <string name="friends_delete_title">Delete %1$s\'s info?</string>
+    <string name="friends_delete_body">This removes the saved name, picture and contact info from this phone. It can\'t be undone.</string>
+    <string name="friends_delete_confirm">Delete info</string>
+    <string name="friends_delete_cancel">Keep</string>
     <string name="friends_error_name_empty">Enter a name.</string>
     <string name="friends_error_name_long">Use 30 characters or fewer.</string>
     <string name="friends_error_name_taken">You already have a friend called %1$s.</string>
@@ -191,4 +191,10 @@
     <string name="friends_added_view">View</string>
     <string name="friends_copied">Copied</string>
     <string name="friends_info_phone_cd">Call %1$s</string>
+    <string name="friends_info_cd">Contact info</string>
+    <string name="friends_info_title">Contact info</string>
+    <string name="friends_info_hint">Tap to call or email · hold to copy</string>
+    <string name="friends_info_empty">Nothing added yet. Add a phone, email or note to keep it here.</string>
+    <string name="friends_info_add">Add contact info</string>
+    <string name="friends_info_edit">Edit info</string>
 </resources>

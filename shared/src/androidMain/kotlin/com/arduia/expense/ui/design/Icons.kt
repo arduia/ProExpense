@@ -79,6 +79,7 @@ enum class ProIconGlyph(
     Moon(R.drawable.ic_moon),
     HalfCircle(R.drawable.ic_half_circle),
     Phone(R.drawable.ic_phone),
+    Info(R.drawable.ic_info),
     Mail(R.drawable.ic_mail),
 }
 

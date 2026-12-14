@@ -49,6 +49,7 @@ import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.RecordSettlementUseCase
 import com.arduia.expense.feature.debt.SettleOutcome
 import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.debt.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
 import com.arduia.expense.feature.debt.ui.people.FriendFormActions
 import com.arduia.expense.feature.debt.ui.people.FriendFormUi
@@ -121,6 +122,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         var addSession by rememberSaveable { mutableStateOf(0) }
         var addOpen by rememberSaveable { mutableStateOf(false) }
         var editing by rememberSaveable { mutableStateOf(false) }
+        var infoOpen by rememberSaveable { mutableStateOf(false) }
         var pickerFor by rememberSaveable { mutableStateOf(PICKER_NONE) }
         var deleteAsk by rememberSaveable { mutableStateOf(false) }
         var highlightKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -203,22 +205,39 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         }
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
+            val detailUi = sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend)
+            val onPhone: (String) -> Unit = { number ->
+                startSafely(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number))))
+            }
+            val onEmail: (String) -> Unit = { address ->
+                startSafely(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(address))))
+            }
+            val onCopy: (String) -> Unit = { text ->
+                copyToClipboard(context, text)
+                toast = context.getString(R.string.friends_copied) to null
+            }
             PersonDetailScreen(
-                detail = sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend),
+                detail = detailUi,
                 onEdit = if (selectedFriend != null) ({ editing = true }) else null,
-                onPhone = { number -> startSafely(context, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(number)))) },
-                onEmail = { address -> startSafely(context, Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(address)))) },
-                onCopy = { text ->
-                    copyToClipboard(context, text)
-                    toast = context.getString(R.string.friends_copied) to null
-                },
+                onInfo = if (selectedFriend != null) ({ infoOpen = true }) else null,
                 onSettleUp = {
                     paidOnMillis = null
                     settleRaw = plainAmount(sheetBalance.net.amount.valueInCents)
                 },
-                onShare = { shareText = buildSummaryText(context, sheetBalance, symbol) },
                 onBack = { if (startedOnDetail) onDismiss() else selected = null },
                 modifier = modifier,
+            )
+            ContactInfoSheet(
+                visible = infoOpen && selectedFriend != null && !editing,
+                detail = detailUi,
+                onPhone = onPhone,
+                onEmail = onEmail,
+                onCopy = onCopy,
+                onEdit = {
+                    infoOpen = false
+                    editing = true
+                },
+                onClose = { infoOpen = false },
             )
             val raw = settleRaw
             val settleUi = raw?.let { settleUi(context, sheetBalance, it, symbol, paidOnMillis) }

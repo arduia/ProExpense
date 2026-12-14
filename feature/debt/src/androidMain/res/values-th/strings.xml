@@ -123,10 +123,10 @@
     <string name="debt_same_separate">แยกจาก %1$s</string>
     <!-- Friends (REQ-PRD-3) -->
     <string name="friends_add_cd">เพิ่มเพื่อน</string>
-    <string name="friends_edit_cd">แก้ไขเพื่อน</string>
+    <string name="friends_edit_cd">แก้ไขข้อมูล</string>
     <string name="friends_no_records">ยังไม่มีการหารบิลหรือเงินยืม</string>
     <string name="friends_new_title">เพื่อนใหม่</string>
-    <string name="friends_edit_title">แก้ไขเพื่อน</string>
+    <string name="friends_edit_title">แก้ไขข้อมูล</string>
     <string name="friends_name_label">ชื่อ</string>
     <string name="friends_name_hint">ชื่อเพื่อน</string>
     <string name="friends_phone_label">โทรศัพท์</string>
@@ -141,12 +141,12 @@
     <string name="friends_picture_cd">เปลี่ยนรูปของ %1$s</string>
     <string name="friends_picture_new_cd">เลือกรูป</string>
     <string name="friends_picture_title">รูป</string>
-    <string name="friends_delete">ลบเพื่อน</string>
-    <string name="friends_delete_blocked">%1$s มีการหารบิลหรือเงินยืม จึงลบไม่ได้</string>
-    <string name="friends_delete_title">ลบ %1$s หรือไม่</string>
-    <string name="friends_delete_body">การลบจะลบ %1$s และรูป ไม่สามารถย้อนกลับได้</string>
-    <string name="friends_delete_confirm">ลบ</string>
-    <string name="friends_delete_cancel">ยกเลิก</string>
+    <string name="friends_delete">ลบข้อมูล</string>
+    <string name="friends_delete_blocked">ข้อมูลของ %1$s จะยังอยู่ เพราะมีการหารบิลหรือเงินยืม</string>
+    <string name="friends_delete_title">ลบข้อมูลของ %1$s หรือไม่</string>
+    <string name="friends_delete_body">ชื่อ รูป และข้อมูลติดต่อที่บันทึกไว้ในเครื่องนี้จะถูกลบ ย้อนกลับไม่ได้</string>
+    <string name="friends_delete_confirm">ลบข้อมูล</string>
+    <string name="friends_delete_cancel">เก็บไว้</string>
     <string name="friends_error_name_empty">กรอกชื่อ</string>
     <string name="friends_error_name_long">ใช้ไม่เกิน 30 ตัวอักษร</string>
     <string name="friends_error_name_taken">คุณมีเพื่อนชื่อ %1$s อยู่แล้ว</string>
@@ -157,4 +157,10 @@
     <string name="friends_added_view">ดู</string>
     <string name="friends_copied">คัดลอกแล้ว</string>
     <string name="friends_info_phone_cd">โทรหา %1$s</string>
+    <string name="friends_info_cd">ข้อมูลติดต่อ</string>
+    <string name="friends_info_title">ข้อมูลติดต่อ</string>
+    <string name="friends_info_hint">แตะเพื่อโทรหรืออีเมล · กดค้างเพื่อคัดลอก</string>
+    <string name="friends_info_empty">ยังไม่มีข้อมูล เพิ่มเบอร์โทร อีเมล หรือโน้ตไว้ที่นี่ได้</string>
+    <string name="friends_info_add">เพิ่มข้อมูลติดต่อ</string>
+    <string name="friends_info_edit">แก้ไขข้อมูล</string>
 </resources>

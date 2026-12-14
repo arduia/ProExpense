@@ -52,4 +52,39 @@ class FriendsWordingTest {
             assertTrue("sync item$locale: $sync", !word.containsMatchIn(sync))
         }
     }
+
+    // REQ-PRD-3 R6, R21: removing saved details never reads as deleting a person.
+    @Test
+    fun removalWordingNeverDeletesAFriend() {
+        val banned =
+            mapOf(
+                "" to Regex("(delete|remove)\\s+(a\\s+|the\\s+)?friend", RegexOption.IGNORE_CASE),
+                "-th" to Regex("ลบเพื่อน"),
+                "-my" to Regex("သူငယ်ချင်း\\s*ဖျက်"),
+            )
+        banned.forEach { (locale, pattern) ->
+            val offenders =
+                values("feature/debt", locale)
+                    .filterKeys { it.startsWith("friends_") }
+                    .filterValues { pattern.containsMatchIn(it) }
+            assertTrue("values$locale: $offenders", offenders.isEmpty())
+        }
+    }
+
+    @Test
+    fun contactInfoStringsExistInEveryLanguage() {
+        val keys =
+            listOf(
+                "friends_info_cd",
+                "friends_info_title",
+                "friends_info_hint",
+                "friends_info_empty",
+                "friends_info_add",
+                "friends_info_edit",
+            )
+        listOf("", "-th", "-my").forEach { locale ->
+            val have = values("feature/debt", locale)
+            keys.forEach { assertTrue("values$locale missing $it", have[it].orEmpty().isNotBlank()) }
+        }
+    }
 }

@@ -54,13 +54,11 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 fun PersonDetailScreen(
     detail: PersonDetailUi,
     onSettleUp: () -> Unit,
-    onShare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
-    onPhone: (String) -> Unit = {},
-    onEmail: (String) -> Unit = {},
-    onCopy: (String) -> Unit = {},
+    onInfo: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -87,11 +85,21 @@ fun PersonDetailScreen(
                             modifier = Modifier.testTag("friend-edit"),
                         )
                     }
-                    ProHeaderIconButton(
-                        glyph = ProIconGlyph.Share,
-                        contentDescription = stringResource(R.string.people_share_cd),
-                        onClick = onShare,
-                    )
+                    if (onInfo != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Info,
+                            contentDescription = stringResource(R.string.friends_info_cd),
+                            onClick = onInfo,
+                            modifier = Modifier.testTag("friend-info"),
+                        )
+                    }
+                    if (onShare != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Share,
+                            contentDescription = stringResource(R.string.people_share_cd),
+                            onClick = onShare,
+                        )
+                    }
                 }
             },
             titleLeading = {
@@ -141,9 +149,6 @@ fun PersonDetailScreen(
                     Text(detail.netCaption, style = typography.body, color = colors.onSurfaceMuted)
                 }
             }
-            if (detail.phone != null || detail.email != null || detail.note != null) {
-                FriendInfoCard(detail.phone, detail.email, detail.note, onPhone, onEmail, onCopy)
-            }
             if (detail.openItems.isNotEmpty()) {
                 ProSectionHeader(label = stringResource(R.string.people_section_open).uppercase())
                 ItemGroup(detail.openItems, settled = false)
@@ -167,51 +172,105 @@ fun PersonDetailScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun FriendInfoCard(
-    phone: String?,
-    email: String?,
-    note: String?,
+fun ContactInfoSheet(
+    visible: Boolean,
+    detail: PersonDetailUi,
     onPhone: (String) -> Unit,
     onEmail: (String) -> Unit,
     onCopy: (String) -> Unit,
+    onEdit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    ProBottomSheetHost(visible = visible, title = stringResource(R.string.friends_info_title), onClose = onClose) {
+        ContactInfoContent(detail, onPhone, onEmail, onCopy, onEdit)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactInfoContent(
+    detail: PersonDetailUi,
+    onPhone: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onCopy: (String) -> Unit,
+    onEdit: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    ProCard(padding = 0.dp, modifier = Modifier.testTag("friend-info-card")) {
-        Column {
-            val rows =
-                listOfNotNull(
-                    phone?.let { Triple(ProIconGlyph.Phone, it, { onPhone(it) }) },
-                    email?.let { Triple(ProIconGlyph.Mail, it, { onEmail(it) }) },
-                    note?.let { Triple(ProIconGlyph.Note, it, null) },
-                )
-            rows.forEachIndexed { index, (glyph, value, action) ->
-                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .then(
-                                if (action != null) {
-                                    Modifier.combinedClickable(onClick = action, onLongClick = { onCopy(value) })
-                                } else {
-                                    Modifier
-                                },
-                            ).padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-                ) {
-                    ProIcon(glyph, null, tint = colors.primary, size = 20.dp)
-                    Text(
-                        value,
-                        style = typography.body,
-                        color = if (action != null) colors.primaryText else colors.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
+    val rows =
+        listOfNotNull(
+            detail.phone?.let { Triple(ProIconGlyph.Phone, it, { onPhone(it) }) },
+            detail.email?.let { Triple(ProIconGlyph.Mail, it, { onEmail(it) }) },
+            detail.note?.let { Triple(ProIconGlyph.Note, it, null) },
+        )
+    Column(
+        modifier = Modifier.testTag("friend-info-sheet").verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+            ProAvatar(
+                initial =
+                    detail.initial.ifEmpty {
+                        detail.name
+                            .trim()
+                            .firstOrNull()
+                            ?.uppercase()
+                            .orEmpty()
+                    },
+                size = ProAvatarSize.Row,
+                avatarIndex = detail.avatarIndex,
+                photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
+            )
+            Text(detail.name, style = typography.bodyMedium, color = colors.onSurface)
+        }
+        if (rows.isEmpty()) {
+            Text(stringResource(R.string.friends_info_empty), style = typography.body, color = colors.onSurfaceMuted)
+            ProButton(
+                text = stringResource(R.string.friends_info_add),
+                onClick = onEdit,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.testTag("friend-info-edit"),
+            )
+        } else {
+            Column {
+                rows.forEachIndexed { index, (glyph, value, action) ->
+                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .then(
+                                    if (action != null) {
+                                        Modifier.combinedClickable(onClick = action, onLongClick = { onCopy(value) })
+                                    } else {
+                                        Modifier
+                                    },
+                                ).padding(vertical = dimens.space12),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                    ) {
+                        ProIcon(glyph, null, tint = colors.primary, size = 20.dp)
+                        Text(
+                            value,
+                            style = typography.body,
+                            color = if (action != null) colors.primaryText else colors.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
+            Text(stringResource(R.string.friends_info_hint), style = typography.caption, color = colors.onSurfaceMuted)
+            ProButton(
+                text = stringResource(R.string.friends_info_edit),
+                onClick = onEdit,
+                variant = ProButtonVariant.Secondary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.testTag("friend-info-edit"),
+            )
         }
     }
 }
@@ -449,11 +508,26 @@ internal fun normalizeAmountInput(raw: String): String {
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun PersonDetailPreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetail, {}, {}, {}) }
+private fun PersonDetailPreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {}) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun PersonDetailYouOwePreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetailYouOwe, {}, {}, {}) }
+private fun PersonDetailYouOwePreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetailYouOwe, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoPreview() = SheetOverDetail { ContactInfoContent(previewPersonDetailInfo, {}, {}, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoOneValuePreview() =
+    SheetOverDetail {
+        ContactInfoContent(previewPersonDetailInfo.copy(email = null, note = null), {}, {}, {}, {})
+    }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoEmptyPreview() = SheetOverDetail { ContactInfoContent(previewPersonDetail, {}, {}, {}, {}) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
@@ -471,7 +545,7 @@ private fun SettleTooMuchPreview() = SheetOverDetail { SettleUpContent(previewSe
 private fun SheetOverDetail(content: @Composable () -> Unit) {
     ProExpenseTheme {
         Box {
-            PersonDetailScreen(previewPersonDetail, {}, {}, {})
+            PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {})
             Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim))
             Column(
                 Modifier
