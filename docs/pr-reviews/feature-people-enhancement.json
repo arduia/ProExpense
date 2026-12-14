@@ -1,446 +1,489 @@
 {
- "title": "Friends: contact-like friends with photo or avatar, linked to loans and splits",
- "summary": "The People area becomes Friends. A friend is now a real record with a name, a photo or one of 20 avatars, and optional phone, email and note, like a phone contact. Friends are created from a quick New friend sheet or a full Edit friend form, picked while logging a loan or a split, shown with their picture on Home, the list and the detail screen, and carried in backup, import and Drive sync (photos stay on the device and in the encrypted database). The list and detail layouts are unchanged.",
- "security": {
-  "pin-lock": {
-   "status": "untouched"
+  "title": "Friends: contact-like friends with photo or avatar, linked to loans and splits",
+  "summary": "The People area becomes Friends. A friend is now a real record with a name, a photo or one of 20 avatars, and optional phone, email and note, like a phone contact. Friends are created from a quick New friend sheet or a full Edit friend form, picked while logging a loan or a split, shown with their picture on Home, the list and the detail screen, and carried in backup, import and Drive sync (photos stay on the device and in the encrypted database). The list and detail layouts are unchanged.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export/import now carry friends.csv and friend_photos.csv; still a local file the user chooses to share."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "friend and friend_photo tables live in the encrypted local database; deleting a friend removes its photo."
+    },
+    "network": {
+      "status": "ok",
+      "note": "Drive sync (opt-in) now carries friend details but never photos; no new network calls."
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "Photos come from the system photo picker; no storage or contacts permission added."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Friend names, phones and emails are not logged."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "Adds androidx.exifinterface 1.3.7 (AndroidX) for photo rotation."
+    }
   },
-  "data-export": {
-   "status": "ok",
-   "note": "Export/import now carry friends.csv and friend_photos.csv; still a local file the user chooses to share."
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-PPL-5",
+        "title": "Friends — contact-like friend records",
+        "source": "docs/user_stories/people/US-PPL-5.md",
+        "change": "added"
+      },
+      {
+        "id": "REQ-PRD-3",
+        "title": "Friends requirement",
+        "source": "docs/product_requirements/product/REQ-PRD-3.md",
+        "change": "added"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-PPL-5 / Scenario 1",
+        "scenario": "Add a friend",
+        "verifies": "Name is required; a friend saves with or without picture and details.",
+        "tests": [
+          "FriendRulesTest",
+          "FriendFormControllerTest",
+          "FriendsScreenshotTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 2",
+        "scenario": "Names are checked",
+        "verifies": "Empty, too long and duplicate names are refused with a message.",
+        "tests": [
+          "FriendRulesTest",
+          "FriendFormControllerTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 3",
+        "scenario": "Rename follows everywhere",
+        "verifies": "A rename updates loans, splits and settlements together.",
+        "tests": [
+          "SqlDelightFriendRepositoryTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 4",
+        "scenario": "Delete only when unused",
+        "verifies": "A friend with records cannot be deleted; an unused one can.",
+        "tests": [
+          "SqlDelightFriendRepositoryTest",
+          "FriendFormControllerTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 5",
+        "scenario": "Pictures",
+        "verifies": "Photos are resized and capped; an avatar or photo can be picked and removed.",
+        "tests": [
+          "PhotoSizingTest",
+          "FriendFormControllerTest",
+          "FriendsInteractionTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 6",
+        "scenario": "Pick a friend while logging",
+        "verifies": "Typing suggests friends, recent first; picking fills the loan or split.",
+        "tests": [
+          "FriendMatcherTest",
+          "PeopleUseCasesTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 7",
+        "scenario": "Existing names become friends",
+        "verifies": "On first run old names become friends without duplicates.",
+        "tests": [
+          "SqlDelightFriendRepositoryTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 8",
+        "scenario": "Backup and sync",
+        "verifies": "Friends round-trip through export, import and sync; photos stay out of sync.",
+        "tests": [
+          "FriendSyncAndExportTest",
+          "SyncEngineTest",
+          "ExportImportZipRoundTripTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      },
+      {
+        "id": "REQ-PRD-3 / R8",
+        "scenario": "Same-person prompt links names",
+        "verifies": "Not built: the old same-person prompt and name-pair answers are kept (D4).",
+        "tests": [],
+        "status": "gap",
+        "requirement": "REQ-PRD-3"
+      },
+      {
+        "id": "US-PPL-5 / Scenario 9",
+        "scenario": "Contact info lives behind Info",
+        "verifies": "Detail shows money only with Edit then Info and no Share; Info opens the sheet with values or an Add contact info prompt.",
+        "tests": [
+          "FriendDetailInfoTest",
+          "FriendsWordingTest",
+          "FriendsScreenshotTest"
+        ],
+        "status": "pass",
+        "requirement": "US-PPL-5"
+      }
+    ]
   },
-  "storage": {
-   "status": "ok",
-   "note": "friend and friend_photo tables live in the encrypted local database; deleting a friend removes its photo."
+  "files": {
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/FriendPhotoSource.kt": {
+      "critical": true,
+      "review": "Decodes photos off the main thread with no cache (D7)."
+    },
+    "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/NoFriendsRepository.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/debt/DebtAddSheetScrollableTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/friends/FriendsWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsOverlayPreloadTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/FriendRepository.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Friend.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FriendMatcher.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FriendRules.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PhotoSizing.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/FriendMatcherTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/FriendRulesTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PhotoSizingTest.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/FriendCsv.kt": {
+      "critical": true,
+      "review": "CSV format of friends and photos: quoting, base64, header compatibility.",
+      "concerns": [
+        "Photos are base64 text in friend_photos.csv instead of JPEG files in the ZIP (D3), which grows the export."
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepository.kt": {
+      "critical": true,
+      "review": "Rename rewrites debt, settlement and split names in one transaction; delete is blocked while records exist; linkAll skips the first split seat.",
+      "concerns": [
+        "Records still link by name key, not a friend id (D2): two friends cannot share a name and a rename touches three tables."
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "Export adds friends.csv and friend_photos.csv; import upserts by name key then links records.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "Exports now include friend contact details and photos (base64); the file is as sensitive as before but larger."
+        }
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "Friends are synced by id with a name-key conflict rekey; confirm photos never leave the device.",
+      "security": [
+        {
+          "severity": "medium",
+          "point": "Friend name, phone, email and note now travel in the Drive sync file (photos do not)."
+        }
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {
+      "critical": true,
+      "review": "New friends.csv spec keyed on id."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Friend.sq": {
+      "critical": true,
+      "review": "New friend and friend_photo tables, triggers and tombstone. Check the migration path, UNIQUE name_key and that photos sit only in the encrypted database."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
+    "design-system-spec/screens/18-people.md": {},
+    "docs/product_requirements/product/REQ-PRD-3.md": {},
+    "docs/product_requirements/product/index.md": {},
+    "docs/technical_designs/product/TD-PRD-3.md": {},
+    "docs/technical_designs/product/index.md": {},
+    "docs/user_stories/people/US-PPL-5.md": {},
+    "docs/user_stories/people/user-stories.md": {},
+    "feature/debt/build.gradle.kts": {
+      "critical": true,
+      "review": "New androidx.exifinterface dependency (D6)."
+    },
+    "feature/debt/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/debt/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/debt/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/debt/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/DebtFeatureEntry.kt": {
+      "critical": true,
+      "review": "Loan save now ensures a friend exists before create/update."
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/photo/AndroidPhotoProcessor.kt": {
+      "critical": true,
+      "review": "Photo decode, EXIF rotation, square crop and JPEG size cap on picked images.",
+      "security": [
+        {
+          "severity": "low",
+          "point": "Reads a user-picked image through the system picker; no storage permission requested."
+        }
+      ]
+    },
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtAddSheet.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/FriendForm.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeoplePreviewData.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleScreen.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {
+      "critical": true,
+      "review": "Header trailing actions (Edit, Info; Share optional and not passed) and ContactInfoSheet; contact values now only show in the sheet.",
+      "concerns": [
+        "Sheet row height 56dp is an inline value with no token yet (Low)."
+      ]
+    },
+    "feature/debt/src/androidMain/res/values-my/strings.xml": {},
+    "feature/debt/src/androidMain/res/values-th/strings.xml": {},
+    "feature/debt/src/androidMain/res/values/strings.xml": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/FriendFormController.kt": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/PeopleUseCases.kt": {},
+    "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/di/DebtModule.kt": {},
+    "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/FriendFormControllerTest.kt": {},
+    "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/PeopleUseCasesTest.kt": {},
+    "feature/importexport/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/importexport/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ImportZipReader.kt": {
+      "critical": true,
+      "review": "Export format version 2→3: older apps must refuse the newer file cleanly."
+    },
+    "feature/importexport/src/androidUnitTest/kotlin/com/arduia/expense/feature/importexport/ExportImportZipRoundTripTest.kt": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {
+      "critical": true,
+      "review": "Split save links participants as friends; skips the user seat and Person N placeholders (D9)."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsEditPersonSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sync/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
+      "critical": true,
+      "review": "Sync format version 2→3: an older app sees \"newer version\" instead of corrupting data."
+    },
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
+    "gradle/libs.versions.toml": {
+      "critical": true,
+      "review": "Adds androidx.exifinterface 1.3.7."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
+      "concerns": [
+        "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {
+      "critical": true,
+      "review": "New shared avatar used on Home, list, detail, forms and pickers; sizes must stay equal per role."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "critical": true,
+      "review": "Shared header gains a titleLeading slot used by every screen with ProFlatHeader."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendField.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendPicker.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+    "shared/src/androidMain/res/drawable/ic_mail.xml": {},
+    "shared/src/androidMain/res/drawable/ic_phone.xml": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check the new wording rule (belief 8 / User-facing wording) is something every agent should follow; it adds a planning and test duty to all UI-string changes.",
+      "impact": [
+        "Applies to every agent (Claude Code, Cursor) and every future string or translation."
+      ]
+    },
+    "docs/project_philosophy.md": {
+      "critical": true,
+      "review": "Check the new wording rule (belief 8 / User-facing wording) is something every agent should follow; it adds a planning and test duty to all UI-string changes.",
+      "impact": [
+        "Applies to every agent (Claude Code, Cursor) and every future string or translation."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/people/FriendDetailInfoTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+    "shared/src/androidMain/res/drawable/ic_info.xml": {}
   },
-  "network": {
-   "status": "ok",
-   "note": "Drive sync (opt-in) now carries friend details but never photos; no new network calls."
-  },
-  "permissions": {
-   "status": "ok",
-   "note": "Photos come from the system photo picker; no storage or contacts permission added."
-  },
-  "secrets-config": {
-   "status": "untouched"
-  },
-  "personal-data-logs": {
-   "status": "ok",
-   "note": "Friend names, phones and emails are not logged."
-  },
-  "dependencies": {
-   "status": "ok",
-   "note": "Adds androidx.exifinterface 1.3.7 (AndroidX) for photo rotation."
-  }
- },
- "tests": {
-  "requirements": [
-   {
-    "id": "US-PPL-5",
-    "title": "Friends — contact-like friend records",
-    "source": "docs/user_stories/people/US-PPL-5.md",
-    "change": "added"
-   },
-   {
-    "id": "REQ-PRD-3",
-    "title": "Friends requirement",
-    "source": "docs/product_requirements/product/REQ-PRD-3.md",
-    "change": "added"
-   }
+  "impact": [
+    "Export and Drive sync file formats move to version 3; older app versions will refuse the newer file.",
+    "Loans, splits and settlements still link to a friend by name; renaming a friend rewrites those records in one step.",
+    "Strings in en/th/my and the Home title now say Friends; the sync row lists friends."
   ],
-  "scenarios": [
-   {
-    "id": "US-PPL-5 / Scenario 1",
-    "scenario": "Add a friend",
-    "verifies": "Name is required; a friend saves with or without picture and details.",
-    "tests": [
-     "FriendRulesTest",
-     "FriendFormControllerTest",
-     "FriendsScreenshotTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 2",
-    "scenario": "Names are checked",
-    "verifies": "Empty, too long and duplicate names are refused with a message.",
-    "tests": [
-     "FriendRulesTest",
-     "FriendFormControllerTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 3",
-    "scenario": "Rename follows everywhere",
-    "verifies": "A rename updates loans, splits and settlements together.",
-    "tests": [
-     "SqlDelightFriendRepositoryTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 4",
-    "scenario": "Delete only when unused",
-    "verifies": "A friend with records cannot be deleted; an unused one can.",
-    "tests": [
-     "SqlDelightFriendRepositoryTest",
-     "FriendFormControllerTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 5",
-    "scenario": "Pictures",
-    "verifies": "Photos are resized and capped; an avatar or photo can be picked and removed.",
-    "tests": [
-     "PhotoSizingTest",
-     "FriendFormControllerTest",
-     "FriendsInteractionTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 6",
-    "scenario": "Pick a friend while logging",
-    "verifies": "Typing suggests friends, recent first; picking fills the loan or split.",
-    "tests": [
-     "FriendMatcherTest",
-     "PeopleUseCasesTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 7",
-    "scenario": "Existing names become friends",
-    "verifies": "On first run old names become friends without duplicates.",
-    "tests": [
-     "SqlDelightFriendRepositoryTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "US-PPL-5 / Scenario 8",
-    "scenario": "Backup and sync",
-    "verifies": "Friends round-trip through export, import and sync; photos stay out of sync.",
-    "tests": [
-     "FriendSyncAndExportTest",
-     "SyncEngineTest",
-     "ExportImportZipRoundTripTest"
-    ],
-    "status": "pass",
-    "requirement": "US-PPL-5"
-   },
-   {
-    "id": "REQ-PRD-3 / R8",
-    "scenario": "Same-person prompt links names",
-    "verifies": "Not built: the old same-person prompt and name-pair answers are kept (D4).",
-    "tests": [],
-    "status": "gap",
-    "requirement": "REQ-PRD-3"
-   }
-  ]
- },
- "files": {
-  "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/FriendPhotoSource.kt": {
-   "critical": true,
-   "review": "Decodes photos off the main thread with no cache (D7)."
-  },
-  "app/src/main/java/com/arduia/expense/ui/MainActivity.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
-  "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
-  "app/src/main/res/values-cn/strings.xml": {},
-  "app/src/main/res/values-de/strings.xml": {},
-  "app/src/main/res/values-my/strings.xml": {},
-  "app/src/main/res/values-ru/strings.xml": {},
-  "app/src/main/res/values-th/strings.xml": {},
-  "app/src/main/res/values/strings.xml": {},
-  "app/src/test/java/com/arduia/expense/testing/NoFriendsRepository.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/debt/DebtAddSheetScrollableTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/friends/FriendsWordingTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
-  "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsOverlayPreloadTest.kt": {},
-  "core/data/src/commonMain/kotlin/com/arduia/expense/data/FriendRepository.kt": {},
-  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Friend.kt": {},
-  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FriendMatcher.kt": {},
-  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/FriendRules.kt": {},
-  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PhotoSizing.kt": {},
-  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/FriendMatcherTest.kt": {},
-  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/FriendRulesTest.kt": {},
-  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PhotoSizingTest.kt": {},
-  "core/storage/detekt-baseline-MetadataCommonMain.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "core/storage/detekt-baseline-MetadataMain.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
-  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepositoryTest.kt": {},
-  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/FriendCsv.kt": {
-   "critical": true,
-   "review": "CSV format of friends and photos: quoting, base64, header compatibility.",
-   "concerns": [
-    "Photos are base64 text in friend_photos.csv instead of JPEG files in the ZIP (D3), which grows the export."
-   ]
-  },
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepository.kt": {
-   "critical": true,
-   "review": "Rename rewrites debt, settlement and split names in one transaction; delete is blocked while records exist; linkAll skips the first split seat.",
-   "concerns": [
-    "Records still link by name key, not a friend id (D2): two friends cannot share a name and a rename touches three tables."
-   ]
-  },
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
-   "critical": true,
-   "review": "Export adds friends.csv and friend_photos.csv; import upserts by name key then links records.",
-   "security": [
-    {
-     "severity": "medium",
-     "point": "Exports now include friend contact details and photos (base64); the file is as sensitive as before but larger."
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friends_list*.png": {
+      "description": "Friends list now shows each friend with their photo or avatar; light, dark and 200% font.",
+      "screen": "Friends list"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_detail*.png": {
+      "description": "Friend detail is money-only: picture in the header with Edit then Info buttons; no contact card, no Share.",
+      "screen": "Friend detail"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet*.png": {
+      "description": "New friend quick-add sheet with picture slot, name and optional details, plus its error state.",
+      "screen": "New friend"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_edit*.png": {
+      "description": "Edit info form; Delete info is offered only when the friend has no splits or loans.",
+      "screen": "Edit friend"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_picture_picker*.png": {
+      "description": "Picture picker with photo, 20 avatars and remove; shows the refused-photo message.",
+      "screen": "Friend picture"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.loan_person*.png": {
+      "description": "Loan form Friend field suggests friends, offers add-new and shows the picked friend.",
+      "screen": "Record a loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.*.png": {
+      "description": "Friends list and detail restyled with avatars and the Friends wording; layout unchanged.",
+      "screen": "Friends (existing states)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_add.png": {
+      "description": "Loan form label is Friend and the field uses the friend picker.",
+      "screen": "Record a loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.*.png": {
+      "description": "Loan prompts and Home nudge use the Friends wording and avatars.",
+      "screen": "Loan follow-up"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.*.png": {
+      "description": "More hub sync and notification rows with the Friends wording in the sync subtitle.",
+      "screen": "More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_contact_info*.png": {
+      "description": "Contact info sheet opened by Info: phone, email, note, Edit info; empty state offers Add contact info.",
+      "screen": "Contact info"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_delete_info_confirm*.png": {
+      "description": "Delete info confirm says what is removed (name, picture, contact info) and offers Keep.",
+      "screen": "Delete info"
     }
-   ]
-  },
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
-   "critical": true,
-   "review": "Friends are synced by id with a name-key conflict rekey; confirm photos never leave the device.",
-   "security": [
-    {
-     "severity": "medium",
-     "point": "Friend name, phone, email and note now travel in the Drive sync file (photos do not)."
-    }
-   ]
-  },
-  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {
-   "critical": true,
-   "review": "New friends.csv spec keyed on id."
-  },
-  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Debt.sq": {},
-  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Friend.sq": {
-   "critical": true,
-   "review": "New friend and friend_photo tables, triggers and tombstone. Check the migration path, UNIQUE name_key and that photos sit only in the encrypted database."
-  },
-  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {},
-  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/SharedCost.sq": {},
-  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
-  "design-system-spec/screens/18-people.md": {},
-  "docs/product_requirements/product/REQ-PRD-3.md": {},
-  "docs/product_requirements/product/index.md": {},
-  "docs/technical_designs/product/TD-PRD-3.md": {},
-  "docs/technical_designs/product/index.md": {},
-  "docs/user_stories/people/US-PPL-5.md": {},
-  "docs/user_stories/people/user-stories.md": {},
-  "feature/debt/build.gradle.kts": {
-   "critical": true,
-   "review": "New androidx.exifinterface dependency (D6)."
-  },
-  "feature/debt/detekt-baseline-AndroidDebug.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/debt/detekt-baseline-AndroidRelease.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/debt/detekt-baseline-MetadataCommonMain.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/debt/detekt-baseline-MetadataMain.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/DebtFeatureEntry.kt": {
-   "critical": true,
-   "review": "Loan save now ensures a friend exists before create/update."
-  },
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/photo/AndroidPhotoProcessor.kt": {
-   "critical": true,
-   "review": "Photo decode, EXIF rotation, square crop and JPEG size cap on picked images.",
-   "security": [
-    {
-     "severity": "low",
-     "point": "Reads a user-picked image through the system picker; no storage permission requested."
-    }
-   ]
-  },
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtAddSheet.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/FriendForm.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeoplePreviewData.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleScreen.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
-  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
-  "feature/debt/src/androidMain/res/values-my/strings.xml": {},
-  "feature/debt/src/androidMain/res/values-th/strings.xml": {},
-  "feature/debt/src/androidMain/res/values/strings.xml": {},
-  "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/FriendFormController.kt": {},
-  "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/PeopleUseCases.kt": {},
-  "feature/debt/src/commonMain/kotlin/com/arduia/expense/feature/debt/di/DebtModule.kt": {},
-  "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/FriendFormControllerTest.kt": {},
-  "feature/debt/src/commonTest/kotlin/com/arduia/expense/feature/debt/PeopleUseCasesTest.kt": {},
-  "feature/importexport/detekt-baseline-AndroidDebug.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/importexport/detekt-baseline-AndroidRelease.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ImportZipReader.kt": {
-   "critical": true,
-   "review": "Export format version 2→3: older apps must refuse the newer file cleanly."
-  },
-  "feature/importexport/src/androidUnitTest/kotlin/com/arduia/expense/feature/importexport/ExportImportZipRoundTripTest.kt": {},
-  "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {
-   "critical": true,
-   "review": "Split save links participants as friends; skips the user seat and Person N placeholders (D9)."
-  },
-  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsEditPersonSheet.kt": {},
-  "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
-  "feature/sync/src/androidMain/res/values/strings.xml": {},
-  "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
-   "critical": true,
-   "review": "Sync format version 2→3: an older app sees \"newer version\" instead of corrupting data."
-  },
-  "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
-  "gradle/libs.versions.toml": {
-   "critical": true,
-   "review": "Adds androidx.exifinterface 1.3.7."
-  },
-  "shared/detekt-baseline-AndroidDebug.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "shared/detekt-baseline-AndroidRelease.xml": {
-   "critical": true,
-   "review": "Baseline regenerated for new code (D10) instead of fixing each finding.",
-   "concerns": [
-    "New findings were baselined, not fixed (D10): long Composable functions and parameter lists."
-   ]
-  },
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {
-   "critical": true,
-   "review": "New shared avatar used on Home, list, detail, forms and pickers; sizes must stay equal per role."
-  },
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
-   "critical": true,
-   "review": "Shared header gains a titleLeading slot used by every screen with ProFlatHeader."
-  },
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendField.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendPicker.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
-  "shared/src/androidMain/res/drawable/ic_mail.xml": {},
-  "shared/src/androidMain/res/drawable/ic_phone.xml": {},
-  "shared/src/androidMain/res/values-my/strings.xml": {},
-  "shared/src/androidMain/res/values-th/strings.xml": {},
-  "shared/src/androidMain/res/values/strings.xml": {},
-  "app/src/test/screenshots/*.png": {}
- },
- "impact": [
-  "Export and Drive sync file formats move to version 3; older app versions will refuse the newer file.",
-  "Loans, splits and settlements still link to a friend by name; renaming a friend rewrites those records in one step.",
-  "Strings in en/th/my and the Home title now say Friends; the sync row lists friends."
- ],
- "screens": {
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friends_list*.png": {
-   "description": "Friends list now shows each friend with their photo or avatar; light, dark and 200% font.",
-   "screen": "Friends list"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_detail*.png": {
-   "description": "Friend detail with the picture beside the name and an Info card with phone, email and note.",
-   "screen": "Friend detail"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_new_sheet*.png": {
-   "description": "New friend quick-add sheet with picture slot, name and optional details, plus its error state.",
-   "screen": "New friend"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_edit*.png": {
-   "description": "Full Edit friend form; delete is offered only when the friend has no records.",
-   "screen": "Edit friend"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_picture_picker*.png": {
-   "description": "Picture picker with photo, 20 avatars and remove; shows the refused-photo message.",
-   "screen": "Friend picture"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.loan_person*.png": {
-   "description": "Loan form Friend field suggests friends, offers add-new and shows the picked friend.",
-   "screen": "Record a loan"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.*.png": {
-   "description": "Friends list and detail restyled with avatars and the Friends wording; layout unchanged.",
-   "screen": "Friends (existing states)"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.debt.DebtScreenshotTest.debt_add.png": {
-   "description": "Loan form label is Friend and the field uses the friend picker.",
-   "screen": "Record a loan"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.followup.*.png": {
-   "description": "Loan prompts and Home nudge use the Friends wording and avatars.",
-   "screen": "Loan follow-up"
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.more.*.png": {
-   "description": "More hub sync and notification rows with the Friends wording in the sync subtitle.",
-   "screen": "More"
   }
- }
 }
