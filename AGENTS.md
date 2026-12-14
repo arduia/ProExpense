@@ -1055,6 +1055,24 @@ Rules:
 - **Exceptions (inline values OK):** illustration/scene coordinates, one-off animation math, or
   layout that has no semantic token yet — flag for tokenization when touching that area.
 
+### User-facing wording (mandatory)
+
+Every new or changed string — label, button, dialog, hint, notification — and every translation is
+judged by what it means to the person reading it (`docs/project_philosophy.md`, belief 8), not by
+what the code does.
+
+- **Think of the person first.** Destructive actions on people, money or history say what is removed
+  and what is kept, in calm words ("Delete info", not "Delete friend"; never imply a person is being
+  deleted, dropped or "removed from your life").
+- **Plan it:** the requirement (stage 1) and the design (stage 2) list each new or changed string with
+  what it should mean to the user; the audit documents show the wording table (English → th → my) for
+  review.
+- **Translate meaning, not words:** `values-th` / `values-my` keep the same warmth and calm as the
+  English; never harsher, colder or more final. Native-speaker review is flagged in the close-out
+  when none was done.
+- **Guard it:** a wording test (like `FriendsWordingTest`) keeps banned terms out of the keys the
+  change touches.
+
 ### Data Layer
 
 - Domain models in `core:domain`; amounts stored as integer ×100
