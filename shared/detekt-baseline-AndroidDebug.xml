@@ -2,9 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:AvatarIllustration.kt$private fun DrawScope.drawPerson(look: AvatarLook)</ID>
     <ID>CyclomaticComplexMethod:Buttons.kt$@Composable fun ProButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:SwipeActionsRow.kt$@Composable fun ProSwipeActionsRow( key: Any, group: ProSwipeGroupState, modifier: Modifier = Modifier, startActions: List&lt;ProSwipeAction&gt; = emptyList(), endActions: List&lt;ProSwipeAction&gt; = emptyList(), content: @Composable () -&gt; Unit, )</ID>
+    <ID>ForEachOnRange:AvatarIllustration.kt$(0 until AvatarIllustrationCount).chunked(6)</ID>
     <ID>ForEachOnRange:FriendPicker.kt$(0 until FRIEND_AVATAR_TILES).chunked(AVATAR_COLUMNS)</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Composable fun AddHintChip(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:AddHintChip.kt$@Preview(showBackground = true) @Composable private fun AddHintChipPreview()</ID>
@@ -24,6 +26,8 @@
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatarBadge(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatarEditSlot( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.Slot, busy: Boolean = false, avatar: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProProvideFriendPhotos( loader: FriendPhotoLoader, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AvatarIllustration.kt$@Composable internal fun AvatarIllustration( index: Int, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AvatarIllustration.kt$@Preview(widthDp = 360, heightDp = 260) @Composable private fun AvatarIllustrationGalleryPreview()</ID>
     <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, sheetContent: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Composable fun ProButtonRow( modifier: Modifier = Modifier, spacing: Dp = ProExpenseTheme.dimensions.space8, content: @Composable () -&gt; Unit, )</ID>
@@ -264,6 +268,7 @@
     <ID>FunctionNaming:WeekStepperHeader.kt$@Preview(name = "Week stepper — centred label", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProWeekStepperHeaderPreview()</ID>
     <ID>LongMethod:AlertDialog.kt$@Composable fun ProAlertDialog( visible: Boolean, icon: ProIconGlyph, iconTint: Color, iconBackground: Color, title: String, body: AnnotatedString, confirmLabel: String, onConfirm: () -&gt; Unit, dismissLabel: String, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, confirmVariant: ProButtonVariant = ProButtonVariant.Primary, )</ID>
     <ID>LongMethod:AmountDisplay.kt$@Composable fun AmountDisplay( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, )</ID>
+    <ID>LongMethod:AvatarIllustration.kt$private fun DrawScope.drawPerson(look: AvatarLook)</ID>
     <ID>LongMethod:BottomSheet.kt$@Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongMethod:Buttons.kt$@Composable fun ProButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:CategoryPicker.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CategoryPicker( defaultCategories: List&lt;Pair&lt;String, String&gt;&gt;, customCategories: List&lt;Pair&lt;String, String&gt;&gt;, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, showCustomSection: Boolean = true, onMoreClick: (() -&gt; Unit)? = null, showAddChip: Boolean = false, onAddClick: () -&gt; Unit = {}, // Non-null caps that section to a fixed row count with horizontal swipe-to-see-more instead // of wrapping onto as many lines as needed — used by screens that must keep a fixed-height // control (e.g. a keypad) pinned below the picker. Null preserves the original wrap behavior. defaultSectionRows: Int? = null, customSectionRows: Int? = null, // Horizontal inset applied to section titles and chip rows. Leave 0 (default) when the caller // already wraps this picker in its own horizontal screen padding. Set to the screen's margin // when the caller instead renders this picker full-bleed, so a swipeable carousel row (see // defaultSectionRows/customSectionRows) can scroll all the way to the true screen edge instead // of being clipped at the margin — the inset is reproduced as inner spacing so the at-rest // layout still lines up with the rest of the screen. carouselEdgeInset: Dp = 0.dp, )</ID>
@@ -335,14 +340,113 @@
     <ID>MagicNumber:AmountDisplay.kt$0.8f</ID>
     <ID>MagicNumber:AmountDisplay.kt$3f</ID>
     <ID>MagicNumber:AmountDisplay.kt$4f</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF00838F</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF0277BD</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF2E7D32</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF3949AB</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF5D4037</ID>
-    <ID>MagicNumber:Avatar.kt$0xFF6A1B9A</ID>
-    <ID>MagicNumber:Avatar.kt$0xFFC2185B</ID>
-    <ID>MagicNumber:Avatar.kt$0xFFEF6C00</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0x22000000</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0x44E57373</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF00838F</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF0277BD</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF1F1F1F</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF2B1B12</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF37474F</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF3949AB</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF3E2723</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF5A3825</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF5C3A21</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF5D4037</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF6A1B9A</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF8D5524</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFF9E9E9E</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFB2EBF2</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFB3E5FC</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFB5651D</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFC2185B</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFC5CAE9</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFC68642</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFC8E6C9</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFD7CCC8</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFE0AC69</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFE1BEE7</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFE6C27A</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFEF6C00</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFF1C27D</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFF8BBD0</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFF8D5B8</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFFFE0B2</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$0xFFFFE0D0</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$1.6f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$1.8f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$10</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$100f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$10f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$11</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$12</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$13</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$130f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$14</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$14f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$15</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$16</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$16f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$17</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$18</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$180f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$19</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$19f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$2.2f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$20</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$20f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$21</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$22</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$22f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$23</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$24f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$25f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$26f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$28f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$29f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$3</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$3.4f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$30f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$31f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$32f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$33f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$34f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$36f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$38f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$3f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$4</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$40f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$41f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$42f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$43f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$44f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$47f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$49f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$4f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$5</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$50f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$51f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$54f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$56f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$57f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$58f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$5f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$6</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$60f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$62f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$66f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$67f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$68f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$69f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$6f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$7</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$72f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$74f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$7f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$8</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$8f</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$9</ID>
+    <ID>MagicNumber:AvatarIllustration.kt$9f</ID>
     <ID>MagicNumber:Buttons.kt$1.4f</ID>
     <ID>MagicNumber:CardSurfaces.kt$0.15f</ID>
     <ID>MagicNumber:CardSurfaces.kt$0.16f</ID>
@@ -604,6 +708,7 @@
     <ID>MatchingDeclarationName:PinKeypad.kt$PinKeypadState</ID>
     <ID>MatchingDeclarationName:Shape.kt$ProShapes</ID>
     <ID>MatchingDeclarationName:Toast.kt$ProToastAction</ID>
+    <ID>MaxLineLength:AvatarIllustration.kt$private val Shirts = longArrayOf(0xFF0277BD, 0xFF2E7D32, 0xFFC2185B, 0xFF6A1B9A, 0xFFEF6C00, 0xFF00838F, 0xFF5D4037, 0xFF3949AB)</ID>
     <ID>MaxLineLength:Buttons.kt$ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)</ID>
     <ID>MaxLineLength:Category.kt$ProRowKind.DEBT_LENT -&gt; ProIconGlyph.FeatDebt to CategoryColorPair(accent = colors.success, tint = colors.successTint)</ID>
     <ID>MaxLineLength:Category.kt$ProRowKind.DEBT_OWED -&gt; ProIconGlyph.FeatDebt to CategoryColorPair(accent = colors.danger, tint = colors.dangerTint)</ID>
@@ -642,6 +747,7 @@
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>UnusedPrivateMember:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
     <ID>UnusedPrivateMember:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
+    <ID>UnusedPrivateMember:AvatarIllustration.kt$@Preview(widthDp = 360, heightDp = 260) @Composable private fun AvatarIllustrationGalleryPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow — 200% text, stacked", widthDp = 360) @Composable private fun ProButtonRowStackedPreview()</ID>
     <ID>UnusedPrivateMember:ButtonRow.kt$@Preview(name = "ProButtonRow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProButtonRowPreview()</ID>
     <ID>UnusedPrivateMember:CardSurfaces.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProCardPreview()</ID>

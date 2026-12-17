@@ -18,7 +18,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -48,46 +47,6 @@ fun ProProvideFriendPhotos(
 ) {
     CompositionLocalProvider(LocalFriendPhotoLoader provides loader, content = content)
 }
-
-private val AvatarHues =
-    listOf(
-        Color(0xFF0277BD),
-        Color(0xFF2E7D32),
-        Color(0xFFC2185B),
-        Color(0xFF6A1B9A),
-        Color(0xFFEF6C00),
-        Color(0xFF00838F),
-        Color(0xFF5D4037),
-        Color(0xFF3949AB),
-    )
-
-private val AvatarGlyphs =
-    listOf(
-        ProIconGlyph.CatPet,
-        ProIconGlyph.CatCoffee,
-        ProIconGlyph.CatFood,
-        ProIconGlyph.CatTravel,
-        ProIconGlyph.CatFitness,
-        ProIconGlyph.CatGift,
-        ProIconGlyph.CatEducation,
-        ProIconGlyph.CatHome,
-        ProIconGlyph.CatBeauty,
-        ProIconGlyph.CatEntertainment,
-        ProIconGlyph.CatShopping,
-        ProIconGlyph.CatTransport,
-        ProIconGlyph.Sparkle,
-        ProIconGlyph.User,
-        ProIconGlyph.Bell,
-        ProIconGlyph.Globe,
-        ProIconGlyph.Sun,
-        ProIconGlyph.Moon,
-        ProIconGlyph.CatSavings,
-        ProIconGlyph.CatFamily,
-        ProIconGlyph.CatHealth,
-        ProIconGlyph.CatSalary,
-        ProIconGlyph.FeatEvents,
-        ProIconGlyph.At,
-    )
 
 @Composable
 private fun avatarDiameter(size: ProAvatarSize): Dp {
@@ -122,7 +81,7 @@ fun ProAvatar(
         value = photo ?: photoFriendId?.let { loader.load(it) }
     }
     val image = loaded
-    val index = avatarIndex?.takeIf { it in AvatarGlyphs.indices }
+    val index = avatarIndex?.takeIf { it in 0 until AvatarIllustrationCount }
     Box(
         modifier = modifier.size(diameter).clip(CircleShape).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
@@ -135,12 +94,7 @@ fun ProAvatar(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
-            index != null -> {
-                val hue = AvatarHues[index % AvatarHues.size]
-                Box(Modifier.fillMaxSize().background(hue.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                    ProIcon(AvatarGlyphs[index], null, tint = hue, size = diameter * 0.5f)
-                }
-            }
+            index != null -> AvatarIllustration(index)
             else ->
                 Box(Modifier.fillMaxSize().background(colors.primaryTint), contentAlignment = Alignment.Center) {
                     val style =
