@@ -9,3 +9,4 @@
 | [TD-UI-2](TD-UI-2.md) | Navigation 3 shell back stack, tab fade and hit-area/press-feedback sweep | REQ-UI-2 | ✅ Implemented (option C) · A1 ✅ Implemented |
 | [TD-HOME-4](TD-HOME-4.md) | Dismissible budget invitation on Home | REQ-HOME-2 | ✅ Implemented |
 | [TD-UI-3](TD-UI-3.md) | Weekly widgets: shared week gestures on Home, Journal and Reports | REQ-UI-3 | ✅ Approved |
+| [TD-MORE-2](TD-MORE-2.md) | Data security status and master Online / Offline switch | REQ-MORE-2 | 📝 Proposed |
