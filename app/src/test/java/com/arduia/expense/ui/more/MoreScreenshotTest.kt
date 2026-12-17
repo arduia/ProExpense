@@ -454,6 +454,29 @@ class MoreScreenshotTest {
         }
 
     @Test
+    fun more_sync_offline_paused() =
+        capture {
+            MoreSyncScreen(
+                state =
+                    SyncUiState.Connected(
+                        "siti@example.com",
+                        false,
+                        true,
+                        false,
+                        SyncResultSummary(1_700_000_000_000, 3, 2, false, null),
+                        offline = true,
+                    ),
+                lastSyncedLabel = "Last synced today 9:41 AM",
+                onConnect = {},
+                onSyncNow = {},
+                onDisconnect = {},
+                onAutoChange = {},
+                onWifiOnlyChange = {},
+                onBack = {},
+            )
+        }
+
+    @Test
     fun more_sync_syncing() =
         capture {
             MoreSyncScreen(

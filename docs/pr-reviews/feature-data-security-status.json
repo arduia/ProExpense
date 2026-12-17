@@ -1,0 +1,287 @@
+{
+  "title": "Data security status and a master Online / Offline switch",
+  "summary": "More now shows where your data lives (Local, Hybrid, Drive Cloud or Third-party Cloud) in a status banner on the hub and in a Data security setting row. The new Data security screen has an Online mode switch that pauses every cloud feature without disconnecting it. Sync respects the switch: Offline skips manual and automatic Google Drive sync, and going back online queues one sync.",
+  "impact": [
+    "Every caller of SyncEngine, AutoSyncCoordinator, SyncController and SyncUiState.Connected gained the connectivity input; the new Connected field defaults to false.",
+    "Third-party Cloud has no provider yet (label only), so the open core boundary REQ-PRD-1 is unchanged."
+  ],
+  "overview": {
+    "not_included": "Push notifications are not paused by Offline, and a sync that is already running is not cancelled.",
+    "key_points": [
+      "Mode is worked out from what is connected plus one stored Online flag, so the status cannot disagree with reality.",
+      "Banner on the More hub and a Settings row both open the Data security screen.",
+      "Offline pauses Google Drive; nothing is disconnected or deleted.",
+      "While the Drive account loads, no mode is shown, so Local never flashes."
+    ],
+    "risks": [
+      "Push notifications keep working while Offline (asked as an open question, default kept)."
+    ],
+    "checked": "verifyAll passed in-session (unit, screenshot, lint, detekt, iOS compile). Not tried on a real device or against a real Drive account."
+  },
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "One boolean key (connectivity_offline) in the existing local key-value store; not exported, no personal data."
+    },
+    "network": {
+      "status": "ok",
+      "note": "Offline only reduces network use: sync returns Skipped before touching Drive. No new network call."
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-MORE-2",
+        "title": "Data security status and master Online / Offline switch",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-MORE-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-MORE-2 / C1, C9",
+        "scenario": "Fresh install reads Local; banner opens the screen",
+        "verifies": "Banner and row read Local and the banner opens the screen with the switch on.",
+        "tests": [
+          "MoreDataSecurityFlowTest.c1_c9_hubReadsLocal_andBannerOpensTheScreen",
+          "DataSecurityModeTest.nothingConnectedIsLocal"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C2",
+        "scenario": "Drive connected shows Drive Cloud",
+        "verifies": "The mode resolves to Drive Cloud when Drive is connected and online.",
+        "tests": [
+          "DataSecurityModeTest.driveOnlyIsDriveCloud",
+          "DataSecurityUiStateTest.connected_isDriveCloud"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C3",
+        "scenario": "Switching Offline updates status, stored flag and hub row",
+        "verifies": "The switch stores offline, the status says Offline and the hub row reads Offline · Local.",
+        "tests": [
+          "MoreDataSecurityFlowTest.c3_switchingOffline_updatesStoredFlagStatusAndHubRow",
+          "DataSecurityUiStateTest.offline_isLocalEvenWhileDriveLoadsOrIsConnected",
+          "SyncControllerTest.offlineSwitch_marksConnectedStateOffline"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C4",
+        "scenario": "Offline blocks sync now and automatic sync",
+        "verifies": "Sync is skipped without a Drive call or a recorded failure, and no automatic sync is queued.",
+        "tests": [
+          "SyncEngineTest.offlineMode_skipsSyncWithoutTouchingDriveOrRecordingFailure",
+          "AutoSyncCoordinatorTest.c4_localChangeWhileOffline_queuesNothing",
+          "MoreScreenshotTest.more_sync_offline_paused"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C5",
+        "scenario": "Back online queues one sync",
+        "verifies": "Turning Online again lets sync run and queues exactly one automatic sync.",
+        "tests": [
+          "SyncEngineTest.backOnline_syncRunsAgain",
+          "AutoSyncCoordinatorTest.c5_goingBackOnline_queuesOneSync"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C6",
+        "scenario": "Offline survives a restart",
+        "verifies": "A new repository instance reads the stored offline choice.",
+        "tests": [
+          "KeyValueConnectivityModeRepositoryTest.offlineChoiceIsReadBackByANewInstance",
+          "KeyValueConnectivityModeRepositoryTest.startsOnline"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C7",
+        "scenario": "No Local flash while the Drive account loads",
+        "verifies": "The mode is unknown until Drive settles, and the hub and screen show the checking state.",
+        "tests": [
+          "DataSecurityUiStateTest.whileDriveLoads_modeIsUnknown_notLocal",
+          "MoreScreenshotTest.more_hub_data_security_loading",
+          "MoreScreenshotTest.more_data_security_loading"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / C8",
+        "scenario": "System back returns to the More hub",
+        "verifies": "Back from Data security lands on the hub, not Home.",
+        "tests": [
+          "MoreDataSecurityFlowTest.c8_systemBack_returnsToHub"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-2 / R5",
+        "scenario": "Switching back online is one tap",
+        "verifies": "A second tap on the switch stores online again.",
+        "tests": [
+          "MoreDataSecurityFlowTest.r5_switchingBackOnline_restoresOnline"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurityComponents.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurityScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
+      "critical": true,
+      "review": "New step wiring; back must still return to the More hub and the PIN lock still covers it."
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/MoreHubScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/more/DataSecurityUiStateTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_drive_cloud.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_local.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_offline.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_data_security_offline_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_drive.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_local.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_offline_dark.png": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/DataSecurity.kt": {},
+    "core/data/src/commonTest/kotlin/com/arduia/expense/data/DataSecurityModeTest.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/KeyValueConnectivityModeRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {
+      "critical": true,
+      "review": "Constructor and wiring gained the connectivity repository."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/KeyValueConnectivityModeRepository.kt": {
+      "critical": true,
+      "review": "Default is online and the value is persisted synchronously for the sync worker."
+    },
+    "design-system-spec/screens/13-more.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-2.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-MORE-2.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "docs/user_stories/app-shell/US-MORE-5.md": {},
+    "docs/user_stories/app-shell/user-stories.md": {},
+    "feature/sync/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "feature/sync/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/MoreSyncScreen.kt": {},
+    "feature/sync/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinator.kt": {
+      "critical": true,
+      "review": "Offline queues nothing; going online queues exactly one."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncController.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
+      "critical": true,
+      "review": "Offline must skip before the lock and not record a failure."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUiState.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/FakeConnectivity.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncControllerTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/SyncEngineTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Detekt baseline regenerated only for signatures this change altered; check additive only."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/StatusBanner.kt": {
+      "critical": true,
+      "review": "New shared design-system component and pill."
+    }
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+      "description": "More hub now has the Data security row in Settings."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {
+      "description": "Dark More hub now has the Data security row in Settings."
+    },
+    "app/src/test/screenshots/*more_hub_data_security_*.png": {
+      "screen": "More hub",
+      "description": "New status banner at the top of More: Local, Drive Cloud, Offline and loading."
+    },
+    "app/src/test/screenshots/*more_data_security_*.png": {
+      "screen": "Data security",
+      "description": "New screen: Online mode switch, status card and Drive line in each state."
+    },
+    "app/src/test/screenshots/*more_sync_offline_paused.png": {
+      "screen": "Google Drive Sync",
+      "description": "Sync now is disabled and reads Paused · offline mode is on."
+    }
+  }
+}
