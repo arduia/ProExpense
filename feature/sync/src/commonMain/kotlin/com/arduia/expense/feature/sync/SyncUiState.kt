@@ -25,6 +25,8 @@ sealed interface SyncUiState {
         val wifiOnly: Boolean,
         val syncing: Boolean,
         val result: SyncResultSummary,
+        /** The master offline switch is on: sync is paused, nothing was disconnected. */
+        val offline: Boolean = false,
     ) : SyncUiState
 }
 
@@ -32,6 +34,7 @@ internal fun buildSyncUiState(
     account: SyncAccountState?,
     status: SyncStatus,
     syncing: Boolean,
+    offline: Boolean = false,
 ): SyncUiState =
     when {
         account == null -> SyncUiState.Loading
@@ -42,6 +45,7 @@ internal fun buildSyncUiState(
                 autoEnabled = status.autoEnabled,
                 wifiOnly = status.wifiOnly,
                 syncing = syncing,
+                offline = offline,
                 result =
                     SyncResultSummary(
                         lastSuccessAtEpochMillis = status.lastSuccessAtEpochMillis,

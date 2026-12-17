@@ -49,6 +49,21 @@ visible); the older `more-hub.png` above predates the row.
 - Disconnect: confirm dialog (same `AlertDialog` pattern as Clear data) — title "Disconnect Google
   Drive?", body clarifies local and remote data are both left untouched.
 
+### Data security (US-MORE-5)
+
+> No hi-fi mockup PNG yet — built from existing components (settings row, `ProFlatHeader`, `ProCard`,
+> `ProSwitch` switch row) like the Google Drive Sync note above. Flag for a follow-up design pass.
+
+- Settings row "Data security" (lock glyph) before Data export; value = mode label (**Local**,
+  **Hybrid**, **Drive Cloud**, **Third-party Cloud**), or "Offline · Local" while the master switch is
+  off; no value until the Drive account has been read.
+- Screen: status card (mode label, one-line description, Online / Offline pill with icon + word);
+  switch row "Online mode" (whole row toggles; sub-line explains the current state); "Where your data
+  lives" card: This device (always) and Google Drive (Not connected / Connected as {email} / Paused
+  while offline · {email}).
+- Offline never disconnects; the Google Drive Sync screen's "Sync now" becomes a disabled "Paused ·
+  offline mode is on".
+
 ## Behavior & interactions
 
 - Feature links: Debt Tracker, Shared Costs, Reports, Category List.
@@ -430,3 +445,18 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 1. **Notifications blocked row** — When Reminders was switched on and the system refused or blocked the permission → the switch stays off and a "Notifications are blocked" row with **Open settings** appears; it opens the app's own notification settings and disappears on return once the permission is granted (R4).
 2. **Newer backup dialog (Import)** — When a backup's `format.json` names a newer version → nothing is imported; the dialog offers **Choose another file** and **Close**. A `format.json` with no readable version is refused as unreadable; a backup without the file imports as version 1 (R1; `ExportImportZipRoundTripTest`).
+
+## REQ-MORE-2 additions (draft — stage 2)
+
+> Data security status. Option B with the Settings row kept (approved at stage 1). Mockups: every state in light and dark (names `hub-*`, `detail-*`, `sync-offline`). Draft until the stage 3 approval; the mockup hub rows are schematic (the real list is unchanged apart from the new row).
+
+| State | Where | Shows when |
+|---|---|---|
+| Hub · Local / Online | More hub | Drive not connected, Online on |
+| Hub · Drive Cloud | More hub | Drive connected, Online on |
+| Hub · Offline | More hub | Online off (any cloud): banner pill "Offline", row value "Offline · <mode>" |
+| Hub · Loading | More hub | Drive account not yet settled: banner "Data security · Checking your clouds…", row has no value |
+| Data security · Local / Drive Cloud / Offline / Loading | Data security detail | same conditions; master "Online mode" switch first, then status card, then one Drive line |
+| Google Drive Sync · Offline | Sync screen | Online off while connected: "Sync now" disabled, text "Paused · offline mode is on" |
+
+Rules: the status is always icon + word + colour (never colour alone); the switch is a `ProSwitch` row (48dp target) and its status card is a live region; flat header with the shared back control; the banner is a new shared `ui/design` component (also the row). Third-party cloud has no provider and is not drawn.

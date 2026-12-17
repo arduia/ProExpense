@@ -117,7 +117,8 @@ class SyncEngineTest {
     private val data = FakeData()
     private val status = FakeStatus()
     private val account = FakeAccount()
-    private val engine = SyncEngine(drive, data, status, account) { 42L }
+    private val connectivity = FakeConnectivity()
+    private val engine = SyncEngine(drive, data, status, account, connectivity) { 42L }
 
     // REQ-SYNC-1 R1/R3: first sync sends the file set and writes format.json last.
     @Test
@@ -130,6 +131,31 @@ class SyncEngineTest {
             assertEquals("{\"version\":2}", drive.files["format.json"])
             assertEquals(42L, account.lastSync)
             assertEquals(Triple(2, 0, 42L), status.success)
+        }
+
+    // US-MORE-5 / Scenario 3: the master offline switch stops sync before any Drive call and records no failure.
+    @Test
+    fun offlineMode_skipsSyncWithoutTouchingDriveOrRecordingFailure() =
+        runTest {
+            connectivity.setOffline(true)
+
+            val outcome = engine.sync()
+
+            assertEquals(SyncOutcome.Skipped, outcome)
+            assertTrue(drive.uploads.isEmpty())
+            assertEquals(null, status.failure)
+            assertEquals(null, status.success)
+        }
+
+    // US-MORE-5 / Scenario 5: going back online lets the next sync run.
+    @Test
+    fun backOnline_syncRunsAgain() =
+        runTest {
+            connectivity.setOffline(true)
+            engine.sync()
+            connectivity.setOffline(false)
+
+            assertIs<SyncOutcome.Done>(engine.sync())
         }
 
     // R3: a repeat sync with nothing new uploads nothing.

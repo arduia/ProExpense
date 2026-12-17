@@ -26,6 +26,7 @@ val syncModule =
                 connectDrive = get(),
                 disconnectDrive = get(),
                 autoControl = get(),
+                connectivity = get(),
             )
         }
         single {
@@ -36,8 +37,9 @@ val syncModule =
                 account = get(),
                 engine = get(),
                 control = get(),
+                connectivity = get(),
                 now = { currentEpochMillis() },
             )
         }
-        single { SyncEngine(get(), get(), get(), get()) { currentEpochMillis() } }
+        single { SyncEngine(get(), get(), get(), get(), get()) { currentEpochMillis() } }
     }

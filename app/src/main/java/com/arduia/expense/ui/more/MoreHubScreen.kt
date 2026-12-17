@@ -59,6 +59,8 @@ fun MoreHubScreen(
     onTabSelected: (HomeNavTab) -> Unit,
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
+    dataSecurity: DataSecurityUiState? = null,
+    onDataSecurityClick: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -91,6 +93,9 @@ fun MoreHubScreen(
                         .padding(top = dimens.space8, bottom = dimens.navShellBottomInset),
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
+                if (dataSecurity != null) {
+                    MoreDataSecurityBanner(state = dataSecurity, onClick = onDataSecurityClick)
+                }
                 MorePrivacyNote()
                 if (switches.isNotEmpty()) {
                     MoreGroupCard(items = switches) { setting ->
@@ -285,6 +290,50 @@ private fun MoreHubDarkPreview() {
             selectedTab = HomeNavTab.More,
             onTabSelected = {},
             onAddClick = {},
+        )
+    }
+}
+
+@Preview(
+    name = "More — hub (Drive Cloud banner)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun MoreHubDriveBannerPreview() {
+    ProExpenseTheme {
+        MoreHubScreen(
+            state = previewMoreHub,
+            onFeatureClick = {},
+            onSettingClick = {},
+            onSettingToggle = { _, _ -> },
+            selectedTab = HomeNavTab.More,
+            onTabSelected = {},
+            onAddClick = {},
+            dataSecurity = DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")),
+        )
+    }
+}
+
+@Preview(
+    name = "More — hub (offline banner, dark)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun MoreHubOfflineBannerDarkPreview() {
+    ProExpenseTheme(darkTheme = true) {
+        MoreHubScreen(
+            state = previewMoreHub,
+            onFeatureClick = {},
+            onSettingClick = {},
+            onSettingToggle = { _, _ -> },
+            selectedTab = HomeNavTab.More,
+            onTabSelected = {},
+            onAddClick = {},
+            dataSecurity = DataSecurityUiState(true, DriveDestinationUi.NotConnected),
         )
     }
 }

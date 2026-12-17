@@ -364,6 +364,74 @@ class MoreScreenshotTest {
         }
 
     @Test
+    fun more_hub_data_security_local() =
+        capture {
+            hubWith(DataSecurityUiState(false, DriveDestinationUi.NotConnected))
+        }
+
+    @Test
+    fun more_hub_data_security_drive() =
+        capture {
+            hubWith(DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")))
+        }
+
+    @Test
+    fun more_hub_data_security_offline_dark() =
+        capture(darkTheme = true) {
+            hubWith(DataSecurityUiState(true, DriveDestinationUi.NotConnected))
+        }
+
+    @Test
+    fun more_hub_data_security_loading() =
+        capture {
+            hubWith(DataSecurityUiState(false, DriveDestinationUi.Loading))
+        }
+
+    @Test
+    fun more_data_security_loading() =
+        capture {
+            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.Loading), {}, {})
+        }
+
+    @Composable
+    private fun hubWith(dataSecurity: DataSecurityUiState) {
+        MoreHubScreen(
+            state = previewMoreHub,
+            onFeatureClick = {},
+            onSettingClick = {},
+            onSettingToggle = { _, _ -> },
+            selectedTab = HomeNavTab.More,
+            onTabSelected = {},
+            onAddClick = {},
+            dataSecurity = dataSecurity,
+        )
+    }
+
+    @Test
+    fun more_data_security_local() =
+        capture {
+            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.NotConnected), {}, {})
+        }
+
+    @Test
+    fun more_data_security_drive_cloud() =
+        capture {
+            MoreDataSecurityScreen(DataSecurityUiState(false, DriveDestinationUi.Connected("siti@example.com")), {}, {})
+        }
+
+    @Test
+    fun more_data_security_offline() =
+        capture {
+            MoreDataSecurityScreen(DataSecurityUiState(true, DriveDestinationUi.Connected("siti@example.com")), {}, {})
+        }
+
+    @Test
+    fun more_data_security_offline_dark() =
+        capture(darkTheme = true) {
+            MoreDataSecurityScreen(DataSecurityUiState(true, DriveDestinationUi.NotConnected), {}, {})
+        }
+
+    @Test
     fun more_sync_idle() =
         capture {
             MoreSyncScreen(
@@ -374,6 +442,29 @@ class MoreScreenshotTest {
                         true,
                         false,
                         SyncResultSummary(1_700_000_000_000, 3, 2, false, null),
+                    ),
+                lastSyncedLabel = "Last synced today 9:41 AM",
+                onConnect = {},
+                onSyncNow = {},
+                onDisconnect = {},
+                onAutoChange = {},
+                onWifiOnlyChange = {},
+                onBack = {},
+            )
+        }
+
+    @Test
+    fun more_sync_offline_paused() =
+        capture {
+            MoreSyncScreen(
+                state =
+                    SyncUiState.Connected(
+                        "siti@example.com",
+                        false,
+                        true,
+                        false,
+                        SyncResultSummary(1_700_000_000_000, 3, 2, false, null),
+                        offline = true,
                     ),
                 lastSyncedLabel = "Last synced today 9:41 AM",
                 onConnect = {},

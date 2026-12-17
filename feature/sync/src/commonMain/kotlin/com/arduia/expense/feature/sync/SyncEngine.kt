@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
@@ -41,6 +42,7 @@ class SyncEngine(
     private val data: SyncDataRepository,
     private val status: SyncStatusRepository,
     private val account: SyncAccountRepository,
+    private val connectivity: ConnectivityModeRepository,
     private val now: () -> Long,
 ) {
     private val lock = Mutex()
@@ -48,6 +50,8 @@ class SyncEngine(
     val phase: StateFlow<SyncPhase> = mutablePhase.asStateFlow()
 
     suspend fun sync(): SyncOutcome {
+        // Master offline switch: nothing starts, nothing is recorded as a failure.
+        if (connectivity.offline.value) return SyncOutcome.Skipped
         if (!lock.tryLock()) return SyncOutcome.Skipped
         mutablePhase.value = SyncPhase.Running
         return try {

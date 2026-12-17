@@ -400,4 +400,31 @@
     <string name="home_people_nudge_remind_description">Remind %1$s about %2$s</string>
     <string name="reminders_blocked_label">Notifications are off for Pro Expense</string>
     <string name="reminders_blocked_action">Open settings</string>
+
+    <!-- More → Data security (US-MORE-5) -->
+    <string name="more_data_security_row">Data security</string>
+    <string name="more_data_security_value_offline">Offline · %1$s</string>
+    <string name="data_security_title">Data security</string>
+    <string name="data_security_mode_local">Local</string>
+    <string name="data_security_mode_hybrid">Hybrid</string>
+    <string name="data_security_mode_drive">Drive Cloud</string>
+    <string name="data_security_mode_third_party">Third-party Cloud</string>
+    <string name="data_security_mode_local_desc">Everything stays on this device. Nothing is sent anywhere.</string>
+    <string name="data_security_mode_hybrid_desc">Your data is kept in sync with more than one cloud.</string>
+    <string name="data_security_mode_drive_desc">A copy of your data is kept in sync with your Google Drive.</string>
+    <string name="data_security_mode_third_party_desc">A copy of your data is kept in sync with a third-party cloud.</string>
+    <string name="data_security_mode_loading_desc">Checking your clouds…</string>
+    <string name="data_security_status_online">Online</string>
+    <string name="data_security_status_offline">Offline</string>
+    <string name="data_security_switch_title">Online mode</string>
+    <string name="data_security_switch_online_sub">On. Cloud features you connect may use the network.</string>
+    <string name="data_security_switch_offline_sub">Off. Nothing leaves this device. Connected clouds are paused, not disconnected.</string>
+    <string name="data_security_drive_not_connected">Not connected</string>
+    <string name="data_security_drive_connected">Connected as %1$s</string>
+    <string name="data_security_drive_paused">Paused while offline · %1$s</string>
+    <string name="data_security_drive_loading">Checking…</string>
+    <string name="data_security_drive_line">Google Drive: %1$s</string>
+    <string name="data_security_drive_pointer">Connect Google Drive in More → Google Drive Sync. The mode follows what you connect.</string>
+    <string name="data_security_banner_loading_title">Data security</string>
+    <string name="data_security_banner_offline_desc">Offline: cloud sync is paused</string>
 </resources>
