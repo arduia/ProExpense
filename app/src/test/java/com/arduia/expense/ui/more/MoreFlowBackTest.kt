@@ -1,10 +1,12 @@
 package com.arduia.expense.ui.more
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
@@ -59,6 +61,7 @@ class MoreFlowBackTest {
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeSyncController() }
+            single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
             single {
                 NotificationsController(
                     store =
@@ -115,7 +118,7 @@ class MoreFlowBackTest {
                 }
             }
         }
-        rule.onNodeWithText("Language").performClick()
+        rule.onNodeWithText("Language").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("ไทย").assertIsDisplayed()
 

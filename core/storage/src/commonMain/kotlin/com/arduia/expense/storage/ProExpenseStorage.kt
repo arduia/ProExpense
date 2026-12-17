@@ -3,6 +3,7 @@ package com.arduia.expense.storage
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.ClearDataRepository
+import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
@@ -36,6 +37,7 @@ import com.arduia.expense.storage.repository.AppMetaProfileRepository
 import com.arduia.expense.storage.repository.AppMetaSecurityStateReader
 import com.arduia.expense.storage.repository.AppMetaSyncRepository
 import com.arduia.expense.storage.repository.AppMetaThemeRepository
+import com.arduia.expense.storage.repository.KeyValueConnectivityModeRepository
 import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
@@ -86,6 +88,7 @@ class ProExpenseStorage internal constructor(
     val syncDataRepository: SyncDataRepository,
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
+    val connectivityModeRepository: ConnectivityModeRepository,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
@@ -195,6 +198,7 @@ class ProExpenseStorage internal constructor(
                     ),
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
                 friendRepository = friendRepository,
+                connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),
             )
         }
     }

@@ -53,12 +53,13 @@ class SyncControllerTest {
     private val account = FakeAccount()
     private val status = FakeStatus()
     private val control = RecordingControl()
+    private val connectivity = FakeConnectivity()
 
     private fun controller(
         scope: CoroutineScope,
         drive: DriveRemoteDataSource,
     ): SyncController {
-        val engine = SyncEngine(drive, FakeData(), status, account) { 100L }
+        val engine = SyncEngine(drive, FakeData(), status, account, connectivity) { 100L }
         val auth = FakeAuth()
         return SyncController(
             scope,
@@ -68,6 +69,7 @@ class SyncControllerTest {
             ConnectDriveAccountUseCase(auth, account),
             DisconnectDriveAccountUseCase(auth, account),
             control,
+            connectivity,
         )
     }
 
@@ -94,6 +96,24 @@ class SyncControllerTest {
             assertIs<SyncUiState.Connected>(last)
             assertEquals(100L, last.result.lastSuccessAtEpochMillis)
             collector.cancel()
+            job.cancel()
+        }
+
+    // US-MORE-5 / Scenario 3: the sync screen learns the switch is on, and nothing is disconnected.
+    @Test
+    fun offlineSwitch_marksConnectedStateOffline() =
+        runTest {
+            val dispatcher = UnconfinedTestDispatcher(testScheduler)
+            val job = Job()
+            val c = controller(CoroutineScope(dispatcher + job), SlowDrive())
+            advanceUntilIdle()
+
+            connectivity.setOffline(true)
+            advanceUntilIdle()
+
+            val state = c.state.value
+            assertIs<SyncUiState.Connected>(state)
+            assertTrue(state.offline)
             job.cancel()
         }
 

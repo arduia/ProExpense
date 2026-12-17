@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncStatusRepository
@@ -34,12 +35,13 @@ class SyncController(
     private val connectDrive: ConnectDriveAccountUseCase,
     private val disconnectDrive: DisconnectDriveAccountUseCase,
     private val autoControl: AutoSyncControl,
+    private val connectivity: ConnectivityModeRepository,
 ) {
     private val stored = MutableStateFlow<com.arduia.expense.data.SyncAccountState?>(null)
 
     val state: StateFlow<SyncUiState> =
-        combine(stored, status.status, engine.phase) { acct, st, phase ->
-            buildSyncUiState(acct, st, phase == SyncPhase.Running)
+        combine(stored, status.status, engine.phase, connectivity.offline) { acct, st, phase, offline ->
+            buildSyncUiState(acct, st, phase == SyncPhase.Running, offline)
         }.stateIn(scope, SharingStarted.Eagerly, SyncUiState.Loading)
 
     init {

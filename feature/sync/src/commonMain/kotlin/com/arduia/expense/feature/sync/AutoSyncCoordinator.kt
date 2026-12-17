@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.sync
 
+import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.SyncAccountRepository
 import com.arduia.expense.data.SyncDataRepository
 import com.arduia.expense.data.SyncStatusRepository
@@ -20,6 +21,7 @@ class AutoSyncCoordinator(
     private val account: SyncAccountRepository,
     private val engine: SyncEngine,
     private val control: AutoSyncControl,
+    private val connectivity: ConnectivityModeRepository,
     private val now: () -> Long,
 ) {
     fun start() {
@@ -30,6 +32,10 @@ class AutoSyncCoordinator(
             .onEach {
                 if (engine.phase.value != SyncPhase.Running) queueIfEnabled()
             }.launchIn(scope)
+        connectivity.offline
+            .drop(1)
+            .onEach { offline -> if (!offline) queueIfEnabled() }
+            .launchIn(scope)
     }
 
     suspend fun onAppOpen() {
@@ -39,6 +45,7 @@ class AutoSyncCoordinator(
     }
 
     private suspend fun queueIfEnabled() {
+        if (connectivity.offline.value) return
         val st = status.status.value
         val connected = (account.getState() as? com.arduia.expense.data.Result.Success)?.data?.isConnected == true
         if (st.autoEnabled && connected) control.scheduleSoon(st.wifiOnly)

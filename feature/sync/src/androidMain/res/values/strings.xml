@@ -15,6 +15,7 @@
     <string name="sync_status_last_synced">Last synced: %1$s</string>
     <string name="sync_status_never_synced">Never synced yet</string>
     <string name="sync_status_sync_now">Sync now</string>
+    <string name="sync_status_offline_paused">Paused · offline mode is on</string>
     <string name="sync_what_syncs">What syncs</string>
     <string name="sync_item_expenses">Expenses and income</string>
     <string name="sync_item_expenses_sub">Every record in your journal</string>

@@ -86,6 +86,7 @@ class MoreBiometricGatingTest {
             single<BudgetRepository> { FakeBudgetRepository() }
             single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
             single { fakeSyncController() }
+            single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
             single {
                 NotificationsController(
                     store =
@@ -250,6 +251,15 @@ internal class FakeGatingPinAuthRepository(
     override suspend fun setLockoutUntilMs(lockedUntilMs: Long): Result<Unit> = Result.Success(Unit)
 }
 
+internal val fakeConnectivity: com.arduia.expense.data.ConnectivityModeRepository =
+    object : com.arduia.expense.data.ConnectivityModeRepository {
+        override val offline = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+        override fun setOffline(offline: Boolean) {
+            this.offline.value = offline
+        }
+    }
+
 internal fun fakeSyncController(): SyncController {
     val account = FakeSyncAccountRepository()
     val flow = kotlinx.coroutines.flow.MutableStateFlow(SyncStatus())
@@ -316,9 +326,10 @@ internal fun fakeSyncController(): SyncController {
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default),
         account = account,
         status = status,
-        engine = SyncEngine(remote, data, status, account) { 0L },
+        engine = SyncEngine(remote, data, status, account, fakeConnectivity) { 0L },
         connectDrive = ConnectDriveAccountUseCase(auth, account),
         disconnectDrive = DisconnectDriveAccountUseCase(auth, account),
         autoControl = control,
+        connectivity = fakeConnectivity,
     )
 }
