@@ -174,15 +174,38 @@
     "app/src/main/java/com/arduia/expense/ui/more/MoreDataSecurityScreen.kt": {},
     "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
       "critical": true,
-      "review": "New step wiring; back must still return to the More hub and the PIN lock still covers it."
+      "review": "New step wiring; back must still return to the More hub and the PIN lock still covers it.",
+      "concerns": [
+        "MoreFlow keeps growing (baselined as long); the Data security state could move into its own holder later."
+      ]
     },
     "app/src/main/java/com/arduia/expense/ui/more/MoreHubScreen.kt": {},
     "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {},
-    "app/src/main/res/values-cn/strings.xml": {},
-    "app/src/main/res/values-de/strings.xml": {},
-    "app/src/main/res/values-my/strings.xml": {},
-    "app/src/main/res/values-ru/strings.xml": {},
-    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values-cn/strings.xml": {
+      "concerns": [
+        "Best-effort translation added to keep lint green; a native speaker should review the wording."
+      ]
+    },
+    "app/src/main/res/values-de/strings.xml": {
+      "concerns": [
+        "Best-effort translation added to keep lint green; a native speaker should review the wording."
+      ]
+    },
+    "app/src/main/res/values-my/strings.xml": {
+      "concerns": [
+        "Best-effort translation added to keep lint green; a native speaker should review the wording."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {
+      "concerns": [
+        "Best-effort translation added to keep lint green; a native speaker should review the wording."
+      ]
+    },
+    "app/src/main/res/values-th/strings.xml": {
+      "concerns": [
+        "Best-effort translation added to keep lint green; a native speaker should review the wording."
+      ]
+    },
     "app/src/main/res/values/strings.xml": {},
     "app/src/test/java/com/arduia/expense/ui/more/DataSecurityUiStateTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
@@ -244,7 +267,10 @@
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncController.kt": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncEngine.kt": {
       "critical": true,
-      "review": "Offline must skip before the lock and not record a failure."
+      "review": "Offline must skip before the lock and not record a failure.",
+      "concerns": [
+        "A sync that is already running when Offline is switched on finishes; only new syncs are skipped (default answer to an open question)."
+      ]
     },
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/SyncUiState.kt": {},
     "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/di/SyncModule.kt": {},
@@ -261,8 +287,13 @@
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/StatusBanner.kt": {
       "critical": true,
-      "review": "New shared design-system component and pill."
-    }
+      "review": "New shared design-system component and pill.",
+      "concerns": [
+        "ProStatusBanner has seven parameters (detekt baselined); a small state class would be cleaner if the banner is reused."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_sync_offline_paused.png": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/AutoSyncCoordinatorTest.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
