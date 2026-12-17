@@ -49,6 +49,21 @@ visible); the older `more-hub.png` above predates the row.
 - Disconnect: confirm dialog (same `AlertDialog` pattern as Clear data) — title "Disconnect Google
   Drive?", body clarifies local and remote data are both left untouched.
 
+### Data security (US-MORE-5)
+
+> No hi-fi mockup PNG yet — built from existing components (settings row, `ProFlatHeader`, `ProCard`,
+> `ProSwitch` switch row) like the Google Drive Sync note above. Flag for a follow-up design pass.
+
+- Settings row "Data security" (lock glyph) before Data export; value = mode label (**Local**,
+  **Hybrid**, **Drive Cloud**, **Third-party Cloud**), or "Offline · Local" while the master switch is
+  off; no value until the Drive account has been read.
+- Screen: status card (mode label, one-line description, Online / Offline pill with icon + word);
+  switch row "Online mode" (whole row toggles; sub-line explains the current state); "Where your data
+  lives" card: This device (always) and Google Drive (Not connected / Connected as {email} / Paused
+  while offline · {email}).
+- Offline never disconnects; the Google Drive Sync screen's "Sync now" becomes a disabled "Paused ·
+  offline mode is on".
+
 ## Behavior & interactions
 
 - Feature links: Debt Tracker, Shared Costs, Reports, Category List.

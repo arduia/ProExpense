@@ -229,11 +229,18 @@ private fun ColumnScope.ConnectedBody(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ProButton(
-            text = stringResource(if (state.syncing) R.string.sync_syncing else R.string.sync_status_sync_now),
+            text =
+                stringResource(
+                    when {
+                        state.offline -> R.string.sync_status_offline_paused
+                        state.syncing -> R.string.sync_syncing
+                        else -> R.string.sync_status_sync_now
+                    },
+                ),
             onClick = onSyncNow,
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,
-            enabled = !state.syncing,
+            enabled = !state.syncing && !state.offline,
             loading = state.syncing,
             fillMaxWidth = true,
         )

@@ -27,6 +27,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.R
 import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.ProfileRepository
@@ -93,6 +94,7 @@ private enum class MoreStep {
     Import,
     Clear,
     Sync,
+    DataSecurity,
     Reports,
     Categories,
     Budget,
@@ -142,6 +144,8 @@ fun MoreFlow(
     val defaultCategoryRepository: DefaultCategoryRepository = koinInject()
     val syncController: com.arduia.expense.feature.sync.SyncController = koinInject()
     val syncState by syncController.state.collectAsState()
+    val connectivity: ConnectivityModeRepository = koinInject()
+    val offline by connectivity.offline.collectAsState()
     val notificationsController: NotificationsController = koinInject()
     val remindersController: RemindersController = koinInject()
     val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
@@ -173,6 +177,18 @@ fun MoreFlow(
     var themeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
     var languageTag by remember { mutableStateOf(AppLanguage.DEFAULT.tag) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    val driveDestination =
+        when (val sync = syncState) {
+            com.arduia.expense.feature.sync.SyncUiState.Loading -> DriveDestinationUi.Loading
+            com.arduia.expense.feature.sync.SyncUiState.NotConnected -> DriveDestinationUi.NotConnected
+            is com.arduia.expense.feature.sync.SyncUiState.Connected -> DriveDestinationUi.Connected(sync.email)
+        }
+    val dataSecurity = DataSecurityUiState(offline = offline, drive = driveDestination)
+    val dataSecurityOfflineFormat = stringResource(R.string.more_data_security_value_offline)
+    val dataSecurityRowLabel = stringResource(R.string.more_data_security_row)
+    val dataSecurityModeLabel = dataSecurity.mode?.let { dataSecurityModeLabel(it) }
+    val dataSecurityRowValue =
+        dataSecurityModeLabel?.let { if (offline) dataSecurityOfflineFormat.format(it) else it }
     val syncRowValue =
         com.arduia.expense.feature.sync.ui
             .syncRowSummary(syncState)
@@ -326,6 +342,8 @@ fun MoreFlow(
             themeMode,
             languageTag,
             syncRowValue,
+            dataSecurityRowValue,
+            dataSecurityRowLabel,
             notificationsOn,
             remindersOn,
             aiRowValue,
@@ -362,6 +380,8 @@ fun MoreFlow(
                                     )
                                 "language" -> setting.copy(value = AppLanguage.fromTag(languageTag).displayName)
                                 "sync" -> setting.copy(value = syncRowValue)
+                                "dataSecurity" ->
+                                    setting.copy(label = dataSecurityRowLabel, value = dataSecurityRowValue)
                                 "notifications" -> setting.copy(toggleOn = notificationsOn)
                                 "reminders" -> setting.copy(toggleOn = remindersOn)
                                 "version" -> setting.copy(value = appVersion)
@@ -451,6 +471,8 @@ fun MoreFlow(
                 MoreStep.Hub ->
                     MoreHubScreen(
                         state = hubState,
+                        dataSecurity = dataSecurity,
+                        onDataSecurityClick = { step = MoreStep.DataSecurity },
                         onFeatureClick = { id ->
                             when (id) {
                                 "debt" -> onDebtClick()
@@ -471,6 +493,7 @@ fun MoreFlow(
                                 "budget" -> step = MoreStep.Budget
                                 "category" -> step = MoreStep.DefaultCategory
                                 "theme" -> step = MoreStep.Theme
+                                "dataSecurity" -> step = MoreStep.DataSecurity
                                 "language" -> step = MoreStep.Language
                                 MORE_AI_ROW_ID -> step = MoreStep.OnDeviceAi
                                 REMINDERS_BLOCKED_ROW_ID -> {
@@ -559,6 +582,12 @@ fun MoreFlow(
                 MoreStep.OnDeviceAi -> OnDeviceAiRoute(onBack = { step = MoreStep.Hub })
                 MoreStep.Sync ->
                     features.sync.ConnectFlow(
+                        onBack = { step = MoreStep.Hub },
+                    )
+                MoreStep.DataSecurity ->
+                    MoreDataSecurityScreen(
+                        state = dataSecurity,
+                        onOfflineChange = connectivity::setOffline,
                         onBack = { step = MoreStep.Hub },
                     )
                 MoreStep.Reports ->
