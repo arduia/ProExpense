@@ -3,10 +3,13 @@ package com.arduia.expense.feature.sharedcost.entry
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SplitStrategy
 import com.arduia.expense.feature.sharedcost.ArchiveSharedCostUseCase
@@ -68,6 +71,18 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
     ) {
         val scope = rememberCoroutineScope()
         val sharedCostRepository: SharedCostRepository = koinInject()
+        val friendRepository: FriendRepository = koinInject()
+        val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())
+        val nameTemplate = stringResource(R.string.shared_default_person_name)
+
+        suspend fun linkFriends(names: List<String>) {
+            val placeholders = names.indices.map { String.format(Locale.ROOT, nameTemplate, it + 1) }.toSet()
+            names
+                .drop(1)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() && it !in placeholders }
+                .forEach { friendRepository.ensure(it) }
+        }
         val createSharedCost: CreateSharedCostUseCase = koinInject()
         val updateSharedCost: UpdateSharedCostUseCase = koinInject()
         val deleteSharedCost: DeleteSharedCostUseCase = koinInject()
@@ -101,12 +116,19 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
 
         SharedCostsFlow(
             onDismiss = onDismiss,
+            friends = friends,
+            recentFriendKeys =
+                sharedCosts
+                    .sortedByDescending { it.recordedAtEpochMillis }
+                    .flatMap { cost -> cost.participants.drop(1).map { PersonKey.of(it.name) } }
+                    .distinct(),
             history = history,
             archivedHistory = archivedHistory,
             isLoading = isLoading,
             sharedCostDetails = sharedCostDetails,
             onSaveSplit = { title, rawTotal, mode, names, customShareRaws, recordAsTransaction, people ->
                 scope.launch {
+                    linkFriends(names)
                     createSharedCost(
                         SaveSharedCostInput(
                             title,
@@ -126,6 +148,7 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
             onUpdateSplit = onUpdateSplit@{ id, title, rawTotal, mode, names, shareRaws, recordAsTransaction, people ->
                 val existing = sharedCosts.find { it.id.value == id } ?: return@onUpdateSplit
                 scope.launch {
+                    linkFriends(names)
                     updateSharedCost(
                         existing,
                         SaveSharedCostInput(

@@ -8,6 +8,7 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonAlias
 import com.arduia.expense.domain.PersonKey
@@ -71,7 +72,7 @@ class PeopleUseCasesTest {
     private fun people(
         debts: Flow<List<Debt>>,
         aliases: Flow<List<PersonAlias>> = flowOf(emptyList()),
-    ) = ObservePeopleUseCase(flowOf(emptyList()), debts, flowOf(emptyList()), aliases)
+    ) = ObservePeopleUseCase(flowOf(emptyList()), debts, flowOf(emptyList()), aliases, flowOf(emptyList()))
 
     @Test
     fun `open rows list the oldest open item first and settled people leave the open tab`() =
@@ -235,5 +236,50 @@ class PeopleUseCasesTest {
             assertEquals(listOf(1L, 2L), summary.lines.map { it.atEpochMillis })
             assertEquals(4_000, summary.net.amount.valueInCents)
             assertIs<Boolean>(summary.isOwedToYou)
+        }
+
+    @Test
+    fun `a friend with no records shows in Settled and never in Open`() =
+        runTest {
+            val data = people(flowOf(listOf(loan("Dewi", 100))))().toList().single()
+            val ken = Friend("k", "Ken")
+            val settled = PeopleModel.rows(data.ledger, PeopleTab.SETTLED, 0, friends = listOf(ken, Friend("d", "Dewi")))
+            assertEquals(listOf("Ken"), settled.map { it.balance.displayName })
+            assertTrue(
+                settled
+                    .single()
+                    .balance.items
+                    .isEmpty(),
+            )
+            assertEquals(ken, settled.single().friend)
+            val open = PeopleModel.rows(data.ledger, PeopleTab.OPEN, 0, friends = listOf(ken, Friend("d", "Dewi")))
+            assertEquals(listOf("Dewi"), open.map { it.balance.displayName })
+            assertEquals("d", open.single().friend?.id)
+        }
+
+    @Test
+    fun `friends are part of what must load before the ledger is shown`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val slowFriends =
+                flow<List<Friend>> {
+                    gate.await()
+                    emit(emptyList())
+                }
+            val seen = mutableListOf<PeopleData>()
+            val job =
+                launch(UnconfinedTestDispatcher(testScheduler)) {
+                    ObservePeopleUseCase(
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        flowOf(emptyList()),
+                        slowFriends,
+                    )().toList(seen)
+                }
+            assertTrue(seen.isEmpty())
+            gate.complete(Unit)
+            assertEquals(1, seen.size)
+            job.cancel()
         }
 }

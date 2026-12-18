@@ -22,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -32,11 +34,14 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.ui.design.ProAlertBanner
 import com.arduia.expense.ui.design.ProAlertTone
+import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.SearchField
@@ -56,6 +61,7 @@ fun PeopleScreen(
     onReviewPair: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddFriend: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -71,6 +77,14 @@ fun PeopleScreen(
             title = stringResource(R.string.people_title),
             eyebrow = stringResource(R.string.people_eyebrow),
             onBack = onBack,
+            trailing = {
+                ProHeaderIconButton(
+                    glyph = ProIconGlyph.Plus,
+                    contentDescription = stringResource(R.string.friends_add_cd),
+                    onClick = onAddFriend,
+                    modifier = Modifier.testTag("friends-add"),
+                )
+            },
             content = {
                 SegmentedToggle(
                     options =
@@ -146,7 +160,12 @@ private fun PeopleBody(
         ProCard(padding = 0.dp) {
             Column {
                 state.rows.forEachIndexed { index, row ->
-                    PersonRow(row, onClick = { onPersonClick(row) }, showDivider = index > 0)
+                    PersonRow(
+                        row,
+                        onClick = { onPersonClick(row) },
+                        showDivider = index > 0,
+                        highlighted = row.key == state.highlightKey,
+                    )
                 }
             }
         }
@@ -194,6 +213,7 @@ internal fun PersonRow(
     onClick: () -> Unit,
     showDivider: Boolean,
     modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -205,30 +225,25 @@ internal fun PersonRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .background(if (highlighted) colors.primaryTint else Color.Transparent)
                     .proClickable(onClick = onClick, shape = RectangleShape, role = Role.Button)
                     .padding(horizontal = dimens.cardPadding, vertical = dimens.space12),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
         ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(dimens.space44)
-                        .clip(CircleShape)
-                        .background(if (row.owedToYou) colors.successSoft else colors.dangerSoft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text =
+            ProAvatar(
+                initial =
+                    row.initial.ifEmpty {
                         row.name
+                            .trim()
                             .firstOrNull()
-                            ?.uppercaseChar()
-                            ?.toString()
-                            .orEmpty(),
-                    style = typography.bodySemiBold,
-                    color = accent,
-                )
-            }
+                            ?.uppercase()
+                            .orEmpty()
+                    },
+                size = ProAvatarSize.Row,
+                avatarIndex = row.avatarIndex,
+                photoFriendId = row.friendId.takeIf { row.hasPhoto },
+            )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
                 // The amount drops under a long name (large font) instead of squeezing it mid-word.
                 FlowRow(
@@ -245,7 +260,7 @@ internal fun PersonRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(row.amountText, style = typography.listAmount, color = accent)
+                    if (row.amountText.isNotEmpty()) Text(row.amountText, style = typography.listAmount, color = accent)
                 }
                 if (row.subtitle.isNotEmpty()) {
                     Text(

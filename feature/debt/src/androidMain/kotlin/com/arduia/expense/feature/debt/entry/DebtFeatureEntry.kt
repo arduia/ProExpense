@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.PersonKey
@@ -61,6 +62,8 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
         val checkDebtConflict: CheckDebtConflictUseCase = koinInject()
         val observePeople: ObservePeopleUseCase = koinInject()
         val answerSame: AnswerSamePersonUseCase = koinInject()
+        val friendRepository: FriendRepository = koinInject()
+        val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())
         val people by remember(observePeople) { observePeople() }.collectAsState(initial = null)
 
         // null (not emptyList()) until the first Flow emission arrives, so the summary card
@@ -76,9 +79,16 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
             onDismiss = onDismiss,
             lentState = lentState,
             oweState = oweState,
+            friends = friends,
+            recentFriendKeys =
+                debts
+                    .sortedByDescending { it.recordedAtEpochMillis }
+                    .map { PersonKey.of(it.personName) }
+                    .distinct(),
             onSaveRecord = { side, person, amountRaw, dueEpochMillis, note, recordAsTransaction ->
                 val direction = if (side == DebtSide.Lent) DebtDirection.OWED_TO_ME else DebtDirection.I_OWE
                 scope.launch {
+                    friendRepository.ensure(person.trim())
                     createDebt(
                         person,
                         amountRaw,
@@ -92,7 +102,10 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
             onUpdateRecord = { id, person, amountRaw, dueEpochMillis, note, recordAsTransaction ->
                 val debt = debts.firstOrNull { it.id.value == id }
                 if (debt != null) {
-                    scope.launch { updateDebt(debt, person, amountRaw, dueEpochMillis, note, recordAsTransaction) }
+                    scope.launch {
+                        friendRepository.ensure(person.trim())
+                        updateDebt(debt, person, amountRaw, dueEpochMillis, note, recordAsTransaction)
+                    }
                 }
             },
             onDeleteRecord = { id ->

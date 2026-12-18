@@ -15,6 +15,12 @@ SELECT id, updated_at FROM settlement;
 selectAliasStamps:
 SELECT key_a, key_b, updated_at FROM person_alias;
 
+selectFriendStamps:
+SELECT id, updated_at FROM friend;
+
+setFriendStamp:
+UPDATE friend SET updated_at = :stamp WHERE id = :id;
+
 selectExpenseTombstones:
 SELECT id, deleted_at FROM finance_record_tombstone;
 
@@ -40,5 +46,6 @@ SELECT
     (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM shared_cost) +
     (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM settlement) +
     (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM person_alias) +
+    (SELECT COUNT(*) + COALESCE(MAX(updated_at), 0) FROM friend) +
     (SELECT COUNT(*) FROM finance_record_tombstone) +
     (SELECT COUNT(*) FROM people_tombstone) AS token;

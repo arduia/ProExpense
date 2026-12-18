@@ -76,3 +76,63 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 1. **Nudge banner (Home People card)** — When a loan others owe me is 30+ days old, or past its due date → one banner for the oldest, "+N more" for the rest; nothing shows otherwise. When **Remind** is tapped → the person's editable share summary opens; back returns to Home (R3; `LoanNudgeTest`, `FollowUpInteractionTest`).
 2. **Paid on** — When a future date is picked or typed → refused with the future-date message; today records the current time; a past date is kept as picked (R6; `PeopleUseCasesTest`).
 3. **Stress** — At 200% font the banner action wraps under the text; at 360×640 and landscape the settle sheet scrolls so Record payment stays reachable (`FollowUpStressScreenshotTest`).
+
+## REQ-PRD-3 — Friends (draft, stage 2)
+
+> People becomes **Friends**; the eyebrow "Money with people" becomes **Splits & loans**. List and
+> detail keep their layout (approved option B). `## Annotations` for these states follow at stage 4.
+
+### States
+
+| State | Condition | Requirement / case |
+|-------|-----------|--------------------|
+| Friends · list | as People · list, each row shows the friend's picture | R1, R4, R11 |
+| Friends · Settled with new friend | friend with no records → Settled tab, "No splits or loans yet" | R3 |
+| Friends · after add | Save in the sheet → tab holding the friend, row highlighted, toast "Ken added to your friends · View" | R3 |
+| New friend · empty / filled | `+` in the header; name focused, keyboard up; **Save friend** enabled with a valid name | R3, R2 |
+| New friend · expanded | "+ Add phone, email or note" reveals the three fields | R3 |
+| New friend · duplicate / email error | "You already have a friend called <name>." · email format message | R2, C3, C4 |
+| New friend · photo processing | progress ring on the picture slot; Save disabled | R10 |
+| Edit info · has records / deletable | full-screen form titled **Edit info**; **Delete info** only without records, otherwise "Info stays while <name> has splits or loans." | R5, R6 |
+| Edit info · errors · delete confirm | inline errors; confirm dialog "Delete <name>'s info?" · Keep / Delete info | R5, R6 |
+| Picture picker · none / avatar / photo / refused | Photo tile, 24 avatars, Remove picture; "Couldn't use that photo. Try another." | R10 |
+| Friend detail · money only | picture in header, **Edit** then **Info (ⓘ)**; no Share, no phone, email or note on the screen | R4, R17, R20 |
+| Contact info sheet · values / one value / empty | Info opens a sheet with the set values (dial / mail / copy) and **Edit info**; empty: "Nothing added yet" + **Add contact info** | R12, R18, R19 |
+| Loan friend field · suggestions / exact match / no match / selected | up to 5 friends, most recent first; exact match links; otherwise "Add "<name>" as a friend" | R7, R8 |
+| Split participants | each participant row uses the same friend field and picture | R7 |
+| Home card | rows show pictures | R11 |
+
+### Behaviour
+
+- Pictures: one shared avatar component; initial while a photo loads or when it is missing (R11).
+- Rename updates every screen; records keep their stored name only as a fallback (R5).
+- Save is disabled while saving or while a photo is processed; validation shows on blur or Save.
+- Back: picker closes first (over the sheet or Edit); Edit → detail; after delete → Friends list.
+- Tapping phone opens the dialer, email the mail app; long-press copies (R12).
+
+### Component composition
+
+| Component | Role | Compose |
+|-----------|------|---------|
+| Avatar | picture everywhere (Small 28 · List 36 · Row 44 · Hero 96) | `ProAvatar` (**extract** from `PersonRow`, `DebtAvatar`, Home card) |
+| Picture slot | camera badge, opens picker | `ProAvatarEditSlot` (new) |
+| Picture picker | sheet content | `ProPicturePicker` in `ProBottomSheetHost` (new) |
+| Friend field | input + suggestion list | `ProFriendField` (new) |
+| Fields | name, phone, email, note with counters | `Fields.kt` |
+| Header actions | `+`; detail: Edit, Info (Share hidden) | `FlatHeader` trailing actions |
+| Delete confirm | dialog | `AlertDialog.kt` |
+| Toast | after add, copied | `Toast.kt` |
+
+### Annotations — REQ-PRD-3 (stage 4)
+
+1. **New friend · name** — When the name matches another friend ignoring case and spaces → inline "You already have a friend called <name>."; Save disabled (R2, C3).
+2. **New friend · Save** — When tapped → disabled while saving; sheet closes only after the friend is stored; list switches to the tab holding the friend and shows the toast (R3).
+3. **New friend · expanded** — When the keyboard is up → the sheet scrolls so the focused field stays visible; phone ≤ 20 chars, email ≤ 80, note ≤ 200 with counters (R2, R16).
+4. **Picture slot** — When a photo is processing → ring on the slot, Save disabled; failure → "Couldn't use that photo. Try another." and the previous picture stays (R10, C11).
+5. **Picker** — When back is pressed → only the picker closes; choosing an avatar closes it; Remove picture clears to the initial (R10).
+6. **Edit · Delete info** — When the friend has any split, loan or settlement → no delete, "Info stays while <name> has splits or loans."; otherwise confirm "Delete <name>'s info?", then remove the saved info and photo, return to the Friends list. Wording follows AGENTS.md "User-facing wording" (R6, R21, C9, C10).
+7. **Contact info sheet** — Phone opens the dialer, email the mail app, long-press copies; a row only when set; empty offers Add contact info; Info and Edit are hidden until the friend row has loaded; back closes the sheet to the detail, Edit closes it and opens the form (R12, R17–R19).
+8. **Friend field** — When the typed text equals a friend's name ignoring case → that friend is listed first and "Add as a friend" is hidden; a new name creates the friend only when the loan or split is saved (R7, R8).
+9. **Avatar** — When the photo is loading or missing → the initial shows; it uses theme tokens so it stays visible in dark (R11).
+10. **Large text (200 %) and short windows** — headers truncate the name with an ellipsis, forms and sheets scroll, actions stay reachable (R16).
+11. **Locked / notifications** — no friend name, picture or info in notifications, the widget or while the PIN lock is shown (R15).

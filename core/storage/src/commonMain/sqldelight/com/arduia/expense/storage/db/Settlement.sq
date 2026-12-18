@@ -35,3 +35,9 @@ SELECT * FROM settlement ORDER BY recorded_at, id;
 
 deleteAllSettlements:
 DELETE FROM settlement;
+
+renameSettlementKey:
+UPDATE settlement SET person_key = ? WHERE person_key = ?;
+
+countSettlementsByKey:
+SELECT COUNT(*) FROM settlement WHERE person_key = ?;

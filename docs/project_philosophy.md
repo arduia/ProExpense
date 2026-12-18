@@ -90,6 +90,15 @@ These beliefs guide every product and engineering decision. When in doubt, retur
   and complete on its own; anything an official store build adds from outside this repository
   never gates a feature of the public app.
 
+### 8. Words are felt
+
+- Every label, message and translation is read by a person about **their own money and the people in
+  their life**. Pick words for what the action *means to them*, not for what the code does.
+- Never describe removing a person as "deleting" them. Name what is removed — the saved info — and
+  say plainly what stays (loans, splits, balances) and what cannot be undone.
+- Keep the meaning, not the literal words, in every language: a translation that sounds colder or
+  harsher than the English is a defect.
+
 ---
 
 ## Solution Pillars

@@ -13,6 +13,51 @@ val previewPeopleList =
             ),
     )
 
+val previewPeopleListPictures =
+    previewPeopleList.copy(
+        rows =
+            listOf(
+                PersonRowUi(
+                    "dewi",
+                    "USD",
+                    "Dewi",
+                    "1 loan · 30 days old",
+                    true,
+                    "owes you $30.00",
+                    true,
+                    "f1",
+                    "D",
+                    2,
+                ),
+                PersonRowUi(
+                    "aiko",
+                    "USD",
+                    "Aiko",
+                    "2 splits · Trip to Bali",
+                    false,
+                    "owes you $45.00",
+                    true,
+                    "f2",
+                    "A",
+                    9,
+                ),
+                PersonRowUi("sam", "USD", "Sam", "1 split · Dinner", false, "you owe $12.50", false, "f3", "S"),
+                PersonRowUi(
+                    "ken",
+                    "USD",
+                    "Ken",
+                    "No splits or loans yet",
+                    false,
+                    "",
+                    true,
+                    "f4",
+                    "K",
+                    17,
+                    noRecords = true,
+                ),
+            ),
+    )
+
 val previewPeopleEmpty = PeopleUiState()
 
 val previewPeopleSettled =
@@ -38,6 +83,16 @@ val previewPersonDetail =
                 PersonItemUi("Dinner at Jimbaran", "Split · Trip to Bali · Nov 29", "+$15.00", true, false),
             ),
         settledItems = listOf(PersonItemUi("Ramen", "Split · Oct 3", "$9.00", true, false)),
+    )
+
+val previewPersonDetailInfo =
+    previewPersonDetail.copy(
+        friendId = "f2",
+        initial = "A",
+        avatarIndex = 9,
+        phone = "+95 9 123 456",
+        email = "aiko@example.com",
+        note = "Trip to Bali crew",
     )
 
 val previewPersonDetailYouOwe =

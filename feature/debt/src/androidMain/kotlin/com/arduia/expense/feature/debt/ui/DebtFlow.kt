@@ -19,6 +19,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.domain.Friend
+import com.arduia.expense.domain.FriendMatcher
+import com.arduia.expense.domain.FriendPicture
+import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.preview.DEBT_NOTE_MAX
 import com.arduia.expense.feature.debt.ui.preview.DebtAddFormState
@@ -29,6 +33,7 @@ import com.arduia.expense.feature.debt.ui.preview.DebtSide
 import com.arduia.expense.feature.debt.ui.preview.previewDebtLent
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
 import com.arduia.expense.ui.design.DatePickerScreen
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -69,6 +74,8 @@ fun DebtFlow(
     onAnswerSamePerson: (typed: String, existing: String, same: Boolean) -> Unit = { _, _, _ -> },
     // Deep-open a specific record's detail on first composition — set by Recents/Journal when a
     // Debt-kind row is tapped, mirroring Shared Costs' `initialViewingId`.
+    friends: List<Friend> = emptyList(),
+    recentFriendKeys: List<String> = emptyList(),
     initialSelectedRecordId: String? = null,
     // Non-null only when initialSelectedRecordId came from a deep link whose origin (Journal, Home
     // Recents) should be returned to directly on back, instead of DebtListScreen.
@@ -102,6 +109,8 @@ fun DebtFlow(
     var addForm by remember { mutableStateOf(DebtAddFormState()) }
     var showDuePicker by remember { mutableStateOf(false) }
     var conflictPerson by remember { mutableStateOf<String?>(null) }
+    var pickedFriendId by remember { mutableStateOf<String?>(null) }
+    var pickedNew by remember { mutableStateOf(false) }
     var samePersonAnswer by remember { mutableStateOf<Triple<String, String, Boolean>?>(null) }
     var deleteTarget by remember { mutableStateOf<DebtRecordUi?>(null) }
 
@@ -157,6 +166,8 @@ fun DebtFlow(
                     onSideSelected = { side = it },
                     onAddRecord = {
                         addForm = DebtAddFormState(side = side)
+                        pickedFriendId = null
+                        pickedNew = false
                         showAdd = true
                     },
                     onRecordClick = { id ->
@@ -219,6 +230,9 @@ fun DebtFlow(
                                     note = record.subtitle.orEmpty(),
                                     recordAsTransaction = record.recordAsTransaction,
                                 )
+                            val key = PersonKey.of(record.name)
+                            pickedFriendId = friends.firstOrNull { it.key == key }?.id
+                            pickedNew = false
                             showAdd = true
                         }
                     },
@@ -251,8 +265,28 @@ fun DebtFlow(
                 } else {
                     null
                 }
+            val picked = friends.firstOrNull { it.id == pickedFriendId }
+            val matches = FriendMatcher.suggest(addForm.person, friends, recentFriendKeys)
+            val friendField =
+                DebtFriendFieldState(
+                    suggestions = matches.friends.map { it.toOption() },
+                    addNewName = typed.takeIf { matches.canAddNew },
+                    selected = picked?.toOption(),
+                    selectedIsNew = pickedNew,
+                    onPick = {
+                        pickedFriendId = it.id
+                        pickedNew = false
+                        addForm = addForm.copy(person = it.name)
+                    },
+                    onAddNew = { pickedNew = true },
+                    onClear = {
+                        pickedFriendId = null
+                        pickedNew = false
+                    },
+                )
             DebtAddSheetContent(
-                similarPerson = similar,
+                friendField = friendField,
+                similarPerson = if (picked != null || pickedNew) null else similar,
                 samePersonAnswer = answered?.third,
                 onSamePersonAnswer = { same ->
                     similar?.let {
@@ -419,3 +453,5 @@ private fun DebtFlowPreview() {
         DebtFlow(onDismiss = {})
     }
 }
+
+private fun Friend.toOption() = FriendOption(id, name, initial, (picture as? FriendPicture.Avatar)?.index, hasPhoto)

@@ -57,9 +57,11 @@ import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonC
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonEqual
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DigitKeypadGrid
+import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFriendSuggestionRow
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.proRippleClickable
@@ -199,6 +201,7 @@ fun SharedCostsEditPersonSheetContent(
     modifier: Modifier = Modifier,
     homeCurrencySymbol: String = "$",
     visitedIndices: Set<Int> = emptySet(),
+    friendSuggestions: (typed: String) -> List<FriendOption> = { emptyList() },
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -387,6 +390,18 @@ fun SharedCostsEditPersonSheetContent(
                                     fontFamily = typography.amountFamily,
                                     color = amountValueColor,
                                 ),
+                        )
+                    }
+                }
+
+                if (nameHasFocus) {
+                    friendSuggestions(nameFieldValue.text).forEach { option ->
+                        ProFriendSuggestionRow(
+                            option = option,
+                            onClick = {
+                                nameFieldValue = TextFieldValue(option.name, TextRange(option.name.length))
+                                onNameChange(option.name)
+                            },
                         )
                     }
                 }

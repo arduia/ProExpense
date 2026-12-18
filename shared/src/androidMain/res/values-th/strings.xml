@@ -47,4 +47,13 @@
     <string name="date_range_picker_pick_start">เลือกวันที่เริ่มต้น</string>
     <string name="date_range_picker_pick_end">เลือกวันที่สิ้นสุด</string>
     <string name="date_range_picker_use">ใช้ %1$s — %2$s</string>
+    <!-- Friend picture picker (REQ-PRD-3 R10) -->
+    <string name="friend_picker_photo">เลือกรูปภาพ</string>
+    <string name="friend_picker_avatars">หรือเลือกอวตาร</string>
+    <string name="friend_picker_avatar_cd">อวตาร %1$d</string>
+    <string name="friend_picker_remove">ลบรูป</string>
+    <string name="friend_photo_refused">ใช้รูปนี้ไม่ได้ ลองรูปอื่น</string>
+    <string name="friend_field_add_new">เพิ่ม “%1$s” เป็นเพื่อน</string>
+    <string name="friend_field_new_hint">จะเพิ่มเป็นเพื่อนเมื่อคุณบันทึก</string>
+    <string name="friend_field_clear_cd">ล้างเพื่อน</string>
 </resources>

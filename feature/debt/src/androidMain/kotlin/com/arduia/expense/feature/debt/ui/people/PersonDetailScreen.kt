@@ -1,8 +1,10 @@
 package com.arduia.expense.feature.debt.ui.people
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,12 +28,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.DebtDatePill
+import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
@@ -38,6 +44,7 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderIconButton
+import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.theme.ProArtboard
@@ -47,9 +54,11 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 fun PersonDetailScreen(
     detail: PersonDetailUi,
     onSettleUp: () -> Unit,
-    onShare: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
+    onInfo: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -67,10 +76,45 @@ fun PersonDetailScreen(
             eyebrow = stringResource(R.string.people_detail_eyebrow),
             onBack = onBack,
             trailing = {
-                ProHeaderIconButton(
-                    glyph = ProIconGlyph.Share,
-                    contentDescription = stringResource(R.string.people_share_cd),
-                    onClick = onShare,
+                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                    if (onEdit != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Edit,
+                            contentDescription = stringResource(R.string.friends_edit_cd),
+                            onClick = onEdit,
+                            modifier = Modifier.testTag("friend-edit"),
+                        )
+                    }
+                    if (onInfo != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Info,
+                            contentDescription = stringResource(R.string.friends_info_cd),
+                            onClick = onInfo,
+                            modifier = Modifier.testTag("friend-info"),
+                        )
+                    }
+                    if (onShare != null) {
+                        ProHeaderIconButton(
+                            glyph = ProIconGlyph.Share,
+                            contentDescription = stringResource(R.string.people_share_cd),
+                            onClick = onShare,
+                        )
+                    }
+                }
+            },
+            titleLeading = {
+                ProAvatar(
+                    initial =
+                        detail.initial.ifEmpty {
+                            detail.name
+                                .trim()
+                                .firstOrNull()
+                                ?.uppercase()
+                                .orEmpty()
+                        },
+                    size = ProAvatarSize.Row,
+                    avatarIndex = detail.avatarIndex,
+                    photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
                 )
             },
         )
@@ -121,6 +165,114 @@ fun PersonDetailScreen(
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
                 modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactInfoSheet(
+    visible: Boolean,
+    detail: PersonDetailUi,
+    onPhone: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onCopy: (String) -> Unit,
+    onEdit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    ProBottomSheetHost(visible = visible, title = stringResource(R.string.friends_info_title), onClose = onClose) {
+        ContactInfoContent(detail, onPhone, onEmail, onCopy, onEdit)
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactInfoContent(
+    detail: PersonDetailUi,
+    onPhone: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onCopy: (String) -> Unit,
+    onEdit: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val rows =
+        listOfNotNull(
+            detail.phone?.let { Triple(ProIconGlyph.Phone, it, { onPhone(it) }) },
+            detail.email?.let { Triple(ProIconGlyph.Mail, it, { onEmail(it) }) },
+            detail.note?.let { Triple(ProIconGlyph.Note, it, null) },
+        )
+    Column(
+        modifier = Modifier.testTag("friend-info-sheet").verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            ProAvatar(
+                initial =
+                    detail.initial.ifEmpty {
+                        detail.name
+                            .trim()
+                            .firstOrNull()
+                            ?.uppercase()
+                            .orEmpty()
+                    },
+                size = ProAvatarSize.Row,
+                avatarIndex = detail.avatarIndex,
+                photoFriendId = detail.friendId.takeIf { detail.hasPhoto },
+            )
+            Text(detail.name, style = typography.bodyMedium, color = colors.onSurface)
+        }
+        if (rows.isEmpty()) {
+            Text(stringResource(R.string.friends_info_empty), style = typography.body, color = colors.onSurfaceMuted)
+            ProButton(
+                text = stringResource(R.string.friends_info_add),
+                onClick = onEdit,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.testTag("friend-info-edit"),
+            )
+        } else {
+            Column {
+                rows.forEachIndexed { index, (glyph, value, action) ->
+                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .then(
+                                    if (action != null) {
+                                        Modifier.combinedClickable(onClick = action, onLongClick = { onCopy(value) })
+                                    } else {
+                                        Modifier
+                                    },
+                                ).padding(vertical = dimens.space12),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                    ) {
+                        ProIcon(glyph, null, tint = colors.primary, size = 20.dp)
+                        Text(
+                            value,
+                            style = typography.body,
+                            color = if (action != null) colors.primaryText else colors.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+            Text(stringResource(R.string.friends_info_hint), style = typography.caption, color = colors.onSurfaceMuted)
+            ProButton(
+                text = stringResource(R.string.friends_info_edit),
+                onClick = onEdit,
+                variant = ProButtonVariant.Secondary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.testTag("friend-info-edit"),
             )
         }
     }
@@ -359,11 +511,29 @@ internal fun normalizeAmountInput(raw: String): String {
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun PersonDetailPreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetail, {}, {}, {}) }
+private fun PersonDetailPreview() =
+    ProExpenseTheme {
+        PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {})
+    }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
-private fun PersonDetailYouOwePreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetailYouOwe, {}, {}, {}) }
+private fun PersonDetailYouOwePreview() = ProExpenseTheme { PersonDetailScreen(previewPersonDetailYouOwe, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoPreview() = SheetOverDetail { ContactInfoContent(previewPersonDetailInfo, {}, {}, {}, {}) }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoOneValuePreview() =
+    SheetOverDetail {
+        ContactInfoContent(previewPersonDetailInfo.copy(email = null, note = null), {}, {}, {}, {})
+    }
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun ContactInfoEmptyPreview() = SheetOverDetail { ContactInfoContent(previewPersonDetail, {}, {}, {}, {}) }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
@@ -381,7 +551,7 @@ private fun SettleTooMuchPreview() = SheetOverDetail { SettleUpContent(previewSe
 private fun SheetOverDetail(content: @Composable () -> Unit) {
     ProExpenseTheme {
         Box {
-            PersonDetailScreen(previewPersonDetail, {}, {}, {})
+            PersonDetailScreen(previewPersonDetail, {}, {}, onEdit = {}, onInfo = {})
             Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.scrim))
             Column(
                 Modifier

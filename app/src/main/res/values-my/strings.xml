@@ -133,7 +133,7 @@
     <string name="widget_name">အမြန်မှတ်ရန်</string>
     <string name="widget_description">ပင်မစခရင်မှ အသံနှင့် ဘောက်ချာစကင်။ ငွေပမာဏ မပြပါ။</string>
     <string name="widget_no_amounts">ငွေပမာဏ မပြပါ</string>
-    <string name="home_people_title">လူများ</string>
+    <string name="home_people_title">သူငယ်ချင်းများ</string>
     <string name="home_people_see_all">အားလုံးကြည့်ရန်</string>
     <string name="reminder_loan_30_days">ချေးငွေတစ်ခု ၃၀ ရက်ပြည့်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>
     <string name="reminder_loan_due_today">ချေးငွေတစ်ခု ယနေ့ပေးရက်ရောက်ပြီ — ကြည့်ရန် နှိပ်ပါ</string>

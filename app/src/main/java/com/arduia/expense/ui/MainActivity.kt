@@ -115,16 +115,21 @@ private fun ThemedExpenseApp(
             ThemeMode.SYSTEM -> isSystemInDarkTheme()
         }
 
+    val friendRepository: com.arduia.expense.data.FriendRepository = koinInject()
+    val photoSource = remember(friendRepository) { FriendPhotoSource(friendRepository) }
+
     ProExpenseTheme(darkTheme = darkTheme) {
-        ExpenseApp(
-            onThemeModeChanged = { themeMode = it },
-            // The language is already persisted by the caller before this fires (see MoreFlow /
-            // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
-            onLanguageChanged = onLanguageChanged,
-            pendingCapture = pendingCapture,
-            onCaptureHandled = onCaptureHandled,
-            pendingDestination = pendingDestination,
-            onDestinationHandled = onDestinationHandled,
-        )
+        com.arduia.expense.ui.design.ProProvideFriendPhotos(photoSource) {
+            ExpenseApp(
+                onThemeModeChanged = { themeMode = it },
+                // The language is already persisted by the caller before this fires (see MoreFlow /
+                // FirstLaunchFlow) — attachBaseContext() re-reads it fresh on recreate().
+                onLanguageChanged = onLanguageChanged,
+                pendingCapture = pendingCapture,
+                onCaptureHandled = onCaptureHandled,
+                pendingDestination = pendingDestination,
+                onDestinationHandled = onDestinationHandled,
+            )
+        }
     }
 }

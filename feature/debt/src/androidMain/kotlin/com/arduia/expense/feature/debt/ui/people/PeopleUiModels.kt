@@ -11,6 +11,11 @@ data class PersonRowUi(
     val subtitleWarn: Boolean,
     val amountText: String,
     val owedToYou: Boolean,
+    val friendId: String? = null,
+    val initial: String = "",
+    val avatarIndex: Int? = null,
+    val hasPhoto: Boolean = false,
+    val noRecords: Boolean = false,
 )
 
 @Immutable
@@ -24,6 +29,7 @@ data class PeopleUiState(
     val query: String = "",
     val showSearch: Boolean = false,
     val pendingPair: Pair<String, String>? = null,
+    val highlightKey: String? = null,
 )
 
 @Immutable
@@ -38,6 +44,13 @@ data class PersonItemUi(
 @Immutable
 data class PersonDetailUi(
     val name: String,
+    val friendId: String? = null,
+    val initial: String = "",
+    val avatarIndex: Int? = null,
+    val hasPhoto: Boolean = false,
+    val phone: String? = null,
+    val email: String? = null,
+    val note: String? = null,
     val netLabel: String,
     val netCaption: String,
     val owedToYou: Boolean,

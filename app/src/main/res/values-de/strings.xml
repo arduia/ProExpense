@@ -234,7 +234,7 @@
     <string name="widget_name">Schnellerfassung</string>
     <string name="widget_description">Sprache und Beleg scannen vom Startbildschirm. Keine Beträge sichtbar.</string>
     <string name="widget_no_amounts">Keine Beträge sichtbar</string>
-    <string name="home_people_title">Personen</string>
+    <string name="home_people_title">Freunde</string>
     <string name="home_people_see_all">Alle anzeigen</string>
     <string name="reminder_loan_30_days">Ein Darlehen ist 30 Tage alt – zum Ansehen tippen</string>
     <string name="reminder_loan_due_today">Ein Darlehen ist heute fällig – zum Ansehen tippen</string>

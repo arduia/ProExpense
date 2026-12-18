@@ -2,6 +2,7 @@ package com.arduia.expense.feature.debt.di
 
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.data.SharedCostRepository
@@ -33,6 +34,7 @@ val debtModule =
                 debts = get<DebtRepository>().observeAll(),
                 settlements = get<SettlementRepository>().observeAll(),
                 aliases = get<PersonAliasRepository>().observeAll(),
+                friends = get<FriendRepository>().observeAll(),
             )
         }
         factory {

@@ -379,7 +379,7 @@
     <string name="widget_name">Quick capture</string>
     <string name="widget_description">Voice and Scan receipt from your home screen. No amounts shown.</string>
     <string name="widget_no_amounts">No amounts shown</string>
-    <string name="home_people_title">People</string>
+    <string name="home_people_title">Friends</string>
     <string name="home_people_see_all">See all</string>
     <string name="reminder_loan_30_days">A loan is 30 days old — tap to see</string>
     <string name="reminder_loan_due_today">A loan is due today — tap to see</string>

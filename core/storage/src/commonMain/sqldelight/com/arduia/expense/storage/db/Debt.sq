@@ -57,3 +57,6 @@ SELECT * FROM debt_record WHERE person_name = ? ORDER BY person_name;
 
 deleteAllDebts:
 DELETE FROM debt_record;
+
+renameDebtPerson:
+UPDATE debt_record SET person_name = ? WHERE id = ?;

@@ -67,7 +67,7 @@ class DebtAddSheetScrollableTest {
         }
 
         // The scroll starts at the top — the Person field label is visible without scrolling.
-        rule.onNodeWithText("PERSON").assertIsDisplayed()
+        rule.onNodeWithText("FRIEND").assertIsDisplayed()
         // Save is below the fold in this constrained budget, but still reachable by scrolling —
         // not clipped off with no way to scroll to it.
         rule.onNodeWithText("Save record").performScrollTo().assertIsDisplayed()

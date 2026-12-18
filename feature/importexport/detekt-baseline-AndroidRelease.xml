@@ -38,6 +38,7 @@
     <ID>LongParameterList:MoreClearScreen.kt$( options: List&lt;MoreClearOptionUi&gt;, checkedIds: Set&lt;String&gt;, onToggle: (String) -&gt; Unit, onClear: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:MoreExportScreen.kt$( files: List&lt;MoreExportFileUi&gt;, onExport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, password: String = "", onPasswordChange: (String) -&gt; Unit = {}, formatIndex: Int = 0, onFormatChange: (Int) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:MoreImportScreen.kt$( state: MoreImportUiState, onChooseFile: () -&gt; Unit, onImport: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, onPasswordChange: (String) -&gt; Unit = {}, onUnlock: () -&gt; Unit = {}, )</ID>
+    <ID>MaxLineLength:ImportZipReader.kt$ImportZipReader$setOf("debts.csv", "shared_costs.csv", "settlements.csv", "person_aliases.csv", "friends.csv", "friend_photos.csv")</ID>
     <ID>NestedBlockDepth:ImportZipReader.kt$ImportZipReader$fun readExpensesCsv( inputStream: InputStream, password: String? = null, ): ZipRead</ID>
     <ID>ReturnCount:ImportDataFlow.kt$suspend fun readAndPreview( uri: Uri, fileName: String, password: String, )</ID>
     <ID>SwallowedException:ImportZipReader.kt$ImportZipReader$e: Exception</ID>
