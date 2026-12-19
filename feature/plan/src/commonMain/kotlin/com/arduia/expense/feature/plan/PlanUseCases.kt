@@ -1,0 +1,87 @@
+package com.arduia.expense.feature.plan
+
+import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.data.Result
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
+
+sealed interface PlanSaveResult {
+    data class Saved(
+        val id: PlanId,
+    ) : PlanSaveResult
+
+    data class Invalid(
+        val error: PlanInputError,
+    ) : PlanSaveResult
+
+    /** Plan is closed (PC7) or missing. */
+    data object NotEditable : PlanSaveResult
+
+    data class Failed(
+        val message: String,
+    ) : PlanSaveResult
+}
+
+class PlanUseCases(
+    private val repository: PlanRepository,
+    private val newId: () -> String,
+) {
+    suspend fun create(
+        type: PlanType,
+        name: String,
+        currency: CurrencyCode,
+        limitCents: Long?,
+        startDate: String?,
+        endDate: String?,
+    ): PlanSaveResult {
+        val others = (repository.getAll() as? Result.Success)?.data.orEmpty().map { it.name }
+        validatePlanInput(name, others, limitCents, type == PlanType.EVENT, startDate, endDate)?.let { return PlanSaveResult.Invalid(it) }
+        val plan = Plan(PlanId(newId()), name.trim(), type, currency, limitCents, startDate, endDate, tripCurrency = currency.takeIf { type == PlanType.TRIP })
+        return save(plan)
+    }
+
+    /** PC9 — name, dates and limit change while Active; currency only while nothing is linked. */
+    suspend fun edit(
+        id: PlanId,
+        name: String,
+        limitCents: Long?,
+        startDate: String?,
+        endDate: String?,
+        currency: CurrencyCode? = null,
+        hasLinkedExpenses: Boolean = true,
+    ): PlanSaveResult {
+        val current = (repository.getById(id) as? Result.Success)?.data ?: return PlanSaveResult.NotEditable
+        if (current.isReadOnly) return PlanSaveResult.NotEditable
+        val others = (repository.getAll() as? Result.Success)?.data.orEmpty().filter { it.id != id }.map { it.name }
+        validatePlanInput(name, others, limitCents, current.type == PlanType.EVENT, startDate, endDate)?.let { return PlanSaveResult.Invalid(it) }
+        val newCurrency = if (currency != null && !hasLinkedExpenses) currency else current.currency
+        return save(current.copy(name = name.trim(), limitCents = limitCents, startDate = startDate, endDate = endDate, currency = newCurrency))
+    }
+
+    suspend fun close(id: PlanId) = mutate(id) { it.copy(status = PlanStatus.CLOSED) }
+
+    suspend fun reopen(id: PlanId) = mutate(id) { it.copy(status = PlanStatus.ACTIVE) }
+
+    suspend fun archive(id: PlanId) = mutate(id) { it.copy(archived = true) }
+
+    suspend fun unarchive(id: PlanId) = mutate(id) { it.copy(archived = false) }
+
+    suspend fun delete(id: PlanId): Result<Unit> = repository.delete(id)
+
+    private suspend fun mutate(
+        id: PlanId,
+        change: (Plan) -> Plan,
+    ): PlanSaveResult {
+        val current = (repository.getById(id) as? Result.Success)?.data ?: return PlanSaveResult.NotEditable
+        return save(change(current))
+    }
+
+    private suspend fun save(plan: Plan): PlanSaveResult =
+        when (val r = repository.upsert(plan)) {
+            is Result.Success -> PlanSaveResult.Saved(plan.id)
+            is Result.Error -> PlanSaveResult.Failed(r.message)
+        }
+}
