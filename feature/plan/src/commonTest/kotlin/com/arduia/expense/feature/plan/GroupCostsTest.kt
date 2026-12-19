@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private class FakeGroup : PlanGroupRepository {
+internal class FakeGroup : PlanGroupRepository {
     val people = MutableStateFlow<List<PlanPerson>>(emptyList())
     val fund = MutableStateFlow<List<FundEntry>>(emptyList())
     val pairs = MutableStateFlow<List<PairSettlement>>(emptyList())

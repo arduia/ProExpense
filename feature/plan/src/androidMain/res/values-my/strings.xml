@@ -109,4 +109,67 @@
     <string name="trip_budget_preview">တစ်ရက် ≈ %1$s (%2$d ရက်အတွက်)</string>
     <plurals name="trip_day_expenses"><item quantity="other">ကုန်ကျစရိတ် %1$d ခု</item></plurals>
     <string name="trip_name_label">ခရီးစဉ်အမည်</string>
+    <string name="plan_type_group">အုပ်စုကုန်ကျစရိတ်</string>
+    <string name="group_you">သင်</string>
+    <string name="group_my_share">ကျွန်ုပ်၏ ဝေစု</string>
+    <string name="group_my_limit">ကျွန်ုပ်၏ ကန့်သတ်ချက်</string>
+    <string name="group_share_left">%2$s အနက် %1$s ကျန် · အုပ်စုစုစုပေါင်း %3$s</string>
+    <string name="group_share_over">%2$s ထက် %1$s ကျော် · အုပ်စုစုစုပေါင်း %3$s</string>
+    <string name="group_share_line">%1$s · အုပ်စုစုစုပေါင်း %2$s</string>
+    <string name="group_fund">ရန်ပုံငွေ</string>
+    <string name="group_fund_left">%s ကျန်</string>
+    <string name="group_fund_short">%s လိုနေ</string>
+    <string name="group_fund_caption">ထည့်ထားသည် %1$s · ရန်ပုံငွေမှ ပေးသည် %2$s · %3$s ကိုင်ထားသည်</string>
+    <string name="group_fund_short_note">ရန်ပုံငွေ မလုံလောက်ပါ။ ငွေထပ်ထည့်ပါ သို့မဟုတ် ကွာခြားချက်ကို ရှင်းပါ။</string>
+    <string name="group_add_to_fund">ရန်ပုံငွေထဲ ထည့်ရန်</string>
+    <string name="group_who_owes">ဘယ်သူက ဘယ်သူ့ကို ပေးရမလဲ</string>
+    <string name="group_all_settled">အားလုံး ရှင်းပြီးပါပြီ။ ဘယ်သူမှ မပေးရတော့ပါ။</string>
+    <string name="group_settle">ရှင်းမည်</string>
+    <string name="group_you_owe">သင်က %1$s ကို %2$s ပေးရမည်</string>
+    <string name="group_owes_you">%1$s က သင့်ကို %2$s ပေးရမည်</string>
+    <string name="group_owes">%1$s က %2$s ကို %3$s ပေးရမည်</string>
+    <string name="group_owe_note_fund">ရန်ပုံငွေ ကျန်ငွေမှ</string>
+    <string name="group_expenses">ကုန်ကျစရိတ်များ</string>
+    <string name="group_expense_from_fund">ရန်ပုံငွေမှ · အညီအမျှ</string>
+    <string name="group_expense_paid_by">%s ပေးသည် · အညီအမျှ</string>
+    <string name="group_add_expense">မျှဝေကုန်ကျစရိတ် ထည့်ရန်</string>
+    <string name="group_create_cta">အုပ်စုကုန်ကျစရိတ် ဖန်တီးရန်</string>
+    <string name="group_name_label">အမည်</string>
+    <string name="group_name_placeholder">ပီနန် စနေတနင်္ဂနွေ</string>
+    <string name="group_friends_label">သူငယ်ချင်းများ</string>
+    <string name="group_new_name">အမည်သစ်</string>
+    <string name="group_new_name_hint">သူငယ်ချင်း၏ အမည်</string>
+    <string name="group_add">ထည့်ရန်</string>
+    <string name="group_add_friend">သူငယ်ချင်း ထည့်ရန်</string>
+    <string name="group_remove">ဖယ်ရန်</string>
+    <string name="group_remove_blocked">%s ကို မဖယ်နိုင်ပါ — ကုန်ကျစရိတ်ထဲပါနေသည်၊ ရန်ပုံငွေထဲ ငွေရှိသည် သို့မဟုတ် ပေးရ/ရရန် ကျန်နေသည်။</string>
+    <string name="group_fund_start_label">စတင် ရန်ပုံငွေ (မဖြစ်မနေမလို)</string>
+    <string name="group_holds_fund">%s · ရန်ပုံငွေ ကိုင်ထားသည်</string>
+    <string name="group_fund_total_note">ရန်ပုံငွေ %s · ထည့်ထားသော ငွေသည် သုံးစွဲမှု မဟုတ်ပါ</string>
+    <string name="group_limit_label">ကျွန်ုပ်၏ ဝေစု ကန့်သတ်ချက် (မဖြစ်မနေမလို)</string>
+    <string name="group_need_friend">သူငယ်ချင်း အနည်းဆုံး တစ်ဦး ထည့်ပါ။</string>
+    <string name="group_who_puts_in">ဘယ်သူ ထည့်သလဲ</string>
+    <string name="group_amount_label">ပမာဏ</string>
+    <string name="group_add_fund_title">ရန်ပုံငွေထဲ ထည့်ရန်</string>
+    <string name="group_add_fund_cta">ရန်ပုံငွေထဲ ထည့်ရန်</string>
+    <string name="group_fund_not_spending">ထည့်ထားသော ငွေသည် သုံးစွဲမှု မဟုတ်ပါ။</string>
+    <string name="group_settle_title">ရှင်းလင်းရန်</string>
+    <string name="group_settle_all">%s အားလုံး ရှင်းရန်</string>
+    <string name="group_settle_note">Pro Expense က ငွေမလွှဲပေးပါ — ဖြစ်ပြီးကြောင်း မှတ်တမ်းတင်ရုံသာ။</string>
+    <string name="group_settle_part_label">သို့မဟုတ် တစ်စိတ်တစ်ပိုင်း ပေးချေမှု</string>
+    <string name="group_settle_part">တစ်စိတ်တစ်ပိုင်း မှတ်တမ်းတင်ရန်</string>
+    <string name="group_expense_title">မျှဝေကုန်ကျစရိတ်</string>
+    <string name="group_what_for">ဘာအတွက်လဲ</string>
+    <string name="group_what_for_hint">ပင်လယ်စာ ညစာ</string>
+    <string name="group_paid_by">ဘယ်သူ ပေးသလဲ</string>
+    <string name="group_paid_fund">ရန်ပုံငွေ</string>
+    <string name="group_split_equal">လူတိုင်း အညီအမျှ ခွဲသည်။</string>
+    <string name="group_expense_save">ကုန်ကျစရိတ် သိမ်းရန်</string>
+    <string name="group_edit_title">အုပ်စုကုန်ကျစရိတ် ပြင်ရန်</string>
+    <string name="group_close_warning">ပေးရန်ကျန်သည့် ပမာဏ သို့မဟုတ် ရန်ပုံငွေထဲ ကျန်ငွေ ရှိသေးသည်။ ပိတ်လျှင် အားလုံး ဆက်ရှိပြီး ကြည့်ရုံသာ ရမည်။</string>
+    <string name="group_create_title">အုပ်စုကုန်ကျစရိတ် အသစ်</string>
+    <string name="group_unit_friends">သူငယ်ချင်းများ</string>
+    <plurals name="group_friends_count"><item quantity="other">သူငယ်ချင်း %d ဦး</item></plurals>
+    <plurals name="group_expenses_count"><item quantity="other">ကုန်ကျစရိတ် %d ခု</item></plurals>
+    <plurals name="group_to_settle"><item quantity="other">ရှင်းရန် %d ခု</item></plurals>
 </resources>

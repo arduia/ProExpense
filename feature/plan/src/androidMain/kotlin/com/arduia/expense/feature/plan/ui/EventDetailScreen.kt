@@ -180,7 +180,7 @@ fun EventDetailScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EventDetailHeader(state: EventDetailUiState) {
+internal fun EventDetailHeader(state: EventDetailUiState) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography

@@ -30,6 +30,7 @@ data class EventDetailUiState(
     val items: com.arduia.expense.feature.plan.ui.EventItemsUi? = null,
     val trip: com.arduia.expense.feature.plan.ui.TripUi? = null,
     val hideSummary: Boolean = false,
+    val group: com.arduia.expense.feature.plan.ui.GroupDetailUi? = null,
 )
 
 /** One person's open balance on this event's splits (R20); the label is pre-formatted by the caller. */
@@ -52,6 +53,7 @@ data class EventCreateFormState(
     val showBudgetError: Boolean = false,
     val isTrip: Boolean = false,
     val canChooseType: Boolean = false,
+    val isGroup: Boolean = false,
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
     val budgetDisplay: String get() = "$" + AmountInput.formatDisplay(budgetRaw)

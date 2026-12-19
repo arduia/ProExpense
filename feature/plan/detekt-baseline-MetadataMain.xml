@@ -19,6 +19,7 @@
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun create( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun removeFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, inUse: Boolean, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun settle( planId: PlanId, pair: PairMoney, cents: Long = pair.cents, ): GroupResult</ID>
+    <ID>ReturnCount:GroupExpenses.kt$GroupExpenseUseCases$suspend fun addEqual( planId: PlanId, names: Map&lt;String, String&gt;, title: String, cents: Long, payerKey: String, ): GroupResult</ID>
     <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun add( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, ): ItemSaveResult</ID>
     <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun edit( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, ): ItemSaveResult</ID>
     <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun move( all: List&lt;PlanItem&gt;, item: PlanItem, up: Boolean, ): ItemSaveResult</ID>

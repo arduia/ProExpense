@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
@@ -19,6 +21,8 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.ui.EventItemUi
 import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.GroupActions
+import com.arduia.expense.feature.plan.ui.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.TripDayUi
 import com.arduia.expense.feature.plan.ui.TripUi
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
@@ -87,10 +91,23 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val itemLabels = rememberItemLabels()
         val tripUseCases: TripBudgetUseCases = koinInject()
         val tripLabels = rememberTripLabels()
+        val groupObserver: GroupObserver = koinInject()
+        val groupUseCases: GroupUseCases = koinInject()
+        val expenseUseCases: GroupExpenseUseCases = koinInject()
+        val friendRepo: FriendRepository = koinInject()
+        val groupLabels = rememberGroupLabels()
+        val groupTypeLabel = stringResource(R.string.plan_type_group).uppercase()
+        val groupIds = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
+        val snapshots by remember(groupIds) { groupObserver.observe(groupIds) }.collectAsState(initial = emptyMap())
+        val friends by remember { friendRepo.observeAll() }.collectAsState(initial = emptyList())
+        val friendNames = remember(friends) { friends.associate { it.key to it.name } }
+
+        fun nameFor(key: String) = if (key == ME_KEY) groupLabels.you else friendNames[key] ?: key
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
-        val summaries = remember(plans, records, groupShareCents) { summarize(plans, records, groupShareCents) }
+        val shares = remember(groupShareCents, snapshots) { mergedShares(groupShareCents, snapshots) }
+        val summaries = remember(plans, records, shares) { summarize(plans, records, shares) }
         val linkedByPlan =
             remember(records) {
                 records
@@ -120,6 +137,15 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                     null
                                 },
                             hideSummary = s.plan.type == PlanType.TRIP && s.plan.limitCents == null,
+                            group =
+                                if (s.plan.type != PlanType.GROUP) {
+                                    null
+                                } else {
+                                    snapshots[s.plan.id]?.let {
+                                        buildGroupUi(s.plan, it, friendNames, homeCurrencySymbol, groupLabels)
+                                    }
+                                        ?: loadingGroupUi
+                                },
                             items =
                                 if (s.plan.type == PlanType.EVENT) {
                                     val own = allItems.filter { it.planId == s.plan.id }
@@ -129,13 +155,96 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                 },
                         )
             }
+        val groupDetails =
+            details.mapValues { (id, d) ->
+                val snap = snapshots[PlanId(id)]
+                val plan = plans.firstOrNull { it.id.value == id }
+                if (d.group == null || snap == null || plan == null) {
+                    d
+                } else {
+                    val dates = plan.dateRangeLabel()
+                    val parts =
+                        listOf(dates, groupLabels.friends(snap.people.size - 1), groupLabels.expenses(snap.costs.size))
+                    d.copy(
+                        subtitle = parts.filter { it.isNotBlank() }.joinToString(" · "),
+                        statusEyebrow = d.statusEyebrow?.let { "$it · $groupTypeLabel" },
+                    )
+                }
+            }
+        val groupActions =
+            GroupActions(
+                suggestions = friends.map { GroupFriendOption(it.key, it.name) },
+                onCreate = { request, onCreated ->
+                    scope.launch {
+                        val keys = request.friends.mapNotNull { f -> friendKey(friendRepo, f.name) }
+
+                        fun cents(raw: String?) =
+                            raw?.let {
+                                com.arduia.expense.domain.Amount
+                                    .parseOrNull(it)
+                                    ?.valueInCents
+                            }
+                        val fund =
+                            fundOf(request, keys) +
+                                (ME_KEY to (cents(request.fundRaws[ME_KEY]) ?: 0L))
+                        val result =
+                            groupUseCases.create(
+                                request.name,
+                                homeCurrency,
+                                keys,
+                                fund,
+                                limitCents = cents(request.limitRaw),
+                                startDate = request.startEpochMillis.toIsoDate(),
+                                endDate = request.endEpochMillis.toIsoDate(),
+                            )
+                        if (result is GroupResult.Done) onCreated(result.planId.value)
+                    }
+                },
+                onAddFund = { planId, key, raw ->
+                    val c =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(raw)
+                            ?.valueInCents
+                    if (c != null) scope.launch { groupUseCases.addFund(PlanId(planId), key, c) }
+                },
+                onSettle = { planId, owe, cents ->
+                    val pair = PairMoney(owe.fromKey, owe.toKey, owe.cents)
+                    scope.launch { groupUseCases.settle(PlanId(planId), pair, cents) }
+                },
+                onAddExpense = { planId, title, raw, payer ->
+                    val c =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(raw)
+                            ?.valueInCents
+                    val people = snapshots[PlanId(planId)]?.people.orEmpty()
+                    val names =
+                        people.associate {
+                            it.personKey to nameFor(it.personKey)
+                        }
+                    if (c != null) scope.launch { expenseUseCases.addEqual(PlanId(planId), names, title, c, payer) }
+                },
+                onAddFriend = { planId, name ->
+                    scope.launch {
+                        val friend = (friendRepo.ensure(name) as? Result.Success)?.data
+                        val people = snapshots[PlanId(planId)]?.people.orEmpty()
+                        if (friend != null) groupUseCases.addFriend(PlanId(planId), people, friend.key)
+                    }
+                },
+                onRemoveFriend = { planId, key ->
+                    val snap = snapshots[PlanId(planId)]
+                    if (snap != null) {
+                        scope.launch { groupUseCases.removeFriend(PlanId(planId), snap.people, key, snap.isInUse(key)) }
+                    }
+                },
+            )
         val editForms = plans.associate { it.id.value to it.toEditForm() }
 
         EventsFlow(
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             events = cards,
-            eventDetails = details,
+            eventDetails = groupDetails,
+            groupActions = groupActions,
             onShareBalances = onShareBalances,
             eventEditForms = editForms,
             onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, onCreated ->

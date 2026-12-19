@@ -74,6 +74,7 @@ fun EventsFlow(
     onAddTaggedExpense: (eventId: String) -> Unit = { onAddClick() },
     onExpenseClick: (recordId: String) -> Unit = {},
     isLoading: Boolean = false,
+    groupActions: GroupActions = GroupActions(),
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -94,6 +95,8 @@ fun EventsFlow(
     var showItemSheet by remember { mutableStateOf(false) }
     var showTripBudget by remember { mutableStateOf(false) }
     var tripBudgetRaw by remember { mutableStateOf("") }
+    var groupForm by remember { mutableStateOf(GroupCreateForm()) }
+    val groupSheets = rememberGroupSheetState()
 
     fun isDuplicate(name: String): Boolean =
         name.isNotBlank() &&
@@ -132,35 +135,56 @@ fun EventsFlow(
                 )
             } else {
                 val detail = detailStateFor(targetId, events, eventDetails)
-                EventDetailScreen(
-                    state = detail,
-                    onBack = { selectedEventId = null },
-                    onMore = { if (!detail.readOnly) showActionsSheet = true },
-                    onAddTagged = { onAddTaggedExpense(targetId) },
-                    onExpenseClick = onExpenseClick,
-                    onShareBalances = { onShareBalances(targetId) },
-                    onTripBudget = {
-                        tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
-                        showTripBudget = true
-                    },
-                    onToggleItem = { onToggleItem(targetId, it) },
-                    onEditItem = { row ->
-                        itemForm =
-                            EventItemFormState(
-                                itemId = row.id,
-                                title = row.title,
-                                costRaw = row.costRaw,
-                                mustHave = row.mustHave,
-                                hasRecordedExpense = row.hasRecordedExpense,
-                            )
-                        showItemSheet = true
-                    },
-                    onAddItem = { mustHave ->
-                        val count = (detail.items?.mustHave?.size ?: 0) + (detail.items?.niceToHave?.size ?: 0)
-                        itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
-                        showItemSheet = true
-                    },
-                )
+                val groupUi = detail.group
+                if (groupUi != null) {
+                    GroupDetailScreen(
+                        state = detail,
+                        group = groupUi,
+                        onBack = { selectedEventId = null },
+                        onMore = { if (!detail.readOnly) showActionsSheet = true },
+                        onAddFund = { groupSheets.fund = true },
+                        onSettle = {
+                            groupSheets.partRaw = ""
+                            groupSheets.settle = it
+                        },
+                        onAddExpense = {
+                            groupSheets.expenseTitle = ""
+                            groupSheets.expenseRaw = ""
+                            groupSheets.expensePayer = FUND_PAYER_KEY
+                            groupSheets.expense = true
+                        },
+                    )
+                } else {
+                    EventDetailScreen(
+                        state = detail,
+                        onBack = { selectedEventId = null },
+                        onMore = { if (!detail.readOnly) showActionsSheet = true },
+                        onAddTagged = { onAddTaggedExpense(targetId) },
+                        onExpenseClick = onExpenseClick,
+                        onShareBalances = { onShareBalances(targetId) },
+                        onTripBudget = {
+                            tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
+                            showTripBudget = true
+                        },
+                        onToggleItem = { onToggleItem(targetId, it) },
+                        onEditItem = { row ->
+                            itemForm =
+                                EventItemFormState(
+                                    itemId = row.id,
+                                    title = row.title,
+                                    costRaw = row.costRaw,
+                                    mustHave = row.mustHave,
+                                    hasRecordedExpense = row.hasRecordedExpense,
+                                )
+                            showItemSheet = true
+                        },
+                        onAddItem = { mustHave ->
+                            val count = (detail.items?.mustHave?.size ?: 0) + (detail.items?.niceToHave?.size ?: 0)
+                            itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
+                            showItemSheet = true
+                        },
+                    )
+                }
             }
         }
 
@@ -230,10 +254,16 @@ fun EventsFlow(
             EventActionsSheetContent(
                 onEdit = {
                     showActionsSheet = false
-                    selectedEventId?.let { id ->
-                        editingEventId = id
-                        form = eventEditForms[id] ?: EventCreateFormState()
-                        showCreate = true
+                    val selected = selectedEventId
+                    if (selected != null && eventDetails[selected]?.group != null) {
+                        groupSheets.blocked = null
+                        groupSheets.edit = true
+                    } else {
+                        selected?.let { id ->
+                            editingEventId = id
+                            form = eventEditForms[id] ?: EventCreateFormState()
+                            showCreate = true
+                        }
                     }
                 },
                 onClose = {
@@ -257,61 +287,102 @@ fun EventsFlow(
             visible = showCreate,
             title =
                 stringResource(
-                    if (editingEventId != null) R.string.event_edit_title else R.string.event_create_title,
+                    when {
+                        form.isGroup -> R.string.group_create_title
+                        editingEventId != null -> R.string.event_edit_title
+                        else -> R.string.event_create_title
+                    },
                 ),
             onClose = {
                 showCreate = false
                 editingEventId = null
             },
         ) {
-            EventCreateSheetContent(
-                form = form,
-                onNameChange = { name ->
-                    form = form.copy(name = name, isDuplicateName = isDuplicate(name))
-                },
-                onTypeChange = { form = form.copy(isTrip = it) },
-                onBudgetChange = { raw ->
-                    form = form.copy(budgetRaw = raw, showBudgetError = false)
-                },
-                onPickStart = { showDatePicker = true },
-                onPickEnd = { showDatePicker = true },
-                onSave = {
-                    if (!form.canSave) {
-                        form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
-                    } else {
-                        val editingId = editingEventId
-                        // Not resetting `form` here: it's still read by this sheet's content
-                        // while ProBottomSheetHost's exit animation plays, so clearing it now
-                        // would flash an empty form for the animation's duration. Every entry
-                        // point (create/edit) already sets a fresh `form` before showing again.
-                        if (editingId != null) {
-                            onUpdateEvent(
-                                editingId,
-                                form.name.trim(),
-                                form.budgetRaw,
-                                form.startEpochMillis,
-                                form.endEpochMillis,
-                            )
+            if (form.isGroup) {
+                GroupCreateContent(
+                    form = form,
+                    groupForm = groupForm,
+                    suggestions = groupActions.suggestions,
+                    kindChooser = {
+                        PlanKindChooser(
+                            isTrip = false,
+                            isGroup = true,
+                            onEvent = { form = form.copy(isGroup = false, isTrip = false) },
+                            onTrip = { form = form.copy(isGroup = false, isTrip = true) },
+                            onGroup = {},
+                        )
+                    },
+                    onGroupForm = { groupForm = it },
+                    onPickDates = { showDatePicker = true },
+                    onCreate = { request ->
+                        groupActions.onCreate(request) { newId ->
+                            selectedEventId = newId
                             showCreate = false
-                            editingEventId = null
+                        }
+                    },
+                )
+            } else {
+                EventCreateSheetContent(
+                    form = form,
+                    onPickGroup =
+                        {
+                            groupForm = GroupCreateForm()
+                            form = form.copy(isGroup = true, isTrip = false)
+                        }.takeIf { editingEventId == null },
+                    onNameChange = { name ->
+                        form = form.copy(name = name, isDuplicateName = isDuplicate(name))
+                    },
+                    onTypeChange = { form = form.copy(isTrip = it) },
+                    onBudgetChange = { raw ->
+                        form = form.copy(budgetRaw = raw, showBudgetError = false)
+                    },
+                    onPickStart = { showDatePicker = true },
+                    onPickEnd = { showDatePicker = true },
+                    onSave = {
+                        if (!form.canSave) {
+                            form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
                         } else {
-                            // Keep the sheet open until the new id resolves — closing it first
-                            // would flash the List screen for a frame before Detail takes over.
-                            onCreateEvent(
-                                form.name.trim(),
-                                form.budgetRaw,
-                                form.startEpochMillis,
-                                form.endEpochMillis,
-                                form.isTrip,
-                            ) { newId ->
-                                selectedEventId = newId
+                            val editingId = editingEventId
+                            // Not resetting `form` here: it's still read by this sheet's content
+                            // while ProBottomSheetHost's exit animation plays, so clearing it now
+                            // would flash an empty form for the animation's duration. Every entry
+                            // point (create/edit) already sets a fresh `form` before showing again.
+                            if (editingId != null) {
+                                onUpdateEvent(
+                                    editingId,
+                                    form.name.trim(),
+                                    form.budgetRaw,
+                                    form.startEpochMillis,
+                                    form.endEpochMillis,
+                                )
                                 showCreate = false
+                                editingEventId = null
+                            } else {
+                                // Keep the sheet open until the new id resolves — closing it first
+                                // would flash the List screen for a frame before Detail takes over.
+                                onCreateEvent(
+                                    form.name.trim(),
+                                    form.budgetRaw,
+                                    form.startEpochMillis,
+                                    form.endEpochMillis,
+                                    form.isTrip,
+                                ) { newId ->
+                                    selectedEventId = newId
+                                    showCreate = false
+                                }
                             }
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         }
+
+        GroupSheetsHost(
+            planId = selectedEventId,
+            group = selectedEventId?.let { eventDetails[it]?.group },
+            state = groupSheets,
+            actions = groupActions,
+        )
 
         selectedEventId?.let { id ->
             val eventTitle = detailStateFor(id, events, eventDetails).title
@@ -321,7 +392,14 @@ fun EventsFlow(
                 iconTint = colors.danger,
                 iconBackground = colors.dangerTint,
                 title = stringResource(R.string.event_close_confirm_title, eventTitle),
-                body = buildAnnotatedString { append(stringResource(R.string.event_close_confirm_body)) },
+                body =
+                    buildAnnotatedString {
+                        append(stringResource(R.string.event_close_confirm_body))
+                        if (eventDetails[id]?.group?.closeWarning == true) {
+                            append(" ")
+                            append(stringResource(R.string.group_close_warning))
+                        }
+                    },
                 confirmLabel = stringResource(R.string.event_close_confirm),
                 onConfirm = {
                     onCloseEvent(id)

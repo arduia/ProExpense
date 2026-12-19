@@ -13,13 +13,35 @@
     </issue>
 
     <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources"
+        errorLine1="    val resources = LocalContext.current.resources"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/feature/plan/GroupEntry.kt"
+            line="83"
+            column="21"/>
+    </issue>
+
+    <issue
+        id="LocalContextResourcesRead"
+        message="Reading Resources using LocalContext.current.resources"
+        errorLine1="    val res = androidx.compose.ui.platform.LocalContext.current.resources"
+        errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
+            line="468"
+            column="15"/>
+    </issue>
+
+    <issue
         id="ModifierParameter"
         message="Modifier parameter should be the first optional parameter"
         errorLine1="    modifier: Modifier = Modifier,"
         errorLine2="    ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt"
-            line="69"
+            line="78"
             column="5"/>
     </issue>
 
@@ -30,18 +52,29 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="44"
+            line="56"
             column="9"/>
     </issue>
 
     <issue
         id="RememberReturnType"
         message="`remember` calls must not return `Unit`"
-        errorLine1="        val summaries = remember(plans, records, groupShareCents) { summarize(plans, records, groupShareCents) }"
+        errorLine1="        val friendNames = remember(friends) { friends.associate { it.key to it.name } }"
+        errorLine2="                          ~~~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
+            line="103"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="RememberReturnType"
+        message="`remember` calls must not return `Unit`"
+        errorLine1="        val summaries = remember(plans, records, shares) { summarize(plans, records, shares) }"
         errorLine2="                        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="80"
+            line="110"
             column="25"/>
     </issue>
 
@@ -395,6 +428,61 @@
             file="src/androidMain/res/values/strings.xml"
             line="63"
             column="1"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;trip_headline_days_spent&quot;>%1$d days · %2$s spent&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/res/values/strings.xml"
+            line="121"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;trip_headline_starts_in&quot;>Starts in %1$d days&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/res/values/strings.xml"
+            line="123"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;trip_can_spend&quot;>You can spend %1$s a day for %2$d days&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/res/values/strings.xml"
+            line="126"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;trip_days_over&quot;>%1$d days over the %2$s daily budget&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/res/values/strings.xml"
+            line="129"
+            column="5"/>
+    </issue>
+
+    <issue
+        id="PluralsCandidate"
+        message="Formatting %d followed by words (&quot;days&quot;): This should probably be a plural rather than a string"
+        errorLine1="    &lt;string name=&quot;trip_budget_preview&quot;>≈ %1$s a day for %2$d days&lt;/string>"
+        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/androidMain/res/values/strings.xml"
+            line="138"
+            column="5"/>
     </issue>
 
     <issue

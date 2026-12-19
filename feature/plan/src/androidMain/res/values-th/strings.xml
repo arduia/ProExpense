@@ -109,4 +109,67 @@
     <string name="trip_budget_preview">ประมาณวันละ %1$s เป็นเวลา %2$d วัน</string>
     <plurals name="trip_day_expenses"><item quantity="other">%1$d รายการ</item></plurals>
     <string name="trip_name_label">ชื่อทริป</string>
+    <string name="plan_type_group">ค่าใช้จ่ายกลุ่ม</string>
+    <string name="group_you">คุณ</string>
+    <string name="group_my_share">ส่วนของฉัน</string>
+    <string name="group_my_limit">วงเงินของฉัน</string>
+    <string name="group_share_left">เหลือ %1$s จาก %2$s · ยอดรวมกลุ่ม %3$s</string>
+    <string name="group_share_over">เกิน %1$s จาก %2$s · ยอดรวมกลุ่ม %3$s</string>
+    <string name="group_share_line">%1$s · ยอดรวมกลุ่ม %2$s</string>
+    <string name="group_fund">กองกลาง</string>
+    <string name="group_fund_left">เหลือ %s</string>
+    <string name="group_fund_short">ขาด %s</string>
+    <string name="group_fund_caption">ใส่เข้ามา %1$s · จ่ายจากกองกลาง %2$s · %3$s ถือเงินไว้</string>
+    <string name="group_fund_short_note">กองกลางไม่พอ เพิ่มเงินเข้ากอง หรือชำระส่วนต่าง</string>
+    <string name="group_add_to_fund">เพิ่มเข้ากองกลาง</string>
+    <string name="group_who_owes">ใครค้างใคร</string>
+    <string name="group_all_settled">เคลียร์ครบแล้ว ไม่มีใครค้างอะไร</string>
+    <string name="group_settle">เคลียร์</string>
+    <string name="group_you_owe">คุณค้าง %1$s %2$s</string>
+    <string name="group_owes_you">%1$s ค้างคุณ %2$s</string>
+    <string name="group_owes">%1$s ค้าง %2$s %3$s</string>
+    <string name="group_owe_note_fund">จากเงินกองกลางที่เหลือ</string>
+    <string name="group_expenses">ค่าใช้จ่าย</string>
+    <string name="group_expense_from_fund">จากกองกลาง · หารเท่ากัน</string>
+    <string name="group_expense_paid_by">%s จ่าย · หารเท่ากัน</string>
+    <string name="group_add_expense">เพิ่มค่าใช้จ่ายร่วม</string>
+    <string name="group_create_cta">สร้างค่าใช้จ่ายกลุ่ม</string>
+    <string name="group_name_label">ชื่อ</string>
+    <string name="group_name_placeholder">เที่ยวปีนังสุดสัปดาห์</string>
+    <string name="group_friends_label">เพื่อน</string>
+    <string name="group_new_name">ชื่อใหม่</string>
+    <string name="group_new_name_hint">ชื่อเพื่อน</string>
+    <string name="group_add">เพิ่ม</string>
+    <string name="group_add_friend">เพิ่มเพื่อน</string>
+    <string name="group_remove">เอาออก</string>
+    <string name="group_remove_blocked">เอา %s ออกไม่ได้ เพราะมีอยู่ในรายการ มีเงินในกองกลาง หรือมียอดค้างอยู่</string>
+    <string name="group_fund_start_label">เงินกองกลางเริ่มต้น (ไม่บังคับ)</string>
+    <string name="group_holds_fund">%s · ถือเงินกองกลาง</string>
+    <string name="group_fund_total_note">กองกลาง %s · เงินที่ใส่เข้ามาไม่นับเป็นการใช้จ่าย</string>
+    <string name="group_limit_label">วงเงินส่วนของฉัน (ไม่บังคับ)</string>
+    <string name="group_need_friend">เพิ่มเพื่อนอย่างน้อยหนึ่งคน</string>
+    <string name="group_who_puts_in">ใครใส่เงิน</string>
+    <string name="group_amount_label">จำนวนเงิน</string>
+    <string name="group_add_fund_title">เพิ่มเข้ากองกลาง</string>
+    <string name="group_add_fund_cta">เพิ่มเข้ากองกลาง</string>
+    <string name="group_fund_not_spending">เงินที่ใส่เข้ามาไม่นับเป็นการใช้จ่าย</string>
+    <string name="group_settle_title">เคลียร์ยอด</string>
+    <string name="group_settle_all">เคลียร์ %s ทั้งหมด</string>
+    <string name="group_settle_note">Pro Expense ไม่ได้โอนเงินให้ แค่บันทึกว่าเกิดขึ้นแล้ว</string>
+    <string name="group_settle_part_label">หรือจ่ายบางส่วน</string>
+    <string name="group_settle_part">บันทึกการจ่ายบางส่วน</string>
+    <string name="group_expense_title">ค่าใช้จ่ายร่วม</string>
+    <string name="group_what_for">ค่าอะไร</string>
+    <string name="group_what_for_hint">อาหารทะเล</string>
+    <string name="group_paid_by">ใครจ่าย</string>
+    <string name="group_paid_fund">กองกลาง</string>
+    <string name="group_split_equal">หารเท่ากันทุกคน</string>
+    <string name="group_expense_save">บันทึกค่าใช้จ่าย</string>
+    <string name="group_edit_title">แก้ไขค่าใช้จ่ายกลุ่ม</string>
+    <string name="group_close_warning">ยังมียอดค้างหรือมีเงินเหลือในกองกลาง การปิดจะเก็บทุกอย่างไว้และเปิดดูได้อย่างเดียว</string>
+    <string name="group_create_title">ค่าใช้จ่ายกลุ่มใหม่</string>
+    <string name="group_unit_friends">เพื่อน</string>
+    <plurals name="group_friends_count"><item quantity="other">%d เพื่อน</item></plurals>
+    <plurals name="group_expenses_count"><item quantity="other">%d รายการ</item></plurals>
+    <plurals name="group_to_settle"><item quantity="other">รอเคลียร์ %d</item></plurals>
 </resources>

@@ -58,6 +58,7 @@ fun EventCreateSheetContent(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
     onTypeChange: (isTrip: Boolean) -> Unit = {},
+    onPickGroup: (() -> Unit)? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val nameFocusRequester = rememberAutoFocusRequester()
@@ -67,22 +68,13 @@ fun EventCreateSheetContent(
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
         if (form.canChooseType) {
-            EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                    ProButton(
-                        text = stringResource(R.string.plan_type_event),
-                        onClick = { onTypeChange(false) },
-                        variant = if (!form.isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                        size = ProButtonSize.Md,
-                    )
-                    ProButton(
-                        text = stringResource(R.string.plan_type_trip),
-                        onClick = { onTypeChange(true) },
-                        variant = if (form.isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                        size = ProButtonSize.Md,
-                    )
-                }
-            }
+            PlanKindChooser(
+                isTrip = form.isTrip,
+                isGroup = false,
+                onEvent = { onTypeChange(false) },
+                onTrip = { onTypeChange(true) },
+                onGroup = onPickGroup,
+            )
         }
 
         EventFieldGroup(
@@ -143,7 +135,7 @@ fun EventCreateSheetContent(
 }
 
 @Composable
-internal fun EventFieldGroup(
+fun EventFieldGroup(
     label: String,
     content: @Composable () -> Unit,
 ) {
