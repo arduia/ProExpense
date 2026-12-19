@@ -169,6 +169,7 @@ private fun EventItemRow(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
+    val editModifier = if (readOnly) Modifier else Modifier.proClickable(onClick = onEdit, shape = RectangleShape)
     val boughtCd = stringResource(if (row.bought) R.string.plan_item_bought_cd else R.string.plan_item_not_bought_cd)
 
     Row(
@@ -207,7 +208,7 @@ private fun EventItemRow(
             }
         }
         Column(
-            modifier = Modifier.weight(1f).let { if (readOnly) it else it.editable(onEdit) },
+            modifier = Modifier.weight(1f).then(editModifier),
         ) {
             Text(text = row.title, style = typography.bodySemiBold, color = colors.onSurface)
             val sub = row.recordedLabel ?: row.costLabel
@@ -221,9 +222,6 @@ private fun EventItemRow(
         }
     }
 }
-
-@Composable
-private fun Modifier.editable(onEdit: () -> Unit): Modifier = proClickable(onClick = onEdit, shape = RectangleShape)
 
 @Composable
 fun EventItemSheetContent(
