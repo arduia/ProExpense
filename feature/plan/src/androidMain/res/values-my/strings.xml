@@ -182,4 +182,16 @@
     <string name="event_template_party">ပါတီ</string>
     <string name="event_template_birthday">မွေးနေ့</string>
     <string name="event_template_moving">အိမ်ပြောင်း</string>
+    <string name="plan_item_record">ကုန်ကျစရိတ် မှတ်တမ်းတင်ရန်</string>
+    <string name="plan_recap_title">ပိတ်ပြီး အနှစ်ချုပ်</string>
+    <string name="plan_recap_expenses">ကုန်ကျစရိတ်များ</string>
+    <string name="plan_recap_average">တစ်ရက်ပျမ်းမျှ</string>
+    <string name="plan_recap_biggest">အများဆုံး- %1$s</string>
+    <string name="trip_planned_vs_spent">အစီအစဉ် နှင့် အမှန်သုံးငွေ</string>
+    <string name="trip_planned_of">%2$s အနက် %1$s</string>
+    <string name="trip_plan_by_category">အမျိုးအစားအလိုက် စီစဉ်ရန် (မဖြစ်မနေမလို)</string>
+    <string name="trip_not_planned">အစီအစဉ်မပါ- %1$s</string>
+    <plurals name="plan_no_rate">
+        <item quantity="other">ငွေလဲနှုန်း မရှိသော စာရင်း %d ခုကို စုစုပေါင်းတွင် မထည့်သွင်းထားပါ။</item>
+    </plurals>
 </resources>

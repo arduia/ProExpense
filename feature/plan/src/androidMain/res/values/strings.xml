@@ -220,4 +220,17 @@
     <string name="event_template_party">Party</string>
     <string name="event_template_birthday">Birthday</string>
     <string name="event_template_moving">Moving</string>
+    <string name="plan_item_record">Record expense</string>
+    <string name="plan_recap_title">CLOSED RECAP</string>
+    <string name="plan_recap_expenses">Expenses</string>
+    <string name="plan_recap_average">Average per day</string>
+    <string name="plan_recap_biggest">Biggest: %1$s</string>
+    <string name="trip_planned_vs_spent">PLANNED VS SPENT</string>
+    <string name="trip_planned_of">%1$s of %2$s</string>
+    <string name="trip_plan_by_category">PLAN BY CATEGORY (OPTIONAL)</string>
+    <string name="trip_not_planned">Not planned: %1$s</string>
+    <plurals name="plan_no_rate">
+        <item quantity="one">%d expense has no exchange rate and is not counted in the total.</item>
+        <item quantity="other">%d expenses have no exchange rate and are not counted in the total.</item>
+    </plurals>
 </resources>

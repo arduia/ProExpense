@@ -31,6 +31,16 @@ data class EventDetailUiState(
     val trip: com.arduia.expense.feature.plan.ui.TripUi? = null,
     val hideSummary: Boolean = false,
     val group: com.arduia.expense.feature.plan.ui.GroupDetailUi? = null,
+    val recap: PlanRecapUi? = null,
+    val withoutRateCount: Int = 0,
+)
+
+/** Closed-plan recap lines, money pre-formatted by the caller (E9, T10). */
+data class PlanRecapUi(
+    val count: Int,
+    val biggestTitle: String?,
+    val biggestLabel: String?,
+    val averageLabel: String?,
 )
 
 /** One person's open balance on this event's splits (R20); the label is pre-formatted by the caller. */

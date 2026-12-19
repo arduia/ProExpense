@@ -3,8 +3,10 @@ package com.arduia.expense.feature.plan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.FriendRepository
@@ -19,17 +21,20 @@ import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.EventTemplate
+import com.arduia.expense.feature.plan.ui.CategoryPlanFieldUi
 import com.arduia.expense.feature.plan.ui.EventItemUi
 import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.GroupActions
 import com.arduia.expense.feature.plan.ui.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.PlannedRowUi
 import com.arduia.expense.feature.plan.ui.TripDayUi
 import com.arduia.expense.feature.plan.ui.TripUi
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
+import com.arduia.expense.feature.plan.ui.preview.PlanRecapUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.EventBudgetSummaryState
@@ -44,6 +49,13 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.koinInject
+
+/** An item the user is recording an expense for; [knownRecordIds] lets the next new plan record be linked to it. */
+data class PlanItemRecordRequest(
+    val planId: String,
+    val itemId: String,
+    val knownRecordIds: Set<String>,
+)
 
 interface PlansFeatureEntry {
     @Composable
@@ -63,6 +75,9 @@ interface PlansFeatureEntry {
         isLoading: Boolean = false,
         planBalances: Map<String, List<EventBalanceUi>> = emptyMap(),
         onShareBalances: (planId: String) -> Unit = {},
+        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit = { _, _, _ -> },
+        pendingItemRecord: PlanItemRecordRequest? = null,
+        onItemRecordLinked: () -> Unit = {},
     )
 }
 
@@ -84,6 +99,9 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         isLoading: Boolean,
         planBalances: Map<String, List<EventBalanceUi>>,
         onShareBalances: (planId: String) -> Unit,
+        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit,
+        pendingItemRecord: PlanItemRecordRequest?,
+        onItemRecordLinked: () -> Unit,
     ) {
         val scope = rememberCoroutineScope()
         val useCases: PlanUseCases = koinInject()
@@ -104,6 +122,27 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val friendNames = remember(friends) { friends.associate { it.key to it.name } }
 
         fun nameFor(key: String) = if (key == ME_KEY) groupLabels.you else friendNames[key] ?: key
+        androidx.compose.runtime.LaunchedEffect(pendingItemRecord, records, allItems) {
+            val pending = pendingItemRecord ?: return@LaunchedEffect
+            val fresh =
+                records.firstOrNull { r ->
+                    r.id.value !in pending.knownRecordIds &&
+                        (r.link as? RecordLink.ToPlan)?.planId?.value == pending.planId
+                }
+            val item = allItems.firstOrNull { it.id == pending.itemId }
+            if (fresh != null && item != null) {
+                itemUseCases.linkRecord(item, fresh.id.value)
+                onItemRecordLinked()
+            }
+        }
+        val planRepo: com.arduia.expense.data.PlanRepository = koinInject()
+        var tripPlans by remember { mutableStateOf(emptyMap<String, Map<String, Long>>()) }
+        androidx.compose.runtime.LaunchedEffect(plans) {
+            tripPlans =
+                plans.filter { it.type == PlanType.TRIP }.associate { p ->
+                    p.id.value to ((planRepo.getTripCategoryPlans(p.id) as? com.arduia.expense.data.Result.Success)?.data.orEmpty())
+                }
+        }
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
@@ -134,7 +173,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             trip =
                                 if (s.plan.type == PlanType.TRIP) {
                                     val own = linkedByPlan[s.plan.id.value].orEmpty()
-                                    buildTripUi(s.plan, own, homeCurrencySymbol, tripLabels)
+                                    buildTripUi(
+                                        s.plan,
+                                        own,
+                                        homeCurrencySymbol,
+                                        tripLabels,
+                                        tripPlans[s.plan.id.value].orEmpty(),
+                                        categoryNames,
+                                    )
                                 } else {
                                     null
                                 },
@@ -269,6 +315,9 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     if (result is PlanSaveResult.Saved) onCreated(result.id.value)
                 }
             },
+            onRecordItem = { planId, itemId, title, costRaw ->
+                onRecordItem(PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()), title, costRaw)
+            },
             onApplyTemplate = { id, key ->
                 val template = EventTemplate.entries.firstOrNull { it.name == key }
                 if (template != null) scope.launch { itemUseCases.applyTemplate(PlanId(id), template) }
@@ -283,7 +332,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
-            onSetTripBudget = { planId, budgetRaw ->
+            onSetTripBudget = { planId, budgetRaw, plannedRaw ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
@@ -291,7 +340,16 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             ?.valueInCents
                     val plan = plans.firstOrNull { it.id.value == planId }
                     if (cents != null && plan != null) {
-                        tripUseCases.setBudget(plan.id, cents, plan.tripCurrency ?: plan.currency, emptyMap())
+                        val planned =
+                            plannedRaw
+                                .mapNotNull { (id, raw) ->
+                                    com.arduia.expense.domain.Amount
+                                        .parseOrNull(raw)
+                                        ?.valueInCents
+                                        ?.let { id to it }
+                                }.toMap()
+                        tripUseCases.setBudget(plan.id, cents, plan.tripCurrency ?: plan.currency, planned)
+                        tripPlans = tripPlans + (plan.id.value to planned)
                     }
                 }
             },
@@ -501,6 +559,8 @@ internal fun buildTripUi(
     linked: List<FinanceRecord>,
     symbol: String,
     labels: TripLabels,
+    categoryPlans: Map<String, Long> = emptyMap(),
+    categoryNames: Map<String, String> = emptyMap(),
     today: LocalDate = localDateOf(System.currentTimeMillis()),
 ): TripUi {
     fun money(cents: Long): String = AmountInput.formatMoney(cents, symbol)
@@ -545,8 +605,39 @@ internal fun buildTripUi(
         budgetRaw = plan.limitCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
         budgetPreview =
             plan.limitCents?.let { limit -> o.dayCount?.let { labels.preview(money(limit / it), it) } },
+        planned = plannedRows(linked, categoryPlans, categoryNames, ::money),
+        notPlannedLabel = notPlannedLabel(linked, categoryPlans, ::money),
+        categoryFields =
+            categoryNames.entries.sortedBy { it.value }.map { (id, name) ->
+                CategoryPlanFieldUi(id, name, categoryPlans[id]?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty())
+            },
     )
 }
+
+private fun spentByCategory(linked: List<FinanceRecord>): Map<String, Long> =
+    linked.groupBy { it.categoryId.value }.mapValues { (_, rs) -> rs.sumOf { it.money.amount.valueInCents } }
+
+private fun plannedRows(
+    linked: List<FinanceRecord>,
+    plans: Map<String, Long>,
+    names: Map<String, String>,
+    money: (Long) -> String,
+): List<PlannedRowUi> =
+    plannedVsSpent(plans, spentByCategory(linked)).first.map {
+        PlannedRowUi(
+            label = names[it.categoryId] ?: expenseCategoryLabel(it.categoryId),
+            plannedLabel = money(it.plannedCents),
+            spentLabel = money(it.spentCents),
+            over = it.overCents > 0,
+            fraction = if (it.plannedCents > 0) it.spentCents.toFloat() / it.plannedCents else 0f,
+        )
+    }
+
+private fun notPlannedLabel(
+    linked: List<FinanceRecord>,
+    plans: Map<String, Long>,
+    money: (Long) -> String,
+): String? = if (plans.isEmpty()) null else plannedVsSpent(plans, spentByCategory(linked)).second.takeIf { it > 0 }?.let(money)
 
 private const val CENTS_PER_UNIT = 100
 private const val FULL_PERCENT = 100
@@ -674,5 +765,31 @@ private fun PlanSummary.toDetailState(
         showAddExpense = !closed && plan.type != PlanType.GROUP,
         readOnly = closed,
         isClosed = closed,
+        withoutRateCount = withoutRate,
+        recap = if (closed && plan.type != PlanType.GROUP) recapUi(linked, currencySymbol) else null,
+    )
+}
+
+private fun PlanSummary.recapUi(
+    linked: List<FinanceRecord>,
+    currencySymbol: String,
+): PlanRecapUi {
+    val days =
+        if (plan.startDate != null && plan.endDate != null) {
+            tripDayCount(LocalDate.parse(plan.startDate!!), LocalDate.parse(plan.endDate!!))
+        } else {
+            null
+        }
+    val recap =
+        computePlanRecap(
+            linked.map { RecapExpense(it.note?.trim().orEmpty(), it.money.amount.valueInCents) },
+            spentCents,
+            days,
+        )
+    return PlanRecapUi(
+        count = recap.count,
+        biggestTitle = recap.biggest?.title?.ifEmpty { null },
+        biggestLabel = recap.biggest?.let { AmountInput.formatMoney(it.cents, currencySymbol) },
+        averageLabel = recap.averagePerDayCents?.let { AmountInput.formatMoney(it, currencySymbol) },
     )
 }

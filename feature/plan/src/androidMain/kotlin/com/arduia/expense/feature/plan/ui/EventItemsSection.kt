@@ -234,6 +234,7 @@ fun EventItemSheetContent(
     modifier: Modifier = Modifier,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
+    onRecord: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -301,6 +302,15 @@ fun EventItemSheetContent(
             fillMaxWidth = true,
             enabled = form.canSave,
         )
+        if (form.itemId != null && !form.hasRecordedExpense && onRecord != null) {
+            ProButton(
+                text = stringResource(R.string.plan_item_record),
+                onClick = onRecord,
+                variant = ProButtonVariant.Secondary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+            )
+        }
         if (form.itemId != null) {
             if (form.hasRecordedExpense) {
                 Text(

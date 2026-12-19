@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +52,23 @@ data class TripUi(
     val hasBudget: Boolean = false,
     val budgetRaw: String = "",
     val budgetPreview: String? = null,
+    val planned: List<PlannedRowUi> = emptyList(),
+    val notPlannedLabel: String? = null,
+    val categoryFields: List<CategoryPlanFieldUi> = emptyList(),
+)
+
+data class PlannedRowUi(
+    val label: String,
+    val plannedLabel: String,
+    val spentLabel: String,
+    val over: Boolean,
+    val fraction: Float,
+)
+
+data class CategoryPlanFieldUi(
+    val id: String,
+    val label: String,
+    val raw: String,
 )
 
 @Composable
@@ -91,8 +109,52 @@ fun TripSection(
                 trip.days.forEach { TripDayRow(it) }
             }
         }
+        if (trip.planned.isNotEmpty()) {
+            ProSectionHeader(label = stringResource(R.string.trip_planned_vs_spent))
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                trip.planned.forEach { PlannedRow(it) }
+            }
+            trip.notPlannedLabel?.let {
+                Text(
+                    text = stringResource(R.string.trip_not_planned, it),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
+            }
+        }
         listOfNotNull(trip.beforeLine, trip.afterLine).forEach {
             Text(text = it, style = typography.caption, color = colors.onSurfaceMuted)
+        }
+    }
+}
+
+@Composable
+private fun PlannedRow(row: PlannedRowUi) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = row.label, style = typography.body, color = colors.onSurface, modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.trip_planned_of, row.spentLabel, row.plannedLabel),
+                style = typography.listAmount,
+                color = if (row.over) colors.danger else colors.onSurface,
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(colors.lineSoft),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(row.fraction.coerceIn(0f, 1f))
+                    .height(6.dp)
+                    .background(if (row.over) colors.danger else colors.primary),
+            )
         }
     }
 }
@@ -149,6 +211,8 @@ fun TripBudgetSheetContent(
     onSave: () -> Unit,
     onRemove: () -> Unit,
     modifier: Modifier = Modifier,
+    categories: List<CategoryPlanFieldUi> = emptyList(),
+    onCategoryChange: (id: String, raw: String) -> Unit = { _, _ -> },
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -158,6 +222,27 @@ fun TripBudgetSheetContent(
         EventFieldGroup(label = stringResource(R.string.event_total_budget_label)) {
             EventBudgetField(rawValue = budgetRaw, isError = false, onValueChange = onBudgetChange)
             preview?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
+        }
+        if (categories.isNotEmpty()) {
+            EventFieldGroup(label = stringResource(R.string.trip_plan_by_category)) {
+                categories.forEach { field ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+                        Text(
+                            text = field.label,
+                            style = typography.body,
+                            color = colors.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Box(Modifier.width(132.dp)) {
+                            EventBudgetField(
+                                rawValue = field.raw,
+                                isError = false,
+                                onValueChange = { onCategoryChange(field.id, it) },
+                            )
+                        }
+                    }
+                }
+            }
         }
         ProButton(
             text = stringResource(R.string.trip_budget_save),

@@ -250,6 +250,7 @@ fun ExpenseApp(
     val peopleData by remember(observePeople) { observePeople() }.collectAsState(initial = null)
     val journalRepeatBridge = rememberJournalRepeatBridge()
     var quickLogPrefill by remember { mutableStateOf<ExpenseEntryState?>(null) }
+    var pendingItemRecord by remember { mutableStateOf<com.arduia.expense.feature.plan.PlanItemRecordRequest?>(null) }
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
@@ -854,6 +855,15 @@ fun ExpenseApp(
                                                     quickLogLinkedEventId = eventId
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
+                                                onRecordItem = { request, title, costRaw ->
+                                                    pendingItemRecord = request
+                                                    quickLogLinkedEventId = request.planId
+                                                    quickLogPrefill =
+                                                        ExpenseEntryState(rawAmount = costRaw, note = title)
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
+                                                pendingItemRecord = pendingItemRecord,
+                                                onItemRecordLinked = { pendingItemRecord = null },
                                                 onExpenseClick = { recordId ->
                                                     homeSelectedRecordId = recordId
                                                     selectedTab = HomeNavTab.Journal
@@ -1018,6 +1028,7 @@ fun ExpenseApp(
                                     quickLogLinkedEventId = null
                                     quickLogRecordedAtMillis = null
                                     quickLogPrefill = null
+                                    pendingItemRecord = null
                                     homeCapture.finishDueLog(saved = false)
                                 },
                                 onSaved = onExpenseSaved,

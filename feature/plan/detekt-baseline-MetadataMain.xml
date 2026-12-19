@@ -14,6 +14,7 @@
     <ID>MaxLineLength:GroupCosts.kt$GroupUseCases$/** G9 — a friend in an expense, with money in or an open amount stays; the caller decides [inUse] from real data. */</ID>
     <ID>MaxLineLength:GroupCosts.kt$fun closeWarning(balances: GroupBalances): CloseWarning</ID>
     <ID>MaxLineLength:PlanModule.kt$private fun idFor(prefix: String): () -&gt; String</ID>
+    <ID>MaxLineLength:PlanRecap.kt$/** E9 / T10 — what a closed plan shows besides its result: count, biggest expense, average per day (dated plans only). */</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, fundCents: Long = 0, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFund( planId: PlanId, personKey: String, cents: Long, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun create( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, ): GroupResult</ID>

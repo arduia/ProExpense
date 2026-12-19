@@ -52,8 +52,9 @@ fun EventsFlow(
         isTrip: Boolean,
         onCreated: (eventId: String) -> Unit,
     ) -> Unit = { _, _, _, _, _, _ -> },
+    onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
     onApplyTemplate: (planId: String, template: String) -> Unit = { _, _ -> },
-    onSetTripBudget: (planId: String, budgetRaw: String) -> Unit = { _, _ -> },
+    onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
     onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
         id: String,
@@ -98,6 +99,7 @@ fun EventsFlow(
     var showItemSheet by remember { mutableStateOf(false) }
     var showTripBudget by remember { mutableStateOf(false) }
     var tripBudgetRaw by remember { mutableStateOf("") }
+    var tripCategoryRaw by remember { mutableStateOf(emptyMap<String, String>()) }
     var groupForm by remember { mutableStateOf(GroupCreateForm()) }
     val groupSheets = rememberGroupSheetState()
 
@@ -169,6 +171,11 @@ fun EventsFlow(
                         onShareBalances = { onShareBalances(targetId) },
                         onTripBudget = {
                             tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
+                            tripCategoryRaw =
+                                detail.trip
+                                    ?.categoryFields
+                                    .orEmpty()
+                                    .associate { it.id to it.raw }
                             showTripBudget = true
                         },
                         onToggleItem = { onToggleItem(targetId, it) },
@@ -206,8 +213,10 @@ fun EventsFlow(
                     preview = trip?.budgetPreview,
                     hasBudget = trip?.hasBudget == true,
                     onBudgetChange = { tripBudgetRaw = it },
+                    categories = trip?.categoryFields.orEmpty().map { it.copy(raw = tripCategoryRaw[it.id].orEmpty()) },
+                    onCategoryChange = { id, raw -> tripCategoryRaw = tripCategoryRaw + (id to raw) },
                     onSave = {
-                        onSetTripBudget(planId, tripBudgetRaw)
+                        onSetTripBudget(planId, tripBudgetRaw, tripCategoryRaw)
                         showTripBudget = false
                     },
                     onRemove = {
@@ -245,6 +254,13 @@ fun EventsFlow(
                         form0.itemId?.let { onDeleteItem(planId, it) }
                         showItemSheet = false
                     },
+                    onRecord =
+                        form0.itemId?.let { id ->
+                            {
+                                onRecordItem(planId, id, form0.title.trim(), form0.costRaw)
+                                showItemSheet = false
+                            }
+                        },
                     onMoveUp = row?.takeIf { it.canMoveUp }?.let { r -> { onMoveItem(planId, r.id, true) } },
                     onMoveDown = row?.takeIf { it.canMoveDown }?.let { r -> { onMoveItem(planId, r.id, false) } },
                 )

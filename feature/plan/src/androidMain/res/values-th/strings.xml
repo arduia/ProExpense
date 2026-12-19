@@ -182,4 +182,16 @@
     <string name="event_template_party">งานเลี้ยง</string>
     <string name="event_template_birthday">วันเกิด</string>
     <string name="event_template_moving">ย้ายบ้าน</string>
+    <string name="plan_item_record">บันทึกรายจ่าย</string>
+    <string name="plan_recap_title">สรุปเมื่อปิดแผน</string>
+    <string name="plan_recap_expenses">รายการรายจ่าย</string>
+    <string name="plan_recap_average">เฉลี่ยต่อวัน</string>
+    <string name="plan_recap_biggest">สูงสุด: %1$s</string>
+    <string name="trip_planned_vs_spent">แผนเทียบกับที่ใช้จริง</string>
+    <string name="trip_planned_of">%1$s จาก %2$s</string>
+    <string name="trip_plan_by_category">วางแผนตามหมวด (ไม่บังคับ)</string>
+    <string name="trip_not_planned">นอกแผน: %1$s</string>
+    <plurals name="plan_no_rate">
+        <item quantity="other">%d รายการไม่มีอัตราแลกเปลี่ยนและไม่นับรวมในยอด</item>
+    </plurals>
 </resources>

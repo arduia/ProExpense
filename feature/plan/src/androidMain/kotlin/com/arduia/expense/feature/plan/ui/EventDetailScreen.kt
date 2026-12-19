@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
+import com.arduia.expense.feature.plan.ui.preview.PlanRecapUi
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailNoLinked
@@ -119,6 +121,16 @@ fun EventDetailScreen(
                     )
                 }
             }
+
+            if (state.withoutRateCount > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.plan_no_rate, state.withoutRateCount, state.withoutRateCount),
+                    style = typography.caption,
+                    color = colors.warning,
+                )
+            }
+
+            state.recap?.let { PlanRecapCard(it) }
 
             state.items?.let {
                 EventItemsSection(
@@ -457,5 +469,63 @@ private fun EventDetailBalancesPreview() {
             onAddTagged = {},
             onExpenseClick = {},
         )
+    }
+}
+
+@Composable
+fun PlanRecapCard(recap: PlanRecapUi) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .background(colors.surface)
+                .padding(dimens.space16),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        Text(
+            text = stringResource(R.string.plan_recap_title),
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
+        )
+        RecapLine(stringResource(R.string.plan_recap_expenses), recap.count.toString())
+        recap.averageLabel?.let { RecapLine(stringResource(R.string.plan_recap_average), it) }
+        if (recap.biggestTitle != null && recap.biggestLabel != null) {
+            RecapLine(stringResource(R.string.plan_recap_biggest, recap.biggestTitle), recap.biggestLabel)
+        }
+    }
+}
+
+@Composable
+private fun RecapLine(
+    label: String,
+    value: String,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            text = label,
+            style = ProExpenseTheme.typography.bodyMedium,
+            color = ProExpenseTheme.colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Text(text = value, style = ProExpenseTheme.typography.bodySemiBold, color = ProExpenseTheme.colors.onSurface)
+    }
+}
+
+@Preview(
+    name = "Plan recap",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = 220,
+    showBackground = true,
+)
+@Composable
+private fun PlanRecapPreview() {
+    ProExpenseTheme {
+        Box(Modifier.padding(16.dp)) { PlanRecapCard(PlanRecapUi(7, "Catering", "$850", "$242.50")) }
     }
 }
