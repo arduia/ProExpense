@@ -151,7 +151,7 @@ amount faithfully — the conversion only feeds the separate home-currency total
 
 * **Story/Task:** [US-CUR-1](US-CUR-1.md) (home currency), [US-HOME-1](../app-shell/US-HOME-1.md),
   [US-HIS-1](../history/US-HIS-1.md), [US-REP-1](../reports/US-REP-1.md) (all consume
-  `homeCurrencyMoney` for totals), [US-EVT-1](../eventbudget/US-EVT-1.md) (event spend cache).
+  `homeCurrencyMoney` for totals), [US-PLN-1](../plan/US-PLN-1.md) (event spend cache).
 
 ---
 

@@ -55,7 +55,7 @@ fun EventActionsSheetContent(
             subtitle = stringResource(R.string.event_edit_subtitle),
             onClick = onEdit,
         )
-        // An already-closed event has nothing left to close (US-EVT-5 grace period may still
+        // An already-closed event has nothing left to close (US-PLN-1 grace period may still
         // allow edits, but re-closing a closed event is meaningless).
         if (showClose) {
             EventActionRow(

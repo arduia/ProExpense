@@ -1,6 +1,6 @@
 # Plan — Business Requirements
 
-> Service: `feature:plan` (replaces `feature:eventbudget`; the old `REQ-EVT-1`, `TD-EVT-1` and `US-EVT-*` are replaced and removed with the implementation). Technical design: [TD-PLN-1](../../technical_designs/plan/TD-PLN-1.md).
+> Service: `feature:plan` (replaces `feature:eventbudget`; the old `REQ-EVT-1`, `TD-EVT-1` and `US-EVT-*` were replaced and removed). Technical design: [TD-PLN-1](../../technical_designs/plan/TD-PLN-1.md).
 
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|

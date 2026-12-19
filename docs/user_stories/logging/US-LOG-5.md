@@ -36,7 +36,7 @@ exclusive to avoid ambiguous accounting.
 
 **Out of Scope**
 
-* Event Budget / Debt Tracker themselves — covered by `eventbudget`/`debt` stories.
+* Event Budget / Debt Tracker themselves — covered by `plan`/`debt` stories.
 
 ---
 
@@ -117,7 +117,7 @@ exclusive to avoid ambiguous accounting.
 
 ## Dependencies
 
-* **Story/Task:** [US-LOG-3](US-LOG-3.md) (Details), [US-EVT-4](../eventbudget/US-EVT-4.md) (event drill-in), [US-DEBT-2](../debt/US-DEBT-2.md) (debt record), [US-HIS-7](../history/US-HIS-7.md) (recalculation on delete/edit).
+* **Story/Task:** [US-LOG-3](US-LOG-3.md) (Details), [US-PLN-1](../plan/US-PLN-1.md) (event drill-in), [US-DEBT-2](../debt/US-DEBT-2.md) (debt record), [US-HIS-7](../history/US-HIS-7.md) (recalculation on delete/edit).
 
 ---
 

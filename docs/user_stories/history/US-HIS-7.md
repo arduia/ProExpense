@@ -100,7 +100,7 @@ recalculate immediately so nothing is left stale.
 
 ## Dependencies
 
-* **Story/Task:** [US-HIS-6](US-HIS-6.md) (edit, same action sheet), [US-LOG-5](../logging/US-LOG-5.md) (event/debt linking), [US-EVT-4](../eventbudget/US-EVT-4.md), [US-DEBT-2](../debt/US-DEBT-2.md).
+* **Story/Task:** [US-HIS-6](US-HIS-6.md) (edit, same action sheet), [US-LOG-5](../logging/US-LOG-5.md) (event/debt linking), [US-PLN-1](../plan/US-PLN-1.md), [US-DEBT-2](../debt/US-DEBT-2.md).
 
 ---
 

@@ -119,7 +119,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
         var saveErrorMessage by remember { mutableStateOf<String?>(null) }
 
-        // A pre-tagged "Add tagged expense" (US-EVT-4) needs the tag catalog resolved before the
+        // A pre-tagged "Add tagged expense" (US-PLN-1) needs the tag catalog resolved before the
         // category picker ever composes — see PendingEventLinkPlaceholder for why.
         if (showPendingEventLinkPlaceholder(initialLinkedEventId, uiState.tagOptionsLoaded, modifier)) return
 
@@ -241,7 +241,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
 }
 
 // Renders a neutral placeholder and returns true while a pre-tagged "Add tagged expense"
-// (US-EVT-4) link is still resolving — otherwise the category picker briefly renders unfiltered
+// (US-PLN-1) link is still resolving — otherwise the category picker briefly renders unfiltered
 // (income categories visible) since ExpenseEntryState.linkedTagKind starts null until the async
 // tagOptions load lands, then a late effect hides them a frame or more afterward.
 @Composable
@@ -269,7 +269,7 @@ private fun List<TagOption>.toTagLinkOptions(
     kind: TagOptionKind,
     currencySymbol: String,
 ): List<TagLinkOption> =
-    // Closed events can't take new links (US-EVT-5) — exclude them from what's selectable here.
+    // Closed events can't take new links (US-PLN-1) — exclude them from what's selectable here.
     // Debt/event *names* for an already-linked record are still resolved from the full,
     // unfiltered tagOptions list elsewhere, so this never breaks an existing closed-event link.
     filter { it.kind == kind && (kind != TagOptionKind.EVENT || !it.eventIsClosed) }.map { option ->

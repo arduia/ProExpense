@@ -35,7 +35,7 @@ data class EventBudgetCardState(
     val isOverBudget: Boolean = false,
     val overAmountLabel: String? = null,
     val dailyAverageLabel: String? = null,
-    /** Rounded percent over 100 (US-EVT-3): 0 normal, 1-10 warning (amber), >10 danger (red, bold). */
+    /** Rounded percent over 100 (US-PLN-1): 0 normal, 1-10 warning (amber), >10 danger (red, bold). */
     val overBudgetPercent: Int = 0,
     /** "$1,240 left" or "$45 over" — the ring card's bottom line. Falls back to [spentLabel]. */
     val remainingLabel: String? = null,

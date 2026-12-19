@@ -122,7 +122,7 @@ fun QuickLogFlow(
     }
 
     // Re-applies a pre-selected event/debt link once its async lookup resolves, since it is
-    // frequently still null when `state` above captures its initial snapshot (US-EVT-4 "Add
+    // frequently still null when `state` above captures its initial snapshot (US-PLN-1 "Add
     // expense" pre-tagging). Only applies while the user hasn't already picked a different tag.
     LaunchedEffect(initialLinkedTag) {
         val tag = initialLinkedTag

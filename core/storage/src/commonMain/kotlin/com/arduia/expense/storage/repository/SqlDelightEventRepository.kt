@@ -43,7 +43,7 @@ class SqlDelightEventRepository(
                 // method doesn't own across an edit instead of resetting them.
                 val existing = queries.selectEventById(event.id.value).executeAsOneOrNull()
                 // Timestamped here, not by the caller — closedAtEpochMillis marks the moment the row
-                // actually transitions to CLOSED (US-EVT-5's 24h edit grace period), so it's set once
+                // actually transitions to CLOSED (US-PLN-1's 24h edit grace period), so it's set once
                 // on that transition and preserved on every later edit rather than being overwritable.
                 val wasClosed = existing?.status?.toEventStatusFromCode() == EventStatus.CLOSED
                 val closedAt =

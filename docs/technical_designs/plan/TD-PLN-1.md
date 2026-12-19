@@ -328,7 +328,7 @@ Search used: `grep -rn "eventbudget\|EventRepository\|EventId\|ToEvent\|eventId\
 | `ExpenseApp` events tab, `FeatureUiRegistry`, `HomeScreen` | `app` | tab → Home → exit; PIN lock cover | back-stack test |
 | `OnboardingIllustration.EventBudget` | `feature:onboarding`, `shared` | name only, no behaviour | unchanged |
 | Screenshot tests `EventBudgetScreenshotTest`, `EventDuplicateNameTest`, `TabScreensStressScreenshotTest` | `app` tests | baselines | re-recorded and verified |
-| Documents REQ-EVT-1, TD-EVT-1, US-EVT-*, screens 07 and 08, `docs/pr-reviews/*.json` mentions | docs | no dangling reference | grep check at stage 6 |
+| Documents REQ-PLN-1…3, TD-EVT-1, US-EVT-*, screens 07 and 08, `docs/pr-reviews/*.json` mentions | docs | no dangling reference | grep check at stage 6 |
 
 ## Build plan
 

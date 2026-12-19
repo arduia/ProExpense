@@ -318,7 +318,7 @@ class SqlDelightFinanceRecordRepositoryTest {
 
     @Test
     fun upsert_editingAmountOfLinkedRecord_recomputesCachedSpent() =
-        // US-HIS-7/US-EVT-4: editing a linked record's amount (not just moving its link) must
+        // US-HIS-7/US-PLN-1: editing a linked record's amount (not just moving its link) must
         // recompute from source of truth, not increment — otherwise the cache would double-count.
         runTest {
             val database = inMemoryDatabase()

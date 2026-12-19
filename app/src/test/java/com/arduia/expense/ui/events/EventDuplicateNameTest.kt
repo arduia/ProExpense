@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * US-EVT-1 Scenario/FR: a new event name that case-insensitively matches an existing active
+ * US-PLN-1 Scenario/FR: a new event name that case-insensitively matches an existing active
  * event's name is blocked with "An event with this name already exists" (`EventsFlow.isDuplicate`
  * — case-insensitive, trims whitespace). `previewEventList` includes "Bali Trip".
  */
