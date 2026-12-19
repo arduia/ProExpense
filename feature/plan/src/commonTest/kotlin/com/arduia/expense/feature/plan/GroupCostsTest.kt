@@ -25,7 +25,10 @@ private class FakeGroup : PlanGroupRepository {
 
     override fun observePeople(planId: PlanId) = people.map { it }
 
-    override suspend fun setPeople(planId: PlanId, people: List<PlanPerson>): Result<Unit> {
+    override suspend fun setPeople(
+        planId: PlanId,
+        people: List<PlanPerson>,
+    ): Result<Unit> {
         this.people.value = people
         return Result.Success(Unit)
     }
@@ -82,7 +85,10 @@ class GroupCostsTest {
     fun createNeedsAtLeastOneFriendAndAtMostNine() =
         runTest {
             assertEquals(GroupResult.Invalid(GroupInputError.NEED_A_FRIEND), useCases.create("Trip", usd, emptyList(), emptyMap()))
-            assertEquals(GroupResult.Invalid(GroupInputError.TOO_MANY_PEOPLE), useCases.create("Trip", usd, (1..10).map { "f$it" }, emptyMap()))
+            assertEquals(
+                GroupResult.Invalid(GroupInputError.TOO_MANY_PEOPLE),
+                useCases.create("Trip", usd, (1..10).map { "f$it" }, emptyMap()),
+            )
             assertTrue(plans.state.value.isEmpty())
         }
 
@@ -91,7 +97,12 @@ class GroupCostsTest {
         runTest {
             val r = useCases.create("Weekend", usd, listOf("Min", "Su"), mapOf("Min" to 10_000L, "Su" to 10_000L))
             assertIs<GroupResult.Done>(r)
-            assertEquals(PlanType.GROUP, plans.state.value.single().type)
+            assertEquals(
+                PlanType.GROUP,
+                plans.state.value
+                    .single()
+                    .type,
+            )
             assertEquals(listOf("me", "Min", "Su"), group.people.value.map { it.personKey })
             assertEquals(2, group.fund.value.size)
             assertEquals(2, people.rows.size)
@@ -108,7 +119,10 @@ class GroupCostsTest {
     fun friendInUseCannotBeRemoved() =
         runTest {
             val id = (useCases.create("Weekend", usd, listOf("Min"), emptyMap()) as GroupResult.Done).planId
-            assertEquals(GroupResult.Invalid(GroupInputError.FRIEND_IN_USE), useCases.removeFriend(id, group.people.value, "Min", inUse = true))
+            assertEquals(
+                GroupResult.Invalid(GroupInputError.FRIEND_IN_USE),
+                useCases.removeFriend(id, group.people.value, "Min", inUse = true),
+            )
             assertIs<GroupResult.Done>(useCases.removeFriend(id, group.people.value, "Min", inUse = false))
             assertEquals(listOf("me"), group.people.value.map { it.personKey })
         }
@@ -130,9 +144,19 @@ class GroupCostsTest {
         runTest {
             val id = (useCases.create("Weekend", usd, listOf("Min"), emptyMap()) as GroupResult.Done).planId
             assertIs<GroupResult.Done>(useCases.addFriend(id, group.people.value, "Aye", fundCents = 5_000L))
-            assertEquals(5_000L, group.fund.value.single().cents)
+            assertEquals(
+                5_000L,
+                group.fund.value
+                    .single()
+                    .cents,
+            )
             useCases.settle(id, PairMoney("Aye", "Min", 100L))
-            useCases.undoSettle(id, group.pairs.value.single().id)
+            useCases.undoSettle(
+                id,
+                group.pairs.value
+                    .single()
+                    .id,
+            )
             assertTrue(group.pairs.value.isEmpty())
         }
 

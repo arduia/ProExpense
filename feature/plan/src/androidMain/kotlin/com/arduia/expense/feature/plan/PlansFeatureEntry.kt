@@ -25,11 +25,11 @@ import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.datetime.Instant
 import org.koin.compose.koinInject
 
 interface PlansFeatureEntry {
@@ -78,7 +78,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val noLimit = stringResource(R.string.plan_no_limit)
 
         val summaries = remember(plans, records, groupShareCents) { summarize(plans, records, groupShareCents) }
-        val byId = summaries.associateBy { it.plan.id.value }
         val linkedByPlan =
             remember(records) {
                 records
@@ -91,13 +90,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val details =
             summaries.associate { s ->
                 s.plan.id.value to
-                    s.toDetailState(
-                        linked = linkedByPlan[s.plan.id.value].orEmpty(),
-                        categoryNames = categoryNames,
-                        currencySymbol = homeCurrencySymbol,
-                        labels = labels,
-                        noLimit = noLimit,
-                    ).copy(balances = planBalances[s.plan.id.value].orEmpty())
+                    s
+                        .toDetailState(
+                            linked = linkedByPlan[s.plan.id.value].orEmpty(),
+                            categoryNames = categoryNames,
+                            currencySymbol = homeCurrencySymbol,
+                            labels = labels,
+                            noLimit = noLimit,
+                        ).copy(balances = planBalances[s.plan.id.value].orEmpty())
             }
         val editForms = plans.associate { it.id.value to it.toEditForm() }
 
@@ -110,7 +110,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             eventEditForms = editForms,
             onCreateEvent = { name, budgetRaw, startMillis, endMillis, onCreated ->
                 scope.launch {
-                    val cents = com.arduia.expense.domain.Amount.parseOrNull(budgetRaw)?.valueInCents
+                    val cents =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(budgetRaw)
+                            ?.valueInCents
                     val result =
                         useCases.create(
                             PlanType.EVENT,
@@ -125,7 +128,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             },
             onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis ->
                 scope.launch {
-                    val cents = com.arduia.expense.domain.Amount.parseOrNull(budgetRaw)?.valueInCents
+                    val cents =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(budgetRaw)
+                            ?.valueInCents
                     useCases.edit(PlanId(id), name, cents, startMillis.toIsoDate(), endMillis.toIsoDate())
                 }
             },
@@ -193,16 +199,26 @@ private fun rememberPlanLabels(): PlanLabels {
     )
 }
 
-private const val PERCENT = 100f
+private const val CENTS_PER_UNIT = 100
+private const val FULL_PERCENT = 100
 
-private fun Long.toIsoDate(): String = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+private fun Long.toIsoDate(): String =
+    Instant
+        .fromEpochMilliseconds(this)
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .date
+        .toString()
 
-private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(localZone()).toEpochMilliseconds()
+
+private fun localZone(): TimeZone = TimeZone.currentSystemDefault()
 
 private fun Plan.dateRangeLabel(noDates: String = ""): String {
-    val s = startDate?.toEpochMillis() ?: return noDates
-    val e = endDate?.toEpochMillis() ?: return noDates
-    return if (s == e) {
+    val s = startDate?.toEpochMillis()
+    val e = endDate?.toEpochMillis()
+    return if (s == null || e == null) {
+        noDates
+    } else if (s == e) {
         PlatformDateFormatter.shortDateLabel(s)
     } else {
         "${PlatformDateFormatter.shortDateLabel(s)} — ${PlatformDateFormatter.shortDateLabel(e)}"
@@ -214,7 +230,7 @@ private fun Plan.toEditForm(): EventCreateFormState {
     val e = endDate?.toEpochMillis() ?: s
     return EventCreateFormState(
         name = name,
-        budgetRaw = limitCents?.let { (it / 100).toString() }.orEmpty(),
+        budgetRaw = limitCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
         startLabel = PlatformDateFormatter.shortDateLabel(s),
         endLabel = PlatformDateFormatter.shortDateLabel(e),
         startEpochMillis = s,
@@ -239,10 +255,16 @@ private fun PlanSummary.toCardState(
         progress = (p?.ratio ?: 0.0).toFloat().coerceIn(0f, 1f),
         isOverBudget = p?.exceeded == true,
         overAmountLabel = p?.takeIf { it.exceeded }?.let { AmountInput.formatMoney(-it.leftCents, symbol) },
-        overBudgetPercent = p?.takeIf { it.exceeded }?.let { it.percent - 100 } ?: 0,
+        overBudgetPercent = p?.takeIf { it.exceeded }?.let { it.percent - FULL_PERCENT } ?: 0,
         remainingLabel =
             p?.let {
-                if (it.leftCents < 0) labels.over(AmountInput.formatMoney(-it.leftCents, symbol)) else labels.left(AmountInput.formatMoney(it.leftCents, symbol))
+                if (it.leftCents <
+                    0
+                ) {
+                    labels.over(AmountInput.formatMoney(-it.leftCents, symbol))
+                } else {
+                    labels.left(AmountInput.formatMoney(it.leftCents, symbol))
+                }
             },
         isClosed = closed,
     )
@@ -262,7 +284,11 @@ private fun PlanSummary.toDetailState(
             val label = categoryNames[r.categoryId.value] ?: expenseCategoryLabel(r.categoryId.value)
             EventLinkedExpenseUi(
                 id = r.id.value,
-                title = r.note?.trim().orEmpty().ifEmpty { label },
+                title =
+                    r.note
+                        ?.trim()
+                        .orEmpty()
+                        .ifEmpty { label },
                 categoryId = r.categoryId.value,
                 categoryLabel = label,
                 amountLabel = AmountInput.formatMoney(r.money.amount.valueInCents, currencySymbol),

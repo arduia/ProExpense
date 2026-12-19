@@ -1,8 +1,8 @@
 package com.arduia.expense.feature.logging.di
 
 import com.arduia.expense.data.DebtRepository
-import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.feature.logging.DefaultLoggingRepository
 import com.arduia.expense.feature.logging.DeleteRecordUseCase

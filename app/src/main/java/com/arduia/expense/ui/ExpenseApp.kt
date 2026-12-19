@@ -26,27 +26,25 @@ import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
-import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.LocaleRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
-import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.EventId
-import com.arduia.expense.domain.PlanStatus
-import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.LoanNudge
 import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
-import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SHOW_SPLIT_AND_DEBT_ROWS
 import com.arduia.expense.domain.SPLIT_ROW_SUBTITLE_TYPE
@@ -64,11 +62,6 @@ import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
-import com.arduia.expense.feature.plan.PlanHubFilter
-import com.arduia.expense.feature.plan.filterAndSort
-import com.arduia.expense.feature.plan.summarize
-import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
-import kotlinx.datetime.atStartOfDayIn
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -88,6 +81,10 @@ import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
+import com.arduia.expense.feature.plan.PlanHubFilter
+import com.arduia.expense.feature.plan.filterAndSort
+import com.arduia.expense.feature.plan.summarize
+import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
@@ -147,6 +144,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.atStartOfDayIn
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -847,7 +845,9 @@ fun ExpenseApp(
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
                                                 records = records,
-                                                homeCurrency = com.arduia.expense.domain.CurrencyCode(homeCurrencyCode),
+                                                homeCurrency =
+                                                    com.arduia.expense.domain
+                                                        .CurrencyCode(homeCurrencyCode),
                                                 categoryNames = categoryNames,
                                                 initialSelectedPlanId = homeSelectedEventId,
                                                 onAddTaggedExpense = { eventId ->
@@ -1484,8 +1484,16 @@ private fun eventDatesLabel(
 ): String {
     if (startIso == null || endIso == null) return ""
     val zone = kotlinx.datetime.TimeZone.currentSystemDefault()
-    val start = kotlinx.datetime.LocalDate.parse(startIso).atStartOfDayIn(zone).toEpochMilliseconds()
-    val end = kotlinx.datetime.LocalDate.parse(endIso).atStartOfDayIn(zone).toEpochMilliseconds()
+    val start =
+        kotlinx.datetime.LocalDate
+            .parse(startIso)
+            .atStartOfDayIn(zone)
+            .toEpochMilliseconds()
+    val end =
+        kotlinx.datetime.LocalDate
+            .parse(endIso)
+            .atStartOfDayIn(zone)
+            .toEpochMilliseconds()
     val format = SimpleDateFormat("MMM d", Locale.getDefault())
     val from = format.format(start)
     val to = format.format(end)

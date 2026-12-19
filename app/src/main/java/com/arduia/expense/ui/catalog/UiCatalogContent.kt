@@ -35,15 +35,6 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtLentDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
-import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
-import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
-import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
-import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListScreen
@@ -66,6 +57,15 @@ import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsNoteLi
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
+import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
+import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
+import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReports
 import com.arduia.expense.feature.reports.ui.preview.previewReportsEmpty
@@ -101,8 +101,8 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.feature.auth.R as AuthR
 import com.arduia.expense.feature.categories.R as CategoriesR
 import com.arduia.expense.feature.debt.R as DebtR
-import com.arduia.expense.feature.plan.R as EventR
 import com.arduia.expense.feature.history.R as HistoryR
+import com.arduia.expense.feature.plan.R as EventR
 
 /** One navigable screen state in the UI verification catalog. */
 data class UiCatalogEntry(

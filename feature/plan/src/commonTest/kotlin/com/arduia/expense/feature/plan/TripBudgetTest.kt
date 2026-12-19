@@ -14,12 +14,30 @@ import kotlin.test.assertNull
 // REQ-PLN-2 T1, T5, T8, T9
 class TripBudgetTest {
     private val id = PlanId("t1")
-    private val repo = FakePlans(listOf(Plan(id, "Chiang Mai", PlanType.TRIP, CurrencyCode("USD"), null, "2026-05-12", "2026-05-26", tripCurrency = CurrencyCode("USD"))))
+    private val repo =
+        FakePlans(
+            listOf(
+                Plan(
+                    id,
+                    "Chiang Mai",
+                    PlanType.TRIP,
+                    CurrencyCode("USD"),
+                    null,
+                    "2026-05-12",
+                    "2026-05-26",
+                    tripCurrency = CurrencyCode("USD"),
+                ),
+            ),
+        )
     private val useCases = TripBudgetUseCases(repo)
 
     @Test
     fun tripWithoutLimitIsComplete() {
-        assertNull(repo.state.value.single().limitCents)
+        assertNull(
+            repo.state.value
+                .single()
+                .limitCents,
+        )
     }
 
     @Test
@@ -36,7 +54,11 @@ class TripBudgetTest {
     fun invalidLimitIsRefused() =
         runTest {
             assertIs<TripBudgetResult.Invalid>(useCases.setBudget(id, 0L, CurrencyCode("USD"), emptyMap()))
-            assertNull(repo.state.value.single().limitCents)
+            assertNull(
+                repo.state.value
+                    .single()
+                    .limitCents,
+            )
         }
 
     @Test
@@ -44,7 +66,11 @@ class TripBudgetTest {
         runTest {
             useCases.setBudget(id, 100_000L, CurrencyCode("USD"), emptyMap())
             assertIs<TripBudgetResult.Saved>(useCases.removeBudget(id))
-            assertNull(repo.state.value.single().limitCents)
+            assertNull(
+                repo.state.value
+                    .single()
+                    .limitCents,
+            )
             assertEquals(1, (repo.getAll() as Result.Success).data.size)
         }
 

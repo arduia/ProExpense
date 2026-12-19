@@ -17,9 +17,8 @@ import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.Plan
-import kotlinx.datetime.atStartOfDayIn
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
@@ -56,6 +55,7 @@ import com.arduia.expense.ui.design.resolveCategoryLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atStartOfDayIn
 import org.koin.compose.koinInject
 
 /** Debounce between the user's last keystroke and the search query reaching the DB (US-HIS §Journal search). */
@@ -231,7 +231,8 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                         if (start == null || end == null) {
                             ""
                         } else {
-                            "${PlatformDateFormatter.shortDateLabel(start)} - ${PlatformDateFormatter.shortDateLabel(end)}"
+                            PlatformDateFormatter.shortDateLabel(start) + " - " +
+                                PlatformDateFormatter.shortDateLabel(end)
                         }
                 }
             }
@@ -253,7 +254,9 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                 // those records are visible in the list but unreachable by filter.
                 val uncategorizedChip =
                     if (state.hasUncategorized) {
-                        listOf(JournalFilterUi(UNCATEGORIZED_CATEGORY_ID, expenseCategoryLabel(UNCATEGORIZED_CATEGORY_ID)))
+                        listOf(
+                            JournalFilterUi(UNCATEGORIZED_CATEGORY_ID, expenseCategoryLabel(UNCATEGORIZED_CATEGORY_ID)),
+                        )
                     } else {
                         emptyList()
                     }

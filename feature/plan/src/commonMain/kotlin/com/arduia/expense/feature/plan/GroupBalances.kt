@@ -70,14 +70,22 @@ fun computeGroupBalances(input: GroupInput): GroupBalances {
     input.fundEntries.forEach { add(input.fundHolder, it.fromKey, it.cents) }
     input.settlements.forEach { add(it.toKey, it.fromKey, it.cents) }
 
-    val people = owed.keys.flatMap { listOf(it.first, it.second) }.distinct().sorted()
+    val people =
+        owed.keys
+            .flatMap { listOf(it.first, it.second) }
+            .distinct()
+            .sorted()
     val pairs = mutableListOf<PairMoney>()
     for (i in people.indices) {
         for (j in i + 1 until people.size) {
             val a = people[i]
             val b = people[j]
             val net = (owed[a to b] ?: 0L) - (owed[b to a] ?: 0L)
-            if (net > 0) pairs += PairMoney(a, b, net) else if (net < 0) pairs += PairMoney(b, a, -net)
+            if (net > 0) {
+                pairs += PairMoney(a, b, net)
+            } else if (net < 0) {
+                pairs += PairMoney(b, a, -net)
+            }
         }
     }
     return GroupBalances(

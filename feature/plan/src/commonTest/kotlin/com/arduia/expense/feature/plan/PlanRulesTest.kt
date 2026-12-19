@@ -126,9 +126,13 @@ class GroupBalancesTest {
 
     @Test fun pairsNetFundAndDirectPayers() {
         val b = computeGroupBalances(input)
+
         // me paid 30,000 from fund: min owes 10,000, su owes 10,000; min put in 10,000 (me owes min);
         // min paid 9,000: me owes min 3,000, su owes min 3,000.
-        fun owes(a: String, c: String) = b.owes.firstOrNull { it.fromKey == a && it.toKey == c }?.cents
+        fun owes(
+            a: String,
+            c: String,
+        ) = b.owes.firstOrNull { it.fromKey == a && it.toKey == c }?.cents
         assertEquals(null, owes("min", me))
         assertEquals(3_000L, owes(me, "min"))
         assertEquals(3_000L, owes("su", "min"))

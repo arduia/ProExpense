@@ -3,9 +3,17 @@ package com.arduia.expense.feature.plan
 const val MAX_AMOUNT_CENTS = 99_999_999_999L
 const val MAX_NAME_LENGTH = 40
 
-enum class PlanInputError { EMPTY_NAME, NAME_TOO_LONG, DUPLICATE_NAME, LIMIT_REQUIRED, LIMIT_TOO_LOW, LIMIT_TOO_HIGH, DATE_ORDER }
+enum class PlanInputError {
+    EMPTY_NAME,
+    NAME_TOO_LONG,
+    DUPLICATE_NAME,
+    LIMIT_REQUIRED,
+    LIMIT_TOO_LOW,
+    LIMIT_TOO_HIGH,
+    DATE_ORDER,
+}
 
-/** PC6 — the first error that blocks saving, or null. Dates are ISO local dates (lexicographic order = time order). */
+/** PC6 — the first error that blocks saving, or null. Dates are ISO local dates (text order = time order). */
 fun validatePlanInput(
     name: String,
     otherNames: Collection<String>,

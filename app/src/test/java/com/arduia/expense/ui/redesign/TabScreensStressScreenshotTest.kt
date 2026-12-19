@@ -11,13 +11,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import com.arduia.expense.feature.history.ui.JournalListScreen
+import com.arduia.expense.feature.history.ui.preview.previewJournalList
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
-import com.arduia.expense.feature.history.ui.JournalListScreen
-import com.arduia.expense.feature.history.ui.preview.previewJournalList
-import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
 import com.arduia.expense.testing.ScreenshotTests

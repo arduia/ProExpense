@@ -164,7 +164,10 @@ fun EventsFlow(
 
         ProBottomSheetHost(
             visible = showCreate,
-            title = stringResource(if (editingEventId != null) R.string.event_edit_title else R.string.event_create_title),
+            title =
+                stringResource(
+                    if (editingEventId != null) R.string.event_edit_title else R.string.event_create_title,
+                ),
             onClose = {
                 showCreate = false
                 editingEventId = null
@@ -190,7 +193,13 @@ fun EventsFlow(
                         // would flash an empty form for the animation's duration. Every entry
                         // point (create/edit) already sets a fresh `form` before showing again.
                         if (editingId != null) {
-                            onUpdateEvent(editingId, form.name.trim(), form.budgetRaw, form.startEpochMillis, form.endEpochMillis)
+                            onUpdateEvent(
+                                editingId,
+                                form.name.trim(),
+                                form.budgetRaw,
+                                form.startEpochMillis,
+                                form.endEpochMillis,
+                            )
                             showCreate = false
                             editingEventId = null
                         } else {

@@ -18,16 +18,30 @@ import com.arduia.expense.domain.SettlementDirection
 const val ME_KEY = "me"
 const val MAX_GROUP_PEOPLE = 10
 
-enum class GroupInputError { NEED_A_FRIEND, TOO_MANY_PEOPLE, DUPLICATE_FRIEND, FUND_OUT_OF_RANGE, FRIEND_IN_USE, NOT_A_GROUP }
+enum class GroupInputError {
+    NEED_A_FRIEND,
+    TOO_MANY_PEOPLE,
+    DUPLICATE_FRIEND,
+    FUND_OUT_OF_RANGE,
+    FRIEND_IN_USE,
+    NOT_A_GROUP,
+}
 
 sealed interface GroupResult {
-    data class Done(val planId: PlanId) : GroupResult
+    data class Done(
+        val planId: PlanId,
+    ) : GroupResult
 
-    data class Invalid(val error: GroupInputError, val detail: PlanInputError? = null) : GroupResult
+    data class Invalid(
+        val error: GroupInputError,
+        val detail: PlanInputError? = null,
+    ) : GroupResult
 
     data object NotEditable : GroupResult
 
-    data class Failed(val message: String) : GroupResult
+    data class Failed(
+        val message: String,
+    ) : GroupResult
 }
 
 /** G12 — what the close confirmation has to say; null parts mean nothing to warn about. */
@@ -61,9 +75,13 @@ class GroupUseCases(
     ): GroupResult {
         val friends = friendKeys.map { it.trim() }.filter { it.isNotEmpty() }
         if (friends.isEmpty()) return GroupResult.Invalid(GroupInputError.NEED_A_FRIEND)
-        if (friends.distinctBy { it.lowercase() }.size != friends.size) return GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND)
+        if (friends.distinctBy { it.lowercase() }.size != friends.size) {
+            return GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND)
+        }
         if (friends.size + 1 > MAX_GROUP_PEOPLE) return GroupResult.Invalid(GroupInputError.TOO_MANY_PEOPLE)
-        if (startingFund.values.any { it < 0 || it > MAX_AMOUNT_CENTS }) return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
+        if (startingFund.values.any { it !in 0..MAX_AMOUNT_CENTS }) {
+            return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
+        }
         return when (val r = planUseCases.create(PlanType.GROUP, name, currency, limitCents, startDate, endDate)) {
             is PlanSaveResult.Invalid -> GroupResult.Invalid(GroupInputError.NEED_A_FRIEND, r.error)
             is PlanSaveResult.Failed -> GroupResult.Failed(r.message)
@@ -86,7 +104,14 @@ class GroupUseCases(
         val plan = (plans.getById(planId) as? Result.Success)?.data
         if (plan == null || plan.type != PlanType.GROUP || plan.isReadOnly) return GroupResult.NotEditable
         if (cents <= 0 || cents > MAX_AMOUNT_CENTS) return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
-        val settlementId = if (personKey != ME_KEY) newId().also { recordWithMe(it, personKey, cents, plan.currency, theyPaidMe = true, note = plan.name) } else null
+        val settlementId =
+            if (personKey !=
+                ME_KEY
+            ) {
+                newId().also { recordWithMe(it, personKey, cents, plan.currency, theyPaidMe = true, note = plan.name) }
+            } else {
+                null
+            }
         val entry = FundEntry(newId(), planId, personKey, cents, settlementId, now())
         return when (val r = group.addFundEntry(entry)) {
             is Result.Success -> GroupResult.Done(planId)
@@ -105,14 +130,17 @@ class GroupUseCases(
         if (plan == null || plan.type != PlanType.GROUP || plan.isReadOnly) return GroupResult.NotEditable
         val key = friendKey.trim()
         if (key.isEmpty()) return GroupResult.Invalid(GroupInputError.NEED_A_FRIEND)
-        if (current.any { it.personKey.equals(key, ignoreCase = true) }) return GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND)
+        if (current.any { it.personKey.equals(key, ignoreCase = true) }) {
+            return GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND)
+        }
         if (current.size >= MAX_GROUP_PEOPLE) return GroupResult.Invalid(GroupInputError.TOO_MANY_PEOPLE)
-        (group.setPeople(planId, current + PlanPerson(planId, key)) as? Result.Error)?.let { return GroupResult.Failed(it.message) }
+        val saved = group.setPeople(planId, current + PlanPerson(planId, key))
+        if (saved is Result.Error) return GroupResult.Failed(saved.message)
         if (fundCents > 0) addFund(planId, key, fundCents)
         return GroupResult.Done(planId)
     }
 
-    /** G9 — a friend in an expense, with money in, or with an open amount stays; [inUse] is decided by the caller from the real data. */
+    /** G9 — a friend in an expense, with money in or an open amount stays; the caller decides [inUse] from real data. */
     suspend fun removeFriend(
         planId: PlanId,
         current: List<PlanPerson>,
@@ -136,8 +164,17 @@ class GroupUseCases(
     ): GroupResult {
         val plan = (plans.getById(planId) as? Result.Success)?.data ?: return GroupResult.NotEditable
         if (cents <= 0 || cents > pair.cents) return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
-        val other = if (pair.fromKey == ME_KEY) pair.toKey else if (pair.toKey == ME_KEY) pair.fromKey else null
-        if (other != null) recordWithMe(newId(), other, cents, plan.currency, theyPaidMe = pair.toKey == ME_KEY, note = plan.name)
+        val other =
+            if (pair.fromKey == ME_KEY) {
+                pair.toKey
+            } else if (pair.toKey == ME_KEY) {
+                pair.fromKey
+            } else {
+                null
+            }
+        if (other != null) {
+            recordWithMe(newId(), other, cents, plan.currency, theyPaidMe = pair.toKey == ME_KEY, note = plan.name)
+        }
         val row = PairSettlement(newId(), planId, pair.fromKey, pair.toKey, cents, now())
         return when (val r = group.addPairSettlement(row)) {
             is Result.Success -> GroupResult.Done(planId)

@@ -16,7 +16,11 @@ enum class EventTemplate(
     val mustHave: List<String>,
     val niceToHave: List<String>,
 ) {
-    WEDDING("Wedding", listOf("Venue", "Catering", "Attire", "Rings", "Photography"), listOf("Flowers", "Decorations", "Favours", "Music")),
+    WEDDING(
+        "Wedding",
+        listOf("Venue", "Catering", "Attire", "Rings", "Photography"),
+        listOf("Flowers", "Decorations", "Favours", "Music"),
+    ),
     PARTY("Party", listOf("Venue", "Food", "Drinks"), listOf("Decorations", "Music", "Party favours")),
     BIRTHDAY("Birthday", listOf("Cake", "Food", "Gift"), listOf("Decorations", "Venue")),
     MOVING("Moving", listOf("Movers or van", "Deposit", "Packing supplies"), listOf("Cleaning", "New furniture")),
@@ -25,13 +29,19 @@ enum class EventTemplate(
 enum class ItemInputError { TITLE_EMPTY, TITLE_TOO_LONG, COST_OUT_OF_RANGE, TOO_MANY_ITEMS }
 
 sealed interface ItemSaveResult {
-    data class Saved(val item: PlanItem) : ItemSaveResult
+    data class Saved(
+        val item: PlanItem,
+    ) : ItemSaveResult
 
-    data class Invalid(val error: ItemInputError) : ItemSaveResult
+    data class Invalid(
+        val error: ItemInputError,
+    ) : ItemSaveResult
 
     data object NotEditable : ItemSaveResult
 
-    data class Failed(val message: String) : ItemSaveResult
+    data class Failed(
+        val message: String,
+    ) : ItemSaveResult
 }
 
 data class ItemsOverview(
@@ -65,7 +75,7 @@ fun validateItemInput(
     when {
         title.trim().isEmpty() -> ItemInputError.TITLE_EMPTY
         title.trim().length > MAX_ITEM_TITLE -> ItemInputError.TITLE_TOO_LONG
-        expectedCents != null && (expectedCents < 0 || expectedCents > MAX_AMOUNT_CENTS) -> ItemInputError.COST_OUT_OF_RANGE
+        expectedCents != null && expectedCents !in 0..MAX_AMOUNT_CENTS -> ItemInputError.COST_OUT_OF_RANGE
         isNew && currentCount >= MAX_PLAN_ITEMS -> ItemInputError.TOO_MANY_ITEMS
         else -> null
     }
@@ -77,7 +87,8 @@ class PlanItemUseCases(
 ) {
     fun observe(planId: PlanId): Flow<List<PlanItem>> = items.observe(planId)
 
-    private suspend fun editable(planId: PlanId): Boolean = ((plans.getById(planId) as? Result.Success)?.data)?.let { !it.isReadOnly } ?: false
+    private suspend fun editable(planId: PlanId): Boolean =
+        ((plans.getById(planId) as? Result.Success)?.data)?.let { !it.isReadOnly } ?: false
 
     suspend fun add(
         planId: PlanId,
@@ -88,7 +99,16 @@ class PlanItemUseCases(
     ): ItemSaveResult {
         if (!editable(planId)) return ItemSaveResult.NotEditable
         validateItemInput(title, expectedCents, current.size, isNew = true)?.let { return ItemSaveResult.Invalid(it) }
-        val item = PlanItem(newId(), planId, title.trim(), priority, expectedCents, position = (current.maxOfOrNull { it.position } ?: -1) + 1)
+        val item =
+            PlanItem(
+                newId(),
+                planId,
+                title.trim(),
+                priority,
+                expectedCents,
+                position =
+                    (current.maxOfOrNull { it.position } ?: -1) + 1,
+            )
         return persist(item)
     }
 
@@ -112,7 +132,12 @@ class PlanItemUseCases(
     suspend fun linkRecord(
         item: PlanItem,
         recordId: String,
-    ): ItemSaveResult = if (!editable(item.planId)) ItemSaveResult.NotEditable else persist(item.copy(linkedRecordId = recordId, bought = true))
+    ): ItemSaveResult =
+        if (!editable(item.planId)) {
+            ItemSaveResult.NotEditable
+        } else {
+            persist(item.copy(linkedRecordId = recordId, bought = true))
+        }
 
     suspend fun delete(item: PlanItem): ItemSaveResult {
         if (!editable(item.planId)) return ItemSaveResult.NotEditable
@@ -140,10 +165,12 @@ class PlanItemUseCases(
         planId: PlanId,
         template: EventTemplate,
     ): ItemSaveResult {
-        var position = 0
+        val titles =
+            template.mustHave.map { it to ItemPriority.MUST_HAVE } +
+                template.niceToHave.map { it to ItemPriority.NICE_TO_HAVE }
         var last: ItemSaveResult = ItemSaveResult.NotEditable
-        (template.mustHave.map { it to ItemPriority.MUST_HAVE } + template.niceToHave.map { it to ItemPriority.NICE_TO_HAVE }).forEach { (title, priority) ->
-            last = persist(PlanItem(newId(), planId, title, priority, position = position++))
+        titles.forEachIndexed { position, (title, priority) ->
+            last = persist(PlanItem(newId(), planId, title, priority, position = position))
         }
         return last
     }

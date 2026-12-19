@@ -66,7 +66,16 @@ class ObserveTagOptionsUseCaseTest {
     fun invoke_combinesEventsAndDebtsIntoTagOptions() =
         runTest {
             val event =
-                Plan(PlanId("ev1"), "Trip", PlanType.EVENT, CurrencyCode("USD"), 5_000, "2026-01-01", "2026-01-02", status = PlanStatus.ACTIVE)
+                Plan(
+                    PlanId("ev1"),
+                    "Trip",
+                    PlanType.EVENT,
+                    CurrencyCode("USD"),
+                    5_000,
+                    "2026-01-01",
+                    "2026-01-02",
+                    status = PlanStatus.ACTIVE,
+                )
             val debt =
                 Debt(
                     id = DebtId("d1"),
@@ -86,9 +95,27 @@ class ObserveTagOptionsUseCaseTest {
     fun invoke_marksClosedEventsSoTheyCanBeExcludedFromLinkableOptions() =
         runTest {
             val active =
-                Plan(PlanId("ev1"), "Trip", PlanType.EVENT, CurrencyCode("USD"), 5_000, "2026-01-01", "2026-01-02", status = PlanStatus.ACTIVE)
+                Plan(
+                    PlanId("ev1"),
+                    "Trip",
+                    PlanType.EVENT,
+                    CurrencyCode("USD"),
+                    5_000,
+                    "2026-01-01",
+                    "2026-01-02",
+                    status = PlanStatus.ACTIVE,
+                )
             val closed =
-                Plan(PlanId("ev2"), "Wedding", PlanType.EVENT, CurrencyCode("USD"), 5_000, "2026-01-01", "2026-01-02", status = PlanStatus.CLOSED)
+                Plan(
+                    PlanId("ev2"),
+                    "Wedding",
+                    PlanType.EVENT,
+                    CurrencyCode("USD"),
+                    5_000,
+                    "2026-01-01",
+                    "2026-01-02",
+                    status = PlanStatus.CLOSED,
+                )
             val useCase = ObserveTagOptionsUseCase(FakePlanRepository(listOf(active, closed)), FakeDebtRepository())
 
             val options = useCase().first()

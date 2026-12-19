@@ -7,11 +7,11 @@ import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 
 /** Live tag-link choices (events + debts) for the expense entry tag picker. */
 class ObserveTagOptionsUseCase(
@@ -21,7 +21,8 @@ class ObserveTagOptionsUseCase(
     operator fun invoke(): Flow<List<TagOption>> =
         combine(planRepository.observeAll(), debtRepository.observeAll()) { plans, debts ->
             // PC8: only Events and Trips take expenses; archived plans are not offered.
-            plans.filter { it.type != PlanType.GROUP && !it.archived }.map { it.toTagOption() } + debts.map { it.toTagOption() }
+            plans.filter { it.type != PlanType.GROUP && !it.archived }.map { it.toTagOption() } +
+                debts.map { it.toTagOption() }
         }
 
     private fun Plan.toTagOption() =
@@ -34,7 +35,9 @@ class ObserveTagOptionsUseCase(
             eventIsClosed = status == PlanStatus.CLOSED,
         )
 
-    private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+    private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(localZone()).toEpochMilliseconds()
+
+    private fun localZone(): TimeZone = TimeZone.currentSystemDefault()
 
     private fun Debt.toTagOption() =
         TagOption(

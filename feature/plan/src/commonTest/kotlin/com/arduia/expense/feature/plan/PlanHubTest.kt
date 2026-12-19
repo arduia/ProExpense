@@ -36,7 +36,24 @@ private fun plan(
     status: PlanStatus = PlanStatus.ACTIVE,
     archived: Boolean = false,
     closedAt: Long? = null,
-) = Plan(PlanId(id), name, type, usd, limit, if (end != null) "2026-01-01" else null, end, status = status, archived = archived, closedAtEpochMillis = closedAt)
+) = Plan(
+    PlanId(id),
+    name,
+    type,
+    usd,
+    limit,
+    if (end !=
+        null
+    ) {
+        "2026-01-01"
+    } else {
+        null
+    },
+    end,
+    status = status,
+    archived = archived,
+    closedAtEpochMillis = closedAt,
+)
 
 private fun record(
     planId: String,
@@ -72,7 +89,8 @@ class PlanHubTest {
 
     @Test
     fun closedSortsByClosedDateNewestFirstAndAllListsActiveThenClosed() {
-        val plans = listOf(plan("a"), plan("c1", status = PlanStatus.CLOSED, closedAt = 10), plan("c2", status = PlanStatus.CLOSED, closedAt = 20))
+        val plans =
+            listOf(plan("a"), plan("c1", status = PlanStatus.CLOSED, closedAt = 10), plan("c2", status = PlanStatus.CLOSED, closedAt = 20))
         val s = summarize(plans, emptyList())
         assertEquals(listOf("c2", "c1"), filterAndSort(s, PlanHubFilter.CLOSED).map { it.plan.id.value })
         assertEquals(listOf("a", "c2", "c1"), filterAndSort(s, PlanHubFilter.ALL).map { it.plan.id.value })
@@ -104,7 +122,10 @@ class PlanHubTest {
             assertIs<PlanHubState.Loading>(seen.first())
             val loaded = seen.drop(1)
             assertTrue(loaded.all { it is PlanHubState.Loaded && !it.isEmpty && !it.isFilteredEmpty })
-            assertEquals(listOf(PlanHubFilter.ACTIVE, PlanHubFilter.CLOSED, PlanHubFilter.ALL), loaded.map { (it as PlanHubState.Loaded).filter })
+            assertEquals(
+                listOf(PlanHubFilter.ACTIVE, PlanHubFilter.CLOSED, PlanHubFilter.ALL),
+                loaded.map { (it as PlanHubState.Loaded).filter },
+            )
         }
 
     @Test
@@ -174,9 +195,19 @@ class PlanUseCasesTest {
         runTest {
             val id = (uc.create(PlanType.EVENT, "Party", usd, 5_000, null, null) as PlanSaveResult.Saved).id
             uc.edit(id, "Party", 5_000, null, null, currency = CurrencyCode("EUR"), hasLinkedExpenses = true)
-            assertEquals(usd, repo.state.value.single().currency)
+            assertEquals(
+                usd,
+                repo.state.value
+                    .single()
+                    .currency,
+            )
             uc.edit(id, "Party", 5_000, null, null, currency = CurrencyCode("EUR"), hasLinkedExpenses = false)
-            assertEquals(CurrencyCode("EUR"), repo.state.value.single().currency)
+            assertEquals(
+                CurrencyCode("EUR"),
+                repo.state.value
+                    .single()
+                    .currency,
+            )
         }
 
     @Test
@@ -185,8 +216,17 @@ class PlanUseCasesTest {
             val id = (uc.create(PlanType.EVENT, "Party", usd, 5_000, null, null) as PlanSaveResult.Saved).id
             uc.close(id)
             uc.archive(id)
-            assertTrue(repo.state.value.single().archived)
+            assertTrue(
+                repo.state.value
+                    .single()
+                    .archived,
+            )
             uc.unarchive(id)
-            assertEquals(PlanStatus.CLOSED, repo.state.value.single().status)
+            assertEquals(
+                PlanStatus.CLOSED,
+                repo.state.value
+                    .single()
+                    .status,
+            )
         }
 }

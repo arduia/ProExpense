@@ -8,13 +8,19 @@ import com.arduia.expense.domain.PlanType
 
 sealed interface TripBudgetResult {
     /** [plannedOverLimitCents] > 0 is the T5 note "Planned amounts are $N over the limit"; saving is allowed. */
-    data class Saved(val plannedOverLimitCents: Long) : TripBudgetResult
+    data class Saved(
+        val plannedOverLimitCents: Long,
+    ) : TripBudgetResult
 
-    data class Invalid(val error: PlanInputError) : TripBudgetResult
+    data class Invalid(
+        val error: PlanInputError,
+    ) : TripBudgetResult
 
     data object NotEditable : TripBudgetResult
 
-    data class Failed(val message: String) : TripBudgetResult
+    data class Failed(
+        val message: String,
+    ) : TripBudgetResult
 }
 
 data class PlannedVsSpent(
@@ -45,9 +51,18 @@ class TripBudgetUseCases(
     ): TripBudgetResult {
         val plan = (plans.getById(id) as? Result.Success)?.data
         if (plan == null || plan.type != PlanType.TRIP || plan.isReadOnly) return TripBudgetResult.NotEditable
-        validatePlanInput(plan.name, emptyList(), limitCents, true, plan.startDate, plan.endDate)?.let { return TripBudgetResult.Invalid(it) }
+        validatePlanInput(
+            plan.name,
+            emptyList(),
+            limitCents,
+            true,
+            plan.startDate,
+            plan.endDate,
+        )?.let { return TripBudgetResult.Invalid(it) }
         val clean = planned.filterValues { it > 0 }
-        (plans.upsert(plan.copy(limitCents = limitCents, tripCurrency = tripCurrency)) as? Result.Error)?.let { return TripBudgetResult.Failed(it.message) }
+        (plans.upsert(plan.copy(limitCents = limitCents, tripCurrency = tripCurrency)) as? Result.Error)?.let {
+            return TripBudgetResult.Failed(it.message)
+        }
         (plans.setTripCategoryPlans(id, clean) as? Result.Error)?.let { return TripBudgetResult.Failed(it.message) }
         return TripBudgetResult.Saved((clean.values.sum() - limitCents).coerceAtLeast(0))
     }
@@ -56,8 +71,10 @@ class TripBudgetUseCases(
     suspend fun removeBudget(id: PlanId): TripBudgetResult {
         val plan = (plans.getById(id) as? Result.Success)?.data
         if (plan == null || plan.type != PlanType.TRIP || plan.isReadOnly) return TripBudgetResult.NotEditable
-        (plans.upsert(plan.copy(limitCents = null)) as? Result.Error)?.let { return TripBudgetResult.Failed(it.message) }
-        (plans.setTripCategoryPlans(id, emptyMap()) as? Result.Error)?.let { return TripBudgetResult.Failed(it.message) }
+        val cleared = plans.upsert(plan.copy(limitCents = null))
+        if (cleared is Result.Error) return TripBudgetResult.Failed(cleared.message)
+        val plansCleared = plans.setTripCategoryPlans(id, emptyMap())
+        if (plansCleared is Result.Error) return TripBudgetResult.Failed(plansCleared.message)
         return TripBudgetResult.Saved(0)
     }
 }

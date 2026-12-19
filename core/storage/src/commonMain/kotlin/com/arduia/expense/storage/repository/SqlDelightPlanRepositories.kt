@@ -18,15 +18,20 @@ import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.Plan as PlanRow
 import com.arduia.expense.storage.db.PlanQueries
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import com.arduia.expense.storage.db.Plan as PlanRow
 
-private fun PlanType.code(): Long = when (this) { PlanType.EVENT -> 0L; PlanType.TRIP -> 1L; PlanType.GROUP -> 2L }
+private fun PlanType.code(): Long =
+    when (this) {
+        PlanType.EVENT -> 0L
+        PlanType.TRIP -> 1L
+        PlanType.GROUP -> 2L
+    }
 
 private fun Long.planType(): PlanType =
     when (this) {
@@ -57,7 +62,11 @@ class SqlDelightPlanRepository(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : PlanRepository {
     override fun observeAll(): Flow<List<Plan>> =
-        queries.selectAllPlans().asFlow().mapToList(dispatcher).map { rows -> rows.map { it.toDomain() } }
+        queries
+            .selectAllPlans()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun getAll(): Result<List<Plan>> =
         withContext(dispatcher) { catchingResult { queries.selectAllPlans().executeAsList().map { it.toDomain() } } }
@@ -184,10 +193,20 @@ class SqlDelightPlanItemRepository(
         }
 
     override suspend fun delete(itemId: String): Result<Unit> =
-        withContext(dispatcher) { catchingResult { queries.deletePlanItem(itemId); Unit } }
+        withContext(dispatcher) {
+            catchingResult {
+                queries.deletePlanItem(itemId)
+                Unit
+            }
+        }
 
     override suspend fun clearRecordLink(recordId: String): Result<Unit> =
-        withContext(dispatcher) { catchingResult { queries.clearItemLinkForRecord(recordId); Unit } }
+        withContext(dispatcher) {
+            catchingResult {
+                queries.clearItemLinkForRecord(recordId)
+                Unit
+            }
+        }
 }
 
 class SqlDelightPlanGroupRepository(
@@ -220,13 +239,25 @@ class SqlDelightPlanGroupRepository(
     override suspend fun addFundEntry(entry: FundEntry): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertFundEntry(entry.id, entry.planId.value, entry.personKey, entry.cents, entry.settlementId, entry.createdAtEpochMillis)
+                queries.insertFundEntry(
+                    entry.id,
+                    entry.planId.value,
+                    entry.personKey,
+                    entry.cents,
+                    entry.settlementId,
+                    entry.createdAtEpochMillis,
+                )
                 Unit
             }
         }
 
     override suspend fun deleteFundEntry(id: String): Result<Unit> =
-        withContext(dispatcher) { catchingResult { queries.deleteFundEntry(id); Unit } }
+        withContext(dispatcher) {
+            catchingResult {
+                queries.deleteFundEntry(id)
+                Unit
+            }
+        }
 
     override fun observePairSettlements(planId: PlanId): Flow<List<PairSettlement>> =
         queries.selectPairSettlementsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
@@ -249,5 +280,10 @@ class SqlDelightPlanGroupRepository(
         }
 
     override suspend fun deletePairSettlement(id: String): Result<Unit> =
-        withContext(dispatcher) { catchingResult { queries.deletePairSettlement(id); Unit } }
+        withContext(dispatcher) {
+            catchingResult {
+                queries.deletePairSettlement(id)
+                Unit
+            }
+        }
 }

@@ -72,7 +72,7 @@ fun summarize(
     }
 }
 
-/** PC5 — Active by end date soonest, then plans without dates by latest expense; Closed by date closed, newest first. */
+/** PC5 — Active by end date soonest, then undated by latest expense; Closed by date closed, newest first. */
 fun filterAndSort(
     summaries: List<PlanSummary>,
     filter: PlanHubFilter,
@@ -86,7 +86,10 @@ fun filterAndSort(
                     .thenBy { it.plan.endDate ?: "" }
                     .thenByDescending { it.latestActivityEpochMillis },
             )
-    val closed = visible.filter { it.plan.status == PlanStatus.CLOSED }.sortedByDescending { it.plan.closedAtEpochMillis ?: 0L }
+    val closed =
+        visible
+            .filter { it.plan.status == PlanStatus.CLOSED }
+            .sortedByDescending { it.plan.closedAtEpochMillis ?: 0L }
     return when (filter) {
         PlanHubFilter.ACTIVE -> active
         PlanHubFilter.CLOSED -> closed
@@ -95,7 +98,9 @@ fun filterAndSort(
 }
 
 fun archivedPlans(summaries: List<PlanSummary>): List<PlanSummary> =
-    summaries.filter { it.plan.archived }.sortedByDescending { it.plan.closedAtEpochMillis ?: it.plan.createdAtEpochMillis }
+    summaries
+        .filter { it.plan.archived }
+        .sortedByDescending { it.plan.closedAtEpochMillis ?: it.plan.createdAtEpochMillis }
 
 /** Combines the three sources; a filter change re-emits [PlanHubState.Loaded] — never an empty list in between. */
 fun observePlanHub(
@@ -106,5 +111,10 @@ fun observePlanHub(
 ): Flow<PlanHubState> =
     combine(plans, records, filter, groupShareCents) { p, r, f, g ->
         val all = summarize(p, r, g)
-        PlanHubState.Loaded(f, filterAndSort(all, f), totalCount = all.count { !it.plan.archived }, archivedCount = all.count { it.plan.archived })
+        PlanHubState.Loaded(
+            f,
+            filterAndSort(all, f),
+            totalCount = all.count { !it.plan.archived },
+            archivedCount = all.count { it.plan.archived },
+        )
     }.map<PlanHubState.Loaded, PlanHubState> { it }.onStart { emit(PlanHubState.Loading) }

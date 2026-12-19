@@ -44,8 +44,18 @@ internal object PlanCsv {
             "id,name,type,start_date,end_date,currency_code,limit_cents,trip_currency_code,status,archived,created_at,closed_at",
             plans.map {
                 listOf(
-                    it.id.value, it.name, it.type.name, it.startDate, it.endDate, it.currency.code, it.limitCents,
-                    it.tripCurrency?.code, it.status.name, it.archived, it.createdAtEpochMillis, it.closedAtEpochMillis,
+                    it.id.value,
+                    it.name,
+                    it.type.name,
+                    it.startDate,
+                    it.endDate,
+                    it.currency.code,
+                    it.limitCents,
+                    it.tripCurrency?.code,
+                    it.status.name,
+                    it.archived,
+                    it.createdAtEpochMillis,
+                    it.closedAtEpochMillis,
                 )
             },
         )
@@ -71,12 +81,32 @@ internal object PlanCsv {
     fun itemsToCsv(items: List<PlanItem>): String =
         csv(
             "id,plan_id,title,priority,expected_cents,bought,linked_record_id,position",
-            items.map { listOf(it.id, it.planId.value, it.title, it.priority.name, it.expectedCents, it.bought, it.linkedRecordId, it.position) },
+            items.map {
+                listOf(
+                    it.id,
+                    it.planId.value,
+                    it.title,
+                    it.priority.name,
+                    it.expectedCents,
+                    it.bought,
+                    it.linkedRecordId,
+                    it.position,
+                )
+            },
         )
 
     fun parseItems(content: String): Parsed<PlanItem> =
         parse(content, 8) { f ->
-            PlanItem(f[0], PlanId(f[1]), f[2], ItemPriority.valueOf(f[3]), f[4].toLongOrNull(), f[5].toBoolean(), f[6].ifEmpty { null }, f[7].toInt())
+            PlanItem(
+                f[0],
+                PlanId(f[1]),
+                f[2],
+                ItemPriority.valueOf(f[3]),
+                f[4].toLongOrNull(),
+                f[5].toBoolean(),
+                f[6].ifEmpty { null },
+                f[7].toInt(),
+            )
         }
 
     fun peopleToCsv(people: List<PlanPerson>): String =

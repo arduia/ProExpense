@@ -38,8 +38,24 @@ class PlanUseCases(
         endDate: String?,
     ): PlanSaveResult {
         val others = (repository.getAll() as? Result.Success)?.data.orEmpty().map { it.name }
-        validatePlanInput(name, others, limitCents, type == PlanType.EVENT, startDate, endDate)?.let { return PlanSaveResult.Invalid(it) }
-        val plan = Plan(PlanId(newId()), name.trim(), type, currency, limitCents, startDate, endDate, tripCurrency = currency.takeIf { type == PlanType.TRIP })
+        val limitRequired = type == PlanType.EVENT
+        validatePlanInput(name, others, limitCents, limitRequired, startDate, endDate)
+            ?.let { return PlanSaveResult.Invalid(it) }
+        val plan =
+            Plan(
+                PlanId(newId()),
+                name.trim(),
+                type,
+                currency,
+                limitCents,
+                startDate,
+                endDate,
+                tripCurrency =
+                    currency.takeIf {
+                        type ==
+                            PlanType.TRIP
+                    },
+            )
         return save(plan)
     }
 
@@ -55,10 +71,30 @@ class PlanUseCases(
     ): PlanSaveResult {
         val current = (repository.getById(id) as? Result.Success)?.data ?: return PlanSaveResult.NotEditable
         if (current.isReadOnly) return PlanSaveResult.NotEditable
-        val others = (repository.getAll() as? Result.Success)?.data.orEmpty().filter { it.id != id }.map { it.name }
-        validatePlanInput(name, others, limitCents, current.type == PlanType.EVENT, startDate, endDate)?.let { return PlanSaveResult.Invalid(it) }
+        val others =
+            (repository.getAll() as? Result.Success)
+                ?.data
+                .orEmpty()
+                .filter { it.id != id }
+                .map { it.name }
+        validatePlanInput(
+            name,
+            others,
+            limitCents,
+            current.type == PlanType.EVENT,
+            startDate,
+            endDate,
+        )?.let { return PlanSaveResult.Invalid(it) }
         val newCurrency = if (currency != null && !hasLinkedExpenses) currency else current.currency
-        return save(current.copy(name = name.trim(), limitCents = limitCents, startDate = startDate, endDate = endDate, currency = newCurrency))
+        return save(
+            current.copy(
+                name = name.trim(),
+                limitCents = limitCents,
+                startDate = startDate,
+                endDate = endDate,
+                currency = newCurrency,
+            ),
+        )
     }
 
     suspend fun close(id: PlanId) = mutate(id) { it.copy(status = PlanStatus.CLOSED) }

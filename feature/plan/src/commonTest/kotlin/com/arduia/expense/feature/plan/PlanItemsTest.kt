@@ -71,8 +71,16 @@ class PlanItemsTest {
         runTest {
             val saved = (useCases.add(pid, emptyList(), "Catering", 85_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
             useCases.setBought(saved, true)
-            assertTrue(repo.state.value.single().bought)
-            assertNull(repo.state.value.single().linkedRecordId)
+            assertTrue(
+                repo.state.value
+                    .single()
+                    .bought,
+            )
+            assertNull(
+                repo.state.value
+                    .single()
+                    .linkedRecordId,
+            )
         }
 
     @Test
@@ -84,7 +92,14 @@ class PlanItemsTest {
             assertTrue(item.bought)
             assertEquals("rec1", item.linkedRecordId)
             repo.clearRecordLink("rec1")
-            assertTrue(repo.state.value.single().bought && repo.state.value.single().linkedRecordId == null)
+            assertTrue(
+                repo.state.value
+                    .single()
+                    .bought &&
+                    repo.state.value
+                        .single()
+                        .linkedRecordId == null,
+            )
         }
 
     @Test
@@ -99,7 +114,10 @@ class PlanItemsTest {
         assertEquals(0L, o.mustHaveOverLimitCents)
         assertEquals(20_000L, o.niceToHaveOverLimitCents)
         assertTrue(o.allMustHavesBought)
-        assertEquals(10_000L, summarizeItems(items + PlanItem("d", pid, "D", ItemPriority.MUST_HAVE, 20_000L), 100_000L).mustHaveOverLimitCents)
+        assertEquals(
+            10_000L,
+            summarizeItems(items + PlanItem("d", pid, "D", ItemPriority.MUST_HAVE, 20_000L), 100_000L).mustHaveOverLimitCents,
+        )
         assertTrue(!summarizeItems(emptyList(), 100_000L).allMustHavesBought)
     }
 
@@ -110,14 +128,22 @@ class PlanItemsTest {
             val all = repo.state.value.sortedBy { it.position }
             val drinks = all.first { it.title == "Drinks" }
             useCases.move(all, drinks, up = true)
-            val order = repo.state.value.filter { it.priority == ItemPriority.MUST_HAVE }.sortedBy { it.position }.map { it.title }
+            val order =
+                repo.state.value
+                    .filter { it.priority == ItemPriority.MUST_HAVE }
+                    .sortedBy { it.position }
+                    .map { it.title }
             assertEquals(listOf("Venue", "Drinks", "Food"), order)
         }
 
     @Test
     fun closedPlanRefusesItemChanges() =
         runTest {
-            plans.upsert(plans.state.value.single().copy(status = PlanStatus.CLOSED))
+            plans.upsert(
+                plans.state.value
+                    .single()
+                    .copy(status = PlanStatus.CLOSED),
+            )
             assertIs<ItemSaveResult.NotEditable>(useCases.add(pid, emptyList(), "X", null, ItemPriority.MUST_HAVE))
         }
 }

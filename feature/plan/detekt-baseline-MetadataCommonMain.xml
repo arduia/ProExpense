@@ -1,0 +1,29 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:GroupBalances.kt$fun computeGroupBalances(input: GroupInput): GroupBalances</ID>
+    <ID>LongParameterList:GroupCosts.kt$GroupUseCases$( id: String, friendKey: String, cents: Long, currency: CurrencyCode, theyPaidMe: Boolean, note: String, )</ID>
+    <ID>LongParameterList:GroupCosts.kt$GroupUseCases$( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, )</ID>
+    <ID>LongParameterList:PlanUseCases.kt$PlanUseCases$( id: PlanId, name: String, limitCents: Long?, startDate: String?, endDate: String?, currency: CurrencyCode? = null, hasLinkedExpenses: Boolean = true, )</ID>
+    <ID>LongParameterList:PlanUseCases.kt$PlanUseCases$( type: PlanType, name: String, currency: CurrencyCode, limitCents: Long?, startDate: String?, endDate: String?, )</ID>
+    <ID>LongParameterList:PlanValidation.kt$( name: String, otherNames: Collection&lt;String&gt;, limitCents: Long?, limitRequired: Boolean, startDate: String?, endDate: String?, )</ID>
+    <ID>MagicNumber:PlanModule.kt$9999</ID>
+    <ID>MagicNumber:PlanProgress.kt$1.1</ID>
+    <ID>MagicNumber:PlanProgress.kt$100</ID>
+    <ID>MaxLineLength:GroupCosts.kt$GroupUseCases$/** G9 — a friend in an expense, with money in or an open amount stays; the caller decides [inUse] from real data. */</ID>
+    <ID>MaxLineLength:GroupCosts.kt$fun closeWarning(balances: GroupBalances): CloseWarning</ID>
+    <ID>MaxLineLength:PlanModule.kt$private fun idFor(prefix: String): () -&gt; String</ID>
+    <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, fundCents: Long = 0, ): GroupResult</ID>
+    <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFund( planId: PlanId, personKey: String, cents: Long, ): GroupResult</ID>
+    <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun create( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, ): GroupResult</ID>
+    <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun removeFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, inUse: Boolean, ): GroupResult</ID>
+    <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun settle( planId: PlanId, pair: PairMoney, cents: Long = pair.cents, ): GroupResult</ID>
+    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun add( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, ): ItemSaveResult</ID>
+    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun edit( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, ): ItemSaveResult</ID>
+    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun move( all: List&lt;PlanItem&gt;, item: PlanItem, up: Boolean, ): ItemSaveResult</ID>
+    <ID>ReturnCount:PlanUseCases.kt$PlanUseCases$suspend fun edit( id: PlanId, name: String, limitCents: Long?, startDate: String?, endDate: String?, currency: CurrencyCode? = null, hasLinkedExpenses: Boolean = true, ): PlanSaveResult</ID>
+    <ID>ReturnCount:TripBudget.kt$TripBudgetUseCases$suspend fun removeBudget(id: PlanId): TripBudgetResult</ID>
+    <ID>ReturnCount:TripBudget.kt$TripBudgetUseCases$suspend fun setBudget( id: PlanId, limitCents: Long, tripCurrency: CurrencyCode, planned: Map&lt;String, Long&gt;, ): TripBudgetResult</ID>
+  </CurrentIssues>
+</SmellBaseline>
