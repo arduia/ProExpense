@@ -98,6 +98,7 @@ fun EventsFlow(
     var itemForm by remember { mutableStateOf<EventItemFormState?>(null) }
     var showItemSheet by remember { mutableStateOf(false) }
     var showTripBudget by remember { mutableStateOf(false) }
+    var settleUndo by remember { mutableStateOf<Pair<String, String>?>(null) }
     var tripBudgetRaw by remember { mutableStateOf("") }
     var tripCategoryRaw by remember { mutableStateOf(emptyMap<String, String>()) }
     var groupForm by remember { mutableStateOf(GroupCreateForm()) }
@@ -158,6 +159,9 @@ fun EventsFlow(
                             groupSheets.expenseTitle = ""
                             groupSheets.expenseRaw = ""
                             groupSheets.expensePayer = FUND_PAYER_KEY
+                            groupSheets.expenseSaveShare = false
+                            groupSheets.expenseCustom = false
+                            groupSheets.expenseShares = emptyMap()
                             groupSheets.expense = true
                         },
                     )
@@ -405,6 +409,20 @@ fun EventsFlow(
             group = selectedEventId?.let { eventDetails[it]?.group },
             state = groupSheets,
             actions = groupActions,
+            onSettled = { id -> selectedEventId?.let { settleUndo = it to id } },
+        )
+
+        val undo = settleUndo
+        com.arduia.expense.ui.design.ProToastHost(
+            message = undo?.let { stringResource(R.string.group_settled_toast) },
+            onDismiss = { settleUndo = null },
+            action =
+                undo?.let {
+                    com.arduia.expense.ui.design.ProToastAction(stringResource(R.string.group_undo)) {
+                        groupActions.onUndoSettle(it.first, it.second)
+                        settleUndo = null
+                    }
+                },
         )
 
         selectedEventId?.let { id ->

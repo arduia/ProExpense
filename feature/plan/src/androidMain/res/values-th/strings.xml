@@ -194,4 +194,11 @@
     <plurals name="plan_no_rate">
         <item quantity="other">%d รายการไม่มีอัตราแลกเปลี่ยนและไม่นับรวมในยอด</item>
     </plurals>
+    <string name="group_settled_toast">บันทึกการชำระแล้ว</string>
+    <string name="group_undo">เลิกทำ</string>
+    <string name="group_split_equal_chip">เท่ากัน</string>
+    <string name="group_split_custom_chip">กำหนดเอง</string>
+    <string name="group_split_left">ที่ยังไม่ได้แบ่ง: %1$s</string>
+    <string name="group_save_share_journal">บันทึกส่วนของฉันลงสมุดบัญชี</string>
+    <string name="group_split_label">การแบ่ง</string>
 </resources>

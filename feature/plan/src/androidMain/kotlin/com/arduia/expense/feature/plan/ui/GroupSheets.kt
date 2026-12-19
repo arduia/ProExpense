@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -23,15 +25,19 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.domain.Amount
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.customSplitLeftCents
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFilterChip
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -363,8 +369,19 @@ fun GroupExpenseSheetContent(
     onPayerChange: (String) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    customSplit: Boolean = false,
+    shareRaws: Map<String, String> = emptyMap(),
+    onCustomSplitChange: (Boolean) -> Unit = {},
+    onShareChange: (key: String, raw: String) -> Unit = { _, _ -> },
+    saveMyShare: Boolean = false,
+    onSaveMyShareChange: (Boolean) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val shareCents = shareRaws.mapValues { (_, raw) -> Amount.parseOrNull(raw)?.valueInCents ?: 0L }
+    val totalCents = Amount.parseOrNull(amountRaw)?.valueInCents ?: 0L
+    val left = customSplitLeftCents(totalCents, shareCents, people.map { it.key })
+    val splitOk = !customSplit || (totalCents > 0 && left == 0L)
     SheetScaffold(
         modifier = modifier,
         cta = {
@@ -374,7 +391,7 @@ fun GroupExpenseSheetContent(
                 variant = ProButtonVariant.Primary,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                enabled = title.isNotBlank() && AmountInput.canProceed(amountRaw),
+                enabled = title.isNotBlank() && AmountInput.canProceed(amountRaw) && splitOk,
             )
         },
     ) {
@@ -388,11 +405,63 @@ fun GroupExpenseSheetContent(
             val fund = GroupPersonUi(FUND_PAYER_KEY, stringResource(R.string.group_paid_fund))
             PeopleChips(listOf(fund) + people, payerKey, onPayerChange)
         }
-        Text(
-            text = stringResource(R.string.group_split_equal),
-            style = ProExpenseTheme.typography.caption,
-            color = colors.onSurfaceMuted,
-        )
+        EventFieldGroup(label = stringResource(R.string.group_split_label)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                ProFilterChip(
+                    label = stringResource(R.string.group_split_equal_chip),
+                    active = !customSplit,
+                    onClick = { onCustomSplitChange(false) },
+                )
+                ProFilterChip(
+                    label = stringResource(R.string.group_split_custom_chip),
+                    active = customSplit,
+                    onClick = { onCustomSplitChange(true) },
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().proSwitchRow(saveMyShare, onSaveMyShareChange),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            Text(
+                text = stringResource(R.string.group_save_share_journal),
+                style = ProExpenseTheme.typography.body,
+                color = colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            ProSwitch(checked = saveMyShare)
+        }
+        if (!customSplit) {
+            Text(
+                text = stringResource(R.string.group_split_equal),
+                style = ProExpenseTheme.typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+        } else {
+            people.forEach { person ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+                    Text(
+                        text = person.name,
+                        style = ProExpenseTheme.typography.body,
+                        color = colors.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(Modifier.width(132.dp)) {
+                        EventBudgetField(
+                            rawValue = shareRaws[person.key].orEmpty(),
+                            isError = false,
+                            onValueChange = { onShareChange(person.key, it) },
+                        )
+                    }
+                }
+            }
+            Text(
+                text = stringResource(R.string.group_split_left, AmountInput.formatMoneySigned(left, "$")),
+                style = ProExpenseTheme.typography.caption,
+                color = if (left == 0L) colors.success else colors.onSurfaceMuted,
+            )
+        }
     }
 }
 

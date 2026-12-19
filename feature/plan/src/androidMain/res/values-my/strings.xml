@@ -194,4 +194,11 @@
     <plurals name="plan_no_rate">
         <item quantity="other">ငွေလဲနှုန်း မရှိသော စာရင်း %d ခုကို စုစုပေါင်းတွင် မထည့်သွင်းထားပါ။</item>
     </plurals>
+    <string name="group_settled_toast">ပေးချေမှု မှတ်တမ်းတင်ပြီး</string>
+    <string name="group_undo">နောက်ပြန်ရန်</string>
+    <string name="group_split_equal_chip">တူညီစွာ</string>
+    <string name="group_split_custom_chip">စိတ်ကြိုက်</string>
+    <string name="group_split_left">ခွဲဝေရန် ကျန်ငွေ- %1$s</string>
+    <string name="group_save_share_journal">ကျွန်ုပ်ဝေစုကို မှတ်တမ်းထဲ သိမ်းရန်</string>
+    <string name="group_split_label">ခွဲဝေမှု</string>
 </resources>

@@ -147,4 +147,42 @@ class GroupExpensesTest {
             val snap = GroupSnapshot(planId, emptyList(), emptyList(), emptyList(), linked)
             assertEquals(1, snap.costs.size)
         }
+
+    @Test
+    fun customSplitMustAddUpToTheTotal() =
+        runTest {
+            val ok = useCases.add(planId, names, "Taxi", 10_000, ME_KEY, mapOf(ME_KEY to 6_000L, "min" to 4_000L))
+            assertIs<GroupResult.Done>(ok)
+            assertEquals(1, costs.rows.value.size)
+            val bad = useCases.add(planId, names, "Taxi", 10_000, ME_KEY, mapOf(ME_KEY to 6_000L, "min" to 3_000L))
+            assertIs<GroupResult.Invalid>(bad)
+            assertEquals(1, costs.rows.value.size)
+        }
+
+    @Test
+    fun leftToAssignIsPositiveWhenShort() {
+        assertEquals(1_000L, customSplitLeftCents(10_000, mapOf("a" to 9_000L), listOf("a", "b")))
+        assertEquals(-500L, customSplitLeftCents(10_000, mapOf("a" to 10_500L), listOf("a", "b")))
+    }
+
+    @Test
+    fun savingMyShareWritesOneJournalRecordOfMyShareOnly() =
+        runTest {
+            val saved = mutableListOf<com.arduia.expense.domain.FinanceRecord>()
+            val withJournal =
+                GroupExpenseUseCases(plans, costs, now = { 1L }, saveRecord = {
+                    saved += it
+                    Result.Success(Unit)
+                })
+            withJournal.add(planId, names, "Dinner", 15_000, ME_KEY, null, saveMyShare = true)
+            assertEquals(1, saved.size)
+            assertEquals(
+                5_000L,
+                saved
+                    .single()
+                    .money.amount.valueInCents,
+            )
+            withJournal.add(planId, names, "Taxi", 15_000, ME_KEY, null, saveMyShare = false)
+            assertEquals(1, saved.size)
+        }
 }

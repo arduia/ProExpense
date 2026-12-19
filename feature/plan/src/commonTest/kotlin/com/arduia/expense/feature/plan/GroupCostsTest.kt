@@ -128,6 +128,16 @@ class GroupCostsTest {
         }
 
     @Test
+    fun settleReturnsTheRowIdSoItCanBeUndone() =
+        runTest {
+            val id = (useCases.create("Weekend", usd, listOf("Min"), emptyMap()) as GroupResult.Done).planId
+            val done = useCases.settle(id, PairMoney("Min", "me", 2_000L)) as GroupResult.Done
+            assertEquals(1, group.pairs.value.size)
+            useCases.undoSettle(id, done.ref!!)
+            assertEquals(0, group.pairs.value.size)
+        }
+
+    @Test
     fun settleAcceptsPartPaymentsAndWritesPeopleRowOnlyForPairsWithMe() =
         runTest {
             val id = (useCases.create("Weekend", usd, listOf("Min", "Su"), emptyMap()) as GroupResult.Done).planId

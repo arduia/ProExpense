@@ -30,7 +30,7 @@
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="534"
+            line="558"
             column="15"/>
     </issue>
 
@@ -52,7 +52,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="69"
+            line="73"
             column="9"/>
     </issue>
 
@@ -63,7 +63,7 @@
         errorLine2="                          ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="122"
+            line="134"
             column="27"/>
     </issue>
 
@@ -74,7 +74,7 @@
         errorLine2="                        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="150"
+            line="162"
             column="25"/>
     </issue>
 

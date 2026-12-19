@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.plan.di
 
+import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
@@ -24,7 +25,15 @@ val planModule =
         factory { PlanItemUseCases(get<PlanRepository>(), get<PlanItemRepository>(), newId = idFor("item")) }
         factory { TripBudgetUseCases(get<PlanRepository>()) }
         factory { GroupObserver(get<PlanGroupRepository>(), get<SharedCostRepository>()) }
-        factory { GroupExpenseUseCases(get<PlanRepository>(), get<SharedCostRepository>(), now = ::nowMillis) }
+        factory {
+            val records = get<FinanceRecordRepository>()
+            GroupExpenseUseCases(
+                get<PlanRepository>(),
+                get<SharedCostRepository>(),
+                now = ::nowMillis,
+                saveRecord = { records.upsert(it) },
+            )
+        }
         factory {
             GroupUseCases(
                 get<PlanRepository>(),

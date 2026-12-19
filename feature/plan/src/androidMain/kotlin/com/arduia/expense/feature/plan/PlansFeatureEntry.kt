@@ -58,6 +58,10 @@ data class PlanItemRecordRequest(
 )
 
 interface PlansFeatureEntry {
+    /** My share of each Group cost (PC3), live — for surfaces outside the Plans tab such as Home's header. */
+    @Composable
+    fun groupShares(plans: List<Plan>): Map<PlanId, Long>
+
     @Composable
     fun PlansTab(
         plans: List<Plan>,
@@ -82,6 +86,14 @@ interface PlansFeatureEntry {
 }
 
 internal class PlansFeatureEntryImpl : PlansFeatureEntry {
+    @Composable
+    override fun groupShares(plans: List<Plan>): Map<PlanId, Long> {
+        val observer: GroupObserver = koinInject()
+        val ids = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
+        val snapshots by remember(ids) { observer.observe(ids) }.collectAsState(initial = emptyMap())
+        return remember(snapshots) { mergedShares(emptyMap(), snapshots) }
+    }
+
     @Composable
     override fun PlansTab(
         plans: List<Plan>,
@@ -255,11 +267,17 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             ?.valueInCents
                     if (c != null) scope.launch { groupUseCases.addFund(PlanId(planId), key, c) }
                 },
-                onSettle = { planId, owe, cents ->
+                onSettle = { planId, owe, cents, onSettled ->
                     val pair = PairMoney(owe.fromKey, owe.toKey, owe.cents)
-                    scope.launch { groupUseCases.settle(PlanId(planId), pair, cents) }
+                    scope.launch {
+                        val done = groupUseCases.settle(PlanId(planId), pair, cents) as? GroupResult.Done
+                        done?.ref?.let(onSettled)
+                    }
                 },
-                onAddExpense = { planId, title, raw, payer ->
+                onUndoSettle = { planId, settlementId ->
+                    scope.launch { groupUseCases.undoSettle(PlanId(planId), settlementId) }
+                },
+                onAddExpense = { planId, title, raw, payer, sharesRaw, saveShare ->
                     val c =
                         com.arduia.expense.domain.Amount
                             .parseOrNull(raw)
@@ -269,7 +287,13 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         people.associate {
                             it.personKey to nameFor(it.personKey)
                         }
-                    if (c != null) scope.launch { expenseUseCases.addEqual(PlanId(planId), names, title, c, payer) }
+                    val custom =
+                        sharesRaw?.mapValues { (_, r) ->
+                            com.arduia.expense.domain.Amount
+                                .parseOrNull(r)
+                                ?.valueInCents ?: 0L
+                        }
+                    if (c != null) scope.launch { expenseUseCases.add(PlanId(planId), names, title, c, payer, custom, saveShare) }
                 },
                 onAddFriend = { planId, name ->
                     scope.launch {

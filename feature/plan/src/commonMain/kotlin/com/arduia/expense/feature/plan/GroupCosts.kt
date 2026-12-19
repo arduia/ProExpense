@@ -30,6 +30,7 @@ enum class GroupInputError {
 sealed interface GroupResult {
     data class Done(
         val planId: PlanId,
+        val ref: String? = null,
     ) : GroupResult
 
     data class Invalid(
@@ -177,7 +178,7 @@ class GroupUseCases(
         }
         val row = PairSettlement(newId(), planId, pair.fromKey, pair.toKey, cents, now())
         return when (val r = group.addPairSettlement(row)) {
-            is Result.Success -> GroupResult.Done(planId)
+            is Result.Success -> GroupResult.Done(planId, row.id)
             is Result.Error -> GroupResult.Failed(r.message)
         }
     }

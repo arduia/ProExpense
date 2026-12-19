@@ -25,8 +25,17 @@ data class GroupActions(
     val suggestions: List<GroupFriendOption> = emptyList(),
     val onCreate: (GroupCreateRequest, onCreated: (planId: String) -> Unit) -> Unit = { _, _ -> },
     val onAddFund: (planId: String, personKey: String, amountRaw: String) -> Unit = { _, _, _ -> },
-    val onSettle: (planId: String, owe: GroupOweUi, cents: Long) -> Unit = { _, _, _ -> },
-    val onAddExpense: (planId: String, title: String, amountRaw: String, payerKey: String) -> Unit = { _, _, _, _ -> },
+    val onSettle: (planId: String, owe: GroupOweUi, cents: Long, onSettled: (settlementId: String) -> Unit) -> Unit =
+        { _, _, _, _ -> },
+    val onUndoSettle: (planId: String, settlementId: String) -> Unit = { _, _ -> },
+    val onAddExpense: (
+        planId: String,
+        title: String,
+        amountRaw: String,
+        payerKey: String,
+        shares: Map<String, String>?,
+        saveMyShare: Boolean,
+    ) -> Unit = { _, _, _, _, _, _ -> },
     val onAddFriend: (planId: String, name: String) -> Unit = { _, _ -> },
     val onRemoveFriend: (planId: String, key: String) -> Unit = { _, _ -> },
 )
@@ -41,6 +50,9 @@ class GroupSheetState {
     var expenseTitle by mutableStateOf("")
     var expenseRaw by mutableStateOf("")
     var expensePayer by mutableStateOf(FUND_PAYER_KEY)
+    var expenseSaveShare by mutableStateOf(false)
+    var expenseCustom by mutableStateOf(false)
+    var expenseShares by mutableStateOf(emptyMap<String, String>())
     var edit by mutableStateOf(false)
     var addingName by mutableStateOf("")
     var blocked by mutableStateOf<String?>(null)
@@ -98,6 +110,7 @@ internal fun GroupSheetsHost(
     group: GroupDetailUi?,
     state: GroupSheetState,
     actions: GroupActions,
+    onSettled: (settlementId: String) -> Unit = {},
 ) {
     val people = group?.people.orEmpty()
     val blockedText = state.blocked
@@ -129,7 +142,7 @@ internal fun GroupSheetsHost(
                 partRaw = state.partRaw,
                 onPartChange = { state.partRaw = it },
                 onSettleAll = {
-                    planId?.let { actions.onSettle(it, owe, owe.cents) }
+                    planId?.let { actions.onSettle(it, owe, owe.cents, onSettled) }
                     state.settle = null
                 },
                 onSettlePart = {
@@ -137,7 +150,7 @@ internal fun GroupSheetsHost(
                         com.arduia.expense.domain.Amount
                             .parseOrNull(state.partRaw)
                             ?.valueInCents
-                    if (planId != null && cents != null) actions.onSettle(planId, owe, cents)
+                    if (planId != null && cents != null) actions.onSettle(planId, owe, cents, onSettled)
                     state.settle = null
                 },
             )
@@ -156,9 +169,16 @@ internal fun GroupSheetsHost(
             onTitleChange = { state.expenseTitle = it },
             onAmountChange = { state.expenseRaw = it },
             onPayerChange = { state.expensePayer = it },
+            customSplit = state.expenseCustom,
+            shareRaws = state.expenseShares,
+            saveMyShare = state.expenseSaveShare,
+            onSaveMyShareChange = { state.expenseSaveShare = it },
+            onCustomSplitChange = { state.expenseCustom = it },
+            onShareChange = { key, raw -> state.expenseShares = state.expenseShares + (key to raw) },
             onSave = {
                 val title = state.expenseTitle.trim()
-                planId?.let { actions.onAddExpense(it, title, state.expenseRaw, state.expensePayer) }
+                val shares = state.expenseShares.takeIf { state.expenseCustom }
+                planId?.let { actions.onAddExpense(it, title, state.expenseRaw, state.expensePayer, shares, state.expenseSaveShare) }
                 state.expense = false
             },
         )

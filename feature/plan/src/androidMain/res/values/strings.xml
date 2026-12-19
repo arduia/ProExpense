@@ -233,4 +233,11 @@
         <item quantity="one">%d expense has no exchange rate and is not counted in the total.</item>
         <item quantity="other">%d expenses have no exchange rate and are not counted in the total.</item>
     </plurals>
+    <string name="group_settled_toast">Payment recorded</string>
+    <string name="group_undo">Undo</string>
+    <string name="group_split_equal_chip">Equal</string>
+    <string name="group_split_custom_chip">Custom</string>
+    <string name="group_split_left">Left to assign: %1$s</string>
+    <string name="group_save_share_journal">Save my share to Journal</string>
+    <string name="group_split_label">SPLIT</string>
 </resources>
