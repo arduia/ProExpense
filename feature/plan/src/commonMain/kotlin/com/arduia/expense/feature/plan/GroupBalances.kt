@@ -61,7 +61,8 @@ fun computeGroupBalances(input: GroupInput): GroupBalances {
         cents: Long,
     ) {
         if (debtor == creditor || cents == 0L) return
-        owed.merge(debtor to creditor, cents, Long::plus)
+        val key = debtor to creditor
+        owed[key] = (owed[key] ?: 0L) + cents
     }
     input.costs.forEach { c ->
         val payer = (c.paidBy as? Payer.Person)?.key ?: input.fundHolder
