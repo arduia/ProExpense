@@ -113,4 +113,29 @@
     <string name="plan_items_cap">You can add up to 50 items</string>
     <string name="plan_items_edit">Edit item</string>
     <string name="plan_items_new">New item</string>
+    <string name="plan_type_label">TYPE</string>
+    <string name="plan_type_event">Event</string>
+    <string name="plan_type_trip">Trip</string>
+    <string name="trip_budget_optional">BUDGET (OPTIONAL)</string>
+    <string name="trip_create_cta">Create trip</string>
+    <string name="trip_headline_days_spent">%1$d days · %2$s spent</string>
+    <string name="trip_headline_spent">%1$s spent</string>
+    <string name="trip_headline_starts_in">Starts in %1$d days</string>
+    <string name="trip_avg_per_day">Average %1$s a day</string>
+    <string name="trip_daily_budget">Daily budget %1$s</string>
+    <string name="trip_can_spend">You can spend %1$s a day for %2$d days</string>
+    <string name="trip_on_pace">On pace</string>
+    <string name="trip_over_pace">Over pace by %1$s a day</string>
+    <string name="trip_days_over">%1$d days over the %2$s daily budget</string>
+    <string name="trip_by_day">By day</string>
+    <string name="trip_before">Before the trip %1$s</string>
+    <string name="trip_after">After the trip %1$s</string>
+    <string name="trip_today">Today</string>
+    <string name="trip_budget_action">Budget this trip</string>
+    <string name="trip_budget_title">Budget this trip</string>
+    <string name="trip_budget_save">Save budget</string>
+    <string name="trip_budget_remove">Remove budget</string>
+    <string name="trip_budget_preview">≈ %1$s a day for %2$d days</string>
+    <plurals name="trip_day_expenses"><item quantity="one">%1$d expense</item><item quantity="other">%1$d expenses</item></plurals>
+    <string name="trip_name_label">TRIP NAME</string>
 </resources>

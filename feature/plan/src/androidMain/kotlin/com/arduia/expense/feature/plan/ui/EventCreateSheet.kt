@@ -57,6 +57,7 @@ fun EventCreateSheetContent(
     onPickEnd: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
+    onTypeChange: (isTrip: Boolean) -> Unit = {},
 ) {
     val dimens = ProExpenseTheme.dimensions
     val nameFocusRequester = rememberAutoFocusRequester()
@@ -65,7 +66,28 @@ fun EventCreateSheetContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
-        EventFieldGroup(label = stringResource(R.string.event_name_label)) {
+        if (form.canChooseType) {
+            EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                    ProButton(
+                        text = stringResource(R.string.plan_type_event),
+                        onClick = { onTypeChange(false) },
+                        variant = if (!form.isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                        size = ProButtonSize.Md,
+                    )
+                    ProButton(
+                        text = stringResource(R.string.plan_type_trip),
+                        onClick = { onTypeChange(true) },
+                        variant = if (form.isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                        size = ProButtonSize.Md,
+                    )
+                }
+            }
+        }
+
+        EventFieldGroup(
+            label = stringResource(if (form.isTrip) R.string.trip_name_label else R.string.event_name_label),
+        ) {
             EventNameField(
                 value = form.name,
                 counter = stringResource(R.string.event_name_counter, form.name.length, EVENT_NAME_MAX),
@@ -94,7 +116,10 @@ fun EventCreateSheetContent(
             }
         }
 
-        EventFieldGroup(label = stringResource(R.string.event_total_budget_label)) {
+        EventFieldGroup(
+            label =
+                stringResource(if (form.isTrip) R.string.trip_budget_optional else R.string.event_total_budget_label),
+        ) {
             EventBudgetField(
                 rawValue = form.budgetRaw,
                 isError = form.showBudgetError && !AmountInput.canProceed(form.budgetRaw),
@@ -106,7 +131,7 @@ fun EventCreateSheetContent(
         }
 
         ProButton(
-            text = stringResource(R.string.event_create_cta),
+            text = stringResource(if (form.isTrip) R.string.trip_create_cta else R.string.event_create_cta),
             onClick = onSave,
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,

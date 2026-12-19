@@ -49,8 +49,11 @@ fun EventsFlow(
         budgetRaw: String,
         startEpochMillis: Long,
         endEpochMillis: Long,
+        isTrip: Boolean,
         onCreated: (eventId: String) -> Unit,
-    ) -> Unit = { _, _, _, _, _ -> },
+    ) -> Unit = { _, _, _, _, _, _ -> },
+    onSetTripBudget: (planId: String, budgetRaw: String) -> Unit = { _, _ -> },
+    onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
         id: String,
         name: String,
@@ -89,6 +92,8 @@ fun EventsFlow(
     var deleteTargetId by remember { mutableStateOf<String?>(null) }
     var itemForm by remember { mutableStateOf<EventItemFormState?>(null) }
     var showItemSheet by remember { mutableStateOf(false) }
+    var showTripBudget by remember { mutableStateOf(false) }
+    var tripBudgetRaw by remember { mutableStateOf("") }
 
     fun isDuplicate(name: String): Boolean =
         name.isNotBlank() &&
@@ -116,7 +121,7 @@ fun EventsFlow(
                 EventBudgetListScreen(
                     events = events,
                     onCreateEvent = {
-                        form = EventCreateFormState()
+                        form = EventCreateFormState(canChooseType = true)
                         showCreate = true
                     },
                     onEventClick = { selectedEventId = it },
@@ -134,6 +139,10 @@ fun EventsFlow(
                     onAddTagged = { onAddTaggedExpense(targetId) },
                     onExpenseClick = onExpenseClick,
                     onShareBalances = { onShareBalances(targetId) },
+                    onTripBudget = {
+                        tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
+                        showTripBudget = true
+                    },
                     onToggleItem = { onToggleItem(targetId, it) },
                     onEditItem = { row ->
                         itemForm =
@@ -150,6 +159,31 @@ fun EventsFlow(
                         val count = (detail.items?.mustHave?.size ?: 0) + (detail.items?.niceToHave?.size ?: 0)
                         itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
                         showItemSheet = true
+                    },
+                )
+            }
+        }
+
+        ProBottomSheetHost(
+            visible = showTripBudget,
+            title = stringResource(R.string.trip_budget_title),
+            onClose = { showTripBudget = false },
+        ) {
+            val planId = selectedEventId
+            val trip = planId?.let { detailStateFor(it, events, eventDetails).trip }
+            if (planId != null) {
+                TripBudgetSheetContent(
+                    budgetRaw = tripBudgetRaw,
+                    preview = trip?.budgetPreview,
+                    hasBudget = trip?.hasBudget == true,
+                    onBudgetChange = { tripBudgetRaw = it },
+                    onSave = {
+                        onSetTripBudget(planId, tripBudgetRaw)
+                        showTripBudget = false
+                    },
+                    onRemove = {
+                        onRemoveTripBudget(planId)
+                        showTripBudget = false
                     },
                 )
             }
@@ -235,6 +269,7 @@ fun EventsFlow(
                 onNameChange = { name ->
                     form = form.copy(name = name, isDuplicateName = isDuplicate(name))
                 },
+                onTypeChange = { form = form.copy(isTrip = it) },
                 onBudgetChange = { raw ->
                     form = form.copy(budgetRaw = raw, showBudgetError = false)
                 },
@@ -267,6 +302,7 @@ fun EventsFlow(
                                 form.budgetRaw,
                                 form.startEpochMillis,
                                 form.endEpochMillis,
+                                form.isTrip,
                             ) { newId ->
                                 selectedEventId = newId
                                 showCreate = false

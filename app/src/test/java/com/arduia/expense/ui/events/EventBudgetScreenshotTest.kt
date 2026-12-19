@@ -16,6 +16,8 @@ import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.EventItemFormState
 import com.arduia.expense.feature.plan.ui.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.TripBudgetSheetContent
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
@@ -24,6 +26,8 @@ import com.arduia.expense.feature.plan.ui.preview.previewEventDetailItems
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailNoLinked
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
+import com.arduia.expense.feature.plan.ui.preview.previewTripDetailNoBudget
+import com.arduia.expense.feature.plan.ui.preview.previewTripDetailOverPace
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
@@ -266,6 +270,50 @@ class EventBudgetScreenshotTest {
                 )
             }
         }
+
+    @Test
+    fun trip_detail_no_budget() = capture { TripDetail(previewTripDetailNoBudget) }
+
+    @Test
+    fun trip_detail_over_pace() = capture { TripDetail(previewTripDetailOverPace) }
+
+    @Test
+    fun trip_detail_over_pace_dark() = capture(darkTheme = true) { TripDetail(previewTripDetailOverPace) }
+
+    @Test
+    fun trip_budget_sheet() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                TripBudgetSheetContent(
+                    budgetRaw = "2000",
+                    preview = "≈ $133 a day for 15 days",
+                    hasBudget = true,
+                    onBudgetChange = {},
+                    onSave = {},
+                    onRemove = {},
+                )
+            }
+        }
+
+    @Test
+    fun plan_create_sheet_trip() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                EventCreateSheetContent(
+                    form = EventCreateFormState(name = "Chiang Mai", isTrip = true, canChooseType = true),
+                    onNameChange = {},
+                    onBudgetChange = {},
+                    onPickStart = {},
+                    onPickEnd = {},
+                    onSave = {},
+                )
+            }
+        }
+
+    @Composable
+    private fun TripDetail(state: com.arduia.expense.feature.plan.ui.preview.EventDetailUiState) {
+        EventDetailScreen(state = state, onBack = {}, onMore = {}, onAddTagged = {}, onExpenseClick = {})
+    }
 
     private val recordedItemForm =
         EventItemFormState(itemId = "2", title = "Catering", costRaw = "850", hasRecordedExpense = true)

@@ -84,4 +84,29 @@
     <string name="plan_items_cap">ပစ္စည်း ၅၀ အထိ ထည့်နိုင်သည်</string>
     <string name="plan_items_edit">ပစ္စည်းကို ပြင်ရန်</string>
     <string name="plan_items_new">ပစ္စည်းအသစ်</string>
+    <string name="plan_type_label">အမျိုးအစား</string>
+    <string name="plan_type_event">ပွဲ</string>
+    <string name="plan_type_trip">ခရီးစဉ်</string>
+    <string name="trip_budget_optional">ဘတ်ဂျက် (မထည့်လည်းရ)</string>
+    <string name="trip_create_cta">ခရီးစဉ် ဖန်တီးမည်</string>
+    <string name="trip_headline_days_spent">%1$d ရက် · သုံးပြီး %2$s</string>
+    <string name="trip_headline_spent">သုံးပြီး %1$s</string>
+    <string name="trip_headline_starts_in">%1$d ရက်အကြာတွင် စမည်</string>
+    <string name="trip_avg_per_day">တစ်ရက်ပျမ်းမျှ %1$s</string>
+    <string name="trip_daily_budget">တစ်ရက်ဘတ်ဂျက် %1$s</string>
+    <string name="trip_can_spend">တစ်ရက် %1$s သုံးနိုင်သည် (%2$d ရက်အတွက်)</string>
+    <string name="trip_on_pace">စီစဉ်သည့်အတိုင်း</string>
+    <string name="trip_over_pace">တစ်ရက် %1$s ပိုသုံးနေသည်</string>
+    <string name="trip_days_over">တစ်ရက်ဘတ်ဂျက် %2$s ကျော်သည့်ရက် %1$d ရက်</string>
+    <string name="trip_by_day">နေ့အလိုက်</string>
+    <string name="trip_before">ခရီးမထွက်မီ %1$s</string>
+    <string name="trip_after">ခရီးပြီးနောက် %1$s</string>
+    <string name="trip_today">ယနေ့</string>
+    <string name="trip_budget_action">ဤခရီးစဉ်အတွက် ဘတ်ဂျက်ထားရန်</string>
+    <string name="trip_budget_title">ဤခရီးစဉ်အတွက် ဘတ်ဂျက်ထားရန်</string>
+    <string name="trip_budget_save">ဘတ်ဂျက်သိမ်းမည်</string>
+    <string name="trip_budget_remove">ဘတ်ဂျက်ဖယ်ရှားမည်</string>
+    <string name="trip_budget_preview">တစ်ရက် ≈ %1$s (%2$d ရက်အတွက်)</string>
+    <plurals name="trip_day_expenses"><item quantity="other">ကုန်ကျစရိတ် %1$d ခု</item></plurals>
+    <string name="trip_name_label">ခရီးစဉ်အမည်</string>
 </resources>

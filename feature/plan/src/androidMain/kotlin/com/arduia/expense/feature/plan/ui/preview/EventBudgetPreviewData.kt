@@ -28,6 +28,8 @@ data class EventDetailUiState(
     val isClosed: Boolean = false,
     val balances: List<EventBalanceUi> = emptyList(),
     val items: com.arduia.expense.feature.plan.ui.EventItemsUi? = null,
+    val trip: com.arduia.expense.feature.plan.ui.TripUi? = null,
+    val hideSummary: Boolean = false,
 )
 
 /** One person's open balance on this event's splits (R20); the label is pre-formatted by the caller. */
@@ -48,11 +50,13 @@ data class EventCreateFormState(
     val endLabel: String = PlatformDateFormatter.shortDateLabel(endEpochMillis),
     val isDuplicateName: Boolean = false,
     val showBudgetError: Boolean = false,
+    val isTrip: Boolean = false,
+    val canChooseType: Boolean = false,
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
     val budgetDisplay: String get() = "$" + AmountInput.formatDisplay(budgetRaw)
     val canSave: Boolean
-        get() = name.isNotBlank() && !isDuplicateName && AmountInput.canProceed(budgetRaw)
+        get() = name.isNotBlank() && !isDuplicateName && (AmountInput.canProceed(budgetRaw) || (isTrip && budgetIsEmpty))
 }
 
 const val EVENT_NAME_MAX = 30
@@ -210,3 +214,25 @@ val previewEventDetailClosed =
 
 val previewEventDetailItems: EventDetailUiState =
     previewEventDetail.copy(items = com.arduia.expense.feature.plan.ui.previewEventItems)
+
+val previewTripDetailNoBudget: EventDetailUiState =
+    previewEventDetail.copy(
+        title = "Chiang Mai",
+        hideSummary = true,
+        trip =
+            com.arduia.expense.feature.plan.ui.TripUi(
+                headline = "3 days · $760 spent",
+                averageLine = "Average $253 a day",
+                days =
+                    listOf(
+                        com.arduia.expense.feature.plan.ui
+                            .TripDayUi("May 12", "$310", 3, 1f, over = false, today = false),
+                        com.arduia.expense.feature.plan.ui
+                            .TripDayUi("May 13", "$180", 2, 0.58f, over = false, today = true),
+                    ),
+                beforeLine = "Before the trip $40",
+            ),
+    )
+
+val previewTripDetailOverPace: EventDetailUiState =
+    previewEventDetail.copy(title = "Bali Trip", trip = com.arduia.expense.feature.plan.ui.previewTripUi)

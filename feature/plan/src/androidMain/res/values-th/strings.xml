@@ -84,4 +84,29 @@
     <string name="plan_items_cap">เพิ่มได้สูงสุด 50 รายการ</string>
     <string name="plan_items_edit">แก้ไขรายการ</string>
     <string name="plan_items_new">รายการใหม่</string>
+    <string name="plan_type_label">ประเภท</string>
+    <string name="plan_type_event">กิจกรรม</string>
+    <string name="plan_type_trip">ทริป</string>
+    <string name="trip_budget_optional">งบประมาณ (ไม่บังคับ)</string>
+    <string name="trip_create_cta">สร้างทริป</string>
+    <string name="trip_headline_days_spent">%1$d วัน · ใช้ไป %2$s</string>
+    <string name="trip_headline_spent">ใช้ไป %1$s</string>
+    <string name="trip_headline_starts_in">เริ่มใน %1$d วัน</string>
+    <string name="trip_avg_per_day">เฉลี่ยวันละ %1$s</string>
+    <string name="trip_daily_budget">งบต่อวัน %1$s</string>
+    <string name="trip_can_spend">ใช้ได้วันละ %1$s ไปอีก %2$d วัน</string>
+    <string name="trip_on_pace">เป็นไปตามแผน</string>
+    <string name="trip_over_pace">ใช้เกินแผนวันละ %1$s</string>
+    <string name="trip_days_over">%1$d วันที่เกินงบต่อวัน %2$s</string>
+    <string name="trip_by_day">รายวัน</string>
+    <string name="trip_before">ก่อนเดินทาง %1$s</string>
+    <string name="trip_after">หลังเดินทาง %1$s</string>
+    <string name="trip_today">วันนี้</string>
+    <string name="trip_budget_action">ตั้งงบให้ทริปนี้</string>
+    <string name="trip_budget_title">ตั้งงบให้ทริปนี้</string>
+    <string name="trip_budget_save">บันทึกงบ</string>
+    <string name="trip_budget_remove">เอางบออก</string>
+    <string name="trip_budget_preview">ประมาณวันละ %1$s เป็นเวลา %2$d วัน</string>
+    <plurals name="trip_day_expenses"><item quantity="other">%1$d รายการ</item></plurals>
+    <string name="trip_name_label">ชื่อทริป</string>
 </resources>

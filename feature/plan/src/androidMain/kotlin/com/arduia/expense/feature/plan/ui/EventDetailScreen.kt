@@ -60,6 +60,7 @@ fun EventDetailScreen(
     onToggleItem: (String) -> Unit = {},
     onEditItem: (EventItemUi) -> Unit = {},
     onAddItem: (mustHave: Boolean) -> Unit = {},
+    onTripBudget: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -95,7 +96,9 @@ fun EventDetailScreen(
         ) {
             EventDetailHeader(state)
 
-            EventBudgetSummaryCard(state = state.summary)
+            if (!state.hideSummary) EventBudgetSummaryCard(state = state.summary)
+
+            state.trip?.let { TripSection(it, readOnly = state.readOnly, onBudget = onTripBudget) }
 
             if (state.readOnly) {
                 Row(

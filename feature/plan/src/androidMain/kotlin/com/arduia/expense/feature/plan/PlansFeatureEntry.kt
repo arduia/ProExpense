@@ -19,6 +19,8 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.ui.EventItemUi
 import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.TripDayUi
+import com.arduia.expense.feature.plan.ui.TripUi
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
@@ -83,6 +85,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val itemUseCases: PlanItemUseCases = koinInject()
         val allItems by remember { itemUseCases.observeAll() }.collectAsState(initial = emptyList())
         val itemLabels = rememberItemLabels()
+        val tripUseCases: TripBudgetUseCases = koinInject()
+        val tripLabels = rememberTripLabels()
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
@@ -108,6 +112,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             noLimit = noLimit,
                         ).copy(
                             balances = planBalances[s.plan.id.value].orEmpty(),
+                            trip =
+                                if (s.plan.type == PlanType.TRIP) {
+                                    val own = linkedByPlan[s.plan.id.value].orEmpty()
+                                    buildTripUi(s.plan, own, homeCurrencySymbol, tripLabels)
+                                } else {
+                                    null
+                                },
+                            hideSummary = s.plan.type == PlanType.TRIP && s.plan.limitCents == null,
                             items =
                                 if (s.plan.type == PlanType.EVENT) {
                                     val own = allItems.filter { it.planId == s.plan.id }
@@ -126,7 +138,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             eventDetails = details,
             onShareBalances = onShareBalances,
             eventEditForms = editForms,
-            onCreateEvent = { name, budgetRaw, startMillis, endMillis, onCreated ->
+            onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, onCreated ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
@@ -134,7 +146,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             ?.valueInCents
                     val result =
                         useCases.create(
-                            PlanType.EVENT,
+                            if (isTrip) PlanType.TRIP else PlanType.EVENT,
                             name,
                             homeCurrency,
                             cents,
@@ -154,6 +166,19 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
+            onSetTripBudget = { planId, budgetRaw ->
+                scope.launch {
+                    val cents =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(budgetRaw)
+                            ?.valueInCents
+                    val plan = plans.firstOrNull { it.id.value == planId }
+                    if (cents != null && plan != null) {
+                        tripUseCases.setBudget(plan.id, cents, plan.tripCurrency ?: plan.currency, emptyMap())
+                    }
+                }
+            },
+            onRemoveTripBudget = { planId -> scope.launch { tripUseCases.removeBudget(PlanId(planId)) } },
             onToggleItem = { _, itemId ->
                 val item = allItems.firstOrNull { it.id == itemId }
                 if (item != null) scope.launch { itemUseCases.setBought(item, !item.bought) }
@@ -314,6 +339,98 @@ internal fun buildItemsUi(
     )
 }
 
+internal data class TripLabels(
+    val daysSpent: (Int, String) -> String,
+    val spent: (String) -> String,
+    val startsIn: (Int) -> String,
+    val average: (String) -> String,
+    val dailyBudget: (String) -> String,
+    val canSpend: (String, Int) -> String,
+    val onPace: String,
+    val overPace: (String) -> String,
+    val daysOver: (Int, String) -> String,
+    val before: (String) -> String,
+    val after: (String) -> String,
+    val preview: (String, Int) -> String,
+)
+
+@Composable
+private fun rememberTripLabels(): TripLabels {
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    return remember(res) {
+        TripLabels(
+            daysSpent = { d, m -> res.getString(R.string.trip_headline_days_spent, d, m) },
+            spent = { m -> res.getString(R.string.trip_headline_spent, m) },
+            startsIn = { d -> res.getString(R.string.trip_headline_starts_in, d) },
+            average = { m -> res.getString(R.string.trip_avg_per_day, m) },
+            dailyBudget = { m -> res.getString(R.string.trip_daily_budget, m) },
+            canSpend = { m, d -> res.getString(R.string.trip_can_spend, m, d) },
+            onPace = res.getString(R.string.trip_on_pace),
+            overPace = { m -> res.getString(R.string.trip_over_pace, m) },
+            daysOver = { d, m -> res.getString(R.string.trip_days_over, d, m) },
+            before = { m -> res.getString(R.string.trip_before, m) },
+            after = { m -> res.getString(R.string.trip_after, m) },
+            preview = { m, d -> res.getString(R.string.trip_budget_preview, m, d) },
+        )
+    }
+}
+
+private fun localDateOf(epochMillis: Long): LocalDate = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(localZone()).date
+
+private fun LocalDate.millis(): Long = atStartOfDayIn(localZone()).toEpochMilliseconds()
+
+internal fun buildTripUi(
+    plan: Plan,
+    linked: List<FinanceRecord>,
+    symbol: String,
+    labels: TripLabels,
+    today: LocalDate = localDateOf(System.currentTimeMillis()),
+): TripUi {
+    fun money(cents: Long): String = AmountInput.formatMoney(cents, symbol)
+    val start = plan.startDate?.let(LocalDate::parse)
+    val end = plan.endDate?.let(LocalDate::parse)
+    val expenses = linked.map { TripExpense(localDateOf(it.recordedAtEpochMillis), it.money.amount.valueInCents) }
+    val o = computeTripOverview(expenses, start, end, plan.limitCents, today)
+    val maxDay = o.days.maxOfOrNull { it.totalCents }?.coerceAtLeast(1L) ?: 1L
+    val headline =
+        when {
+            o.startsInDays != null -> labels.startsIn(o.startsInDays)
+            o.dayCount != null -> labels.daysSpent(o.daysElapsed ?: 0, money(o.spentCents))
+            else -> labels.spent(money(o.spentCents))
+        }
+    return TripUi(
+        headline = headline,
+        averageLine = o.averagePerDayCents?.let { labels.average(money(it)) },
+        dailyBudgetLine = o.dailyBudgetCents?.let { labels.dailyBudget(money(it)) },
+        canSpendLine =
+            o.canSpendPerDayCents?.let { labels.canSpend(money(it), o.daysRemainingIncludingToday ?: 0) },
+        paceLine =
+            o.overPaceCents?.let { if (it > 0) labels.overPace(money(it)) else labels.onPace },
+        paceOver = (o.overPaceCents ?: 0L) > 0,
+        daysOverLine =
+            o.daysOverBudget.takeIf { it > 0 && o.dailyBudgetCents != null }?.let {
+                labels.daysOver(it, money(o.dailyBudgetCents ?: 0L))
+            },
+        days =
+            o.days.filter { it.count > 0 }.map {
+                TripDayUi(
+                    dateLabel = PlatformDateFormatter.shortDateLabel(it.date.millis()),
+                    totalLabel = money(it.totalCents),
+                    count = it.count,
+                    fraction = it.totalCents.toFloat() / maxDay,
+                    over = it.overBudget,
+                    today = it.date == today,
+                )
+            },
+        beforeLine = o.beforeCents.takeIf { it > 0 }?.let { labels.before(money(it)) },
+        afterLine = o.afterCents.takeIf { it > 0 }?.let { labels.after(money(it)) },
+        hasBudget = plan.limitCents != null,
+        budgetRaw = plan.limitCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
+        budgetPreview =
+            plan.limitCents?.let { limit -> o.dayCount?.let { labels.preview(money(limit / it), it) } },
+    )
+}
+
 private const val CENTS_PER_UNIT = 100
 private const val FULL_PERCENT = 100
 
@@ -350,6 +467,7 @@ private fun Plan.toEditForm(): EventCreateFormState {
         endLabel = PlatformDateFormatter.shortDateLabel(e),
         startEpochMillis = s,
         endEpochMillis = e,
+        isTrip = type == PlanType.TRIP,
     )
 }
 
