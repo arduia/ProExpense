@@ -8,6 +8,9 @@ import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.EventRepository
+import com.arduia.expense.data.PlanGroupRepository
+import com.arduia.expense.data.PlanItemRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
@@ -43,6 +46,9 @@ import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
 import com.arduia.expense.storage.repository.SqlDelightDebtRepository
 import com.arduia.expense.storage.repository.SqlDelightEventRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanGroupRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanItemRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightFriendRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
@@ -69,6 +75,9 @@ class ProExpenseStorage internal constructor(
     val financeRecordRepository: FinanceRecordRepository,
     val categoryRepository: CategoryRepository,
     val eventRepository: EventRepository,
+    val planRepository: PlanRepository,
+    val planItemRepository: PlanItemRepository,
+    val planGroupRepository: PlanGroupRepository,
     val debtRepository: DebtRepository,
     val budgetRepository: BudgetRepository,
     val lockoutRepository: LockoutRepository,
@@ -159,6 +168,9 @@ class ProExpenseStorage internal constructor(
                 financeRecordRepository = financeRecordRepository,
                 categoryRepository = SqlDelightCategoryRepository(database.categoryQueries, dispatcher),
                 eventRepository = eventRepository,
+                planRepository = SqlDelightPlanRepository(database.planQueries, dispatcher),
+                planItemRepository = SqlDelightPlanItemRepository(database.planQueries, dispatcher),
+                planGroupRepository = SqlDelightPlanGroupRepository(database.planQueries, dispatcher),
                 debtRepository = debtRepository,
                 budgetRepository = AppMetaBudgetRepository(appMetaStore),
                 lockoutRepository = AppMetaLockoutRepository(appMetaStore),

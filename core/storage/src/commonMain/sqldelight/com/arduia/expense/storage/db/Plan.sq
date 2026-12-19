@@ -1,0 +1,180 @@
+-- Plans (Event, Trip, Group cost): one limit engine, three flows (TD-PLN-1). Pre-launch schema, edited in place.
+-- plan_type: EVENT=0, TRIP=1, GROUP=2 · status: ACTIVE=0, CLOSED=1 — explicit codes, never Kotlin .ordinal.
+-- Dates are ISO local dates so day grouping does not shift with the time zone. name_key = lower(trim(name)).
+CREATE TABLE plan (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL UNIQUE,
+    plan_type INTEGER NOT NULL,
+    start_date TEXT,
+    end_date TEXT,
+    currency_code TEXT NOT NULL,
+    limit_cents INTEGER,
+    trip_currency_code TEXT,
+    status INTEGER NOT NULL DEFAULT 0,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    closed_at INTEGER
+);
+
+CREATE TABLE plan_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    priority INTEGER NOT NULL DEFAULT 0,
+    expected_cents INTEGER,
+    bought INTEGER NOT NULL DEFAULT 0,
+    linked_record_id TEXT,
+    position INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX plan_item_plan_idx ON plan_item(plan_id);
+
+CREATE TABLE plan_person (
+    plan_id TEXT NOT NULL,
+    person_key TEXT NOT NULL,
+    holds_fund INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (plan_id, person_key)
+);
+
+CREATE TABLE plan_fund_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    person_key TEXT NOT NULL,
+    cents INTEGER NOT NULL,
+    settlement_id TEXT,
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX plan_fund_entry_plan_idx ON plan_fund_entry(plan_id);
+
+CREATE TABLE plan_pair_settlement (
+    id TEXT NOT NULL PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    from_person_key TEXT NOT NULL,
+    to_person_key TEXT NOT NULL,
+    cents INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE INDEX plan_pair_settlement_plan_idx ON plan_pair_settlement(plan_id);
+
+CREATE TABLE trip_category_plan (
+    plan_id TEXT NOT NULL,
+    category_id TEXT NOT NULL,
+    planned_cents INTEGER NOT NULL,
+    PRIMARY KEY (plan_id, category_id)
+);
+
+insertPlan:
+INSERT INTO plan(id, name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, created_at, closed_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePlan:
+UPDATE plan SET name = ?, name_key = ?, plan_type = ?, start_date = ?, end_date = ?, currency_code = ?, limit_cents = ?, trip_currency_code = ?, status = ?, is_archived = ?, closed_at = ? WHERE id = ?;
+
+selectAllPlans:
+SELECT * FROM plan ORDER BY created_at DESC, id;
+
+selectPlanById:
+SELECT * FROM plan WHERE id = ?;
+
+deletePlan:
+DELETE FROM plan WHERE id = ?;
+
+deleteAllPlans:
+DELETE FROM plan;
+
+unlinkRecordsOfPlan:
+UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type = 'PLAN' AND tag_id = ?;
+
+insertPlanItem:
+INSERT OR REPLACE INTO plan_item(id, plan_id, title, priority, expected_cents, bought, linked_record_id, position)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+selectItemsOfPlan:
+SELECT * FROM plan_item WHERE plan_id = ? ORDER BY position, id;
+
+selectAllPlanItems:
+SELECT * FROM plan_item ORDER BY plan_id, position, id;
+
+deletePlanItem:
+DELETE FROM plan_item WHERE id = ?;
+
+deleteItemsOfPlan:
+DELETE FROM plan_item WHERE plan_id = ?;
+
+clearItemLinkForRecord:
+UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id = ?;
+
+deleteAllPlanItems:
+DELETE FROM plan_item;
+
+insertPlanPerson:
+INSERT OR REPLACE INTO plan_person(plan_id, person_key, holds_fund) VALUES (?, ?, ?);
+
+selectPeopleOfPlan:
+SELECT * FROM plan_person WHERE plan_id = ? ORDER BY person_key;
+
+selectAllPlanPeople:
+SELECT * FROM plan_person ORDER BY plan_id, person_key;
+
+deletePlanPerson:
+DELETE FROM plan_person WHERE plan_id = ? AND person_key = ?;
+
+deletePeopleOfPlan:
+DELETE FROM plan_person WHERE plan_id = ?;
+
+deleteAllPlanPeople:
+DELETE FROM plan_person;
+
+insertFundEntry:
+INSERT OR REPLACE INTO plan_fund_entry(id, plan_id, person_key, cents, settlement_id, created_at) VALUES (?, ?, ?, ?, ?, ?);
+
+selectFundOfPlan:
+SELECT * FROM plan_fund_entry WHERE plan_id = ? ORDER BY created_at, id;
+
+selectAllFundEntries:
+SELECT * FROM plan_fund_entry ORDER BY plan_id, created_at, id;
+
+selectFundEntryById:
+SELECT * FROM plan_fund_entry WHERE id = ?;
+
+deleteFundEntry:
+DELETE FROM plan_fund_entry WHERE id = ?;
+
+deleteFundOfPlan:
+DELETE FROM plan_fund_entry WHERE plan_id = ?;
+
+deleteAllFundEntries:
+DELETE FROM plan_fund_entry;
+
+insertPairSettlement:
+INSERT OR REPLACE INTO plan_pair_settlement(id, plan_id, from_person_key, to_person_key, cents, created_at) VALUES (?, ?, ?, ?, ?, ?);
+
+selectPairSettlementsOfPlan:
+SELECT * FROM plan_pair_settlement WHERE plan_id = ? ORDER BY created_at, id;
+
+selectAllPairSettlements:
+SELECT * FROM plan_pair_settlement ORDER BY plan_id, created_at, id;
+
+deletePairSettlement:
+DELETE FROM plan_pair_settlement WHERE id = ?;
+
+deletePairSettlementsOfPlan:
+DELETE FROM plan_pair_settlement WHERE plan_id = ?;
+
+deleteAllPairSettlements:
+DELETE FROM plan_pair_settlement;
+
+upsertTripCategoryPlan:
+INSERT OR REPLACE INTO trip_category_plan(plan_id, category_id, planned_cents) VALUES (?, ?, ?);
+
+selectTripCategoryPlans:
+SELECT * FROM trip_category_plan WHERE plan_id = ? ORDER BY category_id;
+
+selectAllTripCategoryPlans:
+SELECT * FROM trip_category_plan ORDER BY plan_id, category_id;
+
+deleteTripCategoryPlansOfPlan:
+DELETE FROM trip_category_plan WHERE plan_id = ?;
+
+deleteAllTripCategoryPlans:
+DELETE FROM trip_category_plan;

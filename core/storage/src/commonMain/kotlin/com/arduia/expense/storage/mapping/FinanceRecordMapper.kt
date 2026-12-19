@@ -7,6 +7,7 @@ import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordChecksum
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
@@ -21,6 +22,7 @@ import com.arduia.expense.storage.db.Finance_record as FinanceRecordRow
  */
 internal object RecordLinkTag {
     const val EVENT = "EVENT"
+    const val PLAN = "PLAN"
     const val DEBT = "DEBT"
     const val SHARED_COST = "SHARED_COST"
 }
@@ -55,6 +57,7 @@ internal fun toRecordLink(
     when (tagType) {
         null -> RecordLink.None
         RecordLinkTag.EVENT -> RecordLink.ToEvent(EventId(requireTagId(tagId, tagType)))
+        RecordLinkTag.PLAN -> RecordLink.ToPlan(PlanId(requireTagId(tagId, tagType)))
         RecordLinkTag.DEBT -> RecordLink.ToDebt(DebtId(requireTagId(tagId, tagType)))
         RecordLinkTag.SHARED_COST -> RecordLink.ToSharedCost(SharedCostId(requireTagId(tagId, tagType)))
         else -> error("Unknown tag_type: $tagType")
@@ -64,6 +67,7 @@ internal fun RecordLink.tagType(): String? =
     when (this) {
         RecordLink.None -> null
         is RecordLink.ToEvent -> RecordLinkTag.EVENT
+        is RecordLink.ToPlan -> RecordLinkTag.PLAN
         is RecordLink.ToDebt -> RecordLinkTag.DEBT
         is RecordLink.ToSharedCost -> RecordLinkTag.SHARED_COST
     }
@@ -72,6 +76,7 @@ internal fun RecordLink.tagId(): String? =
     when (this) {
         RecordLink.None -> null
         is RecordLink.ToEvent -> eventId.value
+        is RecordLink.ToPlan -> planId.value
         is RecordLink.ToDebt -> debtId.value
         is RecordLink.ToSharedCost -> sharedCostId.value
     }

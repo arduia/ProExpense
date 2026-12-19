@@ -24,6 +24,7 @@ import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonKey
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
@@ -280,6 +281,7 @@ class SqlDelightImportExportRepository(
     private fun buildLinkJson(link: RecordLink): String =
         when {
             link is RecordLink.ToEvent -> """{"type":"EVENT","id":"${link.eventId.value}"}"""
+            link is RecordLink.ToPlan -> """{"type":"PLAN","id":"${link.planId.value}"}"""
             link is RecordLink.ToDebt -> """{"type":"DEBT","id":"${link.debtId.value}"}"""
             link is RecordLink.ToSharedCost -> """{"type":"SHARED_COST","id":"${link.sharedCostId.value}"}"""
             else -> """{"type":"NONE"}"""
@@ -349,6 +351,7 @@ class SqlDelightImportExportRepository(
             val link =
                 when (linkType) {
                     "EVENT" -> RecordLink.ToEvent(EventId(linkId ?: ""))
+                    "PLAN" -> RecordLink.ToPlan(PlanId(linkId ?: ""))
                     "DEBT" -> RecordLink.ToDebt(DebtId(linkId ?: ""))
                     "SHARED_COST" -> RecordLink.ToSharedCost(SharedCostId(linkId ?: ""))
                     else -> RecordLink.None
@@ -454,6 +457,7 @@ internal fun parseExportLink(
 ): RecordLink =
     when {
         linkType == "EVENT" && linkId.isNotEmpty() -> RecordLink.ToEvent(EventId(linkId))
+        linkType == "PLAN" && linkId.isNotEmpty() -> RecordLink.ToPlan(PlanId(linkId))
         linkType == "DEBT" && linkId.isNotEmpty() -> RecordLink.ToDebt(DebtId(linkId))
         linkType == "SHARED_COST" && linkId.isNotEmpty() -> RecordLink.ToSharedCost(SharedCostId(linkId))
         else -> RecordLink.None
@@ -462,6 +466,7 @@ internal fun parseExportLink(
 internal fun exportLinkParts(link: RecordLink): Pair<String, String> =
     when (link) {
         is RecordLink.ToEvent -> "EVENT" to link.eventId.value
+        is RecordLink.ToPlan -> "PLAN" to link.planId.value
         is RecordLink.ToDebt -> "DEBT" to link.debtId.value
         is RecordLink.ToSharedCost -> "SHARED_COST" to link.sharedCostId.value
         else -> "" to ""
