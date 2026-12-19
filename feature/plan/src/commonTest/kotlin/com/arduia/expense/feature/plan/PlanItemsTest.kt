@@ -1,0 +1,123 @@
+package com.arduia.expense.feature.plan
+
+import com.arduia.expense.data.PlanItemRepository
+import com.arduia.expense.data.Result
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.ItemPriority
+import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanItem
+import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+private class FakeItems : PlanItemRepository {
+    val state = MutableStateFlow<List<PlanItem>>(emptyList())
+
+    override fun observe(planId: PlanId) = state.map { l -> l.filter { it.planId == planId }.sortedBy { it.position } }
+
+    override suspend fun upsert(item: PlanItem): Result<Unit> {
+        state.value = state.value.filter { it.id != item.id } + item
+        return Result.Success(Unit)
+    }
+
+    override suspend fun delete(itemId: String): Result<Unit> {
+        state.value = state.value.filter { it.id != itemId }
+        return Result.Success(Unit)
+    }
+
+    override suspend fun clearRecordLink(recordId: String): Result<Unit> {
+        state.value = state.value.map { if (it.linkedRecordId == recordId) it.copy(linkedRecordId = null) else it }
+        return Result.Success(Unit)
+    }
+}
+
+// REQ-PLN-1 E1, E3–E6, E10; PC7, PC14
+class PlanItemsTest {
+    private val pid = PlanId("p1")
+    private val plans = FakePlans(listOf(Plan(pid, "Wedding", PlanType.EVENT, CurrencyCode("USD"), 100_000L)))
+    private val repo = FakeItems()
+    private var n = 0
+    private val useCases = PlanItemUseCases(plans, repo, newId = { "i${n++}" })
+
+    @Test
+    fun weddingTemplateAddsNineItemsFiveMustHaveWithNoCosts() =
+        runTest {
+            useCases.applyTemplate(pid, EventTemplate.WEDDING)
+            val items = repo.state.value
+            assertEquals(9, items.size)
+            assertEquals(5, items.count { it.priority == ItemPriority.MUST_HAVE })
+            assertTrue(items.all { it.expectedCents == null && !it.bought })
+        }
+
+    @Test
+    fun titleAndCostAreValidatedAndCapIs50() {
+        assertEquals(ItemInputError.TITLE_EMPTY, validateItemInput("  ", null, 0, true))
+        assertEquals(ItemInputError.TITLE_TOO_LONG, validateItemInput("x".repeat(41), null, 0, true))
+        assertEquals(ItemInputError.COST_OUT_OF_RANGE, validateItemInput("a", MAX_AMOUNT_CENTS + 1, 0, true))
+        assertEquals(ItemInputError.TOO_MANY_ITEMS, validateItemInput("a", null, 50, true))
+        assertNull(validateItemInput("a", null, 50, false))
+    }
+
+    @Test
+    fun tickingBoughtChangesNoSpendAndCostIsOnlyAnExpectation() =
+        runTest {
+            val saved = (useCases.add(pid, emptyList(), "Catering", 85_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
+            useCases.setBought(saved, true)
+            assertTrue(repo.state.value.single().bought)
+            assertNull(repo.state.value.single().linkedRecordId)
+        }
+
+    @Test
+    fun recordingLinksTheExpenseAndTicksTheItem() =
+        runTest {
+            val saved = (useCases.add(pid, emptyList(), "Catering", 85_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
+            useCases.linkRecord(saved, "rec1")
+            val item = repo.state.value.single()
+            assertTrue(item.bought)
+            assertEquals("rec1", item.linkedRecordId)
+            repo.clearRecordLink("rec1")
+            assertTrue(repo.state.value.single().bought && repo.state.value.single().linkedRecordId == null)
+        }
+
+    @Test
+    fun plannedNotesAndAllMustHavesBought() {
+        val items =
+            listOf(
+                PlanItem("a", pid, "A", ItemPriority.MUST_HAVE, 70_000L, bought = true),
+                PlanItem("b", pid, "B", ItemPriority.MUST_HAVE, 20_000L, bought = true),
+                PlanItem("c", pid, "C", ItemPriority.NICE_TO_HAVE, 30_000L),
+            )
+        val o = summarizeItems(items, 100_000L)
+        assertEquals(0L, o.mustHaveOverLimitCents)
+        assertEquals(20_000L, o.niceToHaveOverLimitCents)
+        assertTrue(o.allMustHavesBought)
+        assertEquals(10_000L, summarizeItems(items + PlanItem("d", pid, "D", ItemPriority.MUST_HAVE, 20_000L), 100_000L).mustHaveOverLimitCents)
+        assertTrue(!summarizeItems(emptyList(), 100_000L).allMustHavesBought)
+    }
+
+    @Test
+    fun movingSwapsWithinTheSamePriorityGroup() =
+        runTest {
+            useCases.applyTemplate(pid, EventTemplate.PARTY)
+            val all = repo.state.value.sortedBy { it.position }
+            val drinks = all.first { it.title == "Drinks" }
+            useCases.move(all, drinks, up = true)
+            val order = repo.state.value.filter { it.priority == ItemPriority.MUST_HAVE }.sortedBy { it.position }.map { it.title }
+            assertEquals(listOf("Venue", "Drinks", "Food"), order)
+        }
+
+    @Test
+    fun closedPlanRefusesItemChanges() =
+        runTest {
+            plans.upsert(plans.state.value.single().copy(status = PlanStatus.CLOSED))
+            assertIs<ItemSaveResult.NotEditable>(useCases.add(pid, emptyList(), "X", null, ItemPriority.MUST_HAVE))
+        }
+}

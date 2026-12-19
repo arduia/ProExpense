@@ -115,7 +115,7 @@ class PlanHubTest {
     }
 }
 
-private class FakePlans(
+internal class FakePlans(
     initial: List<Plan> = emptyList(),
 ) : PlanRepository {
     val state = MutableStateFlow(initial)
