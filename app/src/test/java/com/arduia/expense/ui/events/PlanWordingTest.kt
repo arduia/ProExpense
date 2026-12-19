@@ -26,7 +26,8 @@ class PlanWordingTest {
                 "-my" to Regex("သူငယ်ချင်း\\s*ဖျက်"),
             )
         banned.forEach { (locale, pattern) ->
-            val offenders = values(locale).filterKeys { it.startsWith("group_") }.filterValues { pattern.containsMatchIn(it) }
+            val groupStrings = values(locale).filterKeys { it.startsWith("group_") }
+            val offenders = groupStrings.filterValues { pattern.containsMatchIn(it) }
             assertTrue("values$locale: $offenders", offenders.isEmpty())
         }
     }
