@@ -13,7 +13,8 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 | onboarding | [REQ-ONB-1](onboarding/REQ-ONB-1.md) | Splash, intro, profile |
 | logging | [REQ-LOG-1](logging/REQ-LOG-1.md) | Add expense |
 | history | [REQ-HIS-1](history/REQ-HIS-1.md) | Journal, detail |
-| eventbudget | [REQ-EVT-1](eventbudget/REQ-EVT-1.md) | Events |
+| eventbudget | [REQ-EVT-1](eventbudget/REQ-EVT-1.md) | Events (superseded by `plan`) |
+| plan | [REQ-PLN-1](plan/REQ-PLN-1.md), [REQ-PLN-2](plan/REQ-PLN-2.md), [REQ-PLN-3](plan/REQ-PLN-3.md) | Plans: Events, Trips, Group costs |
 | debt | [REQ-DEBT-1](debt/REQ-DEBT-1.md) | Debt |
 | sharedcost | [REQ-SHC-1](sharedcost/REQ-SHC-1.md) | Shared costs |
 | categories | [REQ-CAT-1](categories/REQ-CAT-1.md) | Categories |
