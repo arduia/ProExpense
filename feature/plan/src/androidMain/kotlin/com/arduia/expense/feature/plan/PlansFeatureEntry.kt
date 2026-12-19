@@ -117,6 +117,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         // The legacy list screen shows Active then Closed (PC5 order); archived plans stay reachable by id.
         val visible = filterAndSort(summaries, PlanHubFilter.ALL)
         val cards = visible.map { it.toCardState(homeCurrencySymbol, labels, noLimit) }
+        val archivedCards = archivedPlans(summaries).map { it.toCardState(homeCurrencySymbol, labels, noLimit) }
         val details =
             summaries.associate { s ->
                 s.plan.id.value to
@@ -245,6 +246,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             events = cards,
             eventDetails = groupDetails,
             groupActions = groupActions,
+            archivedEvents = archivedCards,
+            onUnarchiveEvent = { id -> scope.launch { useCases.unarchive(PlanId(id)) } },
             onShareBalances = onShareBalances,
             eventEditForms = editForms,
             onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, onCreated ->

@@ -172,4 +172,9 @@
     <plurals name="group_friends_count"><item quantity="other">သူငယ်ချင်း %d ဦး</item></plurals>
     <plurals name="group_expenses_count"><item quantity="other">ကုန်ကျစရိတ် %d ခု</item></plurals>
     <plurals name="group_to_settle"><item quantity="other">ရှင်းရန် %d ခု</item></plurals>
+    <string name="plans_archived_row">သိမ်းဆည်းထားသော အစီအစဉ်များ (%d)</string>
+    <string name="plans_archived_title">သိမ်းဆည်းထားသော အစီအစဉ်များ</string>
+    <string name="plans_unarchive">ပြန်ထုတ်ရန်</string>
+    <string name="plans_filter_empty_active">ဤနေရာတွင် အစီအစဉ် မရှိသေးပါ။</string>
+    <string name="plans_filter_empty_closed">ပိတ်ထားသော အစီအစဉ် မရှိသေးပါ။</string>
 </resources>

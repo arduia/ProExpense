@@ -63,9 +63,12 @@ fun EventBudgetListScreen(
     onAddClick: () -> Unit,
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
+    archived: List<EventBudgetCardState> = emptyList(),
+    onUnarchive: (String) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
+    var showArchived by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf(EventListFilter.Active) }
     val shown =
         when (filter) {
@@ -73,6 +76,17 @@ fun EventBudgetListScreen(
             EventListFilter.Closed -> events.filter { it.isClosed }
             EventListFilter.All -> events
         }
+
+    if (showArchived && archived.isNotEmpty()) {
+        ArchivedPlansList(
+            plans = archived,
+            onBack = { showArchived = false },
+            onOpen = onEventClick,
+            onUnarchive = onUnarchive,
+            modifier = modifier,
+        )
+        return
+    }
 
     Box(
         modifier =
@@ -122,6 +136,13 @@ fun EventBudgetListScreen(
                             )
                         }
                     }
+                    if (shown.isEmpty()) {
+                        Text(
+                            text = stringResource(filter.emptyRes),
+                            style = ProExpenseTheme.typography.caption,
+                            color = colors.onSurfaceMuted,
+                        )
+                    }
                     // Two columns; the trailing "New event" tile fills the last open cell.
                     val cells: List<EventBudgetCardState?> = shown + null
                     cells.chunked(2).forEach { pair ->
@@ -147,6 +168,9 @@ fun EventBudgetListScreen(
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                    if (filter == EventListFilter.All && archived.isNotEmpty()) {
+                        ArchivedRow(count = archived.size, onClick = { showArchived = true })
+                    }
                 }
             }
         }
@@ -162,10 +186,11 @@ fun EventBudgetListScreen(
 
 private enum class EventListFilter(
     val labelRes: Int,
+    val emptyRes: Int,
 ) {
-    Active(R.string.events_filter_active),
-    Closed(R.string.events_filter_closed),
-    All(R.string.events_filter_all),
+    Active(R.string.events_filter_active, R.string.plans_filter_empty_active),
+    Closed(R.string.events_filter_closed, R.string.plans_filter_empty_closed),
+    All(R.string.events_filter_all, R.string.plans_filter_empty_active),
 }
 
 /** Dashed "New event" cell at the end of the grid (canvas Event-L2-RingGrid). */

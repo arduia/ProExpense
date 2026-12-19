@@ -172,4 +172,9 @@
     <plurals name="group_friends_count"><item quantity="other">%d เพื่อน</item></plurals>
     <plurals name="group_expenses_count"><item quantity="other">%d รายการ</item></plurals>
     <plurals name="group_to_settle"><item quantity="other">รอเคลียร์ %d</item></plurals>
+    <string name="plans_archived_row">แผนที่เก็บถาวร (%d)</string>
+    <string name="plans_archived_title">แผนที่เก็บถาวร</string>
+    <string name="plans_unarchive">เลิกเก็บถาวร</string>
+    <string name="plans_filter_empty_active">ยังไม่มีแผนที่นี่</string>
+    <string name="plans_filter_empty_closed">ยังไม่มีแผนที่ปิดแล้ว</string>
 </resources>

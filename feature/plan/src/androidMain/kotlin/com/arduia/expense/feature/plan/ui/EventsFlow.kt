@@ -75,6 +75,8 @@ fun EventsFlow(
     onExpenseClick: (recordId: String) -> Unit = {},
     isLoading: Boolean = false,
     groupActions: GroupActions = GroupActions(),
+    archivedEvents: List<EventBudgetCardState> = emptyList(),
+    onUnarchiveEvent: (id: String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -132,6 +134,8 @@ fun EventsFlow(
                     onTabSelected = onTabSelected,
                     onAddClick = onAddClick,
                     isLoading = isLoading,
+                    archived = archivedEvents,
+                    onUnarchive = onUnarchiveEvent,
                 )
             } else {
                 val detail = detailStateFor(targetId, events, eventDetails)
