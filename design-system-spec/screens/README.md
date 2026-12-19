@@ -36,8 +36,8 @@ sit beside the state images in `../screenshots/screens/`.
 | 04 | [Add Expense](04-add-expense.md) | Quick Log · core | 6 |
 | 05 | [Journal](05-journal.md) | Browse history | 3 |
 | 06 | [Journal Detail](06-journal-detail.md) | Browse history | 2 |
-| 07 | [Event Budget](07-event-budget.md) | Events | 4 |
-| 08 | [Event Detail](08-event-detail.md) | Events | 3 |
+| 07 | [Event Budget](07-event-budget.md) | Events (superseded by 22–25) | 4 |
+| 08 | [Event Detail](08-event-detail.md) | Events (superseded by 22–25) | 3 |
 | 09 | [Debt Tracker](09-debt-tracker.md) | Debt & lending | 7 |
 | 10 | [Shared Costs](10-shared-costs.md) | Bill splitting | 5 |
 | 11 | [Category List](11-category-list.md) | More · management | 2 |
@@ -51,6 +51,10 @@ sit beside the state images in `../screenshots/screens/`.
 | 19 | [On-device AI](19-on-device-ai.md) (draft) | More · REQ-PRD-1 | 7 |
 | 20 | [Voice and receipt capture](20-capture-voice-receipt.md) (draft) | Quick log · REQ-PRD-1 | 7 |
 | 21 | [Home-screen widget](21-home-widget.md) (draft) | Capture · REQ-PRD-1 | 2 |
+| 22 | [Plans hub](22-plans-hub.md) | Plans | 6 |
+| 23 | [Plan · Event](23-plan-event.md) | Plans | 6 |
+| 24 | [Plan · Trip](24-plan-trip.md) | Plans | 7 |
+| 25 | [Plan · Group cost](25-plan-group.md) | Plans | 9 |
 
 _17 screens · 60 states & edge cases total._
 
