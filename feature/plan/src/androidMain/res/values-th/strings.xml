@@ -62,4 +62,26 @@
     <string name="event_balances_title">ยอดคงเหลือ</string>
     <string name="event_share_balances">แชร์ยอดคงเหลือ</string>
     <string name="plan_no_limit">ไม่มีวงเงิน</string>
+    <string name="plan_items_must_have">จำเป็นต้องมี</string>
+    <string name="plan_items_nice_to_have">มีก็ดี</string>
+    <string name="plan_items_add">เพิ่มรายการ</string>
+    <string name="plan_item_title_label">รายการ</string>
+    <string name="plan_item_title_placeholder">ต้องใช้อะไรบ้าง</string>
+    <string name="plan_item_cost_label">ค่าใช้จ่ายที่คาดไว้ (ไม่บังคับ)</string>
+    <string name="plan_item_priority_label">ความสำคัญ</string>
+    <string name="plan_item_save">บันทึกรายการ</string>
+    <string name="plan_item_delete">ลบรายการ</string>
+    <string name="plan_item_move_up">เลื่อนขึ้น</string>
+    <string name="plan_item_move_down">เลื่อนลง</string>
+    <string name="plan_item_bought_cd">ซื้อแล้ว</string>
+    <string name="plan_item_not_bought_cd">ยังไม่ได้ซื้อ</string>
+    <string name="plan_item_recorded">บันทึกแล้ว %1$s</string>
+    <string name="plan_item_recorded_stays">ลบรายการนี้ใช่ไหม ค่าใช้จ่ายที่บันทึกไว้จะยังอยู่ในแผนนี้</string>
+    <string name="plan_items_all_bought">ซื้อของจำเป็นครบแล้ว</string>
+    <string name="plan_items_must_over">ของจำเป็นที่วางแผนไว้เกินวงเงิน %1$s</string>
+    <string name="plan_items_nice_over">ถ้าซื้อของที่มีก็ดีด้วย จะเกินวงเงิน %1$s</string>
+    <string name="plan_items_planned">วางแผนไว้ %1$s</string>
+    <string name="plan_items_cap">เพิ่มได้สูงสุด 50 รายการ</string>
+    <string name="plan_items_edit">แก้ไขรายการ</string>
+    <string name="plan_items_new">รายการใหม่</string>
 </resources>

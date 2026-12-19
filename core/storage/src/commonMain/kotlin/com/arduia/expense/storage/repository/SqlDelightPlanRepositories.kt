@@ -160,20 +160,18 @@ class SqlDelightPlanItemRepository(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : PlanItemRepository {
     override fun observe(planId: PlanId): Flow<List<PlanItem>> =
-        queries.selectItemsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
-            rows.map {
-                PlanItem(
-                    id = it.id,
-                    planId = PlanId(it.plan_id),
-                    title = it.title,
-                    priority = if (it.priority == 1L) ItemPriority.NICE_TO_HAVE else ItemPriority.MUST_HAVE,
-                    expectedCents = it.expected_cents,
-                    bought = it.bought == 1L,
-                    linkedRecordId = it.linked_record_id,
-                    position = it.position.toInt(),
-                )
-            }
-        }
+        queries
+            .selectItemsOfPlan(planId.value)
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toItem() } }
+
+    override fun observeAll(): Flow<List<PlanItem>> =
+        queries
+            .selectAllPlanItems()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toItem() } }
 
     override suspend fun upsert(item: PlanItem): Result<Unit> =
         withContext(dispatcher) {
@@ -287,3 +285,15 @@ class SqlDelightPlanGroupRepository(
             }
         }
 }
+
+private fun com.arduia.expense.storage.db.Plan_item.toItem(): PlanItem =
+    PlanItem(
+        id = id,
+        planId = PlanId(plan_id),
+        title = title,
+        priority = if (priority == 1L) ItemPriority.NICE_TO_HAVE else ItemPriority.MUST_HAVE,
+        expectedCents = expected_cents,
+        bought = bought == 1L,
+        linkedRecordId = linked_record_id,
+        position = position.toInt(),
+    )

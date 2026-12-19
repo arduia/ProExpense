@@ -32,6 +32,8 @@ interface PlanRepository {
 interface PlanItemRepository {
     fun observe(planId: PlanId): Flow<List<PlanItem>>
 
+    fun observeAll(): Flow<List<PlanItem>>
+
     suspend fun upsert(item: PlanItem): Result<Unit>
 
     suspend fun delete(itemId: String): Result<Unit>

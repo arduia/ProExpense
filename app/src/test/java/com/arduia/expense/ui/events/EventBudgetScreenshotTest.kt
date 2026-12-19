@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -13,10 +14,13 @@ import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.EventItemFormState
+import com.arduia.expense.feature.plan.ui.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailItems
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailNoLinked
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
@@ -233,4 +237,47 @@ class EventBudgetScreenshotTest {
                 onExpenseClick = {},
             )
         }
+
+    @Test
+    fun event_detail_items() =
+        capture {
+            ItemsDetail()
+        }
+
+    @Test
+    fun event_detail_items_dark() =
+        capture(darkTheme = true) {
+            ItemsDetail()
+        }
+
+    @Test
+    fun event_item_sheet() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                EventItemSheetContent(
+                    form = recordedItemForm,
+                    onTitleChange = {},
+                    onCostChange = {},
+                    onPriorityChange = {},
+                    onSave = {},
+                    onDelete = {},
+                    onMoveUp = {},
+                    onMoveDown = {},
+                )
+            }
+        }
+
+    private val recordedItemForm =
+        EventItemFormState(itemId = "2", title = "Catering", costRaw = "850", hasRecordedExpense = true)
+
+    @Composable
+    private fun ItemsDetail() {
+        EventDetailScreen(
+            state = previewEventDetailItems,
+            onBack = {},
+            onMore = {},
+            onAddTagged = {},
+            onExpenseClick = {},
+        )
+    }
 }

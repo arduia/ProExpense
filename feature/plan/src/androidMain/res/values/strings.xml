@@ -91,4 +91,26 @@
     <string name="event_balances_title">Balances</string>
     <string name="event_share_balances">Share balances</string>
     <string name="plan_no_limit">No limit</string>
+    <string name="plan_items_must_have">Must-have</string>
+    <string name="plan_items_nice_to_have">Nice-to-have</string>
+    <string name="plan_items_add">Add an item</string>
+    <string name="plan_item_title_label">ITEM</string>
+    <string name="plan_item_title_placeholder">What do you need?</string>
+    <string name="plan_item_cost_label">EXPECTED COST (OPTIONAL)</string>
+    <string name="plan_item_priority_label">PRIORITY</string>
+    <string name="plan_item_save">Save item</string>
+    <string name="plan_item_delete">Delete item</string>
+    <string name="plan_item_move_up">Move up</string>
+    <string name="plan_item_move_down">Move down</string>
+    <string name="plan_item_bought_cd">Bought</string>
+    <string name="plan_item_not_bought_cd">Not bought yet</string>
+    <string name="plan_item_recorded">recorded %1$s</string>
+    <string name="plan_item_recorded_stays">Delete item? The recorded expense stays in this plan.</string>
+    <string name="plan_items_all_bought">All must-haves bought</string>
+    <string name="plan_items_must_over">Your must-haves are planned %1$s over the limit.</string>
+    <string name="plan_items_nice_over">Nice-to-haves would take you %1$s over.</string>
+    <string name="plan_items_planned">Planned %1$s</string>
+    <string name="plan_items_cap">You can add up to 50 items</string>
+    <string name="plan_items_edit">Edit item</string>
+    <string name="plan_items_new">New item</string>
 </resources>

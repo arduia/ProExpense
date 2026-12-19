@@ -27,6 +27,7 @@ data class EventDetailUiState(
     val readOnly: Boolean = false,
     val isClosed: Boolean = false,
     val balances: List<EventBalanceUi> = emptyList(),
+    val items: com.arduia.expense.feature.plan.ui.EventItemsUi? = null,
 )
 
 /** One person's open balance on this event's splits (R20); the label is pre-formatted by the caller. */
@@ -206,3 +207,6 @@ val previewEventDetailClosed =
         readOnly = true,
         isClosed = true,
     )
+
+val previewEventDetailItems: EventDetailUiState =
+    previewEventDetail.copy(items = com.arduia.expense.feature.plan.ui.previewEventItems)

@@ -118,7 +118,7 @@ fun EventCreateSheetContent(
 }
 
 @Composable
-private fun EventFieldGroup(
+internal fun EventFieldGroup(
     label: String,
     content: @Composable () -> Unit,
 ) {
@@ -133,7 +133,7 @@ private fun EventFieldGroup(
 }
 
 @Composable
-private fun EventFieldError(message: String) {
+internal fun EventFieldError(message: String) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
@@ -235,7 +235,7 @@ private fun EventDatePill(
 }
 
 @Composable
-private fun EventBudgetField(
+internal fun EventBudgetField(
     rawValue: String,
     isError: Boolean,
     onValueChange: (String) -> Unit,

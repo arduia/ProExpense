@@ -23,6 +23,8 @@ private class FakeItems : PlanItemRepository {
 
     override fun observe(planId: PlanId) = state.map { l -> l.filter { it.planId == planId }.sortedBy { it.position } }
 
+    override fun observeAll() = state
+
     override suspend fun upsert(item: PlanItem): Result<Unit> {
         state.value = state.value.filter { it.id != item.id } + item
         return Result.Success(Unit)

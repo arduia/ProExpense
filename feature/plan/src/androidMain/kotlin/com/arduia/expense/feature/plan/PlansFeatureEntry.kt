@@ -1,17 +1,23 @@
 package com.arduia.expense.feature.plan
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.ItemPriority
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.feature.plan.ui.EventItemUi
+import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
@@ -74,6 +80,9 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
     ) {
         val scope = rememberCoroutineScope()
         val useCases: PlanUseCases = koinInject()
+        val itemUseCases: PlanItemUseCases = koinInject()
+        val allItems by remember { itemUseCases.observeAll() }.collectAsState(initial = emptyList())
+        val itemLabels = rememberItemLabels()
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
@@ -97,7 +106,16 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             currencySymbol = homeCurrencySymbol,
                             labels = labels,
                             noLimit = noLimit,
-                        ).copy(balances = planBalances[s.plan.id.value].orEmpty())
+                        ).copy(
+                            balances = planBalances[s.plan.id.value].orEmpty(),
+                            items =
+                                if (s.plan.type == PlanType.EVENT) {
+                                    val own = allItems.filter { it.planId == s.plan.id }
+                                    buildItemsUi(own, s.plan.limitCents, homeCurrencySymbol, itemLabels)
+                                } else {
+                                    null
+                                },
+                        )
             }
         val editForms = plans.associate { it.id.value to it.toEditForm() }
 
@@ -136,6 +154,34 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
+            onToggleItem = { _, itemId ->
+                val item = allItems.firstOrNull { it.id == itemId }
+                if (item != null) scope.launch { itemUseCases.setBought(item, !item.bought) }
+            },
+            onSaveItem = { planId, itemId, title, costRaw, mustHave ->
+                scope.launch {
+                    val cents =
+                        com.arduia.expense.domain.Amount
+                            .parseOrNull(costRaw)
+                            ?.valueInCents
+                    val priority = if (mustHave) ItemPriority.MUST_HAVE else ItemPriority.NICE_TO_HAVE
+                    val current = allItems.filter { it.planId.value == planId }
+                    val existing = current.firstOrNull { it.id == itemId }
+                    if (existing != null) {
+                        itemUseCases.edit(existing, title, cents, priority)
+                    } else {
+                        itemUseCases.add(PlanId(planId), current, title, cents, priority)
+                    }
+                }
+            },
+            onDeleteItem = { _, itemId ->
+                allItems.firstOrNull { it.id == itemId }?.let { scope.launch { itemUseCases.delete(it) } }
+            },
+            onMoveItem = { _, itemId, up ->
+                allItems.firstOrNull { it.id == itemId }?.let { item ->
+                    scope.launch { itemUseCases.move(allItems.filter { it.planId == item.planId }, item, up) }
+                }
+            },
             onArchiveEvent = { id -> scope.launch { useCases.archive(PlanId(id)) } },
             onDeleteEvent = { id -> scope.launch { useCases.delete(PlanId(id)) } },
             initialSelectedEventId = initialSelectedPlanId,
@@ -196,6 +242,75 @@ private fun rememberPlanLabels(): PlanLabels {
         left = { left.replace("%s", it) },
         over = { over.replace("%s", it) },
         closedOn = { closed.replace("%s", it) },
+    )
+}
+
+internal data class ItemLabels(
+    val mustOver: String,
+    val niceOver: String,
+    val planned: String,
+    val recorded: String,
+    val allBought: String,
+)
+
+@Composable
+private fun rememberItemLabels(): ItemLabels =
+    ItemLabels(
+        mustOver = stringResource(R.string.plan_items_must_over, "%s"),
+        niceOver = stringResource(R.string.plan_items_nice_over, "%s"),
+        planned = stringResource(R.string.plan_items_planned, "%s"),
+        recorded = stringResource(R.string.plan_item_recorded, "%s"),
+        allBought = stringResource(R.string.plan_items_all_bought),
+    )
+
+internal fun buildItemsUi(
+    items: List<PlanItem>,
+    limitCents: Long?,
+    symbol: String,
+    labels: ItemLabels,
+): EventItemsUi {
+    val overview = summarizeItems(items, limitCents)
+
+    fun money(cents: Long): String = AmountInput.formatMoney(cents, symbol)
+
+    fun rows(priority: ItemPriority): List<EventItemUi> {
+        val group = items.filter { it.priority == priority }.sortedBy { it.position }
+        return group.mapIndexed { index, item ->
+            EventItemUi(
+                id = item.id,
+                title = item.title,
+                costLabel = item.expectedCents?.let(::money),
+                bought = item.bought,
+                recordedLabel =
+                    item.linkedRecordId?.let {
+                        labels.recorded
+                            .replace(
+                                "%s",
+                                item.expectedCents?.let(::money).orEmpty(),
+                            ).trim()
+                    },
+                mustHave = priority == ItemPriority.MUST_HAVE,
+                canMoveUp = index > 0,
+                canMoveDown = index < group.lastIndex,
+                costRaw = item.expectedCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
+                hasRecordedExpense = item.linkedRecordId != null,
+            )
+        }
+    }
+    val planned = overview.mustHavePlannedCents + overview.niceToHavePlannedCents
+    val note =
+        when {
+            overview.mustHaveOverLimitCents > 0 -> labels.mustOver.replace("%s", money(overview.mustHaveOverLimitCents))
+            overview.niceToHaveOverLimitCents > 0 ->
+                labels.niceOver.replace("%s", money(overview.niceToHaveOverLimitCents))
+            else -> null
+        }
+    return EventItemsUi(
+        mustHave = rows(ItemPriority.MUST_HAVE),
+        niceToHave = rows(ItemPriority.NICE_TO_HAVE),
+        plannedLabel = planned.takeIf { it > 0 }?.let { labels.planned.replace("%s", money(it)) },
+        plannedNote = note,
+        allBoughtLabel = labels.allBought.takeIf { overview.allMustHavesBought },
     )
 }
 

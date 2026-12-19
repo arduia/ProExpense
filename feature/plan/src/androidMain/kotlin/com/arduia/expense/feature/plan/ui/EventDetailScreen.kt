@@ -57,6 +57,9 @@ fun EventDetailScreen(
     onExpenseClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     onShareBalances: () -> Unit = {},
+    onToggleItem: (String) -> Unit = {},
+    onEditItem: (EventItemUi) -> Unit = {},
+    onAddItem: (mustHave: Boolean) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -112,6 +115,16 @@ fun EventDetailScreen(
                         color = colors.onSurfaceMuted,
                     )
                 }
+            }
+
+            state.items?.let {
+                EventItemsSection(
+                    items = it,
+                    readOnly = state.readOnly,
+                    onToggle = onToggleItem,
+                    onEdit = onEditItem,
+                    onAdd = onAddItem,
+                )
             }
 
             if (state.linkedExpenses.isNotEmpty() || state.showAddExpense) {

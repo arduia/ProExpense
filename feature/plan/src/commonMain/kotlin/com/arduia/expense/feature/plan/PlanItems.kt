@@ -85,7 +85,7 @@ class PlanItemUseCases(
     private val items: PlanItemRepository,
     private val newId: () -> String,
 ) {
-    fun observe(planId: PlanId): Flow<List<PlanItem>> = items.observe(planId)
+    fun observeAll(): Flow<List<PlanItem>> = items.observeAll()
 
     private suspend fun editable(planId: PlanId): Boolean =
         ((plans.getById(planId) as? Result.Success)?.data)?.let { !it.isReadOnly } ?: false

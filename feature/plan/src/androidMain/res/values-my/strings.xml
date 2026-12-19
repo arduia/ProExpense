@@ -62,4 +62,26 @@
     <string name="event_balances_title">လက်ကျန်များ</string>
     <string name="event_share_balances">လက်ကျန်များ မျှဝေရန်</string>
     <string name="plan_no_limit">ကန့်သတ်ချက် မရှိပါ</string>
+    <string name="plan_items_must_have">မရှိမဖြစ်</string>
+    <string name="plan_items_nice_to_have">ရှိလျှင်ကောင်း</string>
+    <string name="plan_items_add">ပစ္စည်းတစ်ခု ထည့်ရန်</string>
+    <string name="plan_item_title_label">ပစ္စည်း</string>
+    <string name="plan_item_title_placeholder">ဘာလိုအပ်သလဲ</string>
+    <string name="plan_item_cost_label">မျှော်မှန်းကုန်ကျစရိတ် (မထည့်လည်းရ)</string>
+    <string name="plan_item_priority_label">ဦးစားပေးမှု</string>
+    <string name="plan_item_save">သိမ်းမည်</string>
+    <string name="plan_item_delete">ပစ္စည်းကို ဖယ်ရှားမည်</string>
+    <string name="plan_item_move_up">အပေါ်သို့</string>
+    <string name="plan_item_move_down">အောက်သို့</string>
+    <string name="plan_item_bought_cd">ဝယ်ပြီး</string>
+    <string name="plan_item_not_bought_cd">မဝယ်ရသေးပါ</string>
+    <string name="plan_item_recorded">မှတ်ပြီး %1$s</string>
+    <string name="plan_item_recorded_stays">ဤပစ္စည်းကို ဖယ်ရှားမလား။ မှတ်ထားသော ကုန်ကျစရိတ်က ဤအစီအစဉ်ထဲတွင် ဆက်ရှိနေမည်။</string>
+    <string name="plan_items_all_bought">မရှိမဖြစ်အားလုံး ဝယ်ပြီးပြီ</string>
+    <string name="plan_items_must_over">မရှိမဖြစ်များကို ကန့်သတ်ချက်ထက် %1$s ကျော်၍ စီစဉ်ထားသည်။</string>
+    <string name="plan_items_nice_over">ရှိလျှင်ကောင်းသည်များပါ ထည့်ပါက %1$s ကျော်မည်။</string>
+    <string name="plan_items_planned">စီစဉ်ထား %1$s</string>
+    <string name="plan_items_cap">ပစ္စည်း ၅၀ အထိ ထည့်နိုင်သည်</string>
+    <string name="plan_items_edit">ပစ္စည်းကို ပြင်ရန်</string>
+    <string name="plan_items_new">ပစ္စည်းအသစ်</string>
 </resources>

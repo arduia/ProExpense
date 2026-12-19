@@ -59,6 +59,11 @@ fun EventsFlow(
         endEpochMillis: Long,
     ) -> Unit = { _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
+    onToggleItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
+    onSaveItem: (planId: String, itemId: String?, title: String, costRaw: String, mustHave: Boolean) -> Unit =
+        { _, _, _, _, _ -> },
+    onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
+    onMoveItem: (planId: String, itemId: String, up: Boolean) -> Unit = { _, _, _ -> },
     onShareBalances: (id: String) -> Unit = {},
     onArchiveEvent: (id: String) -> Unit = {},
     onDeleteEvent: (id: String) -> Unit = {},
@@ -82,6 +87,8 @@ fun EventsFlow(
     var showCloseConfirm by remember { mutableStateOf(false) }
     var archiveTargetId by remember { mutableStateOf<String?>(null) }
     var deleteTargetId by remember { mutableStateOf<String?>(null) }
+    var itemForm by remember { mutableStateOf<EventItemFormState?>(null) }
+    var showItemSheet by remember { mutableStateOf(false) }
 
     fun isDuplicate(name: String): Boolean =
         name.isNotBlank() &&
@@ -127,6 +134,56 @@ fun EventsFlow(
                     onAddTagged = { onAddTaggedExpense(targetId) },
                     onExpenseClick = onExpenseClick,
                     onShareBalances = { onShareBalances(targetId) },
+                    onToggleItem = { onToggleItem(targetId, it) },
+                    onEditItem = { row ->
+                        itemForm =
+                            EventItemFormState(
+                                itemId = row.id,
+                                title = row.title,
+                                costRaw = row.costRaw,
+                                mustHave = row.mustHave,
+                                hasRecordedExpense = row.hasRecordedExpense,
+                            )
+                        showItemSheet = true
+                    },
+                    onAddItem = { mustHave ->
+                        val count = (detail.items?.mustHave?.size ?: 0) + (detail.items?.niceToHave?.size ?: 0)
+                        itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
+                        showItemSheet = true
+                    },
+                )
+            }
+        }
+
+        ProBottomSheetHost(
+            visible = showItemSheet,
+            title =
+                stringResource(
+                    if (itemForm?.itemId != null) R.string.plan_items_edit else R.string.plan_items_new,
+                ),
+            onClose = { showItemSheet = false },
+        ) {
+            val planId = selectedEventId
+            val form0 = itemForm
+            if (planId != null && form0 != null) {
+                val items = detailStateFor(planId, events, eventDetails).items
+                val rows = items?.mustHave.orEmpty() + items?.niceToHave.orEmpty()
+                val row = rows.firstOrNull { it.id == form0.itemId }
+                EventItemSheetContent(
+                    form = form0,
+                    onTitleChange = { itemForm = form0.copy(title = it) },
+                    onCostChange = { itemForm = form0.copy(costRaw = it) },
+                    onPriorityChange = { itemForm = form0.copy(mustHave = it) },
+                    onSave = {
+                        onSaveItem(planId, form0.itemId, form0.title.trim(), form0.costRaw, form0.mustHave)
+                        showItemSheet = false
+                    },
+                    onDelete = {
+                        form0.itemId?.let { onDeleteItem(planId, it) }
+                        showItemSheet = false
+                    },
+                    onMoveUp = row?.takeIf { it.canMoveUp }?.let { r -> { onMoveItem(planId, r.id, true) } },
+                    onMoveDown = row?.takeIf { it.canMoveDown }?.let { r -> { onMoveItem(planId, r.id, false) } },
                 )
             }
         }
@@ -301,6 +358,8 @@ fun EventsFlow(
         )
     }
 }
+
+private const val MAX_PLAN_ITEMS_UI = 50
 
 private fun detailStateFor(
     id: String,
