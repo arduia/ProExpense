@@ -105,3 +105,45 @@ class SqlDelightPlanRepositoriesTest {
             assertTrue(item.bought)
         }
 }
+
+// PC11 — plans survive an export → clear → import round trip
+class PlanExportImportTest {
+    @Test
+    fun groupedExportThenImportRestoresEveryPlanTable() =
+        runTest {
+            val db = inMemoryDatabase()
+            val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
+            val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
+            val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
+            val records =
+                SqlDelightFinanceRecordRepository(
+                    queries = db.financeRecordQueries,
+                    eventQueries = db.eventQueries,
+                    tombstoneQueries = db.financeRecordTombstoneQueries,
+                    dispatcher = Dispatchers.Unconfined,
+                )
+            val events = SqlDelightEventRepository(db.eventQueries, Dispatchers.Unconfined)
+            val debts = SqlDelightDebtRepository(db.debtQueries, records, Dispatchers.Unconfined)
+            val shared = SqlDelightSharedCostRepository(db.sharedCostQueries, records, Dispatchers.Unconfined)
+            val io = SqlDelightImportExportRepository(records, events, debts, shared, planRepository = plans, planItemRepository = items, planGroupRepository = group, dispatcher = Dispatchers.Unconfined)
+
+            plans.upsert(Plan(PlanId("g"), "Bali", PlanType.GROUP, CurrencyCode("USD"), 90_000, "2026-05-12", "2026-05-26"))
+            items.upsert(PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1))
+            group.setPeople(PlanId("g"), listOf(PlanPerson(PlanId("g"), "me", true), PlanPerson(PlanId("g"), "min")))
+            group.addFundEntry(FundEntry("f", PlanId("g"), "min", 5_000, null, 9))
+            group.addPairSettlement(PairSettlement("s", PlanId("g"), "su", "min", 300, 10))
+            plans.setTripCategoryPlans(PlanId("g"), mapOf("food" to 20_000))
+
+            val files = (io.exportGrouped() as com.arduia.expense.data.Result.Success<Map<String, String>>).data
+            SqlDelightClearDataRepository(db, Dispatchers.Unconfined).clearEvents()
+            assertTrue(plans.observeAll().first().isEmpty())
+
+            io.importPeopleData(files)
+            assertEquals("Bali", plans.observeAll().first().single().name)
+            assertEquals("Villa, \"north\"", items.observe(PlanId("g")).first().single().title)
+            assertEquals(2, group.observePeople(PlanId("g")).first().size)
+            assertEquals(5_000L, group.observeFund(PlanId("g")).first().single().cents)
+            assertEquals(300L, group.observePairSettlements(PlanId("g")).first().single().cents)
+            assertEquals(mapOf("food" to 20_000L), (plans.getTripCategoryPlans(PlanId("g")) as com.arduia.expense.data.Result.Success<Map<String, Long>>).data)
+        }
+}

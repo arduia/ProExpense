@@ -2,6 +2,9 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.EventRepository
+import com.arduia.expense.data.PlanGroupRepository
+import com.arduia.expense.data.PlanItemRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.ExportFormat
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendDraft
@@ -20,6 +23,10 @@ import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.Event
+import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.PairSettlement
+import com.arduia.expense.domain.PlanItem
+import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
@@ -38,6 +45,7 @@ import com.arduia.expense.storage.mapping.extractNestedNumber
 import com.arduia.expense.storage.mapping.extractNestedString
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 class SqlDelightImportExportRepository(
@@ -49,6 +57,9 @@ class SqlDelightImportExportRepository(
     private val settlementRepository: SettlementRepository? = null,
     private val personAliasRepository: PersonAliasRepository? = null,
     private val friendRepository: FriendRepository? = null,
+    private val planRepository: PlanRepository? = null,
+    private val planItemRepository: PlanItemRepository? = null,
+    private val planGroupRepository: PlanGroupRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ImportExportRepository {
     override suspend fun exportAll(format: ExportFormat): Result<String> =
@@ -115,6 +126,7 @@ class SqlDelightImportExportRepository(
                     settlements?.let { put("settlements.csv", PeopleCsv.settlementsToCsv(it)) }
                     aliases?.let { put("person_aliases.csv", PeopleCsv.aliasesToCsv(it)) }
                     repeatRules?.let { put("repeat_rules.csv", repeatRulesToCsv(it)) }
+                    exportPlans()?.let { putAll(it) }
                     friendRepository?.let { repo ->
                         val friends = unwrap(repo.getAll())
                         put("friends.csv", FriendCsv.toCsv(friends))
@@ -124,6 +136,78 @@ class SqlDelightImportExportRepository(
                 }
             }
         }
+
+    private suspend fun exportPlans(): Map<String, String>? {
+        val plans = planRepository?.let { unwrap(it.getAll()) } ?: return null
+        val items = mutableListOf<PlanItem>()
+        val people = mutableListOf<PlanPerson>()
+        val fund = mutableListOf<FundEntry>()
+        val pairs = mutableListOf<PairSettlement>()
+        val categories = mutableMapOf<String, Map<String, Long>>()
+        plans.forEach { p ->
+            planItemRepository?.let { items += it.observe(p.id).first() }
+            planGroupRepository?.let { g ->
+                people += g.observePeople(p.id).first()
+                fund += g.observeFund(p.id).first()
+                pairs += g.observePairSettlements(p.id).first()
+            }
+            val cats = unwrap(planRepository.getTripCategoryPlans(p.id))
+            if (cats.isNotEmpty()) categories[p.id.value] = cats
+        }
+        return mapOf(
+            "plans.csv" to PlanCsv.plansToCsv(plans),
+            "plan_items.csv" to PlanCsv.itemsToCsv(items),
+            "plan_people.csv" to PlanCsv.peopleToCsv(people),
+            "plan_fund.csv" to PlanCsv.fundToCsv(fund),
+            "plan_settlements.csv" to PlanCsv.pairSettlementsToCsv(pairs),
+            "plan_categories.csv" to PlanCsv.categoriesToCsv(categories),
+        )
+    }
+
+    private suspend fun importPlans(
+        files: Map<String, String>,
+        tally: (Boolean) -> Unit,
+    ): Int {
+        val plans = planRepository ?: return 0
+        var skipped = 0
+        files["plans.csv"]?.let { csv ->
+            val parsed = PlanCsv.parsePlans(csv)
+            skipped += parsed.skipped
+            parsed.items.forEach { tally(plans.upsert(it) is Result.Success) }
+        }
+        planItemRepository?.let { repo ->
+            files["plan_items.csv"]?.let { csv ->
+                val parsed = PlanCsv.parseItems(csv)
+                skipped += parsed.skipped
+                parsed.items.forEach { tally(repo.upsert(it) is Result.Success) }
+            }
+        }
+        planGroupRepository?.let { repo ->
+            files["plan_people.csv"]?.let { csv ->
+                val parsed = PlanCsv.parsePeople(csv)
+                skipped += parsed.skipped
+                parsed.items.groupBy { it.planId }.forEach { (id, list) -> tally(repo.setPeople(id, list) is Result.Success) }
+            }
+            files["plan_fund.csv"]?.let { csv ->
+                val parsed = PlanCsv.parseFund(csv)
+                skipped += parsed.skipped
+                parsed.items.forEach { tally(repo.addFundEntry(it) is Result.Success) }
+            }
+            files["plan_settlements.csv"]?.let { csv ->
+                val parsed = PlanCsv.parsePairSettlements(csv)
+                skipped += parsed.skipped
+                parsed.items.forEach { tally(repo.addPairSettlement(it) is Result.Success) }
+            }
+        }
+        files["plan_categories.csv"]?.let { csv ->
+            val parsed = PlanCsv.parseCategories(csv)
+            skipped += parsed.skipped
+            parsed.items.groupBy({ it.first }, { it.second to it.third }).forEach { (id, pairs) ->
+                tally(plans.setTripCategoryPlans(PlanId(id), pairs.toMap()) is Result.Success)
+            }
+        }
+        return skipped
+    }
 
     private fun eventsToCsv(events: List<Event>): String {
         val header = "id,name,start_at,end_at,budget_cents,currency_code,status"
@@ -188,6 +272,7 @@ class SqlDelightImportExportRepository(
                 files["person_aliases.csv"]?.let { csv ->
                     PeopleCsv.parseAliases(csv).forEach { tally(personAliasRepository?.answer(it) is Result.Success) }
                 }
+                skipped += importPlans(files, ::tally)
                 friendRepository?.let { repo ->
                     val photos = files["friend_photos.csv"]?.let { FriendCsv.parsePhotos(it) }.orEmpty()
                     files["friends.csv"]?.let { csv ->

@@ -161,6 +161,9 @@ class ProExpenseStorage internal constructor(
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
                 )
+            val planRepo = SqlDelightPlanRepository(database.planQueries, dispatcher)
+            val planItemRepo = SqlDelightPlanItemRepository(database.planQueries, dispatcher)
+            val planGroupRepo = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
             return ProExpenseStorage(
                 database = database,
                 appMetaStore = appMetaStore,
@@ -168,9 +171,9 @@ class ProExpenseStorage internal constructor(
                 financeRecordRepository = financeRecordRepository,
                 categoryRepository = SqlDelightCategoryRepository(database.categoryQueries, dispatcher),
                 eventRepository = eventRepository,
-                planRepository = SqlDelightPlanRepository(database.planQueries, dispatcher),
-                planItemRepository = SqlDelightPlanItemRepository(database.planQueries, dispatcher),
-                planGroupRepository = SqlDelightPlanGroupRepository(database.planQueries, dispatcher),
+                planRepository = planRepo,
+                planItemRepository = planItemRepo,
+                planGroupRepository = planGroupRepo,
                 debtRepository = debtRepository,
                 budgetRepository = AppMetaBudgetRepository(appMetaStore),
                 lockoutRepository = AppMetaLockoutRepository(appMetaStore),
@@ -187,6 +190,9 @@ class ProExpenseStorage internal constructor(
                         settlementRepository = settlementRepository,
                         personAliasRepository = personAliasRepository,
                         friendRepository = friendRepository,
+                        planRepository = planRepo,
+                        planItemRepository = planItemRepo,
+                        planGroupRepository = planGroupRepo,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),
