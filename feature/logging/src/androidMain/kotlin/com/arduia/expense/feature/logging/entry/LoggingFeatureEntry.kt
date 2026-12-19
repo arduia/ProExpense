@@ -279,8 +279,12 @@ private fun List<TagOption>.toTagLinkOptions(
                     id = option.id,
                     title = option.eventName.orEmpty(),
                     subtitle =
-                        PlatformDateFormatter.shortDateLabel(option.eventStartEpochMillis ?: 0L) + " - " +
-                            PlatformDateFormatter.shortDateLabel(option.eventEndEpochMillis ?: 0L),
+                        if (option.eventStartEpochMillis == null || option.eventEndEpochMillis == null) {
+                            ""
+                        } else {
+                            PlatformDateFormatter.shortDateLabel(option.eventStartEpochMillis) + " - " +
+                                PlatformDateFormatter.shortDateLabel(option.eventEndEpochMillis)
+                        },
                     kind = TagLinkKind.Event,
                 )
             TagOptionKind.DEBT ->
@@ -334,7 +338,7 @@ private fun FinanceRecord.toEntryState(
 ): ExpenseEntryState {
     val (tagId, tagKind, tagLabel) =
         when (val current = link) {
-            is RecordLink.ToEvent -> Triple(current.eventId.value, TagLinkKind.Event, eventNames[current.eventId.value])
+            is RecordLink.ToPlan -> Triple(current.planId.value, TagLinkKind.Event, eventNames[current.planId.value])
             is RecordLink.ToDebt -> Triple(current.debtId.value, TagLinkKind.Debt, debtNames[current.debtId.value])
             else -> Triple(null, null, null)
         }

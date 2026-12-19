@@ -9,7 +9,7 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
-import com.arduia.expense.domain.EventId
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
@@ -126,7 +126,7 @@ class LogExpenseUseCaseTest {
 
             useCase(sampleInput(linkTagId = "ev1", linkTagKind = TagOptionKind.EVENT))
 
-            assertEquals(RecordLink.ToEvent(EventId("ev1")), repo.lastInput?.link)
+            assertEquals(RecordLink.ToPlan(PlanId("ev1")), repo.lastInput?.link)
         }
 
     @Test

@@ -6,7 +6,7 @@ import com.arduia.expense.feature.auth.di.authModule
 import com.arduia.expense.feature.categories.di.categoriesModule
 import com.arduia.expense.feature.currency.di.currencyModule
 import com.arduia.expense.feature.debt.di.debtModule
-import com.arduia.expense.feature.eventbudget.di.eventBudgetModule
+import com.arduia.expense.feature.plan.di.planModule
 import com.arduia.expense.feature.history.di.historyModule
 import com.arduia.expense.feature.importexport.di.importExportModule
 import com.arduia.expense.feature.logging.di.loggingModule
@@ -52,7 +52,7 @@ class ExpenseApplication :
                 historyModule,
                 currencyModule,
                 authModule,
-                eventBudgetModule,
+                planModule,
                 reportsModule,
                 debtModule,
                 sharedCostModule,

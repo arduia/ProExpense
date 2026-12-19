@@ -23,10 +23,12 @@ class RecordLinkTest {
             when (link) {
                 RecordLink.None -> "none"
                 is RecordLink.ToEvent -> "event:${link.eventId.value}"
+                is RecordLink.ToPlan -> "plan:${link.planId.value}"
                 is RecordLink.ToDebt -> "debt:${link.debtId.value}"
                 is RecordLink.ToSharedCost -> "sharedCost:${link.sharedCostId.value}"
             }
 
         assertEquals("event:e1", describe(RecordLink.ToEvent(EventId("e1"))))
+        assertEquals("plan:p1", describe(RecordLink.ToPlan(PlanId("p1"))))
     }
 }

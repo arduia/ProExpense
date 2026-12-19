@@ -35,15 +35,15 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtLentDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
-import com.arduia.expense.feature.eventbudget.ui.EventBudgetListScreen
-import com.arduia.expense.feature.eventbudget.ui.EventCreateSheetContent
-import com.arduia.expense.feature.eventbudget.ui.EventDetailScreen
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventCreateErrors
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventCreateValid
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetail
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailClosed
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailWarn
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventList
+import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
+import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
+import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListScreen
@@ -101,7 +101,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.feature.auth.R as AuthR
 import com.arduia.expense.feature.categories.R as CategoriesR
 import com.arduia.expense.feature.debt.R as DebtR
-import com.arduia.expense.feature.eventbudget.R as EventR
+import com.arduia.expense.feature.plan.R as EventR
 import com.arduia.expense.feature.history.R as HistoryR
 
 /** One navigable screen state in the UI verification catalog. */

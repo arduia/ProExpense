@@ -21,7 +21,7 @@ class ArchitectureTest {
             "importexport",
             "sync",
             "debt",
-            "eventbudget",
+            "plan",
             "reports",
             "categories",
             "onboarding",

@@ -1,7 +1,7 @@
 package com.arduia.expense.feature.logging.di
 
 import com.arduia.expense.data.DebtRepository
-import com.arduia.expense.data.EventRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.feature.logging.DefaultLoggingRepository
@@ -27,7 +27,7 @@ import org.koin.dsl.module
 val loggingModule =
     module {
         single<LoggingRepository> { DefaultLoggingRepository(get<FinanceRecordRepository>()) }
-        factory { ObserveTagOptionsUseCase(get<EventRepository>(), get<DebtRepository>()) }
+        factory { ObserveTagOptionsUseCase(get<PlanRepository>(), get<DebtRepository>()) }
         factory { LogExpenseUseCase(get<LoggingRepository>()) }
         factory { UpdateExpenseUseCase(get<FinanceRecordRepository>()) }
         factory { LoadExpenseForEditUseCase(get<FinanceRecordRepository>()) }

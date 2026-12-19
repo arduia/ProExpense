@@ -7,8 +7,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.arduia.expense.feature.eventbudget.ui.EventsFlow
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventList
+import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme

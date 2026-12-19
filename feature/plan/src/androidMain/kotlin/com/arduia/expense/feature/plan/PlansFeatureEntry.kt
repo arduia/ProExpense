@@ -1,0 +1,302 @@
+package com.arduia.expense.feature.plan
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
+import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
+import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
+import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.EventBudgetCardState
+import com.arduia.expense.ui.design.EventBudgetSummaryState
+import com.arduia.expense.ui.design.EventBudgetTone
+import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.expenseCategoryLabel
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.Instant
+import org.koin.compose.koinInject
+
+interface PlansFeatureEntry {
+    @Composable
+    fun PlansTab(
+        plans: List<Plan>,
+        onTabSelected: (HomeNavTab) -> Unit,
+        onAddClick: () -> Unit,
+        records: List<FinanceRecord> = emptyList(),
+        groupShareCents: Map<PlanId, Long> = emptyMap(),
+        categoryNames: Map<String, String> = emptyMap(),
+        modifier: Modifier = Modifier,
+        initialSelectedPlanId: String? = null,
+        onAddTaggedExpense: (planId: String) -> Unit = { onAddClick() },
+        onExpenseClick: (recordId: String) -> Unit = {},
+        homeCurrencySymbol: String = "$",
+        homeCurrency: CurrencyCode = CurrencyCode("USD"),
+        isLoading: Boolean = false,
+        planBalances: Map<String, List<EventBalanceUi>> = emptyMap(),
+        onShareBalances: (planId: String) -> Unit = {},
+    )
+}
+
+internal class PlansFeatureEntryImpl : PlansFeatureEntry {
+    @Composable
+    override fun PlansTab(
+        plans: List<Plan>,
+        onTabSelected: (HomeNavTab) -> Unit,
+        onAddClick: () -> Unit,
+        records: List<FinanceRecord>,
+        groupShareCents: Map<PlanId, Long>,
+        categoryNames: Map<String, String>,
+        modifier: Modifier,
+        initialSelectedPlanId: String?,
+        onAddTaggedExpense: (planId: String) -> Unit,
+        onExpenseClick: (recordId: String) -> Unit,
+        homeCurrencySymbol: String,
+        homeCurrency: CurrencyCode,
+        isLoading: Boolean,
+        planBalances: Map<String, List<EventBalanceUi>>,
+        onShareBalances: (planId: String) -> Unit,
+    ) {
+        val scope = rememberCoroutineScope()
+        val useCases: PlanUseCases = koinInject()
+        val labels = rememberPlanLabels()
+        val noLimit = stringResource(R.string.plan_no_limit)
+
+        val summaries = remember(plans, records, groupShareCents) { summarize(plans, records, groupShareCents) }
+        val byId = summaries.associateBy { it.plan.id.value }
+        val linkedByPlan =
+            remember(records) {
+                records
+                    .filter { it.link is RecordLink.ToPlan }
+                    .groupBy { (it.link as RecordLink.ToPlan).planId.value }
+            }
+        // The legacy list screen shows Active then Closed (PC5 order); archived plans stay reachable by id.
+        val visible = filterAndSort(summaries, PlanHubFilter.ALL)
+        val cards = visible.map { it.toCardState(homeCurrencySymbol, labels, noLimit) }
+        val details =
+            summaries.associate { s ->
+                s.plan.id.value to
+                    s.toDetailState(
+                        linked = linkedByPlan[s.plan.id.value].orEmpty(),
+                        categoryNames = categoryNames,
+                        currencySymbol = homeCurrencySymbol,
+                        labels = labels,
+                        noLimit = noLimit,
+                    ).copy(balances = planBalances[s.plan.id.value].orEmpty())
+            }
+        val editForms = plans.associate { it.id.value to it.toEditForm() }
+
+        EventsFlow(
+            onTabSelected = onTabSelected,
+            onAddClick = onAddClick,
+            events = cards,
+            eventDetails = details,
+            onShareBalances = onShareBalances,
+            eventEditForms = editForms,
+            onCreateEvent = { name, budgetRaw, startMillis, endMillis, onCreated ->
+                scope.launch {
+                    val cents = com.arduia.expense.domain.Amount.parseOrNull(budgetRaw)?.valueInCents
+                    val result =
+                        useCases.create(
+                            PlanType.EVENT,
+                            name,
+                            homeCurrency,
+                            cents,
+                            startMillis.toIsoDate(),
+                            endMillis.toIsoDate(),
+                        )
+                    if (result is PlanSaveResult.Saved) onCreated(result.id.value)
+                }
+            },
+            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis ->
+                scope.launch {
+                    val cents = com.arduia.expense.domain.Amount.parseOrNull(budgetRaw)?.valueInCents
+                    useCases.edit(PlanId(id), name, cents, startMillis.toIsoDate(), endMillis.toIsoDate())
+                }
+            },
+            onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
+            onArchiveEvent = { id -> scope.launch { useCases.archive(PlanId(id)) } },
+            onDeleteEvent = { id -> scope.launch { useCases.delete(PlanId(id)) } },
+            initialSelectedEventId = initialSelectedPlanId,
+            onAddTaggedExpense = onAddTaggedExpense,
+            onExpenseClick = onExpenseClick,
+            isLoading = isLoading,
+            modifier = modifier,
+        )
+    }
+}
+
+object PlansFeatureUi : PlansFeatureEntry by PlansFeatureEntryImpl()
+
+internal data class PlanLabels(
+    val statusActive: String,
+    val statusClosed: String,
+    val remaining: String,
+    val finalRemaining: String,
+    val overBudget: String,
+    val finalOverBudget: String,
+    val spent: String,
+    val limit: String,
+    val limitOf: (String) -> String,
+    val final: String,
+    val left: (String) -> String,
+    val over: (String) -> String,
+    val closedOn: (String) -> String,
+) {
+    fun summaryEyebrow(
+        isClosed: Boolean,
+        isOver: Boolean,
+    ): String =
+        when {
+            isClosed && isOver -> finalOverBudget
+            isClosed -> finalRemaining
+            isOver -> overBudget
+            else -> remaining
+        }
+}
+
+@Composable
+private fun rememberPlanLabels(): PlanLabels {
+    val limitOf = stringResource(R.string.event_budget_of, "%s")
+    val left = stringResource(R.string.event_card_left, "%s")
+    val over = stringResource(R.string.event_card_over, "%s")
+    val closed = stringResource(R.string.event_card_closed, "%s")
+    return PlanLabels(
+        statusActive = stringResource(R.string.event_status_active),
+        statusClosed = stringResource(R.string.event_status_closed),
+        remaining = stringResource(R.string.event_remaining),
+        finalRemaining = stringResource(R.string.event_final_remaining),
+        overBudget = stringResource(R.string.event_over_budget_eyebrow),
+        finalOverBudget = stringResource(R.string.event_final_over_budget),
+        spent = stringResource(R.string.event_spent_label),
+        limit = stringResource(R.string.event_budget_label),
+        limitOf = { limitOf.replace("%s", it) },
+        final = stringResource(R.string.event_ring_final),
+        left = { left.replace("%s", it) },
+        over = { over.replace("%s", it) },
+        closedOn = { closed.replace("%s", it) },
+    )
+}
+
+private const val PERCENT = 100f
+
+private fun Long.toIsoDate(): String = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.currentSystemDefault()).date.toString()
+
+private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+
+private fun Plan.dateRangeLabel(noDates: String = ""): String {
+    val s = startDate?.toEpochMillis() ?: return noDates
+    val e = endDate?.toEpochMillis() ?: return noDates
+    return if (s == e) {
+        PlatformDateFormatter.shortDateLabel(s)
+    } else {
+        "${PlatformDateFormatter.shortDateLabel(s)} — ${PlatformDateFormatter.shortDateLabel(e)}"
+    }
+}
+
+private fun Plan.toEditForm(): EventCreateFormState {
+    val s = startDate?.toEpochMillis() ?: System.currentTimeMillis()
+    val e = endDate?.toEpochMillis() ?: s
+    return EventCreateFormState(
+        name = name,
+        budgetRaw = limitCents?.let { (it / 100).toString() }.orEmpty(),
+        startLabel = PlatformDateFormatter.shortDateLabel(s),
+        endLabel = PlatformDateFormatter.shortDateLabel(e),
+        startEpochMillis = s,
+        endEpochMillis = e,
+    )
+}
+
+private fun PlanSummary.toCardState(
+    symbol: String,
+    labels: PlanLabels,
+    noLimit: String,
+): EventBudgetCardState {
+    val p = progress
+    val closed = plan.status == PlanStatus.CLOSED
+    val range = plan.dateRangeLabel()
+    return EventBudgetCardState(
+        id = plan.id.value,
+        title = plan.name,
+        dateRange = if (closed) labels.closedOn(range) else range,
+        spentLabel = AmountInput.formatMoney(spentCents, symbol),
+        budgetLabel = p?.let { labels.limitOf(AmountInput.formatMoney(it.limitCents, symbol)) } ?: noLimit,
+        progress = (p?.ratio ?: 0.0).toFloat().coerceIn(0f, 1f),
+        isOverBudget = p?.exceeded == true,
+        overAmountLabel = p?.takeIf { it.exceeded }?.let { AmountInput.formatMoney(-it.leftCents, symbol) },
+        overBudgetPercent = p?.takeIf { it.exceeded }?.let { it.percent - 100 } ?: 0,
+        remainingLabel =
+            p?.let {
+                if (it.leftCents < 0) labels.over(AmountInput.formatMoney(-it.leftCents, symbol)) else labels.left(AmountInput.formatMoney(it.leftCents, symbol))
+            },
+        isClosed = closed,
+    )
+}
+
+private fun PlanSummary.toDetailState(
+    linked: List<FinanceRecord>,
+    categoryNames: Map<String, String>,
+    currencySymbol: String,
+    labels: PlanLabels,
+    noLimit: String,
+): EventDetailUiState {
+    val closed = plan.status == PlanStatus.CLOSED
+    val p = progress
+    val expenses =
+        linked.sortedByDescending { it.recordedAtEpochMillis }.map { r ->
+            val label = categoryNames[r.categoryId.value] ?: expenseCategoryLabel(r.categoryId.value)
+            EventLinkedExpenseUi(
+                id = r.id.value,
+                title = r.note?.trim().orEmpty().ifEmpty { label },
+                categoryId = r.categoryId.value,
+                categoryLabel = label,
+                amountLabel = AmountInput.formatMoney(r.money.amount.valueInCents, currencySymbol),
+            )
+        }
+    return EventDetailUiState(
+        id = plan.id.value,
+        title = plan.name,
+        subtitle = plan.dateRangeLabel(),
+        statusEyebrow = labels.statusActive.takeIf { !closed },
+        statusInlineChip = labels.statusClosed.takeIf { closed },
+        summary =
+            EventBudgetSummaryState(
+                eyebrow = labels.summaryEyebrow(closed, p?.exceeded == true),
+                remainingLabel = AmountInput.formatMoneySigned(p?.leftCents ?: 0L, currencySymbol),
+                spentLabel = AmountInput.formatMoney(spentCents, currencySymbol),
+                budgetLabel = p?.let { AmountInput.formatMoney(it.limitCents, currencySymbol) } ?: noLimit,
+                spentCaption = labels.spent,
+                budgetCaption = labels.limit,
+                progress = (p?.ratio ?: 0.0).toFloat().coerceIn(0f, 1f),
+                tone =
+                    when (p?.tone) {
+                        PlanTone.WARNING -> EventBudgetTone.OverBudget
+                        PlanTone.DANGER -> EventBudgetTone.SignificantlyOver
+                        else -> EventBudgetTone.OnTrack
+                    },
+                isFinal = closed,
+                percentLabel = "${p?.percent ?: 0}%",
+                ringCaption = if (closed) labels.final else labels.spent,
+            ),
+        linkedCount = expenses.size,
+        linkedExpenses = expenses,
+        showAddExpense = !closed && plan.type != PlanType.GROUP,
+        readOnly = closed,
+        isClosed = closed,
+    )
+}
