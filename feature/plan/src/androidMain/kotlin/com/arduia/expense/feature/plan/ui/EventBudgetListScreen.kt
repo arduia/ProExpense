@@ -286,7 +286,7 @@ private fun EventEmptyContent(
             modifier = Modifier.padding(top = dimens.space8),
         )
         ProButton(
-            text = stringResource(R.string.event_create_cta),
+            text = stringResource(R.string.plans_empty_cta),
             onClick = onCreateEvent,
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,

@@ -147,7 +147,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;event_empty_title&quot; is not translated in &quot;th&quot; (Thai) or &quot;my&quot; (Burmese)"
-        errorLine1="&lt;string name=&quot;event_empty_title&quot;>No events yet&lt;/string>"
+        errorLine1="&lt;string name=&quot;event_empty_title&quot;>No plans yet&lt;/string>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
@@ -158,7 +158,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;event_empty_subtitle&quot; is not translated in &quot;th&quot; (Thai) or &quot;my&quot; (Burmese)"
-        errorLine1="&lt;string name=&quot;event_empty_subtitle&quot;>Create a budget for trips, parties, or any occasion.&lt;/string>"
+        errorLine1="&lt;string name=&quot;event_empty_subtitle&quot;>Set a limit for an event, a trip or a group cost.&lt;/string>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"

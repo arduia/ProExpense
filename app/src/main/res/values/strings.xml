@@ -140,7 +140,7 @@
 
     <!-- Budget / events -->
     <string name="budget_tracker">BUDGET TRACKER</string>
-    <string name="events">Events</string>
+    <string name="events">Plans</string>
     <string name="new_event">+ New event</string>
 
     <!-- Home -->
@@ -161,7 +161,7 @@
     <string name="quick_access_reports">Reports</string>
     <string name="quick_access_debt">Debt</string>
     <string name="quick_access_split">Split</string>
-    <string name="quick_access_events">Events</string>
+    <string name="quick_access_events">Plans</string>
     <string name="quick_access_customize_title">Customize quick access</string>
     <string name="quick_access_customize_hint">Drag the handle to reorder. Use the check or + to hide or add a shortcut.</string>
     <string name="quick_access_on_home">ON HOME</string>

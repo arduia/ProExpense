@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.ArchivedPlansList
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
@@ -90,4 +91,35 @@ class HubArchiveTest {
         }
         rule.onRoot().captureRoboImageWithTolerance()
     }
+
+    // Hub state matrix: empty is shown only once settled; a filter with no plans says so, never the first-run empty.
+    @Test
+    fun closedFilterWithNoClosedPlansShowsFilteredEmptyNotFirstRun() {
+        show(emptyList())
+        rule.onNodeWithText("Closed").performClick()
+        rule.onNodeWithText("No closed plans yet.").assertIsDisplayed()
+        rule.onAllNodesWithText(firstRunTitle).assertCountEquals(0)
+    }
+
+    @Test
+    fun loadingShowsNeitherEmptyNorFilteredEmpty() {
+        rule.setContent {
+            ProExpenseTheme {
+                EventBudgetListScreen(
+                    events = emptyList(),
+                    onCreateEvent = {},
+                    onEventClick = {},
+                    selectedTab = com.arduia.expense.ui.design.HomeNavTab.Budget,
+                    onTabSelected = {},
+                    onAddClick = {},
+                    isLoading = true,
+                )
+            }
+        }
+        rule.onAllNodesWithText(firstRunTitle).assertCountEquals(0)
+        rule.onAllNodesWithText("No closed plans yet.").assertCountEquals(0)
+    }
+
+    private val firstRunTitle: String
+        get() = rule.activity.getString(R.string.event_empty_title)
 }

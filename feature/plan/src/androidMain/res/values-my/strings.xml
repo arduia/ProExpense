@@ -1,5 +1,5 @@
 <resources>
-<string name="event_create_title">ပွဲအသစ်</string>
+<string name="event_create_title">အစီအစဉ်အသစ်</string>
 <string name="event_edit">ပြင်ဆင်ရန်</string>
 <string name="event_edit_subtitle">အမည်၊ ရက်စွဲများ၊ သို့မဟုတ် ဘတ်ဂျက် ပြောင်းရန်</string>
 <string name="event_close">ပွဲကို ပိတ်ရန်</string>
@@ -20,13 +20,13 @@
 <string name="event_delete_confirm">ဖျက်ရန်</string>
 <string name="event_edit_title">ပွဲ ပြင်ဆင်ရန်</string>
 <string name="events_eyebrow">ဘတ်ဂျက်ခြေရာခံခြင်း</string>
-<string name="events_title">ပွဲများ</string>
+<string name="events_title">အစီအစဉ်</string>
 <string name="event_new">အသစ်</string>
-<string name="events_back">ပွဲများ</string>
+<string name="events_back">အစီအစဉ်</string>
 <string name="events_active_count">%1$d ဆောင်ရွက်ဆဲ</string>
 <string name="events_over_budget_count">%1$d ဘတ်ဂျက်ကျော်</string>
-<string name="event_empty_heading">ဆောင်ရွက်ဆဲပွဲ မရှိပါ</string>
-<string name="event_empty_body">ခရီးစဉ်၊ မင်္ဂလာဆောင် သို့မဟုတ် ပါတီအတွက် ဘတ်ဂျက်သတ်မှတ်ပြီး — ချက်ချင်းခြေရာခံရန် အသုံးစရိတ်များကို တဂ်တပ်ပါ။</string>
+<string name="event_empty_heading">ဆောင်ရွက်ဆဲ အစီအစဉ် မရှိပါ</string>
+<string name="event_empty_body">ပွဲ၊ ခရီးစဉ် သို့မဟုတ် အုပ်စုကုန်ကျစရိတ်အတွက် ကန့်သတ်ငွေ သတ်မှတ်ပြီး — အသုံးစရိတ်များ ထည့်၍ အခြေအနေ ကြည့်ပါ။</string>
 <string name="event_create_cta">ပွဲဖန်တီးရန်</string>
 <string name="event_name_label">ပွဲအမည်</string>
 <string name="event_name_placeholder">ဥပမာ Bali ခရီးစဉ်</string>
@@ -57,7 +57,7 @@
     <string name="events_filter_active">လက်ရှိ</string>
     <string name="events_filter_closed">ပိတ်ပြီး</string>
     <string name="events_filter_all">အားလုံး</string>
-    <string name="events_new_event">ပွဲအသစ်</string>
+    <string name="events_new_event">အစီအစဉ်အသစ်</string>
     <string name="event_ring_final">နောက်ဆုံး</string>
     <string name="event_balances_title">လက်ကျန်များ</string>
     <string name="event_share_balances">လက်ကျန်များ မျှဝေရန်</string>
@@ -201,4 +201,5 @@
     <string name="group_split_left">ခွဲဝေရန် ကျန်ငွေ- %1$s</string>
     <string name="group_save_share_journal">ကျွန်ုပ်ဝေစုကို မှတ်တမ်းထဲ သိမ်းရန်</string>
     <string name="group_split_label">ခွဲဝေမှု</string>
+    <string name="plans_empty_cta">အစီအစဉ် ဖန်တီးရန်</string>
 </resources>

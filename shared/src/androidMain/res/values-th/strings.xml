@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_home">หน้าหลัก</string>
-    <string name="nav_budget">งบประมาณ</string>
+    <string name="nav_budget">แผน</string>
     <string name="nav_journal">บันทึก</string>
     <string name="nav_more">เพิ่มเติม</string>
     <string name="nav_add">เพิ่ม</string>

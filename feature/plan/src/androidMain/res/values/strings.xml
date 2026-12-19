@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="event_create_title">New event</string>
+<string name="event_create_title">New plan</string>
 <string name="event_name_hint">Event name</string>
 <string name="event_date_range">Date range</string>
 <string name="event_budget_amount">Budget amount</string>
 <string name="event_save">Save event</string>
 <string name="event_name_required">Event name is required</string>
 <string name="event_detail_title">Event</string>
-<string name="event_empty_title">No events yet</string>
-<string name="event_empty_subtitle">Create a budget for trips, parties, or any occasion.</string>
+<string name="event_empty_title">No plans yet</string>
+<string name="event_empty_subtitle">Set a limit for an event, a trip or a group cost.</string>
 <string name="event_closed_label">Closed</string>
 <string name="event_spent_of">%1$s of %2$s</string>
 <string name="event_linked_transactions">Linked transactions</string>
@@ -33,13 +33,13 @@
 <string name="event_edit_title">Edit event</string>
 <string name="event_delete_warning">This event has %1$d linked expenses. Delete anyway?</string>
 <string name="events_eyebrow">BUDGET TRACKER</string>
-<string name="events_title">Events</string>
+<string name="events_title">Plans</string>
 <string name="event_new">New</string>
-<string name="events_back">Events</string>
+<string name="events_back">Plans</string>
 <string name="events_active_count">%1$d active</string>
 <string name="events_over_budget_count">%1$d over budget</string>
-<string name="event_empty_heading">No active events</string>
-<string name="event_empty_body">Set a budget for a trip, wedding or party — then tag expenses to track it in real time.</string>
+<string name="event_empty_heading">No active plans</string>
+<string name="event_empty_body">Set a limit for an event, a trip or a group cost — then add expenses to see where you stand.</string>
 <string name="event_create_cta">Create event</string>
 <string name="event_name_label">EVENT NAME</string>
 <string name="event_name_placeholder">e.g. Bali Trip</string>
@@ -86,7 +86,7 @@
     <string name="events_filter_active">Active</string>
     <string name="events_filter_closed">Closed</string>
     <string name="events_filter_all">All</string>
-    <string name="events_new_event">New event</string>
+    <string name="events_new_event">New plan</string>
     <string name="event_ring_final">Final</string>
     <string name="event_balances_title">Balances</string>
     <string name="event_share_balances">Share balances</string>
@@ -240,4 +240,5 @@
     <string name="group_split_left">Left to assign: %1$s</string>
     <string name="group_save_share_journal">Save my share to Journal</string>
     <string name="group_split_label">SPLIT</string>
+    <string name="plans_empty_cta">Create a plan</string>
 </resources>

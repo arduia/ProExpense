@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nav_home">မူလစာမျက်နှာ</string>
-    <string name="nav_budget">ဘတ်ဂျက်</string>
+    <string name="nav_budget">အစီအစဉ်</string>
     <string name="nav_journal">မှတ်တမ်း</string>
     <string name="nav_more">နောက်ထပ်</string>
     <string name="nav_add">ထည့်ရန်</string>
