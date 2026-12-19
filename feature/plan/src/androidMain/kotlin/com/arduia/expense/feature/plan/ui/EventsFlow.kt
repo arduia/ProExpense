@@ -52,6 +52,7 @@ fun EventsFlow(
         isTrip: Boolean,
         onCreated: (eventId: String) -> Unit,
     ) -> Unit = { _, _, _, _, _, _ -> },
+    onApplyTemplate: (planId: String, template: String) -> Unit = { _, _ -> },
     onSetTripBudget: (planId: String, budgetRaw: String) -> Unit = { _, _ -> },
     onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
@@ -337,6 +338,7 @@ fun EventsFlow(
                         form = form.copy(name = name, isDuplicateName = isDuplicate(name))
                     },
                     onTypeChange = { form = form.copy(isTrip = it) },
+                    onTemplateChange = { form = form.copy(template = it) },
                     onBudgetChange = { raw ->
                         form = form.copy(budgetRaw = raw, showBudgetError = false)
                     },
@@ -371,6 +373,7 @@ fun EventsFlow(
                                     form.endEpochMillis,
                                     form.isTrip,
                                 ) { newId ->
+                                    form.template?.let { onApplyTemplate(newId, it) }
                                     selectedEventId = newId
                                     showCreate = false
                                 }

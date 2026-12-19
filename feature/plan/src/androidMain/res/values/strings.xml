@@ -215,4 +215,9 @@
     <string name="plans_unarchive">Unarchive</string>
     <string name="plans_filter_empty_active">No plans here yet.</string>
     <string name="plans_filter_empty_closed">No closed plans yet.</string>
+    <string name="event_template_label">TEMPLATE (OPTIONAL)</string>
+    <string name="event_template_wedding">Wedding</string>
+    <string name="event_template_party">Party</string>
+    <string name="event_template_birthday">Birthday</string>
+    <string name="event_template_moving">Moving</string>
 </resources>

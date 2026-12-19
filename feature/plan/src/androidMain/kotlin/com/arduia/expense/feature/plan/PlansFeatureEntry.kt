@@ -18,6 +18,7 @@ import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
+import com.arduia.expense.feature.plan.EventTemplate
 import com.arduia.expense.feature.plan.ui.EventItemUi
 import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
@@ -267,6 +268,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         )
                     if (result is PlanSaveResult.Saved) onCreated(result.id.value)
                 }
+            },
+            onApplyTemplate = { id, key ->
+                val template = EventTemplate.entries.firstOrNull { it.name == key }
+                if (template != null) scope.launch { itemUseCases.applyTemplate(PlanId(id), template) }
             },
             onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis ->
                 scope.launch {

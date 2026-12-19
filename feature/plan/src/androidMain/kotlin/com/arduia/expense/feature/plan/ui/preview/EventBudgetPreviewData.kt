@@ -54,6 +54,7 @@ data class EventCreateFormState(
     val isTrip: Boolean = false,
     val canChooseType: Boolean = false,
     val isGroup: Boolean = false,
+    val template: String? = null,
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
     val budgetDisplay: String get() = "$" + AmountInput.formatDisplay(budgetRaw)

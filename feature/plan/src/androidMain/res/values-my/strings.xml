@@ -177,4 +177,9 @@
     <string name="plans_unarchive">ပြန်ထုတ်ရန်</string>
     <string name="plans_filter_empty_active">ဤနေရာတွင် အစီအစဉ် မရှိသေးပါ။</string>
     <string name="plans_filter_empty_closed">ပိတ်ထားသော အစီအစဉ် မရှိသေးပါ။</string>
+    <string name="event_template_label">ပုံစံ (မဖြစ်မနေ မလို)</string>
+    <string name="event_template_wedding">မင်္ဂလာဆောင်</string>
+    <string name="event_template_party">ပါတီ</string>
+    <string name="event_template_birthday">မွေးနေ့</string>
+    <string name="event_template_moving">အိမ်ပြောင်း</string>
 </resources>

@@ -177,4 +177,9 @@
     <string name="plans_unarchive">เลิกเก็บถาวร</string>
     <string name="plans_filter_empty_active">ยังไม่มีแผนที่นี่</string>
     <string name="plans_filter_empty_closed">ยังไม่มีแผนที่ปิดแล้ว</string>
+    <string name="event_template_label">แม่แบบ (ไม่บังคับ)</string>
+    <string name="event_template_wedding">งานแต่งงาน</string>
+    <string name="event_template_party">งานเลี้ยง</string>
+    <string name="event_template_birthday">วันเกิด</string>
+    <string name="event_template_moving">ย้ายบ้าน</string>
 </resources>

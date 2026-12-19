@@ -59,6 +59,7 @@ fun EventCreateSheetContent(
     modifier: Modifier = Modifier,
     onTypeChange: (isTrip: Boolean) -> Unit = {},
     onPickGroup: (() -> Unit)? = null,
+    onTemplateChange: ((String?) -> Unit)? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val nameFocusRequester = rememberAutoFocusRequester()
@@ -89,6 +90,12 @@ fun EventCreateSheetContent(
             )
             if (form.isDuplicateName) {
                 EventFieldError(message = stringResource(R.string.event_name_duplicate))
+            }
+        }
+
+        if (onTemplateChange != null && !form.isTrip && form.canChooseType) {
+            EventFieldGroup(label = stringResource(R.string.event_template_label)) {
+                TemplateChips(selected = form.template, onSelect = onTemplateChange)
             }
         }
 
@@ -385,5 +392,54 @@ private fun EventCreateErrorsPreview() {
                 )
             }
         }
+    }
+}
+
+private val templateLabels =
+    listOf(
+        "WEDDING" to R.string.event_template_wedding,
+        "PARTY" to R.string.event_template_party,
+        "BIRTHDAY" to R.string.event_template_birthday,
+        "MOVING" to R.string.event_template_moving,
+    )
+
+@Composable
+private fun TemplateChips(
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        templateLabels.forEach { (key, res) ->
+            com.arduia.expense.ui.design.ProFilterChip(
+                label = stringResource(res),
+                active = selected == key,
+                onClick = { onSelect(if (selected == key) null else key) },
+            )
+        }
+    }
+}
+
+@Preview(
+    name = "Event create — template picked",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun EventCreateTemplatePreview() {
+    ProExpenseTheme {
+        EventCreateSheetContent(
+            form = EventCreateFormState(name = "Our wedding", canChooseType = true, template = "WEDDING"),
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickStart = {},
+            onPickEnd = {},
+            onSave = {},
+            onTemplateChange = {},
+        )
     }
 }
