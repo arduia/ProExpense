@@ -47,6 +47,11 @@
         "id": "US-PLN-3",
         "title": "Group costs: fund, split, owe and settle",
         "source": "docs/user_stories/plan/US-PLN-3.md"
+      },
+      {
+        "id": "US-SYNC-4",
+        "title": "Sync covers every kind of data",
+        "source": "docs/user_stories/sync/US-SYNC-4.md"
       }
     ],
     "scenarios": [
