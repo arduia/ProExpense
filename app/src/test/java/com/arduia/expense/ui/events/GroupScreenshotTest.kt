@@ -134,6 +134,26 @@ class GroupScreenshotTest {
         }
 
     @Test
+    fun group_add_expense_custom_split_sheet() =
+        capture {
+            val shares = mapOf("fund" to "0", "me" to "60", "min" to "40", "su" to "30")
+            Sheet {
+                GroupExpenseSheetContent(
+                    people,
+                    "Seafood dinner",
+                    "150",
+                    "fund",
+                    {},
+                    {},
+                    {},
+                    {},
+                    customSplit = true,
+                    shareRaws = shares,
+                )
+            }
+        }
+
+    @Test
     fun group_add_fund_sheet() = capture { Sheet { GroupFundSheetContent(people, "min", "50", {}, {}, {}) } }
 
     @Test

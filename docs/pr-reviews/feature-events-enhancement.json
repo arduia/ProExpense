@@ -76,7 +76,8 @@
     "verifies": "Items validate and open from the list.",
     "tests": [
      "PlanItemsTest.titleAndCostAreValidatedAndCapIs50",
-     "EventItemsInteractionTest.tappingATitleOpensThatItem"
+     "EventItemsInteractionTest.tappingATitleOpensThatItem",
+     "PlanItemsTest.editingItemsNeverEmitsAnEmptyListInBetween"
     ],
     "status": "pass"
    },
@@ -342,7 +343,8 @@
     "verifies": "Trip stays, limit cleared.",
     "tests": [
      "TripBudgetTest.removingBudgetKeepsTheTripAndClearsLimit",
-     "TripSectionInteractionTest.budgetActionOpensTheBudgetSheet"
+     "TripSectionInteractionTest.budgetActionOpensTheBudgetSheet",
+     "TripBudgetTest.budgetChangesNeverEmitAHubWithoutTheTrip"
     ],
     "status": "pass"
    },
@@ -478,7 +480,8 @@
     "tests": [
      "GroupExpensesTest.customSplitMustAddUpToTheTotal",
      "GroupExpensesTest.leftToAssignIsPositiveWhenShort",
-     "GroupCustomSplitTest.saveStaysOffUntilTheSharesAddUp"
+     "GroupCustomSplitTest.saveStaysOffUntilTheSharesAddUp",
+     "GroupScreenshotTest.group_add_expense_custom_split_sheet"
     ],
     "status": "pass"
    },
@@ -959,7 +962,8 @@
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetCard.kt": {},
   "shared/src/androidMain/res/values-my/strings.xml": {},
   "shared/src/androidMain/res/values-th/strings.xml": {},
-  "shared/src/androidMain/res/values/strings.xml": {}
+  "shared/src/androidMain/res/values/strings.xml": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_custom_split_sheet.png": {}
  },
  "screens": {
   "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1288,6 +1292,9 @@
   },
   "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {
    "description": "Bottom tab now reads Plans instead of Events."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_custom_split_sheet.png": {
+   "description": "Add-expense sheet with Custom split: per-person shares, Left to assign and Save held off."
   }
  },
  "impact": [

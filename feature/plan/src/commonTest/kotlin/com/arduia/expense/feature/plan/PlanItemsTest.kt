@@ -11,6 +11,9 @@ import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -147,5 +150,21 @@ class PlanItemsTest {
                     .copy(status = PlanStatus.CLOSED),
             )
             assertIs<ItemSaveResult.NotEditable>(useCases.add(pid, emptyList(), "X", null, ItemPriority.MUST_HAVE))
+        }
+
+    // PC5: the item list never flashes empty while an item is added, ticked or deleted.
+    @Test
+    fun editingItemsNeverEmitsAnEmptyListInBetween() =
+        runTest {
+            val seen = mutableListOf<List<PlanItem>>()
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { repo.observe(pid).toList(seen) }
+            val first = (useCases.add(pid, emptyList(), "Venue", 80_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
+            val second = (useCases.add(pid, listOf(first), "Flowers", null, ItemPriority.NICE_TO_HAVE) as ItemSaveResult.Saved).item
+            useCases.setBought(first, true)
+            useCases.delete(second)
+            job.cancel()
+
+            val afterFirstItem = seen.dropWhile { it.isEmpty() }
+            assertTrue(afterFirstItem.isNotEmpty() && afterFirstItem.none { it.isEmpty() })
         }
 }

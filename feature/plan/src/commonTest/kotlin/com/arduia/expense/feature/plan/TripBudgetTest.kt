@@ -5,11 +5,15 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanType
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // REQ-PLN-2 T1, T5, T8, T9
 class TripBudgetTest {
@@ -86,5 +90,19 @@ class TripBudgetTest {
         runTest {
             repo.upsert(Plan(PlanId("e"), "Party", PlanType.EVENT, CurrencyCode("USD"), 5_000L))
             assertIs<TripBudgetResult.NotEditable>(useCases.setBudget(PlanId("e"), 1_000L, CurrencyCode("USD"), emptyMap()))
+        }
+
+    // PC5: setting and removing a budget never makes the trip vanish from the hub in between.
+    @Test
+    fun budgetChangesNeverEmitAHubWithoutTheTrip() =
+        runTest {
+            val seen = mutableListOf<List<Plan>>()
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { repo.observeAll().toList(seen) }
+            useCases.setBudget(id, 200_000L, CurrencyCode("USD"), emptyMap())
+            useCases.removeBudget(id)
+            job.cancel()
+
+            assertTrue(seen.size >= 3)
+            assertTrue(seen.all { plans -> plans.count { it.id == id } == 1 })
         }
 }
