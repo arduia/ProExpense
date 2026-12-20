@@ -24,7 +24,6 @@ class SqlDelightPeopleRepositoriesTest {
     private fun records(db: com.arduia.expense.storage.db.ProExpenseDatabase) =
         SqlDelightFinanceRecordRepository(
             queries = db.financeRecordQueries,
-            eventQueries = db.eventQueries,
             tombstoneQueries = db.financeRecordTombstoneQueries,
             integrityVerifier =
                 com.arduia.expense.domain
@@ -119,7 +118,6 @@ class PeopleDataRoundTripTest {
         val records =
             SqlDelightFinanceRecordRepository(
                 queries = db.financeRecordQueries,
-                eventQueries = db.eventQueries,
                 tombstoneQueries = db.financeRecordTombstoneQueries,
                 dispatcher = d,
             )
@@ -130,7 +128,6 @@ class PeopleDataRoundTripTest {
         val io =
             SqlDelightImportExportRepository(
                 records,
-                SqlDelightEventRepository(db.eventQueries, d),
                 debts,
                 splits,
                 settlementRepository = settlements,

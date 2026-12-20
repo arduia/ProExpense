@@ -77,4 +77,20 @@ class ArchitectureTest {
                 }
             }
     }
+
+    @Test
+    fun `plan flow packages do not import each other`() {
+        val planUi = "com.arduia.expense.feature.plan.ui."
+        val flows = listOf("events", "trips", "groupcosts")
+        Konsist
+            .scopeFromProject()
+            .files
+            .filter { file -> flows.any { file.packagee?.name == "$planUi$it" } }
+            .assertFalse { file ->
+                val own = file.packagee!!.name.removePrefix(planUi)
+                file.hasImport { import ->
+                    flows.any { other -> other != own && import.name.startsWith("$planUi$other.") }
+                }
+            }
+    }
 }

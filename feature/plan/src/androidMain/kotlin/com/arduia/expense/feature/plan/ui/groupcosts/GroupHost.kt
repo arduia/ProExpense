@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan.ui
+package com.arduia.expense.feature.plan.ui.groupcosts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

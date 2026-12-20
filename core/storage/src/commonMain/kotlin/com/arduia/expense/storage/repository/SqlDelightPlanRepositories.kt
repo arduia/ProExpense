@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import com.arduia.expense.storage.db.Plan as PlanRow
 
-private fun PlanType.code(): Long =
+internal fun PlanType.code(): Long =
     when (this) {
         PlanType.EVENT -> 0L
         PlanType.TRIP -> 1L

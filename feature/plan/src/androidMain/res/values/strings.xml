@@ -241,4 +241,5 @@
     <string name="group_save_share_journal">Save my share to Journal</string>
     <string name="group_split_label">SPLIT</string>
     <string name="plans_empty_cta">Create a plan</string>
+    <string name="trip_currency_label">Trip currency</string>
 </resources>

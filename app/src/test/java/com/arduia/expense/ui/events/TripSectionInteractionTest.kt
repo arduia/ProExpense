@@ -4,8 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.plan.ui.TripSection
-import com.arduia.expense.feature.plan.ui.previewTripUi
+import com.arduia.expense.feature.plan.ui.trips.TripSection
+import com.arduia.expense.feature.plan.ui.trips.previewTripUi
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals

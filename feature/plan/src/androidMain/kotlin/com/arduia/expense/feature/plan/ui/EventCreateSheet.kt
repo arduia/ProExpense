@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +35,7 @@ import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
+import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -49,6 +51,41 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 @Composable
+fun PlanKindChooser(
+    isTrip: Boolean,
+    isGroup: Boolean,
+    onEvent: () -> Unit,
+    onTrip: () -> Unit,
+    onGroup: (() -> Unit)?,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+            ProButton(
+                text = stringResource(R.string.plan_type_event),
+                onClick = onEvent,
+                variant = if (!isTrip && !isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
+            ProButton(
+                text = stringResource(R.string.plan_type_trip),
+                onClick = onTrip,
+                variant = if (isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
+            if (onGroup != null) {
+                ProButton(
+                    text = stringResource(R.string.plan_type_group),
+                    onClick = onGroup,
+                    variant = if (isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                    size = ProButtonSize.Md,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun EventCreateSheetContent(
     form: EventCreateFormState,
     onNameChange: (String) -> Unit,
@@ -60,6 +97,7 @@ fun EventCreateSheetContent(
     onTypeChange: (isTrip: Boolean) -> Unit = {},
     onPickGroup: (() -> Unit)? = null,
     onTemplateChange: ((String?) -> Unit)? = null,
+    onCurrencyChange: (String) -> Unit = {},
 ) {
     val dimens = ProExpenseTheme.dimensions
     val nameFocusRequester = rememberAutoFocusRequester()
@@ -115,11 +153,19 @@ fun EventCreateSheetContent(
             }
         }
 
+        if (form.isTrip && form.currencyChoices.size > 1) {
+            EventFieldGroup(label = stringResource(R.string.trip_currency_label)) {
+                CurrencyChips(form.currencyChoices, form.currencyCode, onCurrencyChange)
+            }
+        }
+
         EventFieldGroup(
             label =
                 stringResource(if (form.isTrip) R.string.trip_budget_optional else R.string.event_total_budget_label),
         ) {
             EventBudgetField(
+                symbol = CurrencyCatalog.symbolFor(form.currencyCode),
+                code = form.currencyCode,
                 rawValue = form.budgetRaw,
                 isError = form.showBudgetError && !AmountInput.canProceed(form.budgetRaw),
                 onValueChange = onBudgetChange,
@@ -263,6 +309,8 @@ internal fun EventBudgetField(
     rawValue: String,
     isError: Boolean,
     onValueChange: (String) -> Unit,
+    symbol: String = "$",
+    code: String = "USD",
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -283,14 +331,14 @@ internal fun EventBudgetField(
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        visualTransformation = CurrencyVisualTransformation,
+        visualTransformation = remember(symbol) { CurrencyVisualTransformation(symbol) },
         singleLine = true,
         decorationBox = { inner ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (rawValue.isEmpty()) {
                         Text(
-                            text = "$0",
+                            text = symbol + "0",
                             style = typography.detailsAmount,
                             color = colors.muted,
                         )
@@ -298,7 +346,7 @@ internal fun EventBudgetField(
                     inner()
                 }
                 Text(
-                    text = stringResource(R.string.event_currency_usd),
+                    text = code,
                     style = typography.caption,
                     color = colors.onSurfaceMuted,
                 )
@@ -308,16 +356,18 @@ internal fun EventBudgetField(
 }
 
 /** Renders raw budget digits as a grouped "$" amount; cursor is kept at the field end. */
-private object CurrencyVisualTransformation : VisualTransformation {
+private class CurrencyVisualTransformation(
+    private val symbol: String,
+) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val digits = text.text
         val grouped = if (digits.isEmpty()) "" else AmountInput.formatDisplay(digits)
-        val display = "$$grouped"
+        val display = symbol + grouped
         val mapping =
             object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = if (offset <= 0) 1 else display.length
+                override fun originalToTransformed(offset: Int): Int = if (offset <= 0) symbol.length else display.length
 
-                override fun transformedToOriginal(offset: Int): Int = if (offset <= 1) 0 else digits.length
+                override fun transformedToOriginal(offset: Int): Int = if (offset <= symbol.length) 0 else digits.length
             }
         return TransformedText(AnnotatedString(display), mapping)
     }
@@ -402,6 +452,24 @@ private val templateLabels =
         "BIRTHDAY" to R.string.event_template_birthday,
         "MOVING" to R.string.event_template_moving,
     )
+
+@Composable
+private fun CurrencyChips(
+    choices: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        choices.forEach { code ->
+            com.arduia.expense.ui.design
+                .ProFilterChip(label = code, active = selected == code, onClick = { onSelect(code) })
+        }
+    }
+}
 
 @Composable
 private fun TemplateChips(

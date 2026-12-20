@@ -12,18 +12,15 @@ import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordIntegrityVerifier
-import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
-import com.arduia.expense.storage.db.EventQueries
 import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
 import com.arduia.expense.storage.db.RepeatRuleQueries
 import com.arduia.expense.storage.mapping.tagId
 import com.arduia.expense.storage.mapping.tagType
 import com.arduia.expense.storage.mapping.toDomain
-import com.arduia.expense.storage.mapping.toRecordLink
 import com.arduia.expense.storage.sync.yearMonthOf
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +30,6 @@ import kotlinx.coroutines.withContext
 
 class SqlDelightFinanceRecordRepository(
     private val queries: FinanceRecordQueries,
-    private val eventQueries: EventQueries,
     private val tombstoneQueries: FinanceRecordTombstoneQueries,
     private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
@@ -54,8 +50,6 @@ class SqlDelightFinanceRecordRepository(
             catchingResult {
                 // Always (re)stamp so the persisted checksum matches the persisted content.
                 val checksum = integrityVerifier.checksumFor(record)
-                val previousRow = queries.selectRecordById(record.id.value).executeAsOneOrNull()
-                val previousLink = previousRow?.let { toRecordLink(it.tag_type, it.tag_id) }
                 val sameCurrency = record.money.currency == record.homeCurrencyMoney.currency
                 queries.transaction {
                     queries.insertRecord(
@@ -75,11 +69,6 @@ class SqlDelightFinanceRecordRepository(
                         home_currency_code = if (sameCurrency) null else record.homeCurrencyMoney.currency.code,
                         wallet_id = record.walletId?.value?.toLong(),
                     )
-                    // The link may have moved from one event to another — recompute both caches from
-                    // the source of truth rather than incrementing/decrementing, so a partial failure
-                    // can never leave a cache drifted.
-                    recomputeEventCacheIfLinked(previousLink)
-                    recomputeEventCacheIfLinked(record.link)
                 }
                 Unit
             }
@@ -89,10 +78,8 @@ class SqlDelightFinanceRecordRepository(
         withContext(dispatcher) {
             catchingResult {
                 val row = queries.selectRecordById(id.value).executeAsOneOrNull()
-                val link = row?.let { toRecordLink(it.tag_type, it.tag_id) }
                 queries.transaction {
                     queries.deleteRecord(id.value)
-                    recomputeEventCacheIfLinked(link)
                     // REQ-PRD-1 D9: a repeat set on this entry stops with it, from every delete path.
                     repeatRuleQueries?.stopForRecord(currentEpochMillis(), id.value)
                     // Tombstone instead of a silent hard delete only, so a later Drive pull never
@@ -108,12 +95,6 @@ class SqlDelightFinanceRecordRepository(
                 Unit
             }
         }
-
-    private fun recomputeEventCacheIfLinked(link: RecordLink?) {
-        if (link !is RecordLink.ToEvent) return
-        val total = queries.sumAmountByEventLink(link.eventId.value).executeAsOne()
-        eventQueries.updateEventCache(total, currentEpochMillis(), link.eventId.value)
-    }
 
     override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> =
         withContext(dispatcher) {

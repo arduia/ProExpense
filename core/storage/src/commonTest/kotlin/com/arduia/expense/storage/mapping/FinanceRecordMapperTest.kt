@@ -1,7 +1,7 @@
 package com.arduia.expense.storage.mapping
 
 import com.arduia.expense.domain.DebtId
-import com.arduia.expense.domain.EventId
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SharedCostId
@@ -120,7 +120,7 @@ class FinanceRecordMapperTest {
         val links =
             listOf(
                 RecordLink.None,
-                RecordLink.ToEvent(EventId("evt-1")),
+                RecordLink.ToPlan(PlanId("plan-1")),
                 RecordLink.ToDebt(DebtId("debt-1")),
                 RecordLink.ToSharedCost(SharedCostId("sc-1")),
             )
@@ -148,7 +148,7 @@ class FinanceRecordMapperTest {
     fun toRecordLink_missingTagId_fails() {
         val error =
             assertFailsWith<IllegalArgumentException> {
-                toRecordLink("EVENT", null)
+                toRecordLink("PLAN", null)
             }
         assertTrue(error.message!!.contains("tag_id"))
     }

@@ -8,8 +8,6 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.DebtId
-import com.arduia.expense.domain.Event
-import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
@@ -25,11 +23,9 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
     val financeRecordRepository =
         SqlDelightFinanceRecordRepository(
             queries = database.financeRecordQueries,
-            eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )
-    val eventRepository = SqlDelightEventRepository(database.eventQueries, Dispatchers.Unconfined)
     val debtRepository =
         SqlDelightDebtRepository(
             queries = database.debtQueries,
@@ -44,7 +40,6 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
         )
     return SqlDelightImportExportRepository(
         financeRecordRepository = financeRecordRepository,
-        eventRepository = eventRepository,
         debtRepository = debtRepository,
         sharedCostRepository = sharedCostRepository,
         dispatcher = Dispatchers.Unconfined,
@@ -63,7 +58,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -76,16 +70,6 @@ class SqlDelightImportExportRepositoryTest {
                     type = RecordType.EXPENSE,
                     note = "Lunch",
                     recordedAtEpochMillis = 1000,
-                ),
-            )
-            val eventRepository = SqlDelightEventRepository(database.eventQueries, Dispatchers.Unconfined)
-            eventRepository.upsert(
-                Event(
-                    id = EventId("e1"),
-                    name = "Trip",
-                    startEpochMillis = 1000,
-                    endEpochMillis = 2000,
-                    budget = Money(Amount(500_00), home),
                 ),
             )
             val debtRepository =
@@ -109,7 +93,7 @@ class SqlDelightImportExportRepositoryTest {
             assertTrue(result is Result.Success)
             val files = result.data
             assertEquals(
-                setOf("expenses.csv", "events.csv", "debts.csv", "shared_costs.csv"),
+                setOf("expenses.csv", "debts.csv", "shared_costs.csv"),
                 files.keys
                     .filterNot {
                         it ==
@@ -118,7 +102,6 @@ class SqlDelightImportExportRepositoryTest {
                     }.toSet(),
             )
             assertTrue(files.getValue("expenses.csv").contains("\"r1\""))
-            assertTrue(files.getValue("events.csv").contains("\"e1\""))
             assertTrue(files.getValue("debts.csv").contains("\"d1\""))
             assertTrue(
                 files
@@ -137,7 +120,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -198,7 +180,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -236,7 +217,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -261,7 +241,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -287,7 +266,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -331,7 +309,6 @@ class SqlDelightImportExportRepositoryTest {
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )

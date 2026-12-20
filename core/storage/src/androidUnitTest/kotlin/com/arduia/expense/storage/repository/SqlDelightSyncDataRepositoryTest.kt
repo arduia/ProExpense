@@ -29,7 +29,6 @@ private class Phone {
     val records =
         SqlDelightFinanceRecordRepository(
             queries = db.financeRecordQueries,
-            eventQueries = db.eventQueries,
             tombstoneQueries = db.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )

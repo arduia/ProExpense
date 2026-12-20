@@ -202,4 +202,5 @@
     <string name="group_save_share_journal">บันทึกส่วนของฉันลงสมุดบัญชี</string>
     <string name="group_split_label">การแบ่ง</string>
     <string name="plans_empty_cta">สร้างแผน</string>
+    <string name="trip_currency_label">สกุลเงินของทริป</string>
 </resources>

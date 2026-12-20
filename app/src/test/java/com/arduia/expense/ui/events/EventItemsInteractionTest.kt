@@ -4,9 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.plan.ui.EventItemUi
-import com.arduia.expense.feature.plan.ui.EventItemsSection
-import com.arduia.expense.feature.plan.ui.previewEventItems
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.EventItemsSection
+import com.arduia.expense.feature.plan.ui.events.previewEventItems
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals

@@ -14,9 +14,8 @@ import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
-import com.arduia.expense.feature.plan.ui.EventItemFormState
-import com.arduia.expense.feature.plan.ui.EventItemSheetContent
-import com.arduia.expense.feature.plan.ui.TripBudgetSheetContent
+import com.arduia.expense.feature.plan.ui.events.EventItemFormState
+import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
@@ -28,6 +27,7 @@ import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.plan.ui.preview.previewTripDetailNoBudget
 import com.arduia.expense.feature.plan.ui.preview.previewTripDetailOverPace
+import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab

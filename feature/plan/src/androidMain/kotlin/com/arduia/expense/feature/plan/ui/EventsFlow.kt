@@ -14,9 +14,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.events.EventItemFormState
+import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.FUND_PAYER_KEY
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateForm
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailScreen
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
+import com.arduia.expense.feature.plan.ui.groupcosts.rememberGroupSheetState
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
+import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.ui.design.DateRangePickerScreen
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.EventBudgetSummaryState
@@ -50,8 +60,10 @@ fun EventsFlow(
         startEpochMillis: Long,
         endEpochMillis: Long,
         isTrip: Boolean,
+        currencyCode: String,
         onCreated: (eventId: String) -> Unit,
-    ) -> Unit = { _, _, _, _, _, _ -> },
+    ) -> Unit = { _, _, _, _, _, _, _ -> },
+    currencyChoices: List<String> = emptyList(),
     onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
     onApplyTemplate: (planId: String, template: String) -> Unit = { _, _ -> },
     onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
@@ -130,7 +142,12 @@ fun EventsFlow(
                 EventBudgetListScreen(
                     events = events,
                     onCreateEvent = {
-                        form = EventCreateFormState(canChooseType = true)
+                        form =
+                            EventCreateFormState(
+                                canChooseType = true,
+                                currencyCode = currencyChoices.firstOrNull() ?: "USD",
+                                currencyChoices = currencyChoices,
+                            )
                         showCreate = true
                     },
                     onEventClick = { selectedEventId = it },
@@ -217,6 +234,7 @@ fun EventsFlow(
                     preview = trip?.budgetPreview,
                     hasBudget = trip?.hasBudget == true,
                     onBudgetChange = { tripBudgetRaw = it },
+                    currencyCode = trip?.currencyCode ?: "USD",
                     categories = trip?.categoryFields.orEmpty().map { it.copy(raw = tripCategoryRaw[it.id].orEmpty()) },
                     onCategoryChange = { id, raw -> tripCategoryRaw = tripCategoryRaw + (id to raw) },
                     onSave = {
@@ -359,6 +377,7 @@ fun EventsFlow(
                     },
                     onTypeChange = { form = form.copy(isTrip = it) },
                     onTemplateChange = { form = form.copy(template = it) },
+                    onCurrencyChange = { form = form.copy(currencyCode = it) },
                     onBudgetChange = { raw ->
                         form = form.copy(budgetRaw = raw, showBudgetError = false)
                     },
@@ -392,6 +411,7 @@ fun EventsFlow(
                                     form.startEpochMillis,
                                     form.endEpochMillis,
                                     form.isTrip,
+                                    form.currencyCode,
                                 ) { newId ->
                                     form.template?.let { onApplyTemplate(newId, it) }
                                     selectedEventId = newId

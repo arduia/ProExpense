@@ -1,7 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>MaxLineLength:EventRepository.kt$EventRepository$/** Reads the cached running total of records linked to this event via [com.arduia.expense.domain.RecordLink.ToEvent]. */</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

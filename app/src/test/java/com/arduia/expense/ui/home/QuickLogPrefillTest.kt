@@ -3,9 +3,9 @@ package com.arduia.expense.ui.home
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
@@ -31,7 +31,7 @@ class QuickLogPrefillTest {
             type = RecordType.EXPENSE,
             note = "Flat white",
             recordedAtEpochMillis = now - 86_400_000L,
-            link = RecordLink.ToEvent(EventId("trip")),
+            link = RecordLink.ToPlan(PlanId("trip")),
         )
 
     private fun rule(currency: String) =

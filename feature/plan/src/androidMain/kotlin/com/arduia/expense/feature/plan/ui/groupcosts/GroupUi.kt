@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan.ui
+package com.arduia.expense.feature.plan.ui.groupcosts
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.EventDetailHeader
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.ui.design.EventBudgetSummaryCard
 import com.arduia.expense.ui.design.EventBudgetSummaryState

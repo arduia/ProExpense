@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan.ui
+package com.arduia.expense.feature.plan.ui.trips
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.EventBudgetField
+import com.arduia.expense.feature.plan.ui.EventFieldGroup
+import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -57,6 +60,7 @@ data class TripUi(
     val planned: List<PlannedRowUi> = emptyList(),
     val notPlannedLabel: String? = null,
     val categoryFields: List<CategoryPlanFieldUi> = emptyList(),
+    val currencyCode: String = "USD",
 )
 
 data class PlannedRowUi(
@@ -215,7 +219,9 @@ fun TripBudgetSheetContent(
     modifier: Modifier = Modifier,
     categories: List<CategoryPlanFieldUi> = emptyList(),
     onCategoryChange: (id: String, raw: String) -> Unit = { _, _ -> },
+    currencyCode: String = "USD",
 ) {
+    val symbol = CurrencyCatalog.symbolFor(currencyCode)
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
@@ -225,7 +231,7 @@ fun TripBudgetSheetContent(
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
         EventFieldGroup(label = stringResource(R.string.event_total_budget_label)) {
-            EventBudgetField(rawValue = budgetRaw, isError = false, onValueChange = onBudgetChange)
+            EventBudgetField(rawValue = budgetRaw, isError = false, onValueChange = onBudgetChange, symbol = symbol, code = currencyCode)
             preview?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
         }
         if (categories.isNotEmpty()) {
@@ -243,6 +249,8 @@ fun TripBudgetSheetContent(
                                 rawValue = field.raw,
                                 isError = false,
                                 onValueChange = { onCategoryChange(field.id, it) },
+                                symbol = symbol,
+                                code = currencyCode,
                             )
                         }
                     }

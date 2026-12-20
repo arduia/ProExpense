@@ -29,6 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.EventItemsSection
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
@@ -37,6 +39,7 @@ import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailNoLinked
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
+import com.arduia.expense.feature.plan.ui.trips.TripSection
 import com.arduia.expense.ui.design.EventBudgetSummaryCard
 import com.arduia.expense.ui.design.LogCategoryBadge
 import com.arduia.expense.ui.design.ProFlatHeader

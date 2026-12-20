@@ -6,8 +6,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.plan.ui.EventItemFormState
-import com.arduia.expense.feature.plan.ui.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.EventItemFormState
+import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme

@@ -21,20 +21,21 @@ import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.EventTemplate
-import com.arduia.expense.feature.plan.ui.CategoryPlanFieldUi
-import com.arduia.expense.feature.plan.ui.EventItemUi
-import com.arduia.expense.feature.plan.ui.EventItemsUi
 import com.arduia.expense.feature.plan.ui.EventsFlow
-import com.arduia.expense.feature.plan.ui.GroupActions
-import com.arduia.expense.feature.plan.ui.GroupFriendOption
-import com.arduia.expense.feature.plan.ui.PlannedRowUi
-import com.arduia.expense.feature.plan.ui.TripDayUi
-import com.arduia.expense.feature.plan.ui.TripUi
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.EventItemsUi
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
 import com.arduia.expense.feature.plan.ui.preview.PlanRecapUi
+import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
+import com.arduia.expense.feature.plan.ui.trips.PlannedRowUi
+import com.arduia.expense.feature.plan.ui.trips.TripDayUi
+import com.arduia.expense.feature.plan.ui.trips.TripUi
+import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.EventBudgetSummaryState
@@ -168,8 +169,11 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             }
         // The legacy list screen shows Active then Closed (PC5 order); archived plans stay reachable by id.
         val visible = filterAndSort(summaries, PlanHubFilter.ALL)
-        val cards = visible.map { it.toCardState(homeCurrencySymbol, labels, noLimit) }
-        val archivedCards = archivedPlans(summaries).map { it.toCardState(homeCurrencySymbol, labels, noLimit) }
+        val cards = visible.map { it.toCardState(CurrencyCatalog.symbolFor(it.plan.currency.code), labels, noLimit) }
+        val archivedCards =
+            archivedPlans(
+                summaries,
+            ).map { it.toCardState(CurrencyCatalog.symbolFor(it.plan.currency.code), labels, noLimit) }
         val details =
             summaries.associate { s ->
                 s.plan.id.value to
@@ -177,7 +181,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         .toDetailState(
                             linked = linkedByPlan[s.plan.id.value].orEmpty(),
                             categoryNames = categoryNames,
-                            currencySymbol = homeCurrencySymbol,
+                            currencySymbol = CurrencyCatalog.symbolFor(s.plan.currency.code),
                             labels = labels,
                             noLimit = noLimit,
                         ).copy(
@@ -188,7 +192,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                     buildTripUi(
                                         s.plan,
                                         own,
-                                        homeCurrencySymbol,
+                                        CurrencyCatalog.symbolFor(s.plan.currency.code),
                                         tripLabels,
                                         tripPlans[s.plan.id.value].orEmpty(),
                                         categoryNames,
@@ -202,14 +206,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                     null
                                 } else {
                                     snapshots[s.plan.id]?.let {
-                                        buildGroupUi(s.plan, it, friendNames, homeCurrencySymbol, groupLabels)
+                                        buildGroupUi(s.plan, it, friendNames, CurrencyCatalog.symbolFor(s.plan.currency.code), groupLabels)
                                     }
                                         ?: loadingGroupUi
                                 },
                             items =
                                 if (s.plan.type == PlanType.EVENT) {
                                     val own = allItems.filter { it.planId == s.plan.id }
-                                    buildItemsUi(own, s.plan.limitCents, homeCurrencySymbol, itemLabels)
+                                    buildItemsUi(own, s.plan.limitCents, CurrencyCatalog.symbolFor(s.plan.currency.code), itemLabels)
                                 } else {
                                     null
                                 },
@@ -311,6 +315,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             )
         val editForms = plans.associate { it.id.value to it.toEditForm() }
 
+        val currencyChoices =
+            remember(homeCurrency) {
+                (listOf(homeCurrency.code) + listOf("USD", "EUR", "GBP", "THB", "JPY", "SGD", "AUD")).distinct()
+            }
         EventsFlow(
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
@@ -321,7 +329,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onUnarchiveEvent = { id -> scope.launch { useCases.unarchive(PlanId(id)) } },
             onShareBalances = onShareBalances,
             eventEditForms = editForms,
-            onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, onCreated ->
+            currencyChoices = currencyChoices,
+            onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, currencyCode, onCreated ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
@@ -331,7 +340,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         useCases.create(
                             if (isTrip) PlanType.TRIP else PlanType.EVENT,
                             name,
-                            homeCurrency,
+                            if (isTrip) CurrencyCode(currencyCode) else homeCurrency,
                             cents,
                             startMillis.toIsoDate(),
                             endMillis.toIsoDate(),
@@ -631,6 +640,7 @@ internal fun buildTripUi(
             plan.limitCents?.let { limit -> o.dayCount?.let { labels.preview(money(limit / it), it) } },
         planned = plannedRows(linked, categoryPlans, categoryNames, ::money),
         notPlannedLabel = notPlannedLabel(linked, categoryPlans, ::money),
+        currencyCode = plan.currency.code,
         categoryFields =
             categoryNames.entries.sortedBy { it.value }.map { (id, name) ->
                 CategoryPlanFieldUi(id, name, categoryPlans[id]?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty())

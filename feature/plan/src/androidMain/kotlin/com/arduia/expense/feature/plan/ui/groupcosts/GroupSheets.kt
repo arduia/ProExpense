@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan.ui
+package com.arduia.expense.feature.plan.ui.groupcosts
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -28,6 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.customSplitLeftCents
+import com.arduia.expense.feature.plan.ui.EventBudgetField
+import com.arduia.expense.feature.plan.ui.EventFieldError
+import com.arduia.expense.feature.plan.ui.EventFieldGroup
+import com.arduia.expense.feature.plan.ui.PlanKindChooser
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
@@ -59,41 +63,6 @@ data class GroupCreateForm(
     val canSave: Boolean get() = name.isNotBlank() && chosen.isNotEmpty()
     val fundTotalCents: Long
         get() = fundRaws.values.sumOf { rawCents(it) ?: 0L }
-}
-
-@Composable
-fun PlanKindChooser(
-    isTrip: Boolean,
-    isGroup: Boolean,
-    onEvent: () -> Unit,
-    onTrip: () -> Unit,
-    onGroup: (() -> Unit)?,
-) {
-    val dimens = ProExpenseTheme.dimensions
-    EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-            ProButton(
-                text = stringResource(R.string.plan_type_event),
-                onClick = onEvent,
-                variant = if (!isTrip && !isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                size = ProButtonSize.Md,
-            )
-            ProButton(
-                text = stringResource(R.string.plan_type_trip),
-                onClick = onTrip,
-                variant = if (isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                size = ProButtonSize.Md,
-            )
-            if (onGroup != null) {
-                ProButton(
-                    text = stringResource(R.string.plan_type_group),
-                    onClick = onGroup,
-                    variant = if (isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                    size = ProButtonSize.Md,
-                )
-            }
-        }
-    }
 }
 
 @Composable

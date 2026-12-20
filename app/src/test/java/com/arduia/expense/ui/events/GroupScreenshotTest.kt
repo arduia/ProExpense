@@ -9,19 +9,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import com.arduia.expense.feature.plan.ui.GroupCreateForm
-import com.arduia.expense.feature.plan.ui.GroupCreateSheetContent
-import com.arduia.expense.feature.plan.ui.GroupDetailScreen
-import com.arduia.expense.feature.plan.ui.GroupEditSheetContent
-import com.arduia.expense.feature.plan.ui.GroupExpenseSheetContent
-import com.arduia.expense.feature.plan.ui.GroupFriendOption
-import com.arduia.expense.feature.plan.ui.GroupFundSheetContent
-import com.arduia.expense.feature.plan.ui.GroupFundUi
-import com.arduia.expense.feature.plan.ui.GroupPersonUi
-import com.arduia.expense.feature.plan.ui.GroupSettleSheetContent
 import com.arduia.expense.feature.plan.ui.PlanKindChooser
-import com.arduia.expense.feature.plan.ui.previewGroupDetail
-import com.arduia.expense.feature.plan.ui.previewGroupDetailState
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateForm
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailScreen
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailUi
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupEditSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundUi
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupSettleSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetail
+import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.theme.ProArtboard
@@ -71,7 +72,7 @@ class GroupScreenshotTest {
     }
 
     @Composable
-    private fun Detail(group: com.arduia.expense.feature.plan.ui.GroupDetailUi = previewGroupDetail) {
+    private fun Detail(group: com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailUi = previewGroupDetail) {
         GroupDetailScreen(previewGroupDetailState, group, {}, {}, {}, {}, {})
     }
 

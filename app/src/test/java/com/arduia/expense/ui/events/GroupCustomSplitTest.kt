@@ -5,8 +5,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.arduia.expense.feature.plan.ui.GroupExpenseSheetContent
-import com.arduia.expense.feature.plan.ui.GroupPersonUi
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme

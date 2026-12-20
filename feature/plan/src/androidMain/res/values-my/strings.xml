@@ -202,4 +202,5 @@
     <string name="group_save_share_journal">ကျွန်ုပ်ဝေစုကို မှတ်တမ်းထဲ သိမ်းရန်</string>
     <string name="group_split_label">ခွဲဝေမှု</string>
     <string name="plans_empty_cta">အစီအစဉ် ဖန်တီးရန်</string>
+    <string name="trip_currency_label">ခရီးစဉ်၏ ငွေကြေး</string>
 </resources>

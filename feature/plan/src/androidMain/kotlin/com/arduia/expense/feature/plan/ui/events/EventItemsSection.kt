@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan.ui
+package com.arduia.expense.feature.plan.ui.events
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -29,6 +29,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.EventBudgetField
+import com.arduia.expense.feature.plan.ui.EventFieldError
+import com.arduia.expense.feature.plan.ui.EventFieldGroup
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant

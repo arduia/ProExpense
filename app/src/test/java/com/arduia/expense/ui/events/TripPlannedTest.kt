@@ -4,11 +4,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.arduia.expense.feature.plan.ui.CategoryPlanFieldUi
-import com.arduia.expense.feature.plan.ui.PlannedRowUi
-import com.arduia.expense.feature.plan.ui.TripBudgetSheetContent
-import com.arduia.expense.feature.plan.ui.TripSection
-import com.arduia.expense.feature.plan.ui.TripUi
+import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
+import com.arduia.expense.feature.plan.ui.trips.PlannedRowUi
+import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
+import com.arduia.expense.feature.plan.ui.trips.TripSection
+import com.arduia.expense.feature.plan.ui.trips.TripUi
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
