@@ -9,12 +9,12 @@ S1–S10 of REQ-PLN-4. No new module and no new dependency; the schema gains one
 | Req | Solution |
 |-----|----------|
 | S1, S2 | New route `PlanSetupScreen` in `ui/` replaces `EventCreateSheet` (kept `EventCreateFormState`, extended with `dates`, `friends`, `fund`, `budget`). One ViewModel-free hoisted state in `EventsFlow`, saved with `rememberSaveable` so rotation keeps it. A `dirty` check drives the discard dialog on both the arrow and system back. Edit plan reuses the screen (`mode = Edit`). |
-| S3 | `CurrencyPickerScreen` (searchable list from `CurrencyCatalog`, recents from the plans' currencies and the last used) in `shared/ui/design` so other features can reuse it; replaces the chip row. |
-| S4 | The existing `DateRangePickerScreen` (`shared/ui/design`) is reused; presets stay chips. |
+| S3 | A plan-side screen composing `SearchField` + `CurrencyPickerContent` (the More › Currency form) over `CurrencyCatalog`, recents from the plans' currencies; replaces the chip row. |
+| S4 | The existing `DateRangePickerScreen` (`shared/ui/design`) is reused behind the existing date pills; presets dropped. |
 | S5 | Group budget = existing `plan.limit_cents` (PC1); `Plan.limitCents` for groups now means the group's **total budget** against the group's whole Spent. "My share" is removed: `sumSpent` for groups counts every linked record in full. Fund stays in `plan_fund_entry`. |
 | S6 | String keys renamed (`group_new_name` → `group_new_friend`, en/th/my). |
 | S7 | `FriendPickerScreen`: `LazyColumn` over `FriendRepository.observeAll()`, query held in state, selection kept in a `Set<String>` independent of the query, index header only when > 30 rows, cap of 9 enforced in the pure `FriendSelection` class (commonMain, tested). |
-| S8 | Group expense = the standard quick-log entry opened with `RecordLink.ToPlan(planId)` preselected (same path as "record from item", new callback `onRecordForPlan(planId)` in `PlansFeatureEntry` → `ExpenseApp`). "Pay from fund" is one chip in the plan link section of the entry, stored in the new `plan_fund_payment(record_id, plan_id)` table. |
+| S8 | Group expense = the standard quick-log entry opened with `RecordLink.ToPlan(planId)` preselected (same path as "record from item": `PlanItemRecordRequest` with `knownRecordIds`, new callback `onRecordForPlan(planId)` in `PlansFeatureEntry` → `ExpenseApp`). The entry is unchanged; when the new record appears and the group has fund money left, the plan side stores it in `plan_fund_payment(record_id, plan_id)` and shows the toast "Paid from the fund · Change". |
 | S9 | `GroupDetailScreen` drops the owes and settled sections; `GroupBalances`, `GroupExpenses` split code and `GroupSheets` split UI are deleted; `plan_pair_settlement` table and the shared-cost use by groups are removed (never released, no migration). |
 | S10 | Pre-launch rule (TD-PLN-1): schema edited in place, no data migration needed; the S10 mapping applies only to preview data. |
 
@@ -22,7 +22,7 @@ S1–S10 of REQ-PLN-4. No new module and no new dependency; the schema gains one
 | Challenge | A (recommended) | B | Why |
 |-----------|-----------------|---|-----|
 | Setup screen state | Hoisted state in the flow + `rememberSaveable` | New ViewModel per screen | The flow already hoists create state; a VM adds a module-wide pattern change for one form |
-| Group expense entry | Reuse quick-log with a `ToPlan` preselection | A second, group-only entry | The user asked for "the same as the original entry"; one entry means one place to fix |
+| Group expense entry | Reuse quick-log with a `ToPlan` preselection, entry unchanged | A second, group-only entry, or a fund chip inside the entry | The user asked for "the same as the original entry"; one entry means one place to fix, and `feature:logging` learns nothing about plans |
 | Fund payment marker | New table `plan_fund_payment` | A flag column on `finance_record` | The record table is shared by every feature and sync format; a plan-owned table keeps `core:domain` free of plan concepts |
 | Friends list scale | `LazyColumn` + in-memory filter | Paged DB query | Friends are a local list of at most thousands; in-memory filter keeps search instant and selection simple |
 
@@ -85,13 +85,20 @@ New plan opens full screen from the type chooser; Create is enabled when the nam
 Hub → (type chooser) → Setup → Currency / Friends / Date range → back to Setup → Create → plan detail (Setup removed from the stack). Detail → Add expense (quick-log route, `ShellRoute.QuickLog`) → back to Detail. System back = arrow everywhere; Setup asks to discard when dirty. Back from the picker never discards the form. PIN lock draws above all of them (existing shell rule).
 
 ## Shared components
+Stage 3 feedback: every new screen is composed from what exists (prototype rendered from the real components).
+
 | Role | Decision |
 |------|----------|
-| Header with back and trailing Create | reuse `ProScreenHeader` / existing trailing action component |
-| Currency list row | extract-to-`ui/design` (`CurrencyPickerScreen`) |
-| Search field | reuse the design-system search field used in Journal |
-| Checklist row (friend) | new `ProCheckRow` in `ui/design` (second use: Shared Costs people) |
-| Discard dialog | reuse the existing confirm dialog |
+| Screen header | reuse `ProFlatHeader` (eyebrow + title + back), as More › Currency and the plan details |
+| Setup fields | reuse the create sheet's `EventFieldGroup`, name field, date pills, `EventBudgetField`, `TemplateChips`, fund rows (made `internal`, moved from the sheet into the screen) |
+| Bottom action | reuse `ProButton` Primary Lg pinned at the bottom, as every full screen |
+| Picker field row (trip currency, choose friends) | new `PlanPickerField` in `feature:plan`: the name field's border, shape and padding + `ProAvatar` + chevron |
+| Currency screen | reuse `SearchField` + `CurrencyPickerContent` (the More › Currency form) |
+| Friend cards | extract `ProSelectableCard` to `ui/design` from `CurrencyPickerContent`'s row (tint + border + check) and use it in both pickers |
+| Date range | reuse `DateRangePickerScreen` |
+| Discard | reuse `ProAlertDialog` (Danger confirm) |
+| Group detail | reuse the Event/Trip detail column: `EventDetailHeader`, `EventBudgetSummaryCard`, the group fund card, `ProSectionHeader` + `ProTextAction` "+ Add expense", `EventLinkedExpenseCard` |
+| Expense entry | reuse `AddExpenseDetailsScreen` unchanged; the fund mark is set by the plan side (toast "Paid from the fund · Change") |
 
 ## Engineering report
 Challenges: keeping form state across pickers and rotation; scaling the friend list; preselecting a plan in the shared quick-log entry without making `feature:logging` depend on `feature:plan` (the existing `onRecordItem` callback route in `ExpenseApp` already composes them at the app layer — reused); keeping sync consistent with the new/removed tables.
@@ -102,10 +109,10 @@ Challenges: keeping form state across pickers and rotation; scaling the friend l
 - `limit_cents` reused for the group budget: no column change, but its meaning depends on type (documented in `Plan.kt` KDoc).
 
 ## Impact analysis
-Callers searched: `EventCreateSheet`/`EventCreateFormState` (EventsFlow, previews, `EventBudgetScreenshotTest`, `TripCurrencyPickerTest`), `GroupBalances` and settle code (`GroupDetailScreen`, `GroupHost`, `PlanRecap`, hub card, `SqlDelightPlanRepositories`, sync bundle, import/export, clear data, tests), `shared_cost.paid_from_fund` (Shared Costs untouched). Affected outside the module: `ExpenseApp` (new callback), `feature:logging` entry gets a "Pay from fund" chip through its existing link section (no feature→feature import), export/import/sync bundle formats, 12 screenshot baselines, strings en/th/my. Must not regress: Event and Trip detail, hub, archive, sync of other plan tables.
+Callers searched: `EventCreateSheet`/`EventCreateFormState` (EventsFlow, previews, `EventBudgetScreenshotTest`, `TripCurrencyPickerTest`), `GroupBalances` and settle code (`GroupDetailScreen`, `GroupHost`, `PlanRecap`, hub card, `SqlDelightPlanRepositories`, sync bundle, import/export, clear data, tests), `shared_cost.paid_from_fund` (Shared Costs untouched). Affected outside the module: `ExpenseApp` (new callback), `CurrencyPickerContent` (row extracted to `ProSelectableCard`; More › Currency and onboarding baselines must stay identical), export/import/sync bundle formats, 12 screenshot baselines, strings en/th/my. Must not regress: Event and Trip detail, hub, archive, sync of other plan tables.
 
 ## Build plan
-1. Pure logic: `FriendSelection`, group spent/budget rule, fund payments (tests first). 2. Storage: `plan_fund_payment`, remove pair settlement, export/import/sync/clear. 3. Pickers (`CurrencyPickerScreen`, `FriendPickerScreen`, `ProCheckRow`). 4. `PlanSetupScreen` + flow wiring + discard. 5. Group detail, remove split/settle code. 6. Quick-log link + fund chip. 7. Strings, baselines, docs.
+1. Pure logic: `FriendSelection`, group spent/budget rule, fund payments (tests first). 2. Storage: `plan_fund_payment`, remove pair settlement, export/import/sync/clear. 3. Pickers: extract `ProSelectableCard`, currency screen, `FriendPickerScreen`, `PlanPickerField`. 4. `PlanSetupScreen` + flow wiring + discard. 5. Group detail, remove split/settle code. 6. Quick-log link (`onRecordForPlan`) + fund mark and toast. 7. Strings, baselines, docs.
 
 ## Test plan
 Unit: `FriendSelectionTest` (kept across search, cap 9), group spent counts in full, fund left = put in − payments, storage/sync round trip for payments. UI: setup screen states, discard on arrow and system back, picker transitions (no flash of "no match"), Roborazzi for the new screens light and dark, group detail, wording test for "New friend". Back-stack tests per the navigation section.
@@ -114,7 +121,7 @@ Unit: `FriendSelectionTest` (kept across search, cap 9), group spent counts in f
 | Risk | Mitigation |
 |------|------------|
 | Large deletion of settle code breaks hub/recap | grep + compile + existing hub tests updated first |
-| Quick-log chip leaks plan concepts into logging | chip is a generic "pay from" option supplied by the app layer |
+| Fund mark set after save could miss a record | same `knownRecordIds` diff that record-from-item already uses, with a test |
 | Friend list performance | lazy list with stable keys, in-memory filter |
 
 ## Assumptions & sources
