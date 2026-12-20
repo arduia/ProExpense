@@ -106,11 +106,11 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 
 **Given**
 
-* the friend picker
+* the FRIENDS section of the group setup screen
 
 **When**
 
-* the user types "Aye" and taps New friend “Aye”, then Done
+* the user types "Aye" and taps New friend “Aye”
 
 **Then**
 
@@ -126,7 +126,7 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 - [x] S4 Dates come from the date range picker (dates stay required — Clear not offered)
 - [x] S5 Group total budget separate from the starting fund; no per-person limit
 - [x] S6 "New friend" wording
-- [x] S7 Full-screen friend picker for large lists, 1–9 friends plus You
+- [x] S7 Friends chosen on the setup screen itself: chips, search over all of People, at most 5 suggestions and a "N more" hint; 1–9 friends plus You
 - [x] S8 Group expense = normal entry linked to the plan, paid-from-fund mark
 - [x] S9 Who owes whom and Settle removed; group detail uses the plan detail layout
 - [ ] S10 Not applicable: plan tables were never released, so there is no existing group to migrate

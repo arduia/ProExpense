@@ -171,7 +171,6 @@
     <string name="trip_currency_search">ငွေကြေး ရှာရန်</string>
     <string name="trip_currency_use">%1$s သုံးရန်</string>
     <string name="trip_currency_no_match">“%1$s” နှင့် ကိုက်ညီသော ငွေကြေး မရှိပါ</string>
-    <string name="group_choose_friends">သူငယ်ချင်းများ ရွေးရန်</string>
     <string name="group_choose_caption">%2$d ယောက်တွင် %1$d · လူများထဲတွင် %3$d</string>
     <string name="group_new_friend">သူငယ်ချင်း အသစ်</string>
     <string name="group_new_friend_named">သူငယ်ချင်း အသစ် “%1$s”</string>
@@ -180,7 +179,6 @@
     <string name="group_friend_caption">သူငယ်ချင်း</string>
     <string name="group_recent_caption">မကြာသေးမီ</string>
     <string name="group_friend_locked">ရန်ပုံငွေထဲ ငွေထည့်ထားသည်</string>
-    <string name="group_friends_done">ပြီးပါပြီ</string>
     <string name="group_friends_cap">အဖွဲ့တစ်ဖွဲ့တွင် သင်အပါအဝင် အများဆုံး ၁၀ ယောက် ရှိနိုင်သည်။</string>
     <string name="group_friends_no_match">“%1$s” နှင့် ကိုက်ညီသော သူငယ်ချင်း မရှိပါ</string>
     <string name="group_friends_section">သူငယ်ချင်းများ · %1$d</string>
@@ -194,5 +192,6 @@
     <string name="group_paid_from_fund_hint">ဤပမာဏကို ကျန်ရှိသော ရန်ပုံငွေမှ နုတ်မည်</string>
     <string name="group_open_expense">အသုံးစရိတ် ဖွင့်ရန်</string>
     <plurals name="group_friends_search"><item quantity="other">သူငယ်ချင်း %d ယောက်ထဲမှ ရှာရန်</item></plurals>
-    <plurals name="group_friends_done_count"><item quantity="other">ပြီးပါပြီ · %d ယောက် ရွေးထား</item></plurals>
+    <plurals name="group_friends_more"><item quantity="other">နောက်ထပ် %d ယောက် · ရှာရန် ဆက်ရိုက်ပါ</item></plurals>
+    <string name="group_friends_tap_hint">ပြန်ဖယ်ရန် အမည်ကို နှိပ်ပါ</string>
 </resources>

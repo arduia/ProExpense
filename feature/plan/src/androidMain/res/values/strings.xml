@@ -207,7 +207,6 @@
     <string name="trip_currency_search">Search currencies</string>
     <string name="trip_currency_use">Use %1$s</string>
     <string name="trip_currency_no_match">No currency matches “%1$s”</string>
-    <string name="group_choose_friends">Choose friends</string>
     <string name="group_choose_caption">%1$d of %2$d · %3$d in People</string>
     <string name="group_new_friend">New friend</string>
     <string name="group_new_friend_named">New friend “%1$s”</string>
@@ -216,7 +215,6 @@
     <string name="group_friend_caption">Friend</string>
     <string name="group_recent_caption">Recent</string>
     <string name="group_friend_locked">Has money in the fund</string>
-    <string name="group_friends_done">Done</string>
     <string name="group_friends_cap">A group can have up to 10 people, you included.</string>
     <string name="group_friends_no_match">No friend matches “%1$s”</string>
     <string name="group_friends_section">FRIENDS · %1$d</string>
@@ -230,5 +228,6 @@
     <string name="group_paid_from_fund_hint">Takes this amount out of the fund left</string>
     <string name="group_open_expense">Open expense</string>
     <plurals name="group_friends_search"><item quantity="one">Search %d friend</item><item quantity="other">Search %d friends</item></plurals>
-    <plurals name="group_friends_done_count"><item quantity="one">Done · %d chosen</item><item quantity="other">Done · %d chosen</item></plurals>
+    <plurals name="group_friends_more"><item quantity="one">%d more · keep typing to find them</item><item quantity="other">%d more · keep typing to find them</item></plurals>
+    <string name="group_friends_tap_hint">tap a name to take it out</string>
 </resources>

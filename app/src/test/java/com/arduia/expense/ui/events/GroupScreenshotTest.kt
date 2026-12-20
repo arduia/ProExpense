@@ -10,11 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.feature.plan.FriendOption
-import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
-import com.arduia.expense.feature.plan.ui.FriendPickerScreen
+import com.arduia.expense.feature.plan.ui.FriendsInlineSection
 import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.SetupFriends
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundUi
@@ -22,6 +22,7 @@ import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
+import com.arduia.expense.feature.plan.ui.previewFriendOptions
 import com.arduia.expense.feature.plan.ui.previewGroupSetupForm
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -88,7 +89,7 @@ class GroupScreenshotTest {
             onBudgetChange = {},
             onPickDates = {},
             onSave = {},
-            friendsInPeople = 124,
+            friends = SetupFriends(options = previewFriendOptions, recentKeys = setOf("f3")),
             startDiscardOpen = discard,
         )
     }
@@ -191,44 +192,40 @@ class GroupScreenshotTest {
             )
         }
 
-    @Test
-    fun friend_picker() =
-        capture {
-            FriendPickerScreen(
-                friends = friends,
-                initial = FriendSelection(listOf("f3", "f6")),
-                eyebrow = "New group cost",
+    @Composable
+    private fun Friends(
+        chosen: List<FriendOption>,
+        all: List<FriendOption> = friends,
+        query: String = "",
+    ) {
+        Sheet {
+            FriendsInlineSection(
+                friends = all,
+                chosen = chosen,
+                youLabel = "You",
                 recentKeys = setOf("f3"),
+                onChange = {},
                 onNewFriend = { _, _ -> },
-                onDone = {},
-                onBack = {},
+                initialQuery = query,
             )
         }
+    }
 
     @Test
-    fun friend_picker_dark() =
-        capture(darkTheme = true) {
-            FriendPickerScreen(friends, FriendSelection(listOf("f3")), "New group cost", { _, _ -> }, {}, {})
-        }
+    fun setup_friends() = capture { Friends(listOf(friends[3], friends[6])) }
 
     @Test
-    fun friend_picker_searching() =
-        capture {
-            FriendPickerScreen(
-                friends = friends,
-                initial = FriendSelection(listOf("f6")),
-                eyebrow = "New group cost",
-                onNewFriend = { _, _ -> },
-                onDone = {},
-                onBack = {},
-                initialQuery = "min",
-            )
-        }
+    fun setup_friends_dark() = capture(darkTheme = true) { Friends(listOf(friends[3])) }
 
     @Test
-    fun friend_picker_cap_reached() =
-        capture {
-            val chosen = FriendSelection(friends.take(9).map { it.key })
-            FriendPickerScreen(friends, chosen, "New group cost", { _, _ -> }, {}, {})
-        }
+    fun setup_friends_searching() = capture { Friends(listOf(friends[6]), query = "min") }
+
+    @Test
+    fun setup_friends_long_list() {
+        val many = (1..124).map { FriendOption("k$it", "Friend $it") }
+        capture { Friends(emptyList(), all = many) }
+    }
+
+    @Test
+    fun setup_friends_cap_reached() = capture { Friends(friends.take(9)) }
 }

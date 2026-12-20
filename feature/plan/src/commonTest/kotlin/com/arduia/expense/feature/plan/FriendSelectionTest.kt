@@ -36,4 +36,28 @@ class FriendSelectionTest {
         assertEquals(listOf("a", "c"), FriendSelection().visible(list, "MIN").map { it.key })
         assertEquals(listOf("a", "c", "b"), FriendSelection().visible(list, "").map { it.key })
     }
+
+    @Test
+    fun withNoQueryTheShortListOffersRecentFriendsNotYetChosenFirst() {
+        val s = FriendSelection(listOf("k1"))
+        val out = s.suggest(all, "", recentKeys = setOf("k1", "min", "k50"))
+        assertEquals(listOf("k50", "min", "k10", "k100", "k101"), out.rows.map { it.key })
+        assertEquals(all.size - 1 - SUGGESTION_LIMIT, out.more)
+        assertFalse(out.exactMatch)
+    }
+
+    @Test
+    fun whileTypingEveryMatchIsOfferedChosenOnesIncludedAndTheRestCounted() {
+        val s = FriendSelection(listOf("k12"))
+        val out = s.suggest(all, "friend 12")
+        assertEquals(listOf("k12", "k120", "k121", "k122", "k123"), out.rows.map { it.key })
+        assertEquals(1, out.more)
+        assertFalse(out.exactMatch)
+    }
+
+    @Test
+    fun anExactNameIsFlaggedSoNoDuplicateNewFriendIsOffered() {
+        assertTrue(FriendSelection().suggest(all, "  min thu ").exactMatch)
+        assertFalse(FriendSelection().suggest(all, "min").exactMatch)
+    }
 }

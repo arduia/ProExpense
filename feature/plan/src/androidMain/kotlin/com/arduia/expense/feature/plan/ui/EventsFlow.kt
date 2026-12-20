@@ -15,13 +15,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.plan.FriendOption
-import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateRequest
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
 import com.arduia.expense.feature.plan.ui.groupcosts.rememberGroupSheetState
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
@@ -347,8 +345,14 @@ fun EventsFlow(
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
                 onPickDates = { showDatePicker = true },
                 onPickCurrency = { picker = PICKER_CURRENCY },
-                onPickFriends = { picker = PICKER_FRIENDS },
-                friendsInPeople = friendOptions?.size ?: 0,
+                onFriendsChange = { chosen ->
+                    form =
+                        form.copy(
+                            friends = chosen,
+                            fundRaws = form.fundRaws.filterKeys { k -> k == ME_FORM_KEY || chosen.any { it.key == k } },
+                        )
+                },
+                friends = SetupFriends(friendOptions, recentFriendKeys, onNewFriend),
                 onSave = {
                     if (!form.canSave) {
                         form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
@@ -403,24 +407,6 @@ fun EventsFlow(
                         eyebrow = setupTitle,
                         onUse = {
                             form = form.copy(currencyCode = it)
-                            picker = null
-                        },
-                        onBack = { picker = null },
-                    )
-                PICKER_FRIENDS ->
-                    FriendPickerScreen(
-                        friends = friendOptions,
-                        initial = FriendSelection(form.friends.map { it.key }),
-                        eyebrow = setupTitle,
-                        recentKeys = recentFriendKeys,
-                        lockedKeys = form.lockedFriendKeys,
-                        onNewFriend = onNewFriend,
-                        onDone = { chosen ->
-                            form =
-                                form.copy(
-                                    friends = chosen.map { GroupFriendOption(it.key, it.name) },
-                                    fundRaws = form.fundRaws.filterKeys { k -> k == ME_FORM_KEY || chosen.any { it.key == k } },
-                                )
                             picker = null
                         },
                         onBack = { picker = null },
@@ -519,7 +505,6 @@ fun EventsFlow(
 
 private const val MAX_PLAN_ITEMS_UI = 50
 private const val PICKER_CURRENCY = "currency"
-private const val PICKER_FRIENDS = "friends"
 
 private fun detailStateFor(
     id: String,

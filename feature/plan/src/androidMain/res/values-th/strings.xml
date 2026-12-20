@@ -171,7 +171,6 @@
     <string name="trip_currency_search">ค้นหาสกุลเงิน</string>
     <string name="trip_currency_use">ใช้ %1$s</string>
     <string name="trip_currency_no_match">ไม่พบสกุลเงินที่ตรงกับ “%1$s”</string>
-    <string name="group_choose_friends">เลือกเพื่อน</string>
     <string name="group_choose_caption">%1$d จาก %2$d · มี %3$d คนในรายชื่อ</string>
     <string name="group_new_friend">เพื่อนใหม่</string>
     <string name="group_new_friend_named">เพื่อนใหม่ “%1$s”</string>
@@ -180,7 +179,6 @@
     <string name="group_friend_caption">เพื่อน</string>
     <string name="group_recent_caption">ล่าสุด</string>
     <string name="group_friend_locked">มีเงินอยู่ในกองกลาง</string>
-    <string name="group_friends_done">เสร็จ</string>
     <string name="group_friends_cap">กลุ่มหนึ่งมีได้สูงสุด 10 คน รวมคุณด้วย</string>
     <string name="group_friends_no_match">ไม่พบเพื่อนที่ตรงกับ “%1$s”</string>
     <string name="group_friends_section">เพื่อน · %1$d</string>
@@ -194,5 +192,6 @@
     <string name="group_paid_from_fund_hint">หักยอดนี้จากเงินที่เหลือในกองกลาง</string>
     <string name="group_open_expense">เปิดรายจ่าย</string>
     <plurals name="group_friends_search"><item quantity="other">ค้นหาเพื่อน %d คน</item></plurals>
-    <plurals name="group_friends_done_count"><item quantity="other">เสร็จ · เลือกแล้ว %d คน</item></plurals>
+    <plurals name="group_friends_more"><item quantity="other">อีก %d คน · พิมพ์ต่อเพื่อค้นหา</item></plurals>
+    <string name="group_friends_tap_hint">แตะชื่อเพื่อนำออก</string>
 </resources>

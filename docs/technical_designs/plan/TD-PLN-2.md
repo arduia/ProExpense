@@ -13,7 +13,7 @@ S1–S10 of REQ-PLN-4. No new module and no new dependency; the schema gains one
 | S4 | The existing `DateRangePickerScreen` (`shared/ui/design`) is reused behind the existing date pills; presets dropped. |
 | S5 | Group budget = existing `plan.limit_cents` (PC1); `Plan.limitCents` for groups now means the group's **total budget** against the group's whole Spent. "My share" is removed: `sumSpent` for groups counts every linked record in full. Fund stays in `plan_fund_entry`. |
 | S6 | String keys renamed (`group_new_name` → `group_new_friend`, en/th/my). |
-| S7 | `FriendPickerScreen`: `LazyColumn` over `FriendRepository.observeAll()`, query held in state, selection kept in a `Set<String>` independent of the query, index header only when > 30 rows, cap of 9 enforced in the pure `FriendSelection` class (commonMain, tested). |
+| S7 | `FriendsInlineSection` inside `PlanSetupScreen` (no separate screen, manual-audit feedback): chips for the chosen friends, a search over `FriendRepository.observeAll()` and at most 5 suggestions from the pure `FriendSelection.suggest` (commonMain, tested) with a "N more" count, so a list of any size stays short on a scrolling form; the chosen friends live in the setup form state (saved with it); cap of 9 enforced in `FriendSelection`. |
 | S8 | Group expense = the standard quick-log entry opened with `RecordLink.ToPlan(planId)` preselected (same path as "record from item": `PlanItemRecordRequest` with `knownRecordIds`, new callback `onRecordForPlan(planId)` in `PlansFeatureEntry` → `ExpenseApp`). The entry is unchanged; when the new record appears and the group has fund money left, the plan side stores it in `plan_fund_payment(record_id, plan_id)` and shows the toast "Paid from the fund · Change". |
 | S9 | `GroupDetailScreen` drops the owes and settled sections; `GroupBalances`, `GroupExpenses` split code and `GroupSheets` split UI are deleted; `plan_pair_settlement` table and the shared-cost use by groups are removed (never released, no migration). |
 | S10 | Pre-launch rule (TD-PLN-1): schema edited in place, no data migration needed; the S10 mapping applies only to preview data. |
@@ -33,14 +33,14 @@ classDiagram
   class EventsFlow
   class PlanSetupScreen
   class CurrencyPickerScreen
-  class FriendPickerScreen
+  class FriendsInlineSection
   class FriendSelection
   class PlanFundPayments
   EventsFlow --> PlanSetupScreen
   PlanSetupScreen --> CurrencyPickerScreen
-  PlanSetupScreen --> FriendPickerScreen
+  PlanSetupScreen --> FriendsInlineSection
   PlanSetupScreen --> DateRangePickerScreen
-  FriendPickerScreen --> FriendSelection
+  FriendsInlineSection --> FriendSelection
   PlansFeatureEntry --> PlanFundPayments
   PlansFeatureEntry ..> ExpenseApp : onRecordForPlan
   ExpenseApp --> QuickLogFlow : ToPlan prefill
@@ -70,7 +70,7 @@ New plan opens full screen from the type chooser; Create is enabled when the nam
 | Screen | State | Condition |
 |--------|-------|-----------|
 | Setup | pristine / dirty / invalid hints / saving | `dirty` = any field differs from its initial value; Create disabled while saving |
-| Friend picker | loading / list / searching / no match / cap reached | loading until the first `observeAll()` emission; no match only when the query is non-blank **and** the list has settled |
+| Setup friends section | loading / suggestions / searching / no match / cap reached / more than 5 matches | loading until the first `observeAll()` emission; no match only when the query is non-blank **and** the list has settled |
 | Currency picker | list / searching / no match | as above |
 | Group detail | no budget / within / over; fund short | PC3–PC4, G4 |
 
@@ -82,7 +82,7 @@ New plan opens full screen from the type chooser; Create is enabled when the nam
 | Add expense (quick log) → back | detail shows the new expense once saved | detail with spent not matching the list |
 
 ## Navigation stack
-Hub → (type chooser) → Setup → Currency / Friends / Date range → back to Setup → Create → plan detail (Setup removed from the stack). Detail → Add expense (quick-log route, `ShellRoute.QuickLog`) → back to Detail. System back = arrow everywhere; Setup asks to discard when dirty. Back from the picker never discards the form. PIN lock draws above all of them (existing shell rule).
+Hub → (type chooser) → Setup (friends chosen in place) → Currency / Date range → back to Setup → Create → plan detail (Setup removed from the stack). Detail → Add expense (quick-log route, `ShellRoute.QuickLog`) → back to Detail. System back = arrow everywhere; Setup asks to discard when dirty. Back from the picker never discards the form. PIN lock draws above all of them (existing shell rule).
 
 ## Shared components
 Stage 3 feedback: every new screen is composed from what exists (prototype rendered from the real components).
@@ -137,6 +137,7 @@ None blocking; defaults taken: friend index threshold 30, recent currencies = la
 - The group's "+ Add Expense" reuses the plan-item record hook (`PlanItemRecordRequest` with `itemId = null`), so the app shell needs no new callback.
 - The paid-from-fund mark is applied only when the fund had money left before the expense.
 - Dates stay required (no Clear); friend lists use search plus a lazy list instead of an A–Z index.
-- Friends with money in the fund are locked in the picker when editing a group.
+- Friends with money in the fund are locked on the setup screen when editing a group (their chip and card do not untick).
+- Manual-audit feedback ("Friend list shouldn't be in a separate screen"): `FriendPickerScreen` was removed; friends are chosen in the setup screen's FRIENDS section (`FriendsInlineSection`, `FriendSelection.suggest`).
 - S10 needs no migration: the plan tables were never released.
 - Searching a name that already exists in People hides "New friend" so no duplicate is created.

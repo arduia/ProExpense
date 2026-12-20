@@ -6,8 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +37,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.preview.EVENT_NAME_MAX
@@ -51,7 +50,6 @@ import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProFilterChip
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
@@ -97,6 +95,14 @@ fun PlanKindChooser(
     }
 }
 
+/** The People list the group setup chooses friends from (S7); [options] is null while it loads. */
+data class SetupFriends(
+    val options: List<FriendOption>? = emptyList(),
+    val recentKeys: Set<String> = emptySet(),
+    val onNewFriend: (name: String, onSaved: (FriendOption) -> Unit) -> Unit = { _, _ -> },
+    val initialQuery: String = "",
+)
+
 /** REQ-PLN-4 S1, S2 — a plan is set up on its own screen: the chosen type's fields, the action pinned at the bottom. */
 @Composable
 fun PlanSetupScreen(
@@ -111,9 +117,9 @@ fun PlanSetupScreen(
     onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit = { _, _ -> },
     onTemplateChange: (String?) -> Unit = {},
     onPickCurrency: () -> Unit = {},
-    onPickFriends: () -> Unit = {},
+    onFriendsChange: (List<GroupFriendOption>) -> Unit = {},
     onFundChange: (key: String, raw: String) -> Unit = { _, _ -> },
-    friendsInPeople: Int = 0,
+    friends: SetupFriends = SetupFriends(),
     youLabel: String = stringResource(R.string.group_you_label),
     startDiscardOpen: Boolean = false,
 ) {
@@ -149,9 +155,9 @@ fun PlanSetupScreen(
                     onTypeChange = onTypeChange,
                     onTemplateChange = onTemplateChange,
                     onPickCurrency = onPickCurrency,
-                    onPickFriends = onPickFriends,
+                    onFriendsChange = onFriendsChange,
                     onFundChange = onFundChange,
-                    friendsInPeople = friendsInPeople,
+                    friends = friends,
                     youLabel = youLabel,
                 )
             }
@@ -205,7 +211,6 @@ private fun EventCreateFormState.ctaRes(): Int =
         else -> R.string.event_create_cta
     }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanSetupFields(
     form: EventCreateFormState,
@@ -215,9 +220,9 @@ private fun PlanSetupFields(
     onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit,
     onTemplateChange: (String?) -> Unit,
     onPickCurrency: () -> Unit,
-    onPickFriends: () -> Unit,
+    onFriendsChange: (List<GroupFriendOption>) -> Unit,
     onFundChange: (key: String, raw: String) -> Unit,
-    friendsInPeople: Int,
+    friends: SetupFriends,
     youLabel: String,
 ) {
     val colors = ProExpenseTheme.colors
@@ -298,20 +303,15 @@ private fun PlanSetupFields(
     }
     if (form.isGroup) {
         EventFieldGroup(label = stringResource(R.string.group_friends_label)) {
-            if (form.friends.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-                    verticalArrangement = Arrangement.spacedBy(dimens.space8),
-                ) {
-                    ProFilterChip(label = youLabel, active = true, onClick = {})
-                    form.friends.forEach { ProFilterChip(label = it.name, active = true, onClick = onPickFriends) }
-                }
-            }
-            PlanPickerField(
-                leading = "+",
-                title = stringResource(R.string.group_choose_friends),
-                caption = stringResource(R.string.group_choose_caption, form.friends.size + 1, MAX_PEOPLE_UI, friendsInPeople),
-                onClick = onPickFriends,
+            FriendsInlineSection(
+                friends = friends.options,
+                chosen = form.friends.map { FriendOption(it.key, it.name) },
+                youLabel = youLabel,
+                recentKeys = friends.recentKeys,
+                lockedKeys = form.lockedFriendKeys,
+                onChange = { list -> onFriendsChange(list.map { GroupFriendOption(it.key, it.name) }) },
+                onNewFriend = friends.onNewFriend,
+                initialQuery = friends.initialQuery,
             )
         }
         if (!form.isEdit && form.friends.isNotEmpty()) {
@@ -382,7 +382,6 @@ internal fun PlanPickerField(
 }
 
 const val ME_FORM_KEY = "me"
-private const val MAX_PEOPLE_UI = 10
 
 @Composable
 fun EventFieldGroup(
@@ -659,7 +658,7 @@ private fun PlanSetupGroupPreview() {
             onBudgetChange = {},
             onPickDates = {},
             onSave = {},
-            friendsInPeople = 124,
+            friends = SetupFriends(options = previewFriendOptions, recentKeys = setOf("f3")),
         )
     }
 }
@@ -694,8 +693,8 @@ val previewGroupSetupForm =
         endLabel = "Jun 08",
         isGroup = true,
         canChooseType = true,
-        friends = listOf(GroupFriendOption("min", "Min"), GroupFriendOption("su", "Su")),
-        fundRaws = mapOf(ME_FORM_KEY to "100", "min" to "100", "su" to "100"),
+        friends = listOf(GroupFriendOption("f3", "Min"), GroupFriendOption("f5", "Su")),
+        fundRaws = mapOf(ME_FORM_KEY to "100", "f3" to "100", "f5" to "100"),
     )
 
 private const val SEP = "\u0000"

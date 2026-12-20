@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, trips pick a currency, friends come from a full-screen searchable picker with \"New friend\", and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, trips pick a currency, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -490,8 +490,9 @@
           "FriendSelectionTest.searchingKeepsEarlierChoices",
           "FriendSelectionTest.theTenthPickIsRefusedAndUntickingFreesASlot",
           "FriendSelectionTest.searchMatchesAnyPartOfTheNameIgnoringCaseAndSortsAToZ",
-          "GroupScreensInteractionTest.friendSearchKeepsEarlierChoicesAndDoneReturnsThem",
-          "GroupScreensInteractionTest.theTenthFriendIsRefusedWithAReason"
+          "GroupScreensInteractionTest.friendSearchKeepsEarlierChoices",
+          "GroupScreensInteractionTest.theTenthFriendIsRefusedWithAReason",
+          "GroupScreensInteractionTest.tappingAChosenChipTakesThatFriendOut"
         ],
         "status": "pass"
       },
@@ -547,6 +548,19 @@
         "verifies": "Not applicable — plan tables were never released.",
         "tests": [],
         "status": "gap"
+      },
+      {
+        "id": "US-PLN-4 / S7",
+        "scenario": "Friends chosen on the setup screen",
+        "verifies": "The group setup screen holds the friend search and suggestions itself; a long People list shows 5 and counts the rest.",
+        "tests": [
+          "GroupScreensInteractionTest.friendsAreChosenOnTheSetupScreenItself",
+          "GroupScreensInteractionTest.aLongPeopleListShowsAShortListAndCountsTheRest",
+          "FriendSelectionTest.withNoQueryTheShortListOffersRecentFriendsNotYetChosenFirst",
+          "FriendSelectionTest.whileTypingEveryMatchIsOfferedChosenOnesIncludedAndTheRestCounted",
+          "FriendSelectionTest.anExactNameIsFlaggedSoNoDuplicateNewFriendIsOffered"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -975,10 +989,6 @@
     "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
     "docs/user_stories/sync/US-SYNC-4.md": {},
     "docs/user_stories/sync/user-stories.md": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_dark.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_searching.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_cap_reached.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_expense_sheet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker.png": {},
@@ -1002,8 +1012,8 @@
       "review": "Discard prompt on arrow and system back, rememberSaveable form, Create enabled rules (group needs a friend)."
     },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanPickers.kt": {
-      "concerns": [
-        "Friends added in the picker are kept in a plain remember until the People list updates; after a rotation they reappear only from the repository."
+      "resolved": [
+        "Friends added with New friend lived in a plain remember on the picker screen; they now go straight into the setup form state, which is saved through rotation."
       ]
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/FriendSelection.kt": {},
@@ -1027,7 +1037,12 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectableCard.kt": {
       "critical": true,
       "review": "New shared design-system card used by the currency and friend pickers."
-    }
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_searching.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1339,18 +1354,6 @@
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {
       "description": "Bottom tab now reads Plans instead of Events."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker.png": {
-      "description": "New full-screen friend picker: search, New friend first, chosen friends ticked, Done count."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_dark.png": {
-      "description": "Friend picker in dark theme."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_searching.png": {
-      "description": "Searching \"min\" narrows the list; an existing name is offered, not a duplicate New friend."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_cap_reached.png": {
-      "description": "Nine friends chosen: the cap reason is shown and new picks are refused."
-    },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {
       "description": "Closed group: no Add Expense or Add to fund; recap shown."
     },
@@ -1376,13 +1379,28 @@
       "description": "New event is now a full screen with type chips, name, dates, limit and template."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
-      "description": "New group cost: total budget, friends chips with Choose friends, starting fund per person."
+      "description": "New group cost: total budget, then friends chosen in place (chips, search, suggestions)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {
       "description": "New group cost setup in dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {
       "description": "New trip: Trip currency field (THB) and budget in the chosen symbol."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends.png": {
+      "description": "Friends on the setup screen: chips for who is in, search, New friend first, 5 suggestions and \"2 more\"."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_dark.png": {
+      "description": "Friends section of the setup screen in dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_searching.png": {
+      "description": "Searching \"min\" offers Min and Min Thu; no duplicate New friend for an existing name."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {
+      "description": "124 people in People: 5 suggestions and \"119 more · keep typing to find them\"."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {
+      "description": "Ten people chosen: the cap is explained and New friend is hidden."
     }
   },
   "impact": [

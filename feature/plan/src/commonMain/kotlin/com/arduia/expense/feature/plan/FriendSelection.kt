@@ -34,4 +34,33 @@ data class FriendSelection(
         val sorted = all.sortedBy { it.name.lowercase() }
         return if (q.isEmpty()) sorted else sorted.filter { it.name.contains(q, ignoreCase = true) }
     }
+
+    /**
+     * The short list under the search field on the setup screen. With no query it offers friends not
+     * chosen yet; while typing, every match (chosen ones show ticked). Recent friends first, then A–Z,
+     * at most [limit]; [FriendSuggestions.more] counts the matches left out.
+     */
+    fun suggest(
+        all: List<FriendOption>,
+        query: String,
+        recentKeys: Set<String> = emptySet(),
+        limit: Int = SUGGESTION_LIMIT,
+    ): FriendSuggestions {
+        val q = query.trim()
+        val matches = visible(all, q).filter { q.isNotEmpty() || it.key !in chosen }
+        val ordered = matches.filter { it.key in recentKeys } + matches.filter { it.key !in recentKeys }
+        return FriendSuggestions(
+            rows = ordered.take(limit),
+            more = (ordered.size - limit).coerceAtLeast(0),
+            exactMatch = q.isNotEmpty() && all.any { it.name.trim().equals(q, ignoreCase = true) },
+        )
+    }
 }
+
+data class FriendSuggestions(
+    val rows: List<FriendOption>,
+    val more: Int,
+    val exactMatch: Boolean,
+)
+
+const val SUGGESTION_LIMIT = 5

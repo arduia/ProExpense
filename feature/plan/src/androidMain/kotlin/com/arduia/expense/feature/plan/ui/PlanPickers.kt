@@ -3,20 +3,19 @@ package com.arduia.expense.feature.plan.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.FriendSelection
+import com.arduia.expense.feature.plan.MAX_GROUP_PEOPLE
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.CurrencyOption
@@ -33,6 +33,7 @@ import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFilterChip
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProSelectableCard
 import com.arduia.expense.ui.design.SearchField
@@ -118,21 +119,19 @@ fun PlanCurrencyScreen(
     }
 }
 
-private val FriendSelectionSaver =
-    listSaver<FriendSelection, String>(save = { it.chosen }, restore = { FriendSelection(it) })
-
 /**
- * S7 — choose friends from a list of any size: lazy rows, a search that only filters what is shown,
- * "New friend" first. [friends] is null until the People list has loaded, so "no match" never shows early.
+ * S7 — friends are chosen right on the setup screen: chips for who is in, a search over the whole People
+ * list and a short list of suggestions under it ("New friend" first). [friends] is null until People has
+ * loaded, so "no match" never shows early. Tapping a chosen chip takes that friend out again.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun FriendPickerScreen(
+fun FriendsInlineSection(
     friends: List<FriendOption>?,
-    initial: FriendSelection,
-    eyebrow: String,
+    chosen: List<FriendOption>,
+    youLabel: String,
+    onChange: (List<FriendOption>) -> Unit,
     onNewFriend: (name: String, onSaved: (FriendOption) -> Unit) -> Unit,
-    onDone: (chosen: List<FriendOption>) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
     recentKeys: Set<String> = emptySet(),
     lockedKeys: Set<String> = emptySet(),
@@ -142,173 +141,137 @@ fun FriendPickerScreen(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     var query by rememberSaveable { mutableStateOf(initialQuery) }
-    var selection by rememberSaveable(stateSaver = FriendSelectionSaver) { mutableStateOf(initial) }
-    var added by remember { mutableStateOf(emptyList<FriendOption>()) }
     var capHit by remember { mutableStateOf(false) }
-    val all = remember(friends, added) { (friends.orEmpty() + added).distinctBy { it.key } }
-    val shown =
-        remember(all, query, recentKeys) {
-            val visible = selection.visible(all, query)
-            visible.filter { it.key in recentKeys } + visible.filter { it.key !in recentKeys }
-        }
+    val selection = FriendSelection(chosen.map { it.key })
+    val all = remember(friends, chosen) { (friends.orEmpty() + chosen).distinctBy { it.key } }
     val q = query.trim()
-    val exactMatch = q.isNotEmpty() && all.any { it.name.trim().equals(q, ignoreCase = true) }
+    val out = remember(all, query, recentKeys, chosen) { selection.suggest(all, query, recentKeys) }
     val friendLabel = stringResource(R.string.group_friend_caption)
     val recentLabel = stringResource(R.string.group_recent_caption)
     val lockedLabel = stringResource(R.string.group_friend_locked)
+    val toggle = { f: FriendOption ->
+        when {
+            selection.isChosen(f.key) -> {
+                if (f.key !in lockedKeys) onChange(chosen.filterNot { it.key == f.key })
+                capHit = false
+            }
+            selection.canChoose -> onChange(chosen + f)
+            else -> capHit = true
+        }
+    }
 
-    Column(
-        modifier
-            .fillMaxSize()
-            .background(colors.paper)
-            .statusBarsPadding()
-            .navigationBarsPadding(),
-    ) {
-        ProFlatHeader(
-            title = stringResource(R.string.group_choose_friends),
-            onBack = onBack,
-            eyebrow = eyebrow,
-            backContentDescription = stringResource(R.string.events_back),
-        )
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = dimens.screenPadding, vertical = dimens.space8),
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
             verticalArrangement = Arrangement.spacedBy(dimens.space8),
         ) {
-            item(key = "_search") {
-                SearchField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = pluralStringResource(R.plurals.group_friends_search, all.size, all.size),
-                    active = query.isNotEmpty(),
-                )
-            }
-            if (!exactMatch) {
-                item(key = "_new") {
-                    ProSelectableCard(
-                        title =
-                            if (q.isEmpty()) {
-                                stringResource(
-                                    R.string.group_new_friend,
-                                )
-                            } else {
-                                stringResource(R.string.group_new_friend_named, q)
-                            },
-                        caption = stringResource(if (q.isEmpty()) R.string.group_new_friend_type else R.string.group_new_friend_caption),
-                        selected = false,
-                        titleColor = colors.primaryText,
-                        leading = { ProAvatar(initial = "+") },
-                        onClick = {
-                            if (q.isNotEmpty() && selection.canChoose) {
-                                onNewFriend(q) { saved ->
-                                    added = added + saved
-                                    selection = selection.toggle(saved.key)
-                                    query = ""
-                                }
-                            } else if (!selection.canChoose) {
-                                capHit = true
-                            }
-                        },
-                    )
-                }
-            }
-            if (capHit || !selection.canChoose) {
-                item(key = "_cap") {
-                    Text(text = stringResource(R.string.group_friends_cap), style = typography.caption, color = colors.onSurfaceMuted)
-                }
-            }
-            if (friends != null && shown.isEmpty() && q.isNotEmpty()) {
-                item(key = "_none") {
-                    Text(
-                        text = stringResource(R.string.group_friends_no_match, q),
-                        style = typography.body,
-                        color = colors.onSurfaceMuted,
-                        modifier = Modifier.padding(vertical = dimens.space16),
-                    )
-                }
-            }
-            items(shown, key = { it.key }) { f ->
-                val locked = f.key in lockedKeys
+            ProFilterChip(label = youLabel, active = true, onClick = {})
+            chosen.forEach { f -> ProFilterChip(label = f.name, active = true, onClick = { toggle(f) }) }
+        }
+        val caption = stringResource(R.string.group_choose_caption, chosen.size + 1, MAX_GROUP_PEOPLE, all.size)
+        Text(
+            text = if (chosen.isEmpty()) caption else caption + " · " + stringResource(R.string.group_friends_tap_hint),
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
+        )
+        SearchField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = pluralStringResource(R.plurals.group_friends_search, all.size, all.size),
+            active = query.isNotEmpty(),
+        )
+        if (capHit || !selection.canChoose) {
+            Text(text = stringResource(R.string.group_friends_cap), style = typography.caption, color = colors.onSurfaceMuted)
+        }
+        if (friends != null) {
+            if (!out.exactMatch && selection.canChoose) {
                 ProSelectableCard(
-                    title = f.name,
-                    caption =
-                        when {
-                            locked -> lockedLabel
-                            f.key in recentKeys -> recentLabel
-                            else -> friendLabel
+                    title =
+                        if (q.isEmpty()) {
+                            stringResource(
+                                R.string.group_new_friend,
+                            )
+                        } else {
+                            stringResource(R.string.group_new_friend_named, q)
                         },
-                    selected = selection.isChosen(f.key),
-                    leading = { ProAvatar(initial = f.name.take(1).uppercase()) },
+                    caption = stringResource(if (q.isEmpty()) R.string.group_new_friend_type else R.string.group_new_friend_caption),
+                    selected = false,
+                    titleColor = colors.primaryText,
+                    leading = { ProAvatar(initial = "+") },
                     onClick = {
-                        if (!locked) {
-                            val next = selection.toggle(f.key)
-                            capHit = next == selection && !selection.isChosen(f.key)
-                            selection = next
+                        if (q.isNotEmpty()) {
+                            onNewFriend(q) { saved ->
+                                onChange(chosen + saved)
+                                query = ""
+                            }
                         }
                     },
                 )
             }
+            if (out.rows.isEmpty() && q.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.group_friends_no_match, q),
+                    style = typography.body,
+                    color = colors.onSurfaceMuted,
+                    modifier = Modifier.padding(vertical = dimens.space8),
+                )
+            }
+            out.rows.forEach { f ->
+                key(f.key) {
+                    ProSelectableCard(
+                        title = f.name,
+                        caption =
+                            when {
+                                f.key in lockedKeys -> lockedLabel
+                                f.key in recentKeys -> recentLabel
+                                else -> friendLabel
+                            },
+                        selected = selection.isChosen(f.key),
+                        leading = { ProAvatar(initial = f.name.take(1).uppercase()) },
+                        onClick = { toggle(f) },
+                    )
+                }
+            }
+            if (out.more > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.group_friends_more, out.more, out.more),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
+            }
         }
-        val count = selection.chosen.size
-        ProButton(
-            text =
-                if (count ==
-                    0
-                ) {
-                    stringResource(R.string.group_friends_done)
-                } else {
-                    pluralStringResource(R.plurals.group_friends_done_count, count, count)
-                },
-            onClick = { onDone(selection.chosen.mapNotNull { key -> all.firstOrNull { it.key == key } }) },
-            variant = ProButtonVariant.Primary,
-            size = ProButtonSize.Lg,
-            fillMaxWidth = true,
-            modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space8, bottom = dimens.space18),
-        )
     }
 }
 
-internal val previewFriendOptions =
+val previewFriendOptions =
     listOf("Aye", "Bo Bo", "Ko Ko", "Min", "Nilar", "Su", "Thida", "Zaw").mapIndexed { i, n -> FriendOption("f$i", n) }
 
-@Preview(
-    name = "Choose friends",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
+@Preview(name = "Friends on setup", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
-private fun FriendPickerPreview() {
+private fun FriendsInlinePreview() {
     ProExpenseTheme {
-        FriendPickerScreen(
+        FriendsInlineSection(
             friends = previewFriendOptions,
-            initial = FriendSelection(listOf("f3", "f5")),
-            eyebrow = "New group cost",
-            recentKeys = setOf("f3"),
+            chosen = listOf(previewFriendOptions[3], previewFriendOptions[5]),
+            youLabel = "You",
+            recentKeys = setOf("f3", "f6"),
+            onChange = {},
             onNewFriend = { _, _ -> },
-            onDone = {},
-            onBack = {},
         )
     }
 }
 
-@Preview(
-    name = "Choose friends — searching",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
+@Preview(name = "Friends on setup — searching", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
-private fun FriendPickerSearchPreview() {
+private fun FriendsInlineSearchPreview() {
     ProExpenseTheme {
-        FriendPickerScreen(
+        FriendsInlineSection(
             friends = previewFriendOptions,
-            initial = FriendSelection(listOf("f5")),
-            eyebrow = "New group cost",
+            chosen = listOf(previewFriendOptions[5]),
+            youLabel = "You",
             initialQuery = "mi",
+            onChange = {},
             onNewFriend = { _, _ -> },
-            onDone = {},
-            onBack = {},
         )
     }
 }

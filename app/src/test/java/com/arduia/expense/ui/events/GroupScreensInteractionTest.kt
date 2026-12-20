@@ -1,22 +1,25 @@
 package com.arduia.expense.ui.events
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.FriendOption
-import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
-import com.arduia.expense.feature.plan.ui.FriendPickerScreen
+import com.arduia.expense.feature.plan.ui.FriendsInlineSection
 import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.SetupFriends
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
@@ -110,7 +113,7 @@ class GroupScreensInteractionTest {
     fun aGroupNeedsAFriendBeforeItCanBeCreated() {
         setup(EventCreateFormState(name = "Penang", isGroup = true), dirty = true)
         rule.onNodeWithText("Create group cost").assertIsNotEnabled()
-        rule.onNodeWithText("Choose friends").assertExists()
+        rule.onNodeWithText("Search 0 friends").assertExists()
     }
 
     @Test
@@ -125,85 +128,115 @@ class GroupScreensInteractionTest {
         assertEquals("THB", used)
     }
 
+    @Composable
+    private fun FriendsHost(
+        friends: List<FriendOption>?,
+        start: List<FriendOption> = emptyList(),
+        onNewFriend: (String, (FriendOption) -> Unit) -> Unit = { _, _ -> },
+        onChosen: (List<FriendOption>) -> Unit = {},
+    ) {
+        var chosen by remember { mutableStateOf(start) }
+        ProExpenseTheme {
+            FriendsInlineSection(
+                friends = friends,
+                chosen = chosen,
+                youLabel = "You",
+                onChange = {
+                    chosen = it
+                    onChosen(it)
+                },
+                onNewFriend = onNewFriend,
+            )
+        }
+    }
+
     @Test
-    fun friendSearchKeepsEarlierChoicesAndDoneReturnsThem() {
-        val friends = listOf(FriendOption("a", "Aye"), FriendOption("m", "Min"), FriendOption("s", "Su"))
-        var done: List<FriendOption>? = null
+    fun friendsAreChosenOnTheSetupScreenItself() {
+        val group = EventCreateFormState(name = "Penang", budgetRaw = "100", isGroup = true, canChooseType = true)
         rule.setContent {
             ProExpenseTheme {
-                FriendPickerScreen(
-                    friends,
-                    FriendSelection(listOf("a")),
-                    "New group cost",
-                    { _, _ -> },
-                    { done = it },
-                    {},
+                PlanSetupScreen(
+                    form = group,
+                    dirty = false,
+                    onBack = {},
+                    onNameChange = {},
+                    onBudgetChange = {},
+                    onPickDates = {},
+                    onSave = {},
+                    friends = SetupFriends(options = listOf(FriendOption("a", "Aye"), FriendOption("m", "Min"))),
                 )
             }
         }
+        rule.onNodeWithText("Search 2 friends").assertExists()
+        rule.onNodeWithText("Aye").assertExists()
+        rule.onNodeWithText("Choose friends").assertDoesNotExist()
+    }
+
+    @Test
+    fun friendSearchKeepsEarlierChoices() {
+        val friends = listOf(FriendOption("a", "Aye"), FriendOption("m", "Min"), FriendOption("s", "Su"))
+        var chosen: List<FriendOption> = emptyList()
+        rule.setContent { FriendsHost(friends, start = listOf(friends[0]), onChosen = { chosen = it }) }
         rule.onNodeWithText("Search 3 friends").performTextInput("min")
-        rule.onNodeWithText("Aye").assertDoesNotExist()
-        rule.onNodeWithText("Min").performClick()
-        rule.onNodeWithText("Done · 2 chosen").performClick()
-        assertEquals(listOf("a", "m"), done?.map { it.key })
+        rule.onAllNodesWithText("Min").onFirst().performClick()
+        assertEquals(listOf("a", "m"), chosen.map { it.key })
+        rule.onNodeWithText("Aye").assertExists()
+    }
+
+    @Test
+    fun tappingAChosenChipTakesThatFriendOut() {
+        val friends = listOf(FriendOption("a", "Aye"), FriendOption("m", "Min"))
+        var chosen: List<FriendOption> = friends
+        rule.setContent { FriendsHost(friends, start = friends, onChosen = { chosen = it }) }
+        rule.onNodeWithText("Aye").performClick()
+        assertEquals(listOf("m"), chosen.map { it.key })
     }
 
     @Test
     fun newFriendFromTheSearchIsSavedAndChosen() {
         var savedName: String? = null
-        var done: List<FriendOption>? = null
+        var chosen: List<FriendOption> = emptyList()
         rule.setContent {
-            ProExpenseTheme {
-                FriendPickerScreen(
-                    friends = emptyList(),
-                    initial = FriendSelection(),
-                    eyebrow = "New group cost",
-                    onNewFriend = { name, onSaved ->
-                        savedName = name
-                        onSaved(FriendOption("new", name))
-                    },
-                    onDone = { done = it },
-                    onBack = {},
-                )
-            }
+            FriendsHost(
+                friends = emptyList(),
+                onNewFriend = { name, onSaved ->
+                    savedName = name
+                    onSaved(FriendOption("new", name))
+                },
+                onChosen = { chosen = it },
+            )
         }
         rule.onNodeWithText("Search 0 friends").performTextInput("Kyaw")
         rule.onNodeWithText("New friend “Kyaw”").performClick()
-        rule.onNodeWithText("Done · 1 chosen").performClick()
         assertEquals("Kyaw", savedName)
-        assertEquals(listOf("new"), done?.map { it.key })
+        assertEquals(listOf("new"), chosen.map { it.key })
     }
 
     @Test
     fun searchingAnExistingNameOffersThatFriendNotADuplicate() {
-        rule.setContent {
-            ProExpenseTheme {
-                FriendPickerScreen(
-                    listOf(FriendOption("k1", "Min")),
-                    FriendSelection(),
-                    "New group cost",
-                    { _, _ -> },
-                    {},
-                    {},
-                )
-            }
-        }
+        rule.setContent { FriendsHost(listOf(FriendOption("k1", "Min"))) }
         rule.onNodeWithText("Search 1 friend").performTextInput("min")
         rule.onNodeWithText("Min").assertExists()
         rule.onNodeWithText("New friend “min”").assertDoesNotExist()
     }
 
     @Test
+    fun aLongPeopleListShowsAShortListAndCountsTheRest() {
+        val friends = (1..124).map { FriendOption("k$it", "Friend $it") }
+        rule.setContent { FriendsHost(friends) }
+        rule.onNodeWithText("119 more · keep typing to find them").assertExists()
+        rule.onNodeWithText("Search 124 friends").performTextInput("friend 12")
+        rule.onNodeWithText("1 more · keep typing to find them").assertExists()
+    }
+
+    @Test
     fun theTenthFriendIsRefusedWithAReason() {
         val friends = (1..10).map { FriendOption("k$it", "Friend $it") }
-        rule.setContent {
-            ProExpenseTheme {
-                val chosen = FriendSelection(friends.take(9).map { it.key })
-                FriendPickerScreen(friends, chosen, "New group cost", { _, _ -> }, {}, {})
-            }
-        }
+        var chosen: List<FriendOption> = friends.take(9)
+        rule.setContent { FriendsHost(friends, start = friends.take(9), onChosen = { chosen = it }) }
         rule.onNodeWithText("A group can have up to 10 people, you included.").assertExists()
-        rule.onNodeWithText("Done · 9 chosen").assertExists()
+        rule.onNodeWithText("Friend 10").performClick()
+        assertEquals(9, chosen.size)
     }
 
     @Test
