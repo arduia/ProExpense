@@ -390,7 +390,7 @@
       {
         "id": "US-PLN-3 / Scenario 8",
         "scenario": "Add to the fund",
-        "verifies": "Fund adds are not my share.",
+        "verifies": "Adding to the fund is not spending.",
         "tests": [
           "GroupCostsTest.addFriendAfterCreationWithFund",
           "GroupScreensInteractionTest.addToFundNeedsAnAmount",
@@ -436,7 +436,7 @@
       },
       {
         "id": "US-PLN-3 / Scenario 18",
-        "scenario": "Close with money owed",
+        "scenario": "Close with money left in the fund",
         "verifies": "Closing asks first only when money is left in the fund.",
         "tests": [
           "GroupCostsTest.closeAsksOnlyWhenMoneyIsLeftInTheFund"
@@ -591,7 +591,6 @@
     "app/src/test/java/com/arduia/expense/ui/events/EventDuplicateNameTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/EventItemsInteractionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/EventTemplatePickerTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/events/GroupCustomSplitTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/GroupScreensInteractionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/GroupScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/HubArchiveTest.kt": {},
@@ -614,20 +613,14 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list_dark.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_loading.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_create_sheet_trip.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_no_budget.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_sheet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_create_sheet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_all_settled.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_dark.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_fund_short.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_edit_sheet.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_settle_sheet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.HubArchiveTest.archivedListBaseline.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.PlanRecapScreenshotTest.recapCard.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_empty_dark.png": {},
@@ -892,45 +885,35 @@
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/ArchivedPlans.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventActionsSheet.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventBudgetListScreen.kt": {},
-    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventCreateSheet.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventDetailScreen.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/preview/EventBudgetPreviewData.kt": {},
     "feature/plan/src/androidMain/res/values-my/strings.xml": {},
     "feature/plan/src/androidMain/res/values-th/strings.xml": {},
     "feature/plan/src/androidMain/res/values/strings.xml": {},
-    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupBalances.kt": {
-      "critical": true,
-      "review": "Money rules: split, fund, owe, Spent and daily pace. Check rounding and the Group share rule."
-    },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupCosts.kt": {
       "critical": true,
-      "review": "Money rules: split, fund, owe, Spent and daily pace. Check rounding and the Group share rule."
+      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
-    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupExpenses.kt": {
-      "critical": true,
-      "review": "Money rules: split, fund, owe, Spent and daily pace. Check rounding and the Group share rule."
-    },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanItems.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanProgress.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanRecap.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanSpent.kt": {
       "critical": true,
-      "review": "Money rules: split, fund, owe, Spent and daily pace. Check rounding and the Group share rule."
+      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanUseCases.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanValidation.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripBudget.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripOverview.kt": {
       "critical": true,
-      "review": "Money rules: split, fund, owe, Spent and daily pace. Check rounding and the Group share rule."
+      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripRules.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
     "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupCostsTest.kt": {},
-    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupExpensesTest.kt": {},
     "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupTransitionTest.kt": {},
     "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanHubTest.kt": {},
     "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanItemsTest.kt": {},
@@ -953,13 +936,11 @@
     "shared/src/androidMain/res/values-my/strings.xml": {},
     "shared/src/androidMain/res/values-th/strings.xml": {},
     "shared/src/androidMain/res/values/strings.xml": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_custom_split_sheet.png": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupSheets.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupUi.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/trips/TripSection.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/events/TripCurrencyPickerTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
     "core/data/detekt-baseline-MetadataCommonMain.xml": {},
     "core/data/detekt-baseline-MetadataMain.xml": {},
@@ -993,7 +974,60 @@
     "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
     "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
     "docs/user_stories/sync/US-SYNC-4.md": {},
-    "docs/user_stories/sync/user-stories.md": {}
+    "docs/user_stories/sync/user-stories.md": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_searching.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_cap_reached.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_expense_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker_no_match.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_discard.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {},
+    "docs/product_requirements/plan/REQ-PLN-4.md": {},
+    "docs/technical_designs/plan/TD-PLN-2.md": {},
+    "docs/user_stories/plan/US-PLN-4.md": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventCreateSheet.kt": {
+      "critical": true,
+      "review": "Deleted with the old module; replaced by PlanSetupScreen.kt (full screen). Check nothing still opens a create sheet."
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {
+      "critical": true,
+      "review": "Discard prompt on arrow and system back, rememberSaveable form, Create enabled rules (group needs a friend)."
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanPickers.kt": {
+      "concerns": [
+        "Friends added in the picker are kept in a plain remember until the People list updates; after a rotation they reappear only from the repository."
+      ]
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/FriendSelection.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/FriendSelectionTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated baseline: check no new finding was hidden."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated baseline: check no new finding was hidden."
+    },
+    "shared/lint-baseline.xml": {
+      "critical": true,
+      "review": "Regenerated lint baseline."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CurrencyPickerContent.kt": {
+      "critical": true,
+      "review": "Now built from ProSelectableCard; More › Currency and onboarding baselines stayed identical."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectableCard.kt": {
+      "critical": true,
+      "review": "New shared design-system card used by the currency and friend pickers."
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1003,10 +1037,10 @@
       "description": "Bottom tab now reads Plans instead of Events."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Setup screen with name and limit errors."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Event creation is now the full setup screen instead of a bottom sheet."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
@@ -1029,9 +1063,6 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_loading.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_create_sheet_trip.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
-    },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
@@ -1044,32 +1075,17 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_sheet.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
-    },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_create_sheet.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
+      "description": "Add to fund sheet: fields first, button below."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_all_settled.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
+      "description": "Group detail now uses the plan layout: budget card, fund card, friends with what they put in, linked expenses."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_dark.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
+      "description": "Group detail (plan layout) in dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_fund_short.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_edit_sheet.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_settle_sheet.png": {
-      "description": "New Group costs screens: detail, fund, settle, add-expense and edit sheets."
+      "description": "Fund card turns red with \"$24 short\" when paid exceeds what was put in."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.HubArchiveTest.archivedListBaseline.png": {
       "description": "Archived plans list with Unarchive."
@@ -1323,8 +1339,50 @@
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {
       "description": "Bottom tab now reads Plans instead of Events."
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_expense_custom_split_sheet.png": {
-      "description": "Add-expense sheet with Custom split: per-person shares, Left to assign and Save held off."
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker.png": {
+      "description": "New full-screen friend picker: search, New friend first, chosen friends ticked, Done count."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_dark.png": {
+      "description": "Friend picker in dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_searching.png": {
+      "description": "Searching \"min\" narrows the list; an existing name is offered, not a duplicate New friend."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.friend_picker_cap_reached.png": {
+      "description": "Nine friends chosen: the cap reason is shown and new picks are refused."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {
+      "description": "Closed group: no Add Expense or Add to fund; recap shown."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_expense_sheet.png": {
+      "description": "Tapping a group expense: Paid from the fund switch and Open expense."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker.png": {
+      "description": "New trip currency screen: search, currency cards, THB ticked, Use THB."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker_no_match.png": {
+      "description": "Currency search with no match shows a message, not an empty screen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_discard.png": {
+      "description": "Leaving a setup with entries asks \"Discard this plan?\" (Keep editing / Discard)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {
+      "description": "Edit group on the setup screen; friends with money in the fund are locked."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {
+      "description": "New group cost before a friend is chosen: Create stays off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {
+      "description": "New event is now a full screen with type chips, name, dates, limit and template."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
+      "description": "New group cost: total budget, friends chips with Choose friends, starting fund per person."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {
+      "description": "New group cost setup in dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {
+      "description": "New trip: Trip currency field (THB) and budget in the chosen symbol."
     }
   },
   "impact": [
