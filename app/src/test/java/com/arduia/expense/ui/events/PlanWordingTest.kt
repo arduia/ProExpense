@@ -41,4 +41,16 @@ class PlanWordingTest {
             assertTrue("values$locale is missing: $missing", missing.isEmpty())
         }
     }
+
+    @Test
+    fun groupSetupAsksForANewFriendNotANewName() {
+        val english = values("")
+        assertTrue(english["group_new_friend"] == "New friend")
+        val offenders =
+            english.filter { (key, text) ->
+                key.startsWith("group_") &&
+                    Regex("new name", RegexOption.IGNORE_CASE).containsMatchIn(text)
+            }
+        assertTrue("$offenders", offenders.isEmpty())
+    }
 }

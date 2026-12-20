@@ -7,8 +7,8 @@ import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Money
-import com.arduia.expense.domain.PairSettlement
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanType
@@ -45,15 +45,8 @@ sealed interface GroupResult {
     ) : GroupResult
 }
 
-/** G12 — what the close confirmation has to say; null parts mean nothing to warn about. */
-data class CloseWarning(
-    val stillOwed: List<PairMoney>,
-    val fundLeftCents: Long,
-) {
-    val needsConfirm: Boolean get() = stillOwed.isNotEmpty() || fundLeftCents > 0
-}
-
-fun closeWarning(balances: GroupBalances): CloseWarning = CloseWarning(balances.owes, balances.fundLeftCents.coerceAtLeast(0))
+/** G12 — closing a group with money still in the fund asks first (REQ-PLN-4 S9: nothing is owed any more). */
+fun needsCloseConfirm(money: GroupMoney): Boolean = money.fundLeftCents > 0
 
 class GroupUseCases(
     private val plans: PlanRepository,
@@ -120,7 +113,7 @@ class GroupUseCases(
         }
     }
 
-    /** G9 — adds a friend (existing or new name), optionally with money put in. */
+    /** G9 — adds a friend (existing or new friend), optionally with money put in. */
     suspend fun addFriend(
         planId: PlanId,
         current: List<PlanPerson>,
@@ -141,7 +134,7 @@ class GroupUseCases(
         return GroupResult.Done(planId)
     }
 
-    /** G9 — a friend in an expense, with money in or an open amount stays; the caller decides [inUse] from real data. */
+    /** G9 — a friend with money put in stays; the caller decides [inUse] from [GroupSnapshot.isInUse]. */
     suspend fun removeFriend(
         planId: PlanId,
         current: List<PlanPerson>,
@@ -157,38 +150,26 @@ class GroupUseCases(
         }
     }
 
-    /** G7 — a part or full payment between a pair; You↔friend also lands in People as a settlement. */
-    suspend fun settle(
+    /** S8 — marks a linked expense as paid from the group's fund; the record itself is not changed. */
+    suspend fun markPaidFromFund(
         planId: PlanId,
-        pair: PairMoney,
-        cents: Long = pair.cents,
+        recordId: String,
     ): GroupResult {
-        val plan = (plans.getById(planId) as? Result.Success)?.data ?: return GroupResult.NotEditable
-        if (cents <= 0 || cents > pair.cents) return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
-        val other =
-            if (pair.fromKey == ME_KEY) {
-                pair.toKey
-            } else if (pair.toKey == ME_KEY) {
-                pair.fromKey
-            } else {
-                null
-            }
-        if (other != null) {
-            recordWithMe(newId(), other, cents, plan.currency, theyPaidMe = pair.toKey == ME_KEY, note = plan.name)
-        }
-        val row = PairSettlement(newId(), planId, pair.fromKey, pair.toKey, cents, now())
-        return when (val r = group.addPairSettlement(row)) {
-            is Result.Success -> GroupResult.Done(planId, row.id)
+        val plan = (plans.getById(planId) as? Result.Success)?.data
+        if (plan == null || plan.type != PlanType.GROUP || plan.isReadOnly) return GroupResult.NotEditable
+        return when (val r = group.addFundPayment(FundPayment(recordId, planId, now()))) {
+            is Result.Success -> GroupResult.Done(planId, recordId)
             is Result.Error -> GroupResult.Failed(r.message)
         }
     }
 
-    suspend fun undoSettle(
+    /** S8 — the expense goes back to being paid by You. */
+    suspend fun unmarkPaidFromFund(
         planId: PlanId,
-        settlementId: String,
+        recordId: String,
     ): GroupResult =
-        when (val r = group.deletePairSettlement(settlementId)) {
-            is Result.Success -> GroupResult.Done(planId)
+        when (val r = group.deleteFundPayment(recordId)) {
+            is Result.Success -> GroupResult.Done(planId, recordId)
             is Result.Error -> GroupResult.Failed(r.message)
         }
 

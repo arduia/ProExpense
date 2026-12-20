@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, budget, daily pace, planned vs spent) and Group costs (friends, fund, equal or custom split, settle with undo, save my share to Journal). The Events tab is renamed Plans, with Active, Closed and All filters and an archived list. Left out for now: trip currency picker, removal of the legacy Event code, and Drive sync of plan data.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, trips pick a currency, friends come from a full-screen searchable picker with \"New friend\", and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -45,13 +45,18 @@
       },
       {
         "id": "US-PLN-3",
-        "title": "Group costs: fund, split, owe and settle",
+        "title": "Group costs — friends, a shared fund and a total budget (split and settle superseded by US-PLN-4)",
         "source": "docs/user_stories/plan/US-PLN-3.md"
       },
       {
         "id": "US-SYNC-4",
         "title": "Sync covers every kind of data",
         "source": "docs/user_stories/sync/US-SYNC-4.md"
+      },
+      {
+        "id": "US-PLN-4",
+        "title": "Plan setup screen, trip currency, group budget and friends",
+        "source": "docs/user_stories/plan/US-PLN-4.md"
       }
     ],
     "scenarios": [
@@ -61,7 +66,7 @@
         "verifies": "Spent comes from linked records and shows on track.",
         "tests": [
           "PlanRulesTest.withinLimitRoundsPercentDownAndStaysOnTrack",
-          "PlanHubTest.spentComesFromLinkedRecordsForEventsAndFromMyShareForGroups"
+          "PlanHubTest.spentCountsEveryLinkedRecordInFullForEventsAndGroups"
         ],
         "status": "pass"
       },
@@ -383,110 +388,22 @@
         "status": "pass"
       },
       {
-        "id": "US-PLN-3 / Scenario 2",
-        "scenario": "Dinner from the fund",
-        "verifies": "Fund pays; equal split.",
-        "tests": [
-          "GroupExpensesTest.fundPaidExpenseSplitsEquallyAndLeavesFundMoneyOwed"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 3",
-        "scenario": "Taxi from the fund",
-        "verifies": "Every cent is kept.",
-        "tests": [
-          "GroupExpensesTest.equalSplitKeepsEveryCentAndRefusesBadInput"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 4",
-        "scenario": "Drinks paid by a friend",
-        "verifies": "Others owe the payer.",
-        "tests": [
-          "GroupExpensesTest.personPaidExpenseMakesTheOthersOweThem"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 5",
-        "scenario": "Who owes whom",
-        "verifies": "Pairs net out.",
-        "tests": [
-          "PlanRulesTest.pairsNetFundAndDirectPayers",
-          "PlanRulesTest.owes"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 6",
-        "scenario": "Settle one pair",
-        "verifies": "Settle and undo work.",
-        "tests": [
-          "GroupCostsTest.settleAcceptsPartPaymentsAndWritesPeopleRowOnlyForPairsWithMe",
-          "GroupCostsTest.settleReturnsTheRowIdSoItCanBeUndone"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 7",
-        "scenario": "Settle all",
-        "verifies": "All-settled with no empty flash.",
-        "tests": [
-          "GroupTransitionTest.settlingEveryPairEndsAllSettledWithoutAnEmptyFlash"
-        ],
-        "status": "pass"
-      },
-      {
         "id": "US-PLN-3 / Scenario 8",
         "scenario": "Add to the fund",
         "verifies": "Fund adds are not my share.",
         "tests": [
-          "GroupCostsTest.addFriendAfterCreationWithFundAndUndoSettle",
-          "GroupScreensInteractionTest.addExpenseAndAddToFundFireTheirActions",
-          "PlanRulesTest.transfersIntoTheFundAreNotMyShare"
+          "GroupCostsTest.addFriendAfterCreationWithFund",
+          "GroupScreensInteractionTest.addToFundNeedsAnAmount",
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid"
         ],
         "status": "pass"
       },
       {
         "id": "US-PLN-3 / Scenario 9",
         "scenario": "Expense bigger than the fund",
-        "verifies": "Short fund is shown.",
+        "verifies": "An expense bigger than what is left shows the fund short; Spent still counts it in full.",
         "tests": [
-          "PlanRulesTest.myShareAndTotalsAndFund",
-          "GroupScreenshotTest.group_detail_fund_short"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 10",
-        "scenario": "Limit on my share",
-        "verifies": "Spent is my share only.",
-        "tests": [
-          "PlanHubTest.spentComesFromLinkedRecordsForEventsAndFromMyShareForGroups",
-          "PlanRulesTest.overLimitRoundsPercentUpAndWarnsThenDangers"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 11",
-        "scenario": "Equal split of 100 among 3",
-        "verifies": "Remainder goes to the first people.",
-        "tests": [
-          "PlanRulesTest.equalSplitGivesRemainderToTheFirstPeople"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 12",
-        "scenario": "Custom shares short of the total",
-        "verifies": "Save stays off until shares add up.",
-        "tests": [
-          "GroupExpensesTest.customSplitMustAddUpToTheTotal",
-          "GroupExpensesTest.leftToAssignIsPositiveWhenShort",
-          "GroupCustomSplitTest.saveStaysOffUntilTheSharesAddUp",
-          "GroupScreenshotTest.group_add_expense_custom_split_sheet"
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid"
         ],
         "status": "pass"
       },
@@ -495,7 +412,7 @@
         "scenario": "Add a friend later",
         "verifies": "New friend can be added with a fund.",
         "tests": [
-          "GroupCostsTest.addFriendAfterCreationWithFundAndUndoSettle"
+          "GroupCostsTest.addFriendAfterCreationWithFund"
         ],
         "status": "pass"
       },
@@ -518,29 +435,11 @@
         "status": "pass"
       },
       {
-        "id": "US-PLN-3 / Scenario 16",
-        "scenario": "No fund, paid by me",
-        "verifies": "Others owe me.",
-        "tests": [
-          "GroupExpensesTest.personPaidExpenseMakesTheOthersOweThem"
-        ],
-        "status": "pass"
-      },
-      {
-        "id": "US-PLN-3 / Scenario 17",
-        "scenario": "Save my share to Journal",
-        "verifies": "One record of my share only.",
-        "tests": [
-          "GroupExpensesTest.savingMyShareWritesOneJournalRecordOfMyShareOnly"
-        ],
-        "status": "pass"
-      },
-      {
         "id": "US-PLN-3 / Scenario 18",
         "scenario": "Close with money owed",
-        "verifies": "Close warns when owed or fund left.",
+        "verifies": "Closing asks first only when money is left in the fund.",
         "tests": [
-          "GroupCostsTest.closeWarnsOnlyWhenSomethingIsOwedOrLeftInTheFund"
+          "GroupCostsTest.closeAsksOnlyWhenMoneyIsLeftInTheFund"
         ],
         "status": "pass"
       },
@@ -561,6 +460,93 @@
           "SqlDelightPlanSyncTest"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 1",
+        "scenario": "Trip in another currency",
+        "verifies": "A trip shows its currency field; currency search filters and Use reports the choice.",
+        "tests": [
+          "GroupScreensInteractionTest.aTripShowsItsCurrencyFieldAndEventsDoNot",
+          "GroupScreensInteractionTest.currencySearchFiltersAndUseReportsTheChoice",
+          "PlanHubTest.currencyChangesOnlyWhileNothingIsLinked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 2",
+        "scenario": "Leaving with entries asks first",
+        "verifies": "Back on the arrow and system back asks to discard; an empty form leaves silently.",
+        "tests": [
+          "GroupScreensInteractionTest.leavingWithEntriesAsksFirstOnTheArrowAndOnSystemBack",
+          "GroupScreensInteractionTest.anEmptyFormLeavesSilently"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 3",
+        "scenario": "Search keeps the choices",
+        "verifies": "Choices survive a search; the 10th pick is refused with a reason.",
+        "tests": [
+          "FriendSelectionTest.searchingKeepsEarlierChoices",
+          "FriendSelectionTest.theTenthPickIsRefusedAndUntickingFreesASlot",
+          "FriendSelectionTest.searchMatchesAnyPartOfTheNameIgnoringCaseAndSortsAToZ",
+          "GroupScreensInteractionTest.friendSearchKeepsEarlierChoicesAndDoneReturnsThem",
+          "GroupScreensInteractionTest.theTenthFriendIsRefusedWithAReason"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 4",
+        "scenario": "Budget and fund are separate",
+        "verifies": "Spent counts linked expenses in full; fund left = put in − paid; the mark can be switched back.",
+        "tests": [
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid",
+          "GroupTransitionTest.aMarkOnARecordNoLongerLinkedIsIgnored",
+          "GroupTransitionTest.markingAnExpenseUpdatesTheSnapshotWithoutDroppingPeopleOrFund",
+          "GroupCostsTest.anExpenseCanBeMarkedPaidFromTheFundAndSwitchedBack",
+          "GroupCostsTest.aClosedGroupRefusesAFundMark",
+          "GroupScreensInteractionTest.theFundMarkSwitchReportsTheNewValue"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 5",
+        "scenario": "Group expense is the normal entry",
+        "verifies": "Group detail offers Add Expense and Add to fund, no settle; closed groups offer no writes.",
+        "tests": [
+          "GroupScreensInteractionTest.groupDetailOffersAddExpenseAndAddToFundAndOpensRowsForTheFundMark",
+          "GroupScreensInteractionTest.closedGroupOffersNoWriteActions",
+          "PlanHubTest.spentCountsEveryLinkedRecordInFullForEventsAndGroups"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 6",
+        "scenario": "New friend",
+        "verifies": "A new friend from the search is saved and chosen; an existing name is offered instead of a duplicate; wording says New friend.",
+        "tests": [
+          "GroupScreensInteractionTest.newFriendFromTheSearchIsSavedAndChosen",
+          "GroupScreensInteractionTest.searchingAnExistingNameOffersThatFriendNotADuplicate",
+          "PlanWordingTest.groupSetupAsksForANewFriendNotANewName"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / S5",
+        "scenario": "Group needs a friend; budget optional",
+        "verifies": "A group can't be created without a friend.",
+        "tests": [
+          "GroupScreensInteractionTest.aGroupNeedsAFriendBeforeItCanBeCreated",
+          "GroupCostsTest.createNeedsAtLeastOneFriendAndAtMostNine"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / S10",
+        "scenario": "Existing groups migrate",
+        "verifies": "Not applicable — plan tables were never released.",
+        "tests": [],
+        "status": "gap"
       }
     ]
   },

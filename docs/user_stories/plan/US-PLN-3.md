@@ -2,6 +2,8 @@
 
 > Requirement: [REQ-PLN-3](../../product_requirements/plan/REQ-PLN-3.md) · Service: `feature:plan` · Priority: 🔵 Phase 2
 
+> **Superseded in part by [US-PLN-4](US-PLN-4.md):** splitting, who owes whom and settling (Scenarios 5–7 and the split rules) were removed by REQ-PLN-4 S8–S9.
+
 ---
 
 ## User Story

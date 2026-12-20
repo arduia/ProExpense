@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.plan.ui.preview
 
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.EventBudgetSummaryState
@@ -12,6 +13,7 @@ data class EventLinkedExpenseUi(
     val categoryId: String,
     val categoryLabel: String,
     val amountLabel: String,
+    val note: String? = null,
 )
 
 data class EventDetailUiState(
@@ -66,12 +68,35 @@ data class EventCreateFormState(
     val isGroup: Boolean = false,
     val template: String? = null,
     val currencyCode: String = "USD",
-    val currencyChoices: List<String> = emptyList(),
+    val friends: List<GroupFriendOption> = emptyList(),
+    val lockedFriendKeys: Set<String> = emptySet(),
+    val fundRaws: Map<String, String> = emptyMap(),
+    val isEdit: Boolean = false,
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
-    val budgetDisplay: String get() = "$" + AmountInput.formatDisplay(budgetRaw)
+
+    /** Events need a limit (PC1); a trip's budget and a group's total budget are optional (S5). */
+    val budgetIsValid: Boolean get() = AmountInput.canProceed(budgetRaw) || ((isTrip || isGroup) && budgetIsEmpty)
     val canSave: Boolean
-        get() = name.isNotBlank() && !isDuplicateName && (AmountInput.canProceed(budgetRaw) || (isTrip && budgetIsEmpty))
+        get() = name.isNotBlank() && !isDuplicateName && budgetIsValid && (!isGroup || friends.isNotEmpty())
+    val fundTotalCents: Long
+        get() =
+            fundRaws.values.sumOf {
+                com.arduia.expense.domain.Amount
+                    .parseOrNull(it)
+                    ?.valueInCents ?: 0L
+            }
+
+    /** S1 — true once anything typed or chosen differs from what the screen opened with. */
+    fun hasEntriesComparedTo(initial: EventCreateFormState): Boolean =
+        name != initial.name ||
+            budgetRaw != initial.budgetRaw ||
+            startEpochMillis != initial.startEpochMillis ||
+            endEpochMillis != initial.endEpochMillis ||
+            template != initial.template ||
+            currencyCode != initial.currencyCode ||
+            friends != initial.friends ||
+            fundRaws.filterValues { it.isNotEmpty() } != initial.fundRaws.filterValues { it.isNotEmpty() }
 }
 
 const val EVENT_NAME_MAX = 30

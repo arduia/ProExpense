@@ -10,8 +10,8 @@
     <ID>ClassNaming:People_tombstone.kt$People_tombstone</ID>
     <ID>ClassNaming:Person_alias.kt$Person_alias</ID>
     <ID>ClassNaming:Plan_fund_entry.kt$Plan_fund_entry</ID>
+    <ID>ClassNaming:Plan_fund_payment.kt$Plan_fund_payment</ID>
     <ID>ClassNaming:Plan_item.kt$Plan_item</ID>
-    <ID>ClassNaming:Plan_pair_settlement.kt$Plan_pair_settlement</ID>
     <ID>ClassNaming:Plan_person.kt$Plan_person</ID>
     <ID>ClassNaming:Repeat_rule.kt$Repeat_rule</ID>
     <ID>ClassNaming:Shared_cost.kt$Shared_cost</ID>
@@ -86,21 +86,20 @@
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val trip_currency_code: String?</ID>
     <ID>ConstructorParameterNaming:Plan.kt$Plan$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectPairSettlementsOfPlanQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val created_at: Long</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val person_key: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_fund_entry.kt$Plan_fund_entry$public val settlement_id: String?</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val created_at: Long</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val plan_id: String</ID>
+    <ID>ConstructorParameterNaming:Plan_fund_payment.kt$Plan_fund_payment$public val record_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val expected_cents: Long?</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val linked_record_id: String?</ID>
     <ID>ConstructorParameterNaming:Plan_item.kt$Plan_item$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:Plan_pair_settlement.kt$Plan_pair_settlement$public val created_at: Long</ID>
-    <ID>ConstructorParameterNaming:Plan_pair_settlement.kt$Plan_pair_settlement$public val from_person_key: String</ID>
-    <ID>ConstructorParameterNaming:Plan_pair_settlement.kt$Plan_pair_settlement$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:Plan_pair_settlement.kt$Plan_pair_settlement$public val to_person_key: String</ID>
     <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val holds_fund: Long</ID>
     <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val person_key: String</ID>
     <ID>ConstructorParameterNaming:Plan_person.kt$Plan_person$public val plan_id: String</ID>
@@ -209,7 +208,6 @@
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$currency_code: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$end_date: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$expected_cents: Long?</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$from_person_key: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$holds_fund: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$is_archived: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$limit_cents: Long?</ID>
@@ -219,10 +217,10 @@
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$plan_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$plan_type: Long</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$planned_cents: Long</ID>
+    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$record_id: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$settlement_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$start_date: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$tag_id: String?</ID>
-    <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$to_person_key: String</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$trip_currency_code: String?</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$amount_cents: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$anchor_day: Long</ID>
@@ -263,7 +261,6 @@
     <ID>LongParameterList:FriendQueries.kt$FriendQueries$( name: String, name_key: String, avatar_index: Long?, has_photo: Long, phone: String?, email: String?, note: String?, id: String, )</ID>
     <ID>LongParameterList:FriendQueries.kt$FriendQueries$( name: String, name_key: String, avatar_index: Long?, phone: String?, email: String?, note: String?, id: String, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, created_at: Long, closed_at: Long?, )</ID>
-    <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, from_person_key: String, to_person_key: String, cents: Long, created_at: Long, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, person_key: String, cents: Long, settlement_id: String?, created_at: Long, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( id: String, plan_id: String, title: String, priority: Long, expected_cents: Long?, bought: Long, linked_record_id: String?, position: Long, )</ID>
     <ID>LongParameterList:PlanQueries.kt$PlanQueries$( name: String, name_key: String, plan_type: Long, start_date: String?, end_date: String?, currency_code: String, limit_cents: Long?, trip_currency_code: String?, status: Long, is_archived: Long, closed_at: Long?, id: String, )</ID>
@@ -408,10 +405,9 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$13</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$130_747_641</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$133_454_324</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_177_502_350</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_095_327_507</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_199_857_880</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_238_858_819</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_275_793_105</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_291_227_125</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_331_391_524</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_434_170_050</ID>
@@ -421,9 +417,9 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_741_643_291</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_747_272_430</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_770_132_671</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$1_864_521_726</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$293_494_900</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$2_017_704_933</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$3</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$303_670_433</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$332_731_963</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$373_942_632</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$39_455_988</ID>
@@ -435,18 +431,19 @@
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$590_048_873</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$6</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$682_637_581</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries$690_264_707</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$7</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$8</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$828_889_784</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$836_891_323</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$841_307_659</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries$857_728</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$9</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$943_219_753</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries$944_724_111</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundEntryByIdQuery$1_315_170_688</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$1_165_378_820</ID>
+    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$1_866_909_329</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$293_338_847</ID>
-    <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPairSettlementsOfPlanQuery$517_446_319</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$883_409_294</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectPlanByIdQuery$744_982_886</ID>
     <ID>MagicNumber:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$457_657_656</ID>
@@ -550,23 +547,20 @@
     <ID>MaxLineLength:PlanCsv.kt$PlanCsv$entries.map { listOf(it.id, it.planId.value, it.personKey, it.cents, it.settlementId, it.createdAtEpochMillis) }</ID>
     <ID>MaxLineLength:PlanCsv.kt$PlanCsv$fun parsePeople(content: String): Parsed&lt;PlanPerson&gt;</ID>
     <ID>MaxLineLength:PlanCsv.kt$PlanCsv$parse(content, 6) { f -&gt; FundEntry(f[0], PlanId(f[1]), f[2], f[3].toLong(), f[4].ifEmpty { null }, f[5].toLongOrNull() ?: 0L) }</ID>
-    <ID>MaxLineLength:PlanCsv.kt$PlanCsv$parse(content, 6) { f -&gt; PairSettlement(f[0], PlanId(f[1]), f[2], f[3], f[4].toLong(), f[5].toLongOrNull() ?: 0L) }</ID>
-    <ID>MaxLineLength:PlanCsv.kt$PlanCsv$rows.map { listOf(it.id, it.planId.value, it.fromPersonKey, it.toPersonKey, it.cents, it.createdAtEpochMillis) }</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""INSERT OR REPLACE INTO plan_fund_entry(id, plan_id, person_key, cents, settlement_id, created_at) VALUES (?, ?, ?, ?, ?, ?)"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""INSERT OR REPLACE INTO plan_pair_settlement(id, plan_id, from_person_key, to_person_key, cents, created_at) VALUES (?, ?, ?, ?, ?, ?)"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type = 'PLAN' AND tag_id ${ if (tag_id == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan SET name = ?, name_key = ?, plan_type = ?, start_date = ?, end_date = ?, currency_code = ?, limit_cents = ?, trip_currency_code = ?, status = ?, is_archived = ?, closed_at = ? WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.created_at, plan.closed_at, plan.updated_at FROM plan ORDER BY created_at DESC, id"</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry ORDER BY plan_id, created_at, id"</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_fund_payment.record_id, plan_fund_payment.plan_id, plan_fund_payment.created_at FROM plan_fund_payment ORDER BY plan_id, created_at, record_id"</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_item.id, plan_item.plan_id, plan_item.title, plan_item.priority, plan_item.expected_cents, plan_item.bought, plan_item.linked_record_id, plan_item.position FROM plan_item ORDER BY plan_id, position, id"</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_pair_settlement.id, plan_pair_settlement.plan_id, plan_pair_settlement.from_person_key, plan_pair_settlement.to_person_key, plan_pair_settlement.cents, plan_pair_settlement.created_at FROM plan_pair_settlement ORDER BY plan_id, created_at, id"</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan_person.plan_id, plan_person.person_key, plan_person.holds_fund FROM plan_person ORDER BY plan_id, person_key"</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT trip_category_plan.plan_id, trip_category_plan.category_id, trip_category_plan.planned_cents FROM trip_category_plan ORDER BY plan_id, category_id"</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundEntryByIdQuery$"""SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundOfPlanQuery$"""SELECT plan_fund_entry.id, plan_fund_entry.plan_id, plan_fund_entry.person_key, plan_fund_entry.cents, plan_fund_entry.settlement_id, plan_fund_entry.created_at FROM plan_fund_entry WHERE plan_id = ? ORDER BY created_at, id"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectFundPaymentsOfPlanQuery$"""SELECT plan_fund_payment.record_id, plan_fund_payment.plan_id, plan_fund_payment.created_at FROM plan_fund_payment WHERE plan_id = ? ORDER BY created_at, record_id"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectItemsOfPlanQuery$"""SELECT plan_item.id, plan_item.plan_id, plan_item.title, plan_item.priority, plan_item.expected_cents, plan_item.bought, plan_item.linked_record_id, plan_item.position FROM plan_item WHERE plan_id = ? ORDER BY position, id"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPairSettlementsOfPlanQuery$"""SELECT plan_pair_settlement.id, plan_pair_settlement.plan_id, plan_pair_settlement.from_person_key, plan_pair_settlement.to_person_key, plan_pair_settlement.cents, plan_pair_settlement.created_at FROM plan_pair_settlement WHERE plan_id = ? ORDER BY created_at, id"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPeopleOfPlanQuery$"""SELECT plan_person.plan_id, plan_person.person_key, plan_person.holds_fund FROM plan_person WHERE plan_id = ? ORDER BY person_key"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectPlanByIdQuery$"""SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.created_at, plan.closed_at, plan.updated_at FROM plan WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries.SelectTripCategoryPlansQuery$"""SELECT trip_category_plan.plan_id, trip_category_plan.category_id, trip_category_plan.planned_cents FROM trip_category_plan WHERE plan_id = ? ORDER BY category_id"""</ID>
@@ -585,7 +579,6 @@
     <ID>MaxLineLength:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$repo.update(existing.id, draft, if (photo != null) PhotoChange.Set(photo) else PhotoChange.Keep)</ID>
     <ID>MaxLineLength:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$val photos = friends.filter { it.hasPhoto }.mapNotNull { f -&gt; unwrap(repo.photo(f.id))?.let { f.id to it } }.toMap()</ID>
     <ID>MaxLineLength:SqlDelightPlanRepositories.kt$SqlDelightPlanGroupRepository$people.forEach { queries.insertPlanPerson(planId.value, it.personKey, if (it.holdsFund) 1L else 0L) }</ID>
-    <ID>MaxLineLength:SqlDelightPlanRepositories.kt$SqlDelightPlanGroupRepository$rows.map { PairSettlement(it.id, PlanId(it.plan_id), it.from_person_key, it.to_person_key, it.cents, it.created_at) }</ID>
     <ID>MaxLineLength:SqlDelightPlanRepositories.kt$SqlDelightPlanRepository$catchingResult { queries.selectTripCategoryPlans(id.value).executeAsList().associate { it.category_id to it.planned_cents } }</ID>
     <ID>MaxLineLength:SqlDelightSyncDataRepository.kt$SqlDelightSyncDataRepository$bundle.fund.forEach { q.insertFundEntry(it.id, id, it.personKey, it.cents, it.settlementId, it.createdAtEpochMillis) }</ID>
     <ID>NestedBlockDepth:SqlDelightImportExportRepository.kt$SqlDelightImportExportRepository$private fun parseJson(content: String): List&lt;FinanceRecord&gt;</ID>

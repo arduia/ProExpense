@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.plan
 
+import com.arduia.expense.domain.FinanceRecord
+
 /** One expense linked to a plan, with the home-currency amount when a manual rate was entered. */
 data class SpentLine(
     val amountCents: Long,
@@ -32,3 +34,11 @@ fun sumSpent(
     }
     return SpentTotal(total, missing)
 }
+
+fun FinanceRecord.toSpentLine(): SpentLine =
+    SpentLine(
+        money.amount.valueInCents,
+        money.currency.code,
+        homeCurrencyMoney.amount.valueInCents,
+        homeCurrencyMoney.currency.code,
+    )

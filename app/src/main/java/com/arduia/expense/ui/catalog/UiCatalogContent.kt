@@ -58,8 +58,8 @@ import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
@@ -102,7 +102,6 @@ import com.arduia.expense.feature.auth.R as AuthR
 import com.arduia.expense.feature.categories.R as CategoriesR
 import com.arduia.expense.feature.debt.R as DebtR
 import com.arduia.expense.feature.history.R as HistoryR
-import com.arduia.expense.feature.plan.R as EventR
 
 /** One navigable screen state in the UI verification catalog. */
 data class UiCatalogEntry(
@@ -414,20 +413,15 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                                 onTabSelected = {},
                                 onAddClick = {},
                             )
-                            ProBottomSheetHost(
-                                visible = true,
-                                title = stringResource(EventR.string.event_create_title),
-                                onClose = {},
-                            ) {
-                                EventCreateSheetContent(
-                                    form = previewEventCreateValid,
-                                    onNameChange = {},
-                                    onBudgetChange = {},
-                                    onPickStart = {},
-                                    onPickEnd = {},
-                                    onSave = {},
-                                )
-                            }
+                            PlanSetupScreen(
+                                form = previewEventCreateValid,
+                                dirty = false,
+                                onBack = {},
+                                onNameChange = {},
+                                onBudgetChange = {},
+                                onPickDates = {},
+                                onSave = {},
+                            )
                         }
                     },
                     UiCatalogEntry("event_errors", "Create · errors", edge = true) {
@@ -440,20 +434,15 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                                 onTabSelected = {},
                                 onAddClick = {},
                             )
-                            ProBottomSheetHost(
-                                visible = true,
-                                title = stringResource(EventR.string.event_create_title),
-                                onClose = {},
-                            ) {
-                                EventCreateSheetContent(
-                                    form = previewEventCreateErrors,
-                                    onNameChange = {},
-                                    onBudgetChange = {},
-                                    onPickStart = {},
-                                    onPickEnd = {},
-                                    onSave = {},
-                                )
-                            }
+                            PlanSetupScreen(
+                                form = previewEventCreateErrors,
+                                dirty = false,
+                                onBack = {},
+                                onNameChange = {},
+                                onBudgetChange = {},
+                                onPickDates = {},
+                                onSave = {},
+                            )
                         }
                     },
                     UiCatalogEntry("event_detail", "Detail") {

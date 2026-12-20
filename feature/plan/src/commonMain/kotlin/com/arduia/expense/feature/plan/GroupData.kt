@@ -1,82 +1,70 @@
 package com.arduia.expense.feature.plan
 
 import com.arduia.expense.data.PlanGroupRepository
-import com.arduia.expense.data.SharedCostRepository
-import com.arduia.expense.domain.EventId
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
-import com.arduia.expense.domain.PairSettlement
+import com.arduia.expense.domain.FundPayment
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
-import com.arduia.expense.domain.SharedCost
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 
-/** The fund is a zero-share participant so a shared cost can say "paid from the fund" (D5). */
-const val FUND_KEY = "fund"
-
+/** A group's people, money put in and the linked expenses paid from that money (REQ-PLN-4 S5, S8). */
 data class GroupSnapshot(
     val planId: PlanId,
     val people: List<PlanPerson>,
     val fund: List<FundEntry>,
-    val settlements: List<PairSettlement>,
-    val costs: List<SharedCost>,
+    val payments: List<FundPayment> = emptyList(),
 ) {
     val fundHolder: String get() = people.firstOrNull { it.holdsFund }?.personKey ?: ME_KEY
-    val balances: GroupBalances by lazy { computeGroupBalances(toInput()) }
+    val putInCents: Long get() = fund.sumOf { it.cents }
 
-    /** G9 — a friend in an expense, with money put in, or in an open amount stays. */
-    fun isInUse(key: String): Boolean =
-        costs.any { c ->
-            c.participants.any { it.id.value == key } &&
-                c.shares().any { (id, m) -> id.value == key && m.amount.valueInCents > 0 }
-        } ||
-            fund.any { it.personKey == key } ||
-            balances.owes.any { it.fromKey == key || it.toKey == key }
+    fun putInBy(key: String): Long = fund.filter { it.personKey == key }.sumOf { it.cents }
 
-    private fun toInput(): GroupInput =
-        GroupInput(
-            meKey = ME_KEY,
-            fundHolder = fundHolder,
-            costs = costs.map { it.toGroupCost() },
-            fundEntries = fund.map { PairMoney(it.personKey, fundHolder, it.cents) },
-            settlements = settlements.map { PairMoney(it.fromPersonKey, it.toPersonKey, it.cents) },
-        )
+    /** A friend with money put in stays in the group. */
+    fun isInUse(key: String): Boolean = fund.any { it.personKey == key }
+
+    /** Only marks on records still linked to this plan count; a record moved away or deleted drops out. */
+    fun paidRecordIds(linked: List<FinanceRecord>): Set<String> {
+        val marked = payments.map { it.recordId }.toSet()
+        return linked.map { it.id.value }.filter { it in marked }.toSet()
+    }
 }
 
-private fun SharedCost.toGroupCost(): GroupCost {
-    val payer = payerId?.value
-    val real = shares().filterKeys { it.value != FUND_KEY }
-    return GroupCost(
-        totalCents = total.amount.valueInCents,
-        paidBy =
-            when (payer) {
-                null, ME_KEY -> Payer.Person(ME_KEY)
-                FUND_KEY -> Payer.Fund
-                else -> Payer.Person(payer)
-            },
-        shares = real.map { (id, m) -> id.value to m.amount.valueInCents }.toMap(),
-    )
+/** S5 — Spent is every linked expense in full; the fund left is what was put in minus what it paid. */
+data class GroupMoney(
+    val spentCents: Long,
+    val withoutRate: Int,
+    val putInCents: Long,
+    val paidFromFundCents: Long,
+) {
+    val fundLeftCents: Long get() = putInCents - paidFromFundCents
+}
+
+fun groupMoney(
+    plan: Plan,
+    snapshot: GroupSnapshot,
+    linked: List<FinanceRecord>,
+): GroupMoney {
+    val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() })
+    val paidIds = snapshot.paidRecordIds(linked)
+    val paid = sumSpent(plan.currency.code, linked.filter { it.id.value in paidIds }.map { it.toSpentLine() })
+    return GroupMoney(spent.cents, spent.withoutRate, snapshot.putInCents, paid.cents)
 }
 
 class GroupObserver(
     private val group: PlanGroupRepository,
-    private val sharedCosts: SharedCostRepository,
 ) {
     fun observe(planIds: List<PlanId>): Flow<Map<PlanId, GroupSnapshot>> {
         if (planIds.isEmpty()) return flowOf(emptyMap())
         val perPlan =
             planIds.map { id ->
-                combine(group.observePeople(id), group.observeFund(id), group.observePairSettlements(id)) { p, f, s ->
-                    Triple(p, f, s)
+                combine(group.observePeople(id), group.observeFund(id), group.observeFundPayments(id)) { p, f, s ->
+                    GroupSnapshot(id, p, f, s)
                 }
             }
-        return combine(combine(perPlan) { it.toList() }, sharedCosts.observeAll()) { rows, costs ->
-            planIds.indices.associate { i ->
-                val id = planIds[i]
-                val (people, fund, settlements) = rows[i]
-                id to GroupSnapshot(id, people, fund, settlements, costs.filter { it.eventId == EventId(id.value) })
-            }
-        }
+        return combine(perPlan) { rows -> rows.associateBy { it.planId } }
     }
 }

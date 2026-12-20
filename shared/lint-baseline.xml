@@ -8,7 +8,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt"
-            line="73"
+            line="72"
             column="49"/>
     </issue>
 
@@ -19,7 +19,7 @@
         errorLine2="                                                    ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt"
-            line="111"
+            line="110"
             column="53"/>
     </issue>
 
@@ -30,19 +30,19 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt"
-            line="168"
+            line="231"
             column="49"/>
     </issue>
 
     <issue
-        id="MissingTranslation"
-        message="&quot;shared_people_word&quot; is not translated in &quot;th&quot; (Thai) or &quot;my&quot; (Burmese)"
-        errorLine1="    &lt;string name=&quot;shared_people_word&quot;>PEOPLE&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        id="ConfigurationScreenWidthHeight"
+        message="Using Configuration.screenWidthDp instead of LocalWindowInfo.current.containerSize"
+        errorLine1="    val screenWidth = LocalConfiguration.current.screenWidthDp.dp"
+        errorLine2="                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/androidMain/res/values/strings.xml"
-            line="26"
-            column="13"/>
+            file="src/androidMain/kotlin/com/arduia/expense/ui/design/AnchoredCard.kt"
+            line="42"
+            column="23"/>
     </issue>
 
     <issue
@@ -63,7 +63,7 @@
         errorLine2="                                   ~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/SegmentedToggle.kt"
-            line="82"
+            line="92"
             column="36"/>
     </issue>
 
@@ -74,7 +74,7 @@
         errorLine2="                                   ~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/SegmentedToggle.kt"
-            line="101"
+            line="111"
             column="36"/>
     </issue>
 
@@ -85,8 +85,30 @@
         errorLine2="                            ~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/ui/design/AmountDisplay.kt"
-            line="72"
+            line="85"
             column="29"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        errorLine1="                modifier = Modifier.offset(x = redOffsetDp.dp),"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/ui/design/GlitchText.kt"
+            line="64"
+            column="37"/>
+    </issue>
+
+    <issue
+        id="UseOfNonLambdaOffsetOverload"
+        message="State backed values should use the lambda overload of Modifier.offset"
+        errorLine1="                modifier = Modifier.offset(x = cyanOffsetDp.dp),"
+        errorLine2="                                    ~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/ui/design/GlitchText.kt"
+            line="70"
+            column="37"/>
     </issue>
 
     <issue

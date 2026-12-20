@@ -150,7 +150,7 @@ class SqlDelightSyncDataRepository(
                 items = planItemRepository.observe(plan.id).first(),
                 people = planGroupRepository.observePeople(plan.id).first(),
                 fund = planGroupRepository.observeFund(plan.id).first(),
-                settlements = planGroupRepository.observePairSettlements(plan.id).first(),
+                payments = planGroupRepository.observeFundPayments(plan.id).first(),
                 categories = unwrap(planRepository.getTripCategoryPlans(plan.id)),
             )
         }
@@ -221,17 +221,8 @@ class SqlDelightSyncDataRepository(
             bundle.people.forEach { q.insertPlanPerson(id, it.personKey, if (it.holdsFund) 1L else 0L) }
             q.deleteFundOfPlan(id)
             bundle.fund.forEach { q.insertFundEntry(it.id, id, it.personKey, it.cents, it.settlementId, it.createdAtEpochMillis) }
-            q.deletePairSettlementsOfPlan(id)
-            bundle.settlements.forEach {
-                q.insertPairSettlement(
-                    it.id,
-                    id,
-                    it.fromPersonKey,
-                    it.toPersonKey,
-                    it.cents,
-                    it.createdAtEpochMillis,
-                )
-            }
+            q.deleteFundPaymentsOfPlan(id)
+            bundle.payments.forEach { q.insertFundPayment(it.recordId, id, it.createdAtEpochMillis) }
             q.deleteTripCategoryPlansOfPlan(id)
             bundle.categories.forEach { (cat, cents) -> q.upsertTripCategoryPlan(id, cat, cents) }
         }

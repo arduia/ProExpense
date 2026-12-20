@@ -5,7 +5,7 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
-import com.arduia.expense.domain.PairSettlement
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanType
@@ -21,7 +21,7 @@ import kotlin.test.assertTrue
 internal class FakeGroup : PlanGroupRepository {
     val people = MutableStateFlow<List<PlanPerson>>(emptyList())
     val fund = MutableStateFlow<List<FundEntry>>(emptyList())
-    val pairs = MutableStateFlow<List<PairSettlement>>(emptyList())
+    val payments = MutableStateFlow<List<FundPayment>>(emptyList())
 
     override fun observePeople(planId: PlanId) = people.map { it }
 
@@ -45,15 +45,15 @@ internal class FakeGroup : PlanGroupRepository {
         return Result.Success(Unit)
     }
 
-    override fun observePairSettlements(planId: PlanId) = pairs.map { it }
+    override fun observeFundPayments(planId: PlanId) = payments.map { list -> list.filter { it.planId == planId } }
 
-    override suspend fun addPairSettlement(settlement: PairSettlement): Result<Unit> {
-        pairs.value = pairs.value + settlement
+    override suspend fun addFundPayment(payment: FundPayment): Result<Unit> {
+        payments.value = payments.value.filter { it.recordId != payment.recordId } + payment
         return Result.Success(Unit)
     }
 
-    override suspend fun deletePairSettlement(id: String): Result<Unit> {
-        pairs.value = pairs.value.filter { it.id != id }
+    override suspend fun deleteFundPayment(recordId: String): Result<Unit> {
+        payments.value = payments.value.filter { it.recordId != recordId }
         return Result.Success(Unit)
     }
 }
@@ -71,7 +71,7 @@ private class FakeSettlements : SettlementRepository {
     override fun observeAll() = MutableStateFlow(rows.toList())
 }
 
-// REQ-PLN-3 G1, G2, G7, G9, G12 (C1, C8, C13–C15, C18)
+// REQ-PLN-3 G1, G2, G9, G12; REQ-PLN-4 S8, S9
 class GroupCostsTest {
     private val plans = FakePlans()
     private val group = FakeGroup()
@@ -128,29 +128,27 @@ class GroupCostsTest {
         }
 
     @Test
-    fun settleReturnsTheRowIdSoItCanBeUndone() =
+    fun anExpenseCanBeMarkedPaidFromTheFundAndSwitchedBack() =
+        runTest {
+            val id = (useCases.create("Weekend", usd, listOf("Min"), mapOf("Min" to 5_000L)) as GroupResult.Done).planId
+            assertIs<GroupResult.Done>(useCases.markPaidFromFund(id, "r1"))
+            assertEquals(listOf("r1"), group.payments.value.map { it.recordId })
+            assertIs<GroupResult.Done>(useCases.markPaidFromFund(id, "r1"))
+            assertEquals(1, group.payments.value.size)
+            assertIs<GroupResult.Done>(useCases.unmarkPaidFromFund(id, "r1"))
+            assertTrue(group.payments.value.isEmpty())
+        }
+
+    @Test
+    fun aClosedGroupRefusesAFundMark() =
         runTest {
             val id = (useCases.create("Weekend", usd, listOf("Min"), emptyMap()) as GroupResult.Done).planId
-            val done = useCases.settle(id, PairMoney("Min", "me", 2_000L)) as GroupResult.Done
-            assertEquals(1, group.pairs.value.size)
-            useCases.undoSettle(id, done.ref!!)
-            assertEquals(0, group.pairs.value.size)
+            plans.state.value = plans.state.value.map { it.copy(status = com.arduia.expense.domain.PlanStatus.CLOSED) }
+            assertEquals(GroupResult.NotEditable, useCases.markPaidFromFund(id, "r1"))
         }
 
     @Test
-    fun settleAcceptsPartPaymentsAndWritesPeopleRowOnlyForPairsWithMe() =
-        runTest {
-            val id = (useCases.create("Weekend", usd, listOf("Min", "Su"), emptyMap()) as GroupResult.Done).planId
-            assertIs<GroupResult.Done>(useCases.settle(id, PairMoney("me", "Min", 3_600L), cents = 1_000L))
-            assertEquals(1, people.rows.size)
-            assertIs<GroupResult.Done>(useCases.settle(id, PairMoney("Min", "Su", 1_000L)))
-            assertEquals(1, people.rows.size)
-            assertEquals(2, group.pairs.value.size)
-            assertIs<GroupResult.Invalid>(useCases.settle(id, PairMoney("me", "Min", 500L), cents = 900L))
-        }
-
-    @Test
-    fun addFriendAfterCreationWithFundAndUndoSettle() =
+    fun addFriendAfterCreationWithFund() =
         runTest {
             val id = (useCases.create("Weekend", usd, listOf("Min"), emptyMap()) as GroupResult.Done).planId
             assertIs<GroupResult.Done>(useCases.addFriend(id, group.people.value, "Aye", fundCents = 5_000L))
@@ -160,21 +158,12 @@ class GroupCostsTest {
                     .single()
                     .cents,
             )
-            useCases.settle(id, PairMoney("Aye", "Min", 100L))
-            useCases.undoSettle(
-                id,
-                group.pairs.value
-                    .single()
-                    .id,
-            )
-            assertTrue(group.pairs.value.isEmpty())
         }
 
     @Test
-    fun closeWarnsOnlyWhenSomethingIsOwedOrLeftInTheFund() {
-        val settled = GroupBalances(0, 0, 10_000, 10_000, emptyList())
-        assertTrue(!closeWarning(settled).needsConfirm)
-        assertTrue(closeWarning(GroupBalances(0, 0, 10_800, 0, emptyList())).needsConfirm)
-        assertTrue(closeWarning(GroupBalances(0, 0, 0, 0, listOf(PairMoney("Min", "Su", 1_000)))).needsConfirm)
+    fun closeAsksOnlyWhenMoneyIsLeftInTheFund() {
+        assertTrue(!needsCloseConfirm(GroupMoney(0, 0, 10_000, 10_000)))
+        assertTrue(needsCloseConfirm(GroupMoney(0, 0, 10_800, 0)))
+        assertTrue(!needsCloseConfirm(GroupMoney(20_000, 0, 5_000, 8_000)))
     }
 }

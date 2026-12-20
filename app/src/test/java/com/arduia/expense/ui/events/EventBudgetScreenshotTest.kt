@@ -7,16 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
-import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
@@ -31,7 +28,6 @@ import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
-import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -127,59 +123,29 @@ class EventBudgetScreenshotTest {
     @Test
     fun event_create() =
         capture {
-            Box(Modifier.fillMaxSize()) {
-                EventBudgetListScreen(
-                    events = previewEventList,
-                    onCreateEvent = {},
-                    onEventClick = {},
-                    selectedTab = HomeNavTab.Budget,
-                    onTabSelected = {},
-                    onAddClick = {},
-                )
-                ProBottomSheetHost(
-                    visible = true,
-                    title = stringResource(R.string.event_create_title),
-                    onClose = {},
-                ) {
-                    EventCreateSheetContent(
-                        form = previewEventCreateValid,
-                        onNameChange = {},
-                        onBudgetChange = {},
-                        onPickStart = {},
-                        onPickEnd = {},
-                        onSave = {},
-                    )
-                }
-            }
+            PlanSetupScreen(
+                form = previewEventCreateValid,
+                dirty = false,
+                onBack = {},
+                onNameChange = {},
+                onBudgetChange = {},
+                onPickDates = {},
+                onSave = {},
+            )
         }
 
     @Test
     fun edge_event_errors() =
         capture {
-            Box(Modifier.fillMaxSize()) {
-                EventBudgetListScreen(
-                    events = previewEventList,
-                    onCreateEvent = {},
-                    onEventClick = {},
-                    selectedTab = HomeNavTab.Budget,
-                    onTabSelected = {},
-                    onAddClick = {},
-                )
-                ProBottomSheetHost(
-                    visible = true,
-                    title = stringResource(R.string.event_create_title),
-                    onClose = {},
-                ) {
-                    EventCreateSheetContent(
-                        form = previewEventCreateErrors,
-                        onNameChange = {},
-                        onBudgetChange = {},
-                        onPickStart = {},
-                        onPickEnd = {},
-                        onSave = {},
-                    )
-                }
-            }
+            PlanSetupScreen(
+                form = previewEventCreateErrors,
+                dirty = false,
+                onBack = {},
+                onNameChange = {},
+                onBudgetChange = {},
+                onPickDates = {},
+                onSave = {},
+            )
         }
 
     @Test
@@ -291,21 +257,6 @@ class EventBudgetScreenshotTest {
                     onBudgetChange = {},
                     onSave = {},
                     onRemove = {},
-                )
-            }
-        }
-
-    @Test
-    fun plan_create_sheet_trip() =
-        capture {
-            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
-                EventCreateSheetContent(
-                    form = EventCreateFormState(name = "Chiang Mai", isTrip = true, canChooseType = true),
-                    onNameChange = {},
-                    onBudgetChange = {},
-                    onPickStart = {},
-                    onPickEnd = {},
-                    onSave = {},
                 )
             }
         }

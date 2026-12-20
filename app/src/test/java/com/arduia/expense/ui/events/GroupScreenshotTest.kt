@@ -9,20 +9,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import com.arduia.expense.feature.plan.ui.PlanKindChooser
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateForm
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailScreen
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailUi
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupEditSheetContent
+import com.arduia.expense.feature.plan.FriendOption
+import com.arduia.expense.feature.plan.FriendSelection
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.FriendPickerScreen
+import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupSettleSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetail
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
+import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupUi
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
+import com.arduia.expense.feature.plan.ui.previewGroupSetupForm
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.theme.ProArtboard
@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-// REQ-PLN-3 — every settled state of the Group cost screens (spec 25).
+// REQ-PLN-4 — every settled state of the plan setup screen, its pickers and the Group cost detail.
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -53,11 +53,10 @@ class GroupScreenshotTest {
             GroupPersonUi("min", "Min", inUse = true),
             GroupPersonUi("su", "Su"),
         )
-
-    private val shortNote = "The fund is short. Add money to it, or settle the difference."
-    private val shortFund = GroupFundUi("$24 short", true, 1f, shortNote)
-    private val names = listOf("min" to "Min", "su" to "Su", "aye" to "Aye")
-    private val suggestions = names.map { GroupFriendOption(it.first, it.second) }
+    private val friends =
+        listOf("Aye", "Bo Bo", "Ko Ko", "Min", "Min Thu", "Nilar", "Su", "Thida", "Zaw")
+            .mapIndexed { i, n -> FriendOption("f$i", n) }
+    private val dates = EventCreateFormState(startLabel = "Jun 06", endLabel = "Jun 08")
 
     private fun capture(
         darkTheme: Boolean = false,
@@ -72,8 +71,26 @@ class GroupScreenshotTest {
     }
 
     @Composable
-    private fun Detail(group: com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailUi = previewGroupDetail) {
-        GroupDetailScreen(previewGroupDetailState, group, {}, {}, {}, {}, {})
+    private fun Detail(state: com.arduia.expense.feature.plan.ui.preview.EventDetailUiState = previewGroupDetailState) {
+        EventDetailScreen(state = state, onBack = {}, onMore = {}, onAddTagged = {}, onExpenseClick = {})
+    }
+
+    @Composable
+    private fun Setup(
+        form: EventCreateFormState,
+        discard: Boolean = false,
+    ) {
+        PlanSetupScreen(
+            form = form,
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+            friendsInPeople = 124,
+            startDiscardOpen = discard,
+        )
     }
 
     @Composable
@@ -91,83 +108,127 @@ class GroupScreenshotTest {
     fun group_detail_fund_short() =
         capture {
             Detail(
-                previewGroupDetail.copy(
-                    share = null,
-                    fund = shortFund,
+                previewGroupDetailState.copy(
+                    group =
+                        previewGroupUi.copy(
+                            fund = GroupFundUi("$24 short", true, 1f, "The fund is short. Add money to it."),
+                        ),
                 ),
             )
         }
 
     @Test
-    fun group_detail_all_settled() = capture { Detail(previewGroupDetail.copy(owes = emptyList())) }
-
-    @Test
-    fun group_create_sheet() =
-        capture {
-            Sheet {
-                GroupCreateSheetContent(
-                    form =
-                        GroupCreateForm(
-                            name = "Penang weekend",
-                            chosen = listOf(GroupFriendOption("min", "Min"), GroupFriendOption("su", "Su")),
-                            fundRaws = mapOf("me" to "100", "min" to "100", "su" to "100"),
-                            limitRaw = "120",
-                        ),
-                    suggestions = suggestions,
-                    datesLabel = "Jun 06 – Jun 08",
-                    fundTotalLabel = "$300",
-                    kindChooser = { PlanKindChooser(false, true, {}, {}, {}) },
-                    onNameChange = {},
-                    onToggleFriend = {},
-                    onAddingChange = {},
-                    onFundChange = { _, _ -> },
-                    onLimitChange = {},
-                    onPickDates = {},
-                    onSave = {},
-                )
-            }
-        }
-
-    @Test
-    fun group_add_expense_sheet() =
-        capture {
-            Sheet { GroupExpenseSheetContent(people, "Seafood dinner", "150", "fund", {}, {}, {}, {}) }
-        }
-
-    @Test
-    fun group_add_expense_custom_split_sheet() =
-        capture {
-            val shares = mapOf("fund" to "0", "me" to "60", "min" to "40", "su" to "30")
-            Sheet {
-                GroupExpenseSheetContent(
-                    people,
-                    "Seafood dinner",
-                    "150",
-                    "fund",
-                    {},
-                    {},
-                    {},
-                    {},
-                    customSplit = true,
-                    shareRaws = shares,
-                )
-            }
-        }
+    fun group_detail_closed() {
+        val closed = previewGroupDetailState.copy(readOnly = true, isClosed = true, showAddExpense = false)
+        capture { Detail(closed) }
+    }
 
     @Test
     fun group_add_fund_sheet() = capture { Sheet { GroupFundSheetContent(people, "min", "50", {}, {}, {}) } }
 
     @Test
-    fun group_settle_sheet() =
+    fun group_expense_sheet() {
+        capture { Sheet { GroupExpenseSheetContent(paidFromFund = true, canMark = true, {}, {}) } }
+    }
+
+    @Test
+    fun plan_setup_event() =
         capture {
-            val owe = previewGroupDetail.owes.first()
-            Sheet { GroupSettleSheetContent(owe, "", {}, {}, {}) }
+            Setup(dates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true, template = "WEDDING"))
         }
 
     @Test
-    fun group_edit_sheet() =
+    fun plan_setup_trip() =
         capture {
-            val blocked = "Can't remove Min — they are in an expense."
-            Sheet { GroupEditSheetContent(people, "Aye", blocked, {}, {}, {}) }
+            Setup(
+                dates.copy(
+                    name = "Bali",
+                    budgetRaw = "60000",
+                    isTrip = true,
+                    currencyCode = "THB",
+                    canChooseType = true,
+                ),
+            )
+        }
+
+    @Test
+    fun plan_setup_group() = capture { Setup(previewGroupSetupForm) }
+
+    @Test
+    fun plan_setup_group_dark() = capture(darkTheme = true) { Setup(previewGroupSetupForm) }
+
+    @Test
+    fun plan_setup_empty_group() = capture { Setup(dates.copy(isGroup = true, canChooseType = true)) }
+
+    @Test
+    fun plan_setup_edit_group() = capture { Setup(previewGroupSetupForm.copy(isEdit = true, canChooseType = false)) }
+
+    @Test
+    fun plan_setup_discard() = capture { Setup(dates.copy(name = "Bali", isTrip = true), discard = true) }
+
+    @Test
+    fun plan_currency_picker() =
+        capture {
+            PlanCurrencyScreen(
+                selectedCode = "THB",
+                recentCodes = listOf("USD", "THB"),
+                eyebrow = "New trip",
+                onUse = {},
+                onBack = {},
+            )
+        }
+
+    @Test
+    fun plan_currency_picker_no_match() =
+        capture {
+            PlanCurrencyScreen(
+                selectedCode = "USD",
+                recentCodes = listOf("USD"),
+                eyebrow = "New trip",
+                onUse = {},
+                onBack = {},
+                initialQuery = "zzz",
+            )
+        }
+
+    @Test
+    fun friend_picker() =
+        capture {
+            FriendPickerScreen(
+                friends = friends,
+                initial = FriendSelection(listOf("f3", "f6")),
+                eyebrow = "New group cost",
+                recentKeys = setOf("f3"),
+                onNewFriend = { _, _ -> },
+                onDone = {},
+                onBack = {},
+            )
+        }
+
+    @Test
+    fun friend_picker_dark() =
+        capture(darkTheme = true) {
+            FriendPickerScreen(friends, FriendSelection(listOf("f3")), "New group cost", { _, _ -> }, {}, {})
+        }
+
+    @Test
+    fun friend_picker_searching() =
+        capture {
+            FriendPickerScreen(
+                friends = friends,
+                initial = FriendSelection(listOf("f6")),
+                eyebrow = "New group cost",
+                onNewFriend = { _, _ -> },
+                onDone = {},
+                onBack = {},
+                initialQuery = "min",
+            )
+        }
+
+    @Test
+    fun friend_picker_cap_reached() =
+        capture {
+            val chosen = FriendSelection(friends.take(9).map { it.key })
+            FriendPickerScreen(friends, chosen, "New group cost", { _, _ -> }, {}, {})
         }
 }

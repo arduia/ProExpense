@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private val usd = CurrencyCode("USD")
+internal val usd = CurrencyCode("USD")
 
 private fun plan(
     id: String,
@@ -55,7 +55,7 @@ private fun plan(
     closedAtEpochMillis = closedAt,
 )
 
-private fun record(
+internal fun record(
     planId: String,
     cents: Long,
     at: Long = 1,
@@ -97,12 +97,14 @@ class PlanHubTest {
     }
 
     @Test
-    fun spentComesFromLinkedRecordsForEventsAndFromMyShareForGroups() {
+    fun spentCountsEveryLinkedRecordInFullForEventsAndGroups() {
+        // REQ-PLN-4 S5, S8 — a group's Spent is its linked expenses in full, against its total budget.
         val plans = listOf(plan("e", limit = 10_000), plan("g", type = PlanType.GROUP, limit = 10_000))
-        val s = summarize(plans, listOf(record("e", 2_500), record("e", 2_500, at = 2)), mapOf(PlanId("g") to 4_000L))
+        val s = summarize(plans, listOf(record("e", 2_500), record("e", 2_500, at = 2), record("g", 4_000)))
         assertEquals(5_000L, s.first { it.plan.id.value == "e" }.spentCents)
         assertEquals(50, s.first { it.plan.id.value == "e" }.progress!!.percent)
         assertEquals(4_000L, s.first { it.plan.id.value == "g" }.spentCents)
+        assertEquals(40, s.first { it.plan.id.value == "g" }.progress!!.percent)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -114,7 +116,7 @@ class PlanHubTest {
             val seen = mutableListOf<PlanHubState>()
             val job =
                 launch(UnconfinedTestDispatcher(testScheduler)) {
-                    observePlanHub(plans, MutableStateFlow(emptyList()), filter, MutableStateFlow(emptyMap())).toList(seen)
+                    observePlanHub(plans, MutableStateFlow(emptyList()), filter).toList(seen)
                 }
             filter.value = PlanHubFilter.CLOSED
             filter.value = PlanHubFilter.ALL

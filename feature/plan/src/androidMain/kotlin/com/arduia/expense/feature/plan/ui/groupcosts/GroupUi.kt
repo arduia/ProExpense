@@ -7,14 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,23 +19,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
-import com.arduia.expense.feature.plan.ui.EventDetailHeader
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
-import com.arduia.expense.ui.design.EventBudgetSummaryCard
+import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
 import com.arduia.expense.ui.design.EventBudgetSummaryState
 import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProFlatHeader
-import com.arduia.expense.ui.design.ProHeaderMenuButton
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
-import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.design.proListRowPadding
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -50,23 +42,7 @@ data class GroupPersonUi(
     val isMe: Boolean = false,
     val holdsFund: Boolean = false,
     val inUse: Boolean = false,
-)
-
-data class GroupOweUi(
-    val fromKey: String,
-    val toKey: String,
-    val line: String,
-    val note: String? = null,
-    val cents: Long = 0L,
-    val amountLabel: String = "",
-    val initial: String = "?",
-)
-
-data class GroupExpenseUi(
-    val id: String,
-    val title: String,
-    val amountLabel: String,
-    val note: String,
+    val putInLabel: String? = null,
 )
 
 data class GroupFundUi(
@@ -76,155 +52,18 @@ data class GroupFundUi(
     val caption: String,
 )
 
+/** What a Group cost adds to the plan detail (REQ-PLN-4 S9): the fund and the friends with what each put in. */
 data class GroupDetailUi(
-    val share: EventBudgetSummaryState?,
-    val shareLine: String,
     val fund: GroupFundUi?,
-    val owes: List<GroupOweUi>,
-    val expenses: List<GroupExpenseUi>,
     val people: List<GroupPersonUi>,
-    val toSettleLabel: String,
+    val paidFromFundIds: Set<String> = emptySet(),
+    val fundLeftCents: Long = 0L,
     val closeWarning: Boolean = false,
     val loading: Boolean = false,
 )
 
 @Composable
-fun GroupDetailScreen(
-    state: EventDetailUiState,
-    group: GroupDetailUi,
-    onBack: () -> Unit,
-    onMore: () -> Unit,
-    onAddFund: () -> Unit,
-    onSettle: (GroupOweUi) -> Unit,
-    onAddExpense: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(colors.paper)
-                .proHeaderTint()
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-    ) {
-        ProFlatHeader(
-            title = "",
-            onBack = onBack,
-            backContentDescription = stringResource(R.string.events_back),
-            trailing = {
-                ProHeaderMenuButton(onClick = onMore, contentDescription = stringResource(R.string.event_more))
-            },
-        )
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(top = dimens.space8, bottom = dimens.space18),
-            verticalArrangement = Arrangement.spacedBy(dimens.space20),
-        ) {
-            EventDetailHeader(state)
-            if (!group.loading) GroupBody(state, group, onAddFund, onSettle)
-        }
-        if (!state.readOnly && !group.loading) {
-            GroupAddExpenseButton(onAddExpense)
-        }
-    }
-}
-
-@Composable
-private fun GroupBody(
-    state: EventDetailUiState,
-    group: GroupDetailUi,
-    onAddFund: () -> Unit,
-    onSettle: (GroupOweUi) -> Unit,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    Column(verticalArrangement = Arrangement.spacedBy(dimens.space20)) {
-        if (group.share != null) {
-            EventBudgetSummaryCard(state = group.share)
-        } else {
-            GroupShareCard(group.shareLine)
-        }
-        group.fund?.let { GroupFundCard(it, readOnly = state.readOnly, onAddFund = onAddFund) }
-        Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
-            ProSectionHeader(
-                label = stringResource(R.string.group_who_owes),
-                trailing =
-                    if (group.owes.isNotEmpty()) {
-                        { Text(text = group.toSettleLabel, style = typography.caption, color = colors.onSurfaceMuted) }
-                    } else {
-                        null
-                    },
-            )
-            if (group.owes.isEmpty()) {
-                GroupAllSettled()
-            } else {
-                GroupOwesCard(group.owes, readOnly = state.readOnly, onSettle = onSettle)
-            }
-        }
-        if (group.expenses.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
-                ProSectionHeader(label = stringResource(R.string.group_expenses))
-                GroupExpensesCard(group.expenses)
-            }
-        }
-    }
-}
-
-@Composable
-private fun GroupAddExpenseButton(onAddExpense: () -> Unit) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    ProButton(
-        text = stringResource(R.string.group_add_expense),
-        onClick = onAddExpense,
-        variant = ProButtonVariant.Primary,
-        size = ProButtonSize.Lg,
-        fillMaxWidth = true,
-        leading = {
-            val tint = colors.onPrimary
-            ProIcon(glyph = ProIconGlyph.Plus, contentDescription = null, tint = tint, size = dimens.iconInline)
-        },
-        modifier = Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space12),
-    )
-}
-
-@Composable
-private fun GroupShareCard(line: String) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val shape = ProExpenseTheme.shapes.card
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .background(colors.surface)
-                .padding(dimens.space16),
-        verticalArrangement = Arrangement.spacedBy(dimens.space4),
-    ) {
-        Text(
-            text = stringResource(R.string.group_my_share),
-            style = ProExpenseTheme.typography.eyebrow,
-            color = colors.onSurfaceMuted,
-        )
-        Text(text = line, style = ProExpenseTheme.typography.bodyMedium, color = colors.onSurface)
-    }
-}
-
-@Composable
-private fun GroupFundCard(
+internal fun GroupFundCard(
     fund: GroupFundUi,
     readOnly: Boolean,
     onAddFund: () -> Unit,
@@ -286,135 +125,125 @@ private fun GroupFundCard(
     }
 }
 
+/** "Friends · N" with what each person put in; the same card and rows as the linked expenses. */
 @Composable
-private fun GroupAllSettled() {
+internal fun GroupFriendsSection(people: List<GroupPersonUi>) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-    ) {
-        ProIcon(glyph = ProIconGlyph.Check, contentDescription = null, tint = colors.success, size = dimens.iconInline)
-        Text(
-            text = stringResource(R.string.group_all_settled),
-            style = ProExpenseTheme.typography.body,
-            color = colors.onSurfaceVariant,
-        )
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
+        ProSectionHeader(label = stringResource(R.string.group_friends_section, people.size))
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(BorderStroke(1.dp, colors.line), shape)
+                    .background(colors.surface),
+        ) {
+            people.forEachIndexed { index, p ->
+                if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+                Row(
+                    modifier = Modifier.fillMaxWidth().proListRowPadding(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+                ) {
+                    ProAvatar(initial = p.name.take(1).uppercase())
+                    Column(Modifier.weight(1f)) {
+                        Text(text = p.name, style = typography.bodySemiBold, color = colors.onSurface)
+                        if (p.holdsFund) {
+                            Text(
+                                text = stringResource(R.string.group_holds_fund_short),
+                                style = typography.caption,
+                                color = colors.onSurfaceMuted,
+                            )
+                        }
+                    }
+                    p.putInLabel?.let {
+                        Text(text = it, style = typography.caption, color = colors.onSurfaceMuted)
+                    }
+                }
+            }
+        }
     }
 }
 
+/** S8 — tapping a group expense: switch "Paid from the fund", or open the expense itself. */
 @Composable
-private fun GroupOwesCard(
-    owes: List<GroupOweUi>,
-    readOnly: Boolean,
-    onSettle: (GroupOweUi) -> Unit,
+fun GroupExpenseSheetContent(
+    paidFromFund: Boolean,
+    canMark: Boolean,
+    onPaidFromFundChange: (Boolean) -> Unit,
+    onOpenExpense: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val shape = ProExpenseTheme.shapes.card
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .background(colors.surface),
-    ) {
-        owes.forEachIndexed { index, owe ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
-            Row(
-                modifier = Modifier.fillMaxWidth().proListRowPadding(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-            ) {
-                ProAvatar(initial = owe.initial)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = owe.line, style = typography.bodyMedium, color = colors.onSurface)
-                    owe.note?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
-                }
-                if (!readOnly) {
-                    ProTextAction(
-                        text = stringResource(R.string.group_settle),
-                        onClick = { onSettle(owe) },
-                        style = typography.bodyMedium,
-                        color = colors.primaryText,
-                    )
-                }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().proSwitchRow(paidFromFund, onPaidFromFundChange, enabled = canMark),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.group_paid_from_fund_switch), style = typography.bodySemiBold, color = colors.onSurface)
+                Text(text = stringResource(R.string.group_paid_from_fund_hint), style = typography.caption, color = colors.onSurfaceMuted)
             }
+            ProSwitch(checked = paidFromFund, enabled = canMark)
         }
+        ProButton(
+            text = stringResource(R.string.group_open_expense),
+            onClick = onOpenExpense,
+            variant = ProButtonVariant.Secondary,
+            size = ProButtonSize.Lg,
+            fillMaxWidth = true,
+        )
     }
 }
 
-@Composable
-private fun GroupExpensesCard(expenses: List<GroupExpenseUi>) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val shape = ProExpenseTheme.shapes.card
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.line), shape)
-                .background(colors.surface),
-    ) {
-        expenses.forEachIndexed { index, e ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
-            Row(
-                modifier = Modifier.fillMaxWidth().proListRowPadding(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-            ) {
-                ProIcon(glyph = ProIconGlyph.People, contentDescription = null, tint = colors.primary)
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = e.title, style = typography.bodySemiBold, color = colors.onSurface)
-                    Text(text = e.note, style = typography.caption, color = colors.onSurfaceMuted)
-                }
-                Text(text = e.amountLabel, style = typography.listAmount, color = colors.onSurface)
-            }
-        }
-    }
-}
-
-val previewGroupDetail =
+val previewGroupUi =
     GroupDetailUi(
-        share =
-            EventBudgetSummaryState(
-                eyebrow = "MY SHARE",
-                remainingLabel = "$74",
-                progress = 0.61f,
-                tone = EventBudgetTone.OnTrack,
-                percentLabel = "61%",
-                ringCaption = "my limit",
-                footerStartLabel = "$46 left of $120 · group total $222",
-            ),
-        shareLine = "$74 · group total $222",
-        fund = GroupFundUi("$108 left", false, 0.64f, "$300 put in · $192 paid from the fund · held by You"),
-        owes =
+        fund = GroupFundUi("$120 left", short = false, progress = 0.6f, caption = "$300 put in · $180 paid from the fund · held by You"),
+        people =
             listOf(
-                GroupOweUi("me", "min", "You owe Min $36", "from the fund left", 3_600, "$36", "Y"),
-                GroupOweUi("me", "su", "You owe Su $46", "fund left $36 · drinks $10", 4_600, "$46", "Y"),
-                GroupOweUi("min", "su", "Min owes Su $10", "drinks", 1_000, "$10", "M"),
+                GroupPersonUi("me", "You", isMe = true, holdsFund = true, putInLabel = "$100 put in"),
+                GroupPersonUi("min", "Min", putInLabel = "$100 put in", inUse = true),
+                GroupPersonUi("su", "Su", putInLabel = "$100 put in", inUse = true),
             ),
-        expenses =
-            listOf(
-                GroupExpenseUi("1", "Seafood dinner", "$150", "From the fund · equal"),
-                GroupExpenseUi("2", "Drinks", "$30", "Paid by Su · equal"),
-            ),
-        people = emptyList(),
-        toSettleLabel = "3 to settle",
+        paidFromFundIds = setOf("1"),
+        fundLeftCents = 12_000,
     )
 
+/** A Group cost's detail with a budget, the fund and two linked expenses, one paid from the fund. */
 val previewGroupDetailState =
     EventDetailUiState(
         id = "g",
         title = "Penang weekend",
-        subtitle = "Jun 06 – Jun 08 · 3 friends · 2 expenses",
+        subtitle = "Jun 06 – Jun 08 · 2 friends · 2 expenses",
         statusEyebrow = "ACTIVE · GROUP COST",
-        summary = previewGroupDetail.share!!,
+        summary =
+            EventBudgetSummaryState(
+                eyebrow = "REMAINING",
+                remainingLabel = "$1,820",
+                spentLabel = "$180",
+                budgetLabel = "$2,000",
+                spentCaption = "Spent",
+                budgetCaption = "Budget",
+                progress = 0.09f,
+                tone = EventBudgetTone.OnTrack,
+                percentLabel = "9%",
+                ringCaption = "Spent",
+            ),
+        linkedCount = 2,
+        linkedExpenses =
+            listOf(
+                EventLinkedExpenseUi("1", "Seafood dinner", "food", "Food", "$150", note = "From the fund"),
+                EventLinkedExpenseUi("2", "Drinks", "drinks", "Drinks", "$30"),
+            ),
+        showAddExpense = true,
+        group = previewGroupUi,
     )
 
 @Preview(
@@ -425,32 +254,30 @@ val previewGroupDetailState =
 )
 @Composable
 private fun GroupDetailPreview() {
+    ProExpenseTheme { EventDetailScreen(state = previewGroupDetailState, onBack = {}, onMore = {}, onAddTagged = {}, onExpenseClick = {}) }
+}
+
+@Preview(name = "Group — fund card and friends", widthDp = 412, showBackground = true)
+@Composable
+private fun GroupFundAndFriendsPreview() {
     ProExpenseTheme {
-        GroupDetailScreen(previewGroupDetailState, previewGroupDetail, {}, {}, {}, {}, {})
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            GroupFundCard(previewGroupUi.fund!!, readOnly = false, onAddFund = {})
+            GroupFriendsSection(previewGroupUi.people)
+        }
     }
 }
 
-@Preview(
-    name = "Group detail — fund short, all settled",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
+@Preview(name = "Group — fund short", widthDp = 412, showBackground = true)
 @Composable
-private fun GroupDetailShortPreview() {
+private fun GroupFundShortPreview() {
     ProExpenseTheme {
-        GroupDetailScreen(
-            previewGroupDetailState,
-            previewGroupDetail.copy(
-                share = null,
-                fund = GroupFundUi("$24 short", true, 1f, "$300 put in · $324 paid from the fund · held by You"),
-                owes = emptyList(),
-            ),
-            {},
-            {},
-            {},
-            {},
-            {},
-        )
+        GroupFundCard(GroupFundUi("$40 short", short = true, progress = 1f, caption = "The fund is short. Add money to it."), false, {})
     }
+}
+
+@Preview(name = "Group — expense sheet", widthDp = 412, showBackground = true)
+@Composable
+private fun GroupExpenseSheetPreview() {
+    ProExpenseTheme { GroupExpenseSheetContent(paidFromFund = true, canMark = true, onPaidFromFundChange = {}, onOpenExpense = {}) }
 }

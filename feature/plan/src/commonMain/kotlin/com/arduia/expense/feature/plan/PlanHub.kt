@@ -2,9 +2,7 @@ package com.arduia.expense.feature.plan
 
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Plan
-import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanStatus
-import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -36,32 +34,16 @@ sealed interface PlanHubState {
     }
 }
 
-/** Spent of every plan from the observed records (Events, Trips) and the given Group "my share" totals (PC2). */
+/** Spent of every plan from its linked records, groups included in full (PC2, REQ-PLN-4 S5). */
 fun summarize(
     plans: List<Plan>,
     records: List<FinanceRecord>,
-    groupShareCents: Map<PlanId, Long> = emptyMap(),
 ): List<PlanSummary> {
     val byPlan: Map<String, List<FinanceRecord>> =
         records.filter { it.link is RecordLink.ToPlan }.groupBy { (it.link as RecordLink.ToPlan).planId.value }
     return plans.map { plan ->
         val linked = byPlan[plan.id.value].orEmpty()
-        val spent: SpentTotal =
-            if (plan.type == PlanType.GROUP) {
-                SpentTotal(groupShareCents[plan.id] ?: 0L, 0)
-            } else {
-                sumSpent(
-                    plan.currency.code,
-                    linked.map {
-                        SpentLine(
-                            it.money.amount.valueInCents,
-                            it.money.currency.code,
-                            it.homeCurrencyMoney.amount.valueInCents,
-                            it.homeCurrencyMoney.currency.code,
-                        )
-                    },
-                )
-            }
+        val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() })
         PlanSummary(
             plan = plan,
             spentCents = spent.cents,
@@ -107,10 +89,9 @@ fun observePlanHub(
     plans: Flow<List<Plan>>,
     records: Flow<List<FinanceRecord>>,
     filter: Flow<PlanHubFilter>,
-    groupShareCents: Flow<Map<PlanId, Long>>,
 ): Flow<PlanHubState> =
-    combine(plans, records, filter, groupShareCents) { p, r, f, g ->
-        val all = summarize(p, r, g)
+    combine(plans, records, filter) { p, r, f ->
+        val all = summarize(p, r)
         PlanHubState.Loaded(
             f,
             filterAndSort(all, f),

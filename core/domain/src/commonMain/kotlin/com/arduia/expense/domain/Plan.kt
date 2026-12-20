@@ -57,11 +57,9 @@ data class FundEntry(
     val createdAtEpochMillis: Long = 0L,
 )
 
-data class PairSettlement(
-    val id: String,
+/** REQ-PLN-4 S8 — the group expense [recordId] (linked to [planId]) was paid from the group's fund. */
+data class FundPayment(
+    val recordId: String,
     val planId: PlanId,
-    val fromPersonKey: String,
-    val toPersonKey: String,
-    val cents: Long,
     val createdAtEpochMillis: Long = 0L,
 )

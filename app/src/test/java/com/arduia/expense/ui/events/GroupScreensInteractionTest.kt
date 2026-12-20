@@ -1,21 +1,32 @@
 package com.arduia.expense.ui.events
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailScreen
+import androidx.compose.ui.test.performTextInput
+import com.arduia.expense.feature.plan.FriendOption
+import com.arduia.expense.feature.plan.FriendSelection
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.FriendPickerScreen
+import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupOweUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
-import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetail
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -23,7 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-// REQ-PLN-3 G3, G7, G12 — the actions the Group detail offers and when it hides them.
+// REQ-PLN-4 S1, S3, S7, S8, S9 — the plan setup screen, its pickers and the Group cost detail actions.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
 @Category(ComposeUiTests::class)
@@ -31,44 +42,228 @@ class GroupScreensInteractionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    @Test
-    fun settleTapPassesTheTappedPair() {
-        var tapped: GroupOweUi? = null
-        rule.setContent {
-            ProExpenseTheme {
-                GroupDetailScreen(previewGroupDetailState, previewGroupDetail, {}, {}, {}, { tapped = it }, {})
-            }
+    private fun systemBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+
+    private fun setup(
+        form: EventCreateFormState,
+        dirty: Boolean,
+        onBack: () -> Unit = {},
+        onPickCurrency: () -> Unit = {},
+    ) = rule.setContent {
+        ProExpenseTheme {
+            PlanSetupScreen(
+                form = form,
+                dirty = dirty,
+                onBack = onBack,
+                onNameChange = {},
+                onBudgetChange = {},
+                onPickDates = {},
+                onSave = {},
+                onPickCurrency = onPickCurrency,
+            )
         }
-        rule.onAllNodesWithText("Settle")[1].performClick()
-        assertEquals("su", tapped?.toKey)
-        assertEquals(4_600L, tapped?.cents)
     }
 
     @Test
-    fun addExpenseAndAddToFundFireTheirActions() {
-        var expense = 0
-        var fund = 0
+    fun leavingWithEntriesAsksFirstOnTheArrowAndOnSystemBack() {
+        var left = 0
+        setup(EventCreateFormState(name = "Bali", isTrip = true), dirty = true, onBack = { left++ })
+        rule.onNodeWithContentDescription("Plans").performClick()
+        rule.onNodeWithText("Discard this plan?").assertExists()
+        rule.onNodeWithText("Keep editing").performClick()
+        rule.onNodeWithText("Discard this plan?").assertDoesNotExist()
+        systemBack()
+        rule.onNodeWithText("Discard").performClick()
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun anEmptyFormLeavesSilently() {
+        var left = 0
+        setup(EventCreateFormState(isTrip = true), dirty = false, onBack = { left++ })
+        systemBack()
+        rule.onNodeWithText("Discard this plan?").assertDoesNotExist()
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun aTripShowsItsCurrencyFieldAndEventsDoNot() {
+        var picked = 0
+        setup(
+            EventCreateFormState(
+                name = "Chiang Mai",
+                isTrip = true,
+                currencyCode = "THB",
+                budgetRaw = "2000",
+            ),
+            dirty = true,
+            onPickCurrency = {
+                picked++
+            },
+        )
+        rule.onNodeWithText("Thai Baht").performClick()
+        assertEquals(1, picked)
+        rule.onAllNodesWithText("THB").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
+    }
+
+    @Test
+    fun aGroupNeedsAFriendBeforeItCanBeCreated() {
+        setup(EventCreateFormState(name = "Penang", isGroup = true), dirty = true)
+        rule.onNodeWithText("Create group cost").assertIsNotEnabled()
+        rule.onNodeWithText("Choose friends").assertExists()
+    }
+
+    @Test
+    fun currencySearchFiltersAndUseReportsTheChoice() {
+        var used: String? = null
+        rule.setContent {
+            ProExpenseTheme { PlanCurrencyScreen("USD", listOf("USD"), "New trip", onUse = { used = it }, onBack = {}) }
+        }
+        rule.onNodeWithText("Search currencies").performTextInput("baht")
+        rule.onNodeWithText("Thai Baht").performClick()
+        rule.onNodeWithText("Use THB").performClick()
+        assertEquals("THB", used)
+    }
+
+    @Test
+    fun friendSearchKeepsEarlierChoicesAndDoneReturnsThem() {
+        val friends = listOf(FriendOption("a", "Aye"), FriendOption("m", "Min"), FriendOption("s", "Su"))
+        var done: List<FriendOption>? = null
         rule.setContent {
             ProExpenseTheme {
-                GroupDetailScreen(previewGroupDetailState, previewGroupDetail, {}, {}, { fund++ }, {}, { expense++ })
+                FriendPickerScreen(
+                    friends,
+                    FriendSelection(listOf("a")),
+                    "New group cost",
+                    { _, _ -> },
+                    { done = it },
+                    {},
+                )
             }
         }
-        rule.onNodeWithText("Add shared expense").performClick()
+        rule.onNodeWithText("Search 3 friends").performTextInput("min")
+        rule.onNodeWithText("Aye").assertDoesNotExist()
+        rule.onNodeWithText("Min").performClick()
+        rule.onNodeWithText("Done · 2 chosen").performClick()
+        assertEquals(listOf("a", "m"), done?.map { it.key })
+    }
+
+    @Test
+    fun newFriendFromTheSearchIsSavedAndChosen() {
+        var savedName: String? = null
+        var done: List<FriendOption>? = null
+        rule.setContent {
+            ProExpenseTheme {
+                FriendPickerScreen(
+                    friends = emptyList(),
+                    initial = FriendSelection(),
+                    eyebrow = "New group cost",
+                    onNewFriend = { name, onSaved ->
+                        savedName = name
+                        onSaved(FriendOption("new", name))
+                    },
+                    onDone = { done = it },
+                    onBack = {},
+                )
+            }
+        }
+        rule.onNodeWithText("Search 0 friends").performTextInput("Kyaw")
+        rule.onNodeWithText("New friend “Kyaw”").performClick()
+        rule.onNodeWithText("Done · 1 chosen").performClick()
+        assertEquals("Kyaw", savedName)
+        assertEquals(listOf("new"), done?.map { it.key })
+    }
+
+    @Test
+    fun searchingAnExistingNameOffersThatFriendNotADuplicate() {
+        rule.setContent {
+            ProExpenseTheme {
+                FriendPickerScreen(
+                    listOf(FriendOption("k1", "Min")),
+                    FriendSelection(),
+                    "New group cost",
+                    { _, _ -> },
+                    {},
+                    {},
+                )
+            }
+        }
+        rule.onNodeWithText("Search 1 friend").performTextInput("min")
+        rule.onNodeWithText("Min").assertExists()
+        rule.onNodeWithText("New friend “min”").assertDoesNotExist()
+    }
+
+    @Test
+    fun theTenthFriendIsRefusedWithAReason() {
+        val friends = (1..10).map { FriendOption("k$it", "Friend $it") }
+        rule.setContent {
+            ProExpenseTheme {
+                val chosen = FriendSelection(friends.take(9).map { it.key })
+                FriendPickerScreen(friends, chosen, "New group cost", { _, _ -> }, {}, {})
+            }
+        }
+        rule.onNodeWithText("A group can have up to 10 people, you included.").assertExists()
+        rule.onNodeWithText("Done · 9 chosen").assertExists()
+    }
+
+    @Test
+    fun groupDetailOffersAddExpenseAndAddToFundAndOpensRowsForTheFundMark() {
+        var expense = 0
+        var fund = 0
+        var tapped: String? = null
+        rule.setContent {
+            ProExpenseTheme {
+                EventDetailScreen(
+                    state = previewGroupDetailState,
+                    onBack = {},
+                    onMore = {},
+                    onAddTagged = { expense++ },
+                    onExpenseClick = { tapped = it },
+                    onAddFund = { fund++ },
+                )
+            }
+        }
+        rule.onNodeWithText("Add Expense").performClick()
         rule.onNodeWithText("Add to fund").performClick()
+        rule.onNodeWithText("Food · From the fund").assertExists()
+        rule.onNodeWithText("Who owes whom").assertDoesNotExist()
         assertEquals(1, expense)
         assertEquals(1, fund)
+        assertEquals(null, tapped)
     }
 
     @Test
     fun closedGroupOffersNoWriteActions() {
         rule.setContent {
             ProExpenseTheme {
-                GroupDetailScreen(previewGroupDetailState.copy(readOnly = true), previewGroupDetail, {}, {}, {}, {}, {})
+                EventDetailScreen(
+                    state = previewGroupDetailState.copy(readOnly = true, isClosed = true, showAddExpense = false),
+                    onBack = {},
+                    onMore = {},
+                    onAddTagged = {},
+                    onExpenseClick = {},
+                )
             }
         }
-        rule.onNodeWithText("Add shared expense").assertDoesNotExist()
+        rule.onNodeWithText("Add Expense").assertDoesNotExist()
         rule.onNodeWithText("Add to fund").assertDoesNotExist()
-        rule.onAllNodesWithText("Settle").assertCountEquals(0)
+    }
+
+    @Test
+    fun theFundMarkSwitchReportsTheNewValue() {
+        var paid by mutableStateOf(true)
+        rule.setContent {
+            ProExpenseTheme {
+                GroupExpenseSheetContent(
+                    paidFromFund = paid,
+                    canMark = true,
+                    onPaidFromFundChange = { paid = it },
+                    onOpenExpense = {},
+                )
+            }
+        }
+        rule.onNodeWithText("Paid from the fund").performClick()
+        assertEquals(false, paid)
     }
 
     @Test

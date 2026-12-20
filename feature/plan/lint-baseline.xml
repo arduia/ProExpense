@@ -19,7 +19,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/GroupEntry.kt"
-            line="83"
+            line="44"
             column="21"/>
     </issue>
 
@@ -30,7 +30,7 @@
         errorLine2="              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="567"
+            line="595"
             column="15"/>
     </issue>
 
@@ -41,7 +41,7 @@
         errorLine2="    ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt"
-            line="94"
+            line="101"
             column="5"/>
     </issue>
 
@@ -52,7 +52,7 @@
         errorLine2="        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="74"
+            line="72"
             column="9"/>
     </issue>
 
@@ -63,19 +63,30 @@
         errorLine2="                          ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="135"
+            line="123"
             column="27"/>
     </issue>
 
     <issue
         id="RememberReturnType"
         message="`remember` calls must not return `Unit`"
-        errorLine1="        val summaries = remember(plans, records, shares) { summarize(plans, records, shares) }"
+        errorLine1="        val summaries = remember(plans, records) { summarize(plans, records) }"
         errorLine2="                        ~~~~~~~~">
         <location
             file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
-            line="163"
+            line="162"
             column="25"/>
+    </issue>
+
+    <issue
+        id="RememberReturnType"
+        message="`remember` calls must not return `Unit`"
+        errorLine1="        val friendOptions = remember(friends) { friends.map { FriendOption(it.key, it.name) } }"
+        errorLine2="                            ~~~~~~~~">
+        <location
+            file="src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt"
+            line="331"
+            column="29"/>
     </issue>
 
     <issue
@@ -85,7 +96,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="4"
+            line="3"
             column="9"/>
     </issue>
 
@@ -96,7 +107,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="5"
+            line="4"
             column="9"/>
     </issue>
 
@@ -107,7 +118,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="6"
+            line="5"
             column="9"/>
     </issue>
 
@@ -118,7 +129,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="7"
+            line="6"
             column="9"/>
     </issue>
 
@@ -129,7 +140,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="8"
+            line="7"
             column="9"/>
     </issue>
 
@@ -140,7 +151,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="9"
+            line="8"
             column="9"/>
     </issue>
 
@@ -151,7 +162,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="10"
+            line="9"
             column="9"/>
     </issue>
 
@@ -162,7 +173,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="11"
+            line="10"
             column="9"/>
     </issue>
 
@@ -173,7 +184,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="12"
+            line="11"
             column="9"/>
     </issue>
 
@@ -184,7 +195,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="13"
+            line="12"
             column="9"/>
     </issue>
 
@@ -195,7 +206,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="14"
+            line="13"
             column="9"/>
     </issue>
 
@@ -206,7 +217,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="34"
+            line="33"
             column="9"/>
     </issue>
 
@@ -217,7 +228,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="60"
+            line="59"
             column="9"/>
     </issue>
 
@@ -228,7 +239,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="61"
+            line="60"
             column="9"/>
     </issue>
 
@@ -239,7 +250,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="62"
+            line="61"
             column="9"/>
     </issue>
 
@@ -250,7 +261,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="63"
+            line="62"
             column="9"/>
     </issue>
 
@@ -261,7 +272,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="68"
+            line="67"
             column="9"/>
     </issue>
 
@@ -272,7 +283,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="69"
+            line="68"
             column="9"/>
     </issue>
 
@@ -283,7 +294,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="70"
+            line="69"
             column="9"/>
     </issue>
 
@@ -294,7 +305,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="71"
+            line="70"
             column="9"/>
     </issue>
 
@@ -305,7 +316,7 @@
         errorLine2="        ~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="72"
+            line="71"
             column="9"/>
     </issue>
 
@@ -316,7 +327,7 @@
         errorLine2="        ~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="73"
+            line="72"
             column="9"/>
     </issue>
 
@@ -327,7 +338,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="74"
+            line="73"
             column="9"/>
     </issue>
 
@@ -338,7 +349,7 @@
         errorLine2="        ~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="75"
+            line="74"
             column="9"/>
     </issue>
 
@@ -349,7 +360,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="76"
+            line="75"
             column="9"/>
     </issue>
 
@@ -360,7 +371,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="77"
+            line="76"
             column="9"/>
     </issue>
 
@@ -371,7 +382,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="78"
+            line="77"
             column="9"/>
     </issue>
 
@@ -382,7 +393,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="79"
+            line="78"
             column="9"/>
     </issue>
 
@@ -393,7 +404,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="34"
+            line="33"
             column="1"/>
     </issue>
 
@@ -404,7 +415,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="39"
+            line="38"
             column="1"/>
     </issue>
 
@@ -415,7 +426,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="40"
+            line="39"
             column="1"/>
     </issue>
 
@@ -426,7 +437,7 @@
         errorLine2="~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="63"
+            line="62"
             column="1"/>
     </issue>
 
@@ -437,7 +448,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="121"
+            line="120"
             column="5"/>
     </issue>
 
@@ -448,7 +459,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="123"
+            line="122"
             column="5"/>
     </issue>
 
@@ -459,7 +470,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="126"
+            line="125"
             column="5"/>
     </issue>
 
@@ -470,7 +481,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="129"
+            line="128"
             column="5"/>
     </issue>
 
@@ -481,7 +492,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="138"
+            line="137"
             column="5"/>
     </issue>
 
@@ -492,7 +503,7 @@
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/androidMain/res/values/strings.xml"
-            line="77"
+            line="76"
             column="44"/>
     </issue>
 

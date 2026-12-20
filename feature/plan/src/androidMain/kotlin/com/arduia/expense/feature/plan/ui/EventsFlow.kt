@@ -8,19 +8,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.feature.plan.FriendOption
+import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.FUND_PAYER_KEY
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateContent
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateForm
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupDetailScreen
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateRequest
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
 import com.arduia.expense.feature.plan.ui.groupcosts.rememberGroupSheetState
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
@@ -63,7 +64,12 @@ fun EventsFlow(
         currencyCode: String,
         onCreated: (eventId: String) -> Unit,
     ) -> Unit = { _, _, _, _, _, _, _ -> },
-    currencyChoices: List<String> = emptyList(),
+    recentCurrencies: List<String> = listOf("USD"),
+    friendOptions: List<FriendOption>? = emptyList(),
+    recentFriendKeys: Set<String> = emptySet(),
+    onNewFriend: (name: String, onSaved: (FriendOption) -> Unit) -> Unit = { _, _ -> },
+    fundMarkToast: Pair<String, String>? = null,
+    onFundToastDismiss: () -> Unit = {},
     onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
     onApplyTemplate: (planId: String, template: String) -> Unit = { _, _ -> },
     onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
@@ -74,7 +80,8 @@ fun EventsFlow(
         budgetRaw: String,
         startEpochMillis: Long,
         endEpochMillis: Long,
-    ) -> Unit = { _, _, _, _, _ -> },
+        currencyCode: String,
+    ) -> Unit = { _, _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
     onToggleItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
     onSaveItem: (planId: String, itemId: String?, title: String, costRaw: String, mustHave: Boolean) -> Unit =
@@ -99,9 +106,11 @@ fun EventsFlow(
     val rtl = rememberProRtl()
 
     var selectedEventId by remember { mutableStateOf(initialSelectedEventId) }
-    var showCreate by remember { mutableStateOf(false) }
-    var editingEventId by remember { mutableStateOf<String?>(null) }
-    var form by remember { mutableStateOf(EventCreateFormState()) }
+    var showCreate by rememberSaveable { mutableStateOf(false) }
+    var editingEventId by rememberSaveable { mutableStateOf<String?>(null) }
+    var form by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
+    var formInitial by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
+    var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
     var showCloseConfirm by remember { mutableStateOf(false) }
@@ -110,10 +119,8 @@ fun EventsFlow(
     var itemForm by remember { mutableStateOf<EventItemFormState?>(null) }
     var showItemSheet by remember { mutableStateOf(false) }
     var showTripBudget by remember { mutableStateOf(false) }
-    var settleUndo by remember { mutableStateOf<Pair<String, String>?>(null) }
     var tripBudgetRaw by remember { mutableStateOf("") }
     var tripCategoryRaw by remember { mutableStateOf(emptyMap<String, String>()) }
-    var groupForm by remember { mutableStateOf(GroupCreateForm()) }
     val groupSheets = rememberGroupSheetState()
 
     fun isDuplicate(name: String): Boolean =
@@ -142,12 +149,9 @@ fun EventsFlow(
                 EventBudgetListScreen(
                     events = events,
                     onCreateEvent = {
-                        form =
-                            EventCreateFormState(
-                                canChooseType = true,
-                                currencyCode = currencyChoices.firstOrNull() ?: "USD",
-                                currencyChoices = currencyChoices,
-                            )
+                        form = EventCreateFormState(canChooseType = true, currencyCode = recentCurrencies.firstOrNull() ?: "USD")
+                        formInitial = form
+                        editingEventId = null
                         showCreate = true
                     },
                     onEventClick = { selectedEventId = it },
@@ -160,35 +164,19 @@ fun EventsFlow(
                 )
             } else {
                 val detail = detailStateFor(targetId, events, eventDetails)
-                val groupUi = detail.group
-                if (groupUi != null) {
-                    GroupDetailScreen(
-                        state = detail,
-                        group = groupUi,
-                        onBack = { selectedEventId = null },
-                        onMore = { if (!detail.readOnly) showActionsSheet = true },
-                        onAddFund = { groupSheets.fund = true },
-                        onSettle = {
-                            groupSheets.partRaw = ""
-                            groupSheets.settle = it
-                        },
-                        onAddExpense = {
-                            groupSheets.expenseTitle = ""
-                            groupSheets.expenseRaw = ""
-                            groupSheets.expensePayer = FUND_PAYER_KEY
-                            groupSheets.expenseSaveShare = false
-                            groupSheets.expenseCustom = false
-                            groupSheets.expenseShares = emptyMap()
-                            groupSheets.expense = true
-                        },
-                    )
-                } else {
+                val isGroup = detail.group != null
+                run {
                     EventDetailScreen(
                         state = detail,
                         onBack = { selectedEventId = null },
                         onMore = { if (!detail.readOnly) showActionsSheet = true },
                         onAddTagged = { onAddTaggedExpense(targetId) },
-                        onExpenseClick = onExpenseClick,
+                        onExpenseClick = { id -> if (isGroup) groupSheets.expenseId = id else onExpenseClick(id) },
+                        onAddFund = {
+                            groupSheets.fundKey = "me"
+                            groupSheets.fundRaw = ""
+                            groupSheets.fund = true
+                        },
                         onShareBalances = { onShareBalances(targetId) },
                         onTripBudget = {
                             tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
@@ -297,16 +285,11 @@ fun EventsFlow(
             EventActionsSheetContent(
                 onEdit = {
                     showActionsSheet = false
-                    val selected = selectedEventId
-                    if (selected != null && eventDetails[selected]?.group != null) {
-                        groupSheets.blocked = null
-                        groupSheets.edit = true
-                    } else {
-                        selected?.let { id ->
-                            editingEventId = id
-                            form = eventEditForms[id] ?: EventCreateFormState()
-                            showCreate = true
-                        }
+                    selectedEventId?.let { id ->
+                        editingEventId = id
+                        form = eventEditForms[id] ?: EventCreateFormState(isEdit = true)
+                        formInitial = form
+                        showCreate = true
                     }
                 },
                 onClose = {
@@ -326,124 +309,124 @@ fun EventsFlow(
             )
         }
 
-        ProBottomSheetHost(
-            visible = showCreate,
-            title =
-                stringResource(
-                    when {
-                        form.isGroup -> R.string.group_create_title
-                        editingEventId != null -> R.string.event_edit_title
-                        else -> R.string.event_create_title
-                    },
-                ),
-            onClose = {
-                showCreate = false
-                editingEventId = null
-            },
-        ) {
-            if (form.isGroup) {
-                GroupCreateContent(
-                    form = form,
-                    groupForm = groupForm,
-                    suggestions = groupActions.suggestions,
-                    kindChooser = {
-                        PlanKindChooser(
-                            isTrip = false,
-                            isGroup = true,
-                            onEvent = { form = form.copy(isGroup = false, isTrip = false) },
-                            onTrip = { form = form.copy(isGroup = false, isTrip = true) },
-                            onGroup = {},
-                        )
-                    },
-                    onGroupForm = { groupForm = it },
-                    onPickDates = { showDatePicker = true },
-                    onCreate = { request ->
-                        groupActions.onCreate(request) { newId ->
-                            selectedEventId = newId
-                            showCreate = false
-                        }
-                    },
-                )
-            } else {
-                EventCreateSheetContent(
-                    form = form,
-                    onPickGroup =
-                        {
-                            groupForm = GroupCreateForm()
-                            form = form.copy(isGroup = true, isTrip = false)
-                        }.takeIf { editingEventId == null },
-                    onNameChange = { name ->
-                        form = form.copy(name = name, isDuplicateName = isDuplicate(name))
-                    },
-                    onTypeChange = { form = form.copy(isTrip = it) },
-                    onTemplateChange = { form = form.copy(template = it) },
-                    onCurrencyChange = { form = form.copy(currencyCode = it) },
-                    onBudgetChange = { raw ->
-                        form = form.copy(budgetRaw = raw, showBudgetError = false)
-                    },
-                    onPickStart = { showDatePicker = true },
-                    onPickEnd = { showDatePicker = true },
-                    onSave = {
-                        if (!form.canSave) {
-                            form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
-                        } else {
-                            val editingId = editingEventId
-                            // Not resetting `form` here: it's still read by this sheet's content
-                            // while ProBottomSheetHost's exit animation plays, so clearing it now
-                            // would flash an empty form for the animation's duration. Every entry
-                            // point (create/edit) already sets a fresh `form` before showing again.
-                            if (editingId != null) {
-                                onUpdateEvent(
-                                    editingId,
-                                    form.name.trim(),
-                                    form.budgetRaw,
-                                    form.startEpochMillis,
-                                    form.endEpochMillis,
-                                )
-                                showCreate = false
-                                editingEventId = null
-                            } else {
-                                // Keep the sheet open until the new id resolves — closing it first
-                                // would flash the List screen for a frame before Detail takes over.
-                                onCreateEvent(
-                                    form.name.trim(),
-                                    form.budgetRaw,
-                                    form.startEpochMillis,
-                                    form.endEpochMillis,
-                                    form.isTrip,
-                                    form.currencyCode,
-                                ) { newId ->
-                                    form.template?.let { onApplyTemplate(newId, it) }
-                                    selectedEventId = newId
-                                    showCreate = false
-                                }
-                            }
-                        }
-                    },
-                )
-            }
-        }
-
         GroupSheetsHost(
             planId = selectedEventId,
             group = selectedEventId?.let { eventDetails[it]?.group },
             state = groupSheets,
             actions = groupActions,
-            onSettled = { id -> selectedEventId?.let { settleUndo = it to id } },
+            readOnly = selectedEventId?.let { eventDetails[it]?.readOnly } ?: true,
+            onOpenExpense = onExpenseClick,
         )
 
-        val undo = settleUndo
+        val toast = fundMarkToast
         com.arduia.expense.ui.design.ProToastHost(
-            message = undo?.let { stringResource(R.string.group_settled_toast) },
-            onDismiss = { settleUndo = null },
+            message = toast?.let { stringResource(R.string.group_fund_paid_toast) },
+            onDismiss = onFundToastDismiss,
             action =
-                undo?.let {
-                    com.arduia.expense.ui.design.ProToastAction(stringResource(R.string.group_undo)) {
-                        groupActions.onUndoSettle(it.first, it.second)
-                        settleUndo = null
+                toast?.let { (planId, recordId) ->
+                    com.arduia.expense.ui.design.ProToastAction(stringResource(R.string.group_fund_change)) {
+                        groupActions.onSetPaidFromFund(planId, recordId, false)
+                        onFundToastDismiss()
                     }
                 },
         )
+
+        if (showCreate) {
+            PlanSetupScreen(
+                form = form,
+                dirty = form.hasEntriesComparedTo(formInitial),
+                onBack = {
+                    showCreate = false
+                    editingEventId = null
+                    picker = null
+                },
+                onNameChange = { name -> form = form.copy(name = name, isDuplicateName = isDuplicate(name)) },
+                onTypeChange = { trip, group -> form = form.copy(isTrip = trip, isGroup = group) },
+                onTemplateChange = { form = form.copy(template = it) },
+                onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
+                onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
+                onPickDates = { showDatePicker = true },
+                onPickCurrency = { picker = PICKER_CURRENCY },
+                onPickFriends = { picker = PICKER_FRIENDS },
+                friendsInPeople = friendOptions?.size ?: 0,
+                onSave = {
+                    if (!form.canSave) {
+                        form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
+                    } else {
+                        val editingId = editingEventId
+                        val f = form
+                        when {
+                            editingId != null -> {
+                                onUpdateEvent(editingId, f.name.trim(), f.budgetRaw, f.startEpochMillis, f.endEpochMillis, f.currencyCode)
+                                if (f.isGroup) groupActions.onSetFriends(editingId, f.friends)
+                                showCreate = false
+                                editingEventId = null
+                            }
+                            f.isGroup ->
+                                groupActions.onCreate(
+                                    GroupCreateRequest(
+                                        f.name.trim(),
+                                        f.friends,
+                                        f.fundRaws,
+                                        f.budgetRaw,
+                                        f.startEpochMillis,
+                                        f.endEpochMillis,
+                                    ),
+                                ) { newId ->
+                                    selectedEventId = newId
+                                    showCreate = false
+                                }
+                            // Keep the screen until the new id resolves, so the list never flashes before Detail.
+                            else ->
+                                onCreateEvent(
+                                    f.name.trim(),
+                                    f.budgetRaw,
+                                    f.startEpochMillis,
+                                    f.endEpochMillis,
+                                    f.isTrip,
+                                    f.currencyCode,
+                                ) { newId ->
+                                    f.template?.let { onApplyTemplate(newId, it) }
+                                    selectedEventId = newId
+                                    showCreate = false
+                                }
+                        }
+                    }
+                },
+            )
+            val setupTitle = stringResource(if (form.isGroup) R.string.group_create_title else R.string.trip_new_title)
+            when (picker) {
+                PICKER_CURRENCY ->
+                    PlanCurrencyScreen(
+                        selectedCode = form.currencyCode,
+                        recentCodes = recentCurrencies,
+                        eyebrow = setupTitle,
+                        onUse = {
+                            form = form.copy(currencyCode = it)
+                            picker = null
+                        },
+                        onBack = { picker = null },
+                    )
+                PICKER_FRIENDS ->
+                    FriendPickerScreen(
+                        friends = friendOptions,
+                        initial = FriendSelection(form.friends.map { it.key }),
+                        eyebrow = setupTitle,
+                        recentKeys = recentFriendKeys,
+                        lockedKeys = form.lockedFriendKeys,
+                        onNewFriend = onNewFriend,
+                        onDone = { chosen ->
+                            form =
+                                form.copy(
+                                    friends = chosen.map { GroupFriendOption(it.key, it.name) },
+                                    fundRaws = form.fundRaws.filterKeys { k -> k == ME_FORM_KEY || chosen.any { it.key == k } },
+                                )
+                            picker = null
+                        },
+                        onBack = { picker = null },
+                    )
+            }
+        }
 
         selectedEventId?.let { id ->
             val eventTitle = detailStateFor(id, events, eventDetails).title
@@ -535,6 +518,8 @@ fun EventsFlow(
 }
 
 private const val MAX_PLAN_ITEMS_UI = 50
+private const val PICKER_CURRENCY = "currency"
+private const val PICKER_FRIENDS = "friends"
 
 private fun detailStateFor(
     id: String,

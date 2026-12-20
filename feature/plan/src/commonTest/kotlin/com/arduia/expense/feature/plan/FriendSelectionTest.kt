@@ -1,0 +1,39 @@
+package com.arduia.expense.feature.plan
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// REQ-PLN-4 S7 — choose friends from a large list
+class FriendSelectionTest {
+    private val all = (1..124).map { FriendOption("k$it", "Friend $it") } + FriendOption("min", "Min Thu")
+
+    @Test
+    fun searchingKeepsEarlierChoices() {
+        var s = FriendSelection().toggle("min")
+        assertEquals(listOf("min"), s.visible(all, "min").map { it.key })
+        assertEquals(1, s.visible(all, "Friend 12").count { it.key == "k12" })
+        s = s.toggle("k12")
+        assertEquals(listOf("min", "k12"), s.chosen)
+        assertEquals(all.size, s.visible(all, "  ").size)
+    }
+
+    @Test
+    fun theTenthPickIsRefusedAndUntickingFreesASlot() {
+        var s = FriendSelection()
+        (1..9).forEach { s = s.toggle("k$it") }
+        assertFalse(s.canChoose)
+        assertEquals(s, s.toggle("k10"))
+        s = s.toggle("k3")
+        assertTrue(s.canChoose)
+        assertTrue(s.toggle("k10").isChosen("k10"))
+    }
+
+    @Test
+    fun searchMatchesAnyPartOfTheNameIgnoringCaseAndSortsAToZ() {
+        val list = listOf(FriendOption("b", "su"), FriendOption("a", "Aye Min"), FriendOption("c", "Min"))
+        assertEquals(listOf("a", "c"), FriendSelection().visible(list, "MIN").map { it.key })
+        assertEquals(listOf("a", "c", "b"), FriendSelection().visible(list, "").map { it.key })
+    }
+}

@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemUi
 import com.arduia.expense.feature.plan.ui.events.EventItemsSection
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendsSection
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundCard
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
@@ -66,6 +68,7 @@ fun EventDetailScreen(
     onEditItem: (EventItemUi) -> Unit = {},
     onAddItem: (mustHave: Boolean) -> Unit = {},
     onTripBudget: () -> Unit = {},
+    onAddFund: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -102,6 +105,11 @@ fun EventDetailScreen(
             EventDetailHeader(state)
 
             if (!state.hideSummary) EventBudgetSummaryCard(state = state.summary)
+
+            state.group
+                ?.takeIf { !it.loading }
+                ?.fund
+                ?.let { GroupFundCard(it, readOnly = state.readOnly, onAddFund = onAddFund) }
 
             state.trip?.let { TripSection(it, readOnly = state.readOnly, onBudget = onTripBudget) }
 
@@ -144,6 +152,8 @@ fun EventDetailScreen(
                     onAdd = onAddItem,
                 )
             }
+
+            state.group?.takeIf { !it.loading && it.people.isNotEmpty() }?.let { GroupFriendsSection(it.people) }
 
             if (state.linkedExpenses.isNotEmpty() || state.showAddExpense) {
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
@@ -311,7 +321,7 @@ private fun EventLinkedExpenseRow(
                 color = colors.onSurface,
             )
             Text(
-                text = expense.categoryLabel,
+                text = expense.note?.let { "${expense.categoryLabel} · $it" } ?: expense.categoryLabel,
                 style = typography.caption,
                 color = colors.onSurfaceMuted,
             )

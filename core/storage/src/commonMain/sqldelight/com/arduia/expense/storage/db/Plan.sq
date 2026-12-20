@@ -47,15 +47,13 @@ CREATE TABLE plan_fund_entry (
 );
 CREATE INDEX plan_fund_entry_plan_idx ON plan_fund_entry(plan_id);
 
-CREATE TABLE plan_pair_settlement (
-    id TEXT NOT NULL PRIMARY KEY,
+-- REQ-PLN-4 S8: a group expense (a Journal record linked to the plan) paid from the group's fund.
+CREATE TABLE plan_fund_payment (
+    record_id TEXT NOT NULL PRIMARY KEY,
     plan_id TEXT NOT NULL,
-    from_person_key TEXT NOT NULL,
-    to_person_key TEXT NOT NULL,
-    cents INTEGER NOT NULL,
     created_at INTEGER NOT NULL
 );
-CREATE INDEX plan_pair_settlement_plan_idx ON plan_pair_settlement(plan_id);
+CREATE INDEX plan_fund_payment_plan_idx ON plan_fund_payment(plan_id);
 
 CREATE TABLE trip_category_plan (
     plan_id TEXT NOT NULL,
@@ -127,17 +125,17 @@ BEGIN
     UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
 END;
 
-CREATE TRIGGER plan_pair_settlement_stamp_insert AFTER INSERT ON plan_pair_settlement
+CREATE TRIGGER plan_fund_payment_stamp_insert AFTER INSERT ON plan_fund_payment
 BEGIN
     UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
 END;
 
-CREATE TRIGGER plan_pair_settlement_stamp_update AFTER UPDATE ON plan_pair_settlement
+CREATE TRIGGER plan_fund_payment_stamp_update AFTER UPDATE ON plan_fund_payment
 BEGIN
     UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
 END;
 
-CREATE TRIGGER plan_pair_settlement_stamp_delete AFTER DELETE ON plan_pair_settlement
+CREATE TRIGGER plan_fund_payment_stamp_delete AFTER DELETE ON plan_fund_payment
 BEGIN
     UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
 END;
@@ -240,23 +238,23 @@ DELETE FROM plan_fund_entry WHERE plan_id = ?;
 deleteAllFundEntries:
 DELETE FROM plan_fund_entry;
 
-insertPairSettlement:
-INSERT OR REPLACE INTO plan_pair_settlement(id, plan_id, from_person_key, to_person_key, cents, created_at) VALUES (?, ?, ?, ?, ?, ?);
+insertFundPayment:
+INSERT OR REPLACE INTO plan_fund_payment(record_id, plan_id, created_at) VALUES (?, ?, ?);
 
-selectPairSettlementsOfPlan:
-SELECT * FROM plan_pair_settlement WHERE plan_id = ? ORDER BY created_at, id;
+selectFundPaymentsOfPlan:
+SELECT * FROM plan_fund_payment WHERE plan_id = ? ORDER BY created_at, record_id;
 
-selectAllPairSettlements:
-SELECT * FROM plan_pair_settlement ORDER BY plan_id, created_at, id;
+selectAllFundPayments:
+SELECT * FROM plan_fund_payment ORDER BY plan_id, created_at, record_id;
 
-deletePairSettlement:
-DELETE FROM plan_pair_settlement WHERE id = ?;
+deleteFundPayment:
+DELETE FROM plan_fund_payment WHERE record_id = ?;
 
-deletePairSettlementsOfPlan:
-DELETE FROM plan_pair_settlement WHERE plan_id = ?;
+deleteFundPaymentsOfPlan:
+DELETE FROM plan_fund_payment WHERE plan_id = ?;
 
-deleteAllPairSettlements:
-DELETE FROM plan_pair_settlement;
+deleteAllFundPayments:
+DELETE FROM plan_fund_payment;
 
 upsertTripCategoryPlan:
 INSERT OR REPLACE INTO trip_category_plan(plan_id, category_id, planned_cents) VALUES (?, ?, ?);

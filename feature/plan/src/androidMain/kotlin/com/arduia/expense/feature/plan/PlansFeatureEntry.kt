@@ -51,25 +51,23 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.koinInject
 
-/** An item the user is recording an expense for; [knownRecordIds] lets the next new plan record be linked to it. */
+/**
+ * An expense being recorded from a plan; [knownRecordIds] lets the next new record of the plan be found.
+ * With an [itemId] the record is linked to that item; without one (a Group cost) it may be paid from the fund (S8).
+ */
 data class PlanItemRecordRequest(
     val planId: String,
-    val itemId: String,
+    val itemId: String?,
     val knownRecordIds: Set<String>,
 )
 
 interface PlansFeatureEntry {
-    /** My share of each Group cost (PC3), live — for surfaces outside the Plans tab such as Home's header. */
-    @Composable
-    fun groupShares(plans: List<Plan>): Map<PlanId, Long>
-
     @Composable
     fun PlansTab(
         plans: List<Plan>,
         onTabSelected: (HomeNavTab) -> Unit,
         onAddClick: () -> Unit,
         records: List<FinanceRecord> = emptyList(),
-        groupShareCents: Map<PlanId, Long> = emptyMap(),
         categoryNames: Map<String, String> = emptyMap(),
         modifier: Modifier = Modifier,
         initialSelectedPlanId: String? = null,
@@ -88,20 +86,11 @@ interface PlansFeatureEntry {
 
 internal class PlansFeatureEntryImpl : PlansFeatureEntry {
     @Composable
-    override fun groupShares(plans: List<Plan>): Map<PlanId, Long> {
-        val observer: GroupObserver = koinInject()
-        val ids = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
-        val snapshots by remember(ids) { observer.observe(ids) }.collectAsState(initial = emptyMap())
-        return remember(snapshots) { mergedShares(emptyMap(), snapshots) }
-    }
-
-    @Composable
     override fun PlansTab(
         plans: List<Plan>,
         onTabSelected: (HomeNavTab) -> Unit,
         onAddClick: () -> Unit,
         records: List<FinanceRecord>,
-        groupShareCents: Map<PlanId, Long>,
         categoryNames: Map<String, String>,
         modifier: Modifier,
         initialSelectedPlanId: String?,
@@ -125,7 +114,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val tripLabels = rememberTripLabels()
         val groupObserver: GroupObserver = koinInject()
         val groupUseCases: GroupUseCases = koinInject()
-        val expenseUseCases: GroupExpenseUseCases = koinInject()
         val friendRepo: FriendRepository = koinInject()
         val groupLabels = rememberGroupLabels()
         val groupTypeLabel = stringResource(R.string.plan_type_group).uppercase()
@@ -135,18 +123,30 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val friendNames = remember(friends) { friends.associate { it.key to it.name } }
 
         fun nameFor(key: String) = if (key == ME_KEY) groupLabels.you else friendNames[key] ?: key
-        androidx.compose.runtime.LaunchedEffect(pendingItemRecord, records, allItems) {
+        var fundToast by remember { mutableStateOf<Pair<String, String>?>(null) }
+        androidx.compose.runtime.LaunchedEffect(pendingItemRecord, records, allItems, snapshots) {
             val pending = pendingItemRecord ?: return@LaunchedEffect
             val fresh =
                 records.firstOrNull { r ->
                     r.id.value !in pending.knownRecordIds &&
                         (r.link as? RecordLink.ToPlan)?.planId?.value == pending.planId
-                }
-            val item = allItems.firstOrNull { it.id == pending.itemId }
-            if (fresh != null && item != null) {
-                itemUseCases.linkRecord(item, fresh.id.value)
+                } ?: return@LaunchedEffect
+            val itemId = pending.itemId
+            if (itemId != null) {
+                allItems.firstOrNull { it.id == itemId }?.let { itemUseCases.linkRecord(it, fresh.id.value) }
                 onItemRecordLinked()
+                return@LaunchedEffect
             }
+            val plan = plans.firstOrNull { it.id.value == pending.planId }
+            val snap = plan?.let { snapshots[it.id] } ?: return@LaunchedEffect
+            val linkedBefore = records.filter { r -> (r.link as? RecordLink.ToPlan)?.planId == plan.id && r.id != fresh.id }
+            // S8 — paid from the fund only while the fund still had money before this expense.
+            if (groupMoney(plan, snap, linkedBefore).fundLeftCents > 0) {
+                if (groupUseCases.markPaidFromFund(plan.id, fresh.id.value) is GroupResult.Done) {
+                    fundToast = plan.id.value to fresh.id.value
+                }
+            }
+            onItemRecordLinked()
         }
         val planRepo: com.arduia.expense.data.PlanRepository = koinInject()
         var tripPlans by remember { mutableStateOf(emptyMap<String, Map<String, Long>>()) }
@@ -159,8 +159,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
-        val shares = remember(groupShareCents, snapshots) { mergedShares(groupShareCents, snapshots) }
-        val summaries = remember(plans, records, shares) { summarize(plans, records, shares) }
+        val summaries = remember(plans, records) { summarize(plans, records) }
         val linkedByPlan =
             remember(records) {
                 records
@@ -206,7 +205,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                     null
                                 } else {
                                     snapshots[s.plan.id]?.let {
-                                        buildGroupUi(s.plan, it, friendNames, CurrencyCatalog.symbolFor(s.plan.currency.code), groupLabels)
+                                        buildGroupUi(
+                                            s.plan,
+                                            it,
+                                            linkedByPlan[s.plan.id.value].orEmpty(),
+                                            friendNames,
+                                            CurrencyCatalog.symbolFor(s.plan.currency.code),
+                                            groupLabels,
+                                        )
                                     }
                                         ?: loadingGroupUi
                                 },
@@ -228,19 +234,21 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 } else {
                     val dates = plan.dateRangeLabel()
                     val parts =
-                        listOf(dates, groupLabels.friends(snap.people.size - 1), groupLabels.expenses(snap.costs.size))
+                        listOf(dates, groupLabels.friends(snap.people.size - 1), groupLabels.expenses(d.linkedCount))
+                    val paid = d.group.paidFromFundIds
                     d.copy(
                         subtitle = parts.filter { it.isNotBlank() }.joinToString(" · "),
                         statusEyebrow = d.statusEyebrow?.let { "$it · $groupTypeLabel" },
+                        linkedExpenses =
+                            d.linkedExpenses.map { e -> if (e.id in paid) e.copy(note = groupLabels.paidFromFund()) else e },
                     )
                 }
             }
         val groupActions =
             GroupActions(
-                suggestions = friends.map { GroupFriendOption(it.key, it.name) },
                 onCreate = { request, onCreated ->
                     scope.launch {
-                        val keys = request.friends.mapNotNull { f -> friendKey(friendRepo, f.name) }
+                        val keys = request.friends.map { it.key }
 
                         fun cents(raw: String?) =
                             raw?.let {
@@ -248,16 +256,14 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                     .parseOrNull(it)
                                     ?.valueInCents
                             }
-                        val fund =
-                            fundOf(request, keys) +
-                                (ME_KEY to (cents(request.fundRaws[ME_KEY]) ?: 0L))
+                        val fund = fundOf(request, keys) + (ME_KEY to (cents(request.fundRaws[ME_KEY]) ?: 0L))
                         val result =
                             groupUseCases.create(
                                 request.name,
                                 homeCurrency,
                                 keys,
                                 fund,
-                                limitCents = cents(request.limitRaw),
+                                limitCents = cents(request.budgetRaw),
                                 startDate = request.startEpochMillis.toIsoDate(),
                                 endDate = request.endEpochMillis.toIsoDate(),
                             )
@@ -271,54 +277,59 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             ?.valueInCents
                     if (c != null) scope.launch { groupUseCases.addFund(PlanId(planId), key, c) }
                 },
-                onSettle = { planId, owe, cents, onSettled ->
-                    val pair = PairMoney(owe.fromKey, owe.toKey, owe.cents)
+                onSetPaidFromFund = { planId, recordId, paid ->
                     scope.launch {
-                        val done = groupUseCases.settle(PlanId(planId), pair, cents) as? GroupResult.Done
-                        done?.ref?.let(onSettled)
+                        if (paid) {
+                            groupUseCases.markPaidFromFund(PlanId(planId), recordId)
+                        } else {
+                            groupUseCases.unmarkPaidFromFund(PlanId(planId), recordId)
+                        }
                     }
                 },
-                onUndoSettle = { planId, settlementId ->
-                    scope.launch { groupUseCases.undoSettle(PlanId(planId), settlementId) }
-                },
-                onAddExpense = { planId, title, raw, payer, sharesRaw, saveShare ->
-                    val c =
-                        com.arduia.expense.domain.Amount
-                            .parseOrNull(raw)
-                            ?.valueInCents
-                    val people = snapshots[PlanId(planId)]?.people.orEmpty()
-                    val names =
-                        people.associate {
-                            it.personKey to nameFor(it.personKey)
-                        }
-                    val custom =
-                        sharesRaw?.mapValues { (_, r) ->
-                            com.arduia.expense.domain.Amount
-                                .parseOrNull(r)
-                                ?.valueInCents ?: 0L
-                        }
-                    if (c != null) scope.launch { expenseUseCases.add(PlanId(planId), names, title, c, payer, custom, saveShare) }
-                },
-                onAddFriend = { planId, name ->
-                    scope.launch {
-                        val friend = (friendRepo.ensure(name) as? Result.Success)?.data
-                        val people = snapshots[PlanId(planId)]?.people.orEmpty()
-                        if (friend != null) groupUseCases.addFriend(PlanId(planId), people, friend.key)
-                    }
-                },
-                onRemoveFriend = { planId, key ->
+                onSetFriends = { planId, chosen ->
                     val snap = snapshots[PlanId(planId)]
                     if (snap != null) {
-                        scope.launch { groupUseCases.removeFriend(PlanId(planId), snap.people, key, snap.isInUse(key)) }
+                        scope.launch {
+                            var people = snap.people
+                            snap.people.filter { p -> p.personKey != ME_KEY && chosen.none { it.key == p.personKey } }.forEach { p ->
+                                if (groupUseCases.removeFriend(
+                                        PlanId(planId),
+                                        people,
+                                        p.personKey,
+                                        snap.isInUse(p.personKey),
+                                    ) is GroupResult.Done
+                                ) {
+                                    people = people.filter { it.personKey != p.personKey }
+                                }
+                            }
+                            chosen.filter { c -> people.none { it.personKey == c.key } }.forEach { c ->
+                                if (groupUseCases.addFriend(PlanId(planId), people, c.key) is GroupResult.Done) {
+                                    people = people +
+                                        com.arduia.expense.domain
+                                            .PlanPerson(PlanId(planId), c.key)
+                                }
+                            }
+                        }
                     }
                 },
             )
-        val editForms = plans.associate { it.id.value to it.toEditForm() }
-
-        val currencyChoices =
-            remember(homeCurrency) {
-                (listOf(homeCurrency.code) + listOf("USD", "EUR", "GBP", "THB", "JPY", "SGD", "AUD")).distinct()
+        val editForms =
+            plans.associate { p ->
+                val people = snapshots[p.id]?.people.orEmpty().filter { it.personKey != ME_KEY }
+                p.id.value to
+                    p.toEditForm().copy(
+                        friends = people.map { GroupFriendOption(it.personKey, nameFor(it.personKey)) },
+                        lockedFriendKeys = people.map { it.personKey }.filter { snapshots[p.id]?.isInUse(it) == true }.toSet(),
+                    )
             }
+        val recentCurrencies =
+            remember(plans, homeCurrency) {
+                (listOf(homeCurrency.code) + plans.sortedByDescending { it.createdAtEpochMillis }.map { it.currency.code })
+                    .distinct()
+                    .take(RECENT_CURRENCIES)
+            }
+        val friendOptions = remember(friends) { friends.map { FriendOption(it.key, it.name) } }
+        val recentFriendKeys = remember(snapshots) { snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() - ME_KEY }
         EventsFlow(
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
@@ -329,7 +340,16 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onUnarchiveEvent = { id -> scope.launch { useCases.unarchive(PlanId(id)) } },
             onShareBalances = onShareBalances,
             eventEditForms = editForms,
-            currencyChoices = currencyChoices,
+            recentCurrencies = recentCurrencies,
+            friendOptions = friendOptions,
+            recentFriendKeys = recentFriendKeys,
+            onNewFriend = { name, onSaved ->
+                scope.launch {
+                    (friendRepo.ensure(name) as? Result.Success)?.data?.let { onSaved(FriendOption(it.key, it.name)) }
+                }
+            },
+            fundMarkToast = fundToast,
+            onFundToastDismiss = { fundToast = null },
             onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, currencyCode, onCreated ->
                 scope.launch {
                     val cents =
@@ -355,13 +375,15 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 val template = EventTemplate.entries.firstOrNull { it.name == key }
                 if (template != null) scope.launch { itemUseCases.applyTemplate(PlanId(id), template) }
             },
-            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis ->
+            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
                             .parseOrNull(budgetRaw)
                             ?.valueInCents
-                    useCases.edit(PlanId(id), name, cents, startMillis.toIsoDate(), endMillis.toIsoDate())
+                    val plan = plans.firstOrNull { it.id.value == id }
+                    val currency = CurrencyCode(currencyCode).takeIf { plan?.type == PlanType.TRIP }
+                    useCases.edit(PlanId(id), name, cents, startMillis.toIsoDate(), endMillis.toIsoDate(), currency)
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
@@ -418,7 +440,13 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onArchiveEvent = { id -> scope.launch { useCases.archive(PlanId(id)) } },
             onDeleteEvent = { id -> scope.launch { useCases.delete(PlanId(id)) } },
             initialSelectedEventId = initialSelectedPlanId,
-            onAddTaggedExpense = onAddTaggedExpense,
+            onAddTaggedExpense = { planId ->
+                if (plans.firstOrNull { it.id.value == planId }?.type == PlanType.GROUP) {
+                    onRecordItem(PlanItemRecordRequest(planId, null, records.map { it.id.value }.toSet()), "", "")
+                } else {
+                    onAddTaggedExpense(planId)
+                }
+            },
             onExpenseClick = onExpenseClick,
             isLoading = isLoading,
             modifier = modifier,
@@ -675,6 +703,7 @@ private fun notPlannedLabel(
 
 private const val CENTS_PER_UNIT = 100
 private const val FULL_PERCENT = 100
+private const val RECENT_CURRENCIES = 5
 
 private fun Long.toIsoDate(): String =
     Instant
@@ -710,6 +739,9 @@ private fun Plan.toEditForm(): EventCreateFormState {
         startEpochMillis = s,
         endEpochMillis = e,
         isTrip = type == PlanType.TRIP,
+        isGroup = type == PlanType.GROUP,
+        currencyCode = currency.code,
+        isEdit = true,
     )
 }
 
@@ -796,11 +828,11 @@ private fun PlanSummary.toDetailState(
             ),
         linkedCount = expenses.size,
         linkedExpenses = expenses,
-        showAddExpense = !closed && plan.type != PlanType.GROUP,
+        showAddExpense = !closed,
         readOnly = closed,
         isClosed = closed,
         withoutRateCount = withoutRate,
-        recap = if (closed && plan.type != PlanType.GROUP) recapUi(linked, currencySymbol) else null,
+        recap = if (closed) recapUi(linked, currencySymbol) else null,
     )
 }
 

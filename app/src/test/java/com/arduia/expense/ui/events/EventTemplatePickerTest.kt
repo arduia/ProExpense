@@ -6,7 +6,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.arduia.expense.feature.plan.ui.EventCreateSheetContent
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
@@ -37,12 +37,13 @@ class EventTemplatePickerTest {
         onTemplate: (String?) -> Unit,
     ) = rule.setContent {
         ProExpenseTheme {
-            EventCreateSheetContent(
+            PlanSetupScreen(
                 form = form,
+                dirty = false,
+                onBack = {},
                 onNameChange = {},
                 onBudgetChange = {},
-                onPickStart = {},
-                onPickEnd = {},
+                onPickDates = {},
                 onSave = {},
                 onTemplateChange = onTemplate,
             )

@@ -23,8 +23,8 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Money
-import com.arduia.expense.domain.PairSettlement
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -130,14 +130,14 @@ class SqlDelightImportExportRepository(
         val items = mutableListOf<PlanItem>()
         val people = mutableListOf<PlanPerson>()
         val fund = mutableListOf<FundEntry>()
-        val pairs = mutableListOf<PairSettlement>()
+        val payments = mutableListOf<FundPayment>()
         val categories = mutableMapOf<String, Map<String, Long>>()
         plans.forEach { p ->
             planItemRepository?.let { items += it.observe(p.id).first() }
             planGroupRepository?.let { g ->
                 people += g.observePeople(p.id).first()
                 fund += g.observeFund(p.id).first()
-                pairs += g.observePairSettlements(p.id).first()
+                payments += g.observeFundPayments(p.id).first()
             }
             val cats = unwrap(planRepository.getTripCategoryPlans(p.id))
             if (cats.isNotEmpty()) categories[p.id.value] = cats
@@ -147,7 +147,7 @@ class SqlDelightImportExportRepository(
             "plan_items.csv" to PlanCsv.itemsToCsv(items),
             "plan_people.csv" to PlanCsv.peopleToCsv(people),
             "plan_fund.csv" to PlanCsv.fundToCsv(fund),
-            "plan_settlements.csv" to PlanCsv.pairSettlementsToCsv(pairs),
+            "plan_fund_payments.csv" to PlanCsv.fundPaymentsToCsv(payments),
             "plan_categories.csv" to PlanCsv.categoriesToCsv(categories),
         )
     }
@@ -181,10 +181,10 @@ class SqlDelightImportExportRepository(
                 skipped += parsed.skipped
                 parsed.items.forEach { tally(repo.addFundEntry(it) is Result.Success) }
             }
-            files["plan_settlements.csv"]?.let { csv ->
-                val parsed = PlanCsv.parsePairSettlements(csv)
+            files["plan_fund_payments.csv"]?.let { csv ->
+                val parsed = PlanCsv.parseFundPayments(csv)
                 skipped += parsed.skipped
-                parsed.items.forEach { tally(repo.addPairSettlement(it) is Result.Success) }
+                parsed.items.forEach { tally(repo.addFundPayment(it) is Result.Success) }
             }
         }
         files["plan_categories.csv"]?.let { csv ->

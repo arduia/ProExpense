@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.plan
 
-import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
@@ -8,85 +9,59 @@ import com.arduia.expense.domain.PlanType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// REQ-PLN-3 G5–G7 state matrix: "All settled" shows only once the data has settled as settled — never in between.
+// REQ-PLN-4 S5, S8 — group money and the fund mark; state matrix: fund left never goes past what was paid.
 @OptIn(ExperimentalCoroutinesApi::class)
 class GroupTransitionTest {
-    private val usd = CurrencyCode("USD")
-    private val planId = PlanId("g1")
-    private val plans = FakePlans(listOf(Plan(planId, "Penang", PlanType.GROUP, usd)))
-    private val costs = FakeSharedCosts()
-    private val group = FakeGroup()
-    private val expenses = GroupExpenseUseCases(plans, costs, now = { 1L })
-    private val names = mapOf(ME_KEY to "You", "min" to "Min", "su" to "Su")
-
-    private fun TestScope.observe(
-        ids: List<PlanId>,
-        into: MutableList<Map<PlanId, GroupSnapshot>>,
-    ) = launch(UnconfinedTestDispatcher(testScheduler)) { GroupObserver(group, costs).observe(ids).toList(into) }
+    private val planId = PlanId("g")
+    private val plan = Plan(planId, "Penang", PlanType.GROUP, usd, 30_000)
+    private val people = listOf(ME_KEY, "min").map { PlanPerson(planId, it, holdsFund = it == ME_KEY) }
+    private val fund = listOf(FundEntry("f1", planId, "min", 10_000, "s1"))
 
     @Test
-    fun addingAnExpenseNeverShowsAllSettledWithCostsPresent() =
-        runTest {
-            group.people.value = listOf(ME_KEY, "min", "su").map { PlanPerson(planId, it, holdsFund = it == ME_KEY) }
-            val seen = mutableListOf<Map<PlanId, GroupSnapshot>>()
-            val job = observe(listOf(planId), seen)
-            assertTrue(
-                seen
-                    .last()
-                    .getValue(planId)
-                    .balances.allSettled,
-            )
-
-            expenses.addEqual(planId, names, "Taxi", 9_000, "min")
-            job.cancel()
-
-            val withCosts = seen.map { it.getValue(planId) }.filter { it.costs.isNotEmpty() }
-            assertTrue(withCosts.isNotEmpty())
-            assertTrue(withCosts.all { !it.balances.allSettled && it.balances.groupTotalCents == 9_000L })
-        }
+    fun spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid() {
+        val linked = listOf(record("g", 6_000, at = 1), record("g", 2_000, at = 2))
+        val snap = GroupSnapshot(planId, people, fund, listOf(FundPayment(linked[0].id.value, planId)))
+        val m = groupMoney(plan, snap, linked)
+        assertEquals(8_000L, m.spentCents)
+        assertEquals(10_000L, m.putInCents)
+        assertEquals(6_000L, m.paidFromFundCents)
+        assertEquals(4_000L, m.fundLeftCents)
+    }
 
     @Test
-    fun settlingEveryPairEndsAllSettledWithoutAnEmptyFlash() =
-        runTest {
-            group.people.value = listOf(ME_KEY, "min").map { PlanPerson(planId, it, holdsFund = it == ME_KEY) }
-            expenses.addEqual(planId, mapOf(ME_KEY to "You", "min" to "Min"), "Taxi", 10_000, "min")
-            val seen = mutableListOf<Map<PlanId, GroupSnapshot>>()
-            val job = observe(listOf(planId), seen)
-            val owes =
-                seen
-                    .last()
-                    .getValue(planId)
-                    .balances.owes
-                    .single()
-            assertEquals(5_000, owes.cents)
-
-            group.addPairSettlement(
-                com.arduia.expense.domain
-                    .PairSettlement("s1", planId, owes.fromKey, owes.toKey, 5_000),
-            )
-            job.cancel()
-            val settled =
-                seen.map {
-                    it
-                        .getValue(planId)
-                        .balances.owes.size
-                }
-            assertEquals(listOf(1, 0), settled)
-        }
+    fun aMarkOnARecordNoLongerLinkedIsIgnored() {
+        val linked = listOf(record("g", 2_000, at = 2))
+        val snap = GroupSnapshot(planId, people, fund, listOf(FundPayment("gone", planId)))
+        assertEquals(0L, groupMoney(plan, snap, linked).paidFromFundCents)
+        assertTrue(snap.paidRecordIds(linked).isEmpty())
+    }
 
     @Test
-    fun observerWithNoGroupsEmitsAnEmptyMap() =
+    fun aFriendWithMoneyPutInIsInUse() {
+        val snap = GroupSnapshot(planId, people, fund)
+        assertTrue(snap.isInUse("min"))
+        assertTrue(!snap.isInUse("su"))
+        assertEquals(10_000L, snap.putInBy("min"))
+    }
+
+    @Test
+    fun markingAnExpenseUpdatesTheSnapshotWithoutDroppingPeopleOrFund() =
         runTest {
+            val group = FakeGroup()
+            group.people.value = people
+            group.fund.value = fund
             val seen = mutableListOf<Map<PlanId, GroupSnapshot>>()
-            val job = observe(emptyList(), seen)
+            val job = launch(UnconfinedTestDispatcher(testScheduler)) { GroupObserver(group).observe(listOf(planId)).toList(seen) }
+            group.addFundPayment(FundPayment("r1", planId))
+            group.deleteFundPayment("r1")
             job.cancel()
-            assertEquals(listOf(emptyMap()), seen)
+            assertEquals(listOf(0, 1, 0), seen.map { it.getValue(planId).payments.size })
+            assertTrue(seen.all { it.getValue(planId).people.size == 2 && it.getValue(planId).putInCents == 10_000L })
         }
 }

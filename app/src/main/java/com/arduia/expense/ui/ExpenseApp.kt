@@ -295,8 +295,7 @@ fun ExpenseApp(
     // Summed from the already-observed records Flow (not a one-shot EventRepository.getSpent
     // call) so the Budget tab and Event Detail summary react immediately to any add/edit/delete
     // of a linked expense, not just to the event itself changing.
-    val groupShares = features.plans.groupShares(events)
-    val planSummaries = remember(events, records, groupShares) { summarize(events, records, groupShares) }
+    val planSummaries = remember(events, records) { summarize(events, records) }
 
     val homeSymbol = currencySymbol(homeCurrencyCode)
 

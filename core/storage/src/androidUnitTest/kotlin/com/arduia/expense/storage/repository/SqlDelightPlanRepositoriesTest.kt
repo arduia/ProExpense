@@ -2,8 +2,8 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.ItemPriority
-import com.arduia.expense.domain.PairSettlement
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -76,7 +76,7 @@ class SqlDelightPlanRepositoriesTest {
             items.upsert(PlanItem("i1", PlanId("p1"), "Venue", ItemPriority.NICE_TO_HAVE, 5_000, true, "r1", 2))
             group.setPeople(PlanId("p1"), listOf(PlanPerson(PlanId("p1"), "me", true), PlanPerson(PlanId("p1"), "min")))
             group.addFundEntry(FundEntry("f1", PlanId("p1"), "min", 10_000, "s1", 5))
-            group.addPairSettlement(PairSettlement("x1", PlanId("p1"), "su", "min", 300, 6))
+            group.addFundPayment(FundPayment("r1", PlanId("p1"), 6))
             plans.setTripCategoryPlans(PlanId("p1"), mapOf("food" to 40_000))
 
             assertEquals(
@@ -106,7 +106,7 @@ class SqlDelightPlanRepositoriesTest {
             assertTrue(items.observe(PlanId("p1")).first().isEmpty())
             assertTrue(group.observePeople(PlanId("p1")).first().isEmpty())
             assertTrue(group.observeFund(PlanId("p1")).first().isEmpty())
-            assertTrue(group.observePairSettlements(PlanId("p1")).first().isEmpty())
+            assertTrue(group.observeFundPayments(PlanId("p1")).first().isEmpty())
         }
 
     @Test
@@ -155,7 +155,7 @@ class PlanExportImportTest {
             items.upsert(PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1))
             group.setPeople(PlanId("g"), listOf(PlanPerson(PlanId("g"), "me", true), PlanPerson(PlanId("g"), "min")))
             group.addFundEntry(FundEntry("f", PlanId("g"), "min", 5_000, null, 9))
-            group.addPairSettlement(PairSettlement("s", PlanId("g"), "su", "min", 300, 10))
+            group.addFundPayment(FundPayment("r9", PlanId("g"), 10))
             plans.setTripCategoryPlans(PlanId("g"), mapOf("food" to 20_000))
 
             val files = (io.exportGrouped() as com.arduia.expense.data.Result.Success<Map<String, String>>).data
@@ -189,12 +189,12 @@ class PlanExportImportTest {
                     .cents,
             )
             assertEquals(
-                300L,
+                "r9",
                 group
-                    .observePairSettlements(PlanId("g"))
+                    .observeFundPayments(PlanId("g"))
                     .first()
                     .single()
-                    .cents,
+                    .recordId,
             )
             assertEquals(
                 mapOf("food" to 20_000L),

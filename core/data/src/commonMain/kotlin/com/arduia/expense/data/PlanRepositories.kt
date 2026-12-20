@@ -1,7 +1,7 @@
 package com.arduia.expense.data
 
 import com.arduia.expense.domain.FundEntry
-import com.arduia.expense.domain.PairSettlement
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -56,9 +56,9 @@ interface PlanGroupRepository {
 
     suspend fun deleteFundEntry(id: String): Result<Unit>
 
-    fun observePairSettlements(planId: PlanId): Flow<List<PairSettlement>>
+    fun observeFundPayments(planId: PlanId): Flow<List<FundPayment>>
 
-    suspend fun addPairSettlement(settlement: PairSettlement): Result<Unit>
+    suspend fun addFundPayment(payment: FundPayment): Result<Unit>
 
-    suspend fun deletePairSettlement(id: String): Result<Unit>
+    suspend fun deleteFundPayment(recordId: String): Result<Unit>
 }

@@ -1,7 +1,7 @@
 package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.FundEntry
-import com.arduia.expense.domain.PairSettlement
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
@@ -12,13 +12,13 @@ internal class PlanBundle(
     val items: List<PlanItem>,
     val people: List<PlanPerson>,
     val fund: List<FundEntry>,
-    val settlements: List<PairSettlement>,
+    val payments: List<FundPayment>,
     val categories: Map<String, Long>,
 )
 
 /** `plan_bundles.csv`: one row per plan, each part kept as the grouped-export CSV of that part. */
 internal object PlanSyncCsv {
-    const val HEADER = "id,plan,items,people,fund,settlements,categories,${PeopleCsv.UPDATED_AT}"
+    const val HEADER = "id,plan,items,people,fund,payments,categories,${PeopleCsv.UPDATED_AT}"
     private const val COLUMNS = 7
 
     private fun quote(value: Any?): String = "\"" + (value ?: "").toString().replace("\"", "\"\"") + "\""
@@ -35,7 +35,7 @@ internal object PlanSyncCsv {
                     PlanCsv.itemsToCsv(b.items),
                     PlanCsv.peopleToCsv(b.people),
                     PlanCsv.fundToCsv(b.fund),
-                    PlanCsv.pairSettlementsToCsv(b.settlements),
+                    PlanCsv.fundPaymentsToCsv(b.payments),
                     PlanCsv.categoriesToCsv(mapOf(b.plan.id.value to b.categories)),
                     stamps[b.plan.id.value] ?: 0L,
                 ).joinToString(",") { quote(it) }
@@ -53,7 +53,7 @@ internal object PlanSyncCsv {
                 items = PlanCsv.parseItems(f[2]).items,
                 people = PlanCsv.parsePeople(f[3]).items,
                 fund = PlanCsv.parseFund(f[4]).items,
-                settlements = PlanCsv.parsePairSettlements(f[5]).items,
+                payments = PlanCsv.parseFundPayments(f[5]).items,
                 categories = PlanCsv.parseCategories(f[6]).items.associate { it.second to it.third },
             )
         }

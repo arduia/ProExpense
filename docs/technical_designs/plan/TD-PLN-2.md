@@ -129,3 +129,14 @@ Read: `TD-PLN-1`, `Plan.kt`, `PlansFeatureEntry` (record-from-item), `ExpenseApp
 
 ## Open questions
 None blocking; defaults taken: friend index threshold 30, recent currencies = last 5 used.
+
+## Implementation notes (decisions taken during the build)
+
+- The type chooser stays at the top of the setup screen in create mode; the title and button follow the type.
+- Group detail reuses `EventDetailScreen` with the group fund card, the friends section and a "From the fund" row note; there is no separate group detail screen.
+- The group's "+ Add Expense" reuses the plan-item record hook (`PlanItemRecordRequest` with `itemId = null`), so the app shell needs no new callback.
+- The paid-from-fund mark is applied only when the fund had money left before the expense.
+- Dates stay required (no Clear); friend lists use search plus a lazy list instead of an A–Z index.
+- Friends with money in the fund are locked in the picker when editing a group.
+- S10 needs no migration: the plan tables were never released.
+- Searching a name that already exists in People hides "New friend" so no duplicate is created.

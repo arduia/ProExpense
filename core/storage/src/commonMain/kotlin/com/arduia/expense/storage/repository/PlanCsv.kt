@@ -2,8 +2,8 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.ItemPriority
-import com.arduia.expense.domain.PairSettlement
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -123,14 +123,11 @@ internal object PlanCsv {
     fun parseFund(content: String): Parsed<FundEntry> =
         parse(content, 6) { f -> FundEntry(f[0], PlanId(f[1]), f[2], f[3].toLong(), f[4].ifEmpty { null }, f[5].toLongOrNull() ?: 0L) }
 
-    fun pairSettlementsToCsv(rows: List<PairSettlement>): String =
-        csv(
-            "id,plan_id,from_person_key,to_person_key,cents,created_at",
-            rows.map { listOf(it.id, it.planId.value, it.fromPersonKey, it.toPersonKey, it.cents, it.createdAtEpochMillis) },
-        )
+    fun fundPaymentsToCsv(rows: List<FundPayment>): String =
+        csv("record_id,plan_id,created_at", rows.map { listOf(it.recordId, it.planId.value, it.createdAtEpochMillis) })
 
-    fun parsePairSettlements(content: String): Parsed<PairSettlement> =
-        parse(content, 6) { f -> PairSettlement(f[0], PlanId(f[1]), f[2], f[3], f[4].toLong(), f[5].toLongOrNull() ?: 0L) }
+    fun parseFundPayments(content: String): Parsed<FundPayment> =
+        parse(content, 3) { f -> FundPayment(f[0], PlanId(f[1]), f[2].toLongOrNull() ?: 0L) }
 
     fun categoriesToCsv(rows: Map<String, Map<String, Long>>): String =
         csv("plan_id,category_id,planned_cents", rows.flatMap { (p, m) -> m.map { (c, v) -> listOf(p, c, v) } })

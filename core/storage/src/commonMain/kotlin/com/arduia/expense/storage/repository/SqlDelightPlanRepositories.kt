@@ -8,8 +8,8 @@ import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
+import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.ItemPriority
-import com.arduia.expense.domain.PairSettlement
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
@@ -129,7 +129,7 @@ class SqlDelightPlanRepository(
                     queries.deleteItemsOfPlan(id.value)
                     queries.deletePeopleOfPlan(id.value)
                     queries.deleteFundOfPlan(id.value)
-                    queries.deletePairSettlementsOfPlan(id.value)
+                    queries.deleteFundPaymentsOfPlan(id.value)
                     queries.deleteTripCategoryPlansOfPlan(id.value)
                     queries.deletePlan(id.value)
                 }
@@ -257,30 +257,23 @@ class SqlDelightPlanGroupRepository(
             }
         }
 
-    override fun observePairSettlements(planId: PlanId): Flow<List<PairSettlement>> =
-        queries.selectPairSettlementsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
-            rows.map { PairSettlement(it.id, PlanId(it.plan_id), it.from_person_key, it.to_person_key, it.cents, it.created_at) }
+    override fun observeFundPayments(planId: PlanId): Flow<List<FundPayment>> =
+        queries.selectFundPaymentsOfPlan(planId.value).asFlow().mapToList(dispatcher).map { rows ->
+            rows.map { FundPayment(it.record_id, PlanId(it.plan_id), it.created_at) }
         }
 
-    override suspend fun addPairSettlement(settlement: PairSettlement): Result<Unit> =
+    override suspend fun addFundPayment(payment: FundPayment): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.insertPairSettlement(
-                    settlement.id,
-                    settlement.planId.value,
-                    settlement.fromPersonKey,
-                    settlement.toPersonKey,
-                    settlement.cents,
-                    settlement.createdAtEpochMillis,
-                )
+                queries.insertFundPayment(payment.recordId, payment.planId.value, payment.createdAtEpochMillis)
                 Unit
             }
         }
 
-    override suspend fun deletePairSettlement(id: String): Result<Unit> =
+    override suspend fun deleteFundPayment(recordId: String): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.deletePairSettlement(id)
+                queries.deleteFundPayment(recordId)
                 Unit
             }
         }

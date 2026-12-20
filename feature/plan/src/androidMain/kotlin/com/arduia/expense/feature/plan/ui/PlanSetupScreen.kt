@@ -1,0 +1,745 @@
+package com.arduia.expense.feature.plan.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.preview.EVENT_NAME_MAX
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
+import com.arduia.expense.shared.CurrencyCatalog
+import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonSize
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProFilterChip
+import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.rememberAutoFocusRequester
+import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import androidx.compose.ui.text.AnnotatedString as PlainText
+
+@Composable
+fun PlanKindChooser(
+    isTrip: Boolean,
+    isGroup: Boolean,
+    onEvent: () -> Unit,
+    onTrip: () -> Unit,
+    onGroup: (() -> Unit)?,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+            ProButton(
+                text = stringResource(R.string.plan_type_event),
+                onClick = onEvent,
+                variant = if (!isTrip && !isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
+            ProButton(
+                text = stringResource(R.string.plan_type_trip),
+                onClick = onTrip,
+                variant = if (isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
+            if (onGroup != null) {
+                ProButton(
+                    text = stringResource(R.string.plan_type_group),
+                    onClick = onGroup,
+                    variant = if (isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                    size = ProButtonSize.Md,
+                )
+            }
+        }
+    }
+}
+
+/** REQ-PLN-4 S1, S2 — a plan is set up on its own screen: the chosen type's fields, the action pinned at the bottom. */
+@Composable
+fun PlanSetupScreen(
+    form: EventCreateFormState,
+    dirty: Boolean,
+    onBack: () -> Unit,
+    onNameChange: (String) -> Unit,
+    onBudgetChange: (String) -> Unit,
+    onPickDates: () -> Unit,
+    onSave: () -> Unit,
+    modifier: Modifier = Modifier,
+    onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit = { _, _ -> },
+    onTemplateChange: (String?) -> Unit = {},
+    onPickCurrency: () -> Unit = {},
+    onPickFriends: () -> Unit = {},
+    onFundChange: (key: String, raw: String) -> Unit = { _, _ -> },
+    friendsInPeople: Int = 0,
+    youLabel: String = stringResource(R.string.group_you_label),
+    startDiscardOpen: Boolean = false,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    var showDiscard by rememberSaveable { mutableStateOf(startDiscardOpen) }
+    val leave = { if (dirty) showDiscard = true else onBack() }
+
+    Box(modifier = modifier.fillMaxSize().background(colors.paper)) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            ProFlatHeader(
+                title = stringResource(form.titleRes()),
+                onBack = leave,
+                eyebrow = stringResource(R.string.plan_setup_eyebrow),
+                backContentDescription = stringResource(R.string.events_back),
+                systemBack = !showDiscard,
+            )
+            Column(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(top = dimens.space8, bottom = dimens.space18),
+                verticalArrangement = Arrangement.spacedBy(dimens.space16),
+            ) {
+                PlanSetupFields(
+                    form = form,
+                    onNameChange = onNameChange,
+                    onBudgetChange = onBudgetChange,
+                    onPickDates = onPickDates,
+                    onTypeChange = onTypeChange,
+                    onTemplateChange = onTemplateChange,
+                    onPickCurrency = onPickCurrency,
+                    onPickFriends = onPickFriends,
+                    onFundChange = onFundChange,
+                    friendsInPeople = friendsInPeople,
+                    youLabel = youLabel,
+                )
+            }
+            ProButton(
+                text = stringResource(form.ctaRes()),
+                onClick = onSave,
+                variant = ProButtonVariant.Primary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                enabled = form.canSave,
+                modifier =
+                    Modifier
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(bottom = dimens.space18),
+            )
+        }
+        ProAlertDialog(
+            visible = showDiscard,
+            icon = ProIconGlyph.Trash,
+            iconTint = colors.danger,
+            iconBackground = colors.dangerTint,
+            title = stringResource(R.string.plan_discard_title),
+            body = PlainText(stringResource(R.string.plan_discard_body)),
+            confirmLabel = stringResource(R.string.plan_discard_confirm),
+            onConfirm = {
+                showDiscard = false
+                onBack()
+            },
+            dismissLabel = stringResource(R.string.plan_discard_keep),
+            onDismiss = { showDiscard = false },
+            confirmVariant = ProButtonVariant.Danger,
+        )
+    }
+}
+
+private fun EventCreateFormState.titleRes(): Int =
+    when {
+        isEdit && isGroup -> R.string.group_edit_title
+        isEdit && isTrip -> R.string.trip_edit_title
+        isEdit -> R.string.event_edit_title
+        isGroup -> R.string.group_create_title
+        isTrip -> R.string.trip_new_title
+        else -> R.string.event_new_title
+    }
+
+private fun EventCreateFormState.ctaRes(): Int =
+    when {
+        isEdit -> R.string.plan_save_changes
+        isGroup -> R.string.group_create_cta
+        isTrip -> R.string.trip_create_cta
+        else -> R.string.event_create_cta
+    }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlanSetupFields(
+    form: EventCreateFormState,
+    onNameChange: (String) -> Unit,
+    onBudgetChange: (String) -> Unit,
+    onPickDates: () -> Unit,
+    onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit,
+    onTemplateChange: (String?) -> Unit,
+    onPickCurrency: () -> Unit,
+    onPickFriends: () -> Unit,
+    onFundChange: (key: String, raw: String) -> Unit,
+    friendsInPeople: Int,
+    youLabel: String,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val nameFocusRequester = rememberAutoFocusRequester()
+    val symbol = CurrencyCatalog.symbolFor(form.currencyCode)
+
+    if (form.canChooseType) {
+        PlanKindChooser(
+            isTrip = form.isTrip,
+            isGroup = form.isGroup,
+            onEvent = { onTypeChange(false, false) },
+            onTrip = { onTypeChange(true, false) },
+            onGroup = { onTypeChange(false, true) },
+        )
+    }
+    EventFieldGroup(
+        label =
+            stringResource(
+                when {
+                    form.isGroup -> R.string.group_name_label
+                    form.isTrip -> R.string.trip_name_label
+                    else -> R.string.event_name_label
+                },
+            ),
+    ) {
+        EventNameField(
+            value = form.name,
+            counter = stringResource(R.string.event_name_counter, form.name.length, EVENT_NAME_MAX),
+            isError = form.isDuplicateName,
+            onValueChange = { onNameChange(it.take(EVENT_NAME_MAX)) },
+            focusRequester = nameFocusRequester,
+        )
+        if (form.isDuplicateName) EventFieldError(message = stringResource(R.string.event_name_duplicate))
+    }
+    if (!form.isTrip && !form.isGroup && form.canChooseType) {
+        EventFieldGroup(label = stringResource(R.string.event_template_label)) {
+            TemplateChips(selected = form.template, onSelect = onTemplateChange)
+        }
+    }
+    EventFieldGroup(label = stringResource(R.string.event_dates_label)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+            EventDatePill(label = form.startLabel, onClick = onPickDates)
+            ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+            EventDatePill(label = form.endLabel, onClick = onPickDates)
+        }
+    }
+    if (form.isTrip) {
+        EventFieldGroup(label = stringResource(R.string.trip_currency_label)) {
+            PlanPickerField(
+                leading = symbol,
+                title = form.currencyCode,
+                caption = CurrencyCatalog.ALL.firstOrNull { it.code == form.currencyCode }?.name,
+                onClick = onPickCurrency,
+            )
+        }
+    }
+    EventFieldGroup(
+        label =
+            stringResource(
+                when {
+                    form.isGroup -> R.string.group_budget_label
+                    form.isTrip -> R.string.trip_budget_optional
+                    else -> R.string.event_total_budget_label
+                },
+            ),
+    ) {
+        val showError = form.showBudgetError && !form.budgetIsValid
+        EventBudgetField(
+            symbol = symbol,
+            code = form.currencyCode,
+            rawValue = form.budgetRaw,
+            isError = showError,
+            onValueChange = onBudgetChange,
+        )
+        if (showError) EventFieldError(message = stringResource(R.string.event_budget_positive_error))
+    }
+    if (form.isGroup) {
+        EventFieldGroup(label = stringResource(R.string.group_friends_label)) {
+            if (form.friends.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                    verticalArrangement = Arrangement.spacedBy(dimens.space8),
+                ) {
+                    ProFilterChip(label = youLabel, active = true, onClick = {})
+                    form.friends.forEach { ProFilterChip(label = it.name, active = true, onClick = onPickFriends) }
+                }
+            }
+            PlanPickerField(
+                leading = "+",
+                title = stringResource(R.string.group_choose_friends),
+                caption = stringResource(R.string.group_choose_caption, form.friends.size + 1, MAX_PEOPLE_UI, friendsInPeople),
+                onClick = onPickFriends,
+            )
+        }
+        if (!form.isEdit && form.friends.isNotEmpty()) {
+            EventFieldGroup(label = stringResource(R.string.group_fund_start_label)) {
+                FundRow(stringResource(R.string.group_holds_fund, youLabel), form.fundRaws[ME_FORM_KEY].orEmpty(), symbol) {
+                    onFundChange(ME_FORM_KEY, it)
+                }
+                form.friends.forEach { f ->
+                    FundRow(f.name, form.fundRaws[f.key].orEmpty(), symbol) { onFundChange(f.key, it) }
+                }
+                Text(
+                    text = stringResource(R.string.group_fund_total_note, AmountInput.formatMoney(form.fundTotalCents, symbol)),
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FundRow(
+    name: String,
+    raw: String,
+    symbol: String,
+    onChange: (String) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
+        ProAvatar(initial = name.take(1).uppercase())
+        Text(text = name, style = ProExpenseTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
+        Box(Modifier.weight(1f)) { EventBudgetField(raw, isError = false, onValueChange = onChange, symbol = symbol, code = "") }
+    }
+}
+
+/** A bordered row that opens a picker; the name field's border, shape and padding with an avatar and a chevron. */
+@Composable
+internal fun PlanPickerField(
+    leading: String,
+    title: String,
+    caption: String?,
+    onClick: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.searchField
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                .background(colors.surface)
+                .proClickable(onClick = onClick, shape = shape)
+                .proOptionRowPadding(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        ProAvatar(initial = leading)
+        Column(Modifier.weight(1f)) {
+            Text(text = title, style = typography.bodySemiBold, color = colors.onSurface)
+            caption?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
+        }
+        ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+    }
+}
+
+const val ME_FORM_KEY = "me"
+private const val MAX_PEOPLE_UI = 10
+
+@Composable
+fun EventFieldGroup(
+    label: String,
+    content: @Composable () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+        Text(text = label, style = typography.eyebrow, color = colors.onSurfaceVariant)
+        content()
+    }
+}
+
+@Composable
+internal fun EventFieldError(message: String) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space6),
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.Close,
+            contentDescription = null,
+            tint = colors.danger,
+            size = dimens.iconClear,
+        )
+        Text(text = message, style = typography.caption, color = colors.danger)
+    }
+}
+
+@Composable
+internal fun EventNameField(
+    value: String,
+    counter: String,
+    isError: Boolean,
+    onValueChange: (String) -> Unit,
+    focusRequester: FocusRequester,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.searchField
+    val borderColor = if (isError) colors.danger else colors.lineStrong
+
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, borderColor), shape)
+                .background(colors.surface)
+                .proOptionRowPadding()
+                .focusRequester(focusRequester),
+        textStyle = typography.body.copy(color = colors.onSurface),
+        cursorBrush = SolidColor(colors.primary),
+        maxLines = 2,
+        decorationBox = { inner ->
+            Row(verticalAlignment = Alignment.Top) {
+                Box(modifier = Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.event_name_placeholder),
+                            style = typography.body,
+                            color = colors.muted,
+                        )
+                    }
+                    inner()
+                }
+                Text(
+                    text = counter,
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                    modifier = Modifier.padding(start = dimens.space8),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+internal fun EventDatePill(
+    label: String,
+    onClick: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.searchField
+
+    Row(
+        modifier =
+            Modifier
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                .background(colors.surface)
+                .proClickable(onClick = onClick, shape = shape)
+                .proOptionRowPadding(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.Calendar,
+            contentDescription = null,
+            tint = colors.onSurfaceMuted,
+            size = dimens.iconInline,
+        )
+        Text(text = label, style = typography.bodyMedium, color = colors.onSurface)
+    }
+}
+
+@Composable
+internal fun EventBudgetField(
+    rawValue: String,
+    isError: Boolean,
+    onValueChange: (String) -> Unit,
+    symbol: String = "$",
+    code: String = "USD",
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.searchField
+    val borderColor = if (isError) colors.danger else colors.lineStrong
+
+    BasicTextField(
+        value = rawValue,
+        onValueChange = { input -> onValueChange(input.filter { it.isDigit() }.take(9)) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, borderColor), shape)
+                .background(colors.surface)
+                .proOptionRowPadding(),
+        textStyle = typography.detailsAmount.copy(color = colors.onSurface),
+        cursorBrush = SolidColor(colors.primary),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        visualTransformation = remember(symbol) { CurrencyVisualTransformation(symbol) },
+        singleLine = true,
+        decorationBox = { inner ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.weight(1f)) {
+                    if (rawValue.isEmpty()) {
+                        Text(
+                            text = symbol + "0",
+                            style = typography.detailsAmount,
+                            color = colors.muted,
+                        )
+                    }
+                    inner()
+                }
+                Text(
+                    text = code,
+                    style = typography.caption,
+                    color = colors.onSurfaceMuted,
+                )
+            }
+        },
+    )
+}
+
+/** Renders raw budget digits as a grouped "$" amount; cursor is kept at the field end. */
+private class CurrencyVisualTransformation(
+    private val symbol: String,
+) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val digits = text.text
+        val grouped = if (digits.isEmpty()) "" else AmountInput.formatDisplay(digits)
+        val display = symbol + grouped
+        val mapping =
+            object : OffsetMapping {
+                override fun originalToTransformed(offset: Int): Int = if (offset <= 0) symbol.length else display.length
+
+                override fun transformedToOriginal(offset: Int): Int = if (offset <= symbol.length) 0 else digits.length
+            }
+        return TransformedText(AnnotatedString(display), mapping)
+    }
+}
+
+private val templateLabels =
+    listOf(
+        "WEDDING" to R.string.event_template_wedding,
+        "PARTY" to R.string.event_template_party,
+        "BIRTHDAY" to R.string.event_template_birthday,
+        "MOVING" to R.string.event_template_moving,
+    )
+
+@Composable
+internal fun TemplateChips(
+    selected: String?,
+    onSelect: (String?) -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        templateLabels.forEach { (key, res) ->
+            com.arduia.expense.ui.design.ProFilterChip(
+                label = stringResource(res),
+                active = selected == key,
+                onClick = { onSelect(if (selected == key) null else key) },
+            )
+        }
+    }
+}
+
+private val previewSetupDates = EventCreateFormState(startLabel = "Jun 06", endLabel = "Jun 08")
+
+@Preview(
+    name = "Plan setup — new event",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupEventPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewSetupDates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true, template = "WEDDING"),
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Plan setup — new trip",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupTripPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewSetupDates.copy(name = "Bali", budgetRaw = "60000", isTrip = true, currencyCode = "THB", canChooseType = true),
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Plan setup — new group cost",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupGroupPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewGroupSetupForm,
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+            friendsInPeople = 124,
+        )
+    }
+}
+
+@Preview(
+    name = "Plan setup — discard",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupDiscardPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewSetupDates.copy(name = "Bali", isTrip = true),
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+            startDiscardOpen = true,
+        )
+    }
+}
+
+val previewGroupSetupForm =
+    EventCreateFormState(
+        name = "Penang weekend",
+        budgetRaw = "2000",
+        startLabel = "Jun 06",
+        endLabel = "Jun 08",
+        isGroup = true,
+        canChooseType = true,
+        friends = listOf(GroupFriendOption("min", "Min"), GroupFriendOption("su", "Su")),
+        fundRaws = mapOf(ME_FORM_KEY to "100", "min" to "100", "su" to "100"),
+    )
+
+private const val SEP = "\u0000"
+
+/** Keeps the setup form through rotation and process death (S1); labels are derived again on restore. */
+val EventCreateFormSaver =
+    androidx.compose.runtime.saveable.listSaver<EventCreateFormState, Any>(
+        save = { f ->
+            listOf(
+                f.name,
+                f.budgetRaw,
+                f.startEpochMillis,
+                f.endEpochMillis,
+                f.isTrip,
+                f.isGroup,
+                f.canChooseType,
+                f.template.orEmpty(),
+                f.currencyCode,
+                f.isEdit,
+                ArrayList(f.friends.map { it.key + SEP + it.name }),
+                ArrayList(f.fundRaws.map { (k, v) -> k + SEP + v }),
+                ArrayList(f.lockedFriendKeys.toList()),
+            )
+        },
+        restore = { v ->
+            fun strings(i: Int) = (v[i] as List<*>).map { it as String }
+            val start = v[2] as Long
+            val end = v[3] as Long
+            EventCreateFormState(
+                name = v[0] as String,
+                budgetRaw = v[1] as String,
+                startEpochMillis = start,
+                endEpochMillis = end,
+                startLabel = PlatformDateFormatter.shortDateLabel(start),
+                endLabel = PlatformDateFormatter.shortDateLabel(end),
+                isTrip = v[4] as Boolean,
+                isGroup = v[5] as Boolean,
+                canChooseType = v[6] as Boolean,
+                template = (v[7] as String).ifEmpty { null },
+                currencyCode = v[8] as String,
+                isEdit = v[9] as Boolean,
+                friends = strings(10).map { it.split(SEP, limit = 2).let { p -> GroupFriendOption(p[0], p.getOrElse(1) { "" }) } },
+                fundRaws = strings(11).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
+                lockedFriendKeys = strings(12).toSet(),
+            )
+        },
+    )
