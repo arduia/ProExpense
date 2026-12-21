@@ -6,13 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.FriendOption
@@ -310,6 +313,40 @@ class GroupScreensInteractionTest {
         rule.onNodeWithText("Choose Min").performClick()
         assertEquals(0, saves)
         assertEquals(listOf("m"), chosen.map { it.key })
+    }
+
+    // REQ-PLN-4 S6: the keyboard's Done key adds the friend, so the keyboard never hides the next step.
+    @Test
+    fun theKeyboardDoneKeyAddsTheFriend() {
+        var savedName: String? = null
+        setupWithFriends(onNewFriend = { name, _ -> savedName = name }, onChosen = {})
+        rule.onNodeWithText("New friend").performScrollTo().performClick()
+        rule.onNodeWithText("Friend’s name").performTextInput("Kyaw")
+        rule.onNodeWithText("Kyaw").performImeAction()
+        assertEquals("Kyaw", savedName)
+    }
+
+    // REQ-PLN-4 S1: Done on the plan name hides the keyboard (focus leaves the field) and saves nothing.
+    @Test
+    fun theKeyboardDoneKeyOnTheNameHidesTheKeyboard() {
+        var saved = 0
+        rule.setContent {
+            ProExpenseTheme {
+                PlanSetupScreen(
+                    form = EventCreateFormState(name = "Bali", isTrip = true),
+                    dirty = true,
+                    onBack = {},
+                    onNameChange = {},
+                    onBudgetChange = {},
+                    onPickDates = {},
+                    onSave = { saved++ },
+                )
+            }
+        }
+        rule.onNodeWithText("Bali").performClick().assertIsFocused()
+        rule.onNodeWithText("Bali").performImeAction()
+        rule.onNodeWithText("Bali").assertIsNotFocused()
+        assertEquals(0, saved)
     }
 
     // REQ-PLN-4 S6 / S1: back closes the sheet only; the setup screen stays and nothing is saved.

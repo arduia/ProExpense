@@ -116,6 +116,20 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 
 * the sheet opened with the name field focused and the search text in it; Aye is chosen and saved in People; a name that already exists reads "Min is already in People" and Choose Min picks that friend instead of a duplicate; back closes only the sheet
 
+### Scenario 9: C9 — The keyboard never covers the next action
+
+**Given**
+
+* the setup screen (name focused, keyboard up), the currency screen or the New friend sheet is open
+
+**When**
+
+* the keyboard is open
+
+**Then**
+
+* Create / Use THB / Add friend stay visible above the keyboard; Done on the plan name hides the keyboard, and Done in the New friend sheet adds the friend
+
 ### Scenario 7: C7 — Every plan type has a currency
 
 **Given**

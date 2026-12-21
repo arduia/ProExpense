@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet).",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -591,6 +591,19 @@
           "QuickLogPrefillTest.aHomeCurrencyPlanNeedsNoRate"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 9",
+        "scenario": "C9 — The keyboard never covers the next action",
+        "verifies": "With a keyboard-high inset, Create trip, Use THB and Add friend end above the keyboard; Done hides the keyboard on the name and adds the friend in the sheet.",
+        "tests": [
+          "PlanKeyboardInsetTest.createStaysAboveTheKeyboardOnSetup",
+          "PlanKeyboardInsetTest.useStaysAboveTheKeyboardOnTheCurrencyScreen",
+          "PlanKeyboardInsetTest.addFriendStaysAboveTheKeyboardInTheSheet",
+          "GroupScreensInteractionTest.theKeyboardDoneKeyOnTheNameHidesTheKeyboard",
+          "GroupScreensInteractionTest.theKeyboardDoneKeyAddsTheFriend"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1105,7 +1118,8 @@
       "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanKeyboardInsetTest.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {

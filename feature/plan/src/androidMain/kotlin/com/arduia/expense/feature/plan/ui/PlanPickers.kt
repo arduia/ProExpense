@@ -81,7 +81,8 @@ fun PlanCurrencyScreen(
             .fillMaxSize()
             .background(colors.paper)
             .statusBarsPadding()
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .imePadding(),
     ) {
         ProFlatHeader(
             title = title,
@@ -280,7 +281,7 @@ internal fun NewFriendNameContent(
     val focus = rememberAutoFocusRequester()
     val existing = existingFriendNamed(friends, name)
     Column(
-        modifier = Modifier.fillMaxWidth().imePadding(),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         EventNameField(
@@ -290,6 +291,7 @@ internal fun NewFriendNameContent(
             onValueChange = { if (it.length <= FriendRules.NAME_MAX) onNameChange(it) },
             focusRequester = focus,
             placeholder = stringResource(R.string.group_new_friend_hint),
+            onDone = { if (name.isNotBlank()) onSave(name.trim(), existing) },
         )
         Text(
             text =
