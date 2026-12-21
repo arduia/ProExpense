@@ -25,8 +25,9 @@ class SqlDelightClearDataRepository(
     override suspend fun clearEvents(): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                database.eventQueries.deleteAllEvents()
-                database.financeRecordQueries.clearTagsByType(RecordLinkTag.EVENT)
+                database.clearPlanTables()
+                database.financeRecordQueries.clearTagsByType(RecordLinkTag.PLAN)
+                database.financeRecordQueries.clearTagsByType(RecordLinkTag.PLAN_ONLY)
                 Unit
             }
         }
@@ -57,7 +58,7 @@ class SqlDelightClearDataRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.financeRecordQueries.deleteAllRecords()
-                database.eventQueries.deleteAllEvents()
+                database.clearPlanTables()
                 database.debtQueries.deleteAllDebts()
                 database.sharedCostQueries.deleteAllSharedCosts()
                 database.settlementQueries.deleteAllSettlements()
@@ -68,4 +69,13 @@ class SqlDelightClearDataRepository(
                 Unit
             }
         }
+}
+
+private fun ProExpenseDatabase.clearPlanTables() {
+    planQueries.deleteAllPlans()
+    planQueries.deleteAllPlanItems()
+    planQueries.deleteAllPlanPeople()
+    planQueries.deleteAllFundEntries()
+    planQueries.deleteAllFundPayments()
+    planQueries.deleteAllTripCategoryPlans()
 }

@@ -69,6 +69,7 @@ fun DetailNoteField(
     placeholder: String = "",
     atLimit: Boolean = false,
     errorMessage: String? = null,
+    readOnly: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val typography = ProExpenseTheme.typography
@@ -97,6 +98,7 @@ fun DetailNoteField(
             BasicTextField(
                 value = value,
                 onValueChange = { if (it.length <= maxLength) onValueChange(it) },
+                readOnly = readOnly,
                 textStyle = typography.body.copy(color = colors.onSurface),
                 cursorBrush = SolidColor(colors.primary),
                 modifier =

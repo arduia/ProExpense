@@ -35,15 +35,6 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtLentDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
-import com.arduia.expense.feature.eventbudget.ui.EventBudgetListScreen
-import com.arduia.expense.feature.eventbudget.ui.EventCreateSheetContent
-import com.arduia.expense.feature.eventbudget.ui.EventDetailScreen
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventCreateErrors
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventCreateValid
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetail
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailClosed
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventDetailWarn
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventList
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListScreen
@@ -66,6 +57,15 @@ import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsNoteLi
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
+import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
+import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
+import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
+import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReports
 import com.arduia.expense.feature.reports.ui.preview.previewReportsEmpty
@@ -101,7 +101,6 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.feature.auth.R as AuthR
 import com.arduia.expense.feature.categories.R as CategoriesR
 import com.arduia.expense.feature.debt.R as DebtR
-import com.arduia.expense.feature.eventbudget.R as EventR
 import com.arduia.expense.feature.history.R as HistoryR
 
 /** One navigable screen state in the UI verification catalog. */
@@ -414,20 +413,15 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                                 onTabSelected = {},
                                 onAddClick = {},
                             )
-                            ProBottomSheetHost(
-                                visible = true,
-                                title = stringResource(EventR.string.event_create_title),
-                                onClose = {},
-                            ) {
-                                EventCreateSheetContent(
-                                    form = previewEventCreateValid,
-                                    onNameChange = {},
-                                    onBudgetChange = {},
-                                    onPickStart = {},
-                                    onPickEnd = {},
-                                    onSave = {},
-                                )
-                            }
+                            PlanSetupScreen(
+                                form = previewEventCreateValid,
+                                dirty = false,
+                                onBack = {},
+                                onNameChange = {},
+                                onBudgetChange = {},
+                                onPickDates = {},
+                                onSave = {},
+                            )
                         }
                     },
                     UiCatalogEntry("event_errors", "Create · errors", edge = true) {
@@ -440,20 +434,15 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                                 onTabSelected = {},
                                 onAddClick = {},
                             )
-                            ProBottomSheetHost(
-                                visible = true,
-                                title = stringResource(EventR.string.event_create_title),
-                                onClose = {},
-                            ) {
-                                EventCreateSheetContent(
-                                    form = previewEventCreateErrors,
-                                    onNameChange = {},
-                                    onBudgetChange = {},
-                                    onPickStart = {},
-                                    onPickEnd = {},
-                                    onSave = {},
-                                )
-                            }
+                            PlanSetupScreen(
+                                form = previewEventCreateErrors,
+                                dirty = false,
+                                onBack = {},
+                                onNameChange = {},
+                                onBudgetChange = {},
+                                onPickDates = {},
+                                onSave = {},
+                            )
                         }
                     },
                     UiCatalogEntry("event_detail", "Detail") {

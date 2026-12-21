@@ -13,7 +13,9 @@ val storageBindings =
     module {
         single { get<ProExpenseStorage>().financeRecordRepository }
         single { get<ProExpenseStorage>().categoryRepository }
-        single { get<ProExpenseStorage>().eventRepository }
+        single { get<ProExpenseStorage>().planRepository }
+        single { get<ProExpenseStorage>().planItemRepository }
+        single { get<ProExpenseStorage>().planGroupRepository }
         single { get<ProExpenseStorage>().debtRepository }
         single { get<ProExpenseStorage>().budgetRepository }
         single { get<ProExpenseStorage>().lockoutRepository }

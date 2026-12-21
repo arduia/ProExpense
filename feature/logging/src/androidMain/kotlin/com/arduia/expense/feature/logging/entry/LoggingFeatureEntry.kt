@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatRule
@@ -28,6 +29,7 @@ import com.arduia.expense.feature.logging.ui.QuickLogFlow
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -73,6 +75,7 @@ interface LoggingFeatureEntry {
         customCategories: List<Pair<String, String>> = emptyList(),
         categoryTypes: Map<String, RecordType> = emptyMap(),
         onAddCategory: () -> Unit = {},
+        amountAndNoteLocked: Boolean = false,
     )
 }
 
@@ -119,7 +122,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
         var saveErrorMessage by remember { mutableStateOf<String?>(null) }
 
-        // A pre-tagged "Add tagged expense" (US-EVT-4) needs the tag catalog resolved before the
+        // A pre-tagged "Add tagged expense" (US-PLN-1) needs the tag catalog resolved before the
         // category picker ever composes — see PendingEventLinkPlaceholder for why.
         if (showPendingEventLinkPlaceholder(initialLinkedEventId, uiState.tagOptionsLoaded, modifier)) return
 
@@ -176,6 +179,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         customCategories: List<Pair<String, String>>,
         categoryTypes: Map<String, RecordType>,
         onAddCategory: () -> Unit,
+        amountAndNoteLocked: Boolean,
     ) {
         val scope = rememberCoroutineScope()
         val viewModel = rememberLoggingViewModel()
@@ -235,13 +239,14 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 persistDraft = false,
                 saveErrorMessage = saveErrorMessage,
                 onAddCategory = onAddCategory,
+                amountAndNoteLocked = amountAndNoteLocked,
             )
         }
     }
 }
 
 // Renders a neutral placeholder and returns true while a pre-tagged "Add tagged expense"
-// (US-EVT-4) link is still resolving — otherwise the category picker briefly renders unfiltered
+// (US-PLN-1) link is still resolving — otherwise the category picker briefly renders unfiltered
 // (income categories visible) since ExpenseEntryState.linkedTagKind starts null until the async
 // tagOptions load lands, then a late effect hides them a frame or more afterward.
 @Composable
@@ -269,7 +274,7 @@ private fun List<TagOption>.toTagLinkOptions(
     kind: TagOptionKind,
     currencySymbol: String,
 ): List<TagLinkOption> =
-    // Closed events can't take new links (US-EVT-5) — exclude them from what's selectable here.
+    // Closed events can't take new links (US-PLN-1) — exclude them from what's selectable here.
     // Debt/event *names* for an already-linked record are still resolved from the full,
     // unfiltered tagOptions list elsewhere, so this never breaks an existing closed-event link.
     filter { it.kind == kind && (kind != TagOptionKind.EVENT || !it.eventIsClosed) }.map { option ->
@@ -279,9 +284,14 @@ private fun List<TagOption>.toTagLinkOptions(
                     id = option.id,
                     title = option.eventName.orEmpty(),
                     subtitle =
-                        PlatformDateFormatter.shortDateLabel(option.eventStartEpochMillis ?: 0L) + " - " +
-                            PlatformDateFormatter.shortDateLabel(option.eventEndEpochMillis ?: 0L),
+                        if (option.eventStartEpochMillis == null || option.eventEndEpochMillis == null) {
+                            ""
+                        } else {
+                            PlatformDateFormatter.shortDateLabel(option.eventStartEpochMillis) + " - " +
+                                PlatformDateFormatter.shortDateLabel(option.eventEndEpochMillis)
+                        },
                     kind = TagLinkKind.Event,
+                    glyph = option.planType.glyph(),
                 )
             TagOptionKind.DEBT ->
                 TagLinkOption(
@@ -291,6 +301,14 @@ private fun List<TagOption>.toTagLinkOptions(
                     kind = TagLinkKind.Debt,
                 )
         }
+    }
+
+// Same glyphs the Plans hub uses for each plan type (PlanKind).
+private fun PlanType?.glyph(): ProIconGlyph =
+    when (this) {
+        PlanType.TRIP -> ProIconGlyph.Plane
+        PlanType.GROUP -> ProIconGlyph.People
+        else -> ProIconGlyph.Calendar
     }
 
 private fun debtLabel(option: TagOption): String {
@@ -315,6 +333,7 @@ private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
         homeCurrencyCode = homeCurrencyCode,
         exchangeRateRaw = exchangeRateRaw,
         type = type,
+        includeInExpenseList = includeInExpenseList,
     )
 
 object LoggingFeatureUi : LoggingFeatureEntry by LoggingFeatureEntryImpl()
@@ -334,7 +353,7 @@ private fun FinanceRecord.toEntryState(
 ): ExpenseEntryState {
     val (tagId, tagKind, tagLabel) =
         when (val current = link) {
-            is RecordLink.ToEvent -> Triple(current.eventId.value, TagLinkKind.Event, eventNames[current.eventId.value])
+            is RecordLink.ToPlan -> Triple(current.planId.value, TagLinkKind.Event, eventNames[current.planId.value])
             is RecordLink.ToDebt -> Triple(current.debtId.value, TagLinkKind.Debt, debtNames[current.debtId.value])
             else -> Triple(null, null, null)
         }
@@ -342,6 +361,7 @@ private fun FinanceRecord.toEntryState(
         linkedTagId = tagId,
         linkedTagKind = tagKind,
         linkedTagLabel = tagLabel,
+        includeInExpenseList = (link as? RecordLink.ToPlan)?.personal != false,
     )
 }
 
@@ -363,6 +383,33 @@ fun RepeatRule.toDueEntryState(
                 state.copy(homeCurrencyCode = homeCurrencyCode, exchangeRateRaw = "")
             }
         }
+
+/**
+ * REQ-PLN-4 S8 — an expense started from a plan (record an item, a group's Add Expense): the item's cost and
+ * title, written in the plan's [currencyCode] so it counts toward the plan, dated now;
+ * a foreign currency asks for a rate.
+ */
+fun planEntryState(
+    costRaw: String,
+    title: String,
+    currencyCode: String,
+    homeCurrencyCode: String,
+    categoryId: String,
+    recordedAtEpochMillis: Long,
+): ExpenseEntryState {
+    val calendar = Calendar.getInstance().apply { timeInMillis = recordedAtEpochMillis }
+    return ExpenseEntryState(
+        rawAmount = costRaw,
+        selectedCategoryId = categoryId,
+        note = title,
+        dateLabel = SimpleDateFormat("MMMM d, yyyy", Locale.US).format(calendar.time),
+        timeLabel = SimpleDateFormat("h:mm a", Locale.US).format(calendar.time),
+        recordedAtEpochMillis = recordedAtEpochMillis,
+        currencyCode = currencyCode,
+        homeCurrencyCode = homeCurrencyCode,
+        exchangeRateRaw = if (currencyCode == homeCurrencyCode) "1" else "",
+    )
+}
 
 private fun entryStateOf(
     money: Money,

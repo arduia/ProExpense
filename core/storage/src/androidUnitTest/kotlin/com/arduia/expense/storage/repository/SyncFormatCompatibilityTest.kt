@@ -24,7 +24,6 @@ class SyncFormatCompatibilityTest {
             val records =
                 SqlDelightFinanceRecordRepository(
                     queries = db.financeRecordQueries,
-                    eventQueries = db.eventQueries,
                     tombstoneQueries = db.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
@@ -64,14 +63,12 @@ class SyncFormatCompatibilityTest {
             val targetRecords =
                 SqlDelightFinanceRecordRepository(
                     queries = target.financeRecordQueries,
-                    eventQueries = target.eventQueries,
                     tombstoneQueries = target.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val importer =
                 SqlDelightImportExportRepository(
                     financeRecordRepository = targetRecords,
-                    eventRepository = SqlDelightEventRepository(target.eventQueries, Dispatchers.Unconfined),
                     debtRepository = SqlDelightDebtRepository(target.debtQueries, targetRecords, Dispatchers.Unconfined),
                     sharedCostRepository =
                         SqlDelightSharedCostRepository(target.sharedCostQueries, targetRecords, Dispatchers.Unconfined),

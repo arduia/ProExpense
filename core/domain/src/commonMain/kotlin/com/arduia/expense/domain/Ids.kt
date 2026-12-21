@@ -77,3 +77,12 @@ value class RepeatRuleId(
         require(value.isNotBlank()) { "RepeatRuleId must not be blank" }
     }
 }
+
+@JvmInline
+value class PlanId(
+    val value: String,
+) {
+    init {
+        require(value.isNotBlank()) { "PlanId must not be blank" }
+    }
+}

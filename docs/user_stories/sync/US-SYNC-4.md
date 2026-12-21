@@ -103,6 +103,27 @@ cost this device a download.
 
 ---
 
+### Scenario 5 — A plan with its rows arrives from another device
+
+**Given**
+
+* My other phone has a plan (Event, Trip or Group costs) with items, friends, fund and settlements.
+
+**When**
+
+* This phone syncs.
+
+**Then**
+
+* The whole plan arrives together, with every one of its rows.
+* A plan name this phone already uses is kept unique, e.g. "Penang (2)".
+* A plan deleted on the other phone is deleted here too, and the expenses linked to it stay in the Journal, unlinked.
+* When both phones changed a plan, the newer change wins.
+
+*Tests:* `SqlDelightPlanSyncTest.aPlanWithItsRowsReachesTheSecondPhone`, `deletingAPlanOnOnePhoneDeletesItOnTheOther`, `aNameAnotherLocalPlanUsesIsMadeUnique`, `theNewerChangeWinsWhenBothPhonesEditedAPlan`.
+
+---
+
 ## Functional Requirements
 
 * [ ] Pull only downloads a month file when its remote version is newer than the locally-known one.

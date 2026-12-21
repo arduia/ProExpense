@@ -22,7 +22,7 @@ feature/
 ├── sync/                    Google Drive Cloud Sync (opt-in, MVP)
 ├── notifications/           Push notifications via FCM (opt-in, REQ-NOTIF-1)
 ├── debt/                    Debt & Lending Tracker (Phase 2 UI)
-├── eventbudget/             Event Budget (Phase 2 UI)
+├── plan/                    Plans: Events, Trips, Group costs (Phase 2 UI)
 ├── reports/                 Spending reports (Phase 2 UI)
 ├── categories/              Category management (Phase 2 UI)
 └── onboarding/              First-launch onboarding flow
@@ -69,7 +69,7 @@ Add as new `feature:*` modules when implementing Phase 2:
 - `feature:journal` — Financial Journal *(UI lives in `:feature:history` today)*
 - `feature:localization` — Localization experience
 
-Phase 2 UI modules already scaffolded: `feature:debt`, `feature:eventbudget`, `feature:reports`, `feature:categories`, `feature:onboarding`.
+Phase 2 UI modules already scaffolded: `feature:debt`, `feature:plan`, `feature:reports`, `feature:categories`, `feature:onboarding`.
 
 ## Platform Implementations (upcoming)
 

@@ -21,7 +21,6 @@ class FriendSyncAndExportTest {
         val records =
             SqlDelightFinanceRecordRepository(
                 queries = db.financeRecordQueries,
-                eventQueries = db.eventQueries,
                 tombstoneQueries = db.financeRecordTombstoneQueries,
                 dispatcher = Dispatchers.Unconfined,
             )
@@ -34,7 +33,6 @@ class FriendSyncAndExportTest {
         val files =
             SqlDelightImportExportRepository(
                 records,
-                SqlDelightEventRepository(db.eventQueries, dispatcher = Dispatchers.Unconfined),
                 debts,
                 shared,
                 friendRepository = friends,

@@ -1,0 +1,1872 @@
+{
+  "title": "Plans: Events, Trips and Group costs on one limit engine",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) \u2014 splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet). After the manual audit, every plan shows its type as in the approved designs: type tile and pill on hub cards (OVER when over), the empty hub offers one card per type, and setup shows the type tile and chip icons.",
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Plans is a tab inside the app shell, so it sits behind the PIN like the other tabs; no new overlay."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Event-only expenses use a PLAN_ONLY tag type that round-trips in JSON and CSV export and import; no schema migration, existing integrity hashes unchanged."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Event-only expenses use a PLAN_ONLY tag type that round-trips in JSON and CSV export and import; no schema migration, existing integrity hashes unchanged."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Friend names are stored on the device only and are not logged."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-PLN-1",
+        "title": "Events: limit, items, record and recap",
+        "source": "docs/user_stories/plan/US-PLN-1.md"
+      },
+      {
+        "id": "US-PLN-2",
+        "title": "Trips: dates, budget and daily pace",
+        "source": "docs/user_stories/plan/US-PLN-2.md"
+      },
+      {
+        "id": "US-PLN-3",
+        "title": "Group costs \u2014 friends, a shared fund and a total budget (split and settle superseded by US-PLN-4)",
+        "source": "docs/user_stories/plan/US-PLN-3.md"
+      },
+      {
+        "id": "US-SYNC-4",
+        "title": "Sync covers every kind of data",
+        "source": "docs/user_stories/sync/US-SYNC-4.md"
+      },
+      {
+        "id": "US-PLN-4",
+        "title": "Plan setup screen, plan currency, group budget and friends",
+        "source": "docs/user_stories/plan/US-PLN-4.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-PLN-1 / Scenario 1",
+        "scenario": "Wedding limit and spent",
+        "verifies": "Spent comes from linked records and shows on track.",
+        "tests": [
+          "PlanRulesTest.withinLimitRoundsPercentDownAndStaysOnTrack",
+          "PlanHubTest.spentCountsEveryLinkedRecordInFullForEventsAndGroups"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 2",
+        "scenario": "Create \"John's Wedding\", limit $2,000",
+        "verifies": "A new event starts with no items; each section offers Add an item.",
+        "tests": [
+          "PlanItemsTest.aNewEventStartsWithNoItems",
+          "EventItemsRowTest.rowsSayBoughtOrToBuyAndPlannedSitsInTheHeader"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 3",
+        "scenario": "Items with priorities",
+        "verifies": "Items validate, open from the list and save the Already bought tick.",
+        "tests": [
+          "PlanItemsTest.titleAndCostAreValidatedAndCapIs50",
+          "EventItemsInteractionTest.tappingATitleOpensThatItem",
+          "PlanItemsTest.editingItemsNeverEmitsAnEmptyListInBetween",
+          "PlanItemsTest.alreadyBoughtIsSavedWithTheItem",
+          "EventItemsRowTest.alreadyBoughtInTheSheetReportsTheTick"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 4",
+        "scenario": "Must-have over the limit",
+        "verifies": "Planned must-have total is compared with the limit.",
+        "tests": [
+          "PlanItemsTest.plannedNotesAndAllMustHavesBought"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 5",
+        "scenario": "Must-have within the limit",
+        "verifies": "Within-limit note is shown.",
+        "tests": [
+          "PlanItemsTest.plannedNotesAndAllMustHavesBought"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 6",
+        "scenario": "Tick an item as bought",
+        "verifies": "Ticking changes no spend.",
+        "tests": [
+          "PlanItemsTest.tickingBoughtChangesNoSpendAndCostIsOnlyAnExpectation"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 7",
+        "scenario": "Record an item",
+        "verifies": "The row's Record link opens the quick log for that item; saving links the expense and ticks it.",
+        "tests": [
+          "PlanItemsTest.recordingLinksTheExpenseAndTicksTheItem",
+          "EventItemsRowTest.recordOnAnUnrecordedItemOpensTheQuickLogForIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 8",
+        "scenario": "Delete the recorded expense in Journal",
+        "verifies": "Item stays ticked when the link is cleared.",
+        "tests": [
+          "PlanItemsTest.clearRecordLink",
+          "SqlDelightPlanRepositoriesTest.clearingARecordLinkKeepsTheItemTick"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 9",
+        "scenario": "Every must-have bought",
+        "verifies": "All-bought state is reported.",
+        "tests": [
+          "PlanItemsTest.plannedNotesAndAllMustHavesBought"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 10",
+        "scenario": "Over the limit warning",
+        "verifies": "Over-limit rounds up and warns.",
+        "tests": [
+          "PlanRulesTest.overLimitRoundsPercentUpAndWarnsThenDangers"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 11",
+        "scenario": "Rounding at the limit",
+        "verifies": "Exactly at limit is within.",
+        "tests": [
+          "PlanRulesTest.exactlyAtLimitIsStillWithin",
+          "PlanRulesTest.withinLimitRoundsPercentDownAndStaysOnTrack"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 12",
+        "scenario": "Duplicate name",
+        "verifies": "Case-insensitive duplicate is refused.",
+        "tests": [
+          "EventDuplicateNameTest.creatingEvent_withCaseInsensitiveDuplicateName_showsDuplicateError"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 13",
+        "scenario": "Limit 0",
+        "verifies": "Zero limit is refused.",
+        "tests": [
+          "PlanHubTest.createBlocksInvalidInputAndSavesValid"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 14",
+        "scenario": "51st item",
+        "verifies": "Cap of 50 items holds.",
+        "tests": [
+          "PlanItemsTest.titleAndCostAreValidatedAndCapIs50"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 15",
+        "scenario": "Delete an item with a recorded expense",
+        "verifies": "A linked item offers no second Record; the inline note text itself has no test.",
+        "tests": [
+          "EventItemsRowTest.recordOnAnUnrecordedItemOpensTheQuickLogForIt",
+          "EventItemsRowTest.aClosedPlanOffersNoRecordAndNoAdd"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 16",
+        "scenario": "Close and reopen",
+        "verifies": "Closed plan is read-only and shows a recap.",
+        "tests": [
+          "PlanHubTest.closedPlanIsReadOnlyUntilReopened",
+          "PlanRecapTest.recapHoldsCountBiggestAndAverage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 17",
+        "scenario": "No items, no dates",
+        "verifies": "Undated plan has no average and still lists.",
+        "tests": [
+          "PlanRecapTest.undatedPlanHasNoAverage",
+          "PlanHubTest.activeSortsByEndDateThenUndatedByLatestExpenseAndHidesArchived"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 1",
+        "scenario": "New trip, budget off",
+        "verifies": "A trip works without a budget.",
+        "tests": [
+          "TripBudgetTest.tripWithoutLimitIsComplete",
+          "PlanHubTest.createBlocksInvalidInputAndSavesValid"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 2",
+        "scenario": "No budget, day 4",
+        "verifies": "Total and average only.",
+        "tests": [
+          "TripOverviewTest.tripDaysIncludeBothEndsAndFifteenDaysInTheExample",
+          "TripBudgetTest.tripWithoutLimitIsComplete"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 3",
+        "scenario": "Spend before the trip",
+        "verifies": "Counts in Spent, not in pace.",
+        "tests": [
+          "TripOverviewTest.beforeAndAfterCountInSpentButNotInPace"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 4",
+        "scenario": "Budget on the trip dates",
+        "verifies": "Daily budget is limit over days.",
+        "tests": [
+          "TripBudgetTest.settingBudgetStoresLimitCurrencyAndNotesPlannedOverLimit",
+          "PlanRulesTest.dailyBudgetIsLimitOverDays"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 5",
+        "scenario": "On pace",
+        "verifies": "Pace and can-spend are right.",
+        "tests": [
+          "PlanRulesTest.paceReportsOverspendAgainstDailyBudget",
+          "PlanRulesTest.canSpendUsesRemainingDaysIncludingToday"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 6",
+        "scenario": "Over pace",
+        "verifies": "Over-pace shows only when spending beats the daily budget.",
+        "tests": [
+          "TripOverviewTest.overPaceOnlyWhenSpendingBeatsTheDailyBudget",
+          "EventBudgetScreenshotTest.trip_detail_over_pace"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 7",
+        "scenario": "Before-trip spend with budget",
+        "verifies": "Pace ignores before-trip spend.",
+        "tests": [
+          "TripOverviewTest.beforeAndAfterCountInSpentButNotInPace"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 8",
+        "scenario": "Planned categories over budget",
+        "verifies": "Planned over limit is noted; unplanned spend is separate.",
+        "tests": [
+          "TripBudgetTest.plannedVsSpentListsUnplannedSpendSeparately",
+          "TripPlannedTest.plannedRowsAndNotPlannedLineShow"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 9",
+        "scenario": "Foreign currency with a rate",
+        "verifies": "Converted with the manual rate.",
+        "tests": [
+          "PlanRulesTest.sumSpentConvertsOnlyWhatHasARate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 10",
+        "scenario": "Currency with no rate",
+        "verifies": "Unrated spend is left out of Spent; the on-screen note has no test.",
+        "tests": [
+          "PlanRulesTest.sumSpentConvertsOnlyWhatHasARate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 11",
+        "scenario": "Trip of 30 days",
+        "verifies": "Every day is listed.",
+        "tests": [
+          "TripOverviewTest.tripDaysIncludeBothEndsAndFifteenDaysInTheExample",
+          "PlanRulesTest.daysListEveryTripDayAndMarkOverBudgetOnes"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 12",
+        "scenario": "Before the start date",
+        "verifies": "Shows starts-in, no pace.",
+        "tests": [
+          "TripOverviewTest.beforeTheStartShowsStartsInAndNoPace"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 13",
+        "scenario": "After the end date",
+        "verifies": "Past trip stays Active until closed.",
+        "tests": [
+          "TripOverviewTest.beforeAndAfterCountInSpentButNotInPace",
+          "PlanHubTest.activeSortsByEndDateThenUndatedByLatestExpenseAndHidesArchived"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 14",
+        "scenario": "Remove the budget",
+        "verifies": "Trip stays, limit cleared.",
+        "tests": [
+          "TripBudgetTest.removingBudgetKeepsTheTripAndClearsLimit",
+          "TripSectionInteractionTest.budgetActionOpensTheBudgetSheet",
+          "TripBudgetTest.budgetChangesNeverEmitAHubWithoutTheTrip"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 15",
+        "scenario": "No dates, with a budget",
+        "verifies": "Total only.",
+        "tests": [
+          "TripOverviewTest.noDatesMeansTotalOnly"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 16",
+        "scenario": "Close a budgeted trip",
+        "verifies": "Closed trip is read-only.",
+        "tests": [
+          "PlanHubTest.closedPlanIsReadOnlyUntilReopened",
+          "TripSectionInteractionTest.closedTripHasNoBudgetAction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 1",
+        "scenario": "Create a group",
+        "verifies": "People, fund and pairs are made.",
+        "tests": [
+          "GroupCostsTest.createWithFundMakesPeopleAndFundEntriesAndOnePeopleSettlementPerFriend",
+          "GroupCostsTest.createNeedsAtLeastOneFriendAndAtMostNine"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 8",
+        "scenario": "Add to the fund",
+        "verifies": "Adding to the fund is not spending.",
+        "tests": [
+          "GroupCostsTest.addFriendAfterCreationWithFund",
+          "GroupScreensInteractionTest.addToFundNeedsAnAmount",
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 9",
+        "scenario": "Expense bigger than the fund",
+        "verifies": "An expense bigger than what is left shows the fund short; Spent still counts it in full.",
+        "tests": [
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 13",
+        "scenario": "Add a friend later",
+        "verifies": "New friend can be added with a fund.",
+        "tests": [
+          "GroupCostsTest.addFriendAfterCreationWithFund"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 14",
+        "scenario": "Remove a friend in use",
+        "verifies": "A friend in expenses cannot be removed.",
+        "tests": [
+          "GroupCostsTest.friendInUseCannotBeRemoved"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 15",
+        "scenario": "Create with only me",
+        "verifies": "At least one friend is needed.",
+        "tests": [
+          "GroupCostsTest.createNeedsAtLeastOneFriendAndAtMostNine"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 18",
+        "scenario": "Close with money left in the fund",
+        "verifies": "Closing asks first only when money is left in the fund.",
+        "tests": [
+          "GroupCostsTest.closeAsksOnlyWhenMoneyIsLeftInTheFund"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-3 / Scenario 19",
+        "scenario": "Delete the plan",
+        "verifies": "Rows removed, records kept.",
+        "tests": [
+          "SqlDelightPlanRepositoriesTest.deletingAPlanRemovesItsRowsAndKeepsLinkedRecordsUnlinked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-SYNC-4 / Scenario 5",
+        "scenario": "Plans sync with the rest of the data",
+        "verifies": "A plan with its items, people and fund arrives, deletes propagate, names stay unique and the newer change wins.",
+        "tests": [
+          "SqlDelightPlanSyncTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 1",
+        "scenario": "Trip in another currency",
+        "verifies": "A trip shows its currency field; currency search filters and Use reports the choice.",
+        "tests": [
+          "GroupScreensInteractionTest.aTripShowsItsCurrencyField",
+          "GroupScreensInteractionTest.currencySearchFiltersAndUseReportsTheChoice",
+          "PlanHubTest.currencyChangesOnlyWhileNothingIsLinked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 2",
+        "scenario": "Leaving with entries asks first",
+        "verifies": "Back on the arrow and system back asks to discard; an empty form leaves silently.",
+        "tests": [
+          "GroupScreensInteractionTest.leavingWithEntriesAsksFirstOnTheArrowAndOnSystemBack",
+          "GroupScreensInteractionTest.anEmptyFormLeavesSilently"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 3",
+        "scenario": "Search keeps the choices",
+        "verifies": "Choices survive a search; the 10th pick is refused with a reason.",
+        "tests": [
+          "FriendSelectionTest.searchingKeepsEarlierChoices",
+          "FriendSelectionTest.theTenthPickIsRefusedAndUntickingFreesASlot",
+          "FriendSelectionTest.searchMatchesAnyPartOfTheNameIgnoringCaseAndSortsAToZ",
+          "GroupScreensInteractionTest.friendSearchKeepsEarlierChoices",
+          "GroupScreensInteractionTest.theTenthFriendIsRefusedWithAReason",
+          "GroupScreensInteractionTest.tappingAChosenChipTakesThatFriendOut"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 4",
+        "scenario": "Budget and fund are separate",
+        "verifies": "Spent counts linked expenses in full; fund left = put in \u2212 paid; the mark can be switched back.",
+        "tests": [
+          "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid",
+          "GroupTransitionTest.aMarkOnARecordNoLongerLinkedIsIgnored",
+          "GroupTransitionTest.markingAnExpenseUpdatesTheSnapshotWithoutDroppingPeopleOrFund",
+          "GroupCostsTest.anExpenseCanBeMarkedPaidFromTheFundAndSwitchedBack",
+          "GroupCostsTest.aClosedGroupRefusesAFundMark",
+          "GroupScreensInteractionTest.theFundMarkSwitchReportsTheNewValue"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 5",
+        "scenario": "Group expense is the normal entry",
+        "verifies": "Group detail offers Add Expense and Add to fund, no settle; closed groups offer no writes.",
+        "tests": [
+          "GroupScreensInteractionTest.groupDetailOffersAddExpenseAndAddToFundAndOpensRowsForTheFundMark",
+          "GroupScreensInteractionTest.closedGroupOffersNoWriteActions",
+          "PlanHubTest.spentCountsEveryLinkedRecordInFullForEventsAndGroups"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 6",
+        "scenario": "New friend",
+        "verifies": "New friend opens a focused name sheet prefilled from the search; saving adds and chooses the friend; an existing name picks that friend; back closes only the sheet.",
+        "tests": [
+          "ExistingFriendNamedTest.aNewOrBlankNameMatchesNoOne",
+          "ExistingFriendNamedTest.aSavedNameMatchesIgnoringCaseAndOuterSpaces",
+          "GroupScreensInteractionTest.aNameAlreadyInPeopleChoosesThatFriend",
+          "GroupScreensInteractionTest.backClosesTheNewFriendSheetOnly",
+          "GroupScreensInteractionTest.newFriendFromTheSearchIsSavedAndChosen",
+          "GroupScreensInteractionTest.newFriendOpensANameSheetThatSavesAndChooses",
+          "GroupScreensInteractionTest.searchingAnExistingNameOffersThatFriendNotADuplicate",
+          "GroupScreensInteractionTest.theSearchTextStartsTheNewFriendName",
+          "PlanWordingTest.groupSetupAsksForANewFriendNotANewName"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / S5",
+        "scenario": "Group needs a friend; budget optional",
+        "verifies": "A group can't be created without a friend.",
+        "tests": [
+          "GroupScreensInteractionTest.aGroupNeedsAFriendBeforeItCanBeCreated",
+          "GroupCostsTest.createNeedsAtLeastOneFriendAndAtMostNine"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / S10",
+        "scenario": "Existing groups migrate",
+        "verifies": "Not applicable \u2014 plan tables were never released.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "US-PLN-4 / S7",
+        "scenario": "Friends chosen on the setup screen",
+        "verifies": "The group setup screen holds the friend search and suggestions itself; a long People list shows 5 and counts the rest.",
+        "tests": [
+          "GroupScreensInteractionTest.friendsAreChosenOnTheSetupScreenItself",
+          "GroupScreensInteractionTest.aLongPeopleListShowsAShortListAndCountsTheRest",
+          "FriendSelectionTest.withNoQueryTheShortListOffersRecentFriendsNotYetChosenFirst",
+          "FriendSelectionTest.whileTypingEveryMatchIsOfferedChosenOnesIncludedTheRestCountedAndAnExactNameFlagged",
+          "FriendSelectionTest.anExactNameIsFlaggedSoNoDuplicateNewFriendIsOffered"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 7",
+        "scenario": "C7 \u2014 Every plan type has a currency",
+        "verifies": "Events and groups show the currency field and keep the chosen currency; a linked plan's currency is locked with a reason",
+        "tests": [
+          "GroupScreensInteractionTest.eventsAndGroupsShowTheCurrencyFieldToo",
+          "GroupScreensInteractionTest.aLinkedPlansCurrencyIsLockedWithAReason",
+          "PlanUseCasesTest.everyTypeKeepsTheCurrencyItWasCreatedIn",
+          "GroupCostsTest.createKeepsTheChosenCurrency",
+          "PlanUseCasesTest.currencyChangesOnlyWhileNothingIsLinked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 8",
+        "scenario": "C8 \u2014 A group's expense links to the group",
+        "verifies": "Groups are offered in the entry's plan list; an entry started from a plan opens in its currency, dated now, asking for a rate when foreign",
+        "tests": [
+          "ObserveTagOptionsUseCaseTest.invoke_offersEventsTripsAndGroupsButHidesArchivedPlans",
+          "QuickLogPrefillTest.aForeignCurrencyPlanStartsInItsCurrencyAndAsksForTheRate",
+          "QuickLogPrefillTest.aHomeCurrencyPlanNeedsNoRate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 9",
+        "scenario": "C9 \u2014 The keyboard never covers the next action",
+        "verifies": "With a keyboard-high inset, Create trip, Use THB and Add friend end above the keyboard; Done hides the keyboard on the name and adds the friend in the sheet.",
+        "tests": [
+          "PlanKeyboardInsetTest.createStaysAboveTheKeyboardOnSetup",
+          "PlanKeyboardInsetTest.useStaysAboveTheKeyboardOnTheCurrencyScreen",
+          "PlanKeyboardInsetTest.addFriendStaysAboveTheKeyboardInTheSheet",
+          "GroupScreensInteractionTest.theKeyboardDoneKeyOnTheNameHidesTheKeyboard",
+          "GroupScreensInteractionTest.theKeyboardDoneKeyAddsTheFriend"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 10",
+        "scenario": "C10 \u2014 Every plan shows its type",
+        "verifies": "Hub cards show type tile and pill (OVER when over), the right caption per type; the empty hub type card opens setup with that type.",
+        "tests": [
+          "PlanCardSummaryTest.aPlanWithALimitShowsTheRingAndWhatIsLeft",
+          "PlanCardSummaryTest.overTheLimitShowsHowMuchOver",
+          "PlanCardSummaryTest.aBudgetedTripAddsItsPace",
+          "PlanCardSummaryTest.aTripWithoutABudgetShowsSpentAndDaysWithoutARing",
+          "PlanCardSummaryTest.aGroupWithoutALimitShowsTheFundLeftWhileItHasMoney",
+          "PlanTypeIconsTest.everyCardNamesItsTypeAndOverLimitReadsOver",
+          "PlanTypeIconsTest.theEmptyHubOpensSetupWithTheTappedType",
+          "EventBudgetScreenshotTest.event_list",
+          "EventBudgetScreenshotTest.event_empty",
+          "GroupScreenshotTest.plan_setup_trip"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / PC14",
+        "scenario": "Accessibility: plan summary at 200% text",
+        "verifies": "At 200% text the summary amount stays on one line beside or under the ring, and the footer captions never touch.",
+        "tests": [
+          "SummaryCardLargeTextTest.atDoubleTextTheAmountStaysOnOneLineBesideOrUnderTheRing",
+          "SummaryCardLargeTextTest.onANarrowCardAtDoubleTextTheAmountMovesUnderTheRing",
+          "SummaryCardLargeTextTest.atDoubleTextTheFooterCaptionsDoNotTouch",
+          "SummaryCardLargeTextTest.atNormalTextTheAmountSitsBesideTheRing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 18",
+        "requirement": "US-PLN-1",
+        "scenario": "C18 \u2014 drag Venue below Cake",
+        "verifies": "Dragging the handle (or long-pressing the row) drops it in its new place and saves it; the other group keeps its order; a tap still edits; closed plans show no handle and cannot be sorted.",
+        "tests": [
+          "PlanItemsTest.reorderingPutsTheGroupInTheDroppedOrder",
+          "PlanItemsTest.reorderingOneGroupKeepsTheOtherGroupsPlaces",
+          "PlanItemsTest.closedPlanRefusesReordering",
+          "EventItemsReorderTest.longPressAndDragDownDropsTheRowInItsNewPlace",
+          "EventItemsReorderTest.aTapStillOpensTheItemAndDoesNotReorder",
+          "EventItemsReorderTest.aClosedPlanCannotBeSorted",
+          "EventItemsReorderTest.theItemSheetNoLongerOffersMoveButtons",
+          "EventItemsReorderTest.draggingTheHandleSortsWithoutALongPress",
+          "EventItemsReorderTest.theHandleShowsOnlyWhereThereIsSomethingToSort",
+          "EventItemsReorderTest.aClosedPlanShowsNoHandle",
+          "EventItemsRowTest.amountsShareOneRightEdgeAcrossSections"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / PC14",
+        "requirement": "US-PLN-1",
+        "scenario": "Accessibility: drag has a button alternative",
+        "verifies": "TalkBack offers Move up / Move down on each row, only the moves that exist at the group's edges.",
+        "tests": [
+          "EventItemsReorderTest.talkBackMovesARowUpAndDownWithinItsGroup",
+          "EventItemsReorderTest.theEdgesOfAGroupOfferOnlyTheWayThatExists",
+          "EventItemsRowTest.atDoubleTextTheAmountSitsUnderTheTitle"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / E7",
+        "requirement": "US-PLN-1",
+        "scenario": "Item sheet stays steady when the keyboard opens",
+        "verifies": "The sheet's height cap settles once while the keyboard opens and never lets the sheet pass the top of the screen while it closes.",
+        "tests": [
+          "BottomSheetTest.keyboardOpening_capSettlesOnceAtItsTarget_insteadOfShrinkingEveryFrame",
+          "BottomSheetTest.keyboardClosing_capFollowsTheKeyboardDown_soTheSheetNeverOverflows"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 19",
+        "requirement": "US-PLN-1",
+        "scenario": "Event expense left out of the expense list",
+        "verifies": "With the switch off the expense is saved event-only, leaves Journal, history records and summary, survives export and import, and the switch shows only for event tags.",
+        "tests": [
+          "IncludeInExpenseListTest",
+          "SaveExpenseUseCasesTest.invoke_eventExpenseLeftOutOfTheListIsSavedEventOnly",
+          "DefaultHistoryRepositoryTest.eventOnlyExpensesStayOutOfRecordsAndSummary",
+          "SqlDelightFinanceRecordRepositoryTest.getRecordsPage_leavesEventOnlyExpensesOut",
+          "ExportLinkTest",
+          "FinanceRecordMapperTest.recordLink_roundTripsThroughTagColumns"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 17",
+        "requirement": "US-PLN-2",
+        "scenario": "Trip budget categories added one by one",
+        "verifies": "Only planned categories are listed; Plan a category adds others; removing a row clears its plan; Save and Remove budget stay visible.",
+        "tests": [
+          "TripPlannedTest.budgetSheetShowsOnlyPlannedCategoriesAndAddsOthersOneByOne",
+          "TripPlannedTest.budgetSheetWithoutBudgetHasNoRemoveAction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / E12",
+        "requirement": "US-PLN-1",
+        "scenario": "Link to sheet shows each plan's type icon",
+        "verifies": "A plan option carries its type (event, trip, group) so the picker shows the matching icon.",
+        "tests": [
+          "ObserveTagOptionsUseCaseTest.invoke_carriesThePlanTypeSoThePickerCanShowItsIcon"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 20",
+        "requirement": "US-PLN-1",
+        "scenario": "New event with items from the start",
+        "verifies": "The event setup lists Must-have and Nice-to-have, adds/edits/deletes drafts, keeps them through save and restore, and omits them for trips, groups and edits.",
+        "tests": [
+          "EventSetupItemsTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 21",
+        "requirement": "US-PLN-1",
+        "scenario": "Item checkbox records the expense, one way",
+        "verifies": "An unbought item's checkbox opens the expense entry; a bought one cannot be unticked; the item sheet has no bought switch.",
+        "tests": [
+          "EventItemsRowTest.theCheckboxOfAnUnboughtItemOpensTheExpenseEntryForIt",
+          "EventItemsRowTest.aBoughtItemCannotBeUnticked",
+          "EventItemsRowTest.theItemSheetHasNoWayToTickAnItemByHand"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 22",
+        "requirement": "US-PLN-1",
+        "scenario": "Back to the plan detail after adding an expense",
+        "verifies": "Returning from the quick log selects the plan; no automated test (shell wiring), checked by code review.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "US-PLN-1 / UI",
+        "requirement": "US-PLN-1",
+        "scenario": "Sheet uses the room left with the keyboard open",
+        "verifies": "With the keyboard open the sheet takes the full fraction of the room that is left.",
+        "tests": [
+          "BottomSheetTest.sheetHeightFraction_keyboardOpenUsesTheFullFraction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 23",
+        "requirement": "US-PLN-1",
+        "scenario": "C23 \u2014 Edit the recorded Catering expense",
+        "verifies": "A locked entry ignores digit keys and has a read-only note; an ordinary expense stays editable.",
+        "tests": [
+          "LockedItemExpenseTest"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    ".cursor/context/project_codebase.md": {},
+    "app/build.gradle.kts": {
+      "critical": true,
+      "review": "Check feature:plan replaces feature:eventbudget in the build."
+    },
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check plan wiring, quick-log link/prefill from an item, and that Home counts group shares.",
+      "resolved": [
+        "Add expense / Record item opened in USD with a fixed preview date and the food category; it now opens in the plan's currency, dated now, in the default category."
+      ],
+      "concerns": [
+        "Picking a plan via @ inside the entry does not switch the entry to that plan's currency; an expense in another currency without a rate is not counted in the plan's Spent."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/FeatureUiRegistry.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventBudgetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventDuplicateNameTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/GroupScreensInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/GroupScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/HubArchiveTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanRecapScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/TripPlannedTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/TripSectionInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickAccessSheetBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_no_budget.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_fund_short.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.HubArchiveTest.archivedListBaseline.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanRecapScreenshotTest.recapCard.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_selected.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_plain_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_repeating.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_pastWeek.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_all_on_home.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_one_left.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_filtered_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_date_range_active.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_mixed_kinds.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_compact.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_off.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_drive.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_loading.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_local.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_offline_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup_revealed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_landscape.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_custom.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/PlanRepositories.kt": {
+      "critical": true,
+      "review": "Check the new plan repository contracts."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Ids.kt": {
+      "critical": true,
+      "review": "Check the record-link and id model: RecordLink.ToPlan and Plan."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Plan.kt": {
+      "critical": true,
+      "review": "Check the record-link and id model: RecordLink.ToPlan and Plan."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordLink.kt": {
+      "critical": true,
+      "review": "Check the record-link and id model: RecordLink.ToPlan and Plan."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordLinkTest.kt": {
+      "critical": true,
+      "review": "Check the record-link and id model: RecordLink.ToPlan and Plan."
+    },
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {
+      "critical": true,
+      "review": "Check repository wiring and that links to records survive plan delete."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {
+      "critical": true,
+      "review": "Check repository wiring and that links to records survive plan delete."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapper.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanCsv.kt": {
+      "critical": true,
+      "review": "Check plan data is in export, import and Clear all data."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {
+      "critical": true,
+      "review": "Check plan data is in export, import and Clear all data."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "Check plan data is in export, import and Clear all data.",
+      "resolved": [
+        "Plan tables were exported but not synced; plans now travel through Drive sync (plan_bundles.csv) with a test."
+      ]
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositories.kt": {
+      "critical": true,
+      "review": "Check repository wiring and that links to records survive plan delete."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {
+      "critical": true,
+      "review": "Check the plan tables, keys and that old event tables are dropped with no migration."
+    },
+    "design-system-spec/screens/07-event-budget.md": {},
+    "design-system-spec/screens/08-event-detail.md": {},
+    "design-system-spec/screens/22-plans-hub.md": {},
+    "design-system-spec/screens/23-plan-event.md": {},
+    "design-system-spec/screens/24-plan-trip.md": {},
+    "design-system-spec/screens/25-plan-group.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/module_structure.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/eventbudget/REQ-EVT-1.md": {},
+    "docs/product_requirements/eventbudget/index.md": {},
+    "docs/product_requirements/logging/REQ-LOG-1.md": {},
+    "docs/product_requirements/plan/REQ-PLN-1.md": {},
+    "docs/product_requirements/plan/REQ-PLN-2.md": {},
+    "docs/product_requirements/plan/REQ-PLN-3.md": {},
+    "docs/product_requirements/plan/index.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/technical_designs/eventbudget/TD-EVT-1.md": {},
+    "docs/technical_designs/eventbudget/index.md": {},
+    "docs/technical_designs/plan/TD-PLN-1.md": {},
+    "docs/technical_designs/plan/index.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/app-shell/US-HOME-1.md": {},
+    "docs/user_stories/currency/US-CUR-4.md": {},
+    "docs/user_stories/eventbudget/US-EVT-1.md": {},
+    "docs/user_stories/eventbudget/US-EVT-2.md": {},
+    "docs/user_stories/eventbudget/US-EVT-3.md": {},
+    "docs/user_stories/eventbudget/US-EVT-4.md": {},
+    "docs/user_stories/eventbudget/US-EVT-5.md": {},
+    "docs/user_stories/eventbudget/US-EVT-6.md": {},
+    "docs/user_stories/eventbudget/user-stories.md": {},
+    "docs/user_stories/history/US-HIS-7.md": {},
+    "docs/user_stories/logging/US-LOG-5.md": {},
+    "docs/user_stories/plan/US-PLN-1.md": {},
+    "docs/user_stories/plan/US-PLN-2.md": {},
+    "docs/user_stories/plan/US-PLN-3.md": {},
+    "docs/user_stories/plan/user-stories.md": {},
+    "feature/eventbudget/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/eventbudget/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/eventbudget/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/eventbudget/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/entry/EventBudgetFeatureEntry.kt": {
+      "critical": true,
+      "review": "Old unreleased eventbudget code is removed; check nothing still uses it."
+    },
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventsFlow.kt": {
+      "critical": true,
+      "review": "Old unreleased eventbudget code is removed; check nothing still uses it."
+    },
+    "feature/eventbudget/src/androidMain/res/values-my/strings.xml": {},
+    "feature/eventbudget/src/androidMain/res/values-th/strings.xml": {},
+    "feature/eventbudget/src/androidMain/res/values/strings.xml": {},
+    "feature/eventbudget/src/commonMain/kotlin/com/arduia/expense/feature/eventbudget/EventBudgetUseCases.kt": {
+      "critical": true,
+      "review": "Old unreleased eventbudget code is removed; check nothing still uses it."
+    },
+    "feature/eventbudget/src/commonMain/kotlin/com/arduia/expense/feature/eventbudget/di/EventBudgetModule.kt": {
+      "critical": true,
+      "review": "Old unreleased eventbudget code is removed; check nothing still uses it."
+    },
+    "feature/eventbudget/src/commonTest/kotlin/com/arduia/expense/feature/eventbudget/EventBudgetUseCasesTest.kt": {
+      "critical": true,
+      "review": "Old unreleased eventbudget code is removed; check nothing still uses it."
+    },
+    "feature/history/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/history/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCase.kt": {
+      "critical": true,
+      "review": "Group costs are now offered in the expense entry's plan list (archived plans still hidden) \u2014 this is what links a group's expenses.",
+      "impact": [
+        "Every expense entry now lists group costs beside events and trips."
+      ]
+    },
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCaseTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {},
+    "feature/plan/build.gradle.kts": {},
+    "feature/plan/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/plan/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/plan/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/plan/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/plan/lint-baseline.xml": {
+      "critical": true,
+      "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/GroupEntry.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {
+      "resolved": [
+        "Edit plan never changed the currency (hasLinkedExpenses defaulted to true); it now passes the plan's real linked records.",
+        "Group and event creation ignored the chosen currency (home currency was forced); both now use it.",
+        "Linked expense rows used the plan's symbol for every record; each row now uses its own currency."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/ArchivedPlans.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventActionsSheet.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventBudgetListScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventDetailScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/preview/EventBudgetPreviewData.kt": {},
+    "feature/plan/src/androidMain/res/values-my/strings.xml": {},
+    "feature/plan/src/androidMain/res/values-th/strings.xml": {},
+    "feature/plan/src/androidMain/res/values/strings.xml": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupCosts.kt": {
+      "critical": true,
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanItems.kt": {
+      "critical": true,
+      "review": "reorder() replaces move(): the group's existing positions are reassigned in the dropped order, so the other priority group keeps its places; closed plans refuse."
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanProgress.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanRecap.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanSpent.kt": {
+      "critical": true,
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanUseCases.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanValidation.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripBudget.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripOverview.kt": {
+      "critical": true,
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripRules.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupCostsTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupTransitionTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanHubTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanItemsTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanRecapTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanRulesTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/TripBudgetTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/TripOverviewTest.kt": {},
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {},
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "konsist-test/src/test/kotlin/com/arduia/expense/architecture/ArchitectureTest.kt": {
+      "critical": true,
+      "review": "Architecture rule changed for the renamed module."
+    },
+    "settings.gradle.kts": {
+      "critical": true,
+      "review": "Check feature:plan replaces feature:eventbudget in the build."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetCard.kt": {
+      "critical": true,
+      "review": "EventRingCard now has a type header (PlanTypeTile, PlanTypePill), an amount + caption block and a no-ring variant; the old single-line layout stays when amountLabel is null. Check the tone colours in dark."
+    },
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {
+      "concerns": [
+        "The inline Record link is caption-height, below the 48dp touch target; the row's sheet is the larger target. Flagged design deviation.",
+        "The handle is a requested deviation from the approved mockups (they draw no handle); the mockups were not redrawn."
+      ],
+      "critical": true,
+      "review": "Drag by the trailing handle (immediate) or long-press the row; local order kept until the store answers; TalkBack Move up / Move down; open plans keep the handle slot so amounts align; at \u2265150% text the amount moves under the title.",
+      "resolved": [
+        "The lifted row only scaled, unlike Quick access; it now gets the card shadow while dragging.",
+        "Drag had no visible affordance; rows now show the shared drag handle (requester's ask).",
+        "With the handle, amounts no longer lined up between sections and titles broke mid-word at 200%; open plans keep the handle slot and large text moves the amount under the title."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupSheets.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupUi.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/trips/TripSection.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
+    "core/data/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/data/detekt-baseline-MetadataMain.xml": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/EventRepository.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Event.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/EventTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryEventDebtRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanSyncTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSharedCostRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/EventMapper.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanSyncCsv.kt": {
+      "critical": true,
+      "review": "Bundle CSV format plans use in Drive sync: check round-trip and the stamp column."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightEventRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "Plan bundles are replaced in one transaction; check delete, adopt and the unique-name rule."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Event.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Sync.sq": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
+    "docs/user_stories/sync/US-SYNC-4.md": {},
+    "docs/user_stories/sync/user-stories.md": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_expense_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker_no_match.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_discard.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {},
+    "docs/product_requirements/plan/REQ-PLN-4.md": {},
+    "docs/technical_designs/plan/TD-PLN-2.md": {},
+    "docs/user_stories/plan/US-PLN-4.md": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/EventCreateSheet.kt": {
+      "critical": true,
+      "review": "Deleted with the old module; replaced by PlanSetupScreen.kt (full screen). Check nothing still opens a create sheet."
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {
+      "critical": true,
+      "review": "Discard prompt on arrow and system back, rememberSaveable form, Create enabled rules (group needs a friend)."
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanPickers.kt": {
+      "resolved": [
+        "Friends added with New friend lived in a plain remember on the picker screen; they now go straight into the setup form state, which is saved through rotation."
+      ]
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/FriendSelection.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/FriendSelectionTest.kt": {
+      "resolved": [
+        "The typing test asserted exactMatch false for \"friend 12\", which matches \"Friend 12\" exactly; it now asserts true."
+      ]
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated baseline: check no new finding was hidden."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated baseline: check no new finding was hidden."
+    },
+    "shared/lint-baseline.xml": {
+      "critical": true,
+      "review": "Regenerated lint baseline."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CurrencyPickerContent.kt": {
+      "critical": true,
+      "review": "Now built from ProSelectableCard; More \u203a Currency and onboarding baselines stayed identical."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectableCard.kt": {
+      "critical": true,
+      "review": "New shared design-system card used by the currency and friend pickers."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_searching.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/QuickLogPrefillTest.kt": {},
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
+    },
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanKeyboardInsetTest.kt": {},
+    ".cursor/context/retrospectives.md": {
+      "impact": [
+        "Adds a guard every agent follows: a keyboard-inset test for screens with an auto-focused field or a pinned action, and reading the gate from a run started after the last edit."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanTypeIconsTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanCardSummaryTest.kt": {},
+    "shared/src/androidMain/res/drawable/ic_plane.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanKind.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {
+      "critical": true,
+      "review": "Shared design-system glyph list: Plane is added at the end (new ic_plane vector); no existing glyph changes."
+    },
+    "scripts/design-compare.py": {
+      "critical": true,
+      "review": "Check that --check fails on an uncommitted mockup, a missing baseline and a reasonless '\u2014', and that --base only requires the column on changed specs.",
+      "impact": [
+        "Every agent's UI gate now runs it (AGENTS.md Step 2.1 / Step 6 item 3a) and CI's review-tooling job runs --check on every PR."
+      ]
+    },
+    "scripts/tests/test_design_compare.py": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsRowTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCheckbox.kt": {
+      "critical": true,
+      "review": "New shared design-system checkbox: 48dp target only when interactive, Checkbox role, square 6dp corners.",
+      "concerns": [
+        "Only the plan items use it so far; other ticks in the app still use their own shapes."
+      ]
+    },
+    "design-system-spec/screenshots/screens/plan-*.png": {},
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "review-tooling now also runs design-compare.py --check; a spec referencing an uncommitted mockup fails CI."
+    },
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Step 2.1 'Keep the design checkable', Step 6 item 3a and the Key File Locations row: mockups committed, Implementation column, design-compare check and compare page.",
+      "impact": [
+        "Applies to every agent (Claude Code and Cursor) on every spec-backed UI change."
+      ]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/references/stage-4-design-detail.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {
+      "critical": true,
+      "review": "New checkbox shape token (6dp)."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "New checkbox size token (22dp)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_actions_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetSummaryCard.kt": {
+      "critical": true,
+      "review": "Shared summary card: ring and amount sit side by side only when both fit, otherwise the amount moves under the ring; the amount never wraps (shrinks to cardAmount at most); footer captions stack instead of touching.",
+      "impact": [
+        "Used by every plan detail (event, trip, group) and the closed recap."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/events/SummaryCardLargeTextTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
+      "critical": true,
+      "review": "Shared by every bottom sheet: the height cap now reserves the keyboard's target height while it animates, so the sheet settles once instead of resizing each frame. Check a sheet with a focused field on a device.",
+      "impact": [
+        "Every ProBottomSheetHost sheet in the app (categories, debt, plans, quick access) gets the steadier keyboard behaviour."
+      ],
+      "concerns": [
+        "The keyboard animation itself cannot run under Robolectric; the cap math is unit-tested but the feel needs a device check."
+      ]
+    },
+    "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/design/BottomSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsReorderTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Reorderable.kt": {
+      "critical": true,
+      "review": "New shared ProDragHandle (extracted from Quick access, same size and glyph); Quick access baselines unchanged.",
+      "impact": [
+        "Quick access now draws its handle through ProDragHandle; one component for the drag-grip role."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/IncludeInExpenseListTest.kt": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/repository/ExportLinkTest.kt": {},
+    "design-system-spec/screens/04-add-expense.md": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepository.kt": {
+      "critical": true,
+      "review": "Check event-only expenses are out of records and summary."
+    },
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet_planned.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_compactPhone.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_event_only.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/TagOption.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventSetupItemsTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/SetupItemsSection.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/preview/EventBudgetPreviewData.kt": {
+      "critical": true,
+      "review": "Deleted with the old events service; its preview data now lives in feature/plan (same content, plus DraftPlanItem)."
+    },
+    "app/src/test/java/com/arduia/expense/ui/logging/LockedItemExpenseTest.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DetailFieldCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/NumericKeypad.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_locked.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {
+      "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {
+      "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
+      "description": "Event detail items: each row ends in a drag handle to sort it; amounts line up across Must-have and Nice-to-have."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items_dark.png": {
+      "description": "Event detail items: each row ends in a drag handle to sort it; amounts line up across Must-have and Nice-to-have."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty.png": {
+      "description": "Empty Plans: optional-plans note, Event / Trip / Group cost cards with icons, New plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
+      "description": "Edit item sheet: Move up / Move down removed (rows now sort by drag); Delete item sits under Save."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {
+      "description": "Plan cards show type tile and pill, amount with left / on pace / spent / fund caption, OVER."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list_dark.png": {
+      "description": "Dark plan cards with type tile and pill, amount captions and the OVER pill."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_loading.png": {
+      "description": "Plans eyebrow now reads SPENDING LIMITS."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet.png": {
+      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_no_budget.png": {
+      "description": "Trip detail eyebrow names the type: ACTIVE \u00b7 TRIP."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace.png": {
+      "description": "Trip detail eyebrow reads ACTIVE \u00b7 TRIP \u00b7 OVER PACE."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {
+      "description": "Trip detail eyebrow reads ACTIVE \u00b7 TRIP \u00b7 OVER PACE (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {
+      "description": "Add to fund sheet: fields first, button below."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail.png": {
+      "description": "Group detail now uses the plan layout: budget card, fund card, friends with what they put in, linked expenses."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_dark.png": {
+      "description": "Group detail (plan layout) in dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_fund_short.png": {
+      "description": "Fund card turns red with \"$24 short\" when paid exceeds what was put in."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.HubArchiveTest.archivedListBaseline.png": {
+      "description": "Archived plans list with Unarchive."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanRecapScreenshotTest.recapCard.png": {
+      "description": "Closed plan recap card: expenses, average per day, biggest."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_empty_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.event_picker_selected.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_compact.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.event_picker_landscape.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_plain_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_repeating.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_landscape.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_pastWeek.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_rtl.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_landscape.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_loading.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_all_on_home.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_one_left.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_filtered_empty.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_date_range_active.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_mixed_kinds.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_compact.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_off.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreNotificationsRowScreenshotTest.more_hub_notifications_on_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.edge_more_hub_pin_on.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_drive.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_loading.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_local.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_hub_data_security_offline_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.pin.PinScreenshotTest.pin_setup_revealed.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_landscape.png": {
+      "description": "Plans in landscape with type tiles, pills and amount captions."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font130.png": {
+      "description": "Plans at 130% text: the amount drops under the ring when it cannot fit beside it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font200.png": {
+      "description": "Plans at 200% text reflow to one column; nothing is clipped."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_landscape.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_landscape.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font130.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.more_short_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_custom.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {
+      "description": "Bottom tab now reads Plans instead of Events."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_detail_closed.png": {
+      "description": "Closed group: no Add Expense or Add to fund; recap shown."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_expense_sheet.png": {
+      "description": "Tapping a group expense: Paid from the fund switch and Open expense."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker.png": {
+      "description": "New trip currency screen: search, currency cards, THB ticked, Use THB."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_currency_picker_no_match.png": {
+      "description": "Currency search with no match shows a message, not an empty screen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_discard.png": {
+      "description": "Setup behind the discard dialog shows the type tile and chip icons."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {
+      "description": "Edit group cost shows the people type tile beside the title."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {
+      "description": "New group cost shows the people type tile and chip icons."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {
+      "screen": "Plan setup",
+      "description": "Event setup without the template chips; a new event starts with no items."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
+      "description": "New group cost shows the people type tile and chip icons."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {
+      "description": "New group cost in dark shows the people type tile and chip icons."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {
+      "description": "New trip shows the plane type tile and icons on the type chips."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends.png": {
+      "description": "Friends on the setup screen: chips for who is in, search, New friend first, 5 suggestions and \"2 more\"."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_dark.png": {
+      "description": "Friends section of the setup screen in dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_searching.png": {
+      "description": "Searching \"min\" offers Min and Min Thu; no duplicate New friend for an existing name."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {
+      "description": "124 people in People: 5 suggestions and \"119 more \u00b7 keep typing to find them\"."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {
+      "description": "Ten people chosen: the cap is explained and New friend is hidden."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {
+      "description": "Setup behind the New friend sheet shows the people type tile."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {
+      "description": "Setup behind the New friend sheet shows the people type tile."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {
+      "description": "Event detail eyebrow names the type: ACTIVE \u00b7 EVENT."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {
+      "description": "Plan detail eyebrow names the type: ACTIVE \u00b7 TRIP."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {
+      "description": "Plan detail eyebrow names the type: ACTIVE \u00b7 TRIP (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty_dark.png": {
+      "description": "Empty Plans in dark: note, three type cards with icons, New plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {
+      "description": "Plan detail at 130% text: summary amount on one line, captions spaced."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {
+      "description": "Plan detail at 200% text: the amount sits whole under the ring and the footer captions no longer touch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {
+      "screen": "Item sheet",
+      "description": "Add item as in the mockup: title with counter, expected cost, priority, Already bought, Save item."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_actions_sheet.png": {
+      "screen": "Plan actions",
+      "description": "New baseline of the plan's more-actions sheet: Edit, Close, Archive and Delete plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {
+      "description": "Items at 200% text: drag handle at the row end; the amount moves under the title so words never break."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {
+      "screen": "Plan detail",
+      "description": "Closed event summary card: same look; amount and captions now laid out to never break at large text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {
+      "screen": "Plan detail",
+      "description": "Over-limit summary card: same look; amount and captions now laid out to never break at large text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet_planned.png": {
+      "description": "Budget this trip lists only planned categories, with Plan a category and pinned Save and Remove."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_compactPhone.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_dark.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_event_only.png": {
+      "description": "Event expense with Include in expense list switched off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {
+      "description": "Link to sheet shows each plan with its own type icon: Calendar, Plane or People."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {
+      "description": "New event screen with items already listed under Must-have and Nice-to-have."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_locked.png": {
+      "description": "Editing an expense recorded for a plan item: digit keys are dimmed and the amount cannot change.",
+      "screen": "Add expense \u00b7 locked"
+    }
+  },
+  "impact": [
+    "Home's header now counts Group shares as spent.",
+    "The Events tab, quick access and shared-cost strings now say Plans or Group cost (en, th, my); about 90 screenshot baselines changed for the tab label.",
+    "feature:eventbudget is gone; old event docs and specs are replaced by US-PLN-1..3 and screen specs 22-25.",
+    "Legacy Event code and tables remain beside the new plan tables until a follow-up."
+  ]
+}

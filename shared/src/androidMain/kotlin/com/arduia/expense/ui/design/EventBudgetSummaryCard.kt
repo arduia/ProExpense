@@ -8,13 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProColors
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -88,11 +92,7 @@ fun EventBudgetSummaryCard(
                 .padding(dimens.cardPadding),
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimens.space16),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        RowOrStack(gap = dimens.space16, endAligned = false) {
             ProPercentRing(
                 fraction = state.progress,
                 label = state.percentLabel ?: "${(state.progress * 100).roundToInt()}%",
@@ -103,10 +103,7 @@ fun EventBudgetSummaryCard(
                 labelStyle = typography.cardAmount,
                 caption = state.ringCaption,
             )
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimens.space4),
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
                 Text(
                     text = state.eyebrow,
                     style = typography.eyebrow,
@@ -117,10 +114,19 @@ fun EventBudgetSummaryCard(
                             accent
                         },
                 )
-                Text(
+                BasicText(
                     text = state.remainingLabel,
-                    style = typography.summaryAmount,
-                    color = if (state.isFinal) colors.onSurfaceVariant else accent,
+                    style =
+                        typography.summaryAmount.copy(
+                            color = if (state.isFinal) colors.onSurfaceVariant else accent,
+                        ),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize =
+                        TextAutoSize.StepBased(
+                            minFontSize = typography.cardAmount.fontSize,
+                            maxFontSize = typography.summaryAmount.fontSize,
+                        ),
                 )
             }
         }
@@ -139,10 +145,7 @@ fun EventBudgetSummaryCard(
                 color = accent,
             )
         } else if (state.footerStartLabel != null || state.footerEndLabel != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            RowOrStack(gap = dimens.space12, endAligned = true) {
                 Text(
                     text = state.footerStartLabel.orEmpty(),
                     style = typography.caption,
@@ -174,6 +177,43 @@ private fun SummaryStatTile(
     ) {
         Text(text = caption, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
         Text(text = value, style = ProExpenseTheme.typography.bodySemiBold, color = colors.onSurface)
+    }
+}
+
+/**
+ * Lays out two children side by side when both fit at their natural width; otherwise stacks the
+ * second under the first, so large text never breaks an amount or runs two captions together.
+ */
+@Composable
+private fun RowOrStack(
+    gap: Dp,
+    endAligned: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
+        val first = measurables[0]
+        val second = measurables[1]
+        val gapPx = gap.roundToPx()
+        val maxWidth = constraints.maxWidth
+        val fits =
+            first.maxIntrinsicWidth(Constraints.Infinity) + gapPx +
+                second.maxIntrinsicWidth(Constraints.Infinity) <= maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val a = first.measure(loose)
+        if (fits) {
+            val b = second.measure(loose.copy(maxWidth = (maxWidth - a.width - gapPx).coerceAtLeast(0)))
+            val height = maxOf(a.height, b.height)
+            layout(maxWidth, height) {
+                a.placeRelative(0, (height - a.height) / 2)
+                b.placeRelative(if (endAligned) maxWidth - b.width else a.width + gapPx, (height - b.height) / 2)
+            }
+        } else {
+            val b = second.measure(loose)
+            layout(maxWidth, a.height + gapPx + b.height) {
+                a.placeRelative(0, 0)
+                b.placeRelative(0, a.height + gapPx)
+            }
+        }
     }
 }
 
@@ -224,5 +264,26 @@ private fun EventBudgetSummaryCardPreview() {
                 ),
             )
         }
+    }
+}
+
+@Preview(name = "Summary card — 200% text, narrow", showBackground = true, widthDp = 320, fontScale = 2f)
+@Composable
+private fun EventBudgetSummaryCardLargeTextPreview() {
+    ProExpenseTheme {
+        EventBudgetSummaryCard(
+            EventBudgetSummaryState(
+                eyebrow = "REMAINING",
+                remainingLabel = "$1,240",
+                spentLabel = "$760",
+                budgetLabel = "$2,000",
+                spentCaption = "Spent",
+                budgetCaption = "Budget",
+                progress = 0.38f,
+                footerStartLabel = "38% spent",
+                footerEndLabel = "$88/day pace",
+            ),
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }

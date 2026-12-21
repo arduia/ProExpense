@@ -11,6 +11,7 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
@@ -276,5 +277,26 @@ class DefaultHistoryRepositoryTest {
 
             assertEquals(true, (repo.hasAnyRecordIn(CategoryId("food")) as Result.Success).data)
             assertEquals(false, (repo.hasAnyRecordIn(CategoryId("transport")) as Result.Success).data)
+        }
+
+    // REQ-PLN-1 E12 / C19: an event-only expense is not personal spending.
+    @Test
+    fun eventOnlyExpensesStayOutOfRecordsAndSummary() =
+        runTest {
+            val records =
+                listOf(
+                    record("mine", atUtc(2026, 6, 10), 100),
+                    record("trip", atUtc(2026, 6, 10), 900, link = RecordLink.ToPlan(PlanId("bali"), personal = false)),
+                    record("shown", atUtc(2026, 6, 10), 50, link = RecordLink.ToPlan(PlanId("bali"))),
+                )
+            val repo = repository(records)
+
+            val all = repo.getRecords()
+            assertTrue(all is Result.Success)
+            assertEquals(setOf("mine", "shown"), all.data.map { it.id.value }.toSet())
+
+            val month = repo.getSummary(SummaryPeriod.MONTHLY, atUtc(2026, 6, 15))
+            assertTrue(month is Result.Success)
+            assertEquals(150L, month.data.totalInHomeCurrency.amount.valueInCents)
         }
 }

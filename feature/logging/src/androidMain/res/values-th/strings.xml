@@ -88,4 +88,6 @@
     <string name="capture_scan_again">สแกนอีกครั้ง</string>
     <string name="capture_type_amount">พิมพ์จำนวนเงิน</string>
     <string name="capture_save_failed">บันทึกไม่ได้ ลองอีกครั้ง</string>
+    <string name="include_in_expense_list">รวมในรายการค่าใช้จ่าย</string>
+    <string name="include_in_expense_list_body">ปิดเพื่อนับรวมเฉพาะในกิจกรรมนี้ ไม่แสดงในสมุดบันทึก หน้าแรก รายงาน และงบประมาณรายเดือน</string>
 </resources>

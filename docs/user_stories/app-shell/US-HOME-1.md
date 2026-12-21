@@ -102,7 +102,7 @@ going." A one-size header would bury the number that matters most to each of the
 
 ## Dependencies
 
-* **Story/Task:** [US-HOME-2](US-HOME-2.md), [US-MORE-2](US-MORE-2.md), [US-EVT-1](../eventbudget/US-EVT-1.md) (Active Event source).
+* **Story/Task:** [US-HOME-2](US-HOME-2.md), [US-MORE-2](US-MORE-2.md), [US-PLN-1](../plan/US-PLN-1.md) (Active Event source).
 
 ---
 
@@ -124,7 +124,7 @@ going." A one-size header would bury the number that matters most to each of the
   always `null` outside of preview fixtures, so the card never appeared in production regardless of
   active events. `ExpenseApp` now picks the most-recently-started `EventStatus.ACTIVE` event, fetches
   its spend via `EventRepository.getSpent`, and reuses `ComputeEventProgressUseCase` (already used by
-  `feature:eventbudget`) to build the card. Tapping the card now also navigates to Budget and opens
+  `feature:plan`) to build the card. Tapping the card now also navigates to Budget and opens
   that event's detail (`EventsFlow`/`EventBudgetFeatureEntry.EventsTab` gained
   `initialSelectedEventId`), and Event Detail's "Add expense" action now pre-tags the newly logged
   expense to that event instead of opening a blank Quick Log (`onAddTaggedExpense` threaded through

@@ -34,10 +34,10 @@ class SqlDelightClearDataRepositoryTest {
     }
 
     @Test
-    fun clearEvents_detachesDanglingEventLinks_onSurvivingRecords() =
+    fun clearEvents_detachesDanglingPlanLinks_onSurvivingRecords() =
         runTest {
             val database = inMemoryDatabase()
-            seedRecord(database, "rec-1", "EVENT", "evt-1")
+            seedRecord(database, "rec-1", "PLAN", "plan-1")
             seedRecord(database, "rec-2", null, null)
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
@@ -92,7 +92,7 @@ class SqlDelightClearDataRepositoryTest {
     fun clearAll_removesEveryTable() =
         runTest {
             val database = inMemoryDatabase()
-            seedRecord(database, "rec-1", "EVENT", "evt-1")
+            seedRecord(database, "rec-1", "PLAN", "plan-1")
             val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
 
             assertTrue(repo.clearAll() is Result.Success)

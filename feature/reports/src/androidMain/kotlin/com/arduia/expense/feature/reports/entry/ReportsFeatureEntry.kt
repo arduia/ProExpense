@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.Result
+import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.feature.reports.GenerateReportPeriodUseCase
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ReportPeriodResult
@@ -80,7 +81,11 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         }
 
         LaunchedEffect(Unit) {
-            val records = (financeRecordRepository.getAll() as? Result.Success)?.data.orEmpty()
+            val records =
+                (financeRecordRepository.getAll() as? Result.Success)
+                    ?.data
+                    .orEmpty()
+                    .filter { it.countsAsPersonal() }
             val categoryNames =
                 (categoryRepository.getAll() as? Result.Success)
                     ?.data

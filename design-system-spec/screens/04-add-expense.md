@@ -7,19 +7,18 @@
 
 ## States
 
-### Amount · typed
-
-![Amount · typed](../screenshots/screens/add-amount.png)
-
-### Amount · $0 validation
-
-![Amount · $0 validation](../screenshots/screens/add-zero.png)
-
-### Details · with @ tag
-
-![Details · with @ tag](../screenshots/screens/add-details.png)
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| Amount · typed | ![](../screenshots/screens/add-amount.png) | — no dark mockup | `AddExpenseScreenshotTest.add_amount` `AddExpenseScreenshotTest.add_amount_dark` |
+| Amount · locked (expense recorded for a plan item) | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_amount_locked` |
+| Amount · $0 validation | ![](../screenshots/screens/add-zero.png) | — no dark mockup | `AddExpenseScreenshotTest.add_zero` |
+| Details · with @ tag | ![](../screenshots/screens/add-details.png) | — no dark mockup | `AddExpenseScreenshotTest.add_details` `AddExpenseScreenshotTest.add_details_dark` |
+| Details · event expense left out of the list | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_details_event_only` |
+| Link to sheet (@ tag) | ![](../screenshots/screens/edge-tag.png) | — no dark mockup | `AddExpenseScreenshotTest.edge_tag` |
 
 ## Behavior & interactions
+
+- Locked entry: an expense recorded for a plan item (Must-have / Nice-to-have) opens for editing with the digit keys dimmed and inert, the currency chip inert and the note read-only; category, date and event stay editable (REQ-PLN-1 E5, C23).
 
 - Sub-screen 1 (Amount): keypad auto-opens; amount is large + centered. The eyebrow row reads
   "AMOUNT" on the left and the currency code + chevron (e.g. "USD ▾") right-aligned on the same
@@ -37,6 +36,8 @@
 - Next → Details. Details amount is read-only at top, tap to return and edit (value persists).
 - Sub-screen 2 (Details): category required; date defaults to today (future allowed); note optional ≤ 200 chars; @ tag optional.
 - @ tag field is hidden when there are no active events or debts; otherwise optional. One link only (Event OR Debt).
+- Link-to sheet: each plan row shows its own type icon — Calendar (Event), Plane (Trip), People (Group) — the same glyphs the Plans hub uses; debts keep the debt icon (requester, 2026-12). Baseline: `AddExpenseScreenshotTest.edge_tag`.
+- Event tag on an expense: an **Include in expense list** switch row (on by default) sits under the tag field. Off keeps the expense in the event's Spent only — out of Journal, Home, Reports and the monthly budget (REQ-PLN-1 E12). Baseline: `AddExpenseScreenshotTest.add_details_event_only`.
 - Back from Amount with no value: silent navigation, no save, no prompt.
 
 ## Component composition · M3 mapping

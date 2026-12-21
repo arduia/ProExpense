@@ -100,14 +100,12 @@ class SqlDelightRepeatRuleRepositoryTest {
             val records =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                 )
             val export =
                 SqlDelightImportExportRepository(
                     financeRecordRepository = records,
-                    eventRepository = SqlDelightEventRepository(database.eventQueries, Dispatchers.Unconfined),
                     debtRepository = SqlDelightDebtRepository(database.debtQueries, records, Dispatchers.Unconfined),
                     sharedCostRepository = SqlDelightSharedCostRepository(database.sharedCostQueries, records, Dispatchers.Unconfined),
                     repeatRuleRepository = repo,
@@ -126,7 +124,6 @@ class SqlDelightRepeatRuleRepositoryTest {
             val records =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     dispatcher = Dispatchers.Unconfined,
                     repeatRuleQueries = database.repeatRuleQueries,

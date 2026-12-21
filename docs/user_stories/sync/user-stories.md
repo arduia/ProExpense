@@ -16,6 +16,6 @@
 | [US-SYNC-6](US-SYNC-6.md) | Disconnect my Google Drive account | 🔴 Must |
 | [US-SYNC-7](US-SYNC-7.md) | Sync fails gracefully | 🟡 Should |
 
-**Scope note:** sync carries the same file set as export — expenses, loans, splits, settlements, same-person answers and deletions (`expenses.csv`, `debts.csv`, `shared_costs.csv`, `settlements.csv`, `person_aliases.csv`, `deletions.csv`, `format.json`) — through the private Drive `appDataFolder`. Categories and events are not synced yet, so an unknown `category_id` falls back to Uncategorized and an expense linked to an event may point at an event this phone lacks.
+**Scope note:** sync carries the same file set as export — expenses, loans, splits, settlements, same-person answers and deletions (`expenses.csv`, `debts.csv`, `shared_costs.csv`, `settlements.csv`, `person_aliases.csv`, `friends.csv`, `plan_bundles.csv` — one row per plan with its items, people, fund, settlements and category plans —, `deletions.csv`, `format.json`) — through the private Drive `appDataFolder`. Categories are not synced yet, so an unknown `category_id` falls back to Uncategorized.
 
 **Status (2026-12):** REQ-SYNC-1 implements push, pull and merge (US-SYNC-2…5, US-SYNC-7) plus the opt-in "Sync automatically" and "Wi-Fi only" switches. Requirement: `docs/product_requirements/sync/REQ-SYNC-1.md`; design: `docs/technical_designs/sync/TD-SYNC-1.md`.

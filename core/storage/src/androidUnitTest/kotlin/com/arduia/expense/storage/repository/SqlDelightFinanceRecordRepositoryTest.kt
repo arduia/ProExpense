@@ -7,9 +7,9 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
-import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
@@ -30,7 +30,6 @@ class SqlDelightFinanceRecordRepositoryTest {
     private fun repository(database: ProExpenseDatabase = inMemoryDatabase()) =
         SqlDelightFinanceRecordRepository(
             queries = database.financeRecordQueries,
-            eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )
@@ -53,30 +52,11 @@ class SqlDelightFinanceRecordRepositoryTest {
         link = link,
     )
 
-    private fun seedEvent(
-        database: ProExpenseDatabase,
-        id: String,
-    ) {
-        database.eventQueries.insertEvent(
-            id = id,
-            name = "Trip",
-            start_epoch_millis = 0,
-            end_epoch_millis = 100,
-            budget_cents = 100_000,
-            currency_code = "USD",
-            status = 0L,
-            created_at = 0,
-            cached_spent_cents = 0,
-            cache_updated_at = 0,
-            closed_at_epoch_millis = null,
-        )
-    }
-
     @Test
     fun upsert_thenGetById_returnsStoredRecord_withStampedIntegrity() =
         runTest {
             val repo = repository()
-            val record = record("rec-1", RecordLink.ToEvent(EventId("evt-1")))
+            val record = record("rec-1", RecordLink.ToPlan(PlanId("plan-1")))
 
             assertTrue(repo.upsert(record) is Result.Success)
 
@@ -230,20 +210,6 @@ class SqlDelightFinanceRecordRepositoryTest {
         }
 
     @Test
-    fun upsert_linkedToEvent_recomputesCachedSpent() =
-        runTest {
-            val database = inMemoryDatabase()
-            seedEvent(database, "evt-1")
-            val repo = repository(database)
-
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-1")), amountCents = 1_000))
-            repo.upsert(record("rec-2", RecordLink.ToEvent(EventId("evt-1")), amountCents = 2_000))
-
-            val event = database.eventQueries.selectEventById("evt-1").executeAsOne()
-            assertEquals(3_000, event.cached_spent_cents)
-        }
-
-    @Test
     fun upsert_foreignCurrencyRecord_roundTripsHomeCurrencyAndAmount() =
         runTest {
             val database = inMemoryDatabase()
@@ -271,79 +237,6 @@ class SqlDelightFinanceRecordRepositoryTest {
             assertEquals(CurrencyCode("EUR"), reloaded.money.currency)
             assertEquals(CurrencyCode("USD"), reloaded.homeCurrencyMoney.currency)
             assertEquals(4_860, reloaded.homeCurrencyMoney.amount.valueInCents)
-        }
-
-    @Test
-    fun upsert_linkedToEvent_withForeignCurrency_cachesHomeCurrencyAmount() =
-        runTest {
-            val database = inMemoryDatabase()
-            seedEvent(database, "evt-1")
-            val repo = repository(database)
-            val foreign =
-                FinanceRecord(
-                    id = RecordId("rec-eur"),
-                    money = Money(Amount(1_000), CurrencyCode("EUR")),
-                    homeCurrencyMoney = Money(Amount(1_080), CurrencyCode("USD")),
-                    categoryId = CategoryId("food"),
-                    type = RecordType.EXPENSE,
-                    note = null,
-                    recordedAtEpochMillis = 1_000,
-                    link = RecordLink.ToEvent(EventId("evt-1")),
-                )
-
-            repo.upsert(foreign)
-
-            // Event's cached spend is in the event's own (home) currency — must sum the converted
-            // amount, not the foreign record's raw cents, or a mixed-currency event misreports spend.
-            val event = database.eventQueries.selectEventById("evt-1").executeAsOne()
-            assertEquals(1_080, event.cached_spent_cents)
-        }
-
-    @Test
-    fun upsert_movingLinkToAnotherEvent_recomputesBothCaches() =
-        runTest {
-            val database = inMemoryDatabase()
-            seedEvent(database, "evt-1")
-            seedEvent(database, "evt-2")
-            val repo = repository(database)
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-1")), amountCents = 1_000))
-
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-2")), amountCents = 1_000))
-
-            val first = database.eventQueries.selectEventById("evt-1").executeAsOne()
-            val second = database.eventQueries.selectEventById("evt-2").executeAsOne()
-            assertEquals(0, first.cached_spent_cents)
-            assertEquals(1_000, second.cached_spent_cents)
-        }
-
-    @Test
-    fun upsert_editingAmountOfLinkedRecord_recomputesCachedSpent() =
-        // US-HIS-7/US-EVT-4: editing a linked record's amount (not just moving its link) must
-        // recompute from source of truth, not increment — otherwise the cache would double-count.
-        runTest {
-            val database = inMemoryDatabase()
-            seedEvent(database, "evt-1")
-            val repo = repository(database)
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-1")), amountCents = 1_000))
-
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-1")), amountCents = 5_000))
-
-            val event = database.eventQueries.selectEventById("evt-1").executeAsOne()
-            assertEquals(5_000, event.cached_spent_cents)
-        }
-
-    @Test
-    fun delete_linkedToEvent_recomputesCachedSpent() =
-        runTest {
-            val database = inMemoryDatabase()
-            seedEvent(database, "evt-1")
-            val repo = repository(database)
-            repo.upsert(record("rec-1", RecordLink.ToEvent(EventId("evt-1")), amountCents = 1_000))
-
-            repo.delete(RecordId("rec-1"))
-
-            val event = database.eventQueries.selectEventById("evt-1").executeAsOne()
-            assertEquals(0, event.cached_spent_cents)
         }
 
     @Test
@@ -538,5 +431,22 @@ class SqlDelightFinanceRecordRepositoryTest {
 
             assertEquals(1L, signal.count)
             assertTrue(signal.lastUpdatedAtEpochMillis > 0)
+        }
+
+    // REQ-PLN-1 E12: Journal pages leave event-only expenses out; the record itself is kept.
+    @Test
+    fun getRecordsPage_leavesEventOnlyExpensesOut() =
+        runTest {
+            val repo = repository()
+            repo.upsert(record("mine", recordedAtEpochMillis = 2_000))
+            repo.upsert(record("trip", RecordLink.ToPlan(PlanId("bali"), personal = false), recordedAtEpochMillis = 3_000))
+
+            val page = repo.getRecordsPage(limit = 10)
+
+            assertTrue(page is Result.Success)
+            assertEquals(listOf("mine"), page.data.map { it.id.value })
+            val kept = repo.getById(RecordId("trip"))
+            assertTrue(kept is Result.Success)
+            assertEquals(RecordLink.ToPlan(PlanId("bali"), personal = false), kept.data?.link)
         }
 }

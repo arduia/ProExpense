@@ -2,7 +2,7 @@
 
 > **Service:** `feature:logging` · **Screens:** 04 Add Expense (Amount, Details, $0 validation, Date & time, Many categories, Foreign currency) · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the canvas designs; awaiting review
-> **Builds on:** US-LOG-1…8, US-CUR-4, US-CAT-1…3, US-EVT-1
+> **Builds on:** US-LOG-1…8, US-CUR-4, US-CAT-1…3, US-PLN-1
 
 ## Summary
 

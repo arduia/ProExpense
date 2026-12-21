@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.logging.ui.preview
 
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import java.text.SimpleDateFormat
@@ -34,6 +35,8 @@ data class ExpenseEntryState(
     val exchangeRateRaw: String = "1",
     val showCurrencySheet: Boolean = false,
     val type: RecordType = RecordType.EXPENSE,
+    /** Event-tagged only (REQ-PLN-1 E12): off keeps the expense out of every personal list and total. */
+    val includeInExpenseList: Boolean = true,
 )
 
 /** True when the entry's currency differs from the account's home currency (US-LOG multi-currency). */
@@ -112,8 +115,9 @@ val previewExpenseDetailsForeignCurrencyNoRate =
 
 val previewTagEvents =
     listOf(
-        TagLinkOption("bali", "Bali Trip", "May 12 — May 26", TagLinkKind.Event),
-        TagLinkOption("wedding", "John's Wedding", "Jun 04 — Jun 06", TagLinkKind.Event),
+        TagLinkOption("bali", "Bali Trip", "May 12 — May 26", TagLinkKind.Event, ProIconGlyph.Plane),
+        TagLinkOption("wedding", "John's Wedding", "Jun 04 — Jun 06", TagLinkKind.Event, ProIconGlyph.Calendar),
+        TagLinkOption("flat", "Flat share", "", TagLinkKind.Event, ProIconGlyph.People),
     )
 
 val previewTagDebts =

@@ -7,13 +7,15 @@ import com.arduia.expense.data.ConnectivityModeRepository
 import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
-import com.arduia.expense.data.EventRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.ImportExportRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.LockoutRepository
 import com.arduia.expense.data.PersonAliasRepository
+import com.arduia.expense.data.PlanGroupRepository
+import com.arduia.expense.data.PlanItemRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.SecurityStateReader
@@ -42,11 +44,13 @@ import com.arduia.expense.storage.repository.KeyValueSyncStatusRepository
 import com.arduia.expense.storage.repository.SqlDelightCategoryRepository
 import com.arduia.expense.storage.repository.SqlDelightClearDataRepository
 import com.arduia.expense.storage.repository.SqlDelightDebtRepository
-import com.arduia.expense.storage.repository.SqlDelightEventRepository
 import com.arduia.expense.storage.repository.SqlDelightFinanceRecordRepository
 import com.arduia.expense.storage.repository.SqlDelightFriendRepository
 import com.arduia.expense.storage.repository.SqlDelightImportExportRepository
 import com.arduia.expense.storage.repository.SqlDelightPersonAliasRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanGroupRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanItemRepository
+import com.arduia.expense.storage.repository.SqlDelightPlanRepository
 import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
@@ -68,7 +72,9 @@ class ProExpenseStorage internal constructor(
     private val dispatcher: CoroutineDispatcher,
     val financeRecordRepository: FinanceRecordRepository,
     val categoryRepository: CategoryRepository,
-    val eventRepository: EventRepository,
+    val planRepository: PlanRepository,
+    val planItemRepository: PlanItemRepository,
+    val planGroupRepository: PlanGroupRepository,
     val debtRepository: DebtRepository,
     val budgetRepository: BudgetRepository,
     val lockoutRepository: LockoutRepository,
@@ -129,13 +135,11 @@ class ProExpenseStorage internal constructor(
             val financeRecordRepository =
                 SqlDelightFinanceRecordRepository(
                     queries = database.financeRecordQueries,
-                    eventQueries = database.eventQueries,
                     tombstoneQueries = database.financeRecordTombstoneQueries,
                     integrityVerifier = integrityVerifier,
                     dispatcher = dispatcher,
                     repeatRuleQueries = database.repeatRuleQueries,
                 )
-            val eventRepository = SqlDelightEventRepository(database.eventQueries, dispatcher)
             val debtRepository =
                 SqlDelightDebtRepository(
                     queries = database.debtQueries,
@@ -152,13 +156,18 @@ class ProExpenseStorage internal constructor(
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = dispatcher,
                 )
+            val planRepo = SqlDelightPlanRepository(database.planQueries, dispatcher)
+            val planItemRepo = SqlDelightPlanItemRepository(database.planQueries, dispatcher)
+            val planGroupRepo = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
             return ProExpenseStorage(
                 database = database,
                 appMetaStore = appMetaStore,
                 dispatcher = dispatcher,
                 financeRecordRepository = financeRecordRepository,
                 categoryRepository = SqlDelightCategoryRepository(database.categoryQueries, dispatcher),
-                eventRepository = eventRepository,
+                planRepository = planRepo,
+                planItemRepository = planItemRepo,
+                planGroupRepository = planGroupRepo,
                 debtRepository = debtRepository,
                 budgetRepository = AppMetaBudgetRepository(appMetaStore),
                 lockoutRepository = AppMetaLockoutRepository(appMetaStore),
@@ -168,13 +177,15 @@ class ProExpenseStorage internal constructor(
                 importExportRepository =
                     SqlDelightImportExportRepository(
                         financeRecordRepository = financeRecordRepository,
-                        eventRepository = eventRepository,
                         debtRepository = debtRepository,
                         sharedCostRepository = sharedCostRepository,
                         repeatRuleRepository = repeatRuleRepository,
                         settlementRepository = settlementRepository,
                         personAliasRepository = personAliasRepository,
                         friendRepository = friendRepository,
+                        planRepository = planRepo,
+                        planItemRepository = planItemRepo,
+                        planGroupRepository = planGroupRepo,
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -58,6 +60,30 @@ internal fun sheetHeightCap(
     return availableHeight * fraction
 }
 
+/**
+ * With the keyboard open the sheet already sits in a small room, and the normal fraction would leave
+ * a large empty band above it while its own content scrolls (the New item sheet looked cut short
+ * with space to spare). It then takes the full-height fraction of the room that is left.
+ */
+internal fun sheetHeightFraction(
+    fullHeight: Boolean,
+    imeOpen: Boolean,
+    normal: Float,
+    full: Float,
+): Float = if (fullHeight || imeOpen) full else normal
+
+/**
+ * The keyboard height the cap reserves while the keyboard animates: the larger of where it is and
+ * where it is going. Opening, the cap settles once at the start instead of shrinking on every frame
+ * (which resized the scrolling content and re-scrolled the focused field each frame: the sheet
+ * shook); closing, it grows only as the keyboard leaves, so the sheet never pokes above the screen.
+ */
+internal fun sheetImeReserve(
+    current: Dp,
+    target: Dp,
+): Dp = maxOf(current, target)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProBottomSheet(
     title: String?,
@@ -78,12 +104,22 @@ fun ProBottomSheet(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val sheetElevation = ProExpenseTheme.elevation.sheet.firstOrNull()
-    val imeHeight = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val imeHeight =
+        sheetImeReserve(
+            current = WindowInsets.ime.asPaddingValues().calculateBottomPadding(),
+            target = WindowInsets.imeAnimationTarget.asPaddingValues().calculateBottomPadding(),
+        )
     val sheetHeightCap =
         sheetHeightCap(
             maxHeight = maxHeight,
             imeHeight = imeHeight,
-            fraction = if (fullHeight) dimens.sheetFullHeightFraction else dimens.sheetMaxHeightFraction,
+            fraction =
+                sheetHeightFraction(
+                    fullHeight = fullHeight,
+                    imeOpen = imeHeight > 0.dp,
+                    normal = dimens.sheetMaxHeightFraction,
+                    full = dimens.sheetFullHeightFraction,
+                ),
         )
 
     Surface(

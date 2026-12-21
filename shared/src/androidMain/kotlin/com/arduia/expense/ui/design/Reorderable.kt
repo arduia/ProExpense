@@ -2,6 +2,9 @@ package com.arduia.expense.ui.design
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -10,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -17,6 +21,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.zIndex
+import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 
 private const val LIFT_SCALE = 1.02f
@@ -143,5 +148,25 @@ fun Modifier.reorderGesture(
                 },
             )
         }
+    }
+}
+
+/**
+ * The grip a sortable row drags from; pass [reorderGesture] in [modifier]. Decorative for
+ * TalkBack: rows offer Move up / Move down actions instead (PC14).
+ */
+@Composable
+fun ProDragHandle(modifier: Modifier = Modifier) {
+    val dimens = ProExpenseTheme.dimensions
+    Box(
+        modifier = modifier.width(dimens.reorderHandleWidth).heightIn(min = dimens.touchTargetMin),
+        contentAlignment = Alignment.Center,
+    ) {
+        ProIcon(
+            glyph = ProIconGlyph.DragHandle,
+            contentDescription = null,
+            tint = ProExpenseTheme.colors.onSurfaceMuted,
+            size = dimens.quickAccessRowGlyph,
+        )
     }
 }

@@ -23,7 +23,6 @@ private fun sharedCostRepo(database: ProExpenseDatabase): SqlDelightSharedCostRe
     val financeRecordRepository =
         SqlDelightFinanceRecordRepository(
             queries = database.financeRecordQueries,
-            eventQueries = database.eventQueries,
             tombstoneQueries = database.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )

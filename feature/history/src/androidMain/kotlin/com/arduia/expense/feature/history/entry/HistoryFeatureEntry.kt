@@ -17,8 +17,8 @@ import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.Event
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordLink
@@ -55,6 +55,7 @@ import com.arduia.expense.ui.design.resolveCategoryLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atStartOfDayIn
 import org.koin.compose.koinInject
 
 /** Debounce between the user's last keystroke and the search query reaching the DB (US-HIS §Journal search). */
@@ -104,7 +105,7 @@ interface HistoryFeatureEntry {
         initialSelectedRowId: String?,
         onEditRecord: (String) -> Unit,
         categories: List<Category>,
-        events: List<Event>,
+        events: List<Plan>,
         debts: List<Debt>,
         sharedCosts: List<SharedCost>,
         modifier: Modifier = Modifier,
@@ -137,7 +138,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         initialSelectedRowId: String?,
         onEditRecord: (String) -> Unit,
         categories: List<Category>,
-        events: List<Event>,
+        events: List<Plan>,
         debts: List<Debt>,
         sharedCosts: List<SharedCost>,
         modifier: Modifier,
@@ -224,8 +225,15 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         val eventSubtitles =
             remember(events) {
                 events.associate {
-                    it.id.value to "${PlatformDateFormatter.shortDateLabel(it.startEpochMillis)} - " +
-                        PlatformDateFormatter.shortDateLabel(it.endEpochMillis)
+                    val start = it.startDate?.let(::planDateMillis)
+                    val end = it.endDate?.let(::planDateMillis)
+                    it.id.value to
+                        if (start == null || end == null) {
+                            ""
+                        } else {
+                            PlatformDateFormatter.shortDateLabel(start) + " - " +
+                                PlatformDateFormatter.shortDateLabel(end)
+                        }
                 }
             }
         val debtSubtitles =
@@ -246,7 +254,9 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                 // those records are visible in the list but unreachable by filter.
                 val uncategorizedChip =
                     if (state.hasUncategorized) {
-                        listOf(JournalFilterUi(UNCATEGORIZED_CATEGORY_ID, expenseCategoryLabel(UNCATEGORIZED_CATEGORY_ID)))
+                        listOf(
+                            JournalFilterUi(UNCATEGORIZED_CATEGORY_ID, expenseCategoryLabel(UNCATEGORIZED_CATEGORY_ID)),
+                        )
                     } else {
                         emptyList()
                     }
@@ -546,7 +556,7 @@ private fun FinanceRecord.toRowModel(linkLabels: JournalLinkLabels): ProTransact
         detailDateTimeLabel =
             "${PlatformDateFormatter.dayLabel(recordedAtEpochMillis)} · " +
                 PlatformDateFormatter.timeLabel(recordedAtEpochMillis),
-        linkedEventId = (link as? RecordLink.ToEvent)?.eventId?.value,
+        linkedEventId = (link as? RecordLink.ToPlan)?.planId?.value,
         rowKind = rowKind,
         linkedId = linkedId,
     )
@@ -569,3 +579,8 @@ private fun Debt.toDebtRowModel(): ProTransactionRowModel {
         linkedId = id.value,
     )
 }
+
+private fun planDateMillis(iso: String): Long =
+    kotlinx.datetime.LocalDate
+        .parse(iso)
+        .let { it.atStartOfDayIn(kotlinx.datetime.TimeZone.currentSystemDefault()).toEpochMilliseconds() }

@@ -83,6 +83,22 @@ class AddExpenseScreenshotTest {
     }
 
     @Test
+    fun add_amount_locked() {
+        capture {
+            AddExpenseAmountScreen(
+                state = previewExpenseAmountTyped,
+                onClose = {},
+                onKey = {},
+                onBackspace = {},
+                onCategorySelected = {},
+                onSave = {},
+                onNext = {},
+                amountLocked = true,
+            )
+        }
+    }
+
+    @Test
     fun add_amount_dark() {
         capture(darkTheme = true) {
             AddExpenseAmountScreen(
@@ -164,6 +180,25 @@ class AddExpenseScreenshotTest {
         capture {
             AddExpenseDetailsScreen(
                 state = previewExpenseDetails,
+                onBackToAmount = {},
+                onCategorySelected = {},
+                onNoteChange = {},
+                onDateClick = {},
+                onOpenTagSheet = {},
+                onCloseTagSheet = {},
+                onTagSelected = {},
+                onClearTag = {},
+                onSave = {},
+            )
+        }
+    }
+
+    // REQ-PLN-1 E12 / C19 — an event expense left out of the expense list.
+    @Test
+    fun add_details_event_only() {
+        capture {
+            AddExpenseDetailsScreen(
+                state = previewExpenseDetails.copy(includeInExpenseList = false),
                 onBackToAmount = {},
                 onCategorySelected = {},
                 onNoteChange = {},

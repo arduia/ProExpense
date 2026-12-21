@@ -58,7 +58,7 @@ class QuickAccessSheetBackTest {
 
     @Test
     fun homeTiles_haveEqualSize() {
-        val labels = listOf("Reports", "Debt", "Split", "Events")
+        val labels = listOf("Reports", "Debt", "Split", "Plans")
         rule.setContent {
             ProExpenseTheme {
                 Row {

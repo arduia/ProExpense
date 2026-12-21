@@ -7,12 +7,14 @@ internal object SyncFiles {
     const val SETTLEMENTS = "settlements.csv"
     const val ALIASES = "person_aliases.csv"
     const val FRIENDS = "friends.csv"
+    const val PLANS = "plan_bundles.csv"
     const val DELETIONS = "deletions.csv"
 
     const val KIND_EXPENSE = "EXPENSE"
     const val KIND_DEBT = "DEBT"
     const val KIND_SHARED_COST = "SHARED_COST"
     const val KIND_FRIEND = "FRIEND"
+    const val KIND_PLAN = "PLAN"
 
     class Spec(
         val name: String,
@@ -28,6 +30,7 @@ internal object SyncFiles {
             Spec(SETTLEMENTS, listOf("id"), null),
             Spec(ALIASES, listOf("key_a", "key_b"), null),
             Spec(FRIENDS, listOf("id"), KIND_FRIEND),
+            Spec(PLANS, listOf("id"), KIND_PLAN),
         )
 }
 

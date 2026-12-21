@@ -26,7 +26,7 @@
 | `:feature:auth` | `com.arduia.expense.feature.auth` |
 | `:feature:importexport` | `com.arduia.expense.feature.importexport` |
 | `:feature:debt` | `com.arduia.expense.feature.debt` |
-| `:feature:eventbudget` | `com.arduia.expense.feature.eventbudget` |
+| `:feature:plan` | `com.arduia.expense.feature.plan` |
 | `:feature:reports` | `com.arduia.expense.feature.reports` |
 | `:feature:categories` | `com.arduia.expense.feature.categories` |
 | `:feature:onboarding` | `com.arduia.expense.feature.onboarding` |
@@ -40,7 +40,7 @@
 - `:feature:auth`
 - `:feature:importexport`
 - `:feature:debt`
-- `:feature:eventbudget`
+- `:feature:plan`
 - `:feature:reports`
 - `:feature:categories`
 - `:feature:onboarding`
@@ -65,8 +65,7 @@
 - `04-add-expense.md`
 - `05-journal.md`
 - `06-journal-detail.md`
-- `07-event-budget.md`
-- `08-event-detail.md`
+- `22-plans-hub.md` … `25-plan-group.md`
 - `09-debt-tracker.md`
 - `10-shared-costs.md`
 - `11-category-list.md`

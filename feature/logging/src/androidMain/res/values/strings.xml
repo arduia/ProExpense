@@ -89,4 +89,6 @@
     <string name="capture_scan_again">Scan again</string>
     <string name="capture_type_amount">Type the amount</string>
     <string name="capture_save_failed">Couldn\'t save. Try again.</string>
+    <string name="include_in_expense_list">Include in expense list</string>
+    <string name="include_in_expense_list_body">Turn off to count it toward this event only: not in Journal, Home, Reports or your monthly budget.</string>
 </resources>

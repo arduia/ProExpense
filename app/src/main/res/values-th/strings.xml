@@ -15,7 +15,7 @@
     <string name="quick_access_reports">รายงาน</string>
     <string name="quick_access_debt">หนี้สิน</string>
     <string name="quick_access_split">หารค่าใช้จ่าย</string>
-    <string name="quick_access_events">กิจกรรม</string>
+    <string name="quick_access_events">แผน</string>
     <string name="quick_access_customize_title">ปรับแต่งทางลัด</string>
     <string name="quick_access_customize_hint">เลือกทางลัดที่จะแสดงบนหน้าหลักและจัดเรียงลำดับใหม่</string>
     <string name="quick_access_move_up">เลื่อนขึ้น</string>

@@ -7,8 +7,8 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.arduia.expense.feature.eventbudget.ui.EventsFlow
-import com.arduia.expense.feature.eventbudget.ui.preview.previewEventList
+import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * US-EVT-1 Scenario/FR: a new event name that case-insensitively matches an existing active
+ * US-PLN-1 Scenario/FR: a new event name that case-insensitively matches an existing active
  * event's name is blocked with "An event with this name already exists" (`EventsFlow.isDuplicate`
  * — case-insensitive, trims whitespace). `previewEventList` includes "Bali Trip".
  */
@@ -48,7 +48,7 @@ class EventDuplicateNameTest {
             }
         }
 
-        rule.onNodeWithText("New event").performClick()
+        rule.onNodeWithText("New plan").performClick()
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("  bali trip  ")
 
         rule.onNodeWithText("An event with this name already exists").assertIsDisplayed()

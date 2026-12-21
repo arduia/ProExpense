@@ -27,6 +27,7 @@ internal val ExpenseEntryStateSaver: Saver<ExpenseEntryState, Any> =
                 state.exchangeRateRaw,
                 state.showCurrencySheet,
                 state.type.name,
+                state.includeInExpenseList,
             )
         },
         restore = { values -> restoreEntryState(values) },
@@ -51,4 +52,5 @@ private fun restoreEntryState(values: List<Any?>): ExpenseEntryState =
         exchangeRateRaw = values[13] as String,
         showCurrencySheet = values[14] as Boolean,
         type = RecordType.valueOf(values[15] as String),
+        includeInExpenseList = values.getOrNull(16) as Boolean? ?: true,
     )

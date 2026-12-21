@@ -26,28 +26,29 @@ import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.DefaultCategoryRepository
-import com.arduia.expense.data.EventRepository
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.LocaleRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SharedCostRepository
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.data.ThemeRepository
-import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.EventStatus
+import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.LoanNudge
 import com.arduia.expense.domain.LoanNudgeResult
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
-import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SHOW_SPLIT_AND_DEBT_ROWS
 import com.arduia.expense.domain.SPLIT_ROW_SUBTITLE_TYPE
+import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.debtRowSubtitleType
 import com.arduia.expense.domain.debtRowTitle
 import com.arduia.expense.domain.isVisibleInHomeRecents
@@ -62,8 +63,6 @@ import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
-import com.arduia.expense.feature.eventbudget.ComputeEventProgressUseCase
-import com.arduia.expense.feature.eventbudget.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -76,6 +75,7 @@ import com.arduia.expense.feature.logging.capture.ui.CaptureMode
 import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import com.arduia.expense.feature.logging.capture.ui.rememberAiModelStatus
 import com.arduia.expense.feature.logging.dueDateTimeMillisInSystemZone
+import com.arduia.expense.feature.logging.entry.planEntryState
 import com.arduia.expense.feature.logging.entry.toCopyEntryState
 import com.arduia.expense.feature.logging.entry.toDueEntryState
 import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
@@ -83,6 +83,10 @@ import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
+import com.arduia.expense.feature.plan.PlanHubFilter
+import com.arduia.expense.feature.plan.filterAndSort
+import com.arduia.expense.feature.plan.summarize
+import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
@@ -142,6 +146,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.atStartOfDayIn
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -159,7 +164,7 @@ fun ExpenseApp(
     completeOnboarding: CompleteOnboardingUseCase = koinInject(),
     financeRecordRepository: FinanceRecordRepository = koinInject(),
     categoryRepository: CategoryRepository = koinInject(),
-    eventRepository: EventRepository = koinInject(),
+    planRepository: PlanRepository = koinInject(),
     debtRepository: DebtRepository = koinInject(),
     sharedCostRepository: SharedCostRepository = koinInject(),
     observePeople: ObservePeopleUseCase = koinInject(),
@@ -169,7 +174,6 @@ fun ExpenseApp(
     currencyRepository: CurrencyRepository = koinInject(),
     budgetRepository: BudgetRepository = koinInject(),
     defaultCategoryRepository: DefaultCategoryRepository = koinInject(),
-    computeEventProgress: ComputeEventProgressUseCase = koinInject(),
     logExpense: LogExpenseUseCase = koinInject(),
     onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -> Unit = {},
     onLanguageChanged: () -> Unit = {},
@@ -213,6 +217,8 @@ fun ExpenseApp(
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSelectedEventId by rememberSaveable { mutableStateOf<String?>(null) }
     var quickLogLinkedEventId by rememberSaveable { mutableStateOf<String?>(null) }
+    // An entry started from a plan is written in the plan's currency, so it counts toward that plan's spent.
+    var quickLogCurrencyCode by rememberSaveable { mutableStateOf<String?>(null) }
     // REQ-HOME-2 R13–R17: Home's selected day (local start of day, null = today), kept above the
     // tab switch so the week and day survive a trip to Journal; the date a long-press adds for;
     // and whether Journal's day filter was set from Home (cleared when Journal is left, Q11).
@@ -248,6 +254,7 @@ fun ExpenseApp(
     val peopleData by remember(observePeople) { observePeople() }.collectAsState(initial = null)
     val journalRepeatBridge = rememberJournalRepeatBridge()
     var quickLogPrefill by remember { mutableStateOf<ExpenseEntryState?>(null) }
+    var pendingItemRecord by remember { mutableStateOf<com.arduia.expense.feature.plan.PlanItemRecordRequest?>(null) }
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
@@ -256,7 +263,9 @@ fun ExpenseApp(
     // illustration doesn't flash on cold start before real data has had a chance to load.
     val recordsOrNull by financeRecordRepository.observeAll().collectAsState(initial = null)
     val recordsLoading = recordsOrNull == null
-    val records = recordsOrNull.orEmpty()
+    val allRecords = recordsOrNull.orEmpty()
+    // Event-only expenses (REQ-PLN-1 E12) stay out of every personal list and total; Plans still sees them.
+    val records = remember(allRecords) { allRecords.filter { it.countsAsPersonal() } }
     // Collected once here (not re-subscribed every time Add Expense opens) so the category
     // chips are already resolved by the time the user taps Add — collectAsState(emptyList())
     // in the logging flow itself re-queried on every visit and flashed empty chips each time.
@@ -276,13 +285,19 @@ fun ExpenseApp(
         remember(categories) {
             categories.associate { it.id.value to it.type }
         }
-    val eventsOrNull by eventRepository.observeAll().collectAsState(initial = null)
+    val itemLinkedRecordIds = features.plans.itemLinkedRecordIds()
+    val eventsOrNull by planRepository.observeAll().collectAsState(initial = null)
     val eventsLoading = eventsOrNull == null
     val events = eventsOrNull.orEmpty()
     val debts by debtRepository.observeAll().collectAsState(emptyList())
     // Includes archived splits so their Journal/Home rows keep their title and deep link (REQ-SHC-2 R12).
     val sharedCosts by sharedCostRepository.observeAllIncludingArchived().collectAsState(emptyList())
     val eventNames = remember(events) { events.associate { it.id.value to it.name } }
+
+    fun planCurrencyOf(planId: String): String {
+        val plan = events.firstOrNull { it.id.value == planId }
+        return plan?.currency?.code ?: homeCurrencyCode
+    }
     val debtNames = remember(debts) { debts.associate { it.id.value to it.personName } }
     val sharedCostNames = remember(sharedCosts) { sharedCosts.associate { it.id.value to it.title } }
     val categoryNames = remember(categories) { categories.associate { it.id.value to it.name } }
@@ -292,44 +307,29 @@ fun ExpenseApp(
     // Summed from the already-observed records Flow (not a one-shot EventRepository.getSpent
     // call) so the Budget tab and Event Detail summary react immediately to any add/edit/delete
     // of a linked expense, not just to the event itself changing.
-    val spentByEvent =
-        remember(events, records) {
-            events.associate { event ->
-                val spentCents =
-                    records
-                        .filter { (it.link as? RecordLink.ToEvent)?.eventId == event.id }
-                        .sumOf { it.homeCurrencyMoney.amount.valueInCents }
-                event.id.value to Money(Amount(spentCents), event.budget.currency)
-            }
-        }
+    val planSummaries = remember(events, allRecords) { summarize(events, allRecords) }
 
     val homeSymbol = currencySymbol(homeCurrencyCode)
 
+    // PC12: Home's header shows the Active plan with a limit whose ratio is highest (ties: soonest end date).
     val activeEvent =
-        remember(events) {
-            events.filter { it.status == EventStatus.ACTIVE }.maxByOrNull { it.startEpochMillis }
-        }
-    val activeEventSpent =
-        remember(activeEvent, spentByEvent) {
-            activeEvent?.let { spentByEvent[it.id.value] }
+        remember(planSummaries) {
+            filterAndSort(planSummaries, PlanHubFilter.ACTIVE)
+                .filter { it.progress != null }
+                .maxByOrNull { it.progress!!.ratio }
         }
     val activeEventState =
-        activeEvent?.let { event ->
-            val progress = computeEventProgress(event, activeEventSpent)
+        activeEvent?.let { summary ->
+            val progress = summary.progress!!
+            val plan = summary.plan
             HomeActiveEventState(
-                eventId = event.id.value,
-                title = event.name,
-                dateRange =
-                    if (event.startEpochMillis == event.endEpochMillis) {
-                        PlatformDateFormatter.shortDateLabel(event.startEpochMillis)
-                    } else {
-                        "${PlatformDateFormatter.shortDateLabel(event.startEpochMillis)} — " +
-                            PlatformDateFormatter.shortDateLabel(event.endEpochMillis)
-                    },
+                eventId = plan.id.value,
+                title = plan.name,
+                dateRange = eventDatesLabel(plan.startDate, plan.endDate),
                 spentLabel = AmountInput.formatMoney(progress.spentCents, homeSymbol),
-                budgetLabel = "of " + AmountInput.formatMoney(progress.budgetCents, homeSymbol),
-                progress = progress.progress,
-                isOverBudget = progress.isOverBudget,
+                budgetLabel = "of " + AmountInput.formatMoney(progress.limitCents, homeSymbol),
+                progress = progress.ratio.toFloat().coerceIn(0f, 1f),
+                isOverBudget = progress.exceeded,
             )
         }
 
@@ -530,6 +530,7 @@ fun ExpenseApp(
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { _ ->
         shellStack.close(ShellRoute.QuickLog)
         quickLogLinkedEventId = null
+        quickLogCurrencyCode = null
         quickLogRecordedAtMillis = null
         pendingDraftState = null
         quickLogPrefill = null
@@ -551,9 +552,9 @@ fun ExpenseApp(
     val splitEventOptions =
         remember(events) {
             events
-                .filter { it.status == EventStatus.ACTIVE }
-                .sortedByDescending { it.startEpochMillis }
-                .map { EventOptionUi(it.id.value, it.name, eventDatesLabel(it.startEpochMillis, it.endEpochMillis)) }
+                .filter { it.status == PlanStatus.ACTIVE && !it.archived && it.type == PlanType.GROUP }
+                .sortedByDescending { it.createdAtEpochMillis }
+                .map { EventOptionUi(it.id.value, it.name, eventDatesLabel(it.startDate, it.endDate)) }
         }
     val homePeopleNudge =
         peopleData?.let { data -> LoanNudge.of(data.ledger, nowMillis, endOfLocalDay(nowMillis))?.toHomeNudge(context) }
@@ -562,7 +563,7 @@ fun ExpenseApp(
             peopleData?.let { data ->
                 events.associate { event ->
                     event.id.value to
-                        data.ledger.eventBalances(event.id).map { b ->
+                        data.ledger.eventBalances(EventId(event.id.value)).map { b ->
                             val symbol = currencySymbol(b.currency.code)
                             val amount = AmountInput.formatMoney(b.net.amount.valueInCents, symbol)
                             val line =
@@ -853,25 +854,52 @@ fun ExpenseApp(
                                 Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
                                     when (tab) {
                                         HomeNavTab.Budget ->
-                                            features.eventBudget.EventsTab(
-                                                events = events,
+                                            features.plans.PlansTab(
+                                                plans = events,
                                                 onTabSelected = onTabSelected,
-                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                records = records,
-                                                spentByEvent = spentByEvent,
-                                                categoryNames = categoryNames,
-                                                initialSelectedEventId = homeSelectedEventId,
-                                                onAddTaggedExpense = { eventId ->
-                                                    quickLogLinkedEventId = eventId
+                                                onAddClick = {
+                                                    // The plan list's own + is not tied to a plan: return to the list.
+                                                    homeSelectedEventId = null
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
+                                                records = allRecords,
+                                                homeCurrency =
+                                                    com.arduia.expense.domain
+                                                        .CurrencyCode(homeCurrencyCode),
+                                                categoryNames = categoryNames,
+                                                initialSelectedPlanId = homeSelectedEventId,
+                                                onAddTaggedExpense = { eventId ->
+                                                    // REQ-PLN-1 E13: coming back lands on this plan's detail.
+                                                    homeSelectedEventId = eventId
+                                                    quickLogLinkedEventId = eventId
+                                                    quickLogCurrencyCode = planCurrencyOf(eventId)
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
+                                                onRecordItem = { request, title, costRaw ->
+                                                    pendingItemRecord = request
+                                                    homeSelectedEventId = request.planId
+                                                    quickLogLinkedEventId = request.planId
+                                                    quickLogCurrencyCode = planCurrencyOf(request.planId)
+                                                    quickLogPrefill =
+                                                        planEntryState(
+                                                            costRaw = costRaw,
+                                                            title = title,
+                                                            currencyCode = planCurrencyOf(request.planId),
+                                                            homeCurrencyCode = homeCurrencyCode,
+                                                            categoryId = defaultCategoryId,
+                                                            recordedAtEpochMillis = System.currentTimeMillis(),
+                                                        )
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
+                                                pendingItemRecord = pendingItemRecord,
+                                                onItemRecordLinked = { pendingItemRecord = null },
                                                 onExpenseClick = { recordId ->
                                                     homeSelectedRecordId = recordId
                                                     selectedTab = HomeNavTab.Journal
                                                 },
                                                 homeCurrencySymbol = homeSymbol,
                                                 isLoading = eventsLoading,
-                                                eventBalances = eventBalances,
+                                                planBalances = eventBalances,
                                                 onShareBalances = { eventId ->
                                                     val title =
                                                         events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
@@ -1027,12 +1055,15 @@ fun ExpenseApp(
                                 onDismiss = {
                                     shellStack.close(ShellRoute.QuickLog)
                                     quickLogLinkedEventId = null
+                                    quickLogCurrencyCode = null
                                     quickLogRecordedAtMillis = null
                                     quickLogPrefill = null
+                                    pendingItemRecord = null
                                     homeCapture.finishDueLog(saved = false)
                                 },
                                 onSaved = onExpenseSaved,
-                                currencyCode = homeCurrencyCode,
+                                currencyCode = quickLogCurrencyCode ?: homeCurrencyCode,
+                                homeCurrencyCode = homeCurrencyCode,
                                 defaultCategoryId = defaultCategoryId,
                                 initialLinkedEventId = quickLogLinkedEventId,
                                 initialRecordedAtEpochMillis = quickLogRecordedAtMillis,
@@ -1046,6 +1077,7 @@ fun ExpenseApp(
                         is ShellRoute.EditRecord ->
                             features.logging.EditExpenseFlow(
                                 recordId = route.recordId,
+                                amountAndNoteLocked = route.recordId in itemLinkedRecordIds,
                                 onDismiss = { shellStack.close(route) },
                                 onSaved = { shellStack.close(route) },
                                 homeCurrencySymbol = homeSymbol,
@@ -1490,9 +1522,21 @@ internal fun eventShareText(
 ): String = heading + "\n" + lines.joinToString("\n")
 
 private fun eventDatesLabel(
-    start: Long,
-    end: Long,
+    startIso: String?,
+    endIso: String?,
 ): String {
+    if (startIso == null || endIso == null) return ""
+    val zone = kotlinx.datetime.TimeZone.currentSystemDefault()
+    val start =
+        kotlinx.datetime.LocalDate
+            .parse(startIso)
+            .atStartOfDayIn(zone)
+            .toEpochMilliseconds()
+    val end =
+        kotlinx.datetime.LocalDate
+            .parse(endIso)
+            .atStartOfDayIn(zone)
+            .toEpochMilliseconds()
     val format = SimpleDateFormat("MMM d", Locale.getDefault())
     val from = format.format(start)
     val to = format.format(end)

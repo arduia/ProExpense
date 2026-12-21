@@ -88,4 +88,6 @@
     <string name="capture_scan_again">ထပ်စကင်ဖတ်ရန်</string>
     <string name="capture_type_amount">ငွေပမာဏ ရိုက်ထည့်ရန်</string>
     <string name="capture_save_failed">မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="include_in_expense_list">အသုံးစရိတ်စာရင်းတွင် ထည့်ရန်</string>
+    <string name="include_in_expense_list_body">ဤပွဲအတွက်သာ တွက်ချင်လျှင် ပိတ်ပါ။ မှတ်တမ်း၊ ပင်မ၊ အစီရင်ခံစာ နှင့် လစဉ်ဘတ်ဂျက်တွင် မပါပါ။</string>
 </resources>

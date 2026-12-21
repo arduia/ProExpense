@@ -25,7 +25,8 @@ before diagnosing any lint failure.
 3. **Design conformance (UI changes).** Run the canvas render-and-compare (default Step 3.1,
    `scripts/canvas-render/`) for every screen with a Blue Banking canvas counterpart; compare the
    recorded Roborazzi screenshots of every designed state against the approved screen images, side
-   by side; pixel-measure sibling sizes in repeated components and edge affordances on scrollable
+   by side — `python3 scripts/design-compare.py --check --base origin/refactor/v2-migration` exits 0
+   and its `--html` page (mockup ⇄ baseline per state) is reviewed row by row; pixel-measure sibling sizes in repeated components and edge affordances on scrollable
    rows; run the `compose-product-auditor` skill in **post-implementation mode** on the rendered
    screens. State the result explicitly (clean, or findings fixed and re-verified).
    - **Navigation matrix.** For every row of the technical design's navigation table prove, with a

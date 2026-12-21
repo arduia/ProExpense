@@ -45,7 +45,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [logging](logging/user-stories.md) | LOG-1…7 | 04 Add Expense | Quick Manual Logging |
 | [history](history/user-stories.md) | HIS-1…8 | 05 Journal · 06 Journal Detail | Record History / Financial Journal |
 | [currency](currency/user-stories.md) | CUR-1…4 | 02P Currency picker · 13 More → Currency · 04 Add Expense | Multi-Currency |
-| [eventbudget](eventbudget/user-stories.md) | EVT-1…5 | 07 Event Budget · 08 Event Detail | Event Budget |
+| [plan](plan/user-stories.md) | PLN-1…3 | 22 Plans hub · 23 Event · 24 Trip · 25 Group | Plans (Events, Trips, Group costs) |
 | [debt](debt/user-stories.md) | DEBT-1…4 | 09 Debt Tracker | Debt & Lending Tracker |
 | [sharedcost](sharedcost/user-stories.md) | SHC-1…6 | 10 Shared Costs | Shared Costs |
 | [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
@@ -67,7 +67,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | logging | LOG-1…7 | 6 | 1 |
 | history | HIS-1…8 | 7 | 1 |
 | currency | CUR-1…4 | 4 | — |
-| eventbudget | EVT-1…6 | 1 | 5 |
+| plan | PLN-1…3 | — | 3 |
 | debt | DEBT-1…4 | — | 4 |
 | sharedcost | SHC-1…6 | 6 | — |
 | people | PPL-1…4 | 4 | — |

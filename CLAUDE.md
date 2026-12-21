@@ -45,6 +45,9 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   (*Final design* table per screen); implementation builds exactly that and compares each rendered
   state with the approved mockup before push. A difference the code cannot produce is a flagged design
   deviation, never a quiet simplification (AGENTS.md Step 2.1; `pipeline` skill, stages 3, 5, 6).
+  The approved mockups are committed under `design-system-spec/screenshots/screens/`, each spec state
+  names its Roborazzi test in an `Implementation` column, and `python3 scripts/design-compare.py --check`
+  plus its `--html` side-by-side page are run and reviewed before push.
 - **Approval keyword** — at every gate (stages 1, 3 and the final manual audit) the agent waits until
   the requester's own message says `approve`/`approved`; nothing else counts. The final approval lets
   the agent clean up and open the PR with the review report in the same run (AGENTS.md).

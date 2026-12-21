@@ -285,6 +285,22 @@ component for convenience. Render each state and compare it side by side with th
 before push; a visible difference is fixed. Only a difference the code cannot produce is allowed, and
 then it is listed as a design deviation with a rendered comparison, never silently accepted.
 
+**Keep the design checkable (mandatory).** A comparison is only possible when the approved images are
+in the repository, so the design cannot drift out of sight:
+
+- **Commit the approved mockups** under `design-system-spec/screenshots/screens/` (light and dark per
+  state) in the same branch as the spec that references them. A spec never points at an image that is
+  not committed.
+- **Map every state to its build.** The spec's `## States` table has an `Implementation` column naming
+  the Roborazzi test that renders that state (`` `ClassScreenshotTest.method` ``), or `— <reason>` when
+  no baseline can show it (then the reason says how the state is proven instead).
+- **Check and compare before push:** `python3 scripts/design-compare.py --check --base origin/refactor/v2-migration`
+  exits 0 (a missing mockup, a named baseline that does not exist, a reasonless `—`, or a changed spec
+  without the column fails it), then `python3 scripts/design-compare.py --html build/design-compare`
+  writes the side-by-side page — every mapped state is reviewed on it row by row (component form,
+  icon, shape, text, order) and each difference is fixed or listed as a design deviation. CI runs
+  `--check` in the `review-tooling` job.
+
 **Push is blocked** for spec-driven UI until the skill’s per-screen checklist is satisfied
 (previews, Roborazzi baselines, `verifyAll`, tokenized styling — see skill body) **and** Step 3.1's
 canvas render-and-compare has been run and passed.
@@ -491,6 +507,10 @@ resolving a lint failure, add a row there if the rule/situation isn't already co
 2. If visuals changed intentionally, run `./gradlew :app:recordRoborazziDevDebug` and commit
    updated baselines under `app/src/test/screenshots/` in the same branch
 3. Every touched content-composable file has `@Preview` (see Compose UI standards)
+3a. **Design match (any screen with a spec in `design-system-spec/screens/`):** the spec's mockups are
+   committed and each state maps to its baseline — `python3 scripts/design-compare.py --check --base origin/refactor/v2-migration`
+   exits 0 — and the `--html` side-by-side page was reviewed state by state against the new
+   baselines (Step 2.1, "Keep the design checkable"). Report it in the close-out's UI audit line.
 4. **Product/UI-UX audit pass (mandatory whenever the change has UI/UX impact):** once Roborazzi
    is green, **invoke the `Skill` tool for `compose-product-auditor`** (post-implementation mode)
    against the actual rendered screenshots (or a device/emulator view when Roborazzi can't cover
@@ -1369,6 +1389,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
+| `scripts/design-compare.py` | Step 2.1 / Step 6 item 3a — checks that every design image a spec in `design-system-spec/screens/` references is committed and that each state's `Implementation` cell names an existing Roborazzi baseline (`--check`, `--base REF` requires the column on changed specs); `--html DIR` writes the mockup ⇄ baseline side-by-side page; tests in `scripts/tests/`, CI job `review-tooling` |
 | `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, kept through every gate and deleted at cleanup after the final approval — or once the last PR of the intended changes is merged) from the run's audit documents and design images into `build/pipeline-reviews/`; with `--kind brainstorm` it builds the `/brainstorm` review page (`Brainstorm review — Pro Expense · <branch> — <BRN-ID> <topic>`, retitled `Brainstorm — …` with `--final` after the final approval and kept) into `build/brainstorm-reviews/`; tests in `scripts/tests/` |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
 | `app/build.gradle.kts` | App module build config |

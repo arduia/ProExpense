@@ -6,9 +6,9 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DebtId
-import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.shared.CurrencyCatalog
@@ -27,6 +27,8 @@ data class SaveExpenseInput(
     /** Manual "1 [currencyCode] = ? [homeCurrencyCode]" rate; ignored when currencies match. */
     val exchangeRateRaw: String = "1",
     val type: RecordType = RecordType.EXPENSE,
+    /** Event links only: false saves an event-only expense (REQ-PLN-1 E12). */
+    val includeInExpenseList: Boolean = true,
 )
 
 sealed class SaveExpenseOutcome {
@@ -45,7 +47,7 @@ sealed class SaveExpenseOutcome {
 
 private fun SaveExpenseInput.toLink(): RecordLink =
     when (linkTagKind) {
-        TagOptionKind.EVENT -> RecordLink.ToEvent(EventId(linkTagId.orEmpty()))
+        TagOptionKind.EVENT -> RecordLink.ToPlan(PlanId(linkTagId.orEmpty()), personal = includeInExpenseList)
         TagOptionKind.DEBT -> RecordLink.ToDebt(DebtId(linkTagId.orEmpty()))
         null -> RecordLink.None
     }

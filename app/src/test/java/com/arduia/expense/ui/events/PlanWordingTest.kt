@@ -1,0 +1,56 @@
+package com.arduia.expense.ui.events
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// Plan core wording: group costs never talk about deleting a friend, and every plan string exists in th and my.
+class PlanWordingTest {
+    private val root =
+        generateSequence(File("").absoluteFile) { it.parentFile }
+            .first { File(it, "settings.gradle.kts").exists() }
+
+    private fun values(locale: String): Map<String, String> {
+        val file = File(root, "feature/plan/src/androidMain/res/values$locale/strings.xml")
+        return Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
+            .findAll(file.readText())
+            .associate { it.groupValues[1] to it.groupValues[2] }
+    }
+
+    @Test
+    fun groupStringsNeverDeleteOrRemoveAFriend() {
+        val banned =
+            mapOf(
+                "" to Regex("(delete|remove|drop)\\s+(a\\s+|the\\s+)?friend", RegexOption.IGNORE_CASE),
+                "-th" to Regex("ลบเพื่อน"),
+                "-my" to Regex("သူငယ်ချင်း\\s*ဖျက်"),
+            )
+        banned.forEach { (locale, pattern) ->
+            val groupStrings = values(locale).filterKeys { it.startsWith("group_") }
+            val offenders = groupStrings.filterValues { pattern.containsMatchIn(it) }
+            assertTrue("values$locale: $offenders", offenders.isEmpty())
+        }
+    }
+
+    @Test
+    fun everyPlanStringExistsInThaiAndBurmese() {
+        val prefixes = Regex("^(group_|trip_|plan_|plans_)")
+        val english = values("").keys.filter { prefixes.containsMatchIn(it) }.toSet()
+        listOf("-th", "-my").forEach { locale ->
+            val missing = english - values(locale).keys
+            assertTrue("values$locale is missing: $missing", missing.isEmpty())
+        }
+    }
+
+    @Test
+    fun groupSetupAsksForANewFriendNotANewName() {
+        val english = values("")
+        assertTrue(english["group_new_friend"] == "New friend")
+        val offenders =
+            english.filter { (key, text) ->
+                key.startsWith("group_") &&
+                    Regex("new name", RegexOption.IGNORE_CASE).containsMatchIn(text)
+            }
+        assertTrue("$offenders", offenders.isEmpty())
+    }
+}

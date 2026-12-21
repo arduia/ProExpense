@@ -1,6 +1,6 @@
 # REQ-PRD-1 — Product direction: private, fast capture and money with people
 
-> **Service:** product-wide (PRD), across `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:eventbudget`, `feature:reports`, `feature:notifications`, `feature:importexport`, `feature:sync` and `app` · **Screens:** Home (03), Add expense (04), Journal detail (06), Event detail (08), Debt (09), Shared costs (10), More (13), new People and Person detail, new home-screen widget · **Priority:** 🔴 Must
+> **Service:** product-wide (PRD), across `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:plan`, `feature:reports`, `feature:notifications`, `feature:importexport`, `feature:sync` and `app` · **Screens:** Home (03), Add expense (04), Journal detail (06), Plan detail (23), Debt (09), Shared costs (10), More (13), new People and Person detail, new home-screen widget · **Priority:** 🔴 Must
 > **Status:** ✅ Approved  *(→ ✅ Implemented)* · approval: BRN-PRD-1 final approval (requester, 2026-12-12: "approved. /pipeline let's start build on a new branch created from \"v2-migration\" branch.")
 
 ## Problem statement
@@ -188,8 +188,8 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 ## Impact
 
 - **Screens:** Home, Add expense, Journal detail, Event detail, Debt, Shared costs, More; new People, Person detail, widget.
-- **Modules:** `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:eventbudget`, `feature:notifications`, `feature:importexport`, `feature:sync`, `core:domain`, `core:storage`, `app`.
-- **Other requirements:** REQ-LOG-1, REQ-SHC-1, REQ-DEBT-1, REQ-EVT-1, REQ-HOME-2, REQ-MORE-1, REQ-NOTIF-1, REQ-IE-1; US-SYNC-1…7; the PRD and the philosophy.
+- **Modules:** `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:plan`, `feature:notifications`, `feature:importexport`, `feature:sync`, `core:domain`, `core:storage`, `app`.
+- **Other requirements:** REQ-LOG-1, REQ-SHC-1, REQ-DEBT-1, REQ-PLN-1…3, REQ-HOME-2, REQ-MORE-1, REQ-NOTIF-1, REQ-IE-1; US-SYNC-1…7; the PRD and the philosophy.
 - **Design:** needed — this package is the approved design sample; pipeline stage 2 refines it in the Blue Banking canvas.
 - **Technical design:** needed — data-model changes and migrations (R12, R23), four new dependencies (widget, scheduler, on-device text recognition, on-device speech), the model source and download with checksum check (R25–R28), and the person-balance function in `core:domain`.
 
