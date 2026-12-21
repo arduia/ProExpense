@@ -21,6 +21,7 @@ import com.arduia.expense.storage.db.Finance_record as FinanceRecordRow
  */
 internal object RecordLinkTag {
     const val PLAN = "PLAN"
+    const val PLAN_ONLY = "PLAN_ONLY"
     const val DEBT = "DEBT"
     const val SHARED_COST = "SHARED_COST"
 }
@@ -55,6 +56,7 @@ internal fun toRecordLink(
     when (tagType) {
         null -> RecordLink.None
         RecordLinkTag.PLAN -> RecordLink.ToPlan(PlanId(requireTagId(tagId, tagType)))
+        RecordLinkTag.PLAN_ONLY -> RecordLink.ToPlan(PlanId(requireTagId(tagId, tagType)), personal = false)
         RecordLinkTag.DEBT -> RecordLink.ToDebt(DebtId(requireTagId(tagId, tagType)))
         RecordLinkTag.SHARED_COST -> RecordLink.ToSharedCost(SharedCostId(requireTagId(tagId, tagType)))
         else -> error("Unknown tag_type: $tagType")
@@ -63,7 +65,7 @@ internal fun toRecordLink(
 internal fun RecordLink.tagType(): String? =
     when (this) {
         RecordLink.None -> null
-        is RecordLink.ToPlan -> RecordLinkTag.PLAN
+        is RecordLink.ToPlan -> if (personal) RecordLinkTag.PLAN else RecordLinkTag.PLAN_ONLY
         is RecordLink.ToDebt -> RecordLinkTag.DEBT
         is RecordLink.ToSharedCost -> RecordLinkTag.SHARED_COST
     }

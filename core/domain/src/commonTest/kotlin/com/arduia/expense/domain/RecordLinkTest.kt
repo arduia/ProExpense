@@ -29,4 +29,11 @@ class RecordLinkTest {
 
         assertEquals("plan:p1", describe(RecordLink.ToPlan(PlanId("p1"))))
     }
+
+    // REQ-PLN-1 E12: existing event links keep their canonical form (integrity hashes stay valid).
+    @Test
+    fun `event-only links have their own canonical form and are not personal`() {
+        assertEquals("PLAN:p1", RecordLink.ToPlan(PlanId("p1")).canonical())
+        assertEquals("PLAN_ONLY:p1", RecordLink.ToPlan(PlanId("p1"), personal = false).canonical())
+    }
 }

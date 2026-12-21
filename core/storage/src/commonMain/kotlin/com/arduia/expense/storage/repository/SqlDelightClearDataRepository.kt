@@ -27,6 +27,7 @@ class SqlDelightClearDataRepository(
             catchingResult {
                 database.clearPlanTables()
                 database.financeRecordQueries.clearTagsByType(RecordLinkTag.PLAN)
+                database.financeRecordQueries.clearTagsByType(RecordLinkTag.PLAN_ONLY)
                 Unit
             }
         }

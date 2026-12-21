@@ -218,4 +218,6 @@
     <string name="plan_item_already_bought">ซื้อแล้ว</string>
     <string name="plan_item_already_bought_body">ไม่จำเป็นต้องผูกรายการไว้เพื่อบันทึกรายจ่าย</string>
     <string name="plan_item_title_count">%1$d/%2$d</string>
+    <string name="trip_plan_category_add">วางแผนตามหมวด</string>
+    <string name="trip_plan_category_remove_cd">นำ %1$s ออก</string>
 </resources>

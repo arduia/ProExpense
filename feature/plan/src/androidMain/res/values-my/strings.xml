@@ -218,4 +218,6 @@
     <string name="plan_item_already_bought">ဝယ်ပြီးသား</string>
     <string name="plan_item_already_bought_body">ကုန်ကျစရိတ် မှတ်တမ်းတင်ရန် ပစ္စည်းနှင့် ချိတ်ဆက်ရန် မလိုပါ</string>
     <string name="plan_item_title_count">%1$d/%2$d</string>
+    <string name="trip_plan_category_add">အမျိုးအစားအလိုက် စီစဉ်ရန်</string>
+    <string name="trip_plan_category_remove_cd">%1$s ကို ဖယ်ရန်</string>
 </resources>

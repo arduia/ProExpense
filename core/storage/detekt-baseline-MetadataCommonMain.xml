@@ -548,7 +548,7 @@
     <ID>MaxLineLength:PlanCsv.kt$PlanCsv$fun parsePeople(content: String): Parsed&lt;PlanPerson&gt;</ID>
     <ID>MaxLineLength:PlanCsv.kt$PlanCsv$parse(content, 6) { f -&gt; FundEntry(f[0], PlanId(f[1]), f[2], f[3].toLong(), f[4].ifEmpty { null }, f[5].toLongOrNull() ?: 0L) }</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""INSERT OR REPLACE INTO plan_fund_entry(id, plan_id, person_key, cents, settlement_id, created_at) VALUES (?, ?, ?, ?, ?, ?)"""</ID>
-    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type = 'PLAN' AND tag_id ${ if (tag_id == null) "IS" else "=" } ?"""</ID>
+    <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type IN ('PLAN', 'PLAN_ONLY') AND tag_id ${ if (tag_id == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan SET name = ?, name_key = ?, plan_type = ?, start_date = ?, end_date = ?, currency_code = ?, limit_cents = ?, trip_currency_code = ?, status = ?, is_archived = ?, closed_at = ? WHERE id = ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:PlanQueries.kt$PlanQueries$"SELECT plan.id, plan.name, plan.name_key, plan.plan_type, plan.start_date, plan.end_date, plan.currency_code, plan.limit_cents, plan.trip_currency_code, plan.status, plan.is_archived, plan.created_at, plan.closed_at, plan.updated_at FROM plan ORDER BY created_at DESC, id"</ID>

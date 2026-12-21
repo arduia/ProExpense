@@ -286,6 +286,22 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 ---
 
+### Scenario 19: C19 — Log $120 "Gift" tagged to Wedding with Include in expense list off
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E12) is in place
+
+**When**
+
+* The user logs $120 "Gift", tags it to Wedding and turns Include in expense list off
+
+**Then**
+
+* Wedding Spent rises by $120 and the expense is in its linked expenses; it is not in Journal, Home totals, Reports or the monthly budget; export and import keep it event-only; deleting Wedding makes it normal spending
+
+---
+
 ## Functional Requirements
 
 * [x] **E1** — A new event starts with **no items**. There are no templates and no default must-have or nice-to-have lists: the user adds each item under its priority with **+ Add an item** (requester, 2026-12: "remove defaults - must-have and nice to have items").
@@ -299,6 +315,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E9** — A **closed** event shows "Closed · ended {date}", the final result ("$N over" or "$N under"), the average per day (with dates only), the biggest expense, the number of expenses and the items read-only, with **Reopen plan** (PC7).
 * [x] **E10** — **Delete item** asks nothing when the item has no recorded expense; otherwise it confirms "Delete item? The recorded expense stays in this plan." The expense stays linked to the event and Spent does not change.
 * [x] **E11** — Items, their priority, tick, position and expense link are part of export, import and sync (PC11).
+* [x] **E12** — **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending.
 
 ---
 

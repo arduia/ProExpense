@@ -5,6 +5,7 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.feature.notifications.BudgetFact
 import com.arduia.expense.feature.notifications.LoanFact
 import com.arduia.expense.feature.notifications.ReminderFacts
@@ -42,7 +43,8 @@ internal object ReminderFactsBuilder {
         val spent =
             records
                 .filter {
-                    it.type == RecordType.EXPENSE &&
+                    it.countsAsPersonal() &&
+                        it.type == RecordType.EXPENSE &&
                         it.recordedAtEpochMillis >= monthStart.timeInMillis &&
                         it.recordedAtEpochMillis < monthEnd.timeInMillis
                 }.sumOf { it.homeCurrencyMoney.amount.valueInCents }

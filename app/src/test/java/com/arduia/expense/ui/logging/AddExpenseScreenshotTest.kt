@@ -177,6 +177,25 @@ class AddExpenseScreenshotTest {
         }
     }
 
+    // REQ-PLN-1 E12 / C19 — an event expense left out of the expense list.
+    @Test
+    fun add_details_event_only() {
+        capture {
+            AddExpenseDetailsScreen(
+                state = previewExpenseDetails.copy(includeInExpenseList = false),
+                onBackToAmount = {},
+                onCategorySelected = {},
+                onNoteChange = {},
+                onDateClick = {},
+                onOpenTagSheet = {},
+                onCloseTagSheet = {},
+                onTagSelected = {},
+                onClearTag = {},
+                onSave = {},
+            )
+        }
+    }
+
     @Test
     fun add_details_dark() {
         capture(darkTheme = true) {

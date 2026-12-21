@@ -268,6 +268,7 @@ fun QuickLogFlow(
                                     linkedTagId = option.id,
                                     linkedTagKind = option.kind,
                                     linkedTagLabel = option.title,
+                                    includeInExpenseList = true,
                                 )
                         },
                         onClearTag = {
@@ -276,8 +277,10 @@ fun QuickLogFlow(
                                     linkedTagId = null,
                                     linkedTagKind = null,
                                     linkedTagLabel = null,
+                                    includeInExpenseList = true,
                                 )
                         },
+                        onIncludeInListChange = { state = state.copy(includeInExpenseList = it) },
                         onSave = {
                             ExpenseDraftPrefs.clear(context)
                             onSaved(state)

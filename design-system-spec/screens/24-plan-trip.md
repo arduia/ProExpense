@@ -15,6 +15,7 @@
 | Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | `EventBudgetScreenshotTest.trip_detail_no_budget` |
 | Detail · a rate is missing | — no mockup | — no mockup | — no baseline yet: the "No rate" note is covered by unit tests only |
 | Budget this trip (sheet) | ![](../screenshots/screens/plan-trip-budget-sheet-light.png) | ![](../screenshots/screens/plan-trip-budget-sheet-dark.png) | `EventBudgetScreenshotTest.trip_budget_sheet` |
+| Budget this trip (sheet) · a planned category | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_budget_sheet_planned` |
 | Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | `EventBudgetScreenshotTest.event_detail` `EventBudgetScreenshotTest.event_detail_dark` |
 | Detail · budget, over pace | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_detail_over_pace` `EventBudgetScreenshotTest.trip_detail_over_pace_dark` |
 | Detail · closed | — no mockup | — no mockup | — no baseline yet: a closed trip uses the event closed layout (edge_event_closed) |
@@ -23,7 +24,7 @@
 
 - Create (T1): Name focused, optional Dates (Weekend, 1 week, custom with "N days"), **Add a budget** off by default; a trip without a limit is complete.
 - No budget (T4): "N days · $X spent", average per trip day, **By day** (today marked), **Before / After the trip** groups, **By category**; no ring, no status; **Budget this trip** offers the budget.
-- Budget sheet (T5): limit, trip currency, planned amounts by category, "≈ $X a day for N days", "Planned amounts are $N over the limit" note.
+- Budget sheet (T5): limit, trip currency, "≈ $X a day for N days", planned amounts by category, "Planned amounts are $N over the limit" note. Categories are not listed at first (requester, 2026-12): only categories with a planned amount show, **+ Plan a category** opens chips of the others to add one at a time, and each planned row has a remove button. **Save budget** and **Remove budget** stay pinned at the bottom while the rest scrolls. The approved mockup still lists every category; it predates this change.
 - With a budget (T6, T7, T8): ring, Left, "You can spend $X a day for N days", daily budget and pace, **On pace** / **Over pace by $N a day**, daily bars (over-budget days in the danger colour, today outlined, text summary), planned vs spent per category; more than 14 days → bars scroll sideways with an edge fade.
 - Missing rate (PC2): the expense is listed with its original amount and a **NO RATE** pill and left out of Spent; a notice row **Set rate** opens the rate screen.
 - Closed (T10): result against the limit, average per day, biggest expense, **Reopen plan**.

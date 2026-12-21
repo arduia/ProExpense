@@ -69,6 +69,7 @@ WHERE (
     OR (:kind = 'SPLIT' AND tag_type = 'SHARED_COST')
     OR (:kind = 'DEBT' AND tag_type = 'DEBT' AND tag_id = id)
   )
+  AND tag_type IS NOT 'PLAN_ONLY'
   AND (:fromMillis IS NULL OR recorded_at >= :fromMillis)
   AND (:toMillis IS NULL OR recorded_at <= :toMillis)
   AND (:query IS NULL OR note LIKE '%' || :query || '%')

@@ -175,7 +175,7 @@ deleteAllPlans:
 DELETE FROM plan;
 
 unlinkRecordsOfPlan:
-UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type = 'PLAN' AND tag_id = ?;
+UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type IN ('PLAN', 'PLAN_ONLY') AND tag_id = ?;
 
 insertPlanItem:
 INSERT OR REPLACE INTO plan_item(id, plan_id, title, priority, expected_cents, bought, linked_record_id, position)

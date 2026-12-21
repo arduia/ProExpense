@@ -24,6 +24,7 @@ import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.plan.ui.preview.previewTripDetailNoBudget
 import com.arduia.expense.feature.plan.ui.preview.previewTripDetailOverPace
+import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -297,6 +298,27 @@ class EventBudgetScreenshotTest {
                     onBudgetChange = {},
                     onSave = {},
                     onRemove = {},
+                )
+            }
+        }
+
+    // REQ-PLN-2 T5 / C17 — only planned categories listed, others added one by one; actions pinned.
+    @Test
+    fun trip_budget_sheet_planned() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                TripBudgetSheetContent(
+                    budgetRaw = "2000",
+                    preview = "≈ $133 a day for 15 days",
+                    hasBudget = true,
+                    onBudgetChange = {},
+                    onSave = {},
+                    onRemove = {},
+                    categories =
+                        listOf(
+                            CategoryPlanFieldUi("food", "Food", "300"),
+                            CategoryPlanFieldUi("fun", "Fun", ""),
+                        ),
                 )
             }
         }

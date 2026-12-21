@@ -34,6 +34,8 @@ data class ExpenseEntryState(
     val exchangeRateRaw: String = "1",
     val showCurrencySheet: Boolean = false,
     val type: RecordType = RecordType.EXPENSE,
+    /** Event-tagged only (REQ-PLN-1 E12): off keeps the expense out of every personal list and total. */
+    val includeInExpenseList: Boolean = true,
 )
 
 /** True when the entry's currency differs from the account's home currency (US-LOG multi-currency). */

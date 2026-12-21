@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,13 +17,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.Amount
+import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.homeCurrencyCents
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
@@ -48,12 +52,15 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTopBar
+import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import com.arduia.expense.ui.design.TagPickerContent
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.customExpenseCategories
 import com.arduia.expense.ui.design.defaultExpenseCategories
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -72,6 +79,7 @@ fun AddExpenseDetailsScreen(
     modifier: Modifier = Modifier,
     onExchangeRateChange: (String) -> Unit = {},
     onAddCategory: () -> Unit = {},
+    onIncludeInListChange: (Boolean) -> Unit = {},
     tagEvents: List<TagLinkOption> = previewTagEvents,
     tagDebts: List<TagLinkOption> = previewTagDebts,
     showTagField: Boolean = true,
@@ -169,6 +177,9 @@ fun AddExpenseDetailsScreen(
                     onClick = onOpenTagSheet,
                     onClear = onClearTag,
                 )
+                if (state.linkedTagKind == TagLinkKind.Event && state.type == RecordType.EXPENSE) {
+                    IncludeInListRow(checked = state.includeInExpenseList, onCheckedChange = onIncludeInListChange)
+                }
             }
 
             ProButton(
@@ -201,6 +212,42 @@ fun AddExpenseDetailsScreen(
         )
     }
 }
+
+/** REQ-PLN-1 E12: off makes the expense event-only — it still counts toward the event's Spent. */
+@Composable
+private fun IncludeInListRow(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag(INCLUDE_IN_LIST_TAG)
+                .proSwitchRow(checked = checked, onCheckedChange = onCheckedChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.include_in_expense_list),
+                style = typography.body,
+                color = colors.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.include_in_expense_list_body),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+        }
+        ProSwitch(checked = checked)
+    }
+}
+
+const val INCLUDE_IN_LIST_TAG = "includeInExpenseList"
 
 @Composable
 private fun ExchangeRateField(
@@ -428,6 +475,30 @@ private fun AddIncomeDetailsPreview() {
             onClearTag = {},
             onSave = {},
             defaultCategories = listOf("income" to "Income", "salary" to "Salary", "gift" to "Gift"),
+        )
+    }
+}
+
+@Preview(
+    name = "Add expense — event expense left out of the list",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun AddExpenseDetailsEventOnlyPreview() {
+    ProExpenseTheme {
+        AddExpenseDetailsScreen(
+            state = previewExpenseDetails.copy(includeInExpenseList = false),
+            onBackToAmount = {},
+            onCategorySelected = {},
+            onNoteChange = {},
+            onDateClick = {},
+            onOpenTagSheet = {},
+            onCloseTagSheet = {},
+            onTagSelected = {},
+            onClearTag = {},
+            onSave = {},
         )
     }
 }

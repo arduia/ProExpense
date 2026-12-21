@@ -36,6 +36,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | E9 | A **closed** event shows "Closed · ended {date}", the final result ("$N over" or "$N under"), the average per day (with dates only), the biggest expense, the number of expenses and the items read-only, with **Reopen plan** (PC7). |
 | E10 | **Delete item** asks nothing when the item has no recorded expense; otherwise it confirms "Delete item? The recorded expense stays in this plan." The expense stays linked to the event and Spent does not change. |
 | E11 | Items, their priority, tick, position and expense link are part of export, import and sync (PC11). |
+| E12 | **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending. |
 
 ### Cases
 | ID | Condition | Expected outcome | Checks |
@@ -58,6 +59,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | C16 | Close, then Reopen | No add, no edits while closed; Active again with data intact | PC7, E9 |
 | C17 | No items, no dates | Ring and Latest expenses; both item sections show "Add an item"; "No dates" | E7 |
 | C18 | Must-have Venue, Catering, Cake; long-press Venue and drag it below Cake | Order is Catering, Cake, Venue and stays so; Nice-to-have keeps its order; TalkBack offers Move up / Move down on the row; a closed plan cannot be sorted | E7, PC14 |
+| C19 | Log $120 "Gift" tagged to Wedding with Include in expense list off | Wedding Spent rises by $120 and the expense is in its linked expenses; it is not in Journal, Home totals, Reports or the monthly budget; export and import keep it event-only; deleting Wedding makes it normal spending | E12 |
 
 ### Wording
 | Key meaning | English | Notes for th / my |
@@ -76,7 +78,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 - PC14 accessibility; item lists up to 50 stay smooth while scrolling (lazy list).
 
 ### Required verification
-- Unit tests in `commonMain` for E1, E3–E6, E10, PC1–PC4 and cases C1–C17.
+- Unit tests in `commonMain` for E1, E3–E6, E10, E12, PC1–PC4 and cases C1–C17, C19.
 - Roborazzi per designed state in light and dark; `compose-product-auditor` pass.
 - State matrix: filter change, tick bought, record from item, add / delete / reorder item, close / reopen — every transition recorded with its intermediate states; no empty or "all bought" state before data settles.
 - Export / import / sync round trip with items; iOS klib compile; wording test; `verifyAll`.

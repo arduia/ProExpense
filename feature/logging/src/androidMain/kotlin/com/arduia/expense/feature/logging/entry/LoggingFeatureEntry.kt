@@ -319,6 +319,7 @@ private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
         homeCurrencyCode = homeCurrencyCode,
         exchangeRateRaw = exchangeRateRaw,
         type = type,
+        includeInExpenseList = includeInExpenseList,
     )
 
 object LoggingFeatureUi : LoggingFeatureEntry by LoggingFeatureEntryImpl()
@@ -346,6 +347,7 @@ private fun FinanceRecord.toEntryState(
         linkedTagId = tagId,
         linkedTagKind = tagKind,
         linkedTagLabel = tagLabel,
+        includeInExpenseList = (link as? RecordLink.ToPlan)?.personal != false,
     )
 }
 

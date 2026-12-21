@@ -13,6 +13,7 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.kind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
@@ -34,7 +35,8 @@ class DefaultHistoryRepository(
             is Result.Success -> {
                 val filtered =
                     result.data.filter { record ->
-                        matchesKindOrCategory(record, filter) &&
+                        record.countsAsPersonal() &&
+                            matchesKindOrCategory(record, filter) &&
                             (filter.currency == null || record.money.currency == filter.currency) &&
                             (filter.fromEpochMillis == null || record.recordedAtEpochMillis >= filter.fromEpochMillis) &&
                             (filter.toEpochMillis == null || record.recordedAtEpochMillis <= filter.toEpochMillis) &&
@@ -54,7 +56,8 @@ class DefaultHistoryRepository(
                 val (startMillis, endMillis) = periodBounds(period, anchorEpochMillis)
                 val inPeriod =
                     result.data.filter { record ->
-                        record.type == RecordType.EXPENSE &&
+                        record.countsAsPersonal() &&
+                            record.type == RecordType.EXPENSE &&
                             record.recordedAtEpochMillis >= startMillis &&
                             record.recordedAtEpochMillis < endMillis
                     }

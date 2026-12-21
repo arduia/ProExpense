@@ -3,8 +3,13 @@ package com.arduia.expense.domain
 sealed interface RecordLink {
     data object None : RecordLink
 
+    /**
+     * [personal] = false: an event-only expense — it counts toward the event's Spent but stays out of
+     * Journal, Home, Reports and the monthly budget (REQ-PLN-1 E12).
+     */
     data class ToPlan(
         val planId: PlanId,
+        val personal: Boolean = true,
     ) : RecordLink
 
     data class ToDebt(
@@ -20,7 +25,7 @@ sealed interface RecordLink {
 fun RecordLink.canonical(): String =
     when (this) {
         RecordLink.None -> "none"
-        is RecordLink.ToPlan -> "PLAN:${planId.value}"
+        is RecordLink.ToPlan -> if (personal) "PLAN:${planId.value}" else "PLAN_ONLY:${planId.value}"
         is RecordLink.ToDebt -> "DEBT:${debtId.value}"
         is RecordLink.ToSharedCost -> "SHARED_COST:${sharedCostId.value}"
     }
@@ -37,3 +42,6 @@ fun RecordLink.tagLabel(
         is RecordLink.ToDebt -> debtNames[debtId.value]
         is RecordLink.ToSharedCost -> sharedCostNames[sharedCostId.value]
     }
+
+/** Whether the record belongs to personal spending: lists, totals, Reports and the budget. */
+fun FinanceRecord.countsAsPersonal(): Boolean = (link as? RecordLink.ToPlan)?.personal != false

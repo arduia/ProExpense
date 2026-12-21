@@ -48,6 +48,7 @@ import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SHOW_SPLIT_AND_DEBT_ROWS
 import com.arduia.expense.domain.SPLIT_ROW_SUBTITLE_TYPE
+import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.debtRowSubtitleType
 import com.arduia.expense.domain.debtRowTitle
 import com.arduia.expense.domain.isVisibleInHomeRecents
@@ -262,7 +263,9 @@ fun ExpenseApp(
     // illustration doesn't flash on cold start before real data has had a chance to load.
     val recordsOrNull by financeRecordRepository.observeAll().collectAsState(initial = null)
     val recordsLoading = recordsOrNull == null
-    val records = recordsOrNull.orEmpty()
+    val allRecords = recordsOrNull.orEmpty()
+    // Event-only expenses (REQ-PLN-1 E12) stay out of every personal list and total; Plans still sees them.
+    val records = remember(allRecords) { allRecords.filter { it.countsAsPersonal() } }
     // Collected once here (not re-subscribed every time Add Expense opens) so the category
     // chips are already resolved by the time the user taps Add — collectAsState(emptyList())
     // in the logging flow itself re-queried on every visit and flashed empty chips each time.
@@ -303,7 +306,7 @@ fun ExpenseApp(
     // Summed from the already-observed records Flow (not a one-shot EventRepository.getSpent
     // call) so the Budget tab and Event Detail summary react immediately to any add/edit/delete
     // of a linked expense, not just to the event itself changing.
-    val planSummaries = remember(events, records) { summarize(events, records) }
+    val planSummaries = remember(events, allRecords) { summarize(events, allRecords) }
 
     val homeSymbol = currencySymbol(homeCurrencyCode)
 
@@ -854,7 +857,7 @@ fun ExpenseApp(
                                                 plans = events,
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
-                                                records = records,
+                                                records = allRecords,
                                                 homeCurrency =
                                                     com.arduia.expense.domain
                                                         .CurrencyCode(homeCurrencyCode),

@@ -121,6 +121,7 @@ class FinanceRecordMapperTest {
             listOf(
                 RecordLink.None,
                 RecordLink.ToPlan(PlanId("plan-1")),
+                RecordLink.ToPlan(PlanId("plan-1"), personal = false),
                 RecordLink.ToDebt(DebtId("debt-1")),
                 RecordLink.ToSharedCost(SharedCostId("sc-1")),
             )

@@ -432,4 +432,21 @@ class SqlDelightFinanceRecordRepositoryTest {
             assertEquals(1L, signal.count)
             assertTrue(signal.lastUpdatedAtEpochMillis > 0)
         }
+
+    // REQ-PLN-1 E12: Journal pages leave event-only expenses out; the record itself is kept.
+    @Test
+    fun getRecordsPage_leavesEventOnlyExpensesOut() =
+        runTest {
+            val repo = repository()
+            repo.upsert(record("mine", recordedAtEpochMillis = 2_000))
+            repo.upsert(record("trip", RecordLink.ToPlan(PlanId("bali"), personal = false), recordedAtEpochMillis = 3_000))
+
+            val page = repo.getRecordsPage(limit = 10)
+
+            assertTrue(page is Result.Success)
+            assertEquals(listOf("mine"), page.data.map { it.id.value })
+            val kept = repo.getById(RecordId("trip"))
+            assertTrue(kept is Result.Success)
+            assertEquals(RecordLink.ToPlan(PlanId("bali"), personal = false), kept.data?.link)
+        }
 }
