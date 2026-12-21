@@ -20,7 +20,7 @@ plan's type after creation, debt simplification across three or more people, liv
 | PC7, PC10 | Lifecycle use cases: close, reopen, archive, unarchive, delete (unlink records and shared costs in one transaction). Closed is read-only with no grace period | `feature:plan`, `core:storage` |
 | PC8, PC12 | `PlanRepository.observeActive` read by the quick log through `core:data` (no feature-to-feature dependency); link kind `PLAN:<id>`; Home header takes the highest ratio | `core:data`, `feature:logging`, `app` |
 | PC11 | New tables in export, import, sync and clear-data; unknown fields ignored on read | `core:storage` |
-| E1–E11 | `PlanItem`; templates are constant data; planned totals per priority; `plan_item.linked_record_id`; deleting a record clears the link and keeps `bought` | `feature:plan` events package |
+| E1–E11 | `PlanItem`; no templates (a new event starts with no items); planned totals per priority; `plan_item.linked_record_id`; deleting a record clears the link and keeps `bought` | `feature:plan` events package |
 | T1–T11 | `trip_currency_code`; trip days, day grouping (before / during / after) on stored local dates; daily budget; can-spend per day; pace; planned vs spent per category | `feature:plan` trips package |
 | G1–G13 | `plan_person` keyed by `person_key`; fund entries; shared costs with `plan_id` and `paid_from_fund`; **You↔friend settle and fund money reuse the People ledger**, friend↔friend pairs are plan-only (see challenge 5) | `feature:plan` groupcosts package, `core:data`, `core:storage` |
 
@@ -337,7 +337,7 @@ Search used: `grep -rn "eventbudget\|EventRepository\|EventId\|ToEvent\|eventId\
 | 1 | Domain model, ids, `RecordLink.ToPlan`, pure rules (`PlanSpent`, progress, trip, group balances) with tests first | `core:domain`, `feature:plan` commonMain | `verifyModuleTests` |
 | 2 | Contracts and storage: tables, mappers, repositories, export / import / sync / clear-data | `core:data`, `core:storage` | storage round-trip tests |
 | 3 | `feature:plan` module, DI, hub and core UI, `PlanCard`, previews | `feature/plan`, `shared` ui/design | compile, Roborazzi |
-| 4 | Events flow (items, templates, record-from-item) | `feature:plan` events | tests, Roborazzi |
+| 4 | Events flow (items, record-from-item) | `feature:plan` events | tests, Roborazzi |
 | 5 | Trips flow (days, bars, budget, categories) | `feature:plan` trips | tests, Roborazzi |
 | 6 | Group costs flow (friends, fund, settle, pairs) | `feature:plan` groupcosts, `core:storage`, People reuse | tests, Roborazzi |
 | 7 | Re-point consumers: logging, history, debt, sharedcost, app, Home, Quick Access | listed in the impact table | consumer tests |
@@ -352,7 +352,7 @@ Search used: `grep -rn "eventbudget\|EventRepository\|EventId\|ToEvent\|eventId\
 | PC7, PC10 lifecycle, delete unlinks | unit + storage | `commonTest`, `core/storage` tests |
 | PC8, PC12 quick-log plan chip, Home highest ratio | unit | `feature/logging`, `app` |
 | PC11 export / import / sync / clear-data round trip, unknown fields | storage | `core/storage` |
-| E1–E11 items, templates, planned totals, record link / unlink | unit | `commonTest` |
+| E1–E11 items, planned totals, record link / unlink | unit | `commonTest` |
 | T1–T11 trip days, before / after, daily budget, can-spend, pace, categories | unit | `commonTest` |
 | G1–G13 equal remainder, custom sum, fund left / short, transfers not spending, pairwise netting, settle part and full, undo, share record not double counted | unit | `commonTest` |
 | Fund in writes a People `Settlement`; People and plan agree for the same friend | unit + storage | `commonTest`, `core/storage` |

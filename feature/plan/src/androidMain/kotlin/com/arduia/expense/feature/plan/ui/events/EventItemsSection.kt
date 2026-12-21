@@ -6,13 +6,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -24,8 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
@@ -35,13 +34,18 @@ import com.arduia.expense.feature.plan.ui.EventFieldGroup
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProCheckbox
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.ProSectionHeaderCount
+import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proRippleClickable
+import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -62,8 +66,9 @@ data class EventItemUi(
 data class EventItemsUi(
     val mustHave: List<EventItemUi> = emptyList(),
     val niceToHave: List<EventItemUi> = emptyList(),
+    val mustPlannedLabel: String? = null,
+    val nicePlannedLabel: String? = null,
     val plannedNote: String? = null,
-    val plannedLabel: String? = null,
     val allBoughtLabel: String? = null,
 )
 
@@ -72,6 +77,7 @@ data class EventItemFormState(
     val title: String = "",
     val costRaw: String = "",
     val mustHave: Boolean = true,
+    val bought: Boolean = false,
     val hasRecordedExpense: Boolean = false,
     val capReached: Boolean = false,
 ) {
@@ -86,6 +92,7 @@ fun EventItemsSection(
     onEdit: (EventItemUi) -> Unit,
     onAdd: (mustHave: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onRecord: (EventItemUi) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -95,34 +102,38 @@ fun EventItemsSection(
         items.allBoughtLabel?.let {
             Text(text = it, style = typography.bodySemiBold, color = colors.success)
         }
-        items.plannedLabel?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
         items.plannedNote?.let { Text(text = it, style = typography.caption, color = colors.warning) }
+        val actions = ItemRowActions(readOnly, onToggle, onEdit, onRecord)
         EventItemGroup(
             label = stringResource(R.string.plan_items_must_have),
+            plannedLabel = items.mustPlannedLabel,
             rows = items.mustHave,
-            readOnly = readOnly,
-            onToggle = onToggle,
-            onEdit = onEdit,
+            actions = actions,
             onAdd = { onAdd(true) },
         )
         EventItemGroup(
             label = stringResource(R.string.plan_items_nice_to_have),
+            plannedLabel = items.nicePlannedLabel,
             rows = items.niceToHave,
-            readOnly = readOnly,
-            onToggle = onToggle,
-            onEdit = onEdit,
+            actions = actions,
             onAdd = { onAdd(false) },
         )
     }
 }
 
+private class ItemRowActions(
+    val readOnly: Boolean,
+    val onToggle: (String) -> Unit,
+    val onEdit: (EventItemUi) -> Unit,
+    val onRecord: (EventItemUi) -> Unit,
+)
+
 @Composable
 private fun EventItemGroup(
     label: String,
+    plannedLabel: String?,
     rows: List<EventItemUi>,
-    readOnly: Boolean,
-    onToggle: (String) -> Unit,
-    onEdit: (EventItemUi) -> Unit,
+    actions: ItemRowActions,
     onAdd: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -132,19 +143,7 @@ private fun EventItemGroup(
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
         ProSectionHeader(
             label = label,
-            trailing =
-                if (readOnly) {
-                    null
-                } else {
-                    {
-                        ProTextAction(
-                            text = stringResource(R.string.plan_items_add),
-                            onClick = onAdd,
-                            style = typography.bodyMedium,
-                            color = colors.primaryText,
-                        )
-                    }
-                },
+            trailing = plannedLabel?.let { { ProSectionHeaderCount(it) } },
         )
         if (rows.isNotEmpty()) {
             Column(
@@ -157,9 +156,25 @@ private fun EventItemGroup(
             ) {
                 rows.forEachIndexed { index, row ->
                     if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
-                    EventItemRow(row, readOnly, onToggle = { onToggle(row.id) }, onEdit = { onEdit(row) })
+                    EventItemRow(row, actions)
                 }
             }
+        }
+        if (!actions.readOnly) {
+            ProTextAction(
+                text = stringResource(R.string.plan_items_add),
+                onClick = onAdd,
+                style = typography.bodyMedium,
+                color = colors.primaryText,
+                leading = {
+                    ProIcon(
+                        glyph = ProIconGlyph.Plus,
+                        contentDescription = null,
+                        tint = colors.primaryText,
+                        size = dimens.iconInline,
+                    )
+                },
+            )
         }
     }
 }
@@ -167,64 +182,108 @@ private fun EventItemGroup(
 @Composable
 private fun EventItemRow(
     row: EventItemUi,
-    readOnly: Boolean,
-    onToggle: () -> Unit,
-    onEdit: () -> Unit,
+    actions: ItemRowActions,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val editModifier = if (readOnly) Modifier else Modifier.proClickable(onClick = onEdit, shape = RectangleShape)
+    val editModifier =
+        if (actions.readOnly) {
+            Modifier
+        } else {
+            Modifier.proClickable(onClick = { actions.onEdit(row) }, shape = RectangleShape)
+        }
     val boughtCd = stringResource(if (row.bought) R.string.plan_item_bought_cd else R.string.plan_item_not_bought_cd)
 
     Row(
-        modifier = Modifier.fillMaxWidth().proListRowPadding(),
+        modifier = Modifier.fillMaxWidth().then(editModifier).proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.iconBadge)
-                    .clip(CircleShape)
-                    .border(BorderStroke(1.dp, if (row.bought) colors.success else colors.lineStrong), CircleShape)
-                    .background(if (row.bought) colors.success else colors.surface)
-                    .semantics { contentDescription = boughtCd }
-                    .let {
-                        if (readOnly) {
-                            it
-                        } else {
-                            it.proClickable(
-                                onClick = onToggle,
-                                shape = CircleShape,
-                                role = androidx.compose.ui.semantics.Role.Checkbox,
-                            )
-                        }
-                    },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (row.bought) {
-                ProIcon(
-                    glyph = ProIconGlyph.Check,
-                    contentDescription = null,
-                    tint = colors.surface,
-                    size = dimens.iconInline,
-                )
-            }
-        }
-        Column(
-            modifier = Modifier.weight(1f).then(editModifier),
-        ) {
+        ProCheckbox(
+            checked = row.bought,
+            onCheckedChange = if (actions.readOnly) null else { _ -> actions.onToggle(row.id) },
+            contentDescription = boughtCd,
+        )
+        Column(modifier = Modifier.weight(1f)) {
             Text(text = row.title, style = typography.bodySemiBold, color = colors.onSurface)
-            val sub = row.recordedLabel ?: row.costLabel
-            if (sub != null) {
+            ItemStatusLine(row, canRecord = !actions.readOnly, onRecord = { actions.onRecord(row) })
+        }
+        row.costLabel?.let {
+            Text(text = it, style = typography.listAmount, color = colors.onSurface)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemStatusLine(
+    row: EventItemUi,
+    canRecord: Boolean,
+    onRecord: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val typography = ProExpenseTheme.typography
+    val separator = stringResource(R.string.plan_item_separator)
+    val muted = colors.onSurfaceMuted
+    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(if (row.bought) R.string.plan_item_state_bought else R.string.plan_item_state_to_buy),
+            style = typography.caption,
+            color = muted,
+        )
+        if (row.recordedLabel != null) {
+            Text(text = separator + row.recordedLabel, style = typography.caption, color = muted)
+        } else {
+            if (canRecord) {
+                Text(text = separator, style = typography.caption, color = muted)
                 Text(
-                    text = sub,
+                    text = stringResource(R.string.plan_item_record),
                     style = typography.caption,
-                    color = if (row.recordedLabel != null) colors.success else colors.onSurfaceMuted,
+                    color = colors.primaryText,
+                    modifier =
+                        Modifier
+                            .clip(ProExpenseTheme.shapes.buttonSm)
+                            .proRippleClickable(onClick = onRecord, role = Role.Button),
+                )
+            }
+            row.costLabel?.let {
+                Text(
+                    text = separator + stringResource(R.string.plan_item_expected, it),
+                    style = typography.caption,
+                    color = muted,
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun AlreadyBoughtRow(
+    bought: Boolean,
+    onBoughtChange: (Boolean) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Row(
+        modifier = Modifier.fillMaxWidth().proSwitchRow(checked = bought, onCheckedChange = onBoughtChange),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.plan_item_already_bought),
+                style = typography.body,
+                color = colors.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.plan_item_already_bought_body),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+        }
+        ProSwitch(checked = bought)
     }
 }
 
@@ -237,48 +296,18 @@ fun EventItemSheetContent(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    onBoughtChange: (Boolean) -> Unit = {},
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
-    onRecord: (() -> Unit)? = null,
 ) {
-    val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val focus = rememberAutoFocusRequester()
-    val shape = ProExpenseTheme.shapes.searchField
 
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
         EventFieldGroup(label = stringResource(R.string.plan_item_title_label)) {
-            BasicTextField(
-                value = form.title,
-                onValueChange = { onTitleChange(it.take(MAX_ITEM_TITLE_CHARS)) },
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(shape)
-                        .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                        .background(colors.surface)
-                        .proOptionRowPadding()
-                        .focusRequester(focus),
-                textStyle = typography.body.copy(color = colors.onSurface),
-                cursorBrush = SolidColor(colors.primary),
-                singleLine = true,
-                decorationBox = { inner ->
-                    Box {
-                        if (form.title.isEmpty()) {
-                            Text(
-                                text = stringResource(R.string.plan_item_title_placeholder),
-                                style = typography.body,
-                                color = colors.muted,
-                            )
-                        }
-                        inner()
-                    }
-                },
-            )
+            ItemTitleField(title = form.title, onTitleChange = onTitleChange)
         }
         EventFieldGroup(label = stringResource(R.string.plan_item_cost_label)) {
             EventBudgetField(rawValue = form.costRaw, isError = false, onValueChange = onCostChange)
@@ -299,6 +328,7 @@ fun EventItemSheetContent(
                 )
             }
         }
+        AlreadyBoughtRow(bought = form.bought, onBoughtChange = onBoughtChange)
         if (form.capReached) {
             EventFieldError(message = stringResource(R.string.plan_items_cap))
         }
@@ -310,23 +340,73 @@ fun EventItemSheetContent(
             fillMaxWidth = true,
             enabled = form.canSave,
         )
-        if (form.itemId != null && !form.hasRecordedExpense && onRecord != null) {
-            ProButton(
-                text = stringResource(R.string.plan_item_record),
-                onClick = onRecord,
-                variant = ProButtonVariant.Secondary,
-                size = ProButtonSize.Lg,
-                fillMaxWidth = true,
-            )
-        }
         if (form.itemId != null) {
-            if (form.hasRecordedExpense) {
+            ItemEditActions(form.hasRecordedExpense, onMoveUp, onMoveDown, onDelete)
+        }
+    }
+}
+
+@Composable
+private fun ItemTitleField(
+    title: String,
+    onTitleChange: (String) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val typography = ProExpenseTheme.typography
+    val focus = rememberAutoFocusRequester()
+    val shape = ProExpenseTheme.shapes.searchField
+    BasicTextField(
+        value = title,
+        onValueChange = { onTitleChange(it.take(MAX_ITEM_TITLE_CHARS)) },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                .background(colors.surface)
+                .proOptionRowPadding()
+                .focusRequester(focus),
+        textStyle = typography.body.copy(color = colors.onSurface),
+        cursorBrush = SolidColor(colors.primary),
+        singleLine = true,
+        decorationBox = { inner ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    if (title.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.plan_item_title_placeholder),
+                            style = typography.body,
+                            color = colors.muted,
+                        )
+                    }
+                    inner()
+                }
                 Text(
-                    text = stringResource(R.string.plan_item_recorded_stays),
+                    text = stringResource(R.string.plan_item_title_count, title.length, MAX_ITEM_TITLE_CHARS),
                     style = typography.caption,
                     color = colors.onSurfaceMuted,
                 )
             }
+        },
+    )
+}
+
+@Composable
+private fun ItemEditActions(
+    hasRecordedExpense: Boolean,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
+    onDelete: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        if (onMoveUp != null || onMoveDown != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(dimens.space16)) {
                 onMoveUp?.let {
                     ProTextAction(
@@ -344,14 +424,21 @@ fun EventItemSheetContent(
                         color = colors.primaryText,
                     )
                 }
-                ProTextAction(
-                    text = stringResource(R.string.plan_item_delete),
-                    onClick = onDelete,
-                    style = typography.bodyMedium,
-                    color = colors.danger,
-                )
             }
         }
+        if (hasRecordedExpense) {
+            Text(
+                text = stringResource(R.string.plan_item_recorded_stays),
+                style = typography.caption,
+                color = colors.onSurfaceMuted,
+            )
+        }
+        ProTextAction(
+            text = stringResource(R.string.plan_item_delete),
+            onClick = onDelete,
+            style = typography.bodySemiBold,
+            color = colors.danger,
+        )
     }
 }
 
@@ -361,13 +448,19 @@ val previewEventItems =
     EventItemsUi(
         mustHave =
             listOf(
-                EventItemUi("1", "Venue", "$2,000", bought = true, recordedLabel = "recorded $1,950"),
-                EventItemUi("2", "Catering", "$850", bought = false),
-                EventItemUi("3", "Rings"),
+                EventItemUi(
+                    "1",
+                    "Venue",
+                    "$800",
+                    bought = true,
+                    recordedLabel = "recorded $800",
+                    hasRecordedExpense = true,
+                ),
+                EventItemUi("2", "Catering", "$850", canMoveUp = true),
             ),
-        niceToHave = listOf(EventItemUi("4", "Flowers", "$300", mustHave = false)),
-        plannedLabel = "Planned $3,150",
-        plannedNote = "Nice-to-haves would take you $450 over.",
+        niceToHave = listOf(EventItemUi("4", "Flowers", "$200", mustHave = false)),
+        mustPlannedLabel = "planned $1,650 of $2,000",
+        nicePlannedLabel = "planned $200",
     )
 
 @Preview(name = "Event items", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 560, showBackground = true)

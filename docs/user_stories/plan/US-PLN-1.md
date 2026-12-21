@@ -46,7 +46,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 * 82 %; Left $360; Spent $1,640
 
-### Scenario 2: C2 — Choose the Wedding template
+### Scenario 2: C2 — Create "John's Wedding", limit $2,000
 
 **Given**
 
@@ -54,11 +54,11 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 **When**
 
-* Choose the Wedding template
+* Create "John's Wedding" with a $2,000 limit
 
 **Then**
 
-* Name "Wedding" selected; 9 items, 5 must-have and 4 nice-to-have, no costs
+* The event opens with no items; each section offers **+ Add an item**
 
 ### Scenario 3: C3 — Venue $800 (must, recorded), Catering $850 (must), Flowers $200 (nice)
 
@@ -274,11 +274,11 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 ## Functional Requirements
 
-* [x] **E1** — Create offers the templates **Wedding**, **Party**, **Birthday**, **Moving** and **Blank**. A template sets the name to the template's name and adds a starting list of items with a priority and **no cost**: Wedding — must-have: Venue, Catering, Attire, Rings, Photography; nice-to-have: Flowers, Decorations, Favours, Music. Party — must-have: Venue, Food, Drinks; nice-to-have: Decorations, Music, Party favours. Birthday — must-have: Cake, Food, Gift; nice-to-have: Decorations, Venue. Moving — must-have: Movers or van, Deposit, Packing supplies; nice-to-have: Cleaning, New furniture. Blank adds none. The sheet says "A wedding checklist is added. You can edit or remove it."
-* [x] **E2** — The create sheet has Name (focused, template name selected so typing replaces it), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6.
-* [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick, at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
+* [x] **E1** — A new event starts with **no items**. There are no templates and no default must-have or nice-to-have lists: the user adds each item under its priority with **+ Add an item** (requester, 2026-12: "remove defaults - must-have and nice to have items").
+* [x] **E2** — The create sheet has Name (focused, empty), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6.
+* [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row, and **Already bought** in the item sheet), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
 * [x] **E4** — **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked.
-* [x] **E5** — **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. An item with a recorded expense shows "recorded $X" beside its expected cost. Deleting that expense clears the item's link and keeps the tick.
+* [x] **E5** — **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick.
 * [x] **E6** — When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought".
 * [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; they reorder by drag and by **Move up** / **Move down** in the item's menu (PC14).
 * [x] **E8** — Over the limit, the detail follows PC3–PC4.

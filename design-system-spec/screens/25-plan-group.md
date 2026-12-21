@@ -9,17 +9,17 @@
 
 ## States
 
-| State | Light | Dark |
-|---|---|---|
-| New group cost (friends, fund, limit, dates) | ![](../screenshots/screens/plan-group-create-light.png) | ![](../screenshots/screens/plan-group-create-dark.png) |
-| Detail · fund, limit, who owes whom | ![](../screenshots/screens/plan-group-detail-light.png) | ![](../screenshots/screens/plan-group-detail-dark.png) |
-| Detail · fund short | ![](../screenshots/screens/plan-group-fund-short-light.png) | ![](../screenshots/screens/plan-group-fund-short-dark.png) |
-| Detail · all settled | ![](../screenshots/screens/plan-group-detail-settled-light.png) | ![](../screenshots/screens/plan-group-detail-settled-dark.png) |
-| Detail · closed | ![](../screenshots/screens/plan-group-detail-closed-light.png) | ![](../screenshots/screens/plan-group-detail-closed-dark.png) |
-| Add shared expense (paid from the fund) | ![](../screenshots/screens/plan-group-add-expense-light.png) | ![](../screenshots/screens/plan-group-add-expense-dark.png) |
-| Add to fund | ![](../screenshots/screens/plan-group-add-fund-light.png) | ![](../screenshots/screens/plan-group-add-fund-dark.png) |
-| Settle with a friend | ![](../screenshots/screens/plan-group-settle-light.png) | ![](../screenshots/screens/plan-group-settle-dark.png) |
-| Edit group cost (add / remove friends) | ![](../screenshots/screens/plan-group-edit-light.png) | ![](../screenshots/screens/plan-group-edit-dark.png) |
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| New group cost (friends, fund, limit, dates) | ![](../screenshots/screens/plan-group-create-light.png) | ![](../screenshots/screens/plan-group-create-dark.png) | `GroupScreenshotTest.plan_setup_group` `GroupScreenshotTest.plan_setup_group_dark` |
+| Detail · fund, limit, who owes whom | ![](../screenshots/screens/plan-group-detail-light.png) | ![](../screenshots/screens/plan-group-detail-dark.png) | `GroupScreenshotTest.group_detail` `GroupScreenshotTest.group_detail_dark` |
+| Detail · fund short | — no mockup | — no mockup | `GroupScreenshotTest.group_detail_fund_short` |
+| Detail · all settled | ![](../screenshots/screens/plan-group-detail-settled-light.png) | ![](../screenshots/screens/plan-group-detail-settled-dark.png) | — superseded: pairwise settling was dropped (REQ-PLN-4 S5), so there is no all-settled state |
+| Detail · closed | — no mockup | — no mockup | `GroupScreenshotTest.group_detail_closed` |
+| Add shared expense (paid from the fund) | ![](../screenshots/screens/plan-group-add-expense-light.png) | ![](../screenshots/screens/plan-group-add-expense-dark.png) | `GroupScreenshotTest.group_expense_sheet` |
+| Add to fund | — no mockup | — no mockup | `GroupScreenshotTest.group_add_fund_sheet` |
+| Settle with a friend | — no mockup | — no mockup | — superseded: pairwise settling was dropped (REQ-PLN-4 S5) |
+| Edit group cost (add / remove friends) | ![](../screenshots/screens/plan-group-edit-light.png) | ![](../screenshots/screens/plan-group-edit-dark.png) | `GroupScreenshotTest.plan_setup_edit_group` |
 
 ## Behavior & interactions
 

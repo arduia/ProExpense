@@ -65,7 +65,9 @@ and offline cases, empty and long data) follow the solution that will actually b
 - [ ] Every behaviour the design can't show is annotated on its component, with a marker on the
       annotated image.
 - [ ] Deviation check done; any deviation looped back, not absorbed.
-- [ ] Images promoted, specs and the screens index updated, design report complete.
+- [ ] Images promoted **and committed** (a spec never references an uncommitted image), specs and the
+      screens index updated, design report complete; each spec's `## States` table has the
+      `Implementation` column (filled at stage 5 with the Roborazzi test of each state).
 
 ## Where the result is reviewed
 

@@ -1,0 +1,108 @@
+package com.arduia.expense.ui.events
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.arduia.expense.feature.plan.ui.events.EventItemFormState
+import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.EventItemsSection
+import com.arduia.expense.feature.plan.ui.events.previewEventItems
+import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+// REQ-PLN-1 E3–E5 — item rows as the approved event detail draws them.
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [33],
+    qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp",
+)
+@Category(ComposeUiTests::class)
+class EventItemsRowTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val toggled = mutableListOf<String>()
+    private val recorded = mutableListOf<EventItemUi>()
+
+    private fun show(readOnly: Boolean = false) =
+        rule.setContent {
+            ProExpenseTheme {
+                EventItemsSection(
+                    items = previewEventItems,
+                    readOnly = readOnly,
+                    onToggle = { toggled += it },
+                    onEdit = {},
+                    onAdd = {},
+                    onRecord = { recorded += it },
+                )
+            }
+        }
+
+    @Test
+    fun rowsSayBoughtOrToBuyAndPlannedSitsInTheHeader() {
+        show()
+        rule.onNodeWithText("bought").assertExists()
+        rule.onNodeWithText(" · recorded \$800").assertExists()
+        rule.onNodeWithText(" · expected \$850").assertExists()
+        rule.onNodeWithText("planned \$1,650 of \$2,000").assertExists()
+        rule.onNodeWithText("planned \$200").assertExists()
+    }
+
+    @Test
+    fun theCheckboxTicksOnlyThatItem() {
+        show()
+        rule.onNodeWithContentDescription("Bought").performClick()
+        assertEquals(listOf("1"), toggled)
+    }
+
+    @Test
+    fun recordOnAnUnrecordedItemOpensTheQuickLogForIt() {
+        show()
+        rule.onAllNodesWithText("Record").assertCountEquals(2)
+        rule.onAllNodesWithText("Record")[0].performClick()
+        assertEquals(listOf("Catering"), recorded.map { it.title })
+    }
+
+    @Test
+    fun aClosedPlanOffersNoRecordAndNoAdd() {
+        show(readOnly = true)
+        rule.onAllNodesWithText("Record").assertCountEquals(0)
+        rule.onAllNodesWithText("Add an item").assertCountEquals(0)
+    }
+
+    @Test
+    fun alreadyBoughtInTheSheetReportsTheTick() {
+        var bought: Boolean? = null
+        rule.setContent {
+            ProExpenseTheme {
+                EventItemSheetContent(
+                    form = EventItemFormState(title = "Photographer", costRaw = "600"),
+                    onTitleChange = {},
+                    onCostChange = {},
+                    onPriorityChange = {},
+                    onSave = {},
+                    onDelete = {},
+                    onBoughtChange = { bought = it },
+                )
+            }
+        }
+        rule.onNodeWithText("Already bought").performClick()
+        assertEquals(true, bought)
+        rule.onAllNodesWithText("Record expense").assertCountEquals(0)
+    }
+}

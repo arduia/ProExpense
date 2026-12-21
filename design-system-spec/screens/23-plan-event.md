@@ -9,21 +9,22 @@
 
 ## States
 
-| State | Light | Dark |
-|---|---|---|
-| New event (template, name, limit, dates) | ![](../screenshots/screens/plan-event-create-light.png) | ![](../screenshots/screens/plan-event-create-dark.png) |
-| New event · validation | ![](../screenshots/screens/plan-event-create-error-light.png) | ![](../screenshots/screens/plan-event-create-error-dark.png) |
-| Detail · active | ![](../screenshots/screens/plan-event-detail-light.png) | ![](../screenshots/screens/plan-event-detail-dark.png) |
-| Detail · over limit | ![](../screenshots/screens/plan-event-detail-over-light.png) | ![](../screenshots/screens/plan-event-detail-over-dark.png) |
-| Detail · closed | ![](../screenshots/screens/plan-event-detail-closed-light.png) | ![](../screenshots/screens/plan-event-detail-closed-dark.png) |
-| Add / edit item | ![](../screenshots/screens/plan-materials-editor-light.png) | ![](../screenshots/screens/plan-materials-editor-dark.png) |
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| New event (name, limit, dates; the mockup's Start from chips were removed, E1) | ![](../screenshots/screens/plan-event-create-light.png) | ![](../screenshots/screens/plan-event-create-dark.png) | `GroupScreenshotTest.plan_setup_event` `EventBudgetScreenshotTest.event_create` |
+| New event · validation | ![](../screenshots/screens/plan-event-create-error-light.png) | ![](../screenshots/screens/plan-event-create-error-dark.png) | `EventBudgetScreenshotTest.edge_event_errors` |
+| Detail · active | ![](../screenshots/screens/plan-event-detail-light.png) | ![](../screenshots/screens/plan-event-detail-dark.png) | `EventBudgetScreenshotTest.event_detail_items` `EventBudgetScreenshotTest.event_detail_items_dark` |
+| Detail · over limit | ![](../screenshots/screens/plan-event-detail-over-light.png) | ![](../screenshots/screens/plan-event-detail-over-dark.png) | `EventBudgetScreenshotTest.edge_event_warn` |
+| Detail · closed | ![](../screenshots/screens/plan-event-detail-closed-light.png) | ![](../screenshots/screens/plan-event-detail-closed-dark.png) | `EventBudgetScreenshotTest.edge_event_closed` |
+| Add / edit item | ![](../screenshots/screens/plan-materials-editor-light.png) | ![](../screenshots/screens/plan-materials-editor-dark.png) | `EventBudgetScreenshotTest.event_item_sheet_new` `EventBudgetScreenshotTest.event_item_sheet` |
 
 ## Behavior & interactions
 
-- Create (E1, E2): template chips Wedding, Party, Birthday, Moving, Blank; the template adds a starting item list with priorities and no costs; Name is focused with the template name selected; Limit required; Dates optional with "N days · ≈ $X/day".
+- Create (E1, E2): Name (focused), Limit (required), optional Dates with "N days · ≈ $X/day". A new event starts with **no items**: there are no templates and no default must-have or nice-to-have lists.
 - Detail order (E7): status chip, name, dates + days left, summary card, **Must-have** section, **Nice-to-have** section, **Latest expenses** (3 + See all), pinned **+ Add Expense**.
-- Items (E3): tap row → Add / edit item sheet; the **checkbox** is its own 48dp target (bought mark, creates no expense); the trailing **+** tile on a not-yet-recorded item opens the quick log prefilled with the item's title and expected cost (E5); a recorded item shows "recorded $X".
-- Planned totals per priority with the two notes (E4); "All must-haves bought" (E6).
+- Items (E3): tap row → Add / edit item sheet; the **checkbox** is a rounded square (`ProCheckbox`, success fill and a check when bought) and its own 48dp target (bought mark, creates no expense). The status line reads "bought · recorded $X", or "to buy · **Record** · expected $X"; **Record** opens the quick log prefilled with the item's title and expected cost (E5). The expected cost sits at the trailing edge. Each section ends with **+ Add an item**.
+- Planned totals per priority in the section header ("planned $1,650 of $2,000", "planned $200") with the two notes (E4); "All must-haves bought" (E6).
+- Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, **Already bought** switch ("An item never has to be linked to record an expense"), Save item, then Move up / Move down (PC14) and a centred **Delete item**.
 - Over limit (E8): ring and amount in danger tone, "Over by $N", note, **Raise limit**.
 - Closed (E9): final result, average per day, biggest expense, read-only items, **Reopen plan**.
 - Reorder by drag or Move up / Move down in the item's menu (PC14).
@@ -33,7 +34,8 @@
 | Role | Component | Note |
 |---|---|---|
 | Summary card | `EventBudgetSummaryCard` | shared with Trip / Group summary |
-| Item row | `ProIconTileRow` variant with checkbox lead + trailing record tile | **extract** `PlanItemRow` |
+| Item row | `ProCheckbox` lead, title and status line, trailing amount | `EventItemsSection` |
+| Checkbox | `ProCheckbox` (rounded square, `shapes.checkbox`, `dimensions.checkbox`) | shared |
 | Section header | `ProSectionHeader` | |
 | Chips, switch, fields | `ProChoicePill`, `ProSwitch`, fields as Add Expense | |
 | Sheets | `ProBottomSheetHost` | create, item, actions |
@@ -41,7 +43,7 @@
 
 ## Tokens applied
 
-As the Plans hub; checkbox 22dp visual in a 48dp target; record tile 44dp, radius from `shapes`; no new tokens.
+As the Plans hub; checkbox 22dp visual (`dimensions.checkbox`) with a 6dp radius (`shapes.checkbox`) in a 48dp target.
 
 ## Edge / error states
 

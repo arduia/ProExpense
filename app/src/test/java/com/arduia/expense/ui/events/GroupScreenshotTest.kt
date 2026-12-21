@@ -137,7 +137,7 @@ class GroupScreenshotTest {
     @Test
     fun plan_setup_event() =
         capture {
-            Setup(dates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true, template = "WEDDING"))
+            Setup(dates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true))
         }
 
     @Test

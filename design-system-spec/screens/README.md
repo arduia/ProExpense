@@ -25,6 +25,12 @@ match a marker on `<screen>-<state>-annotated.png`. Implementations follow them 
 them. Their stress-variant images (`<screen>-<state>-compact|expanded|landscape|font200|long|rtl.png`)
 sit beside the state images in `../screenshots/screens/`.
 
+**Design ⇄ build map.** A spec's `## States` table ends with an `Implementation` column naming the
+Roborazzi test that renders each state (`` `PlansHubScreenshotTest.hub_content` ``, several allowed),
+or `— <reason>` when no baseline shows it. Every image the spec references is committed here.
+`python3 scripts/design-compare.py --check` enforces both (CI `review-tooling`); `--html <dir>` writes
+the mockup ⇄ baseline page that is reviewed before push.
+
 ## Screens
 
 | # | Screen | Flow | States |

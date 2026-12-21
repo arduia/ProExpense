@@ -9,14 +9,14 @@
 
 ## States
 
-| State | Light | Dark |
-|---|---|---|
-| Content (all three types, an over-limit event, a trip without a budget, New plan tile) | ![](../screenshots/screens/plan-hub-content-light.png) | ![](../screenshots/screens/plan-hub-content-dark.png) |
-| Empty (three type cards, plans are optional) | ![](../screenshots/screens/plan-hub-empty-light.png) | ![](../screenshots/screens/plan-hub-empty-dark.png) |
-| Loading | ![](../screenshots/screens/plan-hub-loading-light.png) | ![](../screenshots/screens/plan-hub-loading-dark.png) |
-| All filter with archived plans row | ![](../screenshots/screens/plan-hub-all-archived-light.png) | ![](../screenshots/screens/plan-hub-all-archived-dark.png) |
-| Archived plans list | ![](../screenshots/screens/plan-hub-archived-light.png) | ![](../screenshots/screens/plan-hub-archived-dark.png) |
-| Plan actions sheet | ![](../screenshots/screens/plan-plan-actions-light.png) | ![](../screenshots/screens/plan-plan-actions-dark.png) |
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| Content (all three types, an over-limit event, a trip without a budget, New plan tile) | ![](../screenshots/screens/plan-hub-content-light.png) | ![](../screenshots/screens/plan-hub-content-dark.png) | `EventBudgetScreenshotTest.event_list` `EventBudgetScreenshotTest.event_list_dark` |
+| Empty (three type cards, plans are optional) | ![](../screenshots/screens/plan-hub-empty-light.png) | ![](../screenshots/screens/plan-hub-empty-dark.png) | `EventBudgetScreenshotTest.event_empty` `EventBudgetScreenshotTest.event_empty_dark` |
+| Loading | ![](../screenshots/screens/plan-hub-loading-light.png) | ![](../screenshots/screens/plan-hub-loading-dark.png) | `EventBudgetScreenshotTest.event_loading` |
+| All filter with archived plans row | ![](../screenshots/screens/plan-hub-all-archived-light.png) | ![](../screenshots/screens/plan-hub-all-archived-dark.png) | — the All filter is screen state no capture can set; HubArchiveTest proves the archived row by interaction |
+| Archived plans list | — no mockup | — no mockup | `HubArchiveTest.archivedListBaseline` |
+| Plan actions sheet | ![](../screenshots/screens/plan-plan-actions-light.png) | ![](../screenshots/screens/plan-plan-actions-dark.png) | `EventBudgetScreenshotTest.plan_actions_sheet` |
 
 ## Behavior & interactions
 

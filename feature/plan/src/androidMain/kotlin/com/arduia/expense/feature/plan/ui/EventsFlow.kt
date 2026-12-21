@@ -69,7 +69,6 @@ fun EventsFlow(
     fundMarkToast: Pair<String, String>? = null,
     onFundToastDismiss: () -> Unit = {},
     onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
-    onApplyTemplate: (planId: String, template: String) -> Unit = { _, _ -> },
     onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
     onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
@@ -82,8 +81,7 @@ fun EventsFlow(
     ) -> Unit = { _, _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
     onToggleItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
-    onSaveItem: (planId: String, itemId: String?, title: String, costRaw: String, mustHave: Boolean) -> Unit =
-        { _, _, _, _, _ -> },
+    onSaveItem: (planId: String, itemId: String?, form: EventItemFormState) -> Unit = { _, _, _ -> },
     onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
     onMoveItem: (planId: String, itemId: String, up: Boolean) -> Unit = { _, _, _ -> },
     onShareBalances: (id: String) -> Unit = {},
@@ -205,6 +203,7 @@ fun EventsFlow(
                                     title = row.title,
                                     costRaw = row.costRaw,
                                     mustHave = row.mustHave,
+                                    bought = row.bought,
                                     hasRecordedExpense = row.hasRecordedExpense,
                                 )
                             showItemSheet = true
@@ -214,6 +213,7 @@ fun EventsFlow(
                             itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
                             showItemSheet = true
                         },
+                        onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
                     )
                 }
             }
@@ -266,21 +266,15 @@ fun EventsFlow(
                     onTitleChange = { itemForm = form0.copy(title = it) },
                     onCostChange = { itemForm = form0.copy(costRaw = it) },
                     onPriorityChange = { itemForm = form0.copy(mustHave = it) },
+                    onBoughtChange = { itemForm = form0.copy(bought = it) },
                     onSave = {
-                        onSaveItem(planId, form0.itemId, form0.title.trim(), form0.costRaw, form0.mustHave)
+                        onSaveItem(planId, form0.itemId, form0.copy(title = form0.title.trim()))
                         showItemSheet = false
                     },
                     onDelete = {
                         form0.itemId?.let { onDeleteItem(planId, it) }
                         showItemSheet = false
                     },
-                    onRecord =
-                        form0.itemId?.let { id ->
-                            {
-                                onRecordItem(planId, id, form0.title.trim(), form0.costRaw)
-                                showItemSheet = false
-                            }
-                        },
                     onMoveUp = row?.takeIf { it.canMoveUp }?.let { r -> { onMoveItem(planId, r.id, true) } },
                     onMoveDown = row?.takeIf { it.canMoveDown }?.let { r -> { onMoveItem(planId, r.id, false) } },
                 )
@@ -352,7 +346,6 @@ fun EventsFlow(
                 },
                 onNameChange = { name -> form = form.copy(name = name, isDuplicateName = isDuplicate(name)) },
                 onTypeChange = { trip, group -> form = form.copy(isTrip = trip, isGroup = group) },
-                onTemplateChange = { form = form.copy(template = it) },
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
                 onPickDates = { showDatePicker = true },
@@ -403,7 +396,6 @@ fun EventsFlow(
                                     f.isTrip,
                                     f.currencyCode,
                                 ) { newId ->
-                                    f.template?.let { onApplyTemplate(newId, it) }
                                     selectedEventId = newId
                                     showCreate = false
                                 }

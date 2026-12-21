@@ -11,7 +11,7 @@ once paid, the real expense. It answers "Do I have what I need, and can I afford
 
 ### Scope
 **In scope**
-- Create from a template (Wedding, Party, Birthday, Moving) or blank: name, limit, optional dates.
+- Create: name, limit, optional dates; a new event starts with no items.
 - Items: title, expected cost, priority, bought tick, the recorded expense, order.
 - Planned totals against the limit; the "all must-haves bought" status.
 - Detail, over-limit and closed states; Raise limit; Reopen.
@@ -25,11 +25,11 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 ### Requirements
 | ID | Requirement |
 |----|-------------|
-| E1 | Create offers the templates **Wedding**, **Party**, **Birthday**, **Moving** and **Blank**. A template sets the name to the template's name and adds a starting list of items with a priority and **no cost**: Wedding — must-have: Venue, Catering, Attire, Rings, Photography; nice-to-have: Flowers, Decorations, Favours, Music. Party — must-have: Venue, Food, Drinks; nice-to-have: Decorations, Music, Party favours. Birthday — must-have: Cake, Food, Gift; nice-to-have: Decorations, Venue. Moving — must-have: Movers or van, Deposit, Packing supplies; nice-to-have: Cleaning, New furniture. Blank adds none. The sheet says "A wedding checklist is added. You can edit or remove it." |
-| E2 | The create sheet has Name (focused, template name selected so typing replaces it), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6. |
-| E3 | An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick, at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items". |
+| E1 | A new event starts with **no items**. There are no templates and no default must-have or nice-to-have lists: the user adds each item under its priority with **+ Add an item** (requester, 2026-12: "remove defaults - must-have and nice to have items"). |
+| E2 | The create sheet has Name (focused, empty), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6. |
+| E3 | An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row, and **Already bought** in the item sheet), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items". |
 | E4 | **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked. |
-| E5 | **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. An item with a recorded expense shows "recorded $X" beside its expected cost. Deleting that expense clears the item's link and keeps the tick. |
+| E5 | **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick. |
 | E6 | When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought". |
 | E7 | The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; they reorder by drag and by **Move up** / **Move down** in the item's menu (PC14). |
 | E8 | Over the limit, the detail follows PC3–PC4. |
@@ -41,7 +41,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
 | C1 | Wedding, limit $2,000, expenses $1,640 | 82 %; Left $360; Spent $1,640 | PC2, PC3 |
-| C2 | Choose the Wedding template | Name "Wedding" selected; 9 items, 5 must-have and 4 nice-to-have, no costs | E1, E2 |
+| C2 | Create "John's Wedding", limit $2,000 | The event opens with no items; each section offers **+ Add an item** | E1, E2 |
 | C3 | Venue $800 (must, recorded), Catering $850 (must), Flowers $200 (nice) | "Must-have planned $1,650 of $2,000"; "Nice-to-have planned $200"; no note | E4 |
 | C4 | Must-have planned $2,300 against $2,000 | "Your must-haves are planned $300 over the limit."; saving allowed | E4 |
 | C5 | Must-have planned $1,900, nice-to-have $300, limit $2,000 | "Nice-to-haves would take you $200 over." | E4 |
@@ -89,7 +89,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 |------------|--------|
 | Priority is a two-way tag ordered by the user, not a numeric rank | stage 1 default; requester "priority for the event purposes" |
 | An item's cost is an expectation; only recorded expenses are spending | PC2; integrity |
-| Templates carry names and priorities, never prices | prices vary by country and person |
+| No templates or default item lists; the user adds their own items | requester 2026-12 |
 | The limit is required for an Event | REQ-EVT-1 R7; an Event's question is "can I afford it" |
 
 ### Open questions

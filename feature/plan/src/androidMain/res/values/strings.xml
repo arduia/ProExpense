@@ -106,7 +106,7 @@
     <string name="plan_items_all_bought">All must-haves bought</string>
     <string name="plan_items_must_over">Your must-haves are planned %1$s over the limit.</string>
     <string name="plan_items_nice_over">Nice-to-haves would take you %1$s over.</string>
-    <string name="plan_items_planned">Planned %1$s</string>
+    <string name="plan_items_planned">planned %1$s</string>
     <string name="plan_items_cap">You can add up to 50 items</string>
     <string name="plan_items_edit">Edit item</string>
     <string name="plan_items_new">New item</string>
@@ -170,12 +170,7 @@
     <string name="plans_unarchive">Unarchive</string>
     <string name="plans_filter_empty_active">No plans here yet.</string>
     <string name="plans_filter_empty_closed">No closed plans yet.</string>
-    <string name="event_template_label">TEMPLATE (OPTIONAL)</string>
-    <string name="event_template_wedding">Wedding</string>
-    <string name="event_template_party">Party</string>
-    <string name="event_template_birthday">Birthday</string>
-    <string name="event_template_moving">Moving</string>
-    <string name="plan_item_record">Record expense</string>
+    <string name="plan_item_record">Record</string>
     <string name="plan_recap_title">CLOSED RECAP</string>
     <string name="plan_recap_expenses">Expenses</string>
     <string name="plan_recap_average">Average per day</string>
@@ -252,4 +247,12 @@
     <string name="plans_empty_event_body">Get what you need for an occasion within a limit. Wedding, party, birthday.</string>
     <string name="plans_empty_trip_body">Track a trip day by day, with a budget if you want one.</string>
     <string name="plans_empty_group_body">Share costs with people and settle up.</string>
+    <string name="plan_items_planned_of">planned %1$s of %2$s</string>
+    <string name="plan_item_separator">"\u0020·\u0020"</string>
+    <string name="plan_item_state_bought">bought</string>
+    <string name="plan_item_state_to_buy">to buy</string>
+    <string name="plan_item_expected">expected %1$s</string>
+    <string name="plan_item_already_bought">Already bought</string>
+    <string name="plan_item_already_bought_body">An item never has to be linked to record an expense</string>
+    <string name="plan_item_title_count">%1$d/%2$d</string>
 </resources>

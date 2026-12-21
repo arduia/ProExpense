@@ -9,15 +9,15 @@
 
 ## States
 
-| State | Light | Dark |
-|---|---|---|
-| New trip (budget off) | ![](../screenshots/screens/plan-trip-create-light.png) | ![](../screenshots/screens/plan-trip-create-dark.png) |
-| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) |
-| Detail · a rate is missing | ![](../screenshots/screens/plan-trip-detail-norate-light.png) | ![](../screenshots/screens/plan-trip-detail-norate-dark.png) |
-| Budget this trip (sheet) | ![](../screenshots/screens/plan-trip-budget-sheet-light.png) | ![](../screenshots/screens/plan-trip-budget-sheet-dark.png) |
-| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) |
-| Detail · budget, over pace | ![](../screenshots/screens/plan-trip-detail-overpace-light.png) | ![](../screenshots/screens/plan-trip-detail-overpace-dark.png) |
-| Detail · closed | ![](../screenshots/screens/plan-trip-detail-closed-light.png) | ![](../screenshots/screens/plan-trip-detail-closed-dark.png) |
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| New trip (budget off) | ![](../screenshots/screens/plan-trip-create-light.png) | ![](../screenshots/screens/plan-trip-create-dark.png) | `GroupScreenshotTest.plan_setup_trip` |
+| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | `EventBudgetScreenshotTest.trip_detail_no_budget` |
+| Detail · a rate is missing | — no mockup | — no mockup | — no baseline yet: the "No rate" note is covered by unit tests only |
+| Budget this trip (sheet) | ![](../screenshots/screens/plan-trip-budget-sheet-light.png) | ![](../screenshots/screens/plan-trip-budget-sheet-dark.png) | `EventBudgetScreenshotTest.trip_budget_sheet` |
+| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | `EventBudgetScreenshotTest.event_detail` `EventBudgetScreenshotTest.event_detail_dark` |
+| Detail · budget, over pace | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_detail_over_pace` `EventBudgetScreenshotTest.trip_detail_over_pace_dark` |
+| Detail · closed | — no mockup | — no mockup | — no baseline yet: a closed trip uses the event closed layout (edge_event_closed) |
 
 ## Behavior & interactions
 

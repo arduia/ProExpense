@@ -67,7 +67,6 @@ data class EventCreateFormState(
     val isTrip: Boolean = false,
     val canChooseType: Boolean = false,
     val isGroup: Boolean = false,
-    val template: String? = null,
     val currencyCode: String = "USD",
     val friends: List<GroupFriendOption> = emptyList(),
     val lockedFriendKeys: Set<String> = emptySet(),
@@ -96,7 +95,6 @@ data class EventCreateFormState(
             budgetRaw != initial.budgetRaw ||
             startEpochMillis != initial.startEpochMillis ||
             endEpochMillis != initial.endEpochMillis ||
-            template != initial.template ||
             currencyCode != initial.currencyCode ||
             friends != initial.friends ||
             fundRaws.filterValues { it.isNotEmpty() } != initial.fundRaws.filterValues { it.isNotEmpty() }
@@ -313,7 +311,34 @@ val previewEventDetailClosed =
     )
 
 val previewEventDetailItems: EventDetailUiState =
-    previewEventDetail.copy(items = com.arduia.expense.feature.plan.ui.events.previewEventItems)
+    EventDetailUiState(
+        id = "wedding",
+        title = "John's Wedding",
+        subtitle = "Jun 04 — Jun 06 · 2 days left",
+        statusEyebrow = "ACTIVE · EVENT",
+        summary =
+            EventBudgetSummaryState(
+                eyebrow = "LEFT",
+                remainingLabel = "$360",
+                spentLabel = "$1,640",
+                budgetLabel = "$2,000",
+                spentCaption = "Spent",
+                budgetCaption = "Limit",
+                progress = 0.82f,
+                tone = EventBudgetTone.OnTrack,
+                ringCaption = "of limit",
+                footerStartLabel = "82% of limit",
+                footerEndLabel = "$120/day pace",
+            ),
+        items = com.arduia.expense.feature.plan.ui.events.previewEventItems,
+        linkedCount = 2,
+        linkedExpenses =
+            listOf(
+                EventLinkedExpenseUi("1", "Venue deposit", "events", "Jun 01", "$800"),
+                EventLinkedExpenseUi("2", "Rings", "shopping", "May 28", "$840"),
+            ),
+        showAddExpense = true,
+    )
 
 val previewTripDetailNoBudget: EventDetailUiState =
     previewEventDetail.copy(

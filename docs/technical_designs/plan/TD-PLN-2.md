@@ -90,7 +90,7 @@ Stage 3 feedback: every new screen is composed from what exists (prototype rende
 | Role | Decision |
 |------|----------|
 | Screen header | reuse `ProFlatHeader` (eyebrow + title + back), as More › Currency and the plan details |
-| Setup fields | reuse the create sheet's `EventFieldGroup`, name field, date pills, `EventBudgetField`, `TemplateChips`, fund rows (made `internal`, moved from the sheet into the screen) |
+| Setup fields | reuse the create sheet's `EventFieldGroup`, name field, date pills, `EventBudgetField`, fund rows (template chips removed with the templates) (made `internal`, moved from the sheet into the screen) |
 | Bottom action | reuse `ProButton` Primary Lg pinned at the bottom, as every full screen |
 | Picker field row (trip currency, choose friends) | new `PlanPickerField` in `feature:plan`: the name field's border, shape and padding + `ProAvatar` + chevron |
 | Currency screen | reuse `SearchField` + `CurrencyPickerContent` (the More › Currency form) |

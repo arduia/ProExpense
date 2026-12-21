@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -16,7 +17,9 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalList
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.events.EventItemsSection
 import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
+import com.arduia.expense.feature.plan.ui.preview.previewEventDetailItems
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
@@ -94,6 +97,17 @@ class TabScreensStressScreenshotTest {
         )
 
     @Composable
+    private fun EventItems() =
+        EventItemsSection(
+            items = checkNotNull(previewEventDetailItems.items),
+            readOnly = false,
+            onToggle = {},
+            onEdit = {},
+            onAdd = {},
+            modifier = Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
+        )
+
+    @Composable
     private fun More() =
         MoreHubScreen(
             state = previewMoreHub,
@@ -127,6 +141,8 @@ class TabScreensStressScreenshotTest {
     @Test fun event_detail_short_font130() = capture(FONT_130) { EventDetail() }
 
     @Test fun event_detail_short_font200() = capture(FONT_200) { EventDetail() }
+
+    @Test fun event_items_short_font200() = capture(FONT_200) { EventItems() }
 
     @Test fun more_short_font130() = capture(FONT_130) { More() }
 

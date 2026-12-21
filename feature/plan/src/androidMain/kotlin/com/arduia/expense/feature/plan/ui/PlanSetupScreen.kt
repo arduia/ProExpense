@@ -135,7 +135,6 @@ fun PlanSetupScreen(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
     onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit = { _, _ -> },
-    onTemplateChange: (String?) -> Unit = {},
     onPickCurrency: () -> Unit = {},
     onFriendsChange: (List<GroupFriendOption>) -> Unit = {},
     onFundChange: (key: String, raw: String) -> Unit = { _, _ -> },
@@ -192,7 +191,6 @@ fun PlanSetupScreen(
                     onBudgetChange = onBudgetChange,
                     onPickDates = onPickDates,
                     onTypeChange = onTypeChange,
-                    onTemplateChange = onTemplateChange,
                     onPickCurrency = onPickCurrency,
                     onFriendsChange = onFriendsChange,
                     onFundChange = onFundChange,
@@ -277,7 +275,6 @@ private fun PlanSetupFields(
     onBudgetChange: (String) -> Unit,
     onPickDates: () -> Unit,
     onTypeChange: (isTrip: Boolean, isGroup: Boolean) -> Unit,
-    onTemplateChange: (String?) -> Unit,
     onPickCurrency: () -> Unit,
     onFriendsChange: (List<GroupFriendOption>) -> Unit,
     onFundChange: (key: String, raw: String) -> Unit,
@@ -317,11 +314,6 @@ private fun PlanSetupFields(
             focusRequester = nameFocusRequester,
         )
         if (form.isDuplicateName) EventFieldError(message = stringResource(R.string.event_name_duplicate))
-    }
-    if (!form.isTrip && !form.isGroup && form.canChooseType) {
-        EventFieldGroup(label = stringResource(R.string.event_template_label)) {
-            TemplateChips(selected = form.template, onSelect = onTemplateChange)
-        }
     }
     EventFieldGroup(label = stringResource(R.string.event_dates_label)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
@@ -638,34 +630,6 @@ private class CurrencyVisualTransformation(
     }
 }
 
-private val templateLabels =
-    listOf(
-        "WEDDING" to R.string.event_template_wedding,
-        "PARTY" to R.string.event_template_party,
-        "BIRTHDAY" to R.string.event_template_birthday,
-        "MOVING" to R.string.event_template_moving,
-    )
-
-@Composable
-internal fun TemplateChips(
-    selected: String?,
-    onSelect: (String?) -> Unit,
-) {
-    val dimens = ProExpenseTheme.dimensions
-    androidx.compose.foundation.layout.FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-        verticalArrangement = Arrangement.spacedBy(dimens.space8),
-    ) {
-        templateLabels.forEach { (key, res) ->
-            com.arduia.expense.ui.design.ProFilterChip(
-                label = stringResource(res),
-                active = selected == key,
-                onClick = { onSelect(if (selected == key) null else key) },
-            )
-        }
-    }
-}
-
 private val previewSetupDates = EventCreateFormState(startLabel = "Jun 06", endLabel = "Jun 08")
 
 @Preview(
@@ -678,7 +642,7 @@ private val previewSetupDates = EventCreateFormState(startLabel = "Jun 06", endL
 private fun PlanSetupEventPreview() {
     ProExpenseTheme {
         PlanSetupScreen(
-            form = previewSetupDates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true, template = "WEDDING"),
+            form = previewSetupDates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true),
             dirty = true,
             onBack = {},
             onNameChange = {},
@@ -824,7 +788,6 @@ val EventCreateFormSaver =
                 f.isTrip,
                 f.isGroup,
                 f.canChooseType,
-                f.template.orEmpty(),
                 f.currencyCode,
                 f.isEdit,
                 ArrayList(f.friends.map { it.key + SEP + it.name }),
@@ -847,13 +810,14 @@ val EventCreateFormSaver =
                 isTrip = v[4] as Boolean,
                 isGroup = v[5] as Boolean,
                 canChooseType = v[6] as Boolean,
-                template = (v[7] as String).ifEmpty { null },
-                currencyCode = v[8] as String,
-                isEdit = v[9] as Boolean,
-                friends = strings(10).map { it.split(SEP, limit = 2).let { p -> GroupFriendOption(p[0], p.getOrElse(1) { "" }) } },
-                fundRaws = strings(11).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
-                lockedFriendKeys = strings(12).toSet(),
-                currencyLocked = v[13] as Boolean,
+                currencyCode = v[7] as String,
+                isEdit = v[8] as Boolean,
+                friends =
+                    strings(9).map { it.split(SEP, limit = 2).let { p -> GroupFriendOption(p[0], p.getOrElse(1) { "" }) } },
+                fundRaws =
+                    strings(10).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
+                lockedFriendKeys = strings(11).toSet(),
+                currencyLocked = v[12] as Boolean,
             )
         },
     )

@@ -52,14 +52,42 @@ class PlanItemsTest {
     private var n = 0
     private val useCases = PlanItemUseCases(plans, repo, newId = { "i${n++}" })
 
+    // E1 — a new event starts with no items: nothing is added for the user.
     @Test
-    fun weddingTemplateAddsNineItemsFiveMustHaveWithNoCosts() =
+    fun aNewEventStartsWithNoItems() = assertTrue(repo.state.value.isEmpty())
+
+    // E3 — "Already bought" saves the tick with the item, on add and on edit.
+    @Test
+    fun alreadyBoughtIsSavedWithTheItem() =
         runTest {
-            useCases.applyTemplate(pid, EventTemplate.WEDDING)
-            val items = repo.state.value
-            assertEquals(9, items.size)
-            assertEquals(5, items.count { it.priority == ItemPriority.MUST_HAVE })
-            assertTrue(items.all { it.expectedCents == null && !it.bought })
+            val added =
+                (
+                    useCases.add(
+                        pid,
+                        emptyList(),
+                        "Rings",
+                        84_000L,
+                        ItemPriority.MUST_HAVE,
+                        bought = true,
+                    ) as ItemSaveResult.Saved
+                ).item
+            assertTrue(
+                repo.state.value
+                    .single()
+                    .bought,
+            )
+            useCases.edit(added, "Rings", 84_000L, ItemPriority.MUST_HAVE, bought = false)
+            assertTrue(
+                !repo.state.value
+                    .single()
+                    .bought,
+            )
+            useCases.edit(repo.state.value.single(), "Wedding rings", 84_000L, ItemPriority.MUST_HAVE)
+            assertTrue(
+                !repo.state.value
+                    .single()
+                    .bought,
+            )
         }
 
     @Test
@@ -129,7 +157,9 @@ class PlanItemsTest {
     @Test
     fun movingSwapsWithinTheSamePriorityGroup() =
         runTest {
-            useCases.applyTemplate(pid, EventTemplate.PARTY)
+            listOf("Venue", "Food", "Drinks").forEach { title ->
+                useCases.add(pid, repo.state.value, title, null, ItemPriority.MUST_HAVE)
+            }
             val all = repo.state.value.sortedBy { it.position }
             val drinks = all.first { it.title == "Drinks" }
             useCases.move(all, drinks, up = true)

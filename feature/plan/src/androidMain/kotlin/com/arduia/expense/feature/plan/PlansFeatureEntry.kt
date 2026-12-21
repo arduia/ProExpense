@@ -20,7 +20,6 @@ import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.feature.plan.EventTemplate
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.events.EventItemUi
@@ -411,10 +410,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onRecordItem = { planId, itemId, title, costRaw ->
                 onRecordItem(PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()), title, costRaw)
             },
-            onApplyTemplate = { id, key ->
-                val template = EventTemplate.entries.firstOrNull { it.name == key }
-                if (template != null) scope.launch { itemUseCases.applyTemplate(PlanId(id), template) }
-            },
             onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode ->
                 scope.launch {
                     val cents =
@@ -459,19 +454,19 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 val item = allItems.firstOrNull { it.id == itemId }
                 if (item != null) scope.launch { itemUseCases.setBought(item, !item.bought) }
             },
-            onSaveItem = { planId, itemId, title, costRaw, mustHave ->
+            onSaveItem = { planId, itemId, itemForm ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
-                            .parseOrNull(costRaw)
+                            .parseOrNull(itemForm.costRaw)
                             ?.valueInCents
-                    val priority = if (mustHave) ItemPriority.MUST_HAVE else ItemPriority.NICE_TO_HAVE
+                    val priority = if (itemForm.mustHave) ItemPriority.MUST_HAVE else ItemPriority.NICE_TO_HAVE
                     val current = allItems.filter { it.planId.value == planId }
                     val existing = current.firstOrNull { it.id == itemId }
                     if (existing != null) {
-                        itemUseCases.edit(existing, title, cents, priority)
+                        itemUseCases.edit(existing, itemForm.title, cents, priority, itemForm.bought)
                     } else {
-                        itemUseCases.add(PlanId(planId), current, title, cents, priority)
+                        itemUseCases.add(PlanId(planId), current, itemForm.title, cents, priority, itemForm.bought)
                     }
                 }
             },
@@ -622,6 +617,7 @@ internal data class ItemLabels(
     val mustOver: String,
     val niceOver: String,
     val planned: String,
+    val plannedOf: String,
     val recorded: String,
     val allBought: String,
 )
@@ -632,6 +628,7 @@ private fun rememberItemLabels(): ItemLabels =
         mustOver = stringResource(R.string.plan_items_must_over, "%s"),
         niceOver = stringResource(R.string.plan_items_nice_over, "%s"),
         planned = stringResource(R.string.plan_items_planned, "%s"),
+        plannedOf = stringResource(R.string.plan_items_planned_of, "%1\$s", "%2\$s"),
         recorded = stringResource(R.string.plan_item_recorded, "%s"),
         allBought = stringResource(R.string.plan_items_all_bought),
     )
@@ -670,7 +667,6 @@ internal fun buildItemsUi(
             )
         }
     }
-    val planned = overview.mustHavePlannedCents + overview.niceToHavePlannedCents
     val note =
         when {
             overview.mustHaveOverLimitCents > 0 -> labels.mustOver.replace("%s", money(overview.mustHaveOverLimitCents))
@@ -681,7 +677,15 @@ internal fun buildItemsUi(
     return EventItemsUi(
         mustHave = rows(ItemPriority.MUST_HAVE),
         niceToHave = rows(ItemPriority.NICE_TO_HAVE),
-        plannedLabel = planned.takeIf { it > 0 }?.let { labels.planned.replace("%s", money(it)) },
+        mustPlannedLabel =
+            overview.mustHavePlannedCents.takeIf { it > 0 }?.let { cents ->
+                limitCents?.let { labels.plannedOf.replace("%1\$s", money(cents)).replace("%2\$s", money(it)) }
+                    ?: labels.planned.replace("%s", money(cents))
+            },
+        nicePlannedLabel =
+            overview.niceToHavePlannedCents
+                .takeIf { it > 0 }
+                ?.let { labels.planned.replace("%s", money(it)) },
         plannedNote = note,
         allBoughtLabel = labels.allBought.takeIf { overview.allMustHavesBought },
     )

@@ -11,21 +11,6 @@ import kotlinx.coroutines.flow.Flow
 const val MAX_PLAN_ITEMS = 50
 const val MAX_ITEM_TITLE = 40
 
-enum class EventTemplate(
-    val displayName: String,
-    val mustHave: List<String>,
-    val niceToHave: List<String>,
-) {
-    WEDDING(
-        "Wedding",
-        listOf("Venue", "Catering", "Attire", "Rings", "Photography"),
-        listOf("Flowers", "Decorations", "Favours", "Music"),
-    ),
-    PARTY("Party", listOf("Venue", "Food", "Drinks"), listOf("Decorations", "Music", "Party favours")),
-    BIRTHDAY("Birthday", listOf("Cake", "Food", "Gift"), listOf("Decorations", "Venue")),
-    MOVING("Moving", listOf("Movers or van", "Deposit", "Packing supplies"), listOf("Cleaning", "New furniture")),
-}
-
 enum class ItemInputError { TITLE_EMPTY, TITLE_TOO_LONG, COST_OUT_OF_RANGE, TOO_MANY_ITEMS }
 
 sealed interface ItemSaveResult {
@@ -96,6 +81,7 @@ class PlanItemUseCases(
         title: String,
         expectedCents: Long?,
         priority: ItemPriority,
+        bought: Boolean = false,
     ): ItemSaveResult {
         if (!editable(planId)) return ItemSaveResult.NotEditable
         validateItemInput(title, expectedCents, current.size, isNew = true)?.let { return ItemSaveResult.Invalid(it) }
@@ -106,6 +92,7 @@ class PlanItemUseCases(
                 title.trim(),
                 priority,
                 expectedCents,
+                bought = bought,
                 position =
                     (current.maxOfOrNull { it.position } ?: -1) + 1,
             )
@@ -117,10 +104,13 @@ class PlanItemUseCases(
         title: String,
         expectedCents: Long?,
         priority: ItemPriority,
+        bought: Boolean = item.bought,
     ): ItemSaveResult {
         if (!editable(item.planId)) return ItemSaveResult.NotEditable
         validateItemInput(title, expectedCents, 0, isNew = false)?.let { return ItemSaveResult.Invalid(it) }
-        return persist(item.copy(title = title.trim(), expectedCents = expectedCents, priority = priority))
+        val updated =
+            item.copy(title = title.trim(), expectedCents = expectedCents, priority = priority, bought = bought)
+        return persist(updated)
     }
 
     /** E5 — a tick records nothing and never changes Spent. */
@@ -159,20 +149,6 @@ class PlanItemUseCases(
         val other = group.getOrNull(if (up) index - 1 else index + 1) ?: return ItemSaveResult.Saved(item)
         persist(other.copy(position = item.position))
         return persist(item.copy(position = other.position))
-    }
-
-    suspend fun applyTemplate(
-        planId: PlanId,
-        template: EventTemplate,
-    ): ItemSaveResult {
-        val titles =
-            template.mustHave.map { it to ItemPriority.MUST_HAVE } +
-                template.niceToHave.map { it to ItemPriority.NICE_TO_HAVE }
-        var last: ItemSaveResult = ItemSaveResult.NotEditable
-        titles.forEachIndexed { position, (title, priority) ->
-            last = persist(PlanItem(newId(), planId, title, priority, position = position))
-        }
-        return last
     }
 
     private suspend fun persist(item: PlanItem): ItemSaveResult =

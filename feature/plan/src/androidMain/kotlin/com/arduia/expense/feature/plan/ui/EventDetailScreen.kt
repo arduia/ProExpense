@@ -67,6 +67,7 @@ fun EventDetailScreen(
     onToggleItem: (String) -> Unit = {},
     onEditItem: (EventItemUi) -> Unit = {},
     onAddItem: (mustHave: Boolean) -> Unit = {},
+    onRecordItem: (EventItemUi) -> Unit = {},
     onTripBudget: () -> Unit = {},
     onAddFund: () -> Unit = {},
 ) {
@@ -150,6 +151,7 @@ fun EventDetailScreen(
                     onToggle = onToggleItem,
                     onEdit = onEditItem,
                     onAdd = onAddItem,
+                    onRecord = onRecordItem,
                 )
             }
 

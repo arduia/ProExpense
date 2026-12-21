@@ -251,6 +251,35 @@ class EventBudgetScreenshotTest {
         }
 
     @Test
+    fun event_item_sheet_new() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                EventItemSheetContent(
+                    form = EventItemFormState(title = "Photographer", costRaw = "600"),
+                    onTitleChange = {},
+                    onCostChange = {},
+                    onPriorityChange = {},
+                    onSave = {},
+                    onDelete = {},
+                )
+            }
+        }
+
+    @Test
+    fun plan_actions_sheet() =
+        capture {
+            Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+                com.arduia.expense.feature.plan.ui.EventActionsSheetContent(
+                    onEdit = {},
+                    onClose = {},
+                    onArchive = {},
+                    onDelete = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+    @Test
     fun trip_detail_no_budget() = capture { TripDetail(previewTripDetailNoBudget) }
 
     @Test

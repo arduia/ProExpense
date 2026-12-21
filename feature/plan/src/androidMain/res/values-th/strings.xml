@@ -135,12 +135,7 @@
     <string name="plans_unarchive">เลิกเก็บถาวร</string>
     <string name="plans_filter_empty_active">ยังไม่มีแผนที่นี่</string>
     <string name="plans_filter_empty_closed">ยังไม่มีแผนที่ปิดแล้ว</string>
-    <string name="event_template_label">แม่แบบ (ไม่บังคับ)</string>
-    <string name="event_template_wedding">งานแต่งงาน</string>
-    <string name="event_template_party">งานเลี้ยง</string>
-    <string name="event_template_birthday">วันเกิด</string>
-    <string name="event_template_moving">ย้ายบ้าน</string>
-    <string name="plan_item_record">บันทึกรายจ่าย</string>
+    <string name="plan_item_record">บันทึก</string>
     <string name="plan_recap_title">สรุปเมื่อปิดแผน</string>
     <string name="plan_recap_expenses">รายการรายจ่าย</string>
     <string name="plan_recap_average">เฉลี่ยต่อวัน</string>
@@ -215,4 +210,12 @@
     <string name="plans_empty_event_body">ได้สิ่งที่ต้องใช้สำหรับงานสำคัญภายในวงเงิน งานแต่งงาน ปาร์ตี้ วันเกิด</string>
     <string name="plans_empty_trip_body">ติดตามทริปรายวัน และตั้งงบได้ถ้าต้องการ</string>
     <string name="plans_empty_group_body">แชร์ค่าใช้จ่ายกับคนอื่นแล้วเคลียร์กัน</string>
+    <string name="plan_items_planned_of">วางแผนไว้ %1$s จาก %2$s</string>
+    <string name="plan_item_separator">"\u0020·\u0020"</string>
+    <string name="plan_item_state_bought">ซื้อแล้ว</string>
+    <string name="plan_item_state_to_buy">ต้องซื้อ</string>
+    <string name="plan_item_expected">คาดไว้ %1$s</string>
+    <string name="plan_item_already_bought">ซื้อแล้ว</string>
+    <string name="plan_item_already_bought_body">ไม่จำเป็นต้องผูกรายการไว้เพื่อบันทึกรายจ่าย</string>
+    <string name="plan_item_title_count">%1$d/%2$d</string>
 </resources>

@@ -72,22 +72,24 @@
       },
       {
         "id": "US-PLN-1 / Scenario 2",
-        "scenario": "Choose the Wedding template",
-        "verifies": "Template adds nine items, five must-have.",
+        "scenario": "Create \"John's Wedding\", limit $2,000",
+        "verifies": "A new event starts with no items; each section offers Add an item.",
         "tests": [
-          "PlanItemsTest.weddingTemplateAddsNineItemsFiveMustHaveWithNoCosts",
-          "EventTemplatePickerTest.pickingAndUnpickingATemplateReportsIt"
+          "PlanItemsTest.aNewEventStartsWithNoItems",
+          "EventItemsRowTest.rowsSayBoughtOrToBuyAndPlannedSitsInTheHeader"
         ],
         "status": "pass"
       },
       {
         "id": "US-PLN-1 / Scenario 3",
         "scenario": "Items with priorities",
-        "verifies": "Items validate and open from the list.",
+        "verifies": "Items validate, open from the list and save the Already bought tick.",
         "tests": [
           "PlanItemsTest.titleAndCostAreValidatedAndCapIs50",
           "EventItemsInteractionTest.tappingATitleOpensThatItem",
-          "PlanItemsTest.editingItemsNeverEmitsAnEmptyListInBetween"
+          "PlanItemsTest.editingItemsNeverEmitsAnEmptyListInBetween",
+          "PlanItemsTest.alreadyBoughtIsSavedWithTheItem",
+          "EventItemsRowTest.alreadyBoughtInTheSheetReportsTheTick"
         ],
         "status": "pass"
       },
@@ -121,10 +123,10 @@
       {
         "id": "US-PLN-1 / Scenario 7",
         "scenario": "Record an item",
-        "verifies": "Recording links the expense and ticks the item.",
+        "verifies": "The row's Record link opens the quick log for that item; saving links the expense and ticks it.",
         "tests": [
           "PlanItemsTest.recordingLinksTheExpenseAndTicksTheItem",
-          "ItemRecordButtonTest.recordFiresForAnItemWithoutAnExpense"
+          "EventItemsRowTest.recordOnAnUnrecordedItemOpensTheQuickLogForIt"
         ],
         "status": "pass"
       },
@@ -196,9 +198,10 @@
       {
         "id": "US-PLN-1 / Scenario 15",
         "scenario": "Delete an item with a recorded expense",
-        "verifies": "Linked item offers no second record; the inline note text itself has no test.",
+        "verifies": "A linked item offers no second Record; the inline note text itself has no test.",
         "tests": [
-          "ItemRecordButtonTest.noRecordOnceAnExpenseIsLinkedOrForNewItems"
+          "EventItemsRowTest.recordOnAnUnrecordedItemOpensTheQuickLogForIt",
+          "EventItemsRowTest.aClosedPlanOffersNoRecordAndNoAdd"
         ],
         "status": "pass"
       },
@@ -671,11 +674,9 @@
     "app/src/test/java/com/arduia/expense/ui/events/EventBudgetScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/EventDuplicateNameTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/EventItemsInteractionTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/events/EventTemplatePickerTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/GroupScreensInteractionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/GroupScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/HubArchiveTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/events/ItemRecordButtonTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/PlanRecapScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/TripPlannedTest.kt": {},
@@ -1032,7 +1033,11 @@
     "shared/src/androidMain/res/values-my/strings.xml": {},
     "shared/src/androidMain/res/values-th/strings.xml": {},
     "shared/src/androidMain/res/values/strings.xml": {},
-    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {
+      "concerns": [
+        "The inline Record link is caption-height, below the 48dp touch target; the row's sheet is the larger target. Flagged design deviation."
+      ]
+    },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupSheets.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupUi.kt": {},
@@ -1159,7 +1164,49 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {
       "critical": true,
       "review": "Shared design-system glyph list: Plane is added at the end (new ic_plane vector); no existing glyph changes."
-    }
+    },
+    "scripts/design-compare.py": {
+      "critical": true,
+      "review": "Check that --check fails on an uncommitted mockup, a missing baseline and a reasonless '—', and that --base only requires the column on changed specs.",
+      "impact": [
+        "Every agent's UI gate now runs it (AGENTS.md Step 2.1 / Step 6 item 3a) and CI's review-tooling job runs --check on every PR."
+      ]
+    },
+    "scripts/tests/test_design_compare.py": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsRowTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCheckbox.kt": {
+      "critical": true,
+      "review": "New shared design-system checkbox: 48dp target only when interactive, Checkbox role, square 6dp corners.",
+      "concerns": [
+        "Only the plan items use it so far; other ticks in the app still use their own shapes."
+      ]
+    },
+    "design-system-spec/screenshots/screens/plan-*.png": {},
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "review-tooling now also runs design-compare.py --check; a spec referencing an uncommitted mockup fails CI."
+    },
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Step 2.1 'Keep the design checkable', Step 6 item 3a and the Key File Locations row: mockups committed, Implementation column, design-compare check and compare page.",
+      "impact": [
+        "Applies to every agent (Claude Code and Cursor) on every spec-backed UI change."
+      ]
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/references/stage-4-design-detail.md": {},
+    ".agents/skills/pipeline/references/stage-6-verification.md": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {
+      "critical": true,
+      "review": "New checkbox shape token (6dp)."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "New checkbox size token (22dp)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_actions_sheet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1175,16 +1222,19 @@
       "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
-      "description": "Event detail eyebrow names the type: ACTIVE · EVENT."
+      "screen": "Event detail",
+      "description": "Square checkboxes, bought / to buy status with a Record link, planned per section and Add an item under each section."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items_dark.png": {
-      "description": "Event detail eyebrow names the type: ACTIVE · EVENT (dark)."
+      "screen": "Event detail",
+      "description": "Dark theme of the redesigned items: square checkboxes, status line with Record, planned per section."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty.png": {
       "description": "Empty Plans: optional-plans note, Event / Trip / Group cost cards with icons, New plan."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "screen": "Item sheet",
+      "description": "Edit item: n/40 counter, Already bought switch, centred Move up/down and Delete item; Record moved to the row."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {
       "description": "Plan cards show type tile and pill, amount with left / on pace / spent / fund caption, OVER."
@@ -1493,7 +1543,8 @@
       "description": "New group cost shows the people type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {
-      "description": "New event shows the calendar type tile and chip icons."
+      "screen": "Plan setup",
+      "description": "Event setup without the template chips; a new event starts with no items."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
       "description": "New group cost shows the people type tile and chip icons."
@@ -1542,6 +1593,18 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {
       "description": "Plan detail at 200% text with the type in the eyebrow."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {
+      "screen": "Item sheet",
+      "description": "Add item as in the mockup: title with counter, expected cost, priority, Already bought, Save item."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_actions_sheet.png": {
+      "screen": "Plan actions",
+      "description": "New baseline of the plan's more-actions sheet: Edit, Close, Archive and Delete plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {
+      "screen": "Event items (200% text)",
+      "description": "New stress render: the items section at 200% text; status lines wrap, nothing is cut."
     }
   },
   "impact": [
