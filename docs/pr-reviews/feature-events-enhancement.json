@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, trips pick a currency, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -466,7 +466,7 @@
         "scenario": "Trip in another currency",
         "verifies": "A trip shows its currency field; currency search filters and Use reports the choice.",
         "tests": [
-          "GroupScreensInteractionTest.aTripShowsItsCurrencyFieldAndEventsDoNot",
+          "GroupScreensInteractionTest.aTripShowsItsCurrencyField",
           "GroupScreensInteractionTest.currencySearchFiltersAndUseReportsTheChoice",
           "PlanHubTest.currencyChangesOnlyWhileNothingIsLinked"
         ],
@@ -557,8 +557,32 @@
           "GroupScreensInteractionTest.friendsAreChosenOnTheSetupScreenItself",
           "GroupScreensInteractionTest.aLongPeopleListShowsAShortListAndCountsTheRest",
           "FriendSelectionTest.withNoQueryTheShortListOffersRecentFriendsNotYetChosenFirst",
-          "FriendSelectionTest.whileTypingEveryMatchIsOfferedChosenOnesIncludedAndTheRestCounted",
+          "FriendSelectionTest.whileTypingEveryMatchIsOfferedChosenOnesIncludedTheRestCountedAndAnExactNameFlagged",
           "FriendSelectionTest.anExactNameIsFlaggedSoNoDuplicateNewFriendIsOffered"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 7",
+        "scenario": "C7 — Every plan type has a currency",
+        "verifies": "Events and groups show the currency field and keep the chosen currency; a linked plan's currency is locked with a reason",
+        "tests": [
+          "GroupScreensInteractionTest.eventsAndGroupsShowTheCurrencyFieldToo",
+          "GroupScreensInteractionTest.aLinkedPlansCurrencyIsLockedWithAReason",
+          "PlanUseCasesTest.everyTypeKeepsTheCurrencyItWasCreatedIn",
+          "GroupCostsTest.createKeepsTheChosenCurrency",
+          "PlanUseCasesTest.currencyChangesOnlyWhileNothingIsLinked"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 8",
+        "scenario": "C8 — A group's expense links to the group",
+        "verifies": "Groups are offered in the entry's plan list; an entry started from a plan opens in its currency, dated now, asking for a rate when foreign",
+        "tests": [
+          "ObserveTagOptionsUseCaseTest.invoke_offersEventsTripsAndGroupsButHidesArchivedPlans",
+          "QuickLogPrefillTest.aForeignCurrencyPlanStartsInItsCurrencyAndAsksForTheRate",
+          "QuickLogPrefillTest.aHomeCurrencyPlanNeedsNoRate"
         ],
         "status": "pass"
       }
@@ -594,7 +618,13 @@
     "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
-      "review": "Check plan wiring, quick-log link/prefill from an item, and that Home counts group shares."
+      "review": "Check plan wiring, quick-log link/prefill from an item, and that Home counts group shares.",
+      "resolved": [
+        "Add expense / Record item opened in USD with a fixed preview date and the food category; it now opens in the plan's currency, dated now, in the default category."
+      ],
+      "concerns": [
+        "Picking a plan via @ inside the entry does not switch the entry to that plan's currency; an expense in another currency without a rate is not counted in the plan's Spent."
+      ]
     },
     "app/src/main/java/com/arduia/expense/ui/FeatureUiRegistry.kt": {},
     "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
@@ -868,7 +898,13 @@
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
-    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCase.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCase.kt": {
+      "critical": true,
+      "review": "Group costs are now offered in the expense entry's plan list (archived plans still hidden) — this is what links a group's expenses.",
+      "impact": [
+        "Every expense entry now lists group costs beside events and trips."
+      ]
+    },
     "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {},
     "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {},
     "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCaseTest.kt": {},
@@ -895,7 +931,13 @@
       "review": "Baseline regenerated for the new module and changed signatures; check nothing new was hidden."
     },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/GroupEntry.kt": {},
-    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {
+      "resolved": [
+        "Edit plan never changed the currency (hasLinkedExpenses defaulted to true); it now passes the plan's real linked records.",
+        "Group and event creation ignored the chosen currency (home currency was forced); both now use it.",
+        "Linked expense rows used the plan's symbol for every record; each row now uses its own currency."
+      ]
+    },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/ArchivedPlans.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventActionsSheet.kt": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventBudgetListScreen.kt": {},
@@ -1017,7 +1059,11 @@
       ]
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/FriendSelection.kt": {},
-    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/FriendSelectionTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/FriendSelectionTest.kt": {
+      "resolved": [
+        "The typing test asserted exactMatch false for \"friend 12\", which matches \"Friend 12\" exactly; it now asserts true."
+      ]
+    },
     "shared/detekt-baseline-AndroidDebug.xml": {
       "critical": true,
       "review": "Regenerated baseline: check no new finding was hidden."
@@ -1042,7 +1088,16 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_dark.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_searching.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/QuickLogPrefillTest.kt": {},
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
+    },
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1052,10 +1107,10 @@
       "description": "Bottom tab now reads Plans instead of Events."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {
-      "description": "Setup screen with name and limit errors."
+      "description": "New event form now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {
-      "description": "Event creation is now the full setup screen instead of a bottom sheet."
+      "description": "New event form now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
@@ -1370,19 +1425,19 @@
       "description": "Leaving a setup with entries asks \"Discard this plan?\" (Keep editing / Discard)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {
-      "description": "Edit group on the setup screen; friends with money in the fund are locked."
+      "description": "Edit group shows its currency locked with \"Stays as it is once an expense is linked\"."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {
-      "description": "New group cost before a friend is chosen: Create stays off."
+      "description": "New group form now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {
-      "description": "New event is now a full screen with type chips, name, dates, limit and template."
+      "description": "New event setup now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
-      "description": "New group cost: total budget, then friends chosen in place (chips, search, suggestions)."
+      "description": "New group setup now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {
-      "description": "New group cost setup in dark theme."
+      "description": "New group setup (dark) now shows the Currency field."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {
       "description": "New trip: Trip currency field (THB) and budget in the chosen symbol."
