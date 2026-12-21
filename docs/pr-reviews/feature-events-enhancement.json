@@ -1119,7 +1119,12 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {},
-    "app/src/test/java/com/arduia/expense/ui/events/PlanKeyboardInsetTest.kt": {}
+    "app/src/test/java/com/arduia/expense/ui/events/PlanKeyboardInsetTest.kt": {},
+    ".cursor/context/retrospectives.md": {
+      "impact": [
+        "Adds a guard every agent follows: a keyboard-inset test for screens with an auto-focused field or a pinned action, and reading the gate from a run started after the last edit."
+      ]
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
