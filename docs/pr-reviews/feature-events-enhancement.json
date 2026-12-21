@@ -1103,7 +1103,9 @@
     "feature/logging/detekt-baseline-AndroidRelease.xml": {
       "critical": true,
       "review": "Two new baselined findings for planEntryState (LongParameterList) and the file's function count (TooManyFunctions)."
-    }
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
