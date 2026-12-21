@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet). After the manual audit, every plan shows its type as in the approved designs: type tile and pill on hub cards (OVER when over), the empty hub offers one card per type, and setup shows the type tile and chip icons.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) \u2014 splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet). After the manual audit, every plan shows its type as in the approved designs: type tile and pill on hub cards (OVER when over), the empty hub offers one card per type, and setup shows the type tile and chip icons.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -45,7 +45,7 @@
       },
       {
         "id": "US-PLN-3",
-        "title": "Group costs — friends, a shared fund and a total budget (split and settle superseded by US-PLN-4)",
+        "title": "Group costs \u2014 friends, a shared fund and a total budget (split and settle superseded by US-PLN-4)",
         "source": "docs/user_stories/plan/US-PLN-3.md"
       },
       {
@@ -502,7 +502,7 @@
       {
         "id": "US-PLN-4 / Scenario 4",
         "scenario": "Budget and fund are separate",
-        "verifies": "Spent counts linked expenses in full; fund left = put in − paid; the mark can be switched back.",
+        "verifies": "Spent counts linked expenses in full; fund left = put in \u2212 paid; the mark can be switched back.",
         "tests": [
           "GroupTransitionTest.spentIsEveryLinkedExpenseAndFundLeftIsPutInMinusPaid",
           "GroupTransitionTest.aMarkOnARecordNoLongerLinkedIsIgnored",
@@ -554,7 +554,7 @@
       {
         "id": "US-PLN-4 / S10",
         "scenario": "Existing groups migrate",
-        "verifies": "Not applicable — plan tables were never released.",
+        "verifies": "Not applicable \u2014 plan tables were never released.",
         "tests": [],
         "status": "gap"
       },
@@ -573,7 +573,7 @@
       },
       {
         "id": "US-PLN-4 / Scenario 7",
-        "scenario": "C7 — Every plan type has a currency",
+        "scenario": "C7 \u2014 Every plan type has a currency",
         "verifies": "Events and groups show the currency field and keep the chosen currency; a linked plan's currency is locked with a reason",
         "tests": [
           "GroupScreensInteractionTest.eventsAndGroupsShowTheCurrencyFieldToo",
@@ -586,7 +586,7 @@
       },
       {
         "id": "US-PLN-4 / Scenario 8",
-        "scenario": "C8 — A group's expense links to the group",
+        "scenario": "C8 \u2014 A group's expense links to the group",
         "verifies": "Groups are offered in the entry's plan list; an entry started from a plan opens in its currency, dated now, asking for a rate when foreign",
         "tests": [
           "ObserveTagOptionsUseCaseTest.invoke_offersEventsTripsAndGroupsButHidesArchivedPlans",
@@ -597,7 +597,7 @@
       },
       {
         "id": "US-PLN-4 / Scenario 9",
-        "scenario": "C9 — The keyboard never covers the next action",
+        "scenario": "C9 \u2014 The keyboard never covers the next action",
         "verifies": "With a keyboard-high inset, Create trip, Use THB and Add friend end above the keyboard; Done hides the keyboard on the name and adds the friend in the sheet.",
         "tests": [
           "PlanKeyboardInsetTest.createStaysAboveTheKeyboardOnSetup",
@@ -610,7 +610,7 @@
       },
       {
         "id": "US-PLN-4 / Scenario 10",
-        "scenario": "C10 — Every plan shows its type",
+        "scenario": "C10 \u2014 Every plan shows its type",
         "verifies": "Hub cards show type tile and pill (OVER when over), the right caption per type; the empty hub type card opens setup with that type.",
         "tests": [
           "PlanCardSummaryTest.aPlanWithALimitShowsTheRingAndWhatIsLeft",
@@ -641,7 +641,7 @@
       {
         "id": "US-PLN-1 / Scenario 18",
         "requirement": "US-PLN-1",
-        "scenario": "C18 — drag Venue below Cake",
+        "scenario": "C18 \u2014 drag Venue below Cake",
         "verifies": "Dragging the handle (or long-pressing the row) drops it in its new place and saves it; the other group keeps its order; a tap still edits; closed plans show no handle and cannot be sorted.",
         "tests": [
           "PlanItemsTest.reorderingPutsTheGroupInTheDroppedOrder",
@@ -754,6 +754,16 @@
         "verifies": "With the keyboard open the sheet takes the full fraction of the room that is left.",
         "tests": [
           "BottomSheetTest.sheetHeightFraction_keyboardOpenUsesTheFullFraction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 23",
+        "requirement": "US-PLN-1",
+        "scenario": "C23 \u2014 Edit the recorded Catering expense",
+        "verifies": "A locked entry ignores digit keys and has a read-only note; an ordinary expense stays editable.",
+        "tests": [
+          "LockedItemExpenseTest"
         ],
         "status": "pass"
       }
@@ -1069,7 +1079,7 @@
     "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
     "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCase.kt": {
       "critical": true,
-      "review": "Group costs are now offered in the expense entry's plan list (archived plans still hidden) — this is what links a group's expenses.",
+      "review": "Group costs are now offered in the expense entry's plan list (archived plans still hidden) \u2014 this is what links a group's expenses.",
       "impact": [
         "Every expense entry now lists group costs beside events and trips."
       ]
@@ -1118,7 +1128,7 @@
     "feature/plan/src/androidMain/res/values/strings.xml": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupCosts.kt": {
       "critical": true,
-      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
@@ -1130,14 +1140,14 @@
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanRecap.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanSpent.kt": {
       "critical": true,
-      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanUseCases.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanValidation.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripBudget.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripOverview.kt": {
       "critical": true,
-      "review": "Money rules: fund put in − paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
+      "review": "Money rules: fund put in \u2212 paid, group Spent counts linked expenses in full, trip daily pace. Check rounding and the fund mark."
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/TripRules.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
@@ -1173,7 +1183,7 @@
         "The handle is a requested deviation from the approved mockups (they draw no handle); the mockups were not redrawn."
       ],
       "critical": true,
-      "review": "Drag by the trailing handle (immediate) or long-press the row; local order kept until the store answers; TalkBack Move up / Move down; open plans keep the handle slot so amounts align; at ≥150% text the amount moves under the title.",
+      "review": "Drag by the trailing handle (immediate) or long-press the row; local order kept until the store answers; TalkBack Move up / Move down; open plans keep the handle slot so amounts align; at \u2265150% text the amount moves under the title.",
       "resolved": [
         "The lifted row only scaled, unlike Quick access; it now gets the card shadow while dragging.",
         "Drag had no visible affordance; rows now show the shared drag handle (requester's ask).",
@@ -1265,7 +1275,7 @@
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CurrencyPickerContent.kt": {
       "critical": true,
-      "review": "Now built from ProSelectableCard; More › Currency and onboarding baselines stayed identical."
+      "review": "Now built from ProSelectableCard; More \u203a Currency and onboarding baselines stayed identical."
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectableCard.kt": {
       "critical": true,
@@ -1309,7 +1319,7 @@
     },
     "scripts/design-compare.py": {
       "critical": true,
-      "review": "Check that --check fails on an uncommitted mockup, a missing baseline and a reasonless '—', and that --base only requires the column on changed specs.",
+      "review": "Check that --check fails on an uncommitted mockup, a missing baseline and a reasonless '\u2014', and that --base only requires the column on changed specs.",
       "impact": [
         "Every agent's UI gate now runs it (AGENTS.md Step 2.1 / Step 6 item 3a) and CI's review-tooling job runs --check on every PR."
       ]
@@ -1412,7 +1422,12 @@
     "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/preview/EventBudgetPreviewData.kt": {
       "critical": true,
       "review": "Deleted with the old events service; its preview data now lives in feature/plan (same content, plus DraftPlanItem)."
-    }
+    },
+    "app/src/test/java/com/arduia/expense/ui/logging/LockedItemExpenseTest.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DetailFieldCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/NumericKeypad.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_locked.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1452,13 +1467,13 @@
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_no_budget.png": {
-      "description": "Trip detail eyebrow names the type: ACTIVE · TRIP."
+      "description": "Trip detail eyebrow names the type: ACTIVE \u00b7 TRIP."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace.png": {
-      "description": "Trip detail eyebrow reads ACTIVE · TRIP · OVER PACE."
+      "description": "Trip detail eyebrow reads ACTIVE \u00b7 TRIP \u00b7 OVER PACE."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {
-      "description": "Trip detail eyebrow reads ACTIVE · TRIP · OVER PACE (dark)."
+      "description": "Trip detail eyebrow reads ACTIVE \u00b7 TRIP \u00b7 OVER PACE (dark)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {
       "description": "Add to fund sheet: fields first, button below."
@@ -1768,7 +1783,7 @@
       "description": "Searching \"min\" offers Min and Min Thu; no duplicate New friend for an existing name."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_long_list.png": {
-      "description": "124 people in People: 5 suggestions and \"119 more · keep typing to find them\"."
+      "description": "124 people in People: 5 suggestions and \"119 more \u00b7 keep typing to find them\"."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {
       "description": "Ten people chosen: the cap is explained and New friend is hidden."
@@ -1780,13 +1795,13 @@
       "description": "Setup behind the New friend sheet shows the people type tile."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {
-      "description": "Event detail eyebrow names the type: ACTIVE · EVENT."
+      "description": "Event detail eyebrow names the type: ACTIVE \u00b7 EVENT."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {
-      "description": "Plan detail eyebrow names the type: ACTIVE · TRIP."
+      "description": "Plan detail eyebrow names the type: ACTIVE \u00b7 TRIP."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {
-      "description": "Plan detail eyebrow names the type: ACTIVE · TRIP (dark)."
+      "description": "Plan detail eyebrow names the type: ACTIVE \u00b7 TRIP (dark)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty_dark.png": {
       "description": "Empty Plans in dark: note, three type cards with icons, New plan."
@@ -1842,6 +1857,10 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {
       "description": "New event screen with items already listed under Must-have and Nice-to-have."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_amount_locked.png": {
+      "description": "Editing an expense recorded for a plan item: digit keys are dimmed and the amount cannot change.",
+      "screen": "Add expense \u00b7 locked"
     }
   },
   "impact": [
