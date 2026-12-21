@@ -29,6 +29,7 @@ data class TagLinkOption(
     val title: String,
     val subtitle: String,
     val kind: TagLinkKind,
+    val glyph: ProIconGlyph? = null,
 )
 
 enum class TagLinkKind {
@@ -138,8 +139,8 @@ private fun TagLinkRow(
     val shape = ProExpenseTheme.shapes.searchField
     val iconGlyph =
         when (option.kind) {
-            TagLinkKind.Event -> ProIconGlyph.FeatEvents
-            TagLinkKind.Debt -> ProIconGlyph.FeatDebt
+            TagLinkKind.Event -> option.glyph ?: ProIconGlyph.FeatEvents
+            TagLinkKind.Debt -> option.glyph ?: ProIconGlyph.FeatDebt
         }
 
     Row(

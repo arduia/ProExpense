@@ -32,6 +32,7 @@ class ObserveTagOptionsUseCase(
             eventStartEpochMillis = startDate?.toEpochMillis(),
             eventEndEpochMillis = endDate?.toEpochMillis(),
             eventIsClosed = status == PlanStatus.CLOSED,
+            planType = type,
         )
 
     private fun String.toEpochMillis(): Long = LocalDate.parse(this).atStartOfDayIn(localZone()).toEpochMilliseconds()

@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatRule
@@ -28,6 +29,7 @@ import com.arduia.expense.feature.logging.ui.QuickLogFlow
 import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -286,6 +288,7 @@ private fun List<TagOption>.toTagLinkOptions(
                                 PlatformDateFormatter.shortDateLabel(option.eventEndEpochMillis)
                         },
                     kind = TagLinkKind.Event,
+                    glyph = option.planType.glyph(),
                 )
             TagOptionKind.DEBT ->
                 TagLinkOption(
@@ -295,6 +298,14 @@ private fun List<TagOption>.toTagLinkOptions(
                     kind = TagLinkKind.Debt,
                 )
         }
+    }
+
+// Same glyphs the Plans hub uses for each plan type (PlanKind).
+private fun PlanType?.glyph(): ProIconGlyph =
+    when (this) {
+        PlanType.TRIP -> ProIconGlyph.Plane
+        PlanType.GROUP -> ProIconGlyph.People
+        else -> ProIconGlyph.Calendar
     }
 
 private fun debtLabel(option: TagOption): String {

@@ -91,6 +91,22 @@ class ObserveTagOptionsUseCaseTest {
             assertEquals(setOf("ev1", "d1"), options.map { it.id }.toSet())
         }
 
+    // REQ-PLN-1 E12 follow-up: the picker shows each plan's own type icon, so the option carries its type.
+    @Test
+    fun invoke_carriesThePlanTypeSoThePickerCanShowItsIcon() =
+        runTest {
+            fun plan(
+                id: String,
+                type: PlanType,
+            ) = Plan(PlanId(id), id, type, CurrencyCode("USD"), 5_000, status = PlanStatus.ACTIVE)
+            val plans = listOf(plan("e", PlanType.EVENT), plan("t", PlanType.TRIP), plan("g", PlanType.GROUP))
+            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeDebtRepository())
+
+            val types = useCase().first().associate { it.id to it.planType }
+
+            assertEquals(mapOf("e" to PlanType.EVENT, "t" to PlanType.TRIP, "g" to PlanType.GROUP), types)
+        }
+
     @Test
     fun invoke_marksClosedEventsSoTheyCanBeExcludedFromLinkableOptions() =
         runTest {
