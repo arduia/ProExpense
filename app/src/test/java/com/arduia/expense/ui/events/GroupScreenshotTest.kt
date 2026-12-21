@@ -80,6 +80,7 @@ class GroupScreenshotTest {
     private fun Setup(
         form: EventCreateFormState,
         discard: Boolean = false,
+        newFriendName: String? = null,
     ) {
         PlanSetupScreen(
             form = form,
@@ -91,6 +92,7 @@ class GroupScreenshotTest {
             onSave = {},
             friends = SetupFriends(options = previewFriendOptions, recentKeys = setOf("f3")),
             startDiscardOpen = discard,
+            startNewFriendName = newFriendName,
         )
     }
 
@@ -160,6 +162,12 @@ class GroupScreenshotTest {
 
     @Test
     fun plan_setup_empty_group() = capture { Setup(dates.copy(isGroup = true, canChooseType = true)) }
+
+    @Test
+    fun plan_setup_new_friend_sheet() = capture { Setup(previewGroupSetupForm, newFriendName = "Aye Aye") }
+
+    @Test
+    fun plan_setup_new_friend_existing() = capture { Setup(previewGroupSetupForm, newFriendName = "aye") }
 
     @Test
     fun plan_setup_edit_group() {

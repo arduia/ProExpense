@@ -61,3 +61,17 @@ class FriendSelectionTest {
         assertFalse(FriendSelection().suggest(all, "min").exactMatch)
     }
 }
+
+// REQ-PLN-4 S6 — the New friend sheet picks a friend already in People instead of making a duplicate.
+class ExistingFriendNamedTest {
+    private val all = listOf(FriendOption("m", "Min Thu"), FriendOption("s", "Su"))
+
+    @Test
+    fun aSavedNameMatchesIgnoringCaseAndOuterSpaces() = assertEquals("m", existingFriendNamed(all, "  min thu ")?.key)
+
+    @Test
+    fun aNewOrBlankNameMatchesNoOne() {
+        assertEquals(null, existingFriendNamed(all, "Min"))
+        assertEquals(null, existingFriendNamed(all, "   "))
+    }
+}

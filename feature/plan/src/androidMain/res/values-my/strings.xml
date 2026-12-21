@@ -175,7 +175,7 @@
     <string name="group_new_friend">သူငယ်ချင်း အသစ်</string>
     <string name="group_new_friend_named">သူငယ်ချင်း အသစ် “%1$s”</string>
     <string name="group_new_friend_caption">လူများထဲတွင် သိမ်းမည်</string>
-    <string name="group_new_friend_type">တစ်ယောက်ထည့်ရန် အပေါ်တွင် အမည်ရိုက်ပါ</string>
+    <string name="group_new_friend_type">လူများထဲသို့ လူသစ်တစ်ယောက် ထည့်ရန်</string>
     <string name="group_friend_caption">သူငယ်ချင်း</string>
     <string name="group_recent_caption">မကြာသေးမီ</string>
     <string name="group_friend_locked">ရန်ပုံငွေထဲ ငွေထည့်ထားသည်</string>
@@ -197,4 +197,8 @@
     <string name="plan_currency_label">ငွေကြေး</string>
     <string name="plan_currency_title">အစီအစဉ် ငွေကြေး</string>
     <string name="plan_currency_locked">အသုံးစရိတ် ချိတ်ပြီးနောက် မပြောင်းနိုင်ပါ</string>
+    <string name="group_new_friend_hint">သူငယ်ချင်း၏ အမည်</string>
+    <string name="group_new_friend_exists">%1$s သည် လူများထဲတွင် ရှိပြီးသားဖြစ်သည်</string>
+    <string name="group_new_friend_choose">%1$s ကို ရွေးမည်</string>
+    <string name="group_new_friend_add">သူငယ်ချင်း ထည့်မည်</string>
 </resources>

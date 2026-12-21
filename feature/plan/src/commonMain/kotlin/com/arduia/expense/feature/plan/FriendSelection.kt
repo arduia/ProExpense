@@ -64,3 +64,12 @@ data class FriendSuggestions(
 )
 
 const val SUGGESTION_LIMIT = 5
+
+/** S6 — the friend already in People under [name] (any case, outer spaces ignored), so New friend never makes a duplicate. */
+fun existingFriendNamed(
+    all: List<FriendOption>,
+    name: String,
+): FriendOption? {
+    val q = name.trim()
+    return if (q.isEmpty()) null else all.firstOrNull { it.name.trim().equals(q, ignoreCase = true) }
+}

@@ -10,6 +10,7 @@
     <ID>MagicNumber:PlanModule.kt$9999</ID>
     <ID>MagicNumber:PlanProgress.kt$1.1</ID>
     <ID>MagicNumber:PlanProgress.kt$100</ID>
+    <ID>MaxLineLength:FriendSelection.kt$/** S6 — the friend already in People under [name] (any case, outer spaces ignored), so New friend never makes a duplicate. */</ID>
     <ID>MaxLineLength:PlanModule.kt$private fun idFor(prefix: String): () -&gt; String</ID>
     <ID>MaxLineLength:PlanRecap.kt$/** E9 / T10 — what a closed plan shows besides its result: count, biggest expense, average per day (dated plans only). */</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, fundCents: Long = 0, ): GroupResult</ID>

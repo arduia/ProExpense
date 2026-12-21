@@ -175,7 +175,7 @@
     <string name="group_new_friend">เพื่อนใหม่</string>
     <string name="group_new_friend_named">เพื่อนใหม่ “%1$s”</string>
     <string name="group_new_friend_caption">บันทึกไว้ในรายชื่อ</string>
-    <string name="group_new_friend_type">พิมพ์ชื่อด้านบนเพื่อเพิ่มเพื่อน</string>
+    <string name="group_new_friend_type">เพิ่มคนใหม่ในรายชื่อ</string>
     <string name="group_friend_caption">เพื่อน</string>
     <string name="group_recent_caption">ล่าสุด</string>
     <string name="group_friend_locked">มีเงินอยู่ในกองกลาง</string>
@@ -197,4 +197,8 @@
     <string name="plan_currency_label">สกุลเงิน</string>
     <string name="plan_currency_title">สกุลเงินของแผน</string>
     <string name="plan_currency_locked">เปลี่ยนไม่ได้เมื่อมีรายจ่ายที่ลิงก์ไว้แล้ว</string>
+    <string name="group_new_friend_hint">ชื่อเพื่อน</string>
+    <string name="group_new_friend_exists">%1$s อยู่ในรายชื่อแล้ว</string>
+    <string name="group_new_friend_choose">เลือก %1$s</string>
+    <string name="group_new_friend_add">เพิ่มเพื่อน</string>
 </resources>

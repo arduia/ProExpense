@@ -211,7 +211,7 @@
     <string name="group_new_friend">New friend</string>
     <string name="group_new_friend_named">New friend “%1$s”</string>
     <string name="group_new_friend_caption">Saved to People</string>
-    <string name="group_new_friend_type">Type a name above to add someone</string>
+    <string name="group_new_friend_type">Add someone new to People</string>
     <string name="group_friend_caption">Friend</string>
     <string name="group_recent_caption">Recent</string>
     <string name="group_friend_locked">Has money in the fund</string>
@@ -233,4 +233,8 @@
     <string name="plan_currency_label">CURRENCY</string>
     <string name="plan_currency_title">Plan currency</string>
     <string name="plan_currency_locked">Stays as it is once an expense is linked</string>
+    <string name="group_new_friend_hint">Friend’s name</string>
+    <string name="group_new_friend_exists">%1$s is already in People</string>
+    <string name="group_new_friend_choose">Choose %1$s</string>
+    <string name="group_new_friend_add">Add friend</string>
 </resources>

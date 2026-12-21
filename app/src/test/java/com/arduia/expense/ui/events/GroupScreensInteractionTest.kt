@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.ui.EventDetailScreen
@@ -21,6 +22,7 @@ import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.SetupFriends
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
+import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
@@ -237,6 +239,91 @@ class GroupScreensInteractionTest {
         rule.onNodeWithText("New friend “Kyaw”").performClick()
         assertEquals("Kyaw", savedName)
         assertEquals(listOf("new"), chosen.map { it.key })
+    }
+
+    private fun setupWithFriends(
+        onNewFriend: (String, (FriendOption) -> Unit) -> Unit,
+        onChosen: (List<GroupFriendOption>) -> Unit,
+    ) = rule.setContent {
+        val start = EventCreateFormState(name = "Penang", budgetRaw = "100", isGroup = true, canChooseType = true)
+        var form by remember { mutableStateOf(start) }
+        ProExpenseTheme {
+            PlanSetupScreen(
+                form = form,
+                dirty = true,
+                onBack = {},
+                onNameChange = {},
+                onBudgetChange = {},
+                onPickDates = {},
+                onSave = {},
+                onFriendsChange = {
+                    form = form.copy(friends = it)
+                    onChosen(it)
+                },
+                friends = SetupFriends(options = listOf(FriendOption("m", "Min")), onNewFriend = onNewFriend),
+            )
+        }
+    }
+
+    // REQ-PLN-4 S6: New friend asks for the name in a sheet, then saves and chooses that friend.
+    @Test
+    fun newFriendOpensANameSheetThatSavesAndChooses() {
+        var savedName: String? = null
+        var chosen: List<GroupFriendOption> = emptyList()
+        setupWithFriends(
+            onNewFriend = { name, onSaved ->
+                savedName = name
+                onSaved(FriendOption("new", name))
+            },
+            onChosen = { chosen = it },
+        )
+        rule.onNodeWithText("New friend").performScrollTo().performClick()
+        rule.onNodeWithText("Friend’s name").assertExists()
+        rule.onNodeWithText("Add friend").assertIsNotEnabled()
+        rule.onNodeWithText("Friend’s name").performTextInput("Kyaw")
+        rule.onNodeWithText("Add friend").performClick()
+        assertEquals("Kyaw", savedName)
+        assertEquals(listOf("new"), chosen.map { it.key })
+        rule.onNodeWithText("Add friend").assertDoesNotExist()
+    }
+
+    // REQ-PLN-4 S6: the search text is the starting name.
+    @Test
+    fun theSearchTextStartsTheNewFriendName() {
+        var savedName: String? = null
+        setupWithFriends(onNewFriend = { name, _ -> savedName = name }, onChosen = {})
+        rule.onNodeWithText("Search 1 friend").performScrollTo().performTextInput("Kyaw")
+        rule.onNodeWithText("New friend “Kyaw”").performScrollTo().performClick()
+        rule.onNodeWithText("Add friend").performClick()
+        assertEquals("Kyaw", savedName)
+    }
+
+    // REQ-PLN-4 S6: a name already in People picks that friend; no duplicate is saved.
+    @Test
+    fun aNameAlreadyInPeopleChoosesThatFriend() {
+        var saves = 0
+        var chosen: List<GroupFriendOption> = emptyList()
+        setupWithFriends(onNewFriend = { _, _ -> saves++ }, onChosen = { chosen = it })
+        rule.onNodeWithText("New friend").performScrollTo().performClick()
+        rule.onNodeWithText("Friend’s name").performTextInput("min")
+        rule.onNodeWithText("Min is already in People").assertExists()
+        rule.onNodeWithText("Choose Min").performClick()
+        assertEquals(0, saves)
+        assertEquals(listOf("m"), chosen.map { it.key })
+    }
+
+    // REQ-PLN-4 S6 / S1: back closes the sheet only; the setup screen stays and nothing is saved.
+    @Test
+    fun backClosesTheNewFriendSheetOnly() {
+        var saves = 0
+        setupWithFriends(onNewFriend = { _, _ -> saves++ }, onChosen = {})
+        rule.onNodeWithText("New friend").performScrollTo().performClick()
+        rule.onNodeWithText("Add friend").assertExists()
+        systemBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("Add friend").assertDoesNotExist()
+        rule.onNodeWithText("Discard this plan?").assertDoesNotExist()
+        assertEquals(0, saves)
     }
 
     @Test

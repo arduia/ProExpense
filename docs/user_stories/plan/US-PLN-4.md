@@ -110,11 +110,11 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 
 **When**
 
-* the user types "Aye" and taps New friend “Aye”
+* the user taps New friend (or New friend “Aye” after typing in the search), types or keeps "Aye" in the New friend sheet and taps Add friend
 
 **Then**
 
-* Aye is chosen and saved in People; typing a name that already exists offers that friend instead of a duplicate
+* the sheet opened with the name field focused and the search text in it; Aye is chosen and saved in People; a name that already exists reads "Min is already in People" and Choose Min picks that friend instead of a duplicate; back closes only the sheet
 
 ### Scenario 7: C7 — Every plan type has a currency
 
@@ -153,7 +153,7 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 - [x] S3 Currency picker for every plan type (search, recent first, Use button); stays as it is once an expense is linked
 - [x] S4 Dates come from the date range picker (dates stay required — Clear not offered)
 - [x] S5 Group total budget separate from the starting fund; no per-person limit
-- [x] S6 "New friend" wording
+- [x] S6 "New friend" wording; New friend opens a name sheet (focused, search text prefilled, existing name picks that friend)
 - [x] S7 Friends chosen on the setup screen itself: chips, search over all of People, at most 5 suggestions and a "N more" hint; 1–9 friends plus You
 - [x] S8 Group expense = normal entry linked to the plan, paid-from-fund mark; every plan type is offered in the entry's plan list; an expense started from a plan opens in its currency, dated now
 - [x] S9 Who owes whom and Settle removed; group detail uses the plan detail layout

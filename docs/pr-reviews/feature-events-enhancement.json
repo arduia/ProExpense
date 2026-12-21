@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency.",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -524,10 +524,16 @@
       {
         "id": "US-PLN-4 / Scenario 6",
         "scenario": "New friend",
-        "verifies": "A new friend from the search is saved and chosen; an existing name is offered instead of a duplicate; wording says New friend.",
+        "verifies": "New friend opens a focused name sheet prefilled from the search; saving adds and chooses the friend; an existing name picks that friend; back closes only the sheet.",
         "tests": [
+          "ExistingFriendNamedTest.aNewOrBlankNameMatchesNoOne",
+          "ExistingFriendNamedTest.aSavedNameMatchesIgnoringCaseAndOuterSpaces",
+          "GroupScreensInteractionTest.aNameAlreadyInPeopleChoosesThatFriend",
+          "GroupScreensInteractionTest.backClosesTheNewFriendSheetOnly",
           "GroupScreensInteractionTest.newFriendFromTheSearchIsSavedAndChosen",
+          "GroupScreensInteractionTest.newFriendOpensANameSheetThatSavesAndChooses",
           "GroupScreensInteractionTest.searchingAnExistingNameOffersThatFriendNotADuplicate",
+          "GroupScreensInteractionTest.theSearchTextStartsTheNewFriendName",
           "PlanWordingTest.groupSetupAsksForANewFriendNotANewName"
         ],
         "status": "pass"
@@ -1456,6 +1462,12 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends_cap_reached.png": {
       "description": "Ten people chosen: the cap is explained and New friend is hidden."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {
+      "description": "New friend sheet over group setup: focused name field, prefilled, Add friend."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {
+      "description": "New friend sheet with a name already in People: \"Aye is already in People\", Choose Aye."
     }
   },
   "impact": [

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -22,14 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.domain.FriendRules
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.FriendSelection
 import com.arduia.expense.feature.plan.MAX_GROUP_PEOPLE
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.existingFriendNamed
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.CurrencyOption
 import com.arduia.expense.ui.design.CurrencyPickerContent
 import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -37,6 +41,7 @@ import com.arduia.expense.ui.design.ProFilterChip
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProSelectableCard
 import com.arduia.expense.ui.design.SearchField
+import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -124,6 +129,8 @@ fun PlanCurrencyScreen(
  * S7 — friends are chosen right on the setup screen: chips for who is in, a search over the whole People
  * list and a short list of suggestions under it ("New friend" first). [friends] is null until People has
  * loaded, so "no match" never shows early. Tapping a chosen chip takes that friend out again.
+ * Tapping New friend calls [onNewFriend] with the search text as the starting name; the caller asks for the
+ * name (the New friend sheet) and reports the saved friend, who is then chosen.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,11 +207,9 @@ fun FriendsInlineSection(
                     titleColor = colors.primaryText,
                     leading = { ProAvatar(initial = "+") },
                     onClick = {
-                        if (q.isNotEmpty()) {
-                            onNewFriend(q) { saved ->
-                                onChange(chosen + saved)
-                                query = ""
-                            }
+                        onNewFriend(q) { saved ->
+                            if (chosen.none { it.key == saved.key }) onChange(chosen + saved)
+                            query = ""
                         }
                     },
                 )
@@ -244,6 +249,74 @@ fun FriendsInlineSection(
     }
 }
 
+/**
+ * S6 — the New friend sheet: the name field is focused with the keyboard up and starts with what was typed
+ * in the search. A name already in People picks that friend instead of making a duplicate.
+ */
+@Composable
+fun NewFriendNameSheet(
+    visible: Boolean,
+    name: String,
+    friends: List<FriendOption>,
+    onNameChange: (String) -> Unit,
+    onSave: (name: String, existing: FriendOption?) -> Unit,
+    onClose: () -> Unit,
+) {
+    ProBottomSheetHost(visible = visible, title = stringResource(R.string.group_new_friend), onClose = onClose) {
+        NewFriendNameContent(name, friends, onNameChange, onSave)
+    }
+}
+
+@Composable
+internal fun NewFriendNameContent(
+    name: String,
+    friends: List<FriendOption>,
+    onNameChange: (String) -> Unit,
+    onSave: (name: String, existing: FriendOption?) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val focus = rememberAutoFocusRequester()
+    val existing = existingFriendNamed(friends, name)
+    Column(
+        modifier = Modifier.fillMaxWidth().imePadding(),
+        verticalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        EventNameField(
+            value = name,
+            counter = "${name.length}/${FriendRules.NAME_MAX}",
+            isError = false,
+            onValueChange = { if (it.length <= FriendRules.NAME_MAX) onNameChange(it) },
+            focusRequester = focus,
+            placeholder = stringResource(R.string.group_new_friend_hint),
+        )
+        Text(
+            text =
+                if (existing != null) {
+                    stringResource(R.string.group_new_friend_exists, existing.name)
+                } else {
+                    stringResource(R.string.group_new_friend_caption)
+                },
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
+        )
+        ProButton(
+            text =
+                if (existing != null) {
+                    stringResource(R.string.group_new_friend_choose, existing.name)
+                } else {
+                    stringResource(R.string.group_new_friend_add)
+                },
+            onClick = { onSave(name.trim(), existing) },
+            variant = ProButtonVariant.Primary,
+            size = ProButtonSize.Lg,
+            fillMaxWidth = true,
+            enabled = name.isNotBlank(),
+        )
+    }
+}
+
 val previewFriendOptions =
     listOf("Aye", "Bo Bo", "Ko Ko", "Min", "Nilar", "Su", "Thida", "Zaw").mapIndexed { i, n -> FriendOption("f$i", n) }
 
@@ -274,6 +347,26 @@ private fun FriendsInlineSearchPreview() {
             onChange = {},
             onNewFriend = { _, _ -> },
         )
+    }
+}
+
+@Preview(name = "New friend — typed from the search", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun NewFriendNamePreview() {
+    ProExpenseTheme {
+        Column(Modifier.background(ProExpenseTheme.colors.surface).padding(ProExpenseTheme.dimensions.screenPadding)) {
+            NewFriendNameContent(name = "Aye Aye", friends = previewFriendOptions, onNameChange = {}, onSave = { _, _ -> })
+        }
+    }
+}
+
+@Preview(name = "New friend — name already in People", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun NewFriendExistingPreview() {
+    ProExpenseTheme {
+        Column(Modifier.background(ProExpenseTheme.colors.surface).padding(ProExpenseTheme.dimensions.screenPadding)) {
+            NewFriendNameContent(name = "min", friends = previewFriendOptions, onNameChange = {}, onSave = { _, _ -> })
+        }
     }
 }
 

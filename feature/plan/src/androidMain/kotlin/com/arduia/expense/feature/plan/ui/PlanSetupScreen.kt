@@ -122,11 +122,22 @@ fun PlanSetupScreen(
     friends: SetupFriends = SetupFriends(),
     youLabel: String = stringResource(R.string.group_you_label),
     startDiscardOpen: Boolean = false,
+    startNewFriendName: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     var showDiscard by rememberSaveable { mutableStateOf(startDiscardOpen) }
     val leave = { if (dirty) showDiscard = true else onBack() }
+    // S6: New friend asks for the name in a sheet; null = closed. The section's pick-up callback is kept while it is open.
+    var newFriendName by rememberSaveable { mutableStateOf(startNewFriendName) }
+    var onFriendAdded by remember { mutableStateOf<((FriendOption) -> Unit)?>(null) }
+    val sheetFriends =
+        friends.copy(
+            onNewFriend = { prefill, onAdded ->
+                newFriendName = prefill
+                onFriendAdded = onAdded
+            },
+        )
 
     Box(modifier = modifier.fillMaxSize().background(colors.paper)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -135,7 +146,7 @@ fun PlanSetupScreen(
                 onBack = leave,
                 eyebrow = stringResource(R.string.plan_setup_eyebrow),
                 backContentDescription = stringResource(R.string.events_back),
-                systemBack = !showDiscard,
+                systemBack = !showDiscard && newFriendName == null,
             )
             Column(
                 modifier =
@@ -157,7 +168,7 @@ fun PlanSetupScreen(
                     onPickCurrency = onPickCurrency,
                     onFriendsChange = onFriendsChange,
                     onFundChange = onFundChange,
-                    friends = friends,
+                    friends = sheetFriends,
                     youLabel = youLabel,
                 )
             }
@@ -189,6 +200,26 @@ fun PlanSetupScreen(
             dismissLabel = stringResource(R.string.plan_discard_keep),
             onDismiss = { showDiscard = false },
             confirmVariant = ProButtonVariant.Danger,
+        )
+        NewFriendNameSheet(
+            visible = newFriendName != null,
+            name = newFriendName.orEmpty(),
+            friends = friends.options.orEmpty(),
+            onNameChange = { newFriendName = it },
+            onSave = { name, existing ->
+                // After a rotation the section's callback is gone; choosing straight into the form does the same.
+                val pick =
+                    onFriendAdded ?: { f: FriendOption ->
+                        if (form.friends.none { it.key == f.key }) onFriendsChange(form.friends + GroupFriendOption(f.key, f.name))
+                    }
+                if (existing != null) pick(existing) else friends.onNewFriend(name, pick)
+                newFriendName = null
+                onFriendAdded = null
+            },
+            onClose = {
+                newFriendName = null
+                onFriendAdded = null
+            },
         )
     }
 }
@@ -429,6 +460,7 @@ internal fun EventNameField(
     isError: Boolean,
     onValueChange: (String) -> Unit,
     focusRequester: FocusRequester,
+    placeholder: String = stringResource(R.string.event_name_placeholder),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -455,7 +487,7 @@ internal fun EventNameField(
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
                         Text(
-                            text = stringResource(R.string.event_name_placeholder),
+                            text = placeholder,
                             style = typography.body,
                             color = colors.muted,
                         )
@@ -685,6 +717,29 @@ private fun PlanSetupDiscardPreview() {
             onPickDates = {},
             onSave = {},
             startDiscardOpen = true,
+        )
+    }
+}
+
+@Preview(
+    name = "Plan setup — New friend sheet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupNewFriendPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewGroupSetupForm,
+            dirty = true,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+            friends = SetupFriends(options = previewFriendOptions),
+            startNewFriendName = "Aye Aye",
         )
     }
 }
