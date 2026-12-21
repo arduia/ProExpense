@@ -1,12 +1,16 @@
 package com.arduia.expense.ui.events
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.events.EventItemUi
@@ -16,6 +20,7 @@ import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -104,5 +109,36 @@ class EventItemsRowTest {
         rule.onNodeWithText("Already bought").performClick()
         assertEquals(true, bought)
         rule.onAllNodesWithText("Record expense").assertCountEquals(0)
+    }
+
+    // PC14 — at 200% text the amount moves under the title instead of squeezing it.
+    @Test
+    fun atDoubleTextTheAmountSitsUnderTheTitle() {
+        rule.setContent {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale = 2f)) {
+                ProExpenseTheme {
+                    EventItemsSection(
+                        items = previewEventItems,
+                        readOnly = false,
+                        onToggle = {},
+                        onEdit = {},
+                        onAdd = {},
+                    )
+                }
+            }
+        }
+        val title = rule.onNodeWithText("Catering", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val amount = rule.onNodeWithText("\$850", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("amount below title", amount.top >= title.bottom)
+    }
+
+    // Amounts line up across both sections: a lone Nice-to-have row keeps the handle's slot.
+    @Test
+    fun amountsShareOneRightEdgeAcrossSections() {
+        show()
+        val must = rule.onNodeWithText("\$850", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val nice = rule.onNodeWithText("\$200", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertEquals(must.right.value, nice.right.value, 0.5f)
     }
 }

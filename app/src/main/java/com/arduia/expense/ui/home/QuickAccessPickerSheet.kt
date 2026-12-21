@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProDragHandle
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
@@ -224,11 +225,10 @@ private fun VisibleRow(
                 .heightIn(min = dimens.quickAccessRowMinHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
+        ProDragHandle(
             modifier =
                 Modifier
                     .testTag(reorderHandleTag(tile))
-                    .width(dimens.reorderHandleWidth)
                     .fillMaxHeight()
                     .reorderGesture(
                         state = reorderState,
@@ -237,15 +237,7 @@ private fun VisibleRow(
                         onMove = actions.onReorder,
                         onFinished = actions.onReorderFinished,
                     ),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = ProIconGlyph.DragHandle,
-                contentDescription = null,
-                tint = colors.onSurfaceMuted,
-                size = dimens.quickAccessRowGlyph,
-            )
-        }
+        )
         TileBadge(tile = tile, glyph = icon)
         Column(
             modifier = Modifier.weight(1f).padding(horizontal = dimens.space12, vertical = dimens.space8),

@@ -27,7 +27,7 @@
 - Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, **Already bought** switch ("An item never has to be linked to record an expense"), Save item, then a centred **Delete item** (no move buttons: rows sort by drag).
 - Over limit (E8): ring and amount in danger tone, "Over by $N", note, **Raise limit**.
 - Closed (E9): final result, average per day, biggest expense, read-only items, **Reopen plan**.
-- Reorder: long-press a row and drag it within its section; the lifted row rises above its neighbours. TalkBack gets **Move up** / **Move down** row actions (PC14). Not on a closed plan.
+- Reorder: drag the handle at the end of a row (`ProDragHandle`, shared with Quick access), or long-press the row, and drag it within its section. The handle is added after mockup approval at the requester's ask, so the approved mockups do not draw it (design deviation by request); the lifted row rises above its neighbours. TalkBack gets **Move up** / **Move down** row actions (PC14). Not on a closed plan.
 
 ## Component composition · shared components
 

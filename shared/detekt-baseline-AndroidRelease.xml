@@ -228,6 +228,7 @@
     <ID>FunctionNaming:ProfileStepHeader.kt$@Composable private fun ProfileStepProgressBar( currentStep: Int, totalSteps: Int, )</ID>
     <ID>FunctionNaming:ProfileStepHeader.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProfileStepHeaderPreview()</ID>
     <ID>FunctionNaming:QuickAccessTile.kt$@Composable fun QuickAccessTile( label: String, icon: ProIconGlyph, onClick: () -&gt; Unit, modifier: Modifier = Modifier, iconTint: Color? = null, iconBackground: Color? = null, )</ID>
+    <ID>FunctionNaming:Reorderable.kt$@Composable fun ProDragHandle(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SectionCard.kt$@Composable fun ProSectionCard( title: String, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable fun ProSectionHeaderCount(text: String)</ID>

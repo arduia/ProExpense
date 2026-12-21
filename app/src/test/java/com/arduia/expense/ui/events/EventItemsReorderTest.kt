@@ -5,8 +5,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -15,6 +17,7 @@ import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.events.EventItemUi
 import com.arduia.expense.feature.plan.ui.events.EventItemsSection
 import com.arduia.expense.feature.plan.ui.events.EventItemsUi
+import com.arduia.expense.feature.plan.ui.events.eventItemHandleTag
 import com.arduia.expense.feature.plan.ui.events.eventItemRowTag
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
@@ -76,6 +79,38 @@ class EventItemsReorderTest {
         rule.waitForIdle()
         assertEquals(listOf(listOf("b", "c", "a")), reorders)
         assertTrue("a drag is not an edit", edited.isEmpty())
+    }
+
+    @Test
+    fun draggingTheHandleSortsWithoutALongPress() {
+        show()
+        val rowHeight =
+            rule
+                .onNodeWithTag(eventItemRowTag("c"))
+                .fetchSemanticsNode()
+                .size.height
+                .toFloat()
+        rule.onNodeWithTag(eventItemHandleTag("c"), useUnmergedTree = true).performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, -rowHeight * 0.1f)) }
+            up()
+        }
+        rule.waitForIdle()
+        assertEquals(listOf(listOf("a", "c", "b")), reorders)
+        assertTrue("a handle drag is not an edit", edited.isEmpty())
+    }
+
+    @Test
+    fun theHandleShowsOnlyWhereThereIsSomethingToSort() {
+        show()
+        rule.onNodeWithTag(eventItemHandleTag("a"), useUnmergedTree = true).assertIsDisplayed()
+        rule.onAllNodesWithTag(eventItemHandleTag("d"), useUnmergedTree = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun aClosedPlanShowsNoHandle() {
+        show(readOnly = true)
+        rule.onAllNodesWithTag(eventItemHandleTag("a"), useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

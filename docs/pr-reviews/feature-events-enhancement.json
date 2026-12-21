@@ -642,7 +642,7 @@
         "id": "US-PLN-1 / Scenario 18",
         "requirement": "US-PLN-1",
         "scenario": "C18 — drag Venue below Cake",
-        "verifies": "A long-press drag drops the row in its new place and is saved; the other group keeps its order; a tap still edits; closed plans cannot be sorted.",
+        "verifies": "Dragging the handle (or long-pressing the row) drops it in its new place and saves it; the other group keeps its order; a tap still edits; closed plans show no handle and cannot be sorted.",
         "tests": [
           "PlanItemsTest.reorderingPutsTheGroupInTheDroppedOrder",
           "PlanItemsTest.reorderingOneGroupKeepsTheOtherGroupsPlaces",
@@ -650,7 +650,11 @@
           "EventItemsReorderTest.longPressAndDragDownDropsTheRowInItsNewPlace",
           "EventItemsReorderTest.aTapStillOpensTheItemAndDoesNotReorder",
           "EventItemsReorderTest.aClosedPlanCannotBeSorted",
-          "EventItemsReorderTest.theItemSheetNoLongerOffersMoveButtons"
+          "EventItemsReorderTest.theItemSheetNoLongerOffersMoveButtons",
+          "EventItemsReorderTest.draggingTheHandleSortsWithoutALongPress",
+          "EventItemsReorderTest.theHandleShowsOnlyWhereThereIsSomethingToSort",
+          "EventItemsReorderTest.aClosedPlanShowsNoHandle",
+          "EventItemsRowTest.amountsShareOneRightEdgeAcrossSections"
         ],
         "status": "pass"
       },
@@ -661,7 +665,8 @@
         "verifies": "TalkBack offers Move up / Move down on each row, only the moves that exist at the group's edges.",
         "tests": [
           "EventItemsReorderTest.talkBackMovesARowUpAndDownWithinItsGroup",
-          "EventItemsReorderTest.theEdgesOfAGroupOfferOnlyTheWayThatExists"
+          "EventItemsReorderTest.theEdgesOfAGroupOfferOnlyTheWayThatExists",
+          "EventItemsRowTest.atDoubleTextTheAmountSitsUnderTheTitle"
         ],
         "status": "pass"
       },
@@ -1089,12 +1094,14 @@
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {
       "concerns": [
         "The inline Record link is caption-height, below the 48dp touch target; the row's sheet is the larger target. Flagged design deviation.",
-        "Drag has no visible handle (the mockup draws none); long-press is the standard Android pattern but may be less discoverable."
+        "The handle is a requested deviation from the approved mockups (they draw no handle); the mockups were not redrawn."
       ],
       "critical": true,
-      "review": "Long-press drag on item rows (shared Reorderable), local order kept until the store answers, TalkBack Move up / Move down; tap still edits.",
+      "review": "Drag by the trailing handle (immediate) or long-press the row; local order kept until the store answers; TalkBack Move up / Move down; open plans keep the handle slot so amounts align; at ≥150% text the amount moves under the title.",
       "resolved": [
-        "The lifted row only scaled, unlike Quick access; it now gets the card shadow while dragging."
+        "The lifted row only scaled, unlike Quick access; it now gets the card shadow while dragging.",
+        "Drag had no visible affordance; rows now show the shared drag handle (requester's ask).",
+        "With the handle, amounts no longer lined up between sections and titles broke mid-word at 200%; open plans keep the handle slot and large text moves the amount under the title."
       ]
     },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
@@ -1287,7 +1294,15 @@
       ]
     },
     "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/design/BottomSheetTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/events/EventItemsReorderTest.kt": {}
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsReorderTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Reorderable.kt": {
+      "critical": true,
+      "review": "New shared ProDragHandle (extracted from Quick access, same size and glyph); Quick access baselines unchanged.",
+      "impact": [
+        "Quick access now draws its handle through ProDragHandle; one component for the drag-grip role."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1303,12 +1318,10 @@
       "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
-      "screen": "Event detail",
-      "description": "Square checkboxes, bought / to buy status with a Record link, planned per section and Add an item under each section."
+      "description": "Event detail items: each row ends in a drag handle to sort it; amounts line up across Must-have and Nice-to-have."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items_dark.png": {
-      "screen": "Event detail",
-      "description": "Dark theme of the redesigned items: square checkboxes, status line with Record, planned per section."
+      "description": "Event detail items: each row ends in a drag handle to sort it; amounts line up across Must-have and Nice-to-have."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty.png": {
       "description": "Empty Plans: optional-plans note, Event / Trip / Group cost cards with icons, New plan."
@@ -1683,8 +1696,7 @@
       "description": "New baseline of the plan's more-actions sheet: Edit, Close, Archive and Delete plan."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {
-      "screen": "Event items (200% text)",
-      "description": "New stress render: the items section at 200% text; status lines wrap, nothing is cut."
+      "description": "Items at 200% text: drag handle at the row end; the amount moves under the title so words never break."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {
       "screen": "Plan detail",

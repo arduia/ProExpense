@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -28,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -44,6 +47,7 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProCheckbox
+import com.arduia.expense.ui.design.ProDragHandle
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
@@ -219,8 +223,17 @@ private fun ReorderableItemRows(
                 true
             }
             val lifted = reorderState.draggingIndex == index
+            val sortable = !actions.readOnly && order.size >= 2
+            val handleModifier =
+                Modifier.testTag(eventItemHandleTag(row.id)).reorderGesture(
+                    state = reorderState,
+                    index = index,
+                    count = order.size,
+                    onMove = move,
+                    onFinished = finish,
+                )
             val dragModifier =
-                if (actions.readOnly || order.size < 2) {
+                if (!sortable) {
                     Modifier
                 } else {
                     Modifier
@@ -234,28 +247,40 @@ private fun ReorderableItemRows(
                             onMove = move,
                             onFinished = finish,
                             longPress = true,
-                        ).semantics {
-                            customActions =
-                                buildList {
-                                    if (index > 0) add(CustomAccessibilityAction(moveUp) { stepTo(index - 1) })
-                                    if (index < order.lastIndex) {
-                                        add(CustomAccessibilityAction(moveDown) { stepTo(index + 1) })
-                                    }
-                                }
-                        }
+                        ).semantics { customActions = moveActions(index, order.lastIndex, moveUp, moveDown, stepTo) }
                 }
-            EventItemRow(row, actions, Modifier.testTag(eventItemRowTag(row.id)).then(dragModifier))
+            EventItemRow(
+                row = row,
+                actions = actions,
+                modifier = Modifier.testTag(eventItemRowTag(row.id)).then(dragModifier),
+                handle = if (sortable) handleModifier else null,
+            )
         }
     }
 }
 
+private fun moveActions(
+    index: Int,
+    lastIndex: Int,
+    moveUp: String,
+    moveDown: String,
+    stepTo: (Int) -> Boolean,
+): List<CustomAccessibilityAction> =
+    buildList {
+        if (index > 0) add(CustomAccessibilityAction(moveUp) { stepTo(index - 1) })
+        if (index < lastIndex) add(CustomAccessibilityAction(moveDown) { stepTo(index + 1) })
+    }
+
 fun eventItemRowTag(itemId: String): String = "eventItemRow_$itemId"
+
+fun eventItemHandleTag(itemId: String): String = "eventItemHandle_$itemId"
 
 @Composable
 private fun EventItemRow(
     row: EventItemUi,
     actions: ItemRowActions,
     modifier: Modifier = Modifier,
+    handle: Modifier? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -268,8 +293,18 @@ private fun EventItemRow(
         }
     val boughtCd = stringResource(if (row.bought) R.string.plan_item_bought_cd else R.string.plan_item_not_bought_cd)
 
+    // An open plan keeps the handle slot on every row, so amounts line up across both sections;
+    // the handle's own box stands in for the row's end inset.
+    val rowPadding =
+        if (actions.readOnly) {
+            Modifier.proListRowPadding()
+        } else {
+            Modifier
+                .padding(start = dimens.space16, end = dimens.space4)
+                .padding(vertical = dimens.rowPaddingV)
+        }
     Row(
-        modifier = modifier.fillMaxWidth().then(editModifier).proListRowPadding(),
+        modifier = modifier.fillMaxWidth().then(editModifier).then(rowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
@@ -278,12 +313,23 @@ private fun EventItemRow(
             onCheckedChange = if (actions.readOnly) null else { _ -> actions.onToggle(row.id) },
             contentDescription = boughtCd,
         )
+        // Large text: the amount moves under the title so the title keeps the row's width (PC14).
+        val amountBelow = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
         Column(modifier = Modifier.weight(1f)) {
             Text(text = row.title, style = typography.bodySemiBold, color = colors.onSurface)
+            if (amountBelow) {
+                row.costLabel?.let { Text(text = it, style = typography.listAmount, color = colors.onSurface) }
+            }
             ItemStatusLine(row, canRecord = !actions.readOnly, onRecord = { actions.onRecord(row) })
         }
-        row.costLabel?.let {
-            Text(text = it, style = typography.listAmount, color = colors.onSurface)
+        if (!amountBelow) {
+            row.costLabel?.let {
+                Text(text = it, style = typography.listAmount, color = colors.onSurface)
+            }
+        }
+        when {
+            handle != null -> ProDragHandle(modifier = handle)
+            !actions.readOnly -> Spacer(Modifier.width(dimens.reorderHandleWidth))
         }
     }
 }
@@ -492,6 +538,7 @@ private fun ItemEditActions(
 }
 
 private const val MAX_ITEM_TITLE_CHARS = 40
+private const val LARGE_TEXT_SCALE = 1.5f
 
 val previewEventItems =
     EventItemsUi(
