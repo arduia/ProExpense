@@ -1,6 +1,8 @@
 package com.arduia.expense.feature.plan.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +32,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
@@ -42,12 +44,14 @@ import com.arduia.expense.ui.design.EventRingCard
 import com.arduia.expense.ui.design.FilterChip
 import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.PlanTypeTile
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProTintHeader
+import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proHeaderTint
 import com.arduia.expense.ui.theme.ProArtboard
@@ -65,6 +69,7 @@ fun EventBudgetListScreen(
     isLoading: Boolean = false,
     archived: List<EventBudgetCardState> = emptyList(),
     onUnarchive: (String) -> Unit = {},
+    onCreateType: (PlanKind) -> Unit = { onCreateEvent() },
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -105,17 +110,17 @@ fun EventBudgetListScreen(
                 // Events load after first composition; an empty box avoids flashing the empty state.
                 Box(modifier = Modifier.weight(1f).fillMaxWidth())
             } else if (events.isEmpty()) {
-                Box(
+                EventEmptyContent(
+                    onCreateEvent = onCreateEvent,
+                    onCreateType = onCreateType,
                     modifier =
                         Modifier
                             .weight(1f)
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
+                            .padding(horizontal = dimens.screenPadding)
                             .padding(bottom = dimens.navShellBottomInset),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    EventEmptyContent(onCreateEvent = onCreateEvent)
-                }
+                )
             } else {
                 Column(
                     modifier =
@@ -145,7 +150,9 @@ fun EventBudgetListScreen(
                     }
                     // Two columns; the trailing "New event" tile fills the last open cell.
                     val cells: List<EventBudgetCardState?> = shown + null
-                    cells.chunked(2).forEach { pair ->
+                    // Spec 22: the grid reflows to one column at large font scales.
+                    val columns = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) 1 else 2
+                    cells.chunked(columns).forEach { pair ->
                         Row(
                             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                             horizontalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -165,7 +172,7 @@ fun EventBudgetListScreen(
                                     )
                                 }
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            if (pair.size < columns) Spacer(Modifier.weight(1f))
                         }
                     }
                     if (filter == EventListFilter.All && archived.isNotEmpty()) {
@@ -237,59 +244,34 @@ private fun EventNewTile(
 }
 
 private val EventNewTileMinHeight = 124.dp
+private const val LARGE_FONT_SCALE = 1.5f
 
+/** Empty hub (REQ-PLN-4 hub): plans are optional, one card per type, then New plan. */
 @Composable
 private fun EventEmptyContent(
     onCreateEvent: () -> Unit,
+    onCreateType: (PlanKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val titleStyle =
-        typography.bodySemiBold.copy(
-            fontSize = typography.sectionHead.fontSize,
-            lineHeight = typography.sectionHead.lineHeight,
-        )
-
-    Column(
-        modifier = modifier.padding(horizontal = dimens.space32),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.space44 * 2)
-                    .clip(ProExpenseTheme.shapes.card)
-                    .background(colors.primaryTint),
-            contentAlignment = Alignment.Center,
-        ) {
-            ProIcon(
-                glyph = ProIconGlyph.FeatEvents,
-                contentDescription = null,
-                // primary, not primaryDeep — see EventBudgetCard's matching fix.
-                tint = colors.primary,
-                size = dimens.space32,
-            )
-        }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
         Text(
-            text = stringResource(R.string.event_empty_heading),
-            style = titleStyle,
-            color = colors.onSurface,
-            modifier = Modifier.padding(top = dimens.space18),
-        )
-        Text(
-            text = stringResource(R.string.event_empty_body),
+            text = stringResource(R.string.plans_empty_note),
             style = typography.body,
             color = colors.onSurfaceMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = dimens.space8),
+            modifier = Modifier.padding(top = dimens.space8, bottom = dimens.space4),
         )
+        PlanKind.entries.forEach { kind ->
+            PlanTypeCard(kind = kind, onClick = { onCreateType(kind) })
+        }
         ProButton(
-            text = stringResource(R.string.plans_empty_cta),
+            text = stringResource(R.string.events_new_event),
             onClick = onCreateEvent,
             variant = ProButtonVariant.Primary,
             size = ProButtonSize.Lg,
+            fillMaxWidth = true,
             leading = {
                 ProIcon(
                     glyph = ProIconGlyph.Plus,
@@ -298,8 +280,38 @@ private fun EventEmptyContent(
                     size = dimens.iconInline,
                 )
             },
-            modifier = Modifier.padding(top = dimens.space24),
+            modifier = Modifier.padding(top = dimens.space4),
         )
+    }
+}
+
+@Composable
+private fun PlanTypeCard(
+    kind: PlanKind,
+    onClick: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .proCardShadow(shape)
+                .background(colors.surface, shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .clip(shape)
+                .proClickable(onClick = onClick, shape = shape, role = Role.Button)
+                .padding(dimens.space16),
+        horizontalArrangement = Arrangement.spacedBy(dimens.space14),
+        verticalAlignment = Alignment.Top,
+    ) {
+        PlanTypeTile(glyph = kind.glyph)
+        Column(verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
+            Text(text = stringResource(kind.nameRes), style = typography.sectionHead, color = colors.onSurface)
+            Text(text = stringResource(kind.bodyRes), style = typography.body, color = colors.onSurfaceMuted)
+        }
     }
 }
 

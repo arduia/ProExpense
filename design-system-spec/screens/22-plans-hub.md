@@ -21,8 +21,9 @@
 ## Behavior & interactions
 
 - Filters **Active** (default), **Closed**, **All** (PC5). Active is sorted by end date soonest first, then plans without dates by latest expense; Closed by closed date, newest first.
-- Card summary by type (PC5): Event — ring, percent, "$N left" or "$N over"; Trip with a budget — ring, "$N left" and pace; Trip without a budget — "$X spent · N days"; Group cost — "My share $X of $limit" with a limit, "$N left in the fund" with a fund, else "$N owed to you" / "$N you owe" / "All settled".
-- The over-limit card uses the danger ring and an **OVER** pill (text + colour, never colour alone).
+- Card summary by type (PC5): Event — ring, percent, "$N left" or "$N over"; Trip with a budget — ring, "$N left" and pace; Trip without a budget — "$X spent · N days"; Group cost — ring and "$N left" with a total budget, "$N left in the fund" while the fund has money, else "$X spent" (REQ-PLN-4 S5, S11).
+- Every card has the type tile (Event calendar, Trip plane, Group cost people) and a mono type pill (REQ-PLN-4 S11); without a limit the amount stands alone with its caption, no ring.
+- The over-limit card uses the danger ring, an amber tile and an **OVER** pill (text + colour, never colour alone).
 - Tap a card → that plan's detail. Last tile **New plan** → type chooser, then the type's create sheet (PC6).
 - **Archived plans (N)** row appears at the end of **All** only when archived plans exist; it opens the archived list, where each plan has **Unarchive** (PC5, PC7).
 - Empty: three type cards (Event, Trip, Group cost) with one line each, the note that plans are optional, and **New plan**.
@@ -34,9 +35,9 @@
 |---|---|---|
 | Header, eyebrow + title | `ProFlatHeader` / tab header as Journal | same as other tab roots |
 | Filter chips | `ProFilterChip` | same as Journal filters |
-| Plan card | `EventBudgetCard` / `EventRingCard` → generalised to `PlanCard` | extract: one card, three summaries |
+| Plan card | `EventRingCard` + `PlanTypeTile` + `PlanTypePill` | one card, summary by type (`planCardSummary`) |
 | Ring | `ProPercentRing` | |
-| Type / status pill | `ProStatePill` | |
+| Type / OVER pill | `PlanTypePill` | |
 | New plan tile | dashed tile as `AddHintChip` family | existing "New event" tile |
 | Bottom nav | `HomeBottomNav` (`HomeNavTab.Budget`, label "Plans") | label change only |
 | Actions sheet | `ProBottomSheetHost` + `ProOptionRow` | |

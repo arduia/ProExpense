@@ -159,6 +159,18 @@ fun EventsFlow(
                     isLoading = isLoading,
                     archived = archivedEvents,
                     onUnarchive = onUnarchiveEvent,
+                    onCreateType = { kind ->
+                        form =
+                            EventCreateFormState(
+                                canChooseType = true,
+                                isTrip = kind == PlanKind.Trip,
+                                isGroup = kind == PlanKind.Group,
+                                currencyCode = recentCurrencies.firstOrNull() ?: "USD",
+                            )
+                        formInitial = form
+                        editingEventId = null
+                        showCreate = true
+                    },
                 )
             } else {
                 val detail = detailStateFor(targetId, events, eventDetails)
@@ -527,7 +539,7 @@ private fun detailStateFor(
         id = id,
         title = event?.title.orEmpty(),
         subtitle = event?.dateRange.orEmpty(),
-        statusEyebrow = "ACTIVE",
+        statusEyebrow = "ACTIVE · EVENT",
         summary =
             EventBudgetSummaryState(
                 eyebrow = "REMAINING",

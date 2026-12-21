@@ -18,14 +18,12 @@
 <string name="event_delete_confirm_body">ဒီပွဲကို ဖျက်ပါမည်။ ချိတ်ဆက်ထားပြီးသား အသုံးစရိတ်များသည် မှတ်တမ်းနှင့် အစီရင်ခံစာများတွင် ဆက်လက်ပေါ်နေမည်။</string>
 <string name="event_delete_confirm">ဖျက်ရန်</string>
 <string name="event_edit_title">ပွဲ ပြင်ဆင်ရန်</string>
-<string name="events_eyebrow">ဘတ်ဂျက်ခြေရာခံခြင်း</string>
+<string name="events_eyebrow">သုံးစွဲမှု ကန့်သတ်ချက်များ</string>
 <string name="events_title">အစီအစဉ်</string>
 <string name="event_new">အသစ်</string>
 <string name="events_back">အစီအစဉ်</string>
 <string name="events_active_count">%1$d ဆောင်ရွက်ဆဲ</string>
 <string name="events_over_budget_count">%1$d ဘတ်ဂျက်ကျော်</string>
-<string name="event_empty_heading">ဆောင်ရွက်ဆဲ အစီအစဉ် မရှိပါ</string>
-<string name="event_empty_body">ပွဲ၊ ခရီးစဉ် သို့မဟုတ် အုပ်စုကုန်ကျစရိတ်အတွက် ကန့်သတ်ငွေ သတ်မှတ်ပြီး — အသုံးစရိတ်များ ထည့်၍ အခြေအနေ ကြည့်ပါ။</string>
 <string name="event_create_cta">ပွဲဖန်တီးရန်</string>
 <string name="event_name_label">ပွဲအမည်</string>
 <string name="event_name_placeholder">ဥပမာ Bali ခရီးစဉ်</string>
@@ -154,7 +152,6 @@
     <plurals name="plan_no_rate">
         <item quantity="other">ငွေလဲနှုန်း မရှိသော စာရင်း %d ခုကို စုစုပေါင်းတွင် မထည့်သွင်းထားပါ။</item>
     </plurals>
-    <string name="plans_empty_cta">အစီအစဉ် ဖန်တီးရန်</string>
     <string name="trip_currency_label">ခရီးစဉ်၏ ငွေကြေး</string>
     <string name="plan_setup_eyebrow">အစီအစဉ်များ</string>
     <string name="event_new_title">ပွဲ အသစ်</string>
@@ -201,4 +198,21 @@
     <string name="group_new_friend_exists">%1$s သည် လူများထဲတွင် ရှိပြီးသားဖြစ်သည်</string>
     <string name="group_new_friend_choose">%1$s ကို ရွေးမည်</string>
     <string name="group_new_friend_add">သူငယ်ချင်း ထည့်မည်</string>
+    <string name="plan_pill_group">အုပ်စု</string>
+    <string name="plan_pill_over">ကျော်</string>
+    <string name="plan_card_left">ကျန်</string>
+    <string name="plan_card_over">ကျော်</string>
+    <string name="plan_card_left_on_pace">ကျန် · အစီအစဉ်အတိုင်း</string>
+    <string name="plan_card_left_over_pace">ကျန် · အစီအစဉ်ထက် မြန်</string>
+    <string name="plan_card_spent">သုံးပြီး</string>
+    <plurals name="plan_card_spent_days">
+        <item quantity="other">သုံးပြီး · %1$d ရက်</item>
+    </plurals>
+    <string name="plan_card_fund_left">ရန်ပုံငွေတွင် ကျန်</string>
+    <string name="plan_eyebrow_on_pace">အစီအစဉ်အတိုင်း</string>
+    <string name="plan_eyebrow_over_pace">အစီအစဉ်ထက် မြန်</string>
+    <string name="plans_empty_note">အစီအစဉ်များသည် မဖြစ်မနေ မဟုတ်ပါ။ အသုံးစရိတ်များကို ကန့်သတ်ငွေအောက်တွင် စုထားလိုသည့်အခါ စတင်ပါ။</string>
+    <string name="plans_empty_event_body">ပွဲတစ်ခုအတွက် လိုအပ်သည်များကို ကန့်သတ်ငွေအတွင်း ရယူပါ။ မင်္ဂလာဆောင်၊ ပါတီ၊ မွေးနေ့။</string>
+    <string name="plans_empty_trip_body">ခရီးစဉ်ကို နေ့စဉ် မှတ်ပါ၊ လိုလျှင် ဘတ်ဂျက် ထားနိုင်သည်။</string>
+    <string name="plans_empty_group_body">အခြားသူများနှင့် ကုန်ကျစရိတ် မျှပြီး စာရင်းရှင်းပါ။</string>
 </resources>

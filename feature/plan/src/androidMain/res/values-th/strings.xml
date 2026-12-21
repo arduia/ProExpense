@@ -18,14 +18,12 @@
 <string name="event_delete_confirm_body">กิจกรรมนี้จะถูกลบ รายจ่ายที่เชื่อมโยงไว้แล้วจะยังอยู่ในสมุดบันทึกและรายงาน</string>
 <string name="event_delete_confirm">ลบ</string>
 <string name="event_edit_title">แก้ไขกิจกรรม</string>
-<string name="events_eyebrow">ติดตามงบประมาณ</string>
+<string name="events_eyebrow">วงเงินการใช้จ่าย</string>
 <string name="events_title">แผน</string>
 <string name="event_new">ใหม่</string>
 <string name="events_back">แผน</string>
 <string name="events_active_count">%1$d ที่ใช้งานอยู่</string>
 <string name="events_over_budget_count">%1$d เกินงบ</string>
-<string name="event_empty_heading">ไม่มีแผนที่ใช้งานอยู่</string>
-<string name="event_empty_body">ตั้งวงเงินสำหรับงานอีเวนต์ ทริป หรือค่าใช้จ่ายกลุ่ม — แล้วเพิ่มรายจ่ายเพื่อดูว่าตอนนี้เป็นอย่างไร</string>
 <string name="event_create_cta">สร้างกิจกรรม</string>
 <string name="event_name_label">ชื่อกิจกรรม</string>
 <string name="event_name_placeholder">เช่น ทริปบาหลี</string>
@@ -154,7 +152,6 @@
     <plurals name="plan_no_rate">
         <item quantity="other">%d รายการไม่มีอัตราแลกเปลี่ยนและไม่นับรวมในยอด</item>
     </plurals>
-    <string name="plans_empty_cta">สร้างแผน</string>
     <string name="trip_currency_label">สกุลเงินของทริป</string>
     <string name="plan_setup_eyebrow">แผน</string>
     <string name="event_new_title">กิจกรรมใหม่</string>
@@ -201,4 +198,21 @@
     <string name="group_new_friend_exists">%1$s อยู่ในรายชื่อแล้ว</string>
     <string name="group_new_friend_choose">เลือก %1$s</string>
     <string name="group_new_friend_add">เพิ่มเพื่อน</string>
+    <string name="plan_pill_group">กลุ่ม</string>
+    <string name="plan_pill_over">เกิน</string>
+    <string name="plan_card_left">คงเหลือ</string>
+    <string name="plan_card_over">เกินวงเงิน</string>
+    <string name="plan_card_left_on_pace">คงเหลือ · ตามแผน</string>
+    <string name="plan_card_left_over_pace">คงเหลือ · ใช้เร็วกว่าแผน</string>
+    <string name="plan_card_spent">ใช้ไป</string>
+    <plurals name="plan_card_spent_days">
+        <item quantity="other">ใช้ไป · %1$d วัน</item>
+    </plurals>
+    <string name="plan_card_fund_left">คงเหลือในกองกลาง</string>
+    <string name="plan_eyebrow_on_pace">ตามแผน</string>
+    <string name="plan_eyebrow_over_pace">ใช้เร็วกว่าแผน</string>
+    <string name="plans_empty_note">แผนเป็นตัวเลือกเสริม เริ่มแผนเมื่อคุณอยากเก็บรายจ่ายไว้ด้วยกันภายในวงเงิน</string>
+    <string name="plans_empty_event_body">ได้สิ่งที่ต้องใช้สำหรับงานสำคัญภายในวงเงิน งานแต่งงาน ปาร์ตี้ วันเกิด</string>
+    <string name="plans_empty_trip_body">ติดตามทริปรายวัน และตั้งงบได้ถ้าต้องการ</string>
+    <string name="plans_empty_group_body">แชร์ค่าใช้จ่ายกับคนอื่นแล้วเคลียร์กัน</string>
 </resources>

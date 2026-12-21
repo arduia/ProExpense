@@ -22,6 +22,7 @@ import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.EventTemplate
 import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.events.EventItemUi
 import com.arduia.expense.feature.plan.ui.events.EventItemsUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
@@ -116,7 +117,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val groupUseCases: GroupUseCases = koinInject()
         val friendRepo: FriendRepository = koinInject()
         val groupLabels = rememberGroupLabels()
-        val groupTypeLabel = stringResource(R.string.plan_type_group).uppercase()
         val groupIds = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
         val snapshots by remember(groupIds) { groupObserver.observe(groupIds) }.collectAsState(initial = emptyMap())
         val friends by remember { friendRepo.observeAll() }.collectAsState(initial = emptyList())
@@ -168,11 +168,41 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             }
         // The legacy list screen shows Active then Closed (PC5 order); archived plans stay reachable by id.
         val visible = filterAndSort(summaries, PlanHubFilter.ALL)
-        val cards = visible.map { it.toCardState(CurrencyCatalog.symbolFor(it.plan.currency.code), labels, noLimit) }
-        val archivedCards =
-            archivedPlans(
-                summaries,
-            ).map { it.toCardState(CurrencyCatalog.symbolFor(it.plan.currency.code), labels, noLimit) }
+
+        fun extrasOf(summary: com.arduia.expense.feature.plan.PlanSummary): PlanCardExtras {
+            val plan = summary.plan
+            val own = linkedByPlan[plan.id.value].orEmpty()
+            return when (plan.type) {
+                PlanType.TRIP -> {
+                    val start = plan.startDate?.let(LocalDate::parse)
+                    val end = plan.endDate?.let(LocalDate::parse)
+                    val o =
+                        computeTripOverview(
+                            own.map { r ->
+                                TripExpense(localDateOf(r.recordedAtEpochMillis), r.money.amount.valueInCents)
+                            },
+                            start,
+                            end,
+                            plan.limitCents,
+                            localDateOf(System.currentTimeMillis()),
+                        )
+                    PlanCardExtras(tripDays = o.dayCount, paceOver = o.overPaceCents?.let { it > 0 })
+                }
+                PlanType.GROUP ->
+                    PlanCardExtras(fundLeftCents = snapshots[plan.id]?.let { groupMoney(plan, it, own).fundLeftCents })
+                PlanType.EVENT -> PlanCardExtras()
+            }
+        }
+
+        fun cardOf(summary: com.arduia.expense.feature.plan.PlanSummary) =
+            summary.toCardState(
+                symbol = CurrencyCatalog.symbolFor(summary.plan.currency.code),
+                labels = labels,
+                noLimit = noLimit,
+                extras = extrasOf(summary),
+            )
+        val cards = visible.map(::cardOf)
+        val archivedCards = archivedPlans(summaries).map(::cardOf)
         val details =
             summaries.associate { s ->
                 s.plan.id.value to
@@ -238,10 +268,19 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     val paid = d.group.paidFromFundIds
                     d.copy(
                         subtitle = parts.filter { it.isNotBlank() }.joinToString(" · "),
-                        statusEyebrow = d.statusEyebrow?.let { "$it · $groupTypeLabel" },
                         linkedExpenses =
                             d.linkedExpenses.map { e -> if (e.id in paid) e.copy(note = groupLabels.paidFromFund()) else e },
                     )
+                }
+            }
+        val planDetails =
+            groupDetails.mapValues { (_, d) ->
+                val pace = d.trip?.takeIf { it.hasBudget && it.paceLine != null }
+                if (pace == null || d.statusEyebrow == null) {
+                    d
+                } else {
+                    val paceWord = if (pace.paceOver) labels.card.overPace else labels.card.onPace
+                    d.copy(statusEyebrow = "${d.statusEyebrow} · $paceWord")
                 }
             }
         val groupActions =
@@ -335,7 +374,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             events = cards,
-            eventDetails = groupDetails,
+            eventDetails = planDetails,
             groupActions = groupActions,
             archivedEvents = archivedCards,
             onUnarchiveEvent = { id -> scope.launch { useCases.unarchive(PlanId(id)) } },
@@ -477,6 +516,7 @@ internal data class PlanLabels(
     val left: (String) -> String,
     val over: (String) -> String,
     val closedOn: (String) -> String,
+    val card: PlanCardLabels = PlanCardLabels(),
 ) {
     fun summaryEyebrow(
         isClosed: Boolean,
@@ -510,6 +550,71 @@ private fun rememberPlanLabels(): PlanLabels {
         left = { left.replace("%s", it) },
         over = { over.replace("%s", it) },
         closedOn = { closed.replace("%s", it) },
+        card = rememberPlanCardLabels(),
+    )
+}
+
+/** Hub card and detail eyebrow words per plan type (REQ-PLN-4 hub cards). */
+internal data class PlanCardLabels(
+    val event: String = "Event",
+    val trip: String = "Trip",
+    val group: String = "Group",
+    val groupLong: String = "Group cost",
+    val overPill: String = "Over",
+    val left: String = "left",
+    val over: String = "over",
+    val leftOnPace: String = "left · on pace",
+    val leftOverPace: String = "left · over pace",
+    val spent: String = "spent",
+    val spentDays: (Int) -> String = { "spent · $it days" },
+    val fundLeft: String = "left in the fund",
+    val onPace: String = "ON PACE",
+    val overPace: String = "OVER PACE",
+) {
+    fun pill(type: PlanType): String =
+        when (type) {
+            PlanType.EVENT -> event
+            PlanType.TRIP -> trip
+            PlanType.GROUP -> group
+        }
+
+    fun caption(c: PlanCardSummary): String =
+        when (c.line) {
+            PlanCardLine.LEFT -> left
+            PlanCardLine.LEFT_ON_PACE -> leftOnPace
+            PlanCardLine.LEFT_OVER_PACE -> leftOverPace
+            PlanCardLine.OVER -> over
+            PlanCardLine.FUND_LEFT -> fundLeft
+            PlanCardLine.SPENT_DAYS -> spentDays(c.days ?: 0)
+            PlanCardLine.SPENT -> spent
+        }
+
+    fun eyebrowType(type: PlanType): String =
+        when (type) {
+            PlanType.EVENT -> event
+            PlanType.TRIP -> trip
+            PlanType.GROUP -> groupLong
+        }.uppercase()
+}
+
+@Composable
+private fun rememberPlanCardLabels(): PlanCardLabels {
+    val res = androidx.compose.ui.platform.LocalContext.current.resources
+    return PlanCardLabels(
+        event = stringResource(R.string.plan_type_event),
+        trip = stringResource(R.string.plan_type_trip),
+        group = stringResource(R.string.plan_pill_group),
+        groupLong = stringResource(R.string.plan_type_group),
+        overPill = stringResource(R.string.plan_pill_over),
+        left = stringResource(R.string.plan_card_left),
+        over = stringResource(R.string.plan_card_over),
+        leftOnPace = stringResource(R.string.plan_card_left_on_pace),
+        leftOverPace = stringResource(R.string.plan_card_left_over_pace),
+        spent = stringResource(R.string.plan_card_spent),
+        spentDays = { n -> res.getQuantityString(R.plurals.plan_card_spent_days, n, n) },
+        fundLeft = stringResource(R.string.plan_card_fund_left),
+        onPace = stringResource(R.string.plan_eyebrow_on_pace),
+        overPace = stringResource(R.string.plan_eyebrow_over_pace),
     )
 }
 
@@ -752,15 +857,32 @@ private fun Plan.toEditForm(): EventCreateFormState {
     )
 }
 
+/** What a hub card needs beyond the summary: trip length and pace, and the group fund left. */
+internal data class PlanCardExtras(
+    val tripDays: Int? = null,
+    val paceOver: Boolean? = null,
+    val fundLeftCents: Long? = null,
+)
+
 private fun PlanSummary.toCardState(
     symbol: String,
     labels: PlanLabels,
     noLimit: String,
+    extras: PlanCardExtras = PlanCardExtras(),
 ): EventBudgetCardState {
     val p = progress
     val closed = plan.status == PlanStatus.CLOSED
     val range = plan.dateRangeLabel()
+    val card = labels.card
+    val c = planCardSummary(this, extras.tripDays, extras.paceOver, extras.fundLeftCents)
+    val caption = card.caption(c)
     return EventBudgetCardState(
+        typeGlyph = PlanKind.of(plan.type == PlanType.TRIP, plan.type == PlanType.GROUP).glyph,
+        typeLabel = card.pill(plan.type),
+        overPillLabel = card.overPill,
+        amountLabel = AmountInput.formatMoney(c.amountCents, symbol),
+        amountCaption = caption,
+        hasRing = c.showsRing,
         id = plan.id.value,
         title = plan.name,
         dateRange = if (closed) labels.closedOn(range) else range,
@@ -813,7 +935,7 @@ private fun PlanSummary.toDetailState(
         id = plan.id.value,
         title = plan.name,
         subtitle = plan.dateRangeLabel(),
-        statusEyebrow = labels.statusActive.takeIf { !closed },
+        statusEyebrow = labels.statusActive.takeIf { !closed }?.let { "$it · ${labels.card.eyebrowType(plan.type)}" },
         statusInlineChip = labels.statusClosed.takeIf { closed },
         summary =
             EventBudgetSummaryState(

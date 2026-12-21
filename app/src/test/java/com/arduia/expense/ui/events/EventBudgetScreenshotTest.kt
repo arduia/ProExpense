@@ -81,6 +81,19 @@ class EventBudgetScreenshotTest {
         }
 
     @Test
+    fun event_empty_dark() =
+        capture(darkTheme = true) {
+            EventBudgetListScreen(
+                events = emptyList(),
+                onCreateEvent = {},
+                onEventClick = {},
+                selectedTab = HomeNavTab.Budget,
+                onTabSelected = {},
+                onAddClick = {},
+            )
+        }
+
+    @Test
     fun event_loading() =
         capture {
             EventBudgetListScreen(

@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.plan.ui.preview
 
+import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
@@ -113,6 +114,11 @@ val previewEventList =
             budgetLabel = "of $2,000",
             progress = 0.38f,
             remainingLabel = "$1,240 left",
+            typeGlyph = PlanKind.Trip.glyph,
+            typeLabel = "Trip",
+            overPillLabel = "Over",
+            amountLabel = "$1,240",
+            amountCaption = "left · on pace",
         ),
         EventBudgetCardState(
             id = "wedding",
@@ -122,11 +128,44 @@ val previewEventList =
             budgetLabel = "of $800",
             progress = 0.57f,
             remainingLabel = "$340 left",
+            typeGlyph = PlanKind.Event.glyph,
+            typeLabel = "Event",
+            overPillLabel = "Over",
+            amountLabel = "$340",
+            amountCaption = "left",
         ),
         EventBudgetCardState(
-            id = "birthday",
+            id = "chiangmai",
+            title = "Chiang Mai",
+            dateRange = "Jul 2 — Jul 5",
+            spentLabel = "$420",
+            budgetLabel = "No limit",
+            progress = 0f,
+            typeGlyph = PlanKind.Trip.glyph,
+            typeLabel = "Trip",
+            overPillLabel = "Over",
+            amountLabel = "$420",
+            amountCaption = "spent · 4 days",
+            hasRing = false,
+        ),
+        EventBudgetCardState(
+            id = "penang",
+            title = "Penang weekend",
+            dateRange = "Jun 6 — Jun 8",
+            spentLabel = "$192",
+            budgetLabel = "No limit",
+            progress = 0f,
+            typeGlyph = PlanKind.Group.glyph,
+            typeLabel = "Group",
+            overPillLabel = "Over",
+            amountLabel = "$108",
+            amountCaption = "left in the fund",
+            hasRing = false,
+        ),
+        EventBudgetCardState(
+            id = "party",
             title = "Birthday party",
-            dateRange = "Apr 28 · Closed",
+            dateRange = "Apr 28",
             spentLabel = "$445",
             budgetLabel = "of $400",
             progress = 1f,
@@ -134,6 +173,25 @@ val previewEventList =
             overAmountLabel = "$45",
             overBudgetPercent = 11,
             remainingLabel = "$45 over",
+            typeGlyph = PlanKind.Event.glyph,
+            typeLabel = "Event",
+            overPillLabel = "Over",
+            amountLabel = "$45",
+            amountCaption = "over",
+        ),
+        EventBudgetCardState(
+            id = "birthday",
+            title = "Housewarming",
+            dateRange = "Mar 2 · Closed",
+            spentLabel = "$380",
+            budgetLabel = "of $400",
+            progress = 0.95f,
+            remainingLabel = "$20 left",
+            typeGlyph = PlanKind.Event.glyph,
+            typeLabel = "Event",
+            overPillLabel = "Over",
+            amountLabel = "$20",
+            amountCaption = "left",
             isClosed = true,
         ),
     )
@@ -170,7 +228,7 @@ val previewEventDetail =
         id = "bali",
         title = "Bali Trip",
         subtitle = "May 12 — May 26 · 14 days left",
-        statusEyebrow = "ACTIVE",
+        statusEyebrow = "ACTIVE · TRIP",
         summary =
             EventBudgetSummaryState(
                 eyebrow = "REMAINING",
@@ -216,7 +274,7 @@ val previewEventDetailNoLinked =
         id = "birthday",
         title = "Birthday party",
         subtitle = "Apr 28 · active",
-        statusEyebrow = "ACTIVE",
+        statusEyebrow = "ACTIVE · EVENT",
         summary =
             EventBudgetSummaryState(
                 eyebrow = "REMAINING",
@@ -277,4 +335,8 @@ val previewTripDetailNoBudget: EventDetailUiState =
     )
 
 val previewTripDetailOverPace: EventDetailUiState =
-    previewEventDetail.copy(title = "Bali Trip", trip = com.arduia.expense.feature.plan.ui.trips.previewTripUi)
+    previewEventDetail.copy(
+        title = "Bali Trip",
+        statusEyebrow = "ACTIVE · TRIP · OVER PACE",
+        trip = com.arduia.expense.feature.plan.ui.trips.previewTripUi,
+    )

@@ -158,6 +158,20 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 
 * the expense entry opens in THB, dated now, with the group linked; saving it links the expense to the group, and the group is also offered in the entry's plan list
 
+### Scenario 10: C10 — Every plan shows its type
+
+**Given**
+
+* the Plans hub with an event, a budgeted trip, a trip without a budget, a group with a fund and an event over its limit
+
+**When**
+
+* the user opens Plans (or opens it with no plans, or opens New plan)
+
+**Then**
+
+* each card shows its type tile and pill (EVENT, TRIP, GROUP; OVER when over the limit) with "left", "left · on pace", "spent · 4 days", "left in the fund" or "over"; with no plans the hub shows one card per type and tapping Trip opens New trip; the setup screen shows the type tile beside its title and an icon on each type chip
+
 ---
 
 ## Functional Requirements
@@ -171,4 +185,5 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 - [x] S7 Friends chosen on the setup screen itself: chips, search over all of People, at most 5 suggestions and a "N more" hint; 1–9 friends plus You
 - [x] S8 Group expense = normal entry linked to the plan, paid-from-fund mark; every plan type is offered in the entry's plan list; an expense started from a plan opens in its currency, dated now
 - [x] S9 Who owes whom and Settle removed; group detail uses the plan detail layout
+- [x] S11 Every plan shows its type (hub tile and pill, empty-hub type cards, setup header and chips, detail eyebrow)
 - [ ] S10 Not applicable: plan tables were never released, so there is no existing group to migrate

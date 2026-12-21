@@ -3,6 +3,7 @@ package com.arduia.expense.feature.plan
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanStatus
+import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -99,3 +100,43 @@ fun observePlanHub(
             archivedCount = all.count { it.plan.archived },
         )
     }.map<PlanHubState.Loaded, PlanHubState> { it }.onStart { emit(PlanHubState.Loading) }
+
+/** The line a hub card shows under its ring, or alone without a limit (REQ-PLN-4 hub cards, PC5). */
+enum class PlanCardLine { LEFT, LEFT_ON_PACE, LEFT_OVER_PACE, OVER, FUND_LEFT, SPENT_DAYS, SPENT }
+
+data class PlanCardSummary(
+    val line: PlanCardLine,
+    val amountCents: Long,
+    val showsRing: Boolean,
+    val days: Int? = null,
+)
+
+/**
+ * With a limit: ring and left (trip pace when known) or over. Without: a group's fund left while it has money,
+ * a dated trip's spent and days, else spent.
+ */
+fun planCardSummary(
+    summary: PlanSummary,
+    tripDays: Int? = null,
+    paceOver: Boolean? = null,
+    fundLeftCents: Long? = null,
+): PlanCardSummary {
+    val p = summary.progress
+    return when {
+        p != null && p.leftCents < 0 -> PlanCardSummary(PlanCardLine.OVER, -p.leftCents, showsRing = true)
+        p != null -> {
+            val line =
+                when (paceOver) {
+                    true -> PlanCardLine.LEFT_OVER_PACE
+                    false -> PlanCardLine.LEFT_ON_PACE
+                    null -> PlanCardLine.LEFT
+                }
+            PlanCardSummary(line, p.leftCents, showsRing = true)
+        }
+        summary.plan.type == PlanType.GROUP && fundLeftCents != null && fundLeftCents > 0 ->
+            PlanCardSummary(PlanCardLine.FUND_LEFT, fundLeftCents, showsRing = false)
+        summary.plan.type == PlanType.TRIP && tripDays != null ->
+            PlanCardSummary(PlanCardLine.SPENT_DAYS, summary.spentCents, showsRing = false, days = tripDays)
+        else -> PlanCardSummary(PlanCardLine.SPENT, summary.spentCents, showsRing = false)
+    }
+}

@@ -128,8 +128,14 @@
     <ID>FunctionNaming:EmptyState.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EmptyStateIllustrationPreview()</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun EventBudgetCard( state: EventBudgetCardState, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun EventRingCard( state: EventBudgetCardState, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun PlanTypePill( label: String, modifier: Modifier = Modifier, tone: PlanTypeTone = PlanTypeTone.Normal, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable fun PlanTypeTile( glyph: ProIconGlyph, modifier: Modifier = Modifier, tone: PlanTypeTone = PlanTypeTone.Normal, size: androidx.compose.ui.unit.Dp = ProExpenseTheme.dimensions.space38, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun EventBudgetHeaderTrailing( state: EventBudgetCardState, isWarning: Boolean, isDanger: Boolean, spentColor: Color, )</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun EventBudgetMetaTrailing( state: EventBudgetCardState, isWarning: Boolean, isDanger: Boolean, spentColor: Color, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun PlanCardAmount( state: EventBudgetCardState, amountStyle: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun PlanCardHeader(state: EventBudgetCardState)</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@Composable private fun PlanCardRing( state: EventBudgetCardState, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PlanCardSummaryBlock(state: EventBudgetCardState)</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetCardPreview()</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable private fun SummaryStatTile( caption: String, value: String, modifier: Modifier = Modifier, )</ID>
@@ -701,7 +707,6 @@
     <ID>MagicNumber:Type.kt$16f</ID>
     <ID>MatchingDeclarationName:AlertBanner.kt$ProAlertTone</ID>
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
-    <ID>MatchingDeclarationName:EventBudgetCard.kt$EventBudgetCardState</ID>
     <ID>MatchingDeclarationName:FriendField.kt$FriendOption</ID>
     <ID>MatchingDeclarationName:HomeBottomNav.kt$HomeNavTab</ID>
     <ID>MatchingDeclarationName:IconTileRow.kt$ProIconTile</ID>
@@ -739,6 +744,7 @@
     <ID>TooManyFunctions:DateTimePickerScreen.kt$com.arduia.expense.ui.design.DateTimePickerScreen.kt</ID>
     <ID>TooManyFunctions:DesignSystemPreview.kt$com.arduia.expense.ui.design.DesignSystemPreview.kt</ID>
     <ID>TooManyFunctions:DesignSystemSpecCaptures.kt$com.arduia.expense.ui.design.DesignSystemSpecCaptures.kt</ID>
+    <ID>TooManyFunctions:EventBudgetCard.kt$com.arduia.expense.ui.design.EventBudgetCard.kt</ID>
     <ID>TooManyFunctions:Interaction.kt$com.arduia.expense.ui.design.Interaction.kt</ID>
     <ID>TooManyFunctions:NavMotion.kt$com.arduia.expense.ui.theme.NavMotion.kt</ID>
     <ID>TooManyFunctions:OnboardingIllustrationDrawing.kt$com.arduia.expense.ui.design.OnboardingIllustrationDrawing.kt</ID>

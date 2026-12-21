@@ -49,6 +49,7 @@ import com.arduia.expense.feature.plan.ui.preview.EVENT_NAME_MAX
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
+import com.arduia.expense.ui.design.PlanTypeTile
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProAvatar
@@ -65,6 +66,7 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import androidx.compose.ui.text.AnnotatedString as PlainText
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PlanKindChooser(
     isTrip: Boolean,
@@ -74,26 +76,39 @@ fun PlanKindChooser(
     onGroup: (() -> Unit)?,
 ) {
     val dimens = ProExpenseTheme.dimensions
+    val selected = PlanKind.of(isTrip, isGroup)
+    val kinds = if (onGroup != null) PlanKind.entries else listOf(PlanKind.Event, PlanKind.Trip)
     EventFieldGroup(label = stringResource(R.string.plan_type_label)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-            ProButton(
-                text = stringResource(R.string.plan_type_event),
-                onClick = onEvent,
-                variant = if (!isTrip && !isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                size = ProButtonSize.Md,
-            )
-            ProButton(
-                text = stringResource(R.string.plan_type_trip),
-                onClick = onTrip,
-                variant = if (isTrip) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                size = ProButtonSize.Md,
-            )
-            if (onGroup != null) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+            verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            kinds.forEach { kind ->
+                val isSelected = kind == selected
                 ProButton(
-                    text = stringResource(R.string.plan_type_group),
-                    onClick = onGroup,
-                    variant = if (isGroup) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                    text = stringResource(kind.nameRes),
+                    onClick = {
+                        when (kind) {
+                            PlanKind.Event -> onEvent()
+                            PlanKind.Trip -> onTrip()
+                            PlanKind.Group -> onGroup?.invoke()
+                        }
+                    },
+                    variant = if (isSelected) ProButtonVariant.Primary else ProButtonVariant.Secondary,
                     size = ProButtonSize.Md,
+                    leading = {
+                        ProIcon(
+                            glyph = kind.glyph,
+                            contentDescription = null,
+                            tint =
+                                if (isSelected) {
+                                    ProExpenseTheme.colors.onPrimaryWarm
+                                } else {
+                                    ProExpenseTheme.colors.onSurface
+                                },
+                            size = dimens.iconInline,
+                        )
+                    },
                 )
             }
         }
@@ -159,6 +174,7 @@ fun PlanSetupScreen(
                 eyebrow = stringResource(R.string.plan_setup_eyebrow),
                 backContentDescription = stringResource(R.string.events_back),
                 systemBack = !showDiscard && newFriendName == null,
+                titleLeading = { PlanTypeTile(glyph = PlanKind.of(form.isTrip, form.isGroup).glyph) },
             )
             Column(
                 modifier =

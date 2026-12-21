@@ -31,14 +31,12 @@
 <string name="event_delete_confirm">Delete</string>
 <string name="event_edit_title">Edit event</string>
 <string name="event_delete_warning">This event has %1$d linked expenses. Delete anyway?</string>
-<string name="events_eyebrow">BUDGET TRACKER</string>
+<string name="events_eyebrow">SPENDING LIMITS</string>
 <string name="events_title">Plans</string>
 <string name="event_new">New</string>
 <string name="events_back">Plans</string>
 <string name="events_active_count">%1$d active</string>
 <string name="events_over_budget_count">%1$d over budget</string>
-<string name="event_empty_heading">No active plans</string>
-<string name="event_empty_body">Set a limit for an event, a trip or a group cost — then add expenses to see where you stand.</string>
 <string name="event_create_cta">Create event</string>
 <string name="event_name_label">EVENT NAME</string>
 <string name="event_name_placeholder">e.g. Bali Trip</string>
@@ -190,7 +188,6 @@
         <item quantity="one">%d expense has no exchange rate and is not counted in the total.</item>
         <item quantity="other">%d expenses have no exchange rate and are not counted in the total.</item>
     </plurals>
-    <string name="plans_empty_cta">Create a plan</string>
     <string name="trip_currency_label">TRIP CURRENCY</string>
     <string name="plan_setup_eyebrow">Plans</string>
     <string name="event_new_title">New event</string>
@@ -237,4 +234,22 @@
     <string name="group_new_friend_exists">%1$s is already in People</string>
     <string name="group_new_friend_choose">Choose %1$s</string>
     <string name="group_new_friend_add">Add friend</string>
+    <string name="plan_pill_group">Group</string>
+    <string name="plan_pill_over">Over</string>
+    <string name="plan_card_left">left</string>
+    <string name="plan_card_over">over</string>
+    <string name="plan_card_left_on_pace">left · on pace</string>
+    <string name="plan_card_left_over_pace">left · over pace</string>
+    <string name="plan_card_spent">spent</string>
+    <plurals name="plan_card_spent_days">
+        <item quantity="one">spent · %1$d day</item>
+        <item quantity="other">spent · %1$d days</item>
+    </plurals>
+    <string name="plan_card_fund_left">left in the fund</string>
+    <string name="plan_eyebrow_on_pace">ON PACE</string>
+    <string name="plan_eyebrow_over_pace">OVER PACE</string>
+    <string name="plans_empty_note">Plans are optional. Start one when you want your expenses kept together against a limit.</string>
+    <string name="plans_empty_event_body">Get what you need for an occasion within a limit. Wedding, party, birthday.</string>
+    <string name="plans_empty_trip_body">Track a trip day by day, with a budget if you want one.</string>
+    <string name="plans_empty_group_body">Share costs with people and settle up.</string>
 </resources>
