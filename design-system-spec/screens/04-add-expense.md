@@ -7,17 +7,13 @@
 
 ## States
 
-### Amount · typed
-
-![Amount · typed](../screenshots/screens/add-amount.png)
-
-### Amount · $0 validation
-
-![Amount · $0 validation](../screenshots/screens/add-zero.png)
-
-### Details · with @ tag
-
-![Details · with @ tag](../screenshots/screens/add-details.png)
+| State | Light | Dark | Implementation |
+|---|---|---|---|
+| Amount · typed | ![](../screenshots/screens/add-amount.png) | — no dark mockup | `AddExpenseScreenshotTest.add_amount` `AddExpenseScreenshotTest.add_amount_dark` |
+| Amount · $0 validation | ![](../screenshots/screens/add-zero.png) | — no dark mockup | `AddExpenseScreenshotTest.add_zero` |
+| Details · with @ tag | ![](../screenshots/screens/add-details.png) | — no dark mockup | `AddExpenseScreenshotTest.add_details` `AddExpenseScreenshotTest.add_details_dark` |
+| Details · event expense left out of the list | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_details_event_only` |
+| Link to sheet (@ tag) | ![](../screenshots/screens/edge-tag.png) | — no dark mockup | `AddExpenseScreenshotTest.edge_tag` |
 
 ## Behavior & interactions
 

@@ -706,6 +706,16 @@
           "TripPlannedTest.budgetSheetWithoutBudgetHasNoRemoveAction"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / E12",
+        "requirement": "US-PLN-1",
+        "scenario": "Link to sheet shows each plan's type icon",
+        "verifies": "A plan option carries its type (event, trip, group) so the picker shows the matching icon.",
+        "tests": [
+          "ObserveTagOptionsUseCaseTest.invoke_carriesThePlanTypeSoThePickerCanShowItsIcon"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1352,7 +1362,10 @@
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_dark.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_event_only.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/TagOption.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1776,6 +1789,9 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {
       "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {
+      "description": "Link to sheet shows each plan with its own type icon: Calendar, Plane or People."
     }
   },
   "impact": [
