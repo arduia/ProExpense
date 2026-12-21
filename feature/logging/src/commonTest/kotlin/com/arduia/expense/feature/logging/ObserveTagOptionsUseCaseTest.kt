@@ -135,7 +135,7 @@ class ObserveTagOptionsUseCaseTest {
         }
 
     @Test
-    fun invoke_offersOnlyEventsAndTripsAndHidesGroupAndArchivedPlans() =
+    fun invoke_offersEventsTripsAndGroupsButHidesArchivedPlans() =
         runTest {
             val usd = CurrencyCode("USD")
             val plans =
@@ -146,6 +146,6 @@ class ObserveTagOptionsUseCaseTest {
                     Plan(PlanId("a"), "Old", PlanType.EVENT, usd, 5_000, archived = true),
                 )
             val options = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeDebtRepository()).invoke().first()
-            assertEquals(setOf("e", "t"), options.map { it.id }.toSet())
+            assertEquals(setOf("e", "t", "g"), options.map { it.id }.toSet())
         }
 }

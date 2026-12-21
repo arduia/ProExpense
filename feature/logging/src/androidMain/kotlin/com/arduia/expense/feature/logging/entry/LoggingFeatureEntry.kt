@@ -368,6 +368,33 @@ fun RepeatRule.toDueEntryState(
             }
         }
 
+/**
+ * REQ-PLN-4 S8 — an expense started from a plan (record an item, a group's Add Expense): the item's cost and
+ * title, written in the plan's [currencyCode] so it counts toward the plan, dated now;
+ * a foreign currency asks for a rate.
+ */
+fun planEntryState(
+    costRaw: String,
+    title: String,
+    currencyCode: String,
+    homeCurrencyCode: String,
+    categoryId: String,
+    recordedAtEpochMillis: Long,
+): ExpenseEntryState {
+    val calendar = Calendar.getInstance().apply { timeInMillis = recordedAtEpochMillis }
+    return ExpenseEntryState(
+        rawAmount = costRaw,
+        selectedCategoryId = categoryId,
+        note = title,
+        dateLabel = SimpleDateFormat("MMMM d, yyyy", Locale.US).format(calendar.time),
+        timeLabel = SimpleDateFormat("h:mm a", Locale.US).format(calendar.time),
+        recordedAtEpochMillis = recordedAtEpochMillis,
+        currencyCode = currencyCode,
+        homeCurrencyCode = homeCurrencyCode,
+        exchangeRateRaw = if (currencyCode == homeCurrencyCode) "1" else "",
+    )
+}
+
 private fun entryStateOf(
     money: Money,
     homeMoney: Money?,

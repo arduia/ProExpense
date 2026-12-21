@@ -72,6 +72,8 @@ data class EventCreateFormState(
     val lockedFriendKeys: Set<String> = emptySet(),
     val fundRaws: Map<String, String> = emptyMap(),
     val isEdit: Boolean = false,
+    // PC9 — the currency stays as it is once an expense is linked.
+    val currencyLocked: Boolean = false,
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
 

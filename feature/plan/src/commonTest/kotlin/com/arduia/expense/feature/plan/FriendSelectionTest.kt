@@ -47,12 +47,12 @@ class FriendSelectionTest {
     }
 
     @Test
-    fun whileTypingEveryMatchIsOfferedChosenOnesIncludedAndTheRestCounted() {
+    fun whileTypingEveryMatchIsOfferedChosenOnesIncludedTheRestCountedAndAnExactNameFlagged() {
         val s = FriendSelection(listOf("k12"))
         val out = s.suggest(all, "friend 12")
         assertEquals(listOf("k12", "k120", "k121", "k122", "k123"), out.rows.map { it.key })
         assertEquals(1, out.more)
-        assertFalse(out.exactMatch)
+        assertTrue(out.exactMatch)
     }
 
     @Test

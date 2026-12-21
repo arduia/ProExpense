@@ -6,7 +6,6 @@ import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanStatus
-import com.arduia.expense.domain.PlanType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
@@ -20,8 +19,8 @@ class ObserveTagOptionsUseCase(
 ) {
     operator fun invoke(): Flow<List<TagOption>> =
         combine(planRepository.observeAll(), debtRepository.observeAll()) { plans, debts ->
-            // PC8: only Events and Trips take expenses; archived plans are not offered.
-            plans.filter { it.type != PlanType.GROUP && !it.archived }.map { it.toTagOption() } +
+            // REQ-PLN-4 S8: every plan type takes linked expenses, groups included; archived plans are not offered.
+            plans.filter { !it.archived }.map { it.toTagOption() } +
                 debts.map { it.toTagOption() }
         }
 

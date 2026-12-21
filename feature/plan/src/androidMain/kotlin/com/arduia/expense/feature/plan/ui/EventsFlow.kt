@@ -375,6 +375,7 @@ fun EventsFlow(
                                         f.budgetRaw,
                                         f.startEpochMillis,
                                         f.endEpochMillis,
+                                        f.currencyCode,
                                     ),
                                 ) { newId ->
                                     selectedEventId = newId
@@ -398,11 +399,20 @@ fun EventsFlow(
                     }
                 },
             )
-            val setupTitle = stringResource(if (form.isGroup) R.string.group_create_title else R.string.trip_new_title)
+            val setupTitle =
+                stringResource(
+                    when {
+                        form.isGroup -> R.string.group_create_title
+                        form.isTrip -> R.string.trip_new_title
+                        else -> R.string.event_new_title
+                    },
+                )
             when (picker) {
                 PICKER_CURRENCY ->
                     PlanCurrencyScreen(
                         selectedCode = form.currencyCode,
+                        title =
+                            stringResource(if (form.isTrip) R.string.trip_currency_title else R.string.plan_currency_title),
                         recentCodes = recentCurrencies,
                         eyebrow = setupTitle,
                         onUse = {

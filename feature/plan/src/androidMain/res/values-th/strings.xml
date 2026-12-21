@@ -194,4 +194,7 @@
     <plurals name="group_friends_search"><item quantity="other">ค้นหาเพื่อน %d คน</item></plurals>
     <plurals name="group_friends_more"><item quantity="other">อีก %d คน · พิมพ์ต่อเพื่อค้นหา</item></plurals>
     <string name="group_friends_tap_hint">แตะชื่อเพื่อนำออก</string>
+    <string name="plan_currency_label">สกุลเงิน</string>
+    <string name="plan_currency_title">สกุลเงินของแผน</string>
+    <string name="plan_currency_locked">เปลี่ยนไม่ได้เมื่อมีรายจ่ายที่ลิงก์ไว้แล้ว</string>
 </resources>

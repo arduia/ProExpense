@@ -109,6 +109,19 @@ class GroupCostsTest {
             assertTrue(group.fund.value.all { it.settlementId != null })
         }
 
+    // REQ-PLN-4 S3: a group cost is kept in the currency chosen on the setup screen, not the home currency.
+    @Test
+    fun createKeepsTheChosenCurrency() =
+        runTest {
+            useCases.create("Bangkok", CurrencyCode("THB"), listOf("Min"), emptyMap())
+            assertEquals(
+                CurrencyCode("THB"),
+                plans.state.value
+                    .single()
+                    .currency,
+            )
+        }
+
     @Test
     fun duplicateFriendIsRefusedCaseInsensitively() =
         runTest {

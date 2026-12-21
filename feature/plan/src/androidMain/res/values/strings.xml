@@ -230,4 +230,7 @@
     <plurals name="group_friends_search"><item quantity="one">Search %d friend</item><item quantity="other">Search %d friends</item></plurals>
     <plurals name="group_friends_more"><item quantity="one">%d more · keep typing to find them</item><item quantity="other">%d more · keep typing to find them</item></plurals>
     <string name="group_friends_tap_hint">tap a name to take it out</string>
+    <string name="plan_currency_label">CURRENCY</string>
+    <string name="plan_currency_title">Plan currency</string>
+    <string name="plan_currency_locked">Stays as it is once an expense is linked</string>
 </resources>

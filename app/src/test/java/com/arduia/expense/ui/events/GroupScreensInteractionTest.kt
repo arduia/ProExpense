@@ -90,7 +90,7 @@ class GroupScreensInteractionTest {
     }
 
     @Test
-    fun aTripShowsItsCurrencyFieldAndEventsDoNot() {
+    fun aTripShowsItsCurrencyField() {
         var picked = 0
         setup(
             EventCreateFormState(
@@ -107,6 +107,33 @@ class GroupScreensInteractionTest {
         rule.onNodeWithText("Thai Baht").performClick()
         assertEquals(1, picked)
         rule.onAllNodesWithText("THB").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
+    }
+
+    // REQ-PLN-4 S3: events and group costs pick a currency too.
+    @Test
+    fun eventsAndGroupsShowTheCurrencyFieldToo() {
+        var picked = 0
+        setup(EventCreateFormState(name = "Party", currencyCode = "EUR"), dirty = true, onPickCurrency = { picked++ })
+        rule.onNodeWithText("CURRENCY").assertExists()
+        rule.onNodeWithText("Euro").performClick()
+        assertEquals(1, picked)
+    }
+
+    // REQ-PLN-4 S3 / PC9: once an expense is linked the currency stays and the field explains why.
+    @Test
+    fun aLinkedPlansCurrencyIsLockedWithAReason() {
+        var picked = 0
+        val group =
+            EventCreateFormState(
+                name = "Bangkok",
+                isGroup = true,
+                isEdit = true,
+                currencyCode = "THB",
+                currencyLocked = true,
+            )
+        setup(group, dirty = false, onPickCurrency = { picked++ })
+        rule.onNodeWithText("Stays as it is once an expense is linked").performClick()
+        assertEquals(0, picked)
     }
 
     @Test

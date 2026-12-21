@@ -74,6 +74,7 @@ import com.arduia.expense.feature.logging.capture.ui.CaptureMode
 import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiRoute
 import com.arduia.expense.feature.logging.capture.ui.rememberAiModelStatus
 import com.arduia.expense.feature.logging.dueDateTimeMillisInSystemZone
+import com.arduia.expense.feature.logging.entry.planEntryState
 import com.arduia.expense.feature.logging.entry.toCopyEntryState
 import com.arduia.expense.feature.logging.entry.toDueEntryState
 import com.arduia.expense.feature.logging.ui.ExpenseDraftPrefs
@@ -215,6 +216,8 @@ fun ExpenseApp(
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
     var homeSelectedEventId by rememberSaveable { mutableStateOf<String?>(null) }
     var quickLogLinkedEventId by rememberSaveable { mutableStateOf<String?>(null) }
+    // An entry started from a plan is written in the plan's currency, so it counts toward that plan's spent.
+    var quickLogCurrencyCode by rememberSaveable { mutableStateOf<String?>(null) }
     // REQ-HOME-2 R13–R17: Home's selected day (local start of day, null = today), kept above the
     // tab switch so the week and day survive a trip to Journal; the date a long-press adds for;
     // and whether Journal's day filter was set from Home (cleared when Journal is left, Q11).
@@ -286,6 +289,11 @@ fun ExpenseApp(
     // Includes archived splits so their Journal/Home rows keep their title and deep link (REQ-SHC-2 R12).
     val sharedCosts by sharedCostRepository.observeAllIncludingArchived().collectAsState(emptyList())
     val eventNames = remember(events) { events.associate { it.id.value to it.name } }
+
+    fun planCurrencyOf(planId: String): String {
+        val plan = events.firstOrNull { it.id.value == planId }
+        return plan?.currency?.code ?: homeCurrencyCode
+    }
     val debtNames = remember(debts) { debts.associate { it.id.value to it.personName } }
     val sharedCostNames = remember(sharedCosts) { sharedCosts.associate { it.id.value to it.title } }
     val categoryNames = remember(categories) { categories.associate { it.id.value to it.name } }
@@ -518,6 +526,7 @@ fun ExpenseApp(
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { _ ->
         shellStack.close(ShellRoute.QuickLog)
         quickLogLinkedEventId = null
+        quickLogCurrencyCode = null
         quickLogRecordedAtMillis = null
         pendingDraftState = null
         quickLogPrefill = null
@@ -853,13 +862,22 @@ fun ExpenseApp(
                                                 initialSelectedPlanId = homeSelectedEventId,
                                                 onAddTaggedExpense = { eventId ->
                                                     quickLogLinkedEventId = eventId
+                                                    quickLogCurrencyCode = planCurrencyOf(eventId)
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
                                                 onRecordItem = { request, title, costRaw ->
                                                     pendingItemRecord = request
                                                     quickLogLinkedEventId = request.planId
+                                                    quickLogCurrencyCode = planCurrencyOf(request.planId)
                                                     quickLogPrefill =
-                                                        ExpenseEntryState(rawAmount = costRaw, note = title)
+                                                        planEntryState(
+                                                            costRaw = costRaw,
+                                                            title = title,
+                                                            currencyCode = planCurrencyOf(request.planId),
+                                                            homeCurrencyCode = homeCurrencyCode,
+                                                            categoryId = defaultCategoryId,
+                                                            recordedAtEpochMillis = System.currentTimeMillis(),
+                                                        )
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
                                                 pendingItemRecord = pendingItemRecord,
@@ -1026,13 +1044,15 @@ fun ExpenseApp(
                                 onDismiss = {
                                     shellStack.close(ShellRoute.QuickLog)
                                     quickLogLinkedEventId = null
+                                    quickLogCurrencyCode = null
                                     quickLogRecordedAtMillis = null
                                     quickLogPrefill = null
                                     pendingItemRecord = null
                                     homeCapture.finishDueLog(saved = false)
                                 },
                                 onSaved = onExpenseSaved,
-                                currencyCode = homeCurrencyCode,
+                                currencyCode = quickLogCurrencyCode ?: homeCurrencyCode,
+                                homeCurrencyCode = homeCurrencyCode,
                                 defaultCategoryId = defaultCategoryId,
                                 initialLinkedEventId = quickLogLinkedEventId,
                                 initialRecordedAtEpochMillis = quickLogRecordedAtMillis,

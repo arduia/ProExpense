@@ -192,6 +192,18 @@ class PlanUseCasesTest {
             assertIs<PlanSaveResult.Saved>(uc.edit(id, "Party 2", 6_000, null, null))
         }
 
+    // REQ-PLN-4 S3: every plan type keeps the currency it was created in.
+    @Test
+    fun everyTypeKeepsTheCurrencyItWasCreatedIn() =
+        runTest {
+            uc.create(PlanType.EVENT, "Party", CurrencyCode("EUR"), 5_000, null, null)
+            uc.create(PlanType.TRIP, "Tokyo", CurrencyCode("JPY"), null, null, null)
+            assertEquals(
+                listOf(CurrencyCode("EUR"), CurrencyCode("JPY")),
+                repo.state.value.map { it.currency },
+            )
+        }
+
     @Test
     fun currencyChangesOnlyWhileNothingIsLinked() =
         runTest {

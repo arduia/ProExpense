@@ -116,17 +116,45 @@ Follows REQ-PLN-1..3. Group costs no longer split or settle: a group expense is 
 
 * Aye is chosen and saved in People; typing a name that already exists offers that friend instead of a duplicate
 
+### Scenario 7: C7 — Every plan type has a currency
+
+**Given**
+
+* the setup screen of a new event or group cost is open
+
+**When**
+
+* the user taps the Currency row, picks EUR and creates the plan
+
+**Then**
+
+* the plan is kept in EUR; once an expense is linked, editing it shows the currency as "Stays as it is once an expense is linked" and the picker does not open
+
+### Scenario 8: C8 — A group's expense links to the group
+
+**Given**
+
+* a group cost in THB is open
+
+**When**
+
+* the user taps Add expense (or Record on an item of any plan)
+
+**Then**
+
+* the expense entry opens in THB, dated now, with the group linked; saving it links the expense to the group, and the group is also offered in the entry's plan list
+
 ---
 
 ## Functional Requirements
 
 - [x] S1 New plan and Edit plan are a full screen with a pinned primary button and a discard prompt
 - [x] S2 Only the chosen type's fields are shown
-- [x] S3 Trip currency picker (search, recent first, Use button)
+- [x] S3 Currency picker for every plan type (search, recent first, Use button); stays as it is once an expense is linked
 - [x] S4 Dates come from the date range picker (dates stay required — Clear not offered)
 - [x] S5 Group total budget separate from the starting fund; no per-person limit
 - [x] S6 "New friend" wording
 - [x] S7 Friends chosen on the setup screen itself: chips, search over all of People, at most 5 suggestions and a "N more" hint; 1–9 friends plus You
-- [x] S8 Group expense = normal entry linked to the plan, paid-from-fund mark
+- [x] S8 Group expense = normal entry linked to the plan, paid-from-fund mark; every plan type is offered in the entry's plan list; an expense started from a plan opens in its currency, dated now
 - [x] S9 Who owes whom and Settle removed; group detail uses the plan detail layout
 - [ ] S10 Not applicable: plan tables were never released, so there is no existing group to migrate

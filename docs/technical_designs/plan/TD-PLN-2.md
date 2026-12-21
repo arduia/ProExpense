@@ -141,3 +141,5 @@ None blocking; defaults taken: friend index threshold 30, recent currencies = la
 - Manual-audit feedback ("Friend list shouldn't be in a separate screen"): `FriendPickerScreen` was removed; friends are chosen in the setup screen's FRIENDS section (`FriendsInlineSection`, `FriendSelection.suggest`).
 - S10 needs no migration: the plan tables were never released.
 - Searching a name that already exists in People hides "New friend" so no duplicate is created.
+- **Currency for every plan type (S3):** `GroupCreateRequest.currencyCode`, `useCases.create` takes the chosen currency for events too, `edit` gets `hasLinkedExpenses` from the plan's linked records, and `EventCreateFormState.currencyLocked` disables the picker row once an expense is linked (PC9) — Spent only counts records in the plan currency, so a later change would drop them.
+- **Expense linkage (S8):** `ObserveTagOptionsUseCase` offers groups as well as events and trips; `planEntryState` (feature:logging) builds the entry for Add expense / Record item in the plan's currency, dated now, default category; linked rows format each record in its own currency.

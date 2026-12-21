@@ -162,7 +162,10 @@ class GroupScreenshotTest {
     fun plan_setup_empty_group() = capture { Setup(dates.copy(isGroup = true, canChooseType = true)) }
 
     @Test
-    fun plan_setup_edit_group() = capture { Setup(previewGroupSetupForm.copy(isEdit = true, canChooseType = false)) }
+    fun plan_setup_edit_group() {
+        val locked = previewGroupSetupForm.copy(isEdit = true, canChooseType = false, currencyLocked = true)
+        capture { Setup(locked) }
+    }
 
     @Test
     fun plan_setup_discard() = capture { Setup(dates.copy(name = "Bali", isTrip = true), discard = true) }

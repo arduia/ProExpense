@@ -194,4 +194,7 @@
     <plurals name="group_friends_search"><item quantity="other">သူငယ်ချင်း %d ယောက်ထဲမှ ရှာရန်</item></plurals>
     <plurals name="group_friends_more"><item quantity="other">နောက်ထပ် %d ယောက် · ရှာရန် ဆက်ရိုက်ပါ</item></plurals>
     <string name="group_friends_tap_hint">ပြန်ဖယ်ရန် အမည်ကို နှိပ်ပါ</string>
+    <string name="plan_currency_label">ငွေကြေး</string>
+    <string name="plan_currency_title">အစီအစဉ် ငွေကြေး</string>
+    <string name="plan_currency_locked">အသုံးစရိတ် ချိတ်ပြီးနောက် မပြောင်းနိုင်ပါ</string>
 </resources>

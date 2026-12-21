@@ -260,7 +260,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         val result =
                             groupUseCases.create(
                                 request.name,
-                                homeCurrency,
+                                CurrencyCode(request.currencyCode),
                                 keys,
                                 fund,
                                 limitCents = cents(request.budgetRaw),
@@ -320,6 +320,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     p.toEditForm().copy(
                         friends = people.map { GroupFriendOption(it.personKey, nameFor(it.personKey)) },
                         lockedFriendKeys = people.map { it.personKey }.filter { snapshots[p.id]?.isInUse(it) == true }.toSet(),
+                        currencyLocked = linkedByPlan[p.id.value].orEmpty().isNotEmpty(),
                     )
             }
         val recentCurrencies =
@@ -360,7 +361,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         useCases.create(
                             if (isTrip) PlanType.TRIP else PlanType.EVENT,
                             name,
-                            if (isTrip) CurrencyCode(currencyCode) else homeCurrency,
+                            CurrencyCode(currencyCode),
                             cents,
                             startMillis.toIsoDate(),
                             endMillis.toIsoDate(),
@@ -381,9 +382,15 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         com.arduia.expense.domain.Amount
                             .parseOrNull(budgetRaw)
                             ?.valueInCents
-                    val plan = plans.firstOrNull { it.id.value == id }
-                    val currency = CurrencyCode(currencyCode).takeIf { plan?.type == PlanType.TRIP }
-                    useCases.edit(PlanId(id), name, cents, startMillis.toIsoDate(), endMillis.toIsoDate(), currency)
+                    useCases.edit(
+                        PlanId(id),
+                        name,
+                        cents,
+                        startMillis.toIsoDate(),
+                        endMillis.toIsoDate(),
+                        CurrencyCode(currencyCode),
+                        hasLinkedExpenses = linkedByPlan[id].orEmpty().isNotEmpty(),
+                    )
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
@@ -798,7 +805,8 @@ private fun PlanSummary.toDetailState(
                         .ifEmpty { label },
                 categoryId = r.categoryId.value,
                 categoryLabel = label,
-                amountLabel = AmountInput.formatMoney(r.money.amount.valueInCents, currencySymbol),
+                amountLabel =
+                    AmountInput.formatMoney(r.money.amount.valueInCents, CurrencyCatalog.symbolFor(r.money.currency.code)),
             )
         }
     return EventDetailUiState(

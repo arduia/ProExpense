@@ -64,6 +64,7 @@ fun PlanCurrencyScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initialQuery: String = "",
+    title: String = stringResource(R.string.trip_currency_title),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -78,7 +79,7 @@ fun PlanCurrencyScreen(
             .navigationBarsPadding(),
     ) {
         ProFlatHeader(
-            title = stringResource(R.string.trip_currency_title),
+            title = title,
             onBack = onBack,
             eyebrow = eyebrow,
             backContentDescription = stringResource(R.string.events_back),

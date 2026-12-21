@@ -17,6 +17,7 @@ data class GroupCreateRequest(
     val budgetRaw: String,
     val startEpochMillis: Long,
     val endEpochMillis: Long,
+    val currencyCode: String,
 )
 
 /** Everything the Group parts of the plan screens ask of the caller; each runs a use case and the screen updates from state. */

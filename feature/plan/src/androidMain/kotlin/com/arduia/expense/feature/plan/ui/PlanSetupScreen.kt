@@ -271,15 +271,16 @@ private fun PlanSetupFields(
             EventDatePill(label = form.endLabel, onClick = onPickDates)
         }
     }
-    if (form.isTrip) {
-        EventFieldGroup(label = stringResource(R.string.trip_currency_label)) {
-            PlanPickerField(
-                leading = symbol,
-                title = form.currencyCode,
-                caption = CurrencyCatalog.ALL.firstOrNull { it.code == form.currencyCode }?.name,
-                onClick = onPickCurrency,
-            )
-        }
+    val currencyLabel = stringResource(if (form.isTrip) R.string.trip_currency_label else R.string.plan_currency_label)
+    EventFieldGroup(label = currencyLabel) {
+        val currencyName = CurrencyCatalog.ALL.firstOrNull { it.code == form.currencyCode }?.name
+        PlanPickerField(
+            leading = symbol,
+            title = form.currencyCode,
+            caption = if (form.currencyLocked) stringResource(R.string.plan_currency_locked) else currencyName,
+            onClick = onPickCurrency,
+            enabled = !form.currencyLocked,
+        )
     }
     EventFieldGroup(
         label =
@@ -355,6 +356,7 @@ internal fun PlanPickerField(
     title: String,
     caption: String?,
     onClick: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -367,7 +369,7 @@ internal fun PlanPickerField(
                 .clip(shape)
                 .border(BorderStroke(1.dp, colors.lineStrong), shape)
                 .background(colors.surface)
-                .proClickable(onClick = onClick, shape = shape)
+                .proClickable(onClick = onClick, shape = shape, enabled = enabled)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
@@ -377,7 +379,9 @@ internal fun PlanPickerField(
             Text(text = title, style = typography.bodySemiBold, color = colors.onSurface)
             caption?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
         }
-        ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        if (enabled) {
+            ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        }
     }
 }
 
@@ -685,6 +689,27 @@ private fun PlanSetupDiscardPreview() {
     }
 }
 
+@Preview(
+    name = "Plan setup — edit group, currency locked",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun PlanSetupEditLockedPreview() {
+    ProExpenseTheme {
+        PlanSetupScreen(
+            form = previewGroupSetupForm.copy(isEdit = true, canChooseType = false, currencyLocked = true),
+            dirty = false,
+            onBack = {},
+            onNameChange = {},
+            onBudgetChange = {},
+            onPickDates = {},
+            onSave = {},
+        )
+    }
+}
+
 val previewGroupSetupForm =
     EventCreateFormState(
         name = "Penang weekend",
@@ -717,6 +742,7 @@ val EventCreateFormSaver =
                 ArrayList(f.friends.map { it.key + SEP + it.name }),
                 ArrayList(f.fundRaws.map { (k, v) -> k + SEP + v }),
                 ArrayList(f.lockedFriendKeys.toList()),
+                f.currencyLocked,
             )
         },
         restore = { v ->
@@ -739,6 +765,7 @@ val EventCreateFormSaver =
                 friends = strings(10).map { it.split(SEP, limit = 2).let { p -> GroupFriendOption(p[0], p.getOrElse(1) { "" }) } },
                 fundRaws = strings(11).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
                 lockedFriendKeys = strings(12).toSet(),
+                currencyLocked = v[13] as Boolean,
             )
         },
     )
