@@ -17,14 +17,23 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
@@ -41,12 +50,16 @@ import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSectionHeaderCount
 import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.proRippleClickable
 import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
+import com.arduia.expense.ui.design.rememberReorderState
+import com.arduia.expense.ui.design.reorderGesture
+import com.arduia.expense.ui.design.reorderItem
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -57,8 +70,6 @@ data class EventItemUi(
     val bought: Boolean = false,
     val recordedLabel: String? = null,
     val mustHave: Boolean = true,
-    val canMoveUp: Boolean = false,
-    val canMoveDown: Boolean = false,
     val costRaw: String = "",
     val hasRecordedExpense: Boolean = false,
 )
@@ -93,6 +104,7 @@ fun EventItemsSection(
     onAdd: (mustHave: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onRecord: (EventItemUi) -> Unit = {},
+    onReorder: (orderedIds: List<String>) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -103,7 +115,7 @@ fun EventItemsSection(
             Text(text = it, style = typography.bodySemiBold, color = colors.success)
         }
         items.plannedNote?.let { Text(text = it, style = typography.caption, color = colors.warning) }
-        val actions = ItemRowActions(readOnly, onToggle, onEdit, onRecord)
+        val actions = ItemRowActions(readOnly, onToggle, onEdit, onRecord, onReorder)
         EventItemGroup(
             label = stringResource(R.string.plan_items_must_have),
             plannedLabel = items.mustPlannedLabel,
@@ -126,6 +138,7 @@ private class ItemRowActions(
     val onToggle: (String) -> Unit,
     val onEdit: (EventItemUi) -> Unit,
     val onRecord: (EventItemUi) -> Unit,
+    val onReorder: (orderedIds: List<String>) -> Unit,
 )
 
 @Composable
@@ -154,10 +167,7 @@ private fun EventItemGroup(
                         .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
                         .background(colors.surface),
             ) {
-                rows.forEachIndexed { index, row ->
-                    if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
-                    EventItemRow(row, actions)
-                }
+                ReorderableItemRows(rows, actions)
             }
         }
         if (!actions.readOnly) {
@@ -179,10 +189,73 @@ private fun EventItemGroup(
     }
 }
 
+/** PC14 — long-press a row and drag it to sort; TalkBack gets Move up / Move down instead. */
+@Composable
+private fun ReorderableItemRows(
+    rows: List<EventItemUi>,
+    actions: ItemRowActions,
+) {
+    val colors = ProExpenseTheme.colors
+    val reorderState = rememberReorderState()
+    var order by remember(rows) { mutableStateOf(rows) }
+    val move: (Int, Int) -> Unit = { from, to ->
+        order = order.toMutableList().apply { add(to, removeAt(from)) }
+    }
+    val finish: (Boolean) -> Unit = { committed ->
+        if (committed && order.map { it.id } != rows.map { it.id }) {
+            actions.onReorder(order.map { it.id })
+        } else if (!committed) {
+            order = rows
+        }
+    }
+    val moveUp = stringResource(R.string.plan_item_move_up)
+    val moveDown = stringResource(R.string.plan_item_move_down)
+    order.forEachIndexed { index, row ->
+        key(row.id) {
+            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.lineSoft))
+            val stepTo: (Int) -> Boolean = { to ->
+                move(index, to)
+                finish(true)
+                true
+            }
+            val lifted = reorderState.draggingIndex == index
+            val dragModifier =
+                if (actions.readOnly || order.size < 2) {
+                    Modifier
+                } else {
+                    Modifier
+                        .reorderItem(reorderState, index)
+                        .then(if (lifted) Modifier.proCardShadow(RectangleShape) else Modifier)
+                        .background(colors.surface)
+                        .reorderGesture(
+                            state = reorderState,
+                            index = index,
+                            count = order.size,
+                            onMove = move,
+                            onFinished = finish,
+                            longPress = true,
+                        ).semantics {
+                            customActions =
+                                buildList {
+                                    if (index > 0) add(CustomAccessibilityAction(moveUp) { stepTo(index - 1) })
+                                    if (index < order.lastIndex) {
+                                        add(CustomAccessibilityAction(moveDown) { stepTo(index + 1) })
+                                    }
+                                }
+                        }
+                }
+            EventItemRow(row, actions, Modifier.testTag(eventItemRowTag(row.id)).then(dragModifier))
+        }
+    }
+}
+
+fun eventItemRowTag(itemId: String): String = "eventItemRow_$itemId"
+
 @Composable
 private fun EventItemRow(
     row: EventItemUi,
     actions: ItemRowActions,
+    modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -196,7 +269,7 @@ private fun EventItemRow(
     val boughtCd = stringResource(if (row.bought) R.string.plan_item_bought_cd else R.string.plan_item_not_bought_cd)
 
     Row(
-        modifier = Modifier.fillMaxWidth().then(editModifier).proListRowPadding(),
+        modifier = modifier.fillMaxWidth().then(editModifier).proListRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
@@ -297,8 +370,6 @@ fun EventItemSheetContent(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     onBoughtChange: (Boolean) -> Unit = {},
-    onMoveUp: (() -> Unit)? = null,
-    onMoveDown: (() -> Unit)? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
 
@@ -341,7 +412,7 @@ fun EventItemSheetContent(
             enabled = form.canSave,
         )
         if (form.itemId != null) {
-            ItemEditActions(form.hasRecordedExpense, onMoveUp, onMoveDown, onDelete)
+            ItemEditActions(form.hasRecordedExpense, onDelete)
         }
     }
 }
@@ -394,8 +465,6 @@ private fun ItemTitleField(
 @Composable
 private fun ItemEditActions(
     hasRecordedExpense: Boolean,
-    onMoveUp: (() -> Unit)?,
-    onMoveDown: (() -> Unit)?,
     onDelete: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -406,26 +475,6 @@ private fun ItemEditActions(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
-        if (onMoveUp != null || onMoveDown != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space16)) {
-                onMoveUp?.let {
-                    ProTextAction(
-                        text = stringResource(R.string.plan_item_move_up),
-                        onClick = it,
-                        style = typography.bodyMedium,
-                        color = colors.primaryText,
-                    )
-                }
-                onMoveDown?.let {
-                    ProTextAction(
-                        text = stringResource(R.string.plan_item_move_down),
-                        onClick = it,
-                        style = typography.bodyMedium,
-                        color = colors.primaryText,
-                    )
-                }
-            }
-        }
         if (hasRecordedExpense) {
             Text(
                 text = stringResource(R.string.plan_item_recorded_stays),
@@ -456,7 +505,7 @@ val previewEventItems =
                     recordedLabel = "recorded $800",
                     hasRecordedExpense = true,
                 ),
-                EventItemUi("2", "Catering", "$850", canMoveUp = true),
+                EventItemUi("2", "Catering", "$850"),
             ),
         niceToHave = listOf(EventItemUi("4", "Flowers", "$200", mustHave = false)),
         mustPlannedLabel = "planned $1,650 of $2,000",
@@ -485,8 +534,6 @@ private fun EventItemSheetPreview() {
                 onPriorityChange = {},
                 onSave = {},
                 onDelete = {},
-                onMoveUp = {},
-                onMoveDown = {},
             )
         }
     }

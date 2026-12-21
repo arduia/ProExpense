@@ -68,6 +68,7 @@ fun EventDetailScreen(
     onEditItem: (EventItemUi) -> Unit = {},
     onAddItem: (mustHave: Boolean) -> Unit = {},
     onRecordItem: (EventItemUi) -> Unit = {},
+    onReorderItems: (orderedIds: List<String>) -> Unit = {},
     onTripBudget: () -> Unit = {},
     onAddFund: () -> Unit = {},
 ) {
@@ -152,6 +153,7 @@ fun EventDetailScreen(
                     onEdit = onEditItem,
                     onAdd = onAddItem,
                     onRecord = onRecordItem,
+                    onReorder = onReorderItems,
                 )
             }
 

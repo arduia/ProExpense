@@ -46,4 +46,23 @@ class BottomSheetTest {
 
         assertEquals(0.dp, cap)
     }
+
+    @Test
+    fun keyboardOpening_capSettlesOnceAtItsTarget_insteadOfShrinkingEveryFrame() {
+        val frames = listOf(0.dp, 60.dp, 150.dp, 240.dp, 300.dp)
+
+        val caps = frames.map { sheetHeightCap(800.dp, sheetImeReserve(current = it, target = 300.dp), 0.94f) }
+
+        assertEquals(1, caps.distinct().size)
+    }
+
+    @Test
+    fun keyboardClosing_capFollowsTheKeyboardDown_soTheSheetNeverOverflows() {
+        val frames = listOf(300.dp, 200.dp, 80.dp, 0.dp)
+
+        frames.forEach { ime ->
+            val cap = sheetHeightCap(800.dp, sheetImeReserve(current = ime, target = 0.dp), 0.94f)
+            assertTrue("cap $cap + keyboard $ime fits 800dp", cap + ime <= 800.dp)
+        }
+    }
 }

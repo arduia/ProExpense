@@ -155,21 +155,60 @@ class PlanItemsTest {
     }
 
     @Test
-    fun movingSwapsWithinTheSamePriorityGroup() =
+    fun reorderingPutsTheGroupInTheDroppedOrder() =
         runTest {
             listOf("Venue", "Food", "Drinks").forEach { title ->
                 useCases.add(pid, repo.state.value, title, null, ItemPriority.MUST_HAVE)
             }
-            val all = repo.state.value.sortedBy { it.position }
-            val drinks = all.first { it.title == "Drinks" }
-            useCases.move(all, drinks, up = true)
-            val order =
-                repo.state.value
-                    .filter { it.priority == ItemPriority.MUST_HAVE }
-                    .sortedBy { it.position }
-                    .map { it.title }
-            assertEquals(listOf("Venue", "Drinks", "Food"), order)
+            val ids = repo.state.value.associate { it.title to it.id }
+            useCases.reorder(repo.state.value, listOf(ids.getValue("Drinks"), ids.getValue("Venue"), ids.getValue("Food")))
+            assertEquals(listOf("Drinks", "Venue", "Food"), titlesOf(ItemPriority.MUST_HAVE))
         }
+
+    @Test
+    fun reorderingOneGroupKeepsTheOtherGroupsPlaces() =
+        runTest {
+            useCases.add(pid, repo.state.value, "Venue", null, ItemPriority.MUST_HAVE)
+            useCases.add(pid, repo.state.value, "Flowers", null, ItemPriority.NICE_TO_HAVE)
+            useCases.add(pid, repo.state.value, "Food", null, ItemPriority.MUST_HAVE)
+            useCases.add(pid, repo.state.value, "Music", null, ItemPriority.NICE_TO_HAVE)
+            val niceBefore =
+                repo.state.value
+                    .filter { it.priority == ItemPriority.NICE_TO_HAVE }
+                    .map { it.id to it.position }
+            val ids = repo.state.value.associate { it.title to it.id }
+            useCases.reorder(repo.state.value, listOf(ids.getValue("Food"), ids.getValue("Venue")))
+            assertEquals(listOf("Food", "Venue"), titlesOf(ItemPriority.MUST_HAVE))
+            assertEquals(
+                niceBefore.toSet(),
+                repo.state.value
+                    .filter { it.priority == ItemPriority.NICE_TO_HAVE }
+                    .map { it.id to it.position }
+                    .toSet(),
+            )
+        }
+
+    @Test
+    fun closedPlanRefusesReordering() =
+        runTest {
+            useCases.add(pid, repo.state.value, "Venue", null, ItemPriority.MUST_HAVE)
+            useCases.add(pid, repo.state.value, "Food", null, ItemPriority.MUST_HAVE)
+            plans.upsert(
+                plans.state.value
+                    .single()
+                    .copy(status = PlanStatus.CLOSED),
+            )
+            val ids = repo.state.value.associate { it.title to it.id }
+            val result = useCases.reorder(repo.state.value, listOf(ids.getValue("Food"), ids.getValue("Venue")))
+            assertIs<ItemSaveResult.NotEditable>(result)
+            assertEquals(listOf("Venue", "Food"), titlesOf(ItemPriority.MUST_HAVE))
+        }
+
+    private fun titlesOf(priority: ItemPriority): List<String> =
+        repo.state.value
+            .filter { it.priority == priority }
+            .sortedBy { it.position }
+            .map { it.title }
 
     @Test
     fun closedPlanRefusesItemChanges() =

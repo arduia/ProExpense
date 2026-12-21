@@ -473,10 +473,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onDeleteItem = { _, itemId ->
                 allItems.firstOrNull { it.id == itemId }?.let { scope.launch { itemUseCases.delete(it) } }
             },
-            onMoveItem = { _, itemId, up ->
-                allItems.firstOrNull { it.id == itemId }?.let { item ->
-                    scope.launch { itemUseCases.move(allItems.filter { it.planId == item.planId }, item, up) }
-                }
+            onReorderItems = { planId, orderedIds ->
+                scope.launch { itemUseCases.reorder(allItems.filter { it.planId.value == planId }, orderedIds) }
             },
             onArchiveEvent = { id -> scope.launch { useCases.archive(PlanId(id)) } },
             onDeleteEvent = { id -> scope.launch { useCases.delete(PlanId(id)) } },
@@ -645,7 +643,7 @@ internal fun buildItemsUi(
 
     fun rows(priority: ItemPriority): List<EventItemUi> {
         val group = items.filter { it.priority == priority }.sortedBy { it.position }
-        return group.mapIndexed { index, item ->
+        return group.map { item ->
             EventItemUi(
                 id = item.id,
                 title = item.title,
@@ -660,8 +658,6 @@ internal fun buildItemsUi(
                             ).trim()
                     },
                 mustHave = priority == ItemPriority.MUST_HAVE,
-                canMoveUp = index > 0,
-                canMoveDown = index < group.lastIndex,
                 costRaw = item.expectedCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
                 hasRecordedExpense = item.linkedRecordId != null,
             )

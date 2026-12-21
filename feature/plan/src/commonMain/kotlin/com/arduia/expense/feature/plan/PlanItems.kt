@@ -137,18 +137,42 @@ class PlanItemUseCases(
         }
     }
 
-    /** PC14 — swaps positions with the neighbour inside the same priority group. */
-    suspend fun move(
+    /**
+     * PC14 — drag to sort: the group's items take the group's own positions in [orderedIds] order,
+     * so the other priority group keeps its places. Unknown ids are ignored.
+     */
+    suspend fun reorder(
         all: List<PlanItem>,
-        item: PlanItem,
-        up: Boolean,
+        orderedIds: List<String>,
     ): ItemSaveResult {
-        if (!editable(item.planId)) return ItemSaveResult.NotEditable
-        val group = all.filter { it.priority == item.priority }.sortedBy { it.position }
-        val index = group.indexOfFirst { it.id == item.id }
-        val other = group.getOrNull(if (up) index - 1 else index + 1) ?: return ItemSaveResult.Saved(item)
-        persist(other.copy(position = item.position))
-        return persist(item.copy(position = other.position))
+        val first = all.firstOrNull { it.id == orderedIds.firstOrNull() }
+        return when {
+            first == null -> ItemSaveResult.Failed("unknown item")
+            !editable(first.planId) -> ItemSaveResult.NotEditable
+            else -> {
+                val group = all.filter { it.planId == first.planId && it.priority == first.priority }
+                saveOrder(group, orderedIds, first)
+            }
+        }
+    }
+
+    private suspend fun saveOrder(
+        groupItems: List<PlanItem>,
+        orderedIds: List<String>,
+        first: PlanItem,
+    ): ItemSaveResult {
+        val group = groupItems.sortedBy { it.position }
+        val byId = group.associateBy { it.id }
+        val ordered = orderedIds.distinct().mapNotNull { byId[it] }
+        val positions = group.map { it.position }
+        var result: ItemSaveResult = ItemSaveResult.Saved(first)
+        (ordered + group.filter { it.id !in orderedIds }).forEachIndexed { index, item ->
+            if (item.position != positions[index]) {
+                val saved = persist(item.copy(position = positions[index]))
+                if (saved is ItemSaveResult.Failed) result = saved
+            }
+        }
+        return result
     }
 
     private suspend fun persist(item: PlanItem): ItemSaveResult =

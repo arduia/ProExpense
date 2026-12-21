@@ -83,7 +83,7 @@ fun EventsFlow(
     onToggleItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
     onSaveItem: (planId: String, itemId: String?, form: EventItemFormState) -> Unit = { _, _, _ -> },
     onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
-    onMoveItem: (planId: String, itemId: String, up: Boolean) -> Unit = { _, _, _ -> },
+    onReorderItems: (planId: String, orderedIds: List<String>) -> Unit = { _, _ -> },
     onShareBalances: (id: String) -> Unit = {},
     onArchiveEvent: (id: String) -> Unit = {},
     onDeleteEvent: (id: String) -> Unit = {},
@@ -214,6 +214,7 @@ fun EventsFlow(
                             showItemSheet = true
                         },
                         onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
+                        onReorderItems = { ids -> onReorderItems(targetId, ids) },
                     )
                 }
             }
@@ -258,9 +259,6 @@ fun EventsFlow(
             val planId = selectedEventId
             val form0 = itemForm
             if (planId != null && form0 != null) {
-                val items = detailStateFor(planId, events, eventDetails).items
-                val rows = items?.mustHave.orEmpty() + items?.niceToHave.orEmpty()
-                val row = rows.firstOrNull { it.id == form0.itemId }
                 EventItemSheetContent(
                     form = form0,
                     onTitleChange = { itemForm = form0.copy(title = it) },
@@ -275,8 +273,6 @@ fun EventsFlow(
                         form0.itemId?.let { onDeleteItem(planId, it) }
                         showItemSheet = false
                     },
-                    onMoveUp = row?.takeIf { it.canMoveUp }?.let { r -> { onMoveItem(planId, r.id, true) } },
-                    onMoveDown = row?.takeIf { it.canMoveDown }?.let { r -> { onMoveItem(planId, r.id, false) } },
                 )
             }
         }

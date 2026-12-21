@@ -244,8 +244,6 @@ class EventBudgetScreenshotTest {
                     onPriorityChange = {},
                     onSave = {},
                     onDelete = {},
-                    onMoveUp = {},
-                    onMoveDown = {},
                 )
             }
         }

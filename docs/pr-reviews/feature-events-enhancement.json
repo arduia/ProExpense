@@ -637,6 +637,44 @@
           "SummaryCardLargeTextTest.atNormalTextTheAmountSitsBesideTheRing"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 18",
+        "requirement": "US-PLN-1",
+        "scenario": "C18 — drag Venue below Cake",
+        "verifies": "A long-press drag drops the row in its new place and is saved; the other group keeps its order; a tap still edits; closed plans cannot be sorted.",
+        "tests": [
+          "PlanItemsTest.reorderingPutsTheGroupInTheDroppedOrder",
+          "PlanItemsTest.reorderingOneGroupKeepsTheOtherGroupsPlaces",
+          "PlanItemsTest.closedPlanRefusesReordering",
+          "EventItemsReorderTest.longPressAndDragDownDropsTheRowInItsNewPlace",
+          "EventItemsReorderTest.aTapStillOpensTheItemAndDoesNotReorder",
+          "EventItemsReorderTest.aClosedPlanCannotBeSorted",
+          "EventItemsReorderTest.theItemSheetNoLongerOffersMoveButtons"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / PC14",
+        "requirement": "US-PLN-1",
+        "scenario": "Accessibility: drag has a button alternative",
+        "verifies": "TalkBack offers Move up / Move down on each row, only the moves that exist at the group's edges.",
+        "tests": [
+          "EventItemsReorderTest.talkBackMovesARowUpAndDownWithinItsGroup",
+          "EventItemsReorderTest.theEdgesOfAGroupOfferOnlyTheWayThatExists"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / E7",
+        "requirement": "US-PLN-1",
+        "scenario": "Item sheet stays steady when the keyboard opens",
+        "verifies": "The sheet's height cap settles once while the keyboard opens and never lets the sheet pass the top of the screen while it closes.",
+        "tests": [
+          "BottomSheetTest.keyboardOpening_capSettlesOnceAtItsTarget_insteadOfShrinkingEveryFrame",
+          "BottomSheetTest.keyboardClosing_capFollowsTheKeyboardDown_soTheSheetNeverOverflows"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1003,7 +1041,10 @@
     },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
-    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanItems.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanItems.kt": {
+      "critical": true,
+      "review": "reorder() replaces move(): the group's existing positions are reassigned in the dropped order, so the other priority group keeps its places; closed plans refuse."
+    },
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanProgress.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanRecap.kt": {},
     "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanSpent.kt": {
@@ -1047,7 +1088,13 @@
     "shared/src/androidMain/res/values/strings.xml": {},
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {
       "concerns": [
-        "The inline Record link is caption-height, below the 48dp touch target; the row's sheet is the larger target. Flagged design deviation."
+        "The inline Record link is caption-height, below the 48dp touch target; the row's sheet is the larger target. Flagged design deviation.",
+        "Drag has no visible handle (the mockup draws none); long-press is the standard Android pattern but may be less discoverable."
+      ],
+      "critical": true,
+      "review": "Long-press drag on item rows (shared Reorderable), local order kept until the store answers, TalkBack Move up / Move down; tap still edits.",
+      "resolved": [
+        "The lifted row only scaled, unlike Quick access; it now gets the card shadow while dragging."
       ]
     },
     "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
@@ -1228,7 +1275,19 @@
     },
     "app/src/test/java/com/arduia/expense/ui/events/SummaryCardLargeTextTest.kt": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
+      "critical": true,
+      "review": "Shared by every bottom sheet: the height cap now reserves the keyboard's target height while it animates, so the sheet settles once instead of resizing each frame. Check a sheet with a focused field on a device.",
+      "impact": [
+        "Every ProBottomSheetHost sheet in the app (categories, debt, plans, quick access) gets the steadier keyboard behaviour."
+      ],
+      "concerns": [
+        "The keyboard animation itself cannot run under Robolectric; the cap math is unit-tested but the feel needs a device check."
+      ]
+    },
+    "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/design/BottomSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsReorderTest.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1255,8 +1314,7 @@
       "description": "Empty Plans: optional-plans note, Event / Trip / Group cost cards with icons, New plan."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
-      "screen": "Item sheet",
-      "description": "Edit item: n/40 counter, Already bought switch, centred Move up/down and Delete item; Record moved to the row."
+      "description": "Edit item sheet: Move up / Move down removed (rows now sort by drag); Delete item sits under Save."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {
       "description": "Plan cards show type tile and pill, amount with left / on pace / spent / fund caption, OVER."

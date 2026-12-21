@@ -270,6 +270,20 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 * Ring and Latest expenses; both item sections show "Add an item"; "No dates"
 
+### Scenario 18: C18 — Must-have Venue, Catering, Cake; drag Venue below Cake
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E7) is in place
+
+**When**
+
+* The user long-presses Venue and drags it below Cake
+
+**Then**
+
+* Order is Catering, Cake, Venue and stays so; Nice-to-have keeps its order; TalkBack offers Move up / Move down on the row; a closed plan cannot be sorted
+
 ---
 
 ## Functional Requirements
@@ -280,7 +294,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E4** — **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked.
 * [x] **E5** — **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick.
 * [x] **E6** — When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought".
-* [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; they reorder by drag and by **Move up** / **Move down** in the item's menu (PC14).
+* [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; a long press on a row lifts it and dragging it sorts it within its own section (Must-have or Nice-to-have). The item sheet has no move buttons; TalkBack and Switch Access offer **Move up** / **Move down** as actions on the row (PC14). A closed plan cannot be sorted.
 * [x] **E8** — Over the limit, the detail follows PC3–PC4.
 * [x] **E9** — A **closed** event shows "Closed · ended {date}", the final result ("$N over" or "$N under"), the average per day (with dates only), the biggest expense, the number of expenses and the items read-only, with **Reopen plan** (PC7).
 * [x] **E10** — **Delete item** asks nothing when the item has no recorded expense; otherwise it confirms "Delete item? The recorded expense stays in this plan." The expense stays linked to the event and Spent does not change.

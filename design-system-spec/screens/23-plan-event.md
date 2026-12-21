@@ -24,10 +24,10 @@
 - Detail order (E7): status chip, name, dates + days left, summary card, **Must-have** section, **Nice-to-have** section, **Latest expenses** (3 + See all), pinned **+ Add Expense**.
 - Items (E3): tap row → Add / edit item sheet; the **checkbox** is a rounded square (`ProCheckbox`, success fill and a check when bought) and its own 48dp target (bought mark, creates no expense). The status line reads "bought · recorded $X", or "to buy · **Record** · expected $X"; **Record** opens the quick log prefilled with the item's title and expected cost (E5). The expected cost sits at the trailing edge. Each section ends with **+ Add an item**.
 - Planned totals per priority in the section header ("planned $1,650 of $2,000", "planned $200") with the two notes (E4); "All must-haves bought" (E6).
-- Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, **Already bought** switch ("An item never has to be linked to record an expense"), Save item, then Move up / Move down (PC14) and a centred **Delete item**.
+- Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, **Already bought** switch ("An item never has to be linked to record an expense"), Save item, then a centred **Delete item** (no move buttons: rows sort by drag).
 - Over limit (E8): ring and amount in danger tone, "Over by $N", note, **Raise limit**.
 - Closed (E9): final result, average per day, biggest expense, read-only items, **Reopen plan**.
-- Reorder by drag or Move up / Move down in the item's menu (PC14).
+- Reorder: long-press a row and drag it within its section; the lifted row rises above its neighbours. TalkBack gets **Move up** / **Move down** row actions (PC14). Not on a closed plan.
 
 ## Component composition · shared components
 
