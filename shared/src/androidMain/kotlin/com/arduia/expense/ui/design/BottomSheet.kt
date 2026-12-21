@@ -61,6 +61,18 @@ internal fun sheetHeightCap(
 }
 
 /**
+ * With the keyboard open the sheet already sits in a small room, and the normal fraction would leave
+ * a large empty band above it while its own content scrolls (the New item sheet looked cut short
+ * with space to spare). It then takes the full-height fraction of the room that is left.
+ */
+internal fun sheetHeightFraction(
+    fullHeight: Boolean,
+    imeOpen: Boolean,
+    normal: Float,
+    full: Float,
+): Float = if (fullHeight || imeOpen) full else normal
+
+/**
  * The keyboard height the cap reserves while the keyboard animates: the larger of where it is and
  * where it is going. Opening, the cap settles once at the start instead of shrinking on every frame
  * (which resized the scrolling content and re-scrolled the focused field each frame: the sheet
@@ -101,7 +113,13 @@ fun ProBottomSheet(
         sheetHeightCap(
             maxHeight = maxHeight,
             imeHeight = imeHeight,
-            fraction = if (fullHeight) dimens.sheetFullHeightFraction else dimens.sheetMaxHeightFraction,
+            fraction =
+                sheetHeightFraction(
+                    fullHeight = fullHeight,
+                    imeOpen = imeHeight > 0.dp,
+                    normal = dimens.sheetMaxHeightFraction,
+                    full = dimens.sheetFullHeightFraction,
+                ),
         )
 
     Surface(

@@ -252,8 +252,6 @@
     <string name="plan_item_state_bought">bought</string>
     <string name="plan_item_state_to_buy">to buy</string>
     <string name="plan_item_expected">expected %1$s</string>
-    <string name="plan_item_already_bought">Already bought</string>
-    <string name="plan_item_already_bought_body">An item never has to be linked to record an expense</string>
     <string name="plan_item_title_count">%1$d/%2$d</string>
     <string name="trip_plan_category_add">Plan a category</string>
     <string name="trip_plan_category_remove_cd">Remove %1$s</string>

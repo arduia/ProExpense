@@ -12,6 +12,7 @@
 | State | Light | Dark | Implementation |
 |---|---|---|---|
 | New event (name, limit, dates; the mockup's Start from chips were removed, E1) | ![](../screenshots/screens/plan-event-create-light.png) | ![](../screenshots/screens/plan-event-create-dark.png) | `GroupScreenshotTest.plan_setup_event` `EventBudgetScreenshotTest.event_create` |
+| New event · with items | — no mockup | — no mockup | `GroupScreenshotTest.plan_setup_event_items` |
 | New event · validation | ![](../screenshots/screens/plan-event-create-error-light.png) | ![](../screenshots/screens/plan-event-create-error-dark.png) | `EventBudgetScreenshotTest.edge_event_errors` |
 | Detail · active | ![](../screenshots/screens/plan-event-detail-light.png) | ![](../screenshots/screens/plan-event-detail-dark.png) | `EventBudgetScreenshotTest.event_detail_items` `EventBudgetScreenshotTest.event_detail_items_dark` |
 | Detail · over limit | ![](../screenshots/screens/plan-event-detail-over-light.png) | ![](../screenshots/screens/plan-event-detail-over-dark.png) | `EventBudgetScreenshotTest.edge_event_warn` |
@@ -20,11 +21,11 @@
 
 ## Behavior & interactions
 
-- Create (E1, E2): Name (focused), Limit (required), optional Dates with "N days · ≈ $X/day". A new event starts with **no items**: there are no templates and no default must-have or nice-to-have lists.
+- Create (E1, E2): Name (focused), Limit (required), optional Dates with "N days · ≈ $X/day". A new event starts with **no items**: there are no templates and no default must-have or nice-to-have lists; the create screen has **Must-have** and **Nice-to-have** sections (rows open the item sheet, **+ Add an item** adds) so items can be listed from the start. After an expense is added from the detail the app returns to the detail (E13).
 - Detail order (E7): status chip, name, dates + days left, summary card, **Must-have** section, **Nice-to-have** section, **Latest expenses** (3 + See all), pinned **+ Add Expense**.
-- Items (E3): tap row → Add / edit item sheet; the **checkbox** is a rounded square (`ProCheckbox`, success fill and a check when bought) and its own 48dp target (bought mark, creates no expense). The status line reads "bought · recorded $X", or "to buy · **Record** · expected $X"; **Record** opens the quick log prefilled with the item's title and expected cost (E5). The expected cost sits at the trailing edge. Each section ends with **+ Add an item**.
+- Items (E3): tap row → Add / edit item sheet; the **checkbox** is a rounded square (`ProCheckbox`, success fill and a check when bought) and its own 48dp target: on an item not yet bought it opens the expense entry like **Record**, on a bought one it is fixed (E5); there is no bought switch in the sheet. The status line reads "bought · recorded $X", or "to buy · **Record** · expected $X"; **Record** opens the quick log prefilled with the item's title and expected cost (E5). The expected cost sits at the trailing edge. Each section ends with **+ Add an item**.
 - Planned totals per priority in the section header ("planned $1,650 of $2,000", "planned $200") with the two notes (E4); "All must-haves bought" (E6).
-- Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, **Already bought** switch ("An item never has to be linked to record an expense"), Save item, then a centred **Delete item** (no move buttons: rows sort by drag).
+- Add / edit item sheet: Item with a 0/40 counter, Expected cost, Priority, Save item, then a centred **Delete item** (no move buttons: rows sort by drag).
 - Over limit (E8): ring and amount in danger tone, "Over by $N", note, **Raise limit**.
 - Closed (E9): final result, average per day, biggest expense, read-only items, **Reopen plan**.
 - Reorder: drag the handle at the end of a row (`ProDragHandle`, shared with Quick access), or long-press the row, and drag it within its section. The handle is added after mockup approval at the requester's ask, so the approved mockups do not draw it (design deviation by request); the lifted row rises above its neighbours. TalkBack gets **Move up** / **Move down** row actions (PC14). Not on a closed plan.

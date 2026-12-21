@@ -302,13 +302,61 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 ---
 
+### Scenario 20: C20 — New event "Wedding" with items from the start
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E1) is in place
+
+**When**
+
+* The user creates "Wedding" with limit $2,000 and adds Venue $800 under Must-have and Flowers $200 under Nice-to-have before saving
+
+**Then**
+
+* The event opens with both items under their priorities and planned $800 of $2,000 / planned $200
+
+---
+
+### Scenario 21: C21 — Tap the checkbox of Catering (not bought)
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E5) is in place
+
+**When**
+
+* The user taps the checkbox of Catering
+
+**Then**
+
+* The expense entry opens with "Catering", $850 and the Wedding event chosen; after saving, Catering reads bought · recorded $850 and its checkbox cannot be unticked
+
+---
+
+### Scenario 22: C22 — Add an expense from the Wedding detail
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E13) is in place
+
+**When**
+
+* The user taps + Add Expense on the Wedding detail and saves
+
+**Then**
+
+* The Wedding detail opens with the new expense in Latest expenses, not the Plans list
+
+---
+
 ## Functional Requirements
 
-* [x] **E1** — A new event starts with **no items**. There are no templates and no default must-have or nice-to-have lists: the user adds each item under its priority with **+ Add an item** (requester, 2026-12: "remove defaults - must-have and nice to have items").
+* [x] **E1** — A new event starts with **no items**. There are no templates and no default must-have or nice-to-have lists: the user adds each item under its priority with **+ Add an item** (requester, 2026-12: "remove defaults - must-have and nice to have items"). The create screen of an event (not a trip or group) has the same **Must-have** and **Nice-to-have** sections, so items can be listed from the start: each opens the item sheet, a listed item can be edited or deleted before saving, and the items are created with the event (requester, 2026-12).
 * [x] **E2** — The create sheet has Name (focused, empty), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6.
-* [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row, and **Already bought** in the item sheet), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
+* [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
 * [x] **E4** — **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked.
-* [x] **E5** — **Bought** is a mark: ticking it creates no expense and does not change Spent (PC2). **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick.
+* [x] **E5** — **Bought** is one-way and is never set by hand: the item sheet has no bought switch, and the checkbox of an item that is not bought opens the same expense entry as **Record** (title and expected cost prefilled, the event chosen); saving the expense links it to the event and to the item and ticks it. A bought item's checkbox cannot be unticked. **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick.
 * [x] **E6** — When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought".
 * [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; a drag handle at the end of each row (or a long press anywhere on the row) lifts it and dragging sorts it within its own section (Must-have or Nice-to-have); the handle shows only on an open plan with two or more items in that section. The item sheet has no move buttons; TalkBack and Switch Access offer **Move up** / **Move down** as actions on the row (PC14). A closed plan cannot be sorted.
 * [x] **E8** — Over the limit, the detail follows PC3–PC4.
@@ -316,6 +364,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E10** — **Delete item** asks nothing when the item has no recorded expense; otherwise it confirms "Delete item? The recorded expense stays in this plan." The expense stays linked to the event and Spent does not change.
 * [x] **E11** — Items, their priority, tick, position and expense link are part of export, import and sync (PC11).
 * [x] **E12** — **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending.
+* [x] **E13** — **Back to the plan.** After an expense is added from a plan's detail (**+ Add Expense**, **Record** on an item or the item's checkbox), the app returns to that plan's detail with the new expense in its list, not to the Plans list (requester, 2026-12).
 
 ---
 

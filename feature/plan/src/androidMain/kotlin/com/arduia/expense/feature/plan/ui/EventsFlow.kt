@@ -22,6 +22,7 @@ import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateRequest
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
 import com.arduia.expense.feature.plan.ui.groupcosts.rememberGroupSheetState
+import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
@@ -62,6 +63,7 @@ fun EventsFlow(
         currencyCode: String,
         onCreated: (eventId: String) -> Unit,
     ) -> Unit = { _, _, _, _, _, _, _ -> },
+    onCreateItems: (planId: String, items: List<DraftPlanItem>) -> Unit = { _, _ -> },
     recentCurrencies: List<String> = listOf("USD"),
     friendOptions: List<FriendOption>? = emptyList(),
     recentFriendKeys: Set<String> = emptySet(),
@@ -80,7 +82,6 @@ fun EventsFlow(
         currencyCode: String,
     ) -> Unit = { _, _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
-    onToggleItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
     onSaveItem: (planId: String, itemId: String?, form: EventItemFormState) -> Unit = { _, _, _ -> },
     onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
     onReorderItems: (planId: String, orderedIds: List<String>) -> Unit = { _, _ -> },
@@ -195,7 +196,6 @@ fun EventsFlow(
                                     .associate { it.id to it.raw }
                             showTripBudget = true
                         },
-                        onToggleItem = { onToggleItem(targetId, it) },
                         onEditItem = { row ->
                             itemForm =
                                 EventItemFormState(
@@ -264,7 +264,6 @@ fun EventsFlow(
                     onTitleChange = { itemForm = form0.copy(title = it) },
                     onCostChange = { itemForm = form0.copy(costRaw = it) },
                     onPriorityChange = { itemForm = form0.copy(mustHave = it) },
-                    onBoughtChange = { itemForm = form0.copy(bought = it) },
                     onSave = {
                         onSaveItem(planId, form0.itemId, form0.copy(title = form0.title.trim()))
                         showItemSheet = false
@@ -344,6 +343,7 @@ fun EventsFlow(
                 onTypeChange = { trip, group -> form = form.copy(isTrip = trip, isGroup = group) },
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
+                onItemsChange = { items -> form = form.copy(items = items) },
                 onPickDates = { showDatePicker = true },
                 onPickCurrency = { picker = PICKER_CURRENCY },
                 onFriendsChange = { chosen ->
@@ -392,6 +392,7 @@ fun EventsFlow(
                                     f.isTrip,
                                     f.currencyCode,
                                 ) { newId ->
+                                    if (f.items.isNotEmpty()) onCreateItems(newId, f.items)
                                     selectedEventId = newId
                                     showCreate = false
                                 }

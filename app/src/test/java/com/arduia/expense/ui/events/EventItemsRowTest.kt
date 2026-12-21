@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -41,7 +42,6 @@ class EventItemsRowTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val toggled = mutableListOf<String>()
     private val recorded = mutableListOf<EventItemUi>()
 
     private fun show(readOnly: Boolean = false) =
@@ -50,7 +50,6 @@ class EventItemsRowTest {
                 EventItemsSection(
                     items = previewEventItems,
                     readOnly = readOnly,
-                    onToggle = { toggled += it },
                     onEdit = {},
                     onAdd = {},
                     onRecord = { recorded += it },
@@ -68,11 +67,19 @@ class EventItemsRowTest {
         rule.onNodeWithText("planned \$200").assertExists()
     }
 
+    // REQ-PLN-1 E5 — a tick is one-way: an unbought item's checkbox records its expense, a bought one is fixed.
     @Test
-    fun theCheckboxTicksOnlyThatItem() {
+    fun theCheckboxOfAnUnboughtItemOpensTheExpenseEntryForIt() {
+        show()
+        rule.onAllNodesWithContentDescription("Not bought yet")[0].performClick()
+        assertEquals(listOf("Catering"), recorded.map { it.title })
+    }
+
+    @Test
+    fun aBoughtItemCannotBeUnticked() {
         show()
         rule.onNodeWithContentDescription("Bought").performClick()
-        assertEquals(listOf("1"), toggled)
+        assertEquals(emptyList<String>(), recorded.map { it.title })
     }
 
     @Test
@@ -91,8 +98,7 @@ class EventItemsRowTest {
     }
 
     @Test
-    fun alreadyBoughtInTheSheetReportsTheTick() {
-        var bought: Boolean? = null
+    fun theItemSheetHasNoWayToTickAnItemByHand() {
         rule.setContent {
             ProExpenseTheme {
                 EventItemSheetContent(
@@ -102,13 +108,10 @@ class EventItemsRowTest {
                     onPriorityChange = {},
                     onSave = {},
                     onDelete = {},
-                    onBoughtChange = { bought = it },
                 )
             }
         }
-        rule.onNodeWithText("Already bought").performClick()
-        assertEquals(true, bought)
-        rule.onAllNodesWithText("Record expense").assertCountEquals(0)
+        rule.onAllNodesWithText("Already bought").assertCountEquals(0)
     }
 
     // PC14 — at 200% text the amount moves under the title instead of squeezing it.
@@ -121,7 +124,6 @@ class EventItemsRowTest {
                     EventItemsSection(
                         items = previewEventItems,
                         readOnly = false,
-                        onToggle = {},
                         onEdit = {},
                         onAdd = {},
                     )

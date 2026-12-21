@@ -716,6 +716,46 @@
           "ObserveTagOptionsUseCaseTest.invoke_carriesThePlanTypeSoThePickerCanShowItsIcon"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 20",
+        "requirement": "US-PLN-1",
+        "scenario": "New event with items from the start",
+        "verifies": "The event setup lists Must-have and Nice-to-have, adds/edits/deletes drafts, keeps them through save and restore, and omits them for trips, groups and edits.",
+        "tests": [
+          "EventSetupItemsTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 21",
+        "requirement": "US-PLN-1",
+        "scenario": "Item checkbox records the expense, one way",
+        "verifies": "An unbought item's checkbox opens the expense entry; a bought one cannot be unticked; the item sheet has no bought switch.",
+        "tests": [
+          "EventItemsRowTest.theCheckboxOfAnUnboughtItemOpensTheExpenseEntryForIt",
+          "EventItemsRowTest.aBoughtItemCannotBeUnticked",
+          "EventItemsRowTest.theItemSheetHasNoWayToTickAnItemByHand"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 22",
+        "requirement": "US-PLN-1",
+        "scenario": "Back to the plan detail after adding an expense",
+        "verifies": "Returning from the quick log selects the plan; no automated test (shell wiring), checked by code review.",
+        "tests": [],
+        "status": "gap"
+      },
+      {
+        "id": "US-PLN-1 / UI",
+        "requirement": "US-PLN-1",
+        "scenario": "Sheet uses the room left with the keyboard open",
+        "verifies": "With the keyboard open the sheet takes the full fraction of the room that is left.",
+        "tests": [
+          "BottomSheetTest.sheetHeightFraction_keyboardOpenUsesTheFullFraction"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1365,7 +1405,10 @@
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {},
     "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/TagOption.kt": {},
-    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {}
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventSetupItemsTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/SetupItemsSection.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1792,6 +1835,9 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.edge_tag.png": {
       "description": "Link to sheet shows each plan with its own type icon: Calendar, Plane or People."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {
+      "description": "New event screen with items already listed under Must-have and Nice-to-have."
     }
   },
   "impact": [

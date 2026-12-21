@@ -59,7 +59,6 @@ class EventItemsReorderTest {
                 EventItemsSection(
                     items = items,
                     readOnly = readOnly,
-                    onToggle = {},
                     onEdit = { edited += it.id },
                     onAdd = {},
                     onReorder = { reorders += it },

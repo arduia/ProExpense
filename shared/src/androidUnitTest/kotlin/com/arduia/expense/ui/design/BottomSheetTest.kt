@@ -65,4 +65,12 @@ class BottomSheetTest {
             assertTrue("cap $cap + keyboard $ime fits 800dp", cap + ime <= 800.dp)
         }
     }
+
+    // The New item sheet looked cut short with the keyboard open: it takes the full fraction of what is left.
+    @Test
+    fun sheetHeightFraction_keyboardOpenUsesTheFullFraction() {
+        assertEquals(0.94f, sheetHeightFraction(fullHeight = false, imeOpen = true, normal = 0.78f, full = 0.94f))
+        assertEquals(0.78f, sheetHeightFraction(fullHeight = false, imeOpen = false, normal = 0.78f, full = 0.94f))
+        assertEquals(0.94f, sheetHeightFraction(fullHeight = true, imeOpen = false, normal = 0.78f, full = 0.94f))
+    }
 }

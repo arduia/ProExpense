@@ -64,7 +64,6 @@ fun EventDetailScreen(
     onExpenseClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     onShareBalances: () -> Unit = {},
-    onToggleItem: (String) -> Unit = {},
     onEditItem: (EventItemUi) -> Unit = {},
     onAddItem: (mustHave: Boolean) -> Unit = {},
     onRecordItem: (EventItemUi) -> Unit = {},
@@ -149,7 +148,6 @@ fun EventDetailScreen(
                 EventItemsSection(
                     items = it,
                     readOnly = state.readOnly,
-                    onToggle = onToggleItem,
                     onEdit = onEditItem,
                     onAdd = onAddItem,
                     onRecord = onRecordItem,

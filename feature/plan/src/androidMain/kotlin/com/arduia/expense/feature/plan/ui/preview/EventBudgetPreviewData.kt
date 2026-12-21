@@ -53,6 +53,13 @@ data class EventBalanceUi(
     val owedToMe: Boolean,
 )
 
+/** REQ-PLN-1 E1: an item entered while the event is being set up; it becomes a plan item when the event is saved. */
+data class DraftPlanItem(
+    val title: String,
+    val costRaw: String = "",
+    val mustHave: Boolean = true,
+)
+
 data class EventCreateFormState(
     val name: String = "",
     val budgetRaw: String = "",
@@ -74,6 +81,7 @@ data class EventCreateFormState(
     val isEdit: Boolean = false,
     // PC9 — the currency stays as it is once an expense is linked.
     val currencyLocked: Boolean = false,
+    val items: List<DraftPlanItem> = emptyList(),
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
 
@@ -97,6 +105,7 @@ data class EventCreateFormState(
             endEpochMillis != initial.endEpochMillis ||
             currencyCode != initial.currencyCode ||
             friends != initial.friends ||
+            items != initial.items ||
             fundRaws.filterValues { it.isNotEmpty() } != initial.fundRaws.filterValues { it.isNotEmpty() }
 }
 

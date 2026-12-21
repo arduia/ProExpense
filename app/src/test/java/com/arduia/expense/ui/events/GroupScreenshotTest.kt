@@ -21,6 +21,7 @@ import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
 import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupUi
+import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.previewFriendOptions
 import com.arduia.expense.feature.plan.ui.previewGroupSetupForm
@@ -138,6 +139,25 @@ class GroupScreenshotTest {
     fun plan_setup_event() =
         capture {
             Setup(dates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true))
+        }
+
+    // REQ-PLN-1 E1 / C20 — Must-have and Nice-to-have items entered while the event is set up.
+    @Test
+    fun plan_setup_event_items() =
+        capture {
+            Setup(
+                dates.copy(
+                    name = "Su & Min wedding",
+                    budgetRaw = "8000",
+                    canChooseType = true,
+                    items =
+                        listOf(
+                            DraftPlanItem("Venue", "3000"),
+                            DraftPlanItem("Catering", "2500"),
+                            DraftPlanItem("Flowers", "400", mustHave = false),
+                        ),
+                ),
+            )
         }
 
     @Test

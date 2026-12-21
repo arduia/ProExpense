@@ -52,14 +52,12 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.ProSectionHeaderCount
-import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.proRippleClickable
-import com.arduia.expense.ui.design.proSwitchRow
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.design.reorderGesture
@@ -103,7 +101,6 @@ data class EventItemFormState(
 fun EventItemsSection(
     items: EventItemsUi,
     readOnly: Boolean,
-    onToggle: (String) -> Unit,
     onEdit: (EventItemUi) -> Unit,
     onAdd: (mustHave: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -119,7 +116,7 @@ fun EventItemsSection(
             Text(text = it, style = typography.bodySemiBold, color = colors.success)
         }
         items.plannedNote?.let { Text(text = it, style = typography.caption, color = colors.warning) }
-        val actions = ItemRowActions(readOnly, onToggle, onEdit, onRecord, onReorder)
+        val actions = ItemRowActions(readOnly, onEdit, onRecord, onReorder)
         EventItemGroup(
             label = stringResource(R.string.plan_items_must_have),
             plannedLabel = items.mustPlannedLabel,
@@ -139,7 +136,6 @@ fun EventItemsSection(
 
 private class ItemRowActions(
     val readOnly: Boolean,
-    val onToggle: (String) -> Unit,
     val onEdit: (EventItemUi) -> Unit,
     val onRecord: (EventItemUi) -> Unit,
     val onReorder: (orderedIds: List<String>) -> Unit,
@@ -310,7 +306,8 @@ private fun EventItemRow(
     ) {
         ProCheckbox(
             checked = row.bought,
-            onCheckedChange = if (actions.readOnly) null else { _ -> actions.onToggle(row.id) },
+            // E5: a tick is never taken back and is never set by hand — it comes from recording the expense.
+            onCheckedChange = if (actions.readOnly || row.bought) null else { _ -> actions.onRecord(row) },
             contentDescription = boughtCd,
         )
         // Large text: the amount moves under the title so the title keeps the row's width (PC14).
@@ -378,35 +375,6 @@ private fun ItemStatusLine(
 }
 
 @Composable
-private fun AlreadyBoughtRow(
-    bought: Boolean,
-    onBoughtChange: (Boolean) -> Unit,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    Row(
-        modifier = Modifier.fillMaxWidth().proSwitchRow(checked = bought, onCheckedChange = onBoughtChange),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.plan_item_already_bought),
-                style = typography.body,
-                color = colors.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.plan_item_already_bought_body),
-                style = typography.caption,
-                color = colors.onSurfaceMuted,
-            )
-        }
-        ProSwitch(checked = bought)
-    }
-}
-
-@Composable
 fun EventItemSheetContent(
     form: EventItemFormState,
     onTitleChange: (String) -> Unit,
@@ -415,7 +383,6 @@ fun EventItemSheetContent(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    onBoughtChange: (Boolean) -> Unit = {},
 ) {
     val dimens = ProExpenseTheme.dimensions
 
@@ -445,7 +412,6 @@ fun EventItemSheetContent(
                 )
             }
         }
-        AlreadyBoughtRow(bought = form.bought, onBoughtChange = onBoughtChange)
         if (form.capReached) {
             EventFieldError(message = stringResource(R.string.plan_items_cap))
         }
@@ -564,7 +530,7 @@ val previewEventItems =
 private fun EventItemsPreview() {
     ProExpenseTheme {
         Box(Modifier.padding(16.dp)) {
-            EventItemsSection(previewEventItems, readOnly = false, onToggle = {}, onEdit = {}, onAdd = {})
+            EventItemsSection(previewEventItems, readOnly = false, onEdit = {}, onAdd = {})
         }
     }
 }

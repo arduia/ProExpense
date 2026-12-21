@@ -33,7 +33,6 @@ class EventItemsInteractionTest {
                 EventItemsSection(
                     previewEventItems,
                     readOnly = false,
-                    onToggle = {},
                     onEdit = { edited = it },
                     onAdd = {},
                 )
@@ -51,7 +50,6 @@ class EventItemsInteractionTest {
                 EventItemsSection(
                     previewEventItems,
                     readOnly = true,
-                    onToggle = {},
                     onEdit = { edited = it },
                     onAdd = {},
                 )

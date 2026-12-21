@@ -101,7 +101,6 @@ class TabScreensStressScreenshotTest {
         EventItemsSection(
             items = checkNotNull(previewEventDetailItems.items),
             readOnly = false,
-            onToggle = {},
             onEdit = {},
             onAdd = {},
             modifier = Modifier.padding(ProExpenseTheme.dimensions.screenPadding),

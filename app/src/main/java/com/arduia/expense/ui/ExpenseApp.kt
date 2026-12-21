@@ -856,7 +856,11 @@ fun ExpenseApp(
                                             features.plans.PlansTab(
                                                 plans = events,
                                                 onTabSelected = onTabSelected,
-                                                onAddClick = { shellStack.open(ShellRoute.QuickLog) },
+                                                onAddClick = {
+                                                    // The plan list's own + is not tied to a plan: return to the list.
+                                                    homeSelectedEventId = null
+                                                    shellStack.open(ShellRoute.QuickLog)
+                                                },
                                                 records = allRecords,
                                                 homeCurrency =
                                                     com.arduia.expense.domain
@@ -864,12 +868,15 @@ fun ExpenseApp(
                                                 categoryNames = categoryNames,
                                                 initialSelectedPlanId = homeSelectedEventId,
                                                 onAddTaggedExpense = { eventId ->
+                                                    // REQ-PLN-1 E13: coming back lands on this plan's detail.
+                                                    homeSelectedEventId = eventId
                                                     quickLogLinkedEventId = eventId
                                                     quickLogCurrencyCode = planCurrencyOf(eventId)
                                                     shellStack.open(ShellRoute.QuickLog)
                                                 },
                                                 onRecordItem = { request, title, costRaw ->
                                                     pendingItemRecord = request
+                                                    homeSelectedEventId = request.planId
                                                     quickLogLinkedEventId = request.planId
                                                     quickLogCurrencyCode = planCurrencyOf(request.planId)
                                                     quickLogPrefill =

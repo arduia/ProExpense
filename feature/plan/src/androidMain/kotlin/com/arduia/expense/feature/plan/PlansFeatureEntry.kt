@@ -407,6 +407,20 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     if (result is PlanSaveResult.Saved) onCreated(result.id.value)
                 }
             },
+            onCreateItems = { planId, drafts ->
+                scope.launch {
+                    var added = emptyList<com.arduia.expense.domain.PlanItem>()
+                    drafts.forEach { d ->
+                        val cents =
+                            com.arduia.expense.domain.Amount
+                                .parseOrNull(d.costRaw)
+                                ?.valueInCents
+                        val priority = if (d.mustHave) ItemPriority.MUST_HAVE else ItemPriority.NICE_TO_HAVE
+                        val result = itemUseCases.add(PlanId(planId), added, d.title, cents, priority)
+                        if (result is ItemSaveResult.Saved) added = added + result.item
+                    }
+                }
+            },
             onRecordItem = { planId, itemId, title, costRaw ->
                 onRecordItem(PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()), title, costRaw)
             },
@@ -450,10 +464,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 }
             },
             onRemoveTripBudget = { planId -> scope.launch { tripUseCases.removeBudget(PlanId(planId)) } },
-            onToggleItem = { _, itemId ->
-                val item = allItems.firstOrNull { it.id == itemId }
-                if (item != null) scope.launch { itemUseCases.setBought(item, !item.bought) }
-            },
             onSaveItem = { planId, itemId, itemForm ->
                 scope.launch {
                     val cents =

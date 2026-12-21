@@ -44,7 +44,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.events.EventItemFormState
+import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.SetupItemsSection
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EVENT_NAME_MAX
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.shared.CurrencyCatalog
@@ -53,6 +57,7 @@ import com.arduia.expense.ui.design.PlanTypeTile
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProAvatar
+import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -138,6 +143,7 @@ fun PlanSetupScreen(
     onPickCurrency: () -> Unit = {},
     onFriendsChange: (List<GroupFriendOption>) -> Unit = {},
     onFundChange: (key: String, raw: String) -> Unit = { _, _ -> },
+    onItemsChange: (List<DraftPlanItem>) -> Unit = {},
     friends: SetupFriends = SetupFriends(),
     youLabel: String = stringResource(R.string.group_you_label),
     startDiscardOpen: Boolean = false,
@@ -150,6 +156,8 @@ fun PlanSetupScreen(
     // S6: New friend asks for the name in a sheet; null = closed. The section's pick-up callback is kept while it is open.
     var newFriendName by rememberSaveable { mutableStateOf(startNewFriendName) }
     var onFriendAdded by remember { mutableStateOf<((FriendOption) -> Unit)?>(null) }
+    // REQ-PLN-1 E1: the item sheet for the Must-have / Nice-to-have items listed while setting an event up.
+    var itemForm by remember { mutableStateOf<EventItemFormState?>(null) }
     val sheetFriends =
         friends.copy(
             onNewFriend = { prefill, onAdded ->
@@ -196,6 +204,21 @@ fun PlanSetupScreen(
                     onFundChange = onFundChange,
                     friends = sheetFriends,
                     youLabel = youLabel,
+                    onAddItem = { mustHave ->
+                        itemForm =
+                            EventItemFormState(mustHave = mustHave, capReached = form.items.size >= MAX_SETUP_ITEMS)
+                    },
+                    onEditItem = { index ->
+                        form.items.getOrNull(index)?.let {
+                            itemForm =
+                                EventItemFormState(
+                                    itemId = index.toString(),
+                                    title = it.title,
+                                    costRaw = it.costRaw,
+                                    mustHave = it.mustHave,
+                                )
+                        }
+                    },
                 )
             }
             ProButton(
@@ -210,6 +233,39 @@ fun PlanSetupScreen(
                         .padding(horizontal = dimens.screenPadding)
                         .padding(bottom = dimens.space18),
             )
+        }
+        ProBottomSheetHost(
+            visible = itemForm != null,
+            title = stringResource(if (itemForm?.itemId != null) R.string.plan_items_edit else R.string.plan_items_new),
+            onClose = { itemForm = null },
+        ) {
+            val f0 = itemForm
+            if (f0 != null) {
+                EventItemSheetContent(
+                    form = f0,
+                    onTitleChange = { itemForm = f0.copy(title = it) },
+                    onCostChange = { itemForm = f0.copy(costRaw = it) },
+                    onPriorityChange = { itemForm = f0.copy(mustHave = it) },
+                    onSave = {
+                        val draft = DraftPlanItem(f0.title.trim(), f0.costRaw, f0.mustHave)
+                        val at = f0.itemId?.toIntOrNull()
+                        onItemsChange(
+                            if (at != null && at in form.items.indices) {
+                                form.items.toMutableList().apply { this[at] = draft }
+                            } else {
+                                form.items + draft
+                            },
+                        )
+                        itemForm = null
+                    },
+                    onDelete = {
+                        f0.itemId?.toIntOrNull()?.let { at ->
+                            onItemsChange(form.items.filterIndexed { i, _ -> i != at })
+                        }
+                        itemForm = null
+                    },
+                )
+            }
         }
         ProAlertDialog(
             visible = showDiscard,
@@ -280,6 +336,8 @@ private fun PlanSetupFields(
     onFundChange: (key: String, raw: String) -> Unit,
     friends: SetupFriends,
     youLabel: String,
+    onAddItem: (mustHave: Boolean) -> Unit,
+    onEditItem: (index: Int) -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -352,6 +410,9 @@ private fun PlanSetupFields(
             onValueChange = onBudgetChange,
         )
         if (showError) EventFieldError(message = stringResource(R.string.event_budget_positive_error))
+    }
+    if (!form.isGroup && !form.isTrip && !form.isEdit) {
+        SetupItemsSection(items = form.items, symbol = symbol, onAdd = onAddItem, onEdit = onEditItem)
     }
     if (form.isGroup) {
         EventFieldGroup(label = stringResource(R.string.group_friends_label)) {
@@ -794,6 +855,7 @@ val EventCreateFormSaver =
                 ArrayList(f.fundRaws.map { (k, v) -> k + SEP + v }),
                 ArrayList(f.lockedFriendKeys.toList()),
                 f.currencyLocked,
+                ArrayList(f.items.map { it.title + SEP + it.costRaw + SEP + (if (it.mustHave) "1" else "0") }),
             )
         },
         restore = { v ->
@@ -818,6 +880,14 @@ val EventCreateFormSaver =
                     strings(10).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
                 lockedFriendKeys = strings(11).toSet(),
                 currencyLocked = v[12] as Boolean,
+                items =
+                    strings(13).map {
+                        it.split(SEP, limit = 3).let { p ->
+                            DraftPlanItem(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "1" } == "1")
+                        }
+                    },
             )
         },
     )
+
+private const val MAX_SETUP_ITEMS = 50
