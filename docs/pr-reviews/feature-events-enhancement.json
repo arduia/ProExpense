@@ -1408,7 +1408,11 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {},
     "app/src/test/java/com/arduia/expense/ui/events/EventSetupItemsTest.kt": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event_items.png": {},
-    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/SetupItemsSection.kt": {}
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/SetupItemsSection.kt": {},
+    "feature/eventbudget/src/androidMain/kotlin/com/arduia/expense/feature/eventbudget/ui/preview/EventBudgetPreviewData.kt": {
+      "critical": true,
+      "review": "Deleted with the old events service; its preview data now lives in feature/plan (same content, plus DraftPlanItem)."
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
