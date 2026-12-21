@@ -1,6 +1,6 @@
 {
   "title": "Plans: Events, Trips and Group costs on one limit engine",
-  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet).",
+  "summary": "Replaces the unreleased Events service with feature:plan, one Plan core with three flows: Events (items, templates, record from item, recap), Trips (dates, currency, budget, daily pace, planned vs spent) and Group costs (friends, starting fund, total budget). REQ-PLN-4 then reworked setup and groups: a new plan is a full screen with a discard prompt, every plan type (event, trip, group cost) picks a currency, locked once an expense is linked, friends are chosen right on the setup screen (chips, a search over all of People and a short suggestion list with \"New friend\"), and a group expense is a normal Journal expense linked to the plan (optionally paid from the fund) — splitting, owing and settling were removed. The Events tab is renamed Plans, with Active, Closed and All filters and an archived list; plan data syncs to Drive and is in export and import. Expense linkage was fixed: group costs are offered in the entry's plan list, an expense started from a plan opens in the plan's currency dated now, plan edits really change the currency while nothing is linked, and linked rows show each expense in its own currency. Tapping New friend now opens a New friend sheet with the name field focused and prefilled from the search; an existing name picks that friend. An open keyboard no longer covers the next action: the setup and currency screens lift their pinned button above it, and the keyboard's Done key hides it (or adds the friend in the New friend sheet). After the manual audit, every plan shows its type as in the approved designs: type tile and pill on hub cards (OVER when over), the empty hub offers one card per type, and setup shows the type tile and chip icons.",
   "security": {
     "pin-lock": {
       "status": "ok",
@@ -604,6 +604,24 @@
           "GroupScreensInteractionTest.theKeyboardDoneKeyAddsTheFriend"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-4 / Scenario 10",
+        "scenario": "C10 — Every plan shows its type",
+        "verifies": "Hub cards show type tile and pill (OVER when over), the right caption per type; the empty hub type card opens setup with that type.",
+        "tests": [
+          "PlanCardSummaryTest.aPlanWithALimitShowsTheRingAndWhatIsLeft",
+          "PlanCardSummaryTest.overTheLimitShowsHowMuchOver",
+          "PlanCardSummaryTest.aBudgetedTripAddsItsPace",
+          "PlanCardSummaryTest.aTripWithoutABudgetShowsSpentAndDaysWithoutARing",
+          "PlanCardSummaryTest.aGroupWithoutALimitShowsTheFundLeftWhileItHasMoney",
+          "PlanTypeIconsTest.everyCardNamesItsTypeAndOverLimitReadsOver",
+          "PlanTypeIconsTest.theEmptyHubOpensSetupWithTheTappedType",
+          "EventBudgetScreenshotTest.event_list",
+          "EventBudgetScreenshotTest.event_empty",
+          "GroupScreenshotTest.plan_setup_trip"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1007,7 +1025,10 @@
       "critical": true,
       "review": "Check feature:plan replaces feature:eventbudget in the build."
     },
-    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetCard.kt": {
+      "critical": true,
+      "review": "EventRingCard now has a type header (PlanTypeTile, PlanTypePill), an amount + caption block and a no-ring variant; the old single-line layout stays when amountLabel is null. Check the tone colours in dark."
+    },
     "shared/src/androidMain/res/values-my/strings.xml": {},
     "shared/src/androidMain/res/values-th/strings.xml": {},
     "shared/src/androidMain/res/values/strings.xml": {},
@@ -1124,6 +1145,20 @@
       "impact": [
         "Adds a guard every agent follows: a keyboard-inset test for screens with an auto-focused field or a pinned action, and reading the gate from a run started after the last edit."
       ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanTypeIconsTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanCardSummaryTest.kt": {},
+    "shared/src/androidMain/res/drawable/ic_plane.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanKind.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {
+      "critical": true,
+      "review": "Shared design-system glyph list: Plane is added at the end (new ic_plane vector); no existing glyph changes."
     }
   },
   "screens": {
@@ -1134,43 +1169,43 @@
       "description": "Bottom tab now reads Plans instead of Events."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_errors.png": {
-      "description": "New event form now shows the Currency field."
+      "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_create.png": {
-      "description": "New event form now shows the Currency field."
+      "description": "New event setup shows the calendar type tile and icons on the Event / Trip / Group cost chips."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Event detail eyebrow names the type: ACTIVE · EVENT."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_items_dark.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Event detail eyebrow names the type: ACTIVE · EVENT (dark)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Empty Plans: optional-plans note, Event / Trip / Group cost cards with icons, New plan."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Plan cards show type tile and pill, amount with left / on pace / spent / fund caption, OVER."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_list_dark.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Dark plan cards with type tile and pill, amount captions and the OVER pill."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_loading.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Plans eyebrow now reads SPENDING LIMITS."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet.png": {
       "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_no_budget.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Trip detail eyebrow names the type: ACTIVE · TRIP."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Trip detail eyebrow reads ACTIVE · TRIP · OVER PACE."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_detail_over_pace_dark.png": {
-      "description": "Plans screens: tab renamed to Plans, event, trip and hub states."
+      "description": "Trip detail eyebrow reads ACTIVE · TRIP · OVER PACE (dark)."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.group_add_fund_sheet.png": {
       "description": "Add to fund sheet: fields first, button below."
@@ -1398,13 +1433,13 @@
       "description": "Bottom tab now reads Plans instead of Events."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_landscape.png": {
-      "description": "Bottom tab now reads Plans instead of Events."
+      "description": "Plans in landscape with type tiles, pills and amount captions."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font130.png": {
-      "description": "Bottom tab now reads Plans instead of Events."
+      "description": "Plans at 130% text: the amount drops under the ring when it cannot fit beside it."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.events_short_font200.png": {
-      "description": "Bottom tab now reads Plans instead of Events."
+      "description": "Plans at 200% text reflow to one column; nothing is clipped."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_landscape.png": {
       "description": "Bottom tab now reads Plans instead of Events."
@@ -1449,25 +1484,25 @@
       "description": "Currency search with no match shows a message, not an empty screen."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_discard.png": {
-      "description": "Leaving a setup with entries asks \"Discard this plan?\" (Keep editing / Discard)."
+      "description": "Setup behind the discard dialog shows the type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_edit_group.png": {
-      "description": "Edit group shows its currency locked with \"Stays as it is once an expense is linked\"."
+      "description": "Edit group cost shows the people type tile beside the title."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_empty_group.png": {
-      "description": "New group form now shows the Currency field."
+      "description": "New group cost shows the people type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_event.png": {
-      "description": "New event setup now shows the Currency field."
+      "description": "New event shows the calendar type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group.png": {
-      "description": "New group setup now shows the Currency field."
+      "description": "New group cost shows the people type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_group_dark.png": {
-      "description": "New group setup (dark) now shows the Currency field."
+      "description": "New group cost in dark shows the people type tile and chip icons."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_trip.png": {
-      "description": "New trip: Trip currency field (THB) and budget in the chosen symbol."
+      "description": "New trip shows the plane type tile and icons on the type chips."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.setup_friends.png": {
       "description": "Friends on the setup screen: chips for who is in, search, New friend first, 5 suggestions and \"2 more\"."
@@ -1485,10 +1520,28 @@
       "description": "Ten people chosen: the cap is explained and New friend is hidden."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_sheet.png": {
-      "description": "New friend sheet over group setup: focused name field, prefilled, Add friend."
+      "description": "Setup behind the New friend sheet shows the people type tile."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.GroupScreenshotTest.plan_setup_new_friend_existing.png": {
-      "description": "New friend sheet with a name already in People: \"Aye is already in People\", Choose Aye."
+      "description": "Setup behind the New friend sheet shows the people type tile."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_no_linked.png": {
+      "description": "Event detail eyebrow names the type: ACTIVE · EVENT."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail.png": {
+      "description": "Plan detail eyebrow names the type: ACTIVE · TRIP."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_detail_dark.png": {
+      "description": "Plan detail eyebrow names the type: ACTIVE · TRIP (dark)."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_empty_dark.png": {
+      "description": "Empty Plans in dark: note, three type cards with icons, New plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {
+      "description": "Plan detail at 130% text with the type in the eyebrow."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {
+      "description": "Plan detail at 200% text with the type in the eyebrow."
     }
   },
   "impact": [
