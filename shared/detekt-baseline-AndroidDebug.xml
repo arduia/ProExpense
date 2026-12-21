@@ -138,7 +138,9 @@
     <ID>FunctionNaming:EventBudgetCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun PlanCardSummaryBlock(state: EventBudgetCardState)</ID>
     <ID>FunctionNaming:EventBudgetCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetCardPreview()</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable fun EventBudgetSummaryCard( state: EventBudgetSummaryState, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable private fun RowOrStack( gap: Dp, endAligned: Boolean, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Composable private fun SummaryStatTile( caption: String, value: String, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Preview(name = "Summary card — 200% text, narrow", showBackground = true, widthDp = 320, fontScale = 2f) @Composable private fun EventBudgetSummaryCardLargeTextPreview()</ID>
     <ID>FunctionNaming:EventBudgetSummaryCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetSummaryCardPreview()</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun FilterChip( label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:Fields.kt$@Composable fun PasswordField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, )</ID>
@@ -776,6 +778,7 @@
     <ID>UnusedPrivateMember:EmptyState.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EmptyStateContentPreview()</ID>
     <ID>UnusedPrivateMember:EmptyState.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun EmptyStateIllustrationPreview()</ID>
     <ID>UnusedPrivateMember:EventBudgetCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetCardPreview()</ID>
+    <ID>UnusedPrivateMember:EventBudgetSummaryCard.kt$@Preview(name = "Summary card — 200% text, narrow", showBackground = true, widthDp = 320, fontScale = 2f) @Composable private fun EventBudgetSummaryCardLargeTextPreview()</ID>
     <ID>UnusedPrivateMember:EventBudgetSummaryCard.kt$@Preview(showBackground = true, widthDp = 380) @Composable private fun EventBudgetSummaryCardPreview()</ID>
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader — RTL", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderRtlPreview()</ID>
     <ID>UnusedPrivateMember:FlatHeader.kt$@Preview( name = "ProFlatHeader — archive icon button", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProFlatHeaderIconButtonPreview()</ID>

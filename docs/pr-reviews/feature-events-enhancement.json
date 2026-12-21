@@ -625,6 +625,18 @@
           "GroupScreenshotTest.plan_setup_trip"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / PC14",
+        "scenario": "Accessibility: plan summary at 200% text",
+        "verifies": "At 200% text the summary amount stays on one line beside or under the ring, and the footer captions never touch.",
+        "tests": [
+          "SummaryCardLargeTextTest.atDoubleTextTheAmountStaysOnOneLineBesideOrUnderTheRing",
+          "SummaryCardLargeTextTest.onANarrowCardAtDoubleTextTheAmountMovesUnderTheRing",
+          "SummaryCardLargeTextTest.atDoubleTextTheFooterCaptionsDoNotTouch",
+          "SummaryCardLargeTextTest.atNormalTextTheAmountSitsBesideTheRing"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1206,7 +1218,17 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.plan_actions_sheet.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/EventBudgetSummaryCard.kt": {
+      "critical": true,
+      "review": "Shared summary card: ring and amount sit side by side only when both fit, otherwise the amount moves under the ring; the amount never wraps (shrinks to cardAmount at most); footer captions stack instead of touching.",
+      "impact": [
+        "Used by every plan detail (event, trip, group) and the closed recap."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/events/SummaryCardLargeTextTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1589,10 +1611,10 @@
       "description": "Empty Plans in dark: note, three type cards with icons, New plan."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font130.png": {
-      "description": "Plan detail at 130% text with the type in the eyebrow."
+      "description": "Plan detail at 130% text: summary amount on one line, captions spaced."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_detail_short_font200.png": {
-      "description": "Plan detail at 200% text with the type in the eyebrow."
+      "description": "Plan detail at 200% text: the amount sits whole under the ring and the footer captions no longer touch."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {
       "screen": "Item sheet",
@@ -1605,6 +1627,14 @@
     "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.event_items_short_font200.png": {
       "screen": "Event items (200% text)",
       "description": "New stress render: the items section at 200% text; status lines wrap, nothing is cut."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_closed.png": {
+      "screen": "Plan detail",
+      "description": "Closed event summary card: same look; amount and captions now laid out to never break at large text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {
+      "screen": "Plan detail",
+      "description": "Over-limit summary card: same look; amount and captions now laid out to never break at large text."
     }
   },
   "impact": [
