@@ -83,6 +83,22 @@ class AddExpenseScreenshotTest {
     }
 
     @Test
+    fun add_amount_locked() {
+        capture {
+            AddExpenseAmountScreen(
+                state = previewExpenseAmountTyped,
+                onClose = {},
+                onKey = {},
+                onBackspace = {},
+                onCategorySelected = {},
+                onSave = {},
+                onNext = {},
+                amountLocked = true,
+            )
+        }
+    }
+
+    @Test
     fun add_amount_dark() {
         capture(darkTheme = true) {
             AddExpenseAmountScreen(

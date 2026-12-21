@@ -48,6 +48,7 @@ fun AddExpenseAmountScreen(
     onOpenCurrencySheet: () -> Unit = {},
     defaultCategories: List<Pair<String, String>> = defaultExpenseCategories,
     customCategories: List<Pair<String, String>> = customExpenseCategories,
+    amountLocked: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -139,6 +140,7 @@ fun AddExpenseAmountScreen(
                     .fillMaxWidth()
                     .padding(horizontal = dimens.screenPadding)
                     .padding(bottom = dimens.space18),
+            digitsEnabled = !amountLocked,
         )
     }
 }
@@ -160,6 +162,28 @@ private fun AddExpenseAmountTypedPreview() {
             onCategorySelected = {},
             onSave = {},
             onNext = {},
+        )
+    }
+}
+
+@Preview(
+    name = "Add expense — amount locked",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun AddExpenseAmountLockedPreview() {
+    ProExpenseTheme {
+        AddExpenseAmountScreen(
+            state = previewExpenseAmountTyped,
+            onClose = {},
+            onKey = {},
+            onBackspace = {},
+            onCategorySelected = {},
+            onSave = {},
+            onNext = {},
+            amountLocked = true,
         )
     }
 }

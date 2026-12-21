@@ -75,6 +75,7 @@ interface LoggingFeatureEntry {
         customCategories: List<Pair<String, String>> = emptyList(),
         categoryTypes: Map<String, RecordType> = emptyMap(),
         onAddCategory: () -> Unit = {},
+        amountAndNoteLocked: Boolean = false,
     )
 }
 
@@ -178,6 +179,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         customCategories: List<Pair<String, String>>,
         categoryTypes: Map<String, RecordType>,
         onAddCategory: () -> Unit,
+        amountAndNoteLocked: Boolean,
     ) {
         val scope = rememberCoroutineScope()
         val viewModel = rememberLoggingViewModel()
@@ -237,6 +239,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 persistDraft = false,
                 saveErrorMessage = saveErrorMessage,
                 onAddCategory = onAddCategory,
+                amountAndNoteLocked = amountAndNoteLocked,
             )
         }
     }

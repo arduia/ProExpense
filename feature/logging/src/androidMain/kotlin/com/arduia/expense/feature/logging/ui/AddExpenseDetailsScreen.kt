@@ -85,6 +85,7 @@ fun AddExpenseDetailsScreen(
     showTagField: Boolean = true,
     defaultCategories: List<Pair<String, String>> = defaultExpenseCategories,
     customCategories: List<Pair<String, String>> = customExpenseCategories,
+    noteLocked: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -158,6 +159,7 @@ fun AddExpenseDetailsScreen(
             DetailNoteField(
                 value = state.note,
                 onValueChange = onNoteChange,
+                readOnly = noteLocked,
                 maxLength = NOTE_INPUT_MAX_LENGTH,
                 placeholder = stringResource(R.string.note),
                 atLimit = atNoteLimit,

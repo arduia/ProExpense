@@ -285,6 +285,7 @@ fun ExpenseApp(
         remember(categories) {
             categories.associate { it.id.value to it.type }
         }
+    val itemLinkedRecordIds = features.plans.itemLinkedRecordIds()
     val eventsOrNull by planRepository.observeAll().collectAsState(initial = null)
     val eventsLoading = eventsOrNull == null
     val events = eventsOrNull.orEmpty()
@@ -1076,6 +1077,7 @@ fun ExpenseApp(
                         is ShellRoute.EditRecord ->
                             features.logging.EditExpenseFlow(
                                 recordId = route.recordId,
+                                amountAndNoteLocked = route.recordId in itemLinkedRecordIds,
                                 onDismiss = { shellStack.close(route) },
                                 onSaved = { shellStack.close(route) },
                                 homeCurrencySymbol = homeSymbol,

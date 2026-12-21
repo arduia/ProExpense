@@ -50,6 +50,8 @@ fun NumericKeypad(
     showDecimalKey: Boolean = true,
     // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit.
     fitHeight: Boolean = false,
+    // Off when the amount is fixed (an expense recorded for a plan item): digits dim and ignore taps.
+    digitsEnabled: Boolean = true,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
@@ -69,7 +71,10 @@ fun NumericKeypad(
             onBackspace = onBackspace,
             showDecimalKey = showDecimalKey,
             fitHeight = fitHeight,
-            modifier = if (fitHeight) Modifier.weight(1f, fill = false) else Modifier,
+            modifier =
+                (if (fitHeight) Modifier.weight(1f, fill = false) else Modifier)
+                    .alpha(if (digitsEnabled) 1f else motion.keypadDisabledOpacity),
+            enabled = digitsEnabled,
         )
         Row(
             modifier =
@@ -112,6 +117,7 @@ fun DigitKeypadGrid(
     // Currencies without a minor unit (JPY, KRW, VND) take whole amounts only.
     showDecimalKey: Boolean = true,
     fitHeight: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val dimens = ProExpenseTheme.dimensions
 
@@ -132,7 +138,13 @@ fun DigitKeypadGrid(
                     KeypadKey(
                         label = key,
                         onClick = {
-                            if (key == "backspace") onBackspace() else onKey(key)
+                            if (!enabled) {
+                                Unit
+                            } else if (key == "backspace") {
+                                onBackspace()
+                            } else {
+                                onKey(key)
+                            }
                         },
                         fitHeight = fitHeight,
                         modifier = Modifier.weight(1f),

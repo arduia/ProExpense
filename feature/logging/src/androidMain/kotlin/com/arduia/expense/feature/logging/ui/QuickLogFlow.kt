@@ -85,6 +85,8 @@ fun QuickLogFlow(
     // below whenever it transitions from unresolved to resolved.
     initialLinkedTag: TagLinkOption? = null,
     onAddCategory: () -> Unit = {},
+    // An expense recorded for a plan item keeps its amount, currency and note (REQ-PLN-1 E5).
+    amountAndNoteLocked: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -209,24 +211,29 @@ fun QuickLogFlow(
                     AddExpenseAmountScreen(
                         state = state,
                         onClose = onDismiss,
+                        amountLocked = amountAndNoteLocked,
                         onKey = { key ->
-                            state =
-                                state.copy(
-                                    rawAmount =
-                                        AmountInput.applyKey(
-                                            state.rawAmount,
-                                            key,
-                                            CurrencyCatalog.fractionDigitsFor(state.currencyCode),
-                                        ),
-                                    showZeroValidation = false,
-                                )
+                            if (!amountAndNoteLocked) {
+                                state =
+                                    state.copy(
+                                        rawAmount =
+                                            AmountInput.applyKey(
+                                                state.rawAmount,
+                                                key,
+                                                CurrencyCatalog.fractionDigitsFor(state.currencyCode),
+                                            ),
+                                        showZeroValidation = false,
+                                    )
+                            }
                         },
                         onBackspace = {
-                            state =
-                                state.copy(
-                                    rawAmount = AmountInput.applyBackspace(state.rawAmount),
-                                    showZeroValidation = false,
-                                )
+                            if (!amountAndNoteLocked) {
+                                state =
+                                    state.copy(
+                                        rawAmount = AmountInput.applyBackspace(state.rawAmount),
+                                        showZeroValidation = false,
+                                    )
+                            }
                         },
                         onCategorySelected = { categoryId -> onCategorySelected(categoryId) },
                         onSave = {
@@ -247,7 +254,7 @@ fun QuickLogFlow(
                                 state = state.copy(showZeroValidation = true)
                             }
                         },
-                        onOpenCurrencySheet = { showCurrencySheet = true },
+                        onOpenCurrencySheet = { if (!amountAndNoteLocked) showCurrencySheet = true },
                         defaultCategories = visibleDefaultCategories,
                         customCategories = visibleCustomCategories,
                     )
@@ -257,7 +264,8 @@ fun QuickLogFlow(
                         state = state,
                         onBackToAmount = { step = QuickLogStep.Amount.name },
                         onCategorySelected = { categoryId -> onCategorySelected(categoryId) },
-                        onNoteChange = { note -> state = state.copy(note = note) },
+                        noteLocked = amountAndNoteLocked,
+                        onNoteChange = { note -> if (!amountAndNoteLocked) state = state.copy(note = note) },
                         onDateClick = { showDateTimePicker = true },
                         onExchangeRateChange = { rate -> state = state.copy(exchangeRateRaw = rate) },
                         onOpenTagSheet = { state = state.copy(showTagSheet = true) },

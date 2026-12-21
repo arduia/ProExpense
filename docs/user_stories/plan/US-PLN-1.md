@@ -356,7 +356,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E2** — The create sheet has Name (focused, empty), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6.
 * [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
 * [x] **E4** — **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked.
-* [x] **E5** — **Bought** is one-way and is never set by hand: the item sheet has no bought switch, and the checkbox of an item that is not bought opens the same expense entry as **Record** (title and expected cost prefilled, the event chosen); saving the expense links it to the event and to the item and ticks it. A bought item's checkbox cannot be unticked. **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick.
+* [x] **E5** — **Bought** is one-way and is never set by hand: the item sheet has no bought switch, and the checkbox of an item that is not bought opens the same expense entry as **Record** (title and expected cost prefilled, the event chosen); saving the expense links it to the event and to the item and ticks it. A bought item's checkbox cannot be unticked. **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick. The tick is set only by saving that expense. Once saved, the expense's amount, currency and note cannot be changed when it is opened for editing (they show dimmed and read-only); its category, date and event can.
 * [x] **E6** — When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought".
 * [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; a drag handle at the end of each row (or a long press anywhere on the row) lifts it and dragging sorts it within its own section (Must-have or Nice-to-have); the handle shows only on an open plan with two or more items in that section. The item sheet has no move buttons; TalkBack and Switch Access offer **Move up** / **Move down** as actions on the row (PC14). A closed plan cannot be sorted.
 * [x] **E8** — Over the limit, the detail follows PC3–PC4.
@@ -378,3 +378,19 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 ## Notes
 
 Scenario names keep the requirement's case IDs (C1…) so test names and the PR review report trace back to them.
+
+---
+
+### Scenario 23: C23 — Edit the recorded Catering expense
+
+**Given**
+
+* the Plans tab is open and the data of the E rules (E5) is in place; Catering is bought with a recorded $850 expense
+
+**When**
+
+* The user opens that expense for editing
+
+**Then**
+
+* The amount keys, the currency and the note are read-only; the category and date can still be changed; an expense not recorded for an item stays fully editable

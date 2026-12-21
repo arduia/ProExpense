@@ -10,12 +10,15 @@
 | State | Light | Dark | Implementation |
 |---|---|---|---|
 | Amount · typed | ![](../screenshots/screens/add-amount.png) | — no dark mockup | `AddExpenseScreenshotTest.add_amount` `AddExpenseScreenshotTest.add_amount_dark` |
+| Amount · locked (expense recorded for a plan item) | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_amount_locked` |
 | Amount · $0 validation | ![](../screenshots/screens/add-zero.png) | — no dark mockup | `AddExpenseScreenshotTest.add_zero` |
 | Details · with @ tag | ![](../screenshots/screens/add-details.png) | — no dark mockup | `AddExpenseScreenshotTest.add_details` `AddExpenseScreenshotTest.add_details_dark` |
 | Details · event expense left out of the list | — no mockup | — no mockup | `AddExpenseScreenshotTest.add_details_event_only` |
 | Link to sheet (@ tag) | ![](../screenshots/screens/edge-tag.png) | — no dark mockup | `AddExpenseScreenshotTest.edge_tag` |
 
 ## Behavior & interactions
+
+- Locked entry: an expense recorded for a plan item (Must-have / Nice-to-have) opens for editing with the digit keys dimmed and inert, the currency chip inert and the note read-only; category, date and event stay editable (REQ-PLN-1 E5, C23).
 
 - Sub-screen 1 (Amount): keypad auto-opens; amount is large + centered. The eyebrow row reads
   "AMOUNT" on the left and the currency code + chevron (e.g. "USD ▾") right-aligned on the same

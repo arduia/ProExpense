@@ -82,9 +82,20 @@ interface PlansFeatureEntry {
         pendingItemRecord: PlanItemRecordRequest? = null,
         onItemRecordLinked: () -> Unit = {},
     )
+
+    /** Ids of the expenses recorded for a Must-have / Nice-to-have item (REQ-PLN-1 E5). */
+    @Composable
+    fun itemLinkedRecordIds(): Set<String>
 }
 
 internal class PlansFeatureEntryImpl : PlansFeatureEntry {
+    @Composable
+    override fun itemLinkedRecordIds(): Set<String> {
+        val itemUseCases: PlanItemUseCases = koinInject()
+        val items by remember { itemUseCases.observeAll() }.collectAsState(initial = emptyList())
+        return remember(items) { items.mapNotNull { it.linkedRecordId }.toSet() }
+    }
+
     @Composable
     override fun PlansTab(
         plans: List<Plan>,
