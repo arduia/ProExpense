@@ -55,7 +55,7 @@
       },
       {
         "id": "US-PLN-4",
-        "title": "Plan setup screen, trip currency, group budget and friends",
+        "title": "Plan setup screen, plan currency, group budget and friends",
         "source": "docs/user_stories/plan/US-PLN-4.md"
       }
     ],

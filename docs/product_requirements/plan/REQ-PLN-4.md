@@ -1,7 +1,7 @@
-# REQ-PLN-4 — Plan setup screen, trip currency, group budget and friends
+# REQ-PLN-4 — Plan setup screen, plan currency, group budget and friends
 
 > **Service:** `feature:plan` · **Screens:** New plan (full screen), Trip currency picker, Date range picker, Choose friends, New friend, Group detail, Add expense to a group · **Priority:** 🔵 Phase 2
-> **Status:** 📝 Proposed · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md) · **Builds on:** [Plan core](index.md#plan-core), REQ-LOG (quick expense entry)
+> **Status:** ✅ Implemented · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md) · **Builds on:** [Plan core](index.md#plan-core), REQ-LOG (quick expense entry)
 
 ## Summary
 Setting up a plan takes time: a trip is planned over days, a group is gathered friend by friend. The

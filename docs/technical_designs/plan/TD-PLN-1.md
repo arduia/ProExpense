@@ -1,7 +1,7 @@
 # TD-PLN-1 — Plan service: core, three flows, removal of the old events service
 
 > **Service:** `feature:plan` · **Requirements:** Plan core PC1–PC14, REQ-PLN-1 (Events), REQ-PLN-2 (Trips), REQ-PLN-3 (Group costs) · **Screens:** 22 Plans hub, 23 Event, 24 Trip, 25 Group cost
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
 
 ## Scope
 

@@ -1,4 +1,4 @@
-# US-PLN-4: Plan setup screen, trip currency, group budget and friends
+# US-PLN-4: Plan setup screen, plan currency, group budget and friends
 
 > Requirement: [REQ-PLN-4](../../product_requirements/plan/REQ-PLN-4.md) · Service: `feature:plan` · Priority: 🔵 Phase 2
 

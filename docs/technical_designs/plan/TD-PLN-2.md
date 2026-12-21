@@ -1,6 +1,6 @@
-# TD-PLN-2 — Plan setup screen, trip currency, group budget and friends
+# TD-PLN-2 — Plan setup screen, plan currency, group budget and friends
 
-> **Service:** `feature:plan` · **Implements:** [REQ-PLN-4](../../product_requirements/plan/REQ-PLN-4.md) · **Amends:** [TD-PLN-1](TD-PLN-1.md) · **Status:** 📝 Proposed (stage 3 review)
+> **Service:** `feature:plan` · **Implements:** [REQ-PLN-4](../../product_requirements/plan/REQ-PLN-4.md) · **Amends:** [TD-PLN-1](TD-PLN-1.md) · **Status:** ✅ Implemented
 
 ## Scope
 S1–S10 of REQ-PLN-4. No new module and no new dependency; the schema gains one small table and drops two group-only uses.

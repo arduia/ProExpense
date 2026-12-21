@@ -307,3 +307,23 @@ the newer checks.
   reachable — both failed on the old code) and new screenshots `home_empty_short`,
   `_short_font130`, `_font130`, `_font200`, `_landscape`.
 - Pending (round 6): sweep the other fixed empty/loading states the same way.
+
+## 2026-12-21 — feature/events-enhancement: a failing test and a hidden button shipped past green gates
+
+**What slipped:** (1) A `FriendSelectionTest` assertion was changed in the same push as the inline-friends
+rework and asserted the opposite of the code (`exactMatch` false for an exact name); it reached the
+branch and only failed in the next round. (2) The plan setup screen auto-focuses its name field, so the
+keyboard opened over the pinned Create button (and over "Use THB" on the currency screen) — every
+screenshot and interaction test was green because Robolectric never shows a keyboard.
+
+**Root cause:** (1) the verify run before that push was read from an earlier log/run, not from a run
+started after the last test edit; (2) no test ever gave a screen an IME inset, and the product audit
+judged settled screenshots, where a keyboard does not exist.
+
+**Guards:**
+- Start the gate run after the last edit and read its own `RC=` line; never reuse a log from before
+  a test change (AGENTS.md "Run to completion" already says so — this is the case that broke it).
+- A screen with an auto-focused field or a pinned action gets a keyboard-inset test: dispatch a
+  `WindowInsetsCompat` IME inset to the ComposeView (edge-to-edge) and assert the action's bounds end
+  above it (pattern: `PlanKeyboardInsetTest`, which fails on the old code). Fix with `imePadding()`
+  on the screen column; give name fields an ImeAction that does the next step.

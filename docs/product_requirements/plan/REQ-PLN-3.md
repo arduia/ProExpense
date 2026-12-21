@@ -1,7 +1,7 @@
 ## REQ-PLN-3 — Group costs: friends, a shared fund, and settling up
 
 > **Service:** `feature:plan` (Group costs flow) · **Screens:** Plans hub, New group cost, Group detail (outstanding, all settled), Add shared expense, Edit group cost (friends), Add to fund, Plan actions · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Approved · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · REQ-SHC-1, REQ-SHC-2, People
+> **Status:** ✅ Implemented · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · REQ-SHC-1, REQ-SHC-2, People
 
 ### Summary
 A Group cost is a plan for spending done together — a weekend away, a shared flat, a gift bought

@@ -9,4 +9,4 @@
 | [US-PLN-1](US-PLN-1.md) | Events — priorities and materials for an occasion | 🔵 Phase 2 |
 | [US-PLN-2](US-PLN-2.md) | Trips — track a trip day by day, with an optional budget | 🔵 Phase 2 |
 | [US-PLN-3](US-PLN-3.md) | Group costs — a shared pot, who owes whom, and settling up | 🔵 Phase 2 |
-| [US-PLN-4](US-PLN-4.md) | Plan setup screen, trip currency, group budget and friends | 🔵 Phase 2 |
+| [US-PLN-4](US-PLN-4.md) | Plan setup screen, plan currency, group budget and friends | 🔵 Phase 2 |

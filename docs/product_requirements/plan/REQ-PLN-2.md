@@ -1,7 +1,7 @@
 ## REQ-PLN-2 — Trips: track a trip day by day, with an optional budget
 
 > **Service:** `feature:plan` (Trips flow) · **Screens:** Plans hub, New trip, Trip detail (no budget, with budget), Budget this trip, Plan actions, Quick log (plan chip) · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Approved · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14
+> **Status:** ✅ Implemented · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14
 
 ### Summary
 A Trip is a plan for travel. Without a budget it is a clear record of what the trip cost, day by day and by

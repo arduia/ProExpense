@@ -1,7 +1,7 @@
 ## REQ-PLN-1 — Events: priorities and materials for an occasion
 
 > **Service:** `feature:plan` (Events flow) · **Screens:** Plans hub, New event, Event detail (active, over limit, closed), Add / edit item, Plan actions, Quick log (plan chip) · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Approved · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
+> **Status:** ✅ Implemented · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
 
 ### Summary
 An Event is a plan for an occasion: a wedding, a party, a birthday, a move. It keeps the occasion's
