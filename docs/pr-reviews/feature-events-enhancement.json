@@ -8,11 +8,11 @@
     },
     "data-export": {
       "status": "ok",
-      "note": "Plan tables are in export and import; a round-trip test restores every plan table."
+      "note": "Event-only expenses use a PLAN_ONLY tag type that round-trips in JSON and CSV export and import; no schema migration, existing integrity hashes unchanged."
     },
     "storage": {
       "status": "ok",
-      "note": "New local plan tables; old unreleased event data is dropped with no migration; plan rows are removed by Clear all data."
+      "note": "Event-only expenses use a PLAN_ONLY tag type that round-trips in JSON and CSV export and import; no schema migration, existing integrity hashes unchanged."
     },
     "network": {
       "status": "untouched"
@@ -680,6 +680,32 @@
           "BottomSheetTest.keyboardClosing_capFollowsTheKeyboardDown_soTheSheetNeverOverflows"
         ],
         "status": "pass"
+      },
+      {
+        "id": "US-PLN-1 / Scenario 19",
+        "requirement": "US-PLN-1",
+        "scenario": "Event expense left out of the expense list",
+        "verifies": "With the switch off the expense is saved event-only, leaves Journal, history records and summary, survives export and import, and the switch shows only for event tags.",
+        "tests": [
+          "IncludeInExpenseListTest",
+          "SaveExpenseUseCasesTest.invoke_eventExpenseLeftOutOfTheListIsSavedEventOnly",
+          "DefaultHistoryRepositoryTest.eventOnlyExpensesStayOutOfRecordsAndSummary",
+          "SqlDelightFinanceRecordRepositoryTest.getRecordsPage_leavesEventOnlyExpensesOut",
+          "ExportLinkTest",
+          "FinanceRecordMapperTest.recordLink_roundTripsThroughTagColumns"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-PLN-2 / Scenario 17",
+        "requirement": "US-PLN-2",
+        "scenario": "Trip budget categories added one by one",
+        "verifies": "Only planned categories are listed; Plan a category adds others; removing a row clears its plan; Save and Remove budget stay visible.",
+        "tests": [
+          "TripPlannedTest.budgetSheetShowsOnlyPlannedCategoriesAndAddsOthersOneByOne",
+          "TripPlannedTest.budgetSheetWithoutBudgetHasNoRemoveAction"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -1302,7 +1328,31 @@
         "Quick access now draws its handle through ProDragHandle; one component for the drag-grip role."
       ]
     },
-    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {}
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/AddExpenseScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/IncludeInExpenseListTest.kt": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/repository/ExportLinkTest.kt": {},
+    "design-system-spec/screens/04-add-expense.md": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepository.kt": {
+      "critical": true,
+      "review": "Check event-only expenses are out of records and summary."
+    },
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseEntryStateSaver.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet_planned.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_compactPhone.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_dark.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_event_only.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
@@ -1705,6 +1755,27 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.edge_event_warn.png": {
       "screen": "Plan detail",
       "description": "Over-limit summary card: same look; amount and captions now laid out to never break at large text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.trip_budget_sheet_planned.png": {
+      "description": "Budget this trip lists only planned categories, with Plan a category and pinned Save and Remove."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_compactPhone.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_dark.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_event_only.png": {
+      "description": "Event expense with Include in expense list switched off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_rtl.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.add_details_tablet.png": {
+      "description": "Event-tagged expense now shows the Include in expense list switch."
     }
   },
   "impact": [
