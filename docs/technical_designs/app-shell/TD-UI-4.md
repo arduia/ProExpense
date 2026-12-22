@@ -133,7 +133,7 @@ classDiagram
 | Picker | keyboard up on the form | open | sheet rising above the keyboard | full calendar | button behind the keyboard once settled | `DateRangePickerSheetTest` |
 | Picker | Jun 12–18, Start highlighted | tap Jun 20 | — | Jun 20 only, End highlighted | an end before the start | `DateRangeSelectionTest` |
 | Picker | Jun 12–18 | tap End | — | same dates | any date cleared | `DateRangeSelectionTest` |
-| Journal | content | Use | old rows | new rows or settled empty | empty before settling | `JournalDateRangeTransitionTest` |
+| Journal | content | Use | old rows | new rows or settled empty | empty before settling | `JournalTransitionTest` |
 | Journal | settled empty | Use a range with entries | loading | new rows | empty state for the new range | same |
 | Journal | filtered | Clear | old rows, loading | week view | empty before settling | same |
 

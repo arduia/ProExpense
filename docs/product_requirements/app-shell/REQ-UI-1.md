@@ -58,7 +58,7 @@ Read from code only (not yet compared on rendered screens):
 
 ## Required verification
 
-- Compose layout-bounds tests on leading-edge x and row insets across the compared screens (pattern: `JournalChipRowConsistencyTest`).
+- Compose layout-bounds tests on leading-edge x and row insets across the compared screens (pattern: `JournalListScreenTest.chips_shareOneHeight`).
 - Roborazzi re-recorded for touched components; each changed baseline checked at pixel level for sibling consistency.
 - Canvas render-and-compare of the header and row components (Step 3.1) — canvas read via design-sync.
 - `compose-product-auditor` post-implementation pass; `verifyAll`.

@@ -160,7 +160,7 @@ Walk every dimension. For each, the question is "what happens to the user whenâ€
   `proSelectable`) nested inside a compact component puts a 48dp floor inside it and inflates the parent â€”
   use `clip(CircleShape)` + `proCircularRippleClickable` for a secondary micro-target inside an
   already-tappable surface. Recommend a layout-bounds Compose UI test for the invariant
-  (pattern: `JournalChipRowConsistencyTest`).
+  (pattern: `JournalListScreenTest.chips_shareOneHeight`).
 - Affordances and transitions present per the motion/navigation rule (no hard cut-overs, adequate ripple).
 - **Mandatory interaction quality gate (two-sided):** every tappable text/icon action must expose a
   clearly perceptible ripple/press affordance whose surface **matches the visual element**. Both extremes

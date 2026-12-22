@@ -1,7 +1,7 @@
 # TD-HIS-1 — Journal by week: complete search, true totals, swipe actions with Undo
 
 > **Service:** `feature:history` · **Requirements:** REQ-HIS-2 · **Screens:** 05 Journal, 06 Journal Detail (delete copy unchanged), Home rows (delete)
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -173,13 +173,13 @@ erDiagram
 
 | Trigger | While settling | After | Never shown | Test |
 |---------|----------------|-------|-------------|------|
-| Change week | previous list with its own card | new week | empty state; new card over old list | `JournalWeekTransitionTest` |
-| Choose or clear a day | nothing to wait for | that day | empty state, loading | `JournalDaySelectionTest` |
-| Change filter | previous list and totals | filtered week | empty state, unfiltered totals under the new filter | `JournalFilterTransitionTest` |
-| Type in search | previous results | new results | "No matches" before the search has settled | `JournalSearchTransitionTest` |
-| Delete, Undo | row leaves / returns with totals in one step | settled | totals that disagree with the list | `JournalUndoTransitionTest` |
-| Load fails | previous content | error, or content with a message | "No entries" | `JournalLoadErrorTest` |
-| Add, edit, return to the tab | previous content | refreshed | empty state | existing `JournalReloadKeepsContentTest`, `JournalTabRevisitTest` |
+| Change week | previous list with its own card | new week | empty state; new card over old list | `JournalStateHolderTest`, `JournalTransitionTest` |
+| Choose or clear a day | nothing to wait for | that day | empty state, loading | `JournalStateHolderTest`, `JournalTransitionTest` |
+| Change filter | previous list and totals | filtered week | empty state, unfiltered totals under the new filter | `JournalStateHolderTest`, `JournalTransitionTest` |
+| Type in search | previous results | new results | "No matches" before the search has settled | `JournalStateHolderTest`, `JournalTransitionTest` |
+| Delete, Undo | row leaves / returns with totals in one step | settled | totals that disagree with the list | `JournalStateHolderTest`, `JournalTransitionTest` |
+| Load fails | previous content | error, or content with a message | "No entries" | `JournalStateHolderTest` |
+| Add, edit, return to the tab | previous content | refreshed | empty state | `JournalTabRevisitTest` |
 
 One `Loaded(week, filter, rows, totals)` value replaces the previous one only when it is complete, and empty states read from it, so a cleared list cannot be mistaken for an empty one.
 
@@ -283,3 +283,13 @@ Root rule: tab → Home → exit. The PIN lock covers the Journal, its sheets an
 | Chips **Split** and **Debt** | Move into the filter sheet under **Kind** |
 
 ## As-built notes *(filled at stage 7)*
+
+## As built
+
+- **Undo** lives in `core:data` (`DeleteWithUndo`), so Home and the Journal share it.
+- **Pinned card:** only while it takes at most a third of the height above the bottom menu.
+- **First read:** when the Journal is first opened, not at app start.
+- **After deleting** an entry opened from Home, the user is back on Home.
+- **Add entry** on an empty week uses that week's last day, never a day after today.
+- **Clearing a range** returns to the week it ended in.
+- **Same totals:** `SpendingTotalsAgreeTest` compares month, week and day with Home and Reports.

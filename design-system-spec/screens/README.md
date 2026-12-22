@@ -40,7 +40,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 02·P | [Profile Setup](02P-profile-setup.md) | First launch · between Onboarding & Home | 3 |
 | 03 | [Home](03-home.md) | Central hub | 4 |
 | 04 | [Add Expense](04-add-expense.md) | Quick Log · core | 6 |
-| 05 | [Journal](05-journal.md) | Browse history | 3 |
+| 05 | [Journal](05-journal.md) | Browse history | 23 |
 | 06 | [Journal Detail](06-journal-detail.md) | Browse history | 2 |
 | 09 | [Debt Tracker](09-debt-tracker.md) | Debt & lending | 7 |
 | 10 | [Shared Costs](10-shared-costs.md) | Bill splitting | 5 |

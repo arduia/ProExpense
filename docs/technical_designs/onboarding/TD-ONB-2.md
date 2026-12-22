@@ -122,7 +122,7 @@ PIN lock: none exists before setup, nothing draws above it. Root rule unchanged.
 
 ## Impact analysis
 
-- `MoreThemeScreen`, `MoreLanguageScreen`: row code replaced by `ProOptionRow`; their baselines must not change (pixel check); `JournalChipRowConsistencyTest`-style bounds test for the row.
+- `MoreThemeScreen`, `MoreLanguageScreen`: row code replaced by `ProOptionRow`; their baselines must not change (pixel check); `JournalListScreenTest.chips_shareOneHeight`-style bounds test for the row.
 - `FirstLaunchFlow` and `OnboardingScreenContent` signatures change: callers are `ExpenseApp`, previews, `OnboardingScreenshotTest`, `UiCatalogContent`, `OnboardingSkipRoutingTest`, `ShellGateTest` — all updated; defaults keep old call sites compiling where possible.
 - `AppLanguage.shortCode`: new property, no other caller affected.
 - Six intro baselines (light and dark) re-recorded: the pill appears on each; new baselines for the open card, many-languages and 200 % text.

@@ -1,7 +1,7 @@
 # REQ-HIS-2 — Journal: find any entry, read a week at a glance, fix it in place
 
 > **Service:** `feature:history` · **Screens:** 05 Journal (week, search, filter), 06 Journal Detail (delete) · **Priority:** 🔴 Must (R1–R4) / 🟡 Should (R5–R12)
-> **Status:** ✅ Approved (design option A4, compact week)
+> **Status:** ✅ Implemented (design option A4, compact week)
 > **Builds on:** REQ-HIS-1 (delivers its unbuilt R1, R2 dots, R5–R8 and R12), REQ-UI-3, REQ-UI-4, REQ-PRD-1 R3 · **Changes:** US-HIS-7 (delete rule, see R10)
 
 ## Summary
