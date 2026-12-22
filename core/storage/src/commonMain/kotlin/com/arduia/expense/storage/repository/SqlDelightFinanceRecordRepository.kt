@@ -147,7 +147,9 @@ class SqlDelightFinanceRecordRepository(
         epochMillis: Long,
         filter: RecordPageFilter,
     ): Result<Long?> =
-        when (val page = getRecordsPage(filter.copy(fromEpochMillis = null, toEpochMillis = epochMillis - 1), null, 1)) {
+        when (
+            val page = getRecordsPage(filter.copy(fromEpochMillis = null, toEpochMillis = epochMillis - 1), null, 1)
+        ) {
             is Result.Success -> Result.Success(page.data.firstOrNull()?.recordedAtEpochMillis)
             is Result.Error -> page
         }
@@ -186,7 +188,8 @@ class SqlDelightFinanceRecordRepository(
                     .executeAsList()
                     .filter { split ->
                         split.title.contains(text, ignoreCase = true) ||
-                            parseParticipantsJson(split.participants_json).any { it.name.contains(text, ignoreCase = true) }
+                            parseParticipantsJson(split.participants_json)
+                                .any { it.name.contains(text, ignoreCase = true) }
                     }.map { it.id },
             amount = amountQuery?.takeIf { it.isNotEmpty() }?.let(::escapeLike),
         )

@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.logging.di
 
 import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.RepeatRuleRepository
@@ -41,6 +42,7 @@ val loggingModule =
         factory { UndoSkipUseCase(get<RepeatRuleRepository>()) }
         factory { MarkDueLoggedUseCase(get<RepeatRuleRepository>()) }
         factory { StopRepeatUseCase(get<RepeatRuleRepository>()) }
+        factory { DeleteWithUndo(get<FinanceRecordRepository>(), get<RepeatRuleRepository>()) }
         factory { DeleteRecordUseCase(get<FinanceRecordRepository>(), get<RepeatRuleRepository>()) }
         factory {
             LoggingViewModel(
