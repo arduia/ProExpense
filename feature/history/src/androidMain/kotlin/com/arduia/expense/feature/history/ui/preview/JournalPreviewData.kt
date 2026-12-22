@@ -77,7 +77,6 @@ private fun entry(
     amount = amount,
     tag = tag,
     rawNote = note,
-    detailDateTimeLabel = time,
 )
 
 private val today =
@@ -90,7 +89,7 @@ private val today =
                 entry("t1", "food", "Groceries", "5:30 PM", "$42.00"),
                 entry("t2", "food", "Lunch with M.", "12:30 PM", "$12.40"),
                 entry("t3", "transport", "Bus to office", "9:15 AM", "$3.50"),
-            ),
+            ).map { it.copy(detailDateTimeLabel = "Today · ${it.meta.substringAfterLast(" · ")}") },
     )
 
 private val yesterday =
