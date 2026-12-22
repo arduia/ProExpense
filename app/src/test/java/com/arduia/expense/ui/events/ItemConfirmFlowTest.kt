@@ -3,6 +3,7 @@ package com.arduia.expense.ui.events
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -12,9 +13,11 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -26,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.PlanGroupRepository
@@ -196,6 +200,11 @@ class ItemConfirmFlowTest {
 
     private fun item(id: String) = store.items.value.first { it.id == id }
 
+    private fun tapOutside() {
+        rule.onNode(isRoot()).performTouchInput { click(Offset(8f, 8f)) }
+        rule.waitForIdle()
+    }
+
     // C24, C26 — asks first, and nothing is ticked or saved by the tap or by leaving.
     @Test
     fun theCheckboxAsksFirstAndCancelBackAndOutsideWriteNothing() {
@@ -205,6 +214,10 @@ class ItemConfirmFlowTest {
         rule.onNodeWithText("Adds it to this event and your Journal, dated today").assertExists()
         rule.onNodeWithText("Cancel").performClick()
         rule.waitForIdle()
+        rule.onAllNodesWithText("Bought Cake?").assertCountEquals(0)
+
+        openPopup()
+        tapOutside()
         rule.onAllNodesWithText("Bought Cake?").assertCountEquals(0)
 
         openPopup()
@@ -231,6 +244,8 @@ class ItemConfirmFlowTest {
         rule.waitForIdle()
         rule.onNodeWithText("Cancel").assertIsNotEnabled()
         switch().assertIsNotEnabled()
+        tapOutside()
+        rule.onNodeWithText("Bought Cake?").assertExists()
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
         rule.onNodeWithText("Bought Cake?").assertExists()
