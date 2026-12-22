@@ -108,19 +108,6 @@ class SqlDelightPlanRepositoriesTest {
             assertTrue(group.observeFund(PlanId("p1")).first().isEmpty())
             assertTrue(group.observeFundPayments(PlanId("p1")).first().isEmpty())
         }
-
-    @Test
-    fun clearingARecordLinkKeepsTheItemTick() =
-        runTest {
-            val db = inMemoryDatabase()
-            val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
-            SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined).upsert(plan(type = PlanType.EVENT))
-            items.upsert(PlanItem("i1", PlanId("p1"), "Venue", bought = true, linkedRecordId = "r1"))
-            items.clearRecordLink("r1")
-            val item = items.observe(PlanId("p1")).first().single()
-            assertNull(item.linkedRecordId)
-            assertTrue(item.bought)
-        }
 }
 
 // PC11 — plans survive an export → clear → import round trip

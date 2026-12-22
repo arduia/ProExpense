@@ -86,3 +86,10 @@ SELECT EXISTS(SELECT 1 FROM finance_record WHERE category_id = :categoryId);
 
 countAndLastUpdate:
 SELECT COUNT(*) AS total, COALESCE(MAX(updated_at), 0) AS lastUpdatedAt FROM finance_record;
+
+-- REQ-PLN-5 R15: an item loses its expense when that expense is deleted or leaves the item's plan.
+releaseItemLinks:
+UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id = ?;
+
+releaseItemLinksOutsidePlan:
+UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id = ? AND plan_id != ?;

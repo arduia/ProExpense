@@ -62,6 +62,14 @@ CREATE TABLE trip_category_plan (
     PRIMARY KEY (plan_id, category_id)
 );
 
+-- REQ-PLN-5 R11: the plan's own rate for one unit of another currency, times one million.
+CREATE TABLE plan_rate (
+    plan_id TEXT NOT NULL,
+    currency_code TEXT NOT NULL,
+    rate_micros INTEGER NOT NULL,
+    PRIMARY KEY (plan_id, currency_code)
+);
+
 -- REQ-SYNC-1: a plan syncs as one bundle, so every change to the plan or to any of its rows moves the
 -- plan's stamp; a merge re-stamps explicitly afterwards with the remote time.
 CREATE TRIGGER plan_stamp_insert AFTER INSERT ON plan
@@ -155,6 +163,21 @@ BEGIN
     UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
 END;
 
+CREATE TRIGGER plan_rate_stamp_insert AFTER INSERT ON plan_rate
+BEGIN
+    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+END;
+
+CREATE TRIGGER plan_rate_stamp_update AFTER UPDATE ON plan_rate
+BEGIN
+    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.plan_id;
+END;
+
+CREATE TRIGGER plan_rate_stamp_delete AFTER DELETE ON plan_rate
+BEGIN
+    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = old.plan_id;
+END;
+
 insertPlan:
 INSERT INTO plan(id, name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, created_at, closed_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
@@ -192,9 +215,6 @@ DELETE FROM plan_item WHERE id = ?;
 
 deleteItemsOfPlan:
 DELETE FROM plan_item WHERE plan_id = ?;
-
-clearItemLinkForRecord:
-UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id = ?;
 
 deleteAllPlanItems:
 DELETE FROM plan_item;
@@ -270,3 +290,42 @@ DELETE FROM trip_category_plan WHERE plan_id = ?;
 
 deleteAllTripCategoryPlans:
 DELETE FROM trip_category_plan;
+
+upsertPlanRate:
+INSERT OR REPLACE INTO plan_rate(plan_id, currency_code, rate_micros) VALUES (?, ?, ?);
+
+selectRatesOfPlan:
+SELECT * FROM plan_rate WHERE plan_id = ? ORDER BY currency_code;
+
+selectAllPlanRates:
+SELECT * FROM plan_rate ORDER BY plan_id, currency_code;
+
+deleteRatesOfPlan:
+DELETE FROM plan_rate WHERE plan_id = ?;
+
+deleteAllPlanRates:
+DELETE FROM plan_rate;
+
+deleteFundSettlements:
+DELETE FROM settlement WHERE id IN (SELECT settlement_id FROM plan_fund_entry WHERE settlement_id IS NOT NULL);
+
+clearFundSettlements:
+UPDATE plan_fund_entry SET settlement_id = NULL WHERE settlement_id IS NOT NULL;
+
+releaseDeadItemLinks:
+UPDATE plan_item SET linked_record_id = NULL
+WHERE linked_record_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM finance_record
+    WHERE finance_record.id = plan_item.linked_record_id
+        AND finance_record.tag_type IN ('PLAN', 'PLAN_ONLY')
+        AND finance_record.tag_id = plan_item.plan_id
+);
+
+selectAllPlanPersonKeys:
+SELECT plan_id, person_key FROM plan_person;
+
+renamePlanPerson:
+UPDATE OR REPLACE plan_person SET person_key = ? WHERE person_key = ?;
+
+renameFundPerson:
+UPDATE plan_fund_entry SET person_key = ? WHERE person_key = ?;

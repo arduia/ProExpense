@@ -44,7 +44,10 @@ class SqlDelightCategoryRepository(
     override suspend fun delete(id: CategoryId): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                queries.deleteCategory(id.value)
+                queries.transaction {
+                    queries.deleteCategory(id.value)
+                    queries.deleteTripCategoryPlansOfCategory(id.value)
+                }
                 Unit
             }
         }

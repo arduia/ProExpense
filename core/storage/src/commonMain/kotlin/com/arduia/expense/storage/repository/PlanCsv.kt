@@ -8,6 +8,7 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 
@@ -134,4 +135,14 @@ internal object PlanCsv {
 
     fun parseCategories(content: String): Parsed<Triple<String, String, Long>> =
         parse(content, 3) { f -> Triple(f[0], f[1], f[2].toLong()) }
+
+    fun ratesToCsv(rows: List<PlanRate>): String =
+        csv("plan_id,currency_code,rate_micros", rows.map { listOf(it.planId.value, it.currency.code, it.rateMicros) })
+
+    fun parseRates(content: String): Parsed<PlanRate> =
+        parse(content, 3) { f ->
+            val micros = f[2].toLong()
+            require(micros > 0)
+            PlanRate(PlanId(f[0]), CurrencyCode(f[1]), micros)
+        }
 }

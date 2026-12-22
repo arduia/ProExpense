@@ -63,3 +63,10 @@ data class FundPayment(
     val planId: PlanId,
     val createdAtEpochMillis: Long = 0L,
 )
+
+/** REQ-PLN-5 R11 — this plan's units for one unit of [currency], times one million. */
+data class PlanRate(
+    val planId: PlanId,
+    val currency: CurrencyCode,
+    val rateMicros: Long,
+)

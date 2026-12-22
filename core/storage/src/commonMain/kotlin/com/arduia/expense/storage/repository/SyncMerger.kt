@@ -15,6 +15,7 @@ internal object SyncFiles {
     const val KIND_SHARED_COST = "SHARED_COST"
     const val KIND_FRIEND = "FRIEND"
     const val KIND_PLAN = "PLAN"
+    const val KIND_SETTLEMENT = "SETTLEMENT"
 
     class Spec(
         val name: String,
@@ -27,7 +28,7 @@ internal object SyncFiles {
             Spec(EXPENSES, listOf("id"), KIND_EXPENSE),
             Spec(DEBTS, listOf("id"), KIND_DEBT),
             Spec(SHARED_COSTS, listOf("id"), KIND_SHARED_COST),
-            Spec(SETTLEMENTS, listOf("id"), null),
+            Spec(SETTLEMENTS, listOf("id"), KIND_SETTLEMENT),
             Spec(ALIASES, listOf("key_a", "key_b"), null),
             Spec(FRIENDS, listOf("id"), KIND_FRIEND),
             Spec(PLANS, listOf("id"), KIND_PLAN),

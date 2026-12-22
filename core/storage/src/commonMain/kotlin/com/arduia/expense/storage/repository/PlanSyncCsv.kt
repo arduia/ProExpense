@@ -5,6 +5,7 @@ import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 
 /** One plan with everything that belongs to it; the unit Drive sync moves and merges (REQ-SYNC-1, plans). */
 internal class PlanBundle(
@@ -14,12 +15,15 @@ internal class PlanBundle(
     val fund: List<FundEntry>,
     val payments: List<FundPayment>,
     val categories: Map<String, Long>,
+    /** Null when the file predates rates; the phone's own rates are then kept. */
+    val rates: List<PlanRate>? = emptyList(),
 )
 
 /** `plan_bundles.csv`: one row per plan, each part kept as the grouped-export CSV of that part. */
 internal object PlanSyncCsv {
-    const val HEADER = "id,plan,items,people,fund,payments,categories,${PeopleCsv.UPDATED_AT}"
+    const val HEADER = "id,plan,items,people,fund,payments,categories,${PeopleCsv.UPDATED_AT},rates"
     private const val COLUMNS = 7
+    private const val RATES_COLUMN = 8
 
     private fun quote(value: Any?): String = "\"" + (value ?: "").toString().replace("\"", "\"\"") + "\""
 
@@ -38,6 +42,7 @@ internal object PlanSyncCsv {
                     PlanCsv.fundPaymentsToCsv(b.payments),
                     PlanCsv.categoriesToCsv(mapOf(b.plan.id.value to b.categories)),
                     stamps[b.plan.id.value] ?: 0L,
+                    PlanCsv.ratesToCsv(b.rates.orEmpty()),
                 ).joinToString(",") { quote(it) }
             }
         return (listOf(HEADER) + rows).joinToString("\n")
@@ -55,6 +60,7 @@ internal object PlanSyncCsv {
                 fund = PlanCsv.parseFund(f[4]).items,
                 payments = PlanCsv.parseFundPayments(f[5]).items,
                 categories = PlanCsv.parseCategories(f[6]).items.associate { it.second to it.third },
+                rates = f.getOrNull(RATES_COLUMN)?.let { PlanCsv.parseRates(it).items },
             )
         }
 }

@@ -227,7 +227,12 @@ class SqlDelightFriendRepository(
                 .countSettlementsByKey(key)
                 .executeAsOne()
                 .toInt()
-        return loans + splits + payments
+        val plans =
+            database.planQueries
+                .selectAllPlanPersonKeys()
+                .executeAsList()
+                .count { PersonKey.of(it.person_key) == key }
+        return loans + splits + payments + plans
     }
 
     private fun rewriteNames(
@@ -239,6 +244,16 @@ class SqlDelightFriendRepository(
             database.debtQueries.renameDebtPerson(newName, it.id)
         }
         database.settlementQueries.renameSettlementKey(newKey, oldKey)
+        database.planQueries
+            .selectAllPlanPersonKeys()
+            .executeAsList()
+            .map { it.person_key }
+            .distinct()
+            .filter { PersonKey.of(it) == oldKey }
+            .forEach {
+                database.planQueries.renamePlanPerson(newKey, it)
+                database.planQueries.renameFundPerson(newKey, it)
+            }
         database.sharedCostQueries.selectEverySharedCost().executeAsList().forEach { cost ->
             val people = parseParticipantsJson(cost.participants_json)
             if (people.any { PersonKey.of(it.name) == oldKey }) {

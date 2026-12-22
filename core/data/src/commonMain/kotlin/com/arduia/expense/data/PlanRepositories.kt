@@ -6,7 +6,9 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 interface PlanRepository {
     fun observeAll(): Flow<List<Plan>>
@@ -27,6 +29,19 @@ interface PlanRepository {
         id: PlanId,
         plannedCents: Map<String, Long>,
     ): Result<Unit>
+
+    fun observeTripCategoryPlans(id: PlanId): Flow<Map<String, Long>> = flowOf(emptyMap())
+
+    fun observeRates(id: PlanId): Flow<List<PlanRate>> = flowOf(emptyList())
+
+    fun observeAllRates(): Flow<List<PlanRate>> = flowOf(emptyList())
+
+    suspend fun getRates(id: PlanId): Result<List<PlanRate>> = Result.Success(emptyList())
+
+    suspend fun setRate(rate: PlanRate): Result<Unit> = Result.Error("Rates are not stored here")
+
+    /** REQ-PLN-5 R15, R16 — releases dead item links and removes fund money once recorded as repayments. */
+    suspend fun repair(): Result<Unit> = Result.Success(Unit)
 }
 
 interface PlanItemRepository {
@@ -37,9 +52,6 @@ interface PlanItemRepository {
     suspend fun upsert(item: PlanItem): Result<Unit>
 
     suspend fun delete(itemId: String): Result<Unit>
-
-    /** E10 — a deleted record clears the item's link and keeps its tick. */
-    suspend fun clearRecordLink(recordId: String): Result<Unit>
 }
 
 interface PlanGroupRepository {

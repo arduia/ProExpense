@@ -79,6 +79,7 @@ class SqlDelightSyncDataRepository(
                 outcome.deleteLocal.forEach { delete(it) }
                 outcome.adoptDeletions.forEach { adopt(it) }
                 friendRepository.linkAll()
+                planRepository.repair()
                 MergeReport(received = outcome.received, toSend = outcome.toSend)
             }
         }
@@ -152,6 +153,7 @@ class SqlDelightSyncDataRepository(
                 fund = planGroupRepository.observeFund(plan.id).first(),
                 payments = planGroupRepository.observeFundPayments(plan.id).first(),
                 categories = unwrap(planRepository.getTripCategoryPlans(plan.id)),
+                rates = unwrap(planRepository.getRates(plan.id)),
             )
         }
 
@@ -225,6 +227,10 @@ class SqlDelightSyncDataRepository(
             bundle.payments.forEach { q.insertFundPayment(it.recordId, id, it.createdAtEpochMillis) }
             q.deleteTripCategoryPlansOfPlan(id)
             bundle.categories.forEach { (cat, cents) -> q.upsertTripCategoryPlan(id, cat, cents) }
+            bundle.rates?.let { rates ->
+                q.deleteRatesOfPlan(id)
+                rates.forEach { q.upsertPlanRate(id, it.currency.code, it.rateMicros) }
+            }
         }
         sync.setPlanStamp(stamp, id)
     }
@@ -311,6 +317,7 @@ class SqlDelightSyncDataRepository(
             SyncFiles.KIND_SHARED_COST -> database.sharedCostQueries.deleteSharedCost(deletion.id)
             SyncFiles.KIND_FRIEND -> database.friendQueries.deleteFriend(deletion.id)
             SyncFiles.KIND_PLAN -> planRepository.delete(PlanId(deletion.id))
+            SyncFiles.KIND_SETTLEMENT -> database.settlementQueries.deleteSettlement(deletion.id)
         }
     }
 
@@ -319,7 +326,7 @@ class SqlDelightSyncDataRepository(
         when (deletion.kind) {
             SyncFiles.KIND_EXPENSE ->
                 database.financeRecordTombstoneQueries.applyRemoteTombstone(deletion.id, NO_MONTH, deletion.deletedAt)
-            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND, SyncFiles.KIND_PLAN ->
+            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND, SyncFiles.KIND_PLAN, SyncFiles.KIND_SETTLEMENT ->
                 database.peopleTombstoneQueries.upsertPeopleTombstone(deletion.kind, deletion.id, deletion.deletedAt)
         }
     }

@@ -78,4 +78,5 @@ private fun ProExpenseDatabase.clearPlanTables() {
     planQueries.deleteAllFundEntries()
     planQueries.deleteAllFundPayments()
     planQueries.deleteAllTripCategoryPlans()
+    planQueries.deleteAllPlanRates()
 }
