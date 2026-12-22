@@ -185,8 +185,9 @@ erDiagram
 | `settlement` | — | delete trigger writes a `SETTLEMENT` tombstone; insert clears it | | |
 
 **Migration:** the pre-launch schema is edited in place, as in TD-PLN-1 and TD-SYNC-1; no `.sqm` file exists. A
-development install that already has a database needs a reinstall or Clear data, because the new table is created only
-with a new database. Export first to keep test data. **Data repair** (above) runs on imported and synced data.
+development install that already has a database needs a reinstall or the Android system's Clear data, because the new table
+is created only with a new database; installed over old data, plan pages, export and in-app Clear data fail. Export with the
+old build first to keep test data. **Data repair** (above) runs on imported and synced data.
 Plan delete and clear-data also clear `plan_rate`; triggers stamp the plan like its other rows.
 **Files:** new `plan_rates.csv` in the export; a `rates` column after `updated_at` in `plan_bundles.csv`, read by position only when present. A bundle without the column keeps the phone's own rates.
 

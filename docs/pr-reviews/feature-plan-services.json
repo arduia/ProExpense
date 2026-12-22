@@ -445,7 +445,7 @@
    "critical": true,
    "review": "New plan_rate table and triggers, added by editing the pre-launch schema with no migration file.",
    "concerns": [
-    "A phone that already has this app's database does not get the new table; it needs a reinstall or Clear data (export first). Approved as pre-launch policy; confirm no beta tester holds data."
+    "No migration file: installed over an older database, plan pages, export and in-app Clear data fail on the missing plan_rate table. Export with the old build, then reinstall. Approved as pre-launch policy; if any beta tester holds data, a 1.sqm migration is needed before release."
    ]
   },
   "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {
@@ -602,7 +602,7 @@
    "Money put into a shared fund no longer counts as repaying a loan."
   ],
   "risks": [
-   "A phone that already has this build installed needs a reinstall or Clear data.",
+   "Installed over an older build that has data, plan pages, export and in-app Clear data fail. Export with the old build first, then reinstall.",
    "Loans that fund money had covered will show as open again. That is intended."
   ],
   "checked": "The full automated gate passed. Not yet tried on a device. Thai and Burmese wording not reviewed by a native speaker."
