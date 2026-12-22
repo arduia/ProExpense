@@ -49,3 +49,20 @@ Colors `ProExpenseTheme.colors` (primary, ptext, danger, gold, success, tint fam
 ## Edge / error states
 
 Long plan names wrap to two lines then ellipsize; more than ~12 plans scroll (lazy grid); the grid reflows to one column at 200% font scale (stage 4 stress variants).
+
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Active | plans exist | `plan-hub-active` | — built in stage 5 |
+| First time | settled, no plan at all | `plan-hub-none` | — built in stage 5 |
+| Only archived | settled, archived plans only | `plan-hub-onlyarchived` | — built in stage 5 |
+| Loading | plans not read yet | `plan-hub-loading` | — built in stage 5 |
+
+- **Archived plans (N)** shows under every filter and in the empty state whenever one exists.
+- Trip card: per-day amount and pace; every amount in the plan's currency.
+- A card opens the plan as its own route; back returns to the hub with the same filter and scroll position.

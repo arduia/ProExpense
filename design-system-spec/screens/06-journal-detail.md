@@ -234,3 +234,17 @@ Stress: at 200% font the sheet scrolls and **Stop repeating** stays reachable; l
 - Stops the rule: it leaves Due at once; entries already logged stay. Back closes the sheet first, then the detail.
 - Deleting an entry that repeats stops its repeat too; the delete dialog says so ("Its monthly repeat stops too."), so no bill is left in Due without an entry to manage it from.
 
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Pays for an item | linked plan and item | `journal-detail-part-of-event` | — built in stage 5 |
+| Group expense | linked group cost | `journal-detail-part-of-group` | — built in stage 5 |
+
+- **Part of** replaces the linked-tag card for plans: name, what it pays for, what is left. It opens the plan; back returns to this expense.
+- **Paid from the fund** shows only for a group with a fund; it is fixed on a closed plan.
+- The same page opens by id for event-only expenses.

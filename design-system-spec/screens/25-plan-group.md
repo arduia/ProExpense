@@ -51,3 +51,23 @@ As the hub; fund bar 8dp radius 99dp; short state uses `dbar` / `danger`; no new
 ## Edge / error states
 
 Up to 10 friends (create and edit sheets scroll with the action pinned); long names wrap; "Add at least one friend"; blocked removal message with the reason (G9); an amount in a currency with no rate follows PC2.
+
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Active, with a fund | fund entries exist | `plan-group-active` | — built in stage 5 |
+| No budget, no fund | neither set | `plan-group-nofund` | — built in stage 5 |
+| Fund short | paid out > put in | `plan-group-short` | — built in stage 5 |
+| Closed | status closed | `plan-group-closed` | — built in stage 5 |
+| Fund history | fund has rows | `plan-fund-history` | — built in stage 5 |
+| Fund empty | settled, no rows | `plan-fund-empty` | — built in stage 5 |
+| Remove an entry | bin tapped | `plan-fund-remove` | — built in stage 5 |
+
+- Fund money never appears as a repayment in Friends.
+- A paid-out row opens its expense; a put-in row has a 48 dp bin. No bin on a closed plan.
+- A friend row opens that friend; back returns to the group.

@@ -49,3 +49,30 @@ As the Plans hub; checkbox 22dp visual (`dimensions.checkbox`) with a 6dp radius
 ## Edge / error states
 
 Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; item title ≤ 40; a deleted linked expense clears the item link and keeps the tick (E5).
+
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Active | status active, left ≥ 0 | `plan-event-active` | — built in stage 5 |
+| Over the limit | left < 0; amber to 110 %, red above | `plan-event-over` | — built in stage 5 |
+| Nothing yet | settled, no items, no expenses | `plan-event-empty` | — built in stage 5 |
+| All expenses shown | See all tapped | `plan-event-expanded` | — built in stage 5 |
+| Closed | status closed | `plan-event-closed` | — built in stage 5 |
+| Loading (every type) | a source has not answered | `plan-detail-loading` | — built in stage 5 |
+| Actions | ⋯ | `plan-actions-active` | — built in stage 5 |
+| Actions, closed | ⋯ on a closed plan | `plan-actions-closed` | — built in stage 5 |
+| New, no dates | create | `plan-setup-new` | — built in stage 5 |
+| Edit | cents kept, dates with Clear | `plan-setup-dates` | — built in stage 5 |
+| Name of an archived plan | duplicate is archived | `plan-setup-archived` | — built in stage 5 |
+| Raise limit | from the over notice; limit focused | `plan-setup-raise` | — built in stage 5 |
+| Could not save | write failed | `plan-setup-failed` | — built in stage 5 |
+
+- Order: header, summary, items, expenses; **Add expense** (closed: **Reopen plan**) stays pinned.
+- Item: "Paid $790 · expected $800"; the paid amount opens the expense; without a link, **Record**.
+- Expense row opens the expense; back returns to the same scroll position.
+- See all expands in place. ⋯ shows **Exchange rate** only when an expense uses another currency.

@@ -47,3 +47,24 @@ As the hub; bar height 64dp, bar gap 4dp, over colour `dbar` token, today outlin
 ## Edge / error states
 
 Trip without dates: ring, Left and planned vs spent only (T6); before the start: "Starts in N days"; after the end, still Active: result shown (T6, PC7); 30-day trip scroll (stage 4 `long` variant).
+
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Over pace | budget, during the trip | `plan-trip-active` | — built in stage 5 |
+| No budget | no limit | `plan-trip-nobudget` | — built in stage 5 |
+| Before it starts | today before the start | `plan-trip-before` | — built in stage 5 |
+| Over the budget | left < 0 | `plan-trip-over` | — built in stage 5 |
+| Closed | status closed | `plan-trip-closed` | — built in stage 5 |
+| Rate missing | an expense has no usable rate | `plan-trip-norate` | — built in stage 5 |
+| Add a rate | sheet, empty | `plan-rate-new` | — built in stage 5 |
+| Rate entered | valid rate | `plan-rate-filled` | — built in stage 5 |
+
+- **By day**: newest first, only days up to today; the three latest with **See all N days**; bar scaled to the highest day; red when above the daily budget. Before / After the trip only when not zero.
+- **By category**: with a budget "$210 of $300", without one the amount, bar scaled to the highest.
+- Bars replace the day-bar chart. A rate counts for this plan only.

@@ -136,3 +136,17 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 9. **Avatar** — When the photo is loading or missing → the initial shows; it uses theme tokens so it stays visible in dark (R11).
 10. **Large text (200 %) and short windows** — headers truncate the name with an ellipsis, forms and sheets scroll, actions stay reachable (R16).
 11. **Locked / notifications** — no friend name, picture or info in notifications, the widget or while the PIN lock is shown (R15).
+
+---
+
+## REQ-PLN-5 — Connected plans (proposed)
+
+> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| In plans | friend is in a plan | `people-friend-in-plans` | — built in stage 5 |
+| Info cannot be deleted | friend is in a plan | `people-friend-delete-blocked` | — built in stage 5 |
+
+- **In plans** lists active plans first, then closed; archived plans are left out but still count for the delete rule.
+- A rename shows in every plan.
