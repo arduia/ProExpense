@@ -327,3 +327,14 @@ judged settled screenshots, where a keyboard does not exist.
   `WindowInsetsCompat` IME inset to the ComposeView (edge-to-edge) and assert the action's bounds end
   above it (pattern: `PlanKeyboardInsetTest`, which fails on the old code). Fix with `imePadding()`
   on the screen column; give name fields an ImeAction that does the next step.
+
+## 2026-12-22 — Tiny tap targets passed every gate (connected plans)
+
+- **Slipped:** the fund history delete icon and other icon buttons had a 16dp click and ripple; a shared
+  checkbox was shrunk to 22dp; links were 17dp tall; field padding did not focus the field.
+- **Root cause:** `proIconClickable` reserved 48dp of room but left the click at the icon's size, so
+  previews and screenshots looked right; the UI audit judged pictures and measured nothing; the
+  checkbox change was made to match a mockup.
+- **Guard:** `captureRoboImageWithTolerance()` now fails on small controls (`TouchTargets.kt`);
+  `AGENTS.md` "Touch targets" and gate 4a; the auditor measures and reads the baseline.
+

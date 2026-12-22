@@ -15,14 +15,14 @@ data class GroupCreateRequest(
     val friends: List<GroupFriendOption>,
     val fundRaws: Map<String, String>,
     val budgetRaw: String,
-    val startEpochMillis: Long,
-    val endEpochMillis: Long,
+    val startEpochMillis: Long?,
+    val endEpochMillis: Long?,
     val currencyCode: String,
 )
 
 /** Everything the Group parts of the plan screens ask of the caller; each runs a use case and the screen updates from state. */
 data class GroupActions(
-    val onCreate: (GroupCreateRequest, onCreated: (planId: String) -> Unit) -> Unit = { _, _ -> },
+    val onCreate: (GroupCreateRequest, onCreated: (planId: String?) -> Unit) -> Unit = { _, _ -> },
     val onAddFund: (planId: String, personKey: String, amountRaw: String) -> Unit = { _, _, _ -> },
     val onSetPaidFromFund: (planId: String, recordId: String, paid: Boolean) -> Unit = { _, _, _ -> },
     val onSetFriends: (planId: String, friends: List<GroupFriendOption>) -> Unit = { _, _ -> },
@@ -32,25 +32,22 @@ class GroupSheetState {
     var fund by mutableStateOf(false)
     var fundKey by mutableStateOf("me")
     var fundRaw by mutableStateOf("")
-    var expenseId by mutableStateOf<String?>(null)
 }
 
 @Composable
 fun rememberGroupSheetState(): GroupSheetState = remember { GroupSheetState() }
 
-/** Add to fund and the expense sheet (paid from the fund) of the selected Group cost. */
+/** Add to fund for the selected Group cost. */
 @Composable
 internal fun GroupSheetsHost(
     planId: String?,
     group: GroupDetailUi?,
     state: GroupSheetState,
     actions: GroupActions,
-    readOnly: Boolean,
-    onOpenExpense: (recordId: String) -> Unit,
 ) {
     ProBottomSheetHost(
         visible = state.fund && planId != null,
-        title = stringResource(R.string.group_add_fund_title),
+        title = stringResource(R.string.plan_fund_add_money),
         onClose = { state.fund = false },
     ) {
         GroupFundSheetContent(
@@ -64,23 +61,5 @@ internal fun GroupSheetsHost(
                 state.fund = false
             },
         )
-    }
-    val expenseId = state.expenseId
-    ProBottomSheetHost(
-        visible = expenseId != null && planId != null,
-        title = stringResource(R.string.group_expense_sheet_title),
-        onClose = { state.expenseId = null },
-    ) {
-        if (expenseId != null && planId != null) {
-            GroupExpenseSheetContent(
-                paidFromFund = group?.paidFromFundIds?.contains(expenseId) == true,
-                canMark = !readOnly,
-                onPaidFromFundChange = { actions.onSetPaidFromFund(planId, expenseId, it) },
-                onOpenExpense = {
-                    state.expenseId = null
-                    onOpenExpense(expenseId)
-                },
-            )
-        }
     }
 }

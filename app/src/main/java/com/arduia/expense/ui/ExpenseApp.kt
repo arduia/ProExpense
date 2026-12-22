@@ -45,6 +45,7 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
+import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SHOW_SPLIT_AND_DEBT_ROWS
 import com.arduia.expense.domain.SPLIT_ROW_SUBTITLE_TYPE
@@ -63,6 +64,7 @@ import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
+import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -130,10 +132,12 @@ import com.arduia.expense.ui.preview.HomeLoanNudge
 import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.previewHomeEmpty
+import com.arduia.expense.ui.shell.RecordRouteView
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.ShellNavDisplay
 import com.arduia.expense.ui.shell.ShellRoute
 import com.arduia.expense.ui.shell.allowsHomeOverlays
+import com.arduia.expense.ui.shell.recordRouteView
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
@@ -215,7 +219,6 @@ fun ExpenseApp(
     val shellStack = rememberShellBackStack()
     var selectedTab by rememberSaveable { mutableStateOf(HomeNavTab.Home) }
     var homeSelectedRecordId by rememberSaveable { mutableStateOf<String?>(null) }
-    var homeSelectedEventId by rememberSaveable { mutableStateOf<String?>(null) }
     var quickLogLinkedEventId by rememberSaveable { mutableStateOf<String?>(null) }
     // An entry started from a plan is written in the plan's currency, so it counts toward that plan's spent.
     var quickLogCurrencyCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -307,7 +310,8 @@ fun ExpenseApp(
     // Summed from the already-observed records Flow (not a one-shot EventRepository.getSpent
     // call) so the Budget tab and Event Detail summary react immediately to any add/edit/delete
     // of a linked expense, not just to the event itself changing.
-    val planSummaries = remember(events, allRecords) { summarize(events, allRecords) }
+    val planRates by remember { planRepository.observeAllRates() }.collectAsState(initial = emptyList())
+    val planSummaries = remember(events, allRecords, planRates) { summarize(events, allRecords, planRates) }
 
     val homeSymbol = currencySymbol(homeCurrencyCode)
 
@@ -326,8 +330,8 @@ fun ExpenseApp(
                 eventId = plan.id.value,
                 title = plan.name,
                 dateRange = eventDatesLabel(plan.startDate, plan.endDate),
-                spentLabel = AmountInput.formatMoney(progress.spentCents, homeSymbol),
-                budgetLabel = "of " + AmountInput.formatMoney(progress.limitCents, homeSymbol),
+                spentLabel = AmountInput.formatMoney(progress.spentCents, currencySymbol(plan.currency.code)),
+                budgetLabel = "of " + AmountInput.formatMoney(progress.limitCents, currencySymbol(plan.currency.code)),
                 progress = progress.ratio.toFloat().coerceIn(0f, 1f),
                 isOverBudget = progress.exceeded,
             )
@@ -672,10 +676,6 @@ fun ExpenseApp(
             if (tab == HomeNavTab.Journal && selectedTab != HomeNavTab.Journal) {
                 homeSelectedRecordId = null
             }
-            // Same rationale as above, for the Active Event card's tap-through to Budget.
-            if (tab == HomeNavTab.Budget && selectedTab != HomeNavTab.Budget) {
-                homeSelectedEventId = null
-            }
             selectedTab = tab
         }
     }
@@ -839,7 +839,79 @@ fun ExpenseApp(
                     onUnlocked = { unlocked = true },
                     modifier = Modifier,
                 )
-            ShellGate.Shell ->
+            ShellGate.Shell -> {
+                // The Plans tab (no id) and one plan's own screen are the same feature entry.
+                val plansScreen: @Composable (String?) -> Unit = { planId ->
+                    features.plans.PlansTab(
+                        plans = events,
+                        onTabSelected = onTabSelected,
+                        onAddClick = {
+                            shellStack.open(ShellRoute.QuickLog)
+                        },
+                        records = allRecords,
+                        homeCurrency =
+                            com.arduia.expense.domain
+                                .CurrencyCode(homeCurrencyCode),
+                        categoryNames = categoryNames,
+                        initialSelectedPlanId = planId,
+                        onOpenPlan = { shellStack.open(ShellRoute.Plan(it)) },
+                        onLeavePlan = planId?.let { { shellStack.close(ShellRoute.Plan(it)) } },
+                        onOpenFriend = { shellStack.openOrReturn(ShellRoute.Person(it)) },
+                        onAddTaggedExpense = { eventId ->
+                            quickLogLinkedEventId = eventId
+                            quickLogCurrencyCode = planCurrencyOf(eventId)
+                            shellStack.open(ShellRoute.QuickLog)
+                        },
+                        onRecordItem = { request, title, costRaw ->
+                            pendingItemRecord = request
+                            quickLogLinkedEventId = request.planId
+                            quickLogCurrencyCode = planCurrencyOf(request.planId)
+                            quickLogPrefill =
+                                planEntryState(
+                                    costRaw = costRaw,
+                                    title = title,
+                                    currencyCode = planCurrencyOf(request.planId),
+                                    homeCurrencyCode = homeCurrencyCode,
+                                    categoryId = defaultCategoryId,
+                                    recordedAtEpochMillis = System.currentTimeMillis(),
+                                )
+                            shellStack.open(ShellRoute.QuickLog)
+                        },
+                        pendingItemRecord = pendingItemRecord,
+                        onItemRecordLinked = { pendingItemRecord = null },
+                        onExpenseClick = { shellStack.openOrReturn(ShellRoute.Record(it)) },
+                        homeCurrencySymbol = homeSymbol,
+                        isLoading = eventsLoading,
+                        planBalances = eventBalances,
+                        onShareBalances = { eventId ->
+                            val title =
+                                events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
+                            val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
+                            val heading =
+                                context.getString(
+                                    com.arduia.expense.feature.debt.R.string.people_event_title,
+                                    title,
+                                )
+                            val send =
+                                Intent(Intent.ACTION_SEND)
+                                    .setType("text/plain")
+                                    .putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        eventShareText(heading, lines.map { it.first }),
+                                    )
+                            context.startActivity(
+                                Intent
+                                    .createChooser(send, null)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        },
+                    )
+                }
+                val friendPlanRows: @Composable (String) -> List<PersonPlanUi>? = { personKey ->
+                    features.plans.friendPlans(personKey)?.map {
+                        PersonPlanUi(it.planId, it.name, it.kind.glyph, it.caption, it.archived)
+                    }
+                }
                 ShellNavDisplay(backStack = shellStack) { route ->
                     when (route) {
                         ShellRoute.Tabs -> {
@@ -854,75 +926,7 @@ fun ExpenseApp(
                                 Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
                                     when (tab) {
                                         HomeNavTab.Budget ->
-                                            features.plans.PlansTab(
-                                                plans = events,
-                                                onTabSelected = onTabSelected,
-                                                onAddClick = {
-                                                    // The plan list's own + is not tied to a plan: return to the list.
-                                                    homeSelectedEventId = null
-                                                    shellStack.open(ShellRoute.QuickLog)
-                                                },
-                                                records = allRecords,
-                                                homeCurrency =
-                                                    com.arduia.expense.domain
-                                                        .CurrencyCode(homeCurrencyCode),
-                                                categoryNames = categoryNames,
-                                                initialSelectedPlanId = homeSelectedEventId,
-                                                onAddTaggedExpense = { eventId ->
-                                                    // REQ-PLN-1 E13: coming back lands on this plan's detail.
-                                                    homeSelectedEventId = eventId
-                                                    quickLogLinkedEventId = eventId
-                                                    quickLogCurrencyCode = planCurrencyOf(eventId)
-                                                    shellStack.open(ShellRoute.QuickLog)
-                                                },
-                                                onRecordItem = { request, title, costRaw ->
-                                                    pendingItemRecord = request
-                                                    homeSelectedEventId = request.planId
-                                                    quickLogLinkedEventId = request.planId
-                                                    quickLogCurrencyCode = planCurrencyOf(request.planId)
-                                                    quickLogPrefill =
-                                                        planEntryState(
-                                                            costRaw = costRaw,
-                                                            title = title,
-                                                            currencyCode = planCurrencyOf(request.planId),
-                                                            homeCurrencyCode = homeCurrencyCode,
-                                                            categoryId = defaultCategoryId,
-                                                            recordedAtEpochMillis = System.currentTimeMillis(),
-                                                        )
-                                                    shellStack.open(ShellRoute.QuickLog)
-                                                },
-                                                pendingItemRecord = pendingItemRecord,
-                                                onItemRecordLinked = { pendingItemRecord = null },
-                                                onExpenseClick = { recordId ->
-                                                    homeSelectedRecordId = recordId
-                                                    selectedTab = HomeNavTab.Journal
-                                                },
-                                                homeCurrencySymbol = homeSymbol,
-                                                isLoading = eventsLoading,
-                                                planBalances = eventBalances,
-                                                onShareBalances = { eventId ->
-                                                    val title =
-                                                        events.firstOrNull { it.id.value == eventId }?.name.orEmpty()
-                                                    val lines = eventBalanceLines.orEmpty()[eventId].orEmpty()
-                                                    val heading =
-                                                        context.getString(
-                                                            com.arduia.expense.feature.debt.R.string.people_event_title,
-                                                            title,
-                                                        )
-                                                    val send =
-                                                        Intent(Intent.ACTION_SEND)
-                                                            .setType("text/plain")
-                                                            .putExtra(
-                                                                Intent.EXTRA_TEXT,
-                                                                eventShareText(heading, lines.map { it.first }),
-                                                            )
-                                                    context.startActivity(
-                                                        Intent
-                                                            .createChooser(send, null)
-                                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                                                    )
-                                                },
-                                            )
+                                            plansScreen(null)
                                         HomeNavTab.Journal ->
                                             features.history.JournalTab(
                                                 state = journalTabState,
@@ -936,9 +940,18 @@ fun ExpenseApp(
                                                 debts = debts,
                                                 sharedCosts = sharedCosts,
                                                 homeCurrencySymbol = homeSymbol,
-                                                onOpenLinkedEvent = { eventId ->
-                                                    homeSelectedEventId = eventId
-                                                    selectedTab = HomeNavTab.Budget
+                                                onOpenLinkedEvent = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                                partOfSlot = { recordId ->
+                                                    allRecords.firstOrNull { it.id.value == recordId }?.let { record ->
+                                                        features.plans.PartOfPlan(
+                                                            record = record,
+                                                            onOpenPlan = {
+                                                                shellStack.openOrReturn(
+                                                                    ShellRoute.Plan(it),
+                                                                )
+                                                            },
+                                                        )
+                                                    }
                                                 },
                                                 onOpenSplit = { splitId ->
                                                     sharedCostInitialViewingId = splitId
@@ -1041,10 +1054,7 @@ fun ExpenseApp(
                                                         }
                                                     }
                                                 },
-                                                onActiveEventClick = { eventId ->
-                                                    homeSelectedEventId = eventId
-                                                    selectedTab = HomeNavTab.Budget
-                                                },
+                                                onActiveEventClick = { shellStack.open(ShellRoute.Plan(it)) },
                                             )
                                     }
                                 }
@@ -1168,7 +1178,9 @@ fun ExpenseApp(
                                 homeCurrencyCode = homeCurrencyCode,
                                 initialPersonKey = peopleInitialKey,
                                 startWithShare = peopleStartShare,
-                                eventNames = events.associate { it.id.value to it.name },
+                                eventNames = eventNames,
+                                plansOf = friendPlanRows,
+                                onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
                             )
                         ShellRoute.PinSetup ->
                             features.auth.PinSetupFlow(
@@ -1216,8 +1228,56 @@ fun ExpenseApp(
                             )
                         ShellRoute.OnDeviceAi ->
                             OnDeviceAiRoute(onBack = { shellStack.close(ShellRoute.OnDeviceAi) })
+                        is ShellRoute.Plan -> plansScreen(route.planId)
+                        is ShellRoute.Record -> {
+                            val record = allRecords.firstOrNull { it.id.value == route.recordId }
+                            val view = recordRouteView(record != null, recordsLoading)
+                            // Deleted while open (here or elsewhere): back to what was below.
+                            LaunchedEffect(view) {
+                                if (view == RecordRouteView.Gone) shellStack.close(route)
+                            }
+                            if (view == RecordRouteView.Loading) {
+                                features.history.RecordLoading(
+                                    onBack = { shellStack.close(route) },
+                                    modifier = Modifier,
+                                )
+                            }
+                            if (record != null) {
+                                features.history.RecordDetail(
+                                    record = record,
+                                    categories = categories,
+                                    events = events,
+                                    onBack = { shellStack.close(route) },
+                                    onEdit = { shellStack.open(ShellRoute.EditRecord(route.recordId)) },
+                                    homeCurrencySymbol = homeSymbol,
+                                    repeatControl = journalRepeatBridge,
+                                    partOfSlot =
+                                        (record.link as? RecordLink.ToPlan)?.let {
+                                            {
+                                                features.plans.PartOfPlan(
+                                                    record = record,
+                                                    onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                                )
+                                            }
+                                        },
+                                )
+                            }
+                        }
+                        is ShellRoute.Person ->
+                            features.people.PeopleOverlay(
+                                onDismiss = { shellStack.close(route) },
+                                onSplitBill = { shellStack.open(ShellRoute.SharedCosts) },
+                                onRecordLoan = { shellStack.open(ShellRoute.Debt) },
+                                homeCurrencySymbol = homeSymbol,
+                                homeCurrencyCode = homeCurrencyCode,
+                                initialPersonKey = route.personKey,
+                                eventNames = eventNames,
+                                plansOf = friendPlanRows,
+                                onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                            )
                     }
                 }
+            }
         }
 
         ProBottomSheetHost(

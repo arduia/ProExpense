@@ -29,6 +29,7 @@ import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
@@ -118,7 +119,15 @@ class SqlDelightImportExportRepository(
                     friendRepository?.let { repo ->
                         val friends = unwrap(repo.getAll())
                         put("friends.csv", FriendCsv.toCsv(friends))
-                        val photos = friends.filter { it.hasPhoto }.mapNotNull { f -> unwrap(repo.photo(f.id))?.let { f.id to it } }.toMap()
+                        val photos =
+                            friends
+                                .filter { it.hasPhoto }
+                                .mapNotNull { f ->
+                                    unwrap(repo.photo(f.id))?.let {
+                                        f.id to
+                                            it
+                                    }
+                                }.toMap()
                         if (photos.isNotEmpty()) put("friend_photos.csv", FriendCsv.photosToCsv(photos))
                     }
                 }
@@ -132,6 +141,7 @@ class SqlDelightImportExportRepository(
         val fund = mutableListOf<FundEntry>()
         val payments = mutableListOf<FundPayment>()
         val categories = mutableMapOf<String, Map<String, Long>>()
+        val rates = mutableListOf<PlanRate>()
         plans.forEach { p ->
             planItemRepository?.let { items += it.observe(p.id).first() }
             planGroupRepository?.let { g ->
@@ -141,6 +151,7 @@ class SqlDelightImportExportRepository(
             }
             val cats = unwrap(planRepository.getTripCategoryPlans(p.id))
             if (cats.isNotEmpty()) categories[p.id.value] = cats
+            rates += unwrap(planRepository.getRates(p.id))
         }
         return mapOf(
             "plans.csv" to PlanCsv.plansToCsv(plans),
@@ -149,6 +160,7 @@ class SqlDelightImportExportRepository(
             "plan_fund.csv" to PlanCsv.fundToCsv(fund),
             "plan_fund_payments.csv" to PlanCsv.fundPaymentsToCsv(payments),
             "plan_categories.csv" to PlanCsv.categoriesToCsv(categories),
+            "plan_rates.csv" to PlanCsv.ratesToCsv(rates),
         )
     }
 
@@ -174,7 +186,9 @@ class SqlDelightImportExportRepository(
             files["plan_people.csv"]?.let { csv ->
                 val parsed = PlanCsv.parsePeople(csv)
                 skipped += parsed.skipped
-                parsed.items.groupBy { it.planId }.forEach { (id, list) -> tally(repo.setPeople(id, list) is Result.Success) }
+                parsed.items.groupBy { it.planId }.forEach { (id, list) ->
+                    tally(repo.setPeople(id, list) is Result.Success)
+                }
             }
             files["plan_fund.csv"]?.let { csv ->
                 val parsed = PlanCsv.parseFund(csv)
@@ -193,6 +207,11 @@ class SqlDelightImportExportRepository(
             parsed.items.groupBy({ it.first }, { it.second to it.third }).forEach { (id, pairs) ->
                 tally(plans.setTripCategoryPlans(PlanId(id), pairs.toMap()) is Result.Success)
             }
+        }
+        files["plan_rates.csv"]?.let { csv ->
+            val parsed = PlanCsv.parseRates(csv)
+            skipped += parsed.skipped
+            parsed.items.forEach { tally(plans.setRate(it) is Result.Success) }
         }
         return skipped
     }
@@ -256,13 +275,24 @@ class SqlDelightImportExportRepository(
                                 if (existing == null) {
                                     repo.create(draft, photo)
                                 } else {
-                                    repo.update(existing.id, draft, if (photo != null) PhotoChange.Set(photo) else PhotoChange.Keep)
+                                    repo.update(
+                                        existing.id,
+                                        draft,
+                                        if (photo !=
+                                            null
+                                        ) {
+                                            PhotoChange.Set(photo)
+                                        } else {
+                                            PhotoChange.Keep
+                                        },
+                                    )
                                 }
                             tally(saved is Result.Success && saved.data is FriendSaveResult.Saved)
                         }
                     }
                     repo.linkAll()
                 }
+                planRepository?.repair()
                 ImportSummary(imported, skipped)
             }
         }

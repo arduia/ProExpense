@@ -33,6 +33,19 @@ class ShellBackStack(
         stack.add(route)
     }
 
+    /**
+     * For links that point both ways (plan ⇄ expense ⇄ friend): a screen already open is returned to,
+     * closing what is above it, so following links never grows the stack without end.
+     */
+    fun openOrReturn(route: ShellRoute) {
+        val at = stack.indexOf(route)
+        if (at < 0) {
+            stack.add(route)
+        } else {
+            while (stack.lastIndex > at) stack.removeAt(stack.lastIndex)
+        }
+    }
+
     fun close(route: ShellRoute) {
         if (route != ShellRoute.Tabs) stack.remove(route)
     }

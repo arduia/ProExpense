@@ -14,6 +14,7 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.shared.currentEpochMillis
@@ -131,6 +132,7 @@ class SqlDelightPlanRepository(
                     queries.deleteFundOfPlan(id.value)
                     queries.deleteFundPaymentsOfPlan(id.value)
                     queries.deleteTripCategoryPlansOfPlan(id.value)
+                    queries.deleteRatesOfPlan(id.value)
                     queries.deletePlan(id.value)
                 }
             }
@@ -138,7 +140,12 @@ class SqlDelightPlanRepository(
 
     override suspend fun getTripCategoryPlans(id: PlanId): Result<Map<String, Long>> =
         withContext(dispatcher) {
-            catchingResult { queries.selectTripCategoryPlans(id.value).executeAsList().associate { it.category_id to it.planned_cents } }
+            catchingResult {
+                queries.selectTripCategoryPlans(id.value).executeAsList().associate {
+                    it.category_id to
+                        it.planned_cents
+                }
+            }
         }
 
     override suspend fun setTripCategoryPlans(
@@ -153,6 +160,54 @@ class SqlDelightPlanRepository(
                 }
             }
         }
+
+    override fun observeTripCategoryPlans(id: PlanId): Flow<Map<String, Long>> =
+        queries.selectTripCategoryPlans(id.value).asFlow().mapToList(dispatcher).map { rows ->
+            rows.associate { it.category_id to it.planned_cents }
+        }
+
+    override fun observeRates(id: PlanId): Flow<List<PlanRate>> =
+        queries
+            .selectRatesOfPlan(id.value)
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toRate() } }
+
+    override fun observeAllRates(): Flow<List<PlanRate>> =
+        queries
+            .selectAllPlanRates()
+            .asFlow()
+            .mapToList(dispatcher)
+            .map { rows -> rows.map { it.toRate() } }
+
+    override suspend fun getRates(id: PlanId): Result<List<PlanRate>> =
+        withContext(
+            dispatcher,
+        ) { catchingResult { queries.selectRatesOfPlan(id.value).executeAsList().map { it.toRate() } } }
+
+    override suspend fun setRate(rate: PlanRate): Result<Unit> =
+        withContext(dispatcher) {
+            catchingResult {
+                queries.upsertPlanRate(rate.planId.value, rate.currency.code, rate.rateMicros)
+                Unit
+            }
+        }
+
+    override suspend fun repair(): Result<Unit> =
+        withContext(dispatcher) {
+            catchingResult {
+                queries.transaction {
+                    queries.deleteFundSettlements()
+                    queries.clearFundSettlements()
+                    queries.releaseDeadItemLinks()
+                }
+            }
+        }
+
+    private fun com.arduia.expense.storage.db.Plan_rate.toRate(): PlanRate {
+        val currency = CurrencyCode(currency_code)
+        return PlanRate(PlanId(plan_id), currency, rate_micros)
+    }
 }
 
 class SqlDelightPlanItemRepository(
@@ -197,14 +252,6 @@ class SqlDelightPlanItemRepository(
                 Unit
             }
         }
-
-    override suspend fun clearRecordLink(recordId: String): Result<Unit> =
-        withContext(dispatcher) {
-            catchingResult {
-                queries.clearItemLinkForRecord(recordId)
-                Unit
-            }
-        }
 }
 
 class SqlDelightPlanGroupRepository(
@@ -224,7 +271,13 @@ class SqlDelightPlanGroupRepository(
             catchingResult {
                 queries.transaction {
                     queries.deletePeopleOfPlan(planId.value)
-                    people.forEach { queries.insertPlanPerson(planId.value, it.personKey, if (it.holdsFund) 1L else 0L) }
+                    people.forEach {
+                        queries.insertPlanPerson(
+                            planId.value,
+                            it.personKey,
+                            if (it.holdsFund) 1L else 0L,
+                        )
+                    }
                 }
             }
         }

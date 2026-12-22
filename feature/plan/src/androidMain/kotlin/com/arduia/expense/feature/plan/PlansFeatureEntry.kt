@@ -3,6 +3,7 @@ package com.arduia.expense.feature.plan
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -10,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.FriendRepository
+import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
@@ -17,32 +19,23 @@ import com.arduia.expense.domain.ItemPriority
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.PlanKind
-import com.arduia.expense.feature.plan.ui.events.EventItemUi
-import com.arduia.expense.feature.plan.ui.events.EventItemsUi
+import com.arduia.expense.feature.plan.ui.PlanPageState
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.links.PartOfCard
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
-import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
-import com.arduia.expense.feature.plan.ui.preview.EventLinkedExpenseUi
-import com.arduia.expense.feature.plan.ui.preview.PlanRecapUi
-import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
-import com.arduia.expense.feature.plan.ui.trips.PlannedRowUi
-import com.arduia.expense.feature.plan.ui.trips.TripDayUi
-import com.arduia.expense.feature.plan.ui.trips.TripUi
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
-import com.arduia.expense.ui.design.EventBudgetSummaryState
-import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
-import com.arduia.expense.ui.design.expenseCategoryLabel
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -81,7 +74,22 @@ interface PlansFeatureEntry {
         onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit = { _, _, _ -> },
         pendingItemRecord: PlanItemRecordRequest? = null,
         onItemRecordLinked: () -> Unit = {},
+        onOpenFriend: (personKey: String) -> Unit = {},
+        onOpenPlan: ((planId: String) -> Unit)? = null,
+        onLeavePlan: (() -> Unit)? = null,
     )
+
+    /** The "Part of" card of an expense that belongs to a plan (REQ-PLN-5 R14). */
+    @Composable
+    fun PartOfPlan(
+        record: FinanceRecord,
+        onOpenPlan: (planId: String) -> Unit,
+        modifier: Modifier = Modifier,
+    )
+
+    /** The plans the friend is in (REQ-PLN-5 R18, R19); null while they load. */
+    @Composable
+    fun friendPlans(personKey: String): List<FriendPlanSummary>?
 
     /** Ids of the expenses recorded for a Must-have / Nice-to-have item (REQ-PLN-1 E5). */
     @Composable
@@ -89,6 +97,51 @@ interface PlansFeatureEntry {
 }
 
 internal class PlansFeatureEntryImpl : PlansFeatureEntry {
+    @Composable
+    override fun PartOfPlan(
+        record: FinanceRecord,
+        onOpenPlan: (planId: String) -> Unit,
+        modifier: Modifier,
+    ) {
+        val planId = (record.link as? RecordLink.ToPlan)?.planId ?: return
+        val observeDetail: ObservePlanDetail = koinInject()
+        val groupUseCases: GroupUseCases = koinInject()
+        val scope = rememberCoroutineScope()
+        val resources = androidx.compose.ui.platform.LocalContext.current.resources
+        val state =
+            key(planId) {
+                remember { observeDetail(planId) }.collectAsState(initial = PlanDetailState.Loading).value
+            }
+        val detail = (state as? PlanDetailState.Loaded)?.detail ?: return
+        val card = partOf(detail, record.id.value, resources) ?: return
+        PartOfCard(
+            state = card,
+            onOpen = onOpenPlan,
+            onSetPaidFromFund = { paid ->
+                scope.launch {
+                    if (paid) {
+                        groupUseCases.markPaidFromFund(planId, record.id.value)
+                    } else {
+                        groupUseCases.unmarkPaidFromFund(planId, record.id.value)
+                    }
+                }
+            },
+            modifier = modifier,
+        )
+    }
+
+    @Composable
+    override fun friendPlans(personKey: String): List<FriendPlanSummary>? {
+        val planRepo: PlanRepository = koinInject()
+        val groupObserver: GroupObserver = koinInject()
+        val resources = androidx.compose.ui.platform.LocalContext.current.resources
+        val plans = remember { planRepo.observeAll() }.collectAsState(initial = null).value ?: return null
+        val groupIds = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
+        val snapshots =
+            key(groupIds) { remember { groupObserver.observe(groupIds) }.collectAsState(initial = null).value }
+        return snapshots?.let { friendPlans(personKey, plans, it, resources) }
+    }
+
     @Composable
     override fun itemLinkedRecordIds(): Set<String> {
         val itemUseCases: PlanItemUseCases = koinInject()
@@ -115,24 +168,29 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit,
         pendingItemRecord: PlanItemRecordRequest?,
         onItemRecordLinked: () -> Unit,
+        onOpenFriend: (personKey: String) -> Unit,
+        onOpenPlan: ((planId: String) -> Unit)?,
+        onLeavePlan: (() -> Unit)?,
     ) {
         val scope = rememberCoroutineScope()
         val useCases: PlanUseCases = koinInject()
         val itemUseCases: PlanItemUseCases = koinInject()
         val allItems by remember { itemUseCases.observeAll() }.collectAsState(initial = emptyList())
-        val itemLabels = rememberItemLabels()
         val tripUseCases: TripBudgetUseCases = koinInject()
-        val tripLabels = rememberTripLabels()
+        val planRepo: PlanRepository = koinInject()
+        val observeDetail: ObservePlanDetail = koinInject()
+        val resources = androidx.compose.ui.platform.LocalContext.current.resources
+        val rates by remember { planRepo.observeAllRates() }.collectAsState(initial = emptyList())
         val groupObserver: GroupObserver = koinInject()
         val groupUseCases: GroupUseCases = koinInject()
         val friendRepo: FriendRepository = koinInject()
-        val groupLabels = rememberGroupLabels()
+        val youLabel = stringResource(R.string.group_you)
         val groupIds = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
         val snapshots by remember(groupIds) { groupObserver.observe(groupIds) }.collectAsState(initial = emptyMap())
         val friends by remember { friendRepo.observeAll() }.collectAsState(initial = emptyList())
         val friendNames = remember(friends) { friends.associate { it.key to it.name } }
 
-        fun nameFor(key: String) = if (key == ME_KEY) groupLabels.you else friendNames[key] ?: key
+        fun nameFor(key: String) = if (key == ME_KEY) youLabel else friendNames[key] ?: key
         var fundToast by remember { mutableStateOf<Pair<String, String>?>(null) }
         androidx.compose.runtime.LaunchedEffect(pendingItemRecord, records, allItems, snapshots) {
             val pending = pendingItemRecord ?: return@LaunchedEffect
@@ -149,27 +207,24 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             }
             val plan = plans.firstOrNull { it.id.value == pending.planId }
             val snap = plan?.let { snapshots[it.id] } ?: return@LaunchedEffect
-            val linkedBefore = records.filter { r -> (r.link as? RecordLink.ToPlan)?.planId == plan.id && r.id != fresh.id }
+            val linkedBefore =
+                records.filter { r ->
+                    (r.link as? RecordLink.ToPlan)?.planId == plan.id &&
+                        r.id != fresh.id
+                }
             // S8 — paid from the fund only while the fund still had money before this expense.
-            if (groupMoney(plan, snap, linkedBefore).fundLeftCents > 0) {
+            val planRates = rates.filter { it.planId == plan.id }.byCurrency()
+            if (groupMoney(plan, snap, linkedBefore, planRates).fundLeftCents > 0) {
                 if (groupUseCases.markPaidFromFund(plan.id, fresh.id.value) is GroupResult.Done) {
                     fundToast = plan.id.value to fresh.id.value
                 }
             }
             onItemRecordLinked()
         }
-        val planRepo: com.arduia.expense.data.PlanRepository = koinInject()
-        var tripPlans by remember { mutableStateOf(emptyMap<String, Map<String, Long>>()) }
-        androidx.compose.runtime.LaunchedEffect(plans) {
-            tripPlans =
-                plans.filter { it.type == PlanType.TRIP }.associate { p ->
-                    p.id.value to ((planRepo.getTripCategoryPlans(p.id) as? com.arduia.expense.data.Result.Success)?.data.orEmpty())
-                }
-        }
         val labels = rememberPlanLabels()
         val noLimit = stringResource(R.string.plan_no_limit)
 
-        val summaries = remember(plans, records) { summarize(plans, records) }
+        val summaries = remember(plans, records, rates) { summarize(plans, records, rates) }
         val linkedByPlan =
             remember(records) {
                 records
@@ -199,7 +254,20 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     PlanCardExtras(tripDays = o.dayCount, paceOver = o.overPaceCents?.let { it > 0 })
                 }
                 PlanType.GROUP ->
-                    PlanCardExtras(fundLeftCents = snapshots[plan.id]?.let { groupMoney(plan, it, own).fundLeftCents })
+                    PlanCardExtras(
+                        fundLeftCents =
+                            snapshots[plan.id]?.let {
+                                groupMoney(
+                                    plan,
+                                    it,
+                                    own,
+                                    rates
+                                        .filter { r ->
+                                            r.planId == plan.id
+                                        }.byCurrency(),
+                                ).fundLeftCents
+                            },
+                    )
                 PlanType.EVENT -> PlanCardExtras()
             }
         }
@@ -213,86 +281,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             )
         val cards = visible.map(::cardOf)
         val archivedCards = archivedPlans(summaries).map(::cardOf)
-        val details =
-            summaries.associate { s ->
-                s.plan.id.value to
-                    s
-                        .toDetailState(
-                            linked = linkedByPlan[s.plan.id.value].orEmpty(),
-                            categoryNames = categoryNames,
-                            currencySymbol = CurrencyCatalog.symbolFor(s.plan.currency.code),
-                            labels = labels,
-                            noLimit = noLimit,
-                        ).copy(
-                            balances = planBalances[s.plan.id.value].orEmpty(),
-                            trip =
-                                if (s.plan.type == PlanType.TRIP) {
-                                    val own = linkedByPlan[s.plan.id.value].orEmpty()
-                                    buildTripUi(
-                                        s.plan,
-                                        own,
-                                        CurrencyCatalog.symbolFor(s.plan.currency.code),
-                                        tripLabels,
-                                        tripPlans[s.plan.id.value].orEmpty(),
-                                        categoryNames,
-                                    )
-                                } else {
-                                    null
-                                },
-                            hideSummary = s.plan.type == PlanType.TRIP && s.plan.limitCents == null,
-                            group =
-                                if (s.plan.type != PlanType.GROUP) {
-                                    null
-                                } else {
-                                    snapshots[s.plan.id]?.let {
-                                        buildGroupUi(
-                                            s.plan,
-                                            it,
-                                            linkedByPlan[s.plan.id.value].orEmpty(),
-                                            friendNames,
-                                            CurrencyCatalog.symbolFor(s.plan.currency.code),
-                                            groupLabels,
-                                        )
-                                    }
-                                        ?: loadingGroupUi
-                                },
-                            items =
-                                if (s.plan.type == PlanType.EVENT) {
-                                    val own = allItems.filter { it.planId == s.plan.id }
-                                    buildItemsUi(own, s.plan.limitCents, CurrencyCatalog.symbolFor(s.plan.currency.code), itemLabels)
-                                } else {
-                                    null
-                                },
-                        )
-            }
-        val groupDetails =
-            details.mapValues { (id, d) ->
-                val snap = snapshots[PlanId(id)]
-                val plan = plans.firstOrNull { it.id.value == id }
-                if (d.group == null || snap == null || plan == null) {
-                    d
-                } else {
-                    val dates = plan.dateRangeLabel()
-                    val parts =
-                        listOf(dates, groupLabels.friends(snap.people.size - 1), groupLabels.expenses(d.linkedCount))
-                    val paid = d.group.paidFromFundIds
-                    d.copy(
-                        subtitle = parts.filter { it.isNotBlank() }.joinToString(" · "),
-                        linkedExpenses =
-                            d.linkedExpenses.map { e -> if (e.id in paid) e.copy(note = groupLabels.paidFromFund()) else e },
-                    )
-                }
-            }
-        val planDetails =
-            groupDetails.mapValues { (_, d) ->
-                val pace = d.trip?.takeIf { it.hasBudget && it.paceLine != null }
-                if (pace == null || d.statusEyebrow == null) {
-                    d
-                } else {
-                    val paceWord = if (pace.paceOver) labels.card.overPace else labels.card.onPace
-                    d.copy(statusEyebrow = "${d.statusEyebrow} · $paceWord")
-                }
-            }
         val groupActions =
             GroupActions(
                 onCreate = { request, onCreated ->
@@ -313,10 +301,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                 keys,
                                 fund,
                                 limitCents = cents(request.budgetRaw),
-                                startDate = request.startEpochMillis.toIsoDate(),
-                                endDate = request.endEpochMillis.toIsoDate(),
+                                startDate = request.startEpochMillis?.toIsoDate(),
+                                endDate = request.endEpochMillis?.toIsoDate(),
                             )
-                        if (result is GroupResult.Done) onCreated(result.planId.value)
+                        onCreated((result as? GroupResult.Done)?.planId?.value)
                     }
                 },
                 onAddFund = { planId, key, raw ->
@@ -340,17 +328,20 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     if (snap != null) {
                         scope.launch {
                             var people = snap.people
-                            snap.people.filter { p -> p.personKey != ME_KEY && chosen.none { it.key == p.personKey } }.forEach { p ->
-                                if (groupUseCases.removeFriend(
-                                        PlanId(planId),
-                                        people,
-                                        p.personKey,
-                                        snap.isInUse(p.personKey),
-                                    ) is GroupResult.Done
-                                ) {
-                                    people = people.filter { it.personKey != p.personKey }
+                            snap.people
+                                .filter { p ->
+                                    p.personKey != ME_KEY && chosen.none { it.key == p.personKey }
+                                }.forEach { p ->
+                                    if (groupUseCases.removeFriend(
+                                            PlanId(planId),
+                                            people,
+                                            p.personKey,
+                                            snap.isInUse(p.personKey),
+                                        ) is GroupResult.Done
+                                    ) {
+                                        people = people.filter { it.personKey != p.personKey }
+                                    }
                                 }
-                            }
                             chosen.filter { c -> people.none { it.personKey == c.key } }.forEach { c ->
                                 if (groupUseCases.addFriend(PlanId(planId), people, c.key) is GroupResult.Done) {
                                     people = people +
@@ -368,23 +359,59 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 p.id.value to
                     p.toEditForm().copy(
                         friends = people.map { GroupFriendOption(it.personKey, nameFor(it.personKey)) },
-                        lockedFriendKeys = people.map { it.personKey }.filter { snapshots[p.id]?.isInUse(it) == true }.toSet(),
+                        lockedFriendKeys =
+                            people
+                                .map { it.personKey }
+                                .filter {
+                                    snapshots[p.id]?.isInUse(
+                                        it,
+                                    ) == true
+                                }.toSet(),
                         currencyLocked = linkedByPlan[p.id.value].orEmpty().isNotEmpty(),
                     )
             }
         val recentCurrencies =
             remember(plans, homeCurrency) {
-                (listOf(homeCurrency.code) + plans.sortedByDescending { it.createdAtEpochMillis }.map { it.currency.code })
-                    .distinct()
+                (
+                    listOf(homeCurrency.code) +
+                        plans.sortedByDescending { it.createdAtEpochMillis }.map { it.currency.code }
+                ).distinct()
                     .take(RECENT_CURRENCIES)
             }
         val friendOptions = remember(friends) { friends.map { FriendOption(it.key, it.name) } }
-        val recentFriendKeys = remember(snapshots) { snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() - ME_KEY }
+        val recentFriendKeys =
+            remember(snapshots) {
+                snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() -
+                    ME_KEY
+            }
+
+        fun detailFor(state: PlanDetailState): PlanDetail? = (state as? PlanDetailState.Loaded)?.detail
+
+        @Composable
+        fun detailState(planId: String): PlanDetailState =
+            key(planId) {
+                remember { observeDetail(PlanId(planId)) }.collectAsState(initial = PlanDetailState.Loading).value
+            }
+
+        val builder = PlanPageBuilder(resources, categoryNames, friendNames)
         EventsFlow(
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,
             events = cards,
-            eventDetails = planDetails,
+            planPage = { planId ->
+                val state = detailState(planId)
+                PlanPageState(
+                    page = detailFor(state)?.let { builder.page(it).copy(balances = planBalances[planId].orEmpty()) },
+                    missing = state is PlanDetailState.Missing,
+                )
+            },
+            fundHistory = { planId -> detailFor(detailState(planId))?.let(builder::fundHistoryOf) },
+            onReopenEvent = { id -> scope.launch { useCases.reopen(PlanId(id)) } },
+            onRemoveFund = { planId, entryId -> scope.launch { groupUseCases.removeFund(PlanId(planId), entryId) } },
+            onSaveRate = { planId, currency, micros ->
+                scope.launch { planRepo.setRate(PlanRate(PlanId(planId), CurrencyCode(currency), micros)) }
+            },
+            onOpenFriend = onOpenFriend,
             groupActions = groupActions,
             archivedEvents = archivedCards,
             onUnarchiveEvent = { id -> scope.launch { useCases.unarchive(PlanId(id)) } },
@@ -412,10 +439,10 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             name,
                             CurrencyCode(currencyCode),
                             cents,
-                            startMillis.toIsoDate(),
-                            endMillis.toIsoDate(),
+                            startMillis?.toIsoDate(),
+                            endMillis?.toIsoDate(),
                         )
-                    if (result is PlanSaveResult.Saved) onCreated(result.id.value)
+                    onCreated((result as? PlanSaveResult.Saved)?.id?.value)
                 }
             },
             onCreateItems = { planId, drafts ->
@@ -435,21 +462,23 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onRecordItem = { planId, itemId, title, costRaw ->
                 onRecordItem(PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()), title, costRaw)
             },
-            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode ->
+            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode, onSaved ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
                             .parseOrNull(budgetRaw)
                             ?.valueInCents
-                    useCases.edit(
-                        PlanId(id),
-                        name,
-                        cents,
-                        startMillis.toIsoDate(),
-                        endMillis.toIsoDate(),
-                        CurrencyCode(currencyCode),
-                        hasLinkedExpenses = linkedByPlan[id].orEmpty().isNotEmpty(),
-                    )
+                    val result =
+                        useCases.edit(
+                            PlanId(id),
+                            name,
+                            cents,
+                            startMillis?.toIsoDate(),
+                            endMillis?.toIsoDate(),
+                            CurrencyCode(currencyCode),
+                            hasLinkedExpenses = linkedByPlan[id].orEmpty().isNotEmpty(),
+                        )
+                    onSaved(result is PlanSaveResult.Saved)
                 }
             },
             onCloseEvent = { id -> scope.launch { useCases.close(PlanId(id)) } },
@@ -470,7 +499,6 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                         ?.let { id to it }
                                 }.toMap()
                         tripUseCases.setBudget(plan.id, cents, plan.tripCurrency ?: plan.currency, planned)
-                        tripPlans = tripPlans + (plan.id.value to planned)
                     }
                 }
             },
@@ -500,6 +528,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onArchiveEvent = { id -> scope.launch { useCases.archive(PlanId(id)) } },
             onDeleteEvent = { id -> scope.launch { useCases.delete(PlanId(id)) } },
             initialSelectedEventId = initialSelectedPlanId,
+            onOpenPlan = onOpenPlan,
+            onLeavePlan = onLeavePlan,
             onAddTaggedExpense = { planId ->
                 if (plans.firstOrNull { it.id.value == planId }?.type == PlanType.GROUP) {
                     onRecordItem(PlanItemRecordRequest(planId, null, records.map { it.id.value }.toSet()), "", "")
@@ -632,209 +662,6 @@ private fun rememberPlanCardLabels(): PlanCardLabels {
     )
 }
 
-internal data class ItemLabels(
-    val mustOver: String,
-    val niceOver: String,
-    val planned: String,
-    val plannedOf: String,
-    val recorded: String,
-    val allBought: String,
-)
-
-@Composable
-private fun rememberItemLabels(): ItemLabels =
-    ItemLabels(
-        mustOver = stringResource(R.string.plan_items_must_over, "%s"),
-        niceOver = stringResource(R.string.plan_items_nice_over, "%s"),
-        planned = stringResource(R.string.plan_items_planned, "%s"),
-        plannedOf = stringResource(R.string.plan_items_planned_of, "%1\$s", "%2\$s"),
-        recorded = stringResource(R.string.plan_item_recorded, "%s"),
-        allBought = stringResource(R.string.plan_items_all_bought),
-    )
-
-internal fun buildItemsUi(
-    items: List<PlanItem>,
-    limitCents: Long?,
-    symbol: String,
-    labels: ItemLabels,
-): EventItemsUi {
-    val overview = summarizeItems(items, limitCents)
-
-    fun money(cents: Long): String = AmountInput.formatMoney(cents, symbol)
-
-    fun rows(priority: ItemPriority): List<EventItemUi> {
-        val group = items.filter { it.priority == priority }.sortedBy { it.position }
-        return group.map { item ->
-            EventItemUi(
-                id = item.id,
-                title = item.title,
-                costLabel = item.expectedCents?.let(::money),
-                bought = item.bought,
-                recordedLabel =
-                    item.linkedRecordId?.let {
-                        labels.recorded
-                            .replace(
-                                "%s",
-                                item.expectedCents?.let(::money).orEmpty(),
-                            ).trim()
-                    },
-                mustHave = priority == ItemPriority.MUST_HAVE,
-                costRaw = item.expectedCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
-                hasRecordedExpense = item.linkedRecordId != null,
-            )
-        }
-    }
-    val note =
-        when {
-            overview.mustHaveOverLimitCents > 0 -> labels.mustOver.replace("%s", money(overview.mustHaveOverLimitCents))
-            overview.niceToHaveOverLimitCents > 0 ->
-                labels.niceOver.replace("%s", money(overview.niceToHaveOverLimitCents))
-            else -> null
-        }
-    return EventItemsUi(
-        mustHave = rows(ItemPriority.MUST_HAVE),
-        niceToHave = rows(ItemPriority.NICE_TO_HAVE),
-        mustPlannedLabel =
-            overview.mustHavePlannedCents.takeIf { it > 0 }?.let { cents ->
-                limitCents?.let { labels.plannedOf.replace("%1\$s", money(cents)).replace("%2\$s", money(it)) }
-                    ?: labels.planned.replace("%s", money(cents))
-            },
-        nicePlannedLabel =
-            overview.niceToHavePlannedCents
-                .takeIf { it > 0 }
-                ?.let { labels.planned.replace("%s", money(it)) },
-        plannedNote = note,
-        allBoughtLabel = labels.allBought.takeIf { overview.allMustHavesBought },
-    )
-}
-
-internal data class TripLabels(
-    val daysSpent: (Int, String) -> String,
-    val spent: (String) -> String,
-    val startsIn: (Int) -> String,
-    val average: (String) -> String,
-    val dailyBudget: (String) -> String,
-    val canSpend: (String, Int) -> String,
-    val onPace: String,
-    val overPace: (String) -> String,
-    val daysOver: (Int, String) -> String,
-    val before: (String) -> String,
-    val after: (String) -> String,
-    val preview: (String, Int) -> String,
-)
-
-@Composable
-private fun rememberTripLabels(): TripLabels {
-    val res = androidx.compose.ui.platform.LocalContext.current.resources
-    return remember(res) {
-        TripLabels(
-            daysSpent = { d, m -> res.getString(R.string.trip_headline_days_spent, d, m) },
-            spent = { m -> res.getString(R.string.trip_headline_spent, m) },
-            startsIn = { d -> res.getString(R.string.trip_headline_starts_in, d) },
-            average = { m -> res.getString(R.string.trip_avg_per_day, m) },
-            dailyBudget = { m -> res.getString(R.string.trip_daily_budget, m) },
-            canSpend = { m, d -> res.getString(R.string.trip_can_spend, m, d) },
-            onPace = res.getString(R.string.trip_on_pace),
-            overPace = { m -> res.getString(R.string.trip_over_pace, m) },
-            daysOver = { d, m -> res.getString(R.string.trip_days_over, d, m) },
-            before = { m -> res.getString(R.string.trip_before, m) },
-            after = { m -> res.getString(R.string.trip_after, m) },
-            preview = { m, d -> res.getString(R.string.trip_budget_preview, m, d) },
-        )
-    }
-}
-
-private fun localDateOf(epochMillis: Long): LocalDate = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(localZone()).date
-
-private fun LocalDate.millis(): Long = atStartOfDayIn(localZone()).toEpochMilliseconds()
-
-internal fun buildTripUi(
-    plan: Plan,
-    linked: List<FinanceRecord>,
-    symbol: String,
-    labels: TripLabels,
-    categoryPlans: Map<String, Long> = emptyMap(),
-    categoryNames: Map<String, String> = emptyMap(),
-    today: LocalDate = localDateOf(System.currentTimeMillis()),
-): TripUi {
-    fun money(cents: Long): String = AmountInput.formatMoney(cents, symbol)
-    val start = plan.startDate?.let(LocalDate::parse)
-    val end = plan.endDate?.let(LocalDate::parse)
-    val expenses = linked.map { TripExpense(localDateOf(it.recordedAtEpochMillis), it.money.amount.valueInCents) }
-    val o = computeTripOverview(expenses, start, end, plan.limitCents, today)
-    val maxDay = o.days.maxOfOrNull { it.totalCents }?.coerceAtLeast(1L) ?: 1L
-    val headline =
-        when {
-            o.startsInDays != null -> labels.startsIn(o.startsInDays)
-            o.dayCount != null -> labels.daysSpent(o.daysElapsed ?: 0, money(o.spentCents))
-            else -> labels.spent(money(o.spentCents))
-        }
-    return TripUi(
-        headline = headline,
-        averageLine = o.averagePerDayCents?.let { labels.average(money(it)) },
-        dailyBudgetLine = o.dailyBudgetCents?.let { labels.dailyBudget(money(it)) },
-        canSpendLine =
-            o.canSpendPerDayCents?.let { labels.canSpend(money(it), o.daysRemainingIncludingToday ?: 0) },
-        paceLine =
-            o.overPaceCents?.let { if (it > 0) labels.overPace(money(it)) else labels.onPace },
-        paceOver = (o.overPaceCents ?: 0L) > 0,
-        daysOverLine =
-            o.daysOverBudget.takeIf { it > 0 && o.dailyBudgetCents != null }?.let {
-                labels.daysOver(it, money(o.dailyBudgetCents ?: 0L))
-            },
-        days =
-            o.days.filter { it.count > 0 }.map {
-                TripDayUi(
-                    dateLabel = PlatformDateFormatter.shortDateLabel(it.date.millis()),
-                    totalLabel = money(it.totalCents),
-                    count = it.count,
-                    fraction = it.totalCents.toFloat() / maxDay,
-                    over = it.overBudget,
-                    today = it.date == today,
-                )
-            },
-        beforeLine = o.beforeCents.takeIf { it > 0 }?.let { labels.before(money(it)) },
-        afterLine = o.afterCents.takeIf { it > 0 }?.let { labels.after(money(it)) },
-        hasBudget = plan.limitCents != null,
-        budgetRaw = plan.limitCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
-        budgetPreview =
-            plan.limitCents?.let { limit -> o.dayCount?.let { labels.preview(money(limit / it), it) } },
-        planned = plannedRows(linked, categoryPlans, categoryNames, ::money),
-        notPlannedLabel = notPlannedLabel(linked, categoryPlans, ::money),
-        currencyCode = plan.currency.code,
-        categoryFields =
-            categoryNames.entries.sortedBy { it.value }.map { (id, name) ->
-                CategoryPlanFieldUi(id, name, categoryPlans[id]?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty())
-            },
-    )
-}
-
-private fun spentByCategory(linked: List<FinanceRecord>): Map<String, Long> =
-    linked.groupBy { it.categoryId.value }.mapValues { (_, rs) -> rs.sumOf { it.money.amount.valueInCents } }
-
-private fun plannedRows(
-    linked: List<FinanceRecord>,
-    plans: Map<String, Long>,
-    names: Map<String, String>,
-    money: (Long) -> String,
-): List<PlannedRowUi> =
-    plannedVsSpent(plans, spentByCategory(linked)).first.map {
-        PlannedRowUi(
-            label = names[it.categoryId] ?: expenseCategoryLabel(it.categoryId),
-            plannedLabel = money(it.plannedCents),
-            spentLabel = money(it.spentCents),
-            over = it.overCents > 0,
-            fraction = if (it.plannedCents > 0) it.spentCents.toFloat() / it.plannedCents else 0f,
-        )
-    }
-
-private fun notPlannedLabel(
-    linked: List<FinanceRecord>,
-    plans: Map<String, Long>,
-    money: (Long) -> String,
-): String? = if (plans.isEmpty()) null else plannedVsSpent(plans, spentByCategory(linked)).second.takeIf { it > 0 }?.let(money)
-
-private const val CENTS_PER_UNIT = 100
 private const val FULL_PERCENT = 100
 private const val RECENT_CURRENCIES = 5
 
@@ -865,8 +692,9 @@ private fun Plan.toEditForm(): EventCreateFormState {
     val s = startDate?.toEpochMillis() ?: System.currentTimeMillis()
     val e = endDate?.toEpochMillis() ?: s
     return EventCreateFormState(
+        hasDates = startDate != null,
         name = name,
-        budgetRaw = limitCents?.let { (it / CENTS_PER_UNIT).toString() }.orEmpty(),
+        budgetRaw = limitCents?.let(::centsToRaw).orEmpty(),
         startLabel = PlatformDateFormatter.shortDateLabel(s),
         endLabel = PlatformDateFormatter.shortDateLabel(e),
         startEpochMillis = s,
@@ -924,89 +752,5 @@ private fun PlanSummary.toCardState(
                 }
             },
         isClosed = closed,
-    )
-}
-
-private fun PlanSummary.toDetailState(
-    linked: List<FinanceRecord>,
-    categoryNames: Map<String, String>,
-    currencySymbol: String,
-    labels: PlanLabels,
-    noLimit: String,
-): EventDetailUiState {
-    val closed = plan.status == PlanStatus.CLOSED
-    val p = progress
-    val expenses =
-        linked.sortedByDescending { it.recordedAtEpochMillis }.map { r ->
-            val label = categoryNames[r.categoryId.value] ?: expenseCategoryLabel(r.categoryId.value)
-            EventLinkedExpenseUi(
-                id = r.id.value,
-                title =
-                    r.note
-                        ?.trim()
-                        .orEmpty()
-                        .ifEmpty { label },
-                categoryId = r.categoryId.value,
-                categoryLabel = label,
-                amountLabel =
-                    AmountInput.formatMoney(r.money.amount.valueInCents, CurrencyCatalog.symbolFor(r.money.currency.code)),
-            )
-        }
-    return EventDetailUiState(
-        id = plan.id.value,
-        title = plan.name,
-        subtitle = plan.dateRangeLabel(),
-        statusEyebrow = labels.statusActive.takeIf { !closed }?.let { "$it · ${labels.card.eyebrowType(plan.type)}" },
-        statusInlineChip = labels.statusClosed.takeIf { closed },
-        summary =
-            EventBudgetSummaryState(
-                eyebrow = labels.summaryEyebrow(closed, p?.exceeded == true),
-                remainingLabel = AmountInput.formatMoneySigned(p?.leftCents ?: 0L, currencySymbol),
-                spentLabel = AmountInput.formatMoney(spentCents, currencySymbol),
-                budgetLabel = p?.let { AmountInput.formatMoney(it.limitCents, currencySymbol) } ?: noLimit,
-                spentCaption = labels.spent,
-                budgetCaption = labels.limit,
-                progress = (p?.ratio ?: 0.0).toFloat().coerceIn(0f, 1f),
-                tone =
-                    when (p?.tone) {
-                        PlanTone.WARNING -> EventBudgetTone.OverBudget
-                        PlanTone.DANGER -> EventBudgetTone.SignificantlyOver
-                        else -> EventBudgetTone.OnTrack
-                    },
-                isFinal = closed,
-                percentLabel = "${p?.percent ?: 0}%",
-                ringCaption = if (closed) labels.final else labels.spent,
-            ),
-        linkedCount = expenses.size,
-        linkedExpenses = expenses,
-        showAddExpense = !closed,
-        readOnly = closed,
-        isClosed = closed,
-        withoutRateCount = withoutRate,
-        recap = if (closed) recapUi(linked, currencySymbol) else null,
-    )
-}
-
-private fun PlanSummary.recapUi(
-    linked: List<FinanceRecord>,
-    currencySymbol: String,
-): PlanRecapUi {
-    val days =
-        if (plan.startDate != null && plan.endDate != null) {
-            tripDayCount(LocalDate.parse(plan.startDate!!), LocalDate.parse(plan.endDate!!))
-        } else {
-            null
-        }
-    val recap =
-        computePlanRecap(
-            linked.map { RecapExpense(it.note?.trim().orEmpty(), it.money.amount.valueInCents) },
-            spentCents,
-            days,
-        )
-    return PlanRecapUi(
-        count = recap.count,
-        biggestTitle = recap.biggest?.title?.ifEmpty { null },
-        biggestLabel = recap.biggest?.let { AmountInput.formatMoney(it.cents, currencySymbol) },
-        averageLabel = recap.averagePerDayCents?.let { AmountInput.formatMoney(it, currencySymbol) },
     )
 }

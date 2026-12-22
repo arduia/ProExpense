@@ -46,6 +46,8 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProPicturePicker
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
@@ -69,6 +71,8 @@ data class FriendFormUi(
     val errors: Map<FriendField, String> = emptyMap(),
     val deleteBlockedText: String? = null,
     val canDelete: Boolean = false,
+    // In a plan: a card says why the info stays, in place of Delete (REQ-PLN-5 R19).
+    val deleteBlockedTitle: String? = null,
 ) {
     val initial: String get() =
         name
@@ -124,11 +128,6 @@ private fun FriendTextField(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(shape)
-                    .border(BorderStroke(1.dp, if (error != null) colors.danger else colors.line), shape)
-                    .background(colors.surface)
-                    .padding(horizontal = dimens.space14, vertical = dimens.space12)
-                    .heightIn(min = if (singleLine) 24.dp else 72.dp)
                     .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                     .testTag(tag),
             textStyle = typography.bodyMedium.copy(color = colors.onSurface),
@@ -136,11 +135,30 @@ private fun FriendTextField(
             singleLine = singleLine,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             decorationBox = { inner ->
-                if (value.isEmpty()) Text(placeholder, style = typography.body, color = colors.muted)
-                inner()
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, if (error != null) colors.danger else colors.line), shape)
+                        .background(colors.surface)
+                        .padding(horizontal = dimens.space14, vertical = dimens.space12)
+                        .heightIn(min = if (singleLine) 24.dp else 72.dp),
+                ) {
+                    if (value.isEmpty()) Text(placeholder, style = typography.body, color = colors.muted)
+                    inner()
+                }
             },
         )
-        if (error != null) Text(error, style = typography.caption, color = colors.danger, modifier = Modifier.testTag("$tag-error"))
+        if (error !=
+            null
+        ) {
+            Text(
+                error,
+                style = typography.caption,
+                color = colors.danger,
+                modifier = Modifier.testTag("$tag-error"),
+            )
+        }
     }
 }
 
@@ -284,6 +302,34 @@ fun NewFriendContent(
     }
 }
 
+@Composable
+private fun DeleteBlockedCard(
+    title: String,
+    body: String,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .background(colors.surface)
+                .padding(dimens.cardPadding)
+                .testTag("friend-delete-blocked"),
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        ProIcon(ProIconGlyph.Info, contentDescription = null, tint = colors.primary, size = dimens.iconInline)
+        Column {
+            Text(title, style = typography.bodySemiBold, color = colors.onSurface)
+            Text(body, style = typography.caption, color = colors.onSurfaceMuted)
+        }
+    }
+}
+
 /** Edit friend (REQ-PRD-3 R5, R6): a full-screen form; Delete only when no split, loan or payment refers to them. */
 @Composable
 fun FriendEditScreen(
@@ -317,6 +363,11 @@ fun FriendEditScreen(
             FriendPictureSlot(form, ProAvatarSize.Hero, actions.onPicture)
             FriendFields(form, actions, showAllFields = true, nameFocus = null)
             when {
+                form.deleteBlockedTitle != null ->
+                    DeleteBlockedCard(
+                        form.deleteBlockedTitle,
+                        form.deleteBlockedText.orEmpty(),
+                    )
                 form.deleteBlockedText != null ->
                     Text(
                         form.deleteBlockedText,
@@ -341,7 +392,12 @@ fun FriendEditScreen(
             loading = form.saving,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
-            modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16).testTag("friend-save"),
+            modifier =
+                Modifier
+                    .padding(
+                        horizontal = dimens.screenPadding,
+                    ).padding(bottom = dimens.space16)
+                    .testTag("friend-save"),
         )
     }
 }
@@ -393,7 +449,11 @@ val previewFriendErrors =
 @Composable
 private fun SheetOverPaper(content: @Composable () -> Unit) {
     ProExpenseTheme {
-        Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.space18)) { content() }
+        Box(
+            Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.space18),
+        ) {
+            content()
+        }
     }
 }
 
@@ -457,7 +517,8 @@ private fun EditFriendErrorsPreview() =
 @Composable
 private fun PickerNonePreview() =
     SheetOverPaper {
-        ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {})
+        ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {
+        }, onPickAvatar = {}, onRemove = {})
     }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)

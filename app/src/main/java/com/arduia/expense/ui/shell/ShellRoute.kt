@@ -16,6 +16,21 @@ sealed class ShellRoute(
         val recordId: String,
     ) : ShellRoute(EDIT_PREFIX + recordId)
 
+    /** A plan's page (REQ-PLN-5 R13, R18). */
+    data class Plan(
+        val planId: String,
+    ) : ShellRoute(PLAN_PREFIX + planId)
+
+    /** One expense opened from a plan. */
+    data class Record(
+        val recordId: String,
+    ) : ShellRoute(RECORD_PREFIX + recordId)
+
+    /** A friend's page opened from a plan. */
+    data class Person(
+        val personKey: String,
+    ) : ShellRoute(PERSON_PREFIX + personKey)
+
     data object Categories : ShellRoute("categories")
 
     data object SharedCosts : ShellRoute("shared-costs")
@@ -36,6 +51,17 @@ sealed class ShellRoute(
 
     companion object {
         private const val EDIT_PREFIX = "edit:"
+        private const val PLAN_PREFIX = "plan:"
+        private const val RECORD_PREFIX = "record:"
+        private const val PERSON_PREFIX = "person:"
+
+        private val withIds: List<Pair<String, (String) -> ShellRoute>> =
+            listOf(
+                EDIT_PREFIX to ::EditRecord,
+                PLAN_PREFIX to ::Plan,
+                RECORD_PREFIX to ::Record,
+                PERSON_PREFIX to ::Person,
+            )
 
         private val fixed: List<ShellRoute> by lazy {
             listOf(
@@ -54,10 +80,9 @@ sealed class ShellRoute(
         }
 
         fun fromId(id: String): ShellRoute? =
-            if (id.startsWith(EDIT_PREFIX)) {
-                EditRecord(id.removePrefix(EDIT_PREFIX))
-            } else {
-                fixed.firstOrNull { it.id == id }
-            }
+            withIds
+                .firstOrNull { (prefix, _) -> id.startsWith(prefix) }
+                ?.let { (prefix, route) -> route(id.removePrefix(prefix)) }
+                ?: fixed.firstOrNull { it.id == id }
     }
 }

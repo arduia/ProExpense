@@ -73,3 +73,13 @@ data class SettleUi(
 ) {
     val canRecord: Boolean get() = amountRaw.isNotBlank() && problem == SettleProblem.None
 }
+
+/** One plan on a friend's page. */
+data class PersonPlanUi(
+    val planId: String,
+    val name: String,
+    val glyph: com.arduia.expense.ui.design.ProIconGlyph,
+    val caption: String,
+    // Not listed, but still a reason the info stays.
+    val archived: Boolean = false,
+)

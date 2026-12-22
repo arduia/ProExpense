@@ -59,12 +59,18 @@ internal fun ArchivedRow(
     ) {
         ProIcon(glyph = ProIconGlyph.Archive, contentDescription = null, tint = colors.onSurfaceMuted)
         Text(
-            text = stringResource(R.string.plans_archived_row, count),
+            text = stringResource(R.string.plans_archived_title),
             style = ProExpenseTheme.typography.bodyMedium,
             color = colors.onSurface,
             modifier = Modifier.weight(1f),
         )
-        ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        Text(text = count.toString(), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
+        ProIcon(
+            glyph = ProIconGlyph.ChevronRight,
+            contentDescription = null,
+            tint = colors.muted,
+            size = dimens.iconInline,
+        )
     }
 }
 

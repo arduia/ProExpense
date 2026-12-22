@@ -8,6 +8,7 @@
 | [REQ-PLN-2](REQ-PLN-2.md) | Trips: track a trip day by day, with an optional budget | 🔵 Phase 2 | ✅ Implemented |
 | [REQ-PLN-3](REQ-PLN-3.md) | Group costs: friends, a shared fund, and settling up | 🔵 Phase 2 | ✅ Implemented |
 | [REQ-PLN-4](REQ-PLN-4.md) | Plan setup screen, plan currency, group budget and friends | 🔵 Phase 2 | ✅ Implemented |
+| [REQ-PLN-5](REQ-PLN-5.md) | Connected plans: clearer screens, right numbers, two-way links | 🔵 Phase 2 | ✅ Implemented |
 
 ## Problem statement
 

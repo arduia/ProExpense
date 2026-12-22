@@ -163,4 +163,12 @@
     <string name="friends_info_empty">ยังไม่มีข้อมูล เพิ่มเบอร์โทร อีเมล หรือโน้ตไว้ที่นี่ได้</string>
     <string name="friends_info_add">เพิ่มข้อมูลติดต่อ</string>
     <string name="friends_info_edit">แก้ไขข้อมูล</string>
+    <string name="people_section_plans">อยู่ในแผน</string>
+    <string name="people_plans_note">เงินกองกลางเป็นค่าใช้จ่ายร่วมกัน ไม่เปลี่ยนยอดที่คุณกับ %1$s ค้างกัน</string>
+    <plurals name="friends_in_plans_title">
+        <item quantity="other">%1$s อยู่ใน %2$d แผน</item>
+    </plurals>
+    <plurals name="friends_in_plans_body">
+        <item quantity="other">%1$s ข้อมูลของ %2$s จะยังอยู่ขณะที่แผนมีชื่อนี้ หากต้องการลบข้อมูล ให้นำ %2$s ออกจากแผนก่อน</item>
+    </plurals>
 </resources>

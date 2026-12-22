@@ -10,17 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.feature.plan.FriendOption
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.FriendsInlineSection
 import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.SetupFriends
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
-import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
-import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupUi
 import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.previewFriendOptions
@@ -73,11 +68,6 @@ class GroupScreenshotTest {
     }
 
     @Composable
-    private fun Detail(state: com.arduia.expense.feature.plan.ui.preview.EventDetailUiState = previewGroupDetailState) {
-        EventDetailScreen(state = state, onBack = {}, onMore = {}, onAddTagged = {}, onExpenseClick = {})
-    }
-
-    @Composable
     private fun Setup(
         form: EventCreateFormState,
         discard: Boolean = false,
@@ -103,37 +93,7 @@ class GroupScreenshotTest {
     }
 
     @Test
-    fun group_detail() = capture { Detail() }
-
-    @Test
-    fun group_detail_dark() = capture(darkTheme = true) { Detail() }
-
-    @Test
-    fun group_detail_fund_short() =
-        capture {
-            Detail(
-                previewGroupDetailState.copy(
-                    group =
-                        previewGroupUi.copy(
-                            fund = GroupFundUi("$24 short", true, 1f, "The fund is short. Add money to it."),
-                        ),
-                ),
-            )
-        }
-
-    @Test
-    fun group_detail_closed() {
-        val closed = previewGroupDetailState.copy(readOnly = true, isClosed = true, showAddExpense = false)
-        capture { Detail(closed) }
-    }
-
-    @Test
     fun group_add_fund_sheet() = capture { Sheet { GroupFundSheetContent(people, "min", "50", {}, {}, {}) } }
-
-    @Test
-    fun group_expense_sheet() {
-        capture { Sheet { GroupExpenseSheetContent(paidFromFund = true, canMark = true, {}, {}) } }
-    }
 
     @Test
     fun plan_setup_event() =

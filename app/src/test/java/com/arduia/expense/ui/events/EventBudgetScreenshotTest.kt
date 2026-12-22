@@ -10,20 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailItems
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailNoLinked
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
-import com.arduia.expense.feature.plan.ui.preview.previewTripDetailNoBudget
-import com.arduia.expense.feature.plan.ui.preview.previewTripDetailOverPace
 import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.testing.ScreenshotTests
@@ -163,78 +155,6 @@ class EventBudgetScreenshotTest {
         }
 
     @Test
-    fun event_detail() =
-        capture {
-            EventDetailScreen(
-                state = previewEventDetail,
-                onBack = {},
-                onMore = {},
-                onAddTagged = {},
-                onExpenseClick = {},
-            )
-        }
-
-    @Test
-    fun event_detail_dark() =
-        capture(darkTheme = true) {
-            EventDetailScreen(
-                state = previewEventDetail,
-                onBack = {},
-                onMore = {},
-                onAddTagged = {},
-                onExpenseClick = {},
-            )
-        }
-
-    @Test
-    fun edge_event_warn() =
-        capture {
-            EventDetailScreen(
-                state = previewEventDetailWarn,
-                onBack = {},
-                onMore = {},
-                onAddTagged = {},
-                onExpenseClick = {},
-            )
-        }
-
-    @Test
-    fun edge_event_closed() =
-        capture {
-            EventDetailScreen(
-                state = previewEventDetailClosed,
-                onBack = {},
-                onMore = {},
-                onAddTagged = {},
-                onExpenseClick = {},
-            )
-        }
-
-    @Test
-    fun edge_event_no_linked() =
-        capture {
-            EventDetailScreen(
-                state = previewEventDetailNoLinked,
-                onBack = {},
-                onMore = {},
-                onAddTagged = {},
-                onExpenseClick = {},
-            )
-        }
-
-    @Test
-    fun event_detail_items() =
-        capture {
-            ItemsDetail()
-        }
-
-    @Test
-    fun event_detail_items_dark() =
-        capture(darkTheme = true) {
-            ItemsDetail()
-        }
-
-    @Test
     fun event_item_sheet() =
         capture {
             Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
@@ -279,15 +199,6 @@ class EventBudgetScreenshotTest {
         }
 
     @Test
-    fun trip_detail_no_budget() = capture { TripDetail(previewTripDetailNoBudget) }
-
-    @Test
-    fun trip_detail_over_pace() = capture { TripDetail(previewTripDetailOverPace) }
-
-    @Test
-    fun trip_detail_over_pace_dark() = capture(darkTheme = true) { TripDetail(previewTripDetailOverPace) }
-
-    @Test
     fun trip_budget_sheet() =
         capture {
             Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
@@ -323,22 +234,6 @@ class EventBudgetScreenshotTest {
             }
         }
 
-    @Composable
-    private fun TripDetail(state: com.arduia.expense.feature.plan.ui.preview.EventDetailUiState) {
-        EventDetailScreen(state = state, onBack = {}, onMore = {}, onAddTagged = {}, onExpenseClick = {})
-    }
-
     private val recordedItemForm =
         EventItemFormState(itemId = "2", title = "Catering", costRaw = "850", hasRecordedExpense = true)
-
-    @Composable
-    private fun ItemsDetail() {
-        EventDetailScreen(
-            state = previewEventDetailItems,
-            onBack = {},
-            onMore = {},
-            onAddTagged = {},
-            onExpenseClick = {},
-        )
-    }
 }

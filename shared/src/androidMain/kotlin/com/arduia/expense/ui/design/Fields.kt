@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -130,6 +131,19 @@ fun PasswordField(
 }
 
 @Composable
+private fun Modifier.searchFieldBox(borderColor: Color): Modifier {
+    val dimens = ProExpenseTheme.dimensions
+    val shape = ProExpenseTheme.shapes.searchField
+    return fillMaxWidth()
+        .clip(shape)
+        .border(BorderStroke(1.dp, borderColor), shape)
+        .background(ProExpenseTheme.colors.surface)
+        .heightIn(min = dimens.touchTargetMin - dimens.space4)
+        .padding(horizontal = dimens.space14, vertical = dimens.space12)
+}
+
+// The box and the clear target are inside the field: a tap anywhere starts typing.
+@Composable
 fun SearchField(
     value: String,
     onValueChange: (String) -> Unit,
@@ -145,14 +159,7 @@ fun SearchField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(ProExpenseTheme.shapes.searchField)
-                .border(BorderStroke(1.dp, borderColor), ProExpenseTheme.shapes.searchField)
-                .background(colors.surface)
-                .heightIn(min = dimens.iconInline + dimens.space24)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+        modifier = modifier.fillMaxWidth(),
         textStyle = typography.searchField.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
@@ -160,7 +167,7 @@ fun SearchField(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.searchFieldBox(borderColor),
             ) {
                 ProIcon(
                     glyph = ProIconGlyph.Search,
@@ -186,11 +193,12 @@ fun SearchField(
                         contentDescription = "Clear",
                         tint = colors.muted,
                         size = dimens.iconClear,
-                        // Not proIconClickable: its 48dp floor would stretch the 40dp field (AGENTS.md G5).
                         modifier =
                             Modifier
+                                .proOverflowTarget()
                                 .clip(CircleShape)
-                                .proCircularRippleClickable(onClick = { onValueChange("") }, role = Role.Button),
+                                .proCircularRippleClickable(onClick = { onValueChange("") }, role = Role.Button)
+                                .wrapContentSize(),
                     )
                 }
             }

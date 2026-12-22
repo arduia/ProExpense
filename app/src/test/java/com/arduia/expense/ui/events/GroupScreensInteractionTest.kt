@@ -19,22 +19,18 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.FriendOption
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.FriendsInlineSection
 import com.arduia.expense.feature.plan.ui.PlanCurrencyScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.SetupFriends
-import com.arduia.expense.feature.plan.ui.groupcosts.GroupExpenseSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFundSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupPersonUi
-import com.arduia.expense.feature.plan.ui.groupcosts.previewGroupDetailState
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -109,9 +105,10 @@ class GroupScreensInteractionTest {
                 picked++
             },
         )
-        rule.onNodeWithText("Thai Baht").performClick()
+        rule.onNodeWithText("THB · Thai Baht").performClick()
         assertEquals(1, picked)
-        rule.onAllNodesWithText("THB").fetchSemanticsNodes().let { assertTrue(it.size >= 2) }
+        // The budget field carries the same currency.
+        rule.onNodeWithText("THB").assertExists()
     }
 
     // REQ-PLN-4 S3: events and group costs pick a currency too.
@@ -119,8 +116,8 @@ class GroupScreensInteractionTest {
     fun eventsAndGroupsShowTheCurrencyFieldToo() {
         var picked = 0
         setup(EventCreateFormState(name = "Party", currencyCode = "EUR"), dirty = true, onPickCurrency = { picked++ })
-        rule.onNodeWithText("CURRENCY").assertExists()
-        rule.onNodeWithText("Euro").performClick()
+        rule.onNodeWithText("Currency").assertExists()
+        rule.onNodeWithText("EUR · Euro").performClick()
         assertEquals(1, picked)
     }
 
@@ -388,66 +385,6 @@ class GroupScreensInteractionTest {
         rule.onNodeWithText("A group can have up to 10 people, you included.").assertExists()
         rule.onNodeWithText("Friend 10").performClick()
         assertEquals(9, chosen.size)
-    }
-
-    @Test
-    fun groupDetailOffersAddExpenseAndAddToFundAndOpensRowsForTheFundMark() {
-        var expense = 0
-        var fund = 0
-        var tapped: String? = null
-        rule.setContent {
-            ProExpenseTheme {
-                EventDetailScreen(
-                    state = previewGroupDetailState,
-                    onBack = {},
-                    onMore = {},
-                    onAddTagged = { expense++ },
-                    onExpenseClick = { tapped = it },
-                    onAddFund = { fund++ },
-                )
-            }
-        }
-        rule.onNodeWithText("Add Expense").performClick()
-        rule.onNodeWithText("Add to fund").performClick()
-        rule.onNodeWithText("Food · From the fund").assertExists()
-        rule.onNodeWithText("Who owes whom").assertDoesNotExist()
-        assertEquals(1, expense)
-        assertEquals(1, fund)
-        assertEquals(null, tapped)
-    }
-
-    @Test
-    fun closedGroupOffersNoWriteActions() {
-        rule.setContent {
-            ProExpenseTheme {
-                EventDetailScreen(
-                    state = previewGroupDetailState.copy(readOnly = true, isClosed = true, showAddExpense = false),
-                    onBack = {},
-                    onMore = {},
-                    onAddTagged = {},
-                    onExpenseClick = {},
-                )
-            }
-        }
-        rule.onNodeWithText("Add Expense").assertDoesNotExist()
-        rule.onNodeWithText("Add to fund").assertDoesNotExist()
-    }
-
-    @Test
-    fun theFundMarkSwitchReportsTheNewValue() {
-        var paid by mutableStateOf(true)
-        rule.setContent {
-            ProExpenseTheme {
-                GroupExpenseSheetContent(
-                    paidFromFund = paid,
-                    canMark = true,
-                    onPaidFromFundChange = { paid = it },
-                    onOpenExpense = {},
-                )
-            }
-        }
-        rule.onNodeWithText("Paid from the fund").performClick()
-        assertEquals(false, paid)
     }
 
     @Test

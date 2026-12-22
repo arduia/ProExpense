@@ -2,11 +2,13 @@ package com.arduia.expense.feature.plan
 
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
@@ -39,12 +41,14 @@ sealed interface PlanHubState {
 fun summarize(
     plans: List<Plan>,
     records: List<FinanceRecord>,
+    rates: List<PlanRate> = emptyList(),
 ): List<PlanSummary> {
     val byPlan: Map<String, List<FinanceRecord>> =
         records.filter { it.link is RecordLink.ToPlan }.groupBy { (it.link as RecordLink.ToPlan).planId.value }
     return plans.map { plan ->
         val linked = byPlan[plan.id.value].orEmpty()
-        val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() })
+        val planRates = rates.filter { it.planId == plan.id }.byCurrency()
+        val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() }, planRates)
         PlanSummary(
             plan = plan,
             spentCents = spent.cents,
@@ -90,9 +94,10 @@ fun observePlanHub(
     plans: Flow<List<Plan>>,
     records: Flow<List<FinanceRecord>>,
     filter: Flow<PlanHubFilter>,
+    rates: Flow<List<PlanRate>> = flowOf(emptyList()),
 ): Flow<PlanHubState> =
-    combine(plans, records, filter) { p, r, f ->
-        val all = summarize(p, r)
+    combine(plans, records, filter, rates) { p, r, f, x ->
+        val all = summarize(p, r, x)
         PlanHubState.Loaded(
             f,
             filterAndSort(all, f),

@@ -216,6 +216,8 @@
     <ID>FunctionNaming:PinKeypad.kt$@Composable fun PinKeypad( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>FunctionNaming:PinKeypad.kt$@Composable fun PinKeypadGrid( onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:PinKeypad.kt$@Composable private fun PinKey( label: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:ProBar.kt$@Composable fun ProBar( fraction: Float, modifier: Modifier = Modifier, fill: Color = ProExpenseTheme.colors.primary, track: Color = ProExpenseTheme.colors.primaryTint, )</ID>
+    <ID>FunctionNaming:ProBar.kt$@Preview(name = "ProBar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProBarPreview()</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Composable fun ProCheckbox( checked: Boolean, onCheckedChange: ((Boolean) -&gt; Unit)?, contentDescription: String?, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Composable fun ProSwitch( checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
@@ -233,7 +235,7 @@
     <ID>FunctionNaming:SectionCard.kt$@Preview(name = "Section card", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SectionCardPreview()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable fun ProSectionHeaderCount(text: String)</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Composable private fun SectionHeaderSamples()</ID>
-    <ID>FunctionNaming:SectionHeader.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProSectionHeader( label: String, modifier: Modifier = Modifier, labelColor: Color = ProExpenseTheme.colors.onSurfaceVariant, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
+    <ID>FunctionNaming:SectionHeader.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProSectionHeader( label: String, modifier: Modifier = Modifier, labelColor: Color = ProExpenseTheme.colors.onSurfaceVariant, labelStyle: TextStyle = ProExpenseTheme.typography.eyebrow, trailing: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Preview(name = "ProSectionHeader — 200% text", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderLargeTextPreview()</ID>
     <ID>FunctionNaming:SectionHeader.kt$@Preview(name = "ProSectionHeader", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSectionHeaderPreview()</ID>
     <ID>FunctionNaming:SegmentedToggle.kt$@Composable fun SegmentedToggle( options: List&lt;String&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, usePrimarySelection: Boolean = false, )</ID>
@@ -700,6 +702,7 @@
     <ID>MagicNumber:PinKeypad.kt$6f</ID>
     <ID>MagicNumber:PlatformDigest.android.kt$0xFF</ID>
     <ID>MagicNumber:PlatformDigest.android.kt$4</ID>
+    <ID>MagicNumber:ProBar.kt$0.4f</ID>
     <ID>MagicNumber:TagPickerContent.kt$0.45f</ID>
     <ID>MagicNumber:Type.kt$1.2f</ID>
     <ID>MagicNumber:Type.kt$1.3f</ID>
@@ -809,6 +812,7 @@
     <ID>UnusedPrivateMember:PercentRing.kt$@Preview(name = "ProPercentRing", showBackground = true) @Composable private fun ProPercentRingPreview()</ID>
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
     <ID>UnusedPrivateMember:PillButton.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProPillButtonPreview()</ID>
+    <ID>UnusedPrivateMember:ProBar.kt$@Preview(name = "ProBar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProBarPreview()</ID>
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
     <ID>UnusedPrivateMember:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>

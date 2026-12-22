@@ -24,6 +24,16 @@ BEGIN
 END;
 
 
+CREATE TRIGGER settlement_tombstone AFTER DELETE ON settlement
+BEGIN
+    INSERT OR REPLACE INTO people_tombstone(kind, id, deleted_at) VALUES ('SETTLEMENT', old.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER));
+END;
+
+CREATE TRIGGER settlement_tombstone_clear AFTER INSERT ON settlement
+BEGIN
+    DELETE FROM people_tombstone WHERE kind = 'SETTLEMENT' AND id = new.id;
+END;
+
 CREATE INDEX settlement_person_idx ON settlement(person_key);
 
 insertSettlement:
@@ -41,3 +51,6 @@ UPDATE settlement SET person_key = ? WHERE person_key = ?;
 
 countSettlementsByKey:
 SELECT COUNT(*) FROM settlement WHERE person_key = ?;
+
+deleteSettlement:
+DELETE FROM settlement WHERE id = ?;

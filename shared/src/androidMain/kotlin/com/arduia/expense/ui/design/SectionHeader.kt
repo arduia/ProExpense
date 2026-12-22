@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.ui.theme.ProArtboard
@@ -30,6 +31,7 @@ fun ProSectionHeader(
     label: String,
     modifier: Modifier = Modifier,
     labelColor: Color = ProExpenseTheme.colors.onSurfaceVariant,
+    labelStyle: TextStyle = ProExpenseTheme.typography.eyebrow,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dimens = ProExpenseTheme.dimensions
@@ -39,7 +41,7 @@ fun ProSectionHeader(
         verticalArrangement = Arrangement.spacedBy(dimens.space4),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = ProExpenseTheme.typography.eyebrow, color = labelColor)
+        Text(text = label, style = labelStyle, color = labelColor)
         trailing?.invoke()
     }
 }

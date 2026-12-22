@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.plan
 
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.PlanRate
 
 /** One expense linked to a plan, with the home-currency amount when a manual rate was entered. */
 data class SpentLine(
@@ -15,24 +16,15 @@ data class SpentTotal(
     val withoutRate: Int,
 )
 
-/**
- * PC2 — converts each line into the plan currency. Same currency counts as entered; a plan in the
- * home currency uses the home amount; any other pair has no rate and is left out and counted.
- */
+/** PC2 — every counted line in the plan currency, rounded line by line so the parts add up to the total. */
 fun sumSpent(
     planCurrency: String,
     lines: List<SpentLine>,
+    rates: Map<String, Long> = emptyMap(),
 ): SpentTotal {
-    var total = 0L
-    var missing = 0
-    lines.forEach { l ->
-        when {
-            l.currency == planCurrency -> total += l.amountCents
-            l.homeAmountCents != null && l.homeCurrency == planCurrency -> total += l.homeAmountCents
-            else -> missing++
-        }
-    }
-    return SpentTotal(total, missing)
+    val converter = PlanConverter(planCurrency, rates)
+    val converted = lines.map { converter.toPlanCents(it) }
+    return SpentTotal(converted.sumOf { it ?: 0L }, converted.count { it == null })
 }
 
 fun FinanceRecord.toSpentLine(): SpentLine =
@@ -42,3 +34,5 @@ fun FinanceRecord.toSpentLine(): SpentLine =
         homeCurrencyMoney.amount.valueInCents,
         homeCurrencyMoney.currency.code,
     )
+
+fun List<PlanRate>.byCurrency(): Map<String, Long> = associate { it.currency.code to it.rateMicros }

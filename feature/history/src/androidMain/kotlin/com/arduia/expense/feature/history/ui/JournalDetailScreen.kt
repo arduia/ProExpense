@@ -52,6 +52,10 @@ fun JournalDetailScreen(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     repeatSlot: (@Composable () -> Unit)? = null,
+    // The plan card of a plan expense (REQ-PLN-5 R14); it replaces the linked tag.
+    partOfSlot: (@Composable () -> Unit)? = null,
+    // Null is the plain "Back", for a detail opened from somewhere other than Journal.
+    backContentDescription: String? = stringResource(R.string.journal_detail_back),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -68,7 +72,7 @@ fun JournalDetailScreen(
         ProFlatHeader(
             title = "",
             onBack = onBack,
-            backContentDescription = stringResource(R.string.journal_detail_back),
+            backContentDescription = backContentDescription,
             trailing = {
                 ProHeaderMenuButton(
                     onClick = onActions,
@@ -80,7 +84,8 @@ fun JournalDetailScreen(
         Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
+                    .weight(1f)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = dimens.screenPadding)
                     .padding(top = dimens.space12, bottom = dimens.space18),
@@ -114,54 +119,57 @@ fun JournalDetailScreen(
 
             repeatSlot?.invoke()
 
-            JournalSection(label = stringResource(R.string.journal_note_label)) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(ProExpenseTheme.shapes.card)
-                            .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
-                            .background(colors.surface)
-                            .padding(dimens.cardPadding),
-                ) {
-                    Text(
-                        text = "“${state.note}”",
-                        style = typography.body.copy(fontStyle = FontStyle.Italic),
-                        color = colors.onSurfaceVariant,
-                    )
+            if (state.note.isNotBlank()) {
+                JournalSection(label = stringResource(R.string.journal_note_label)) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(ProExpenseTheme.shapes.card)
+                                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
+                                .background(colors.surface)
+                                .padding(dimens.cardPadding),
+                    ) {
+                        Text(
+                            text = "“${state.note}”",
+                            style = typography.body.copy(fontStyle = FontStyle.Italic),
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 
-            if (state.linkedTag != null) {
+            if (partOfSlot != null) {
+                partOfSlot()
+            } else if (state.linkedTag != null) {
                 JournalSection(label = stringResource(R.string.journal_linked_to_label)) {
                     JournalLinkedTagCard(tag = state.linkedTag, onClick = onLinkedTagClick)
                 }
             }
-
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = dimens.space4),
-                horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-            ) {
-                ProButton(
-                    text = stringResource(R.string.journal_edit_action),
-                    onClick = onEdit,
-                    variant = ProButtonVariant.Secondary,
-                    size = ProButtonSize.Lg,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
-                ProButton(
-                    text = stringResource(R.string.journal_delete_action),
-                    onClick = onDelete,
-                    variant = ProButtonVariant.DangerOutline,
-                    size = ProButtonSize.Lg,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+        }
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
+            horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+        ) {
+            ProButton(
+                text = stringResource(R.string.journal_edit_action),
+                onClick = onEdit,
+                variant = ProButtonVariant.Secondary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+            )
+            ProButton(
+                text = stringResource(R.string.journal_delete_action),
+                onClick = onDelete,
+                variant = ProButtonVariant.DangerOutline,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

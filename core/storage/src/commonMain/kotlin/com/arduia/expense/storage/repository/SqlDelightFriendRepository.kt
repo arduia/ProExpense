@@ -116,7 +116,9 @@ class SqlDelightFriendRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.transactionWithResult {
-                    val friend = q.selectFriendById(id).executeAsOneOrNull() ?: return@transactionWithResult FriendDeleteResult.Deleted
+                    val friend =
+                        q.selectFriendById(id).executeAsOneOrNull()
+                            ?: return@transactionWithResult FriendDeleteResult.Deleted
                     val count = countRecords(friend.name_key)
                     if (!FriendRules.canDelete(count)) return@transactionWithResult FriendDeleteResult.HasRecords(count)
                     q.deleteFriend(id)
@@ -227,7 +229,12 @@ class SqlDelightFriendRepository(
                 .countSettlementsByKey(key)
                 .executeAsOne()
                 .toInt()
-        return loans + splits + payments
+        val plans =
+            database.planQueries
+                .selectAllPlanPersonKeys()
+                .executeAsList()
+                .count { PersonKey.of(it.person_key) == key }
+        return loans + splits + payments + plans
     }
 
     private fun rewriteNames(
@@ -235,10 +242,27 @@ class SqlDelightFriendRepository(
         newName: String,
         newKey: String,
     ) {
-        database.debtQueries.selectAllDebts().executeAsList().filter { PersonKey.of(it.person_name) == oldKey }.forEach {
-            database.debtQueries.renameDebtPerson(newName, it.id)
-        }
+        database.debtQueries
+            .selectAllDebts()
+            .executeAsList()
+            .filter {
+                PersonKey.of(
+                    it.person_name,
+                ) == oldKey
+            }.forEach {
+                database.debtQueries.renameDebtPerson(newName, it.id)
+            }
         database.settlementQueries.renameSettlementKey(newKey, oldKey)
+        database.planQueries
+            .selectAllPlanPersonKeys()
+            .executeAsList()
+            .map { it.person_key }
+            .distinct()
+            .filter { PersonKey.of(it) == oldKey }
+            .forEach {
+                database.planQueries.renamePlanPerson(newKey, it)
+                database.planQueries.renameFundPerson(newKey, it)
+            }
         database.sharedCostQueries.selectEverySharedCost().executeAsList().forEach { cost ->
             val people = parseParticipantsJson(cost.participants_json)
             if (people.any { PersonKey.of(it.name) == oldKey }) {

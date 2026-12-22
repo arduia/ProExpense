@@ -111,8 +111,12 @@ fun EventBudgetListScreen(
                 Box(modifier = Modifier.weight(1f).fillMaxWidth())
             } else if (events.isEmpty()) {
                 EventEmptyContent(
+                    chips = { PlanFilterChips(filter, onSelect = { filter = it }) },
                     onCreateEvent = onCreateEvent,
                     onCreateType = onCreateType,
+                    footer = {
+                        if (archived.isNotEmpty()) ArchivedRow(count = archived.size, onClick = { showArchived = true })
+                    },
                     modifier =
                         Modifier
                             .weight(1f)
@@ -132,15 +136,7 @@ fun EventBudgetListScreen(
                             .padding(top = dimens.space16, bottom = dimens.navShellBottomInset),
                     verticalArrangement = Arrangement.spacedBy(dimens.space12),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                        EventListFilter.entries.forEach { option ->
-                            FilterChip(
-                                label = stringResource(option.labelRes),
-                                selected = option == filter,
-                                onClick = { filter = option },
-                            )
-                        }
-                    }
+                    PlanFilterChips(filter, onSelect = { filter = it })
                     if (shown.isEmpty()) {
                         Text(
                             text = stringResource(filter.emptyRes),
@@ -175,7 +171,7 @@ fun EventBudgetListScreen(
                             if (pair.size < columns) Spacer(Modifier.weight(1f))
                         }
                     }
-                    if (filter == EventListFilter.All && archived.isNotEmpty()) {
+                    if (archived.isNotEmpty()) {
                         ArchivedRow(count = archived.size, onClick = { showArchived = true })
                     }
                 }
@@ -188,6 +184,22 @@ fun EventBudgetListScreen(
             onAddClick = onAddClick,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+    }
+}
+
+@Composable
+private fun PlanFilterChips(
+    selected: EventListFilter,
+    onSelect: (EventListFilter) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space8)) {
+        EventListFilter.entries.forEach { option ->
+            FilterChip(
+                label = stringResource(option.labelRes),
+                selected = option == selected,
+                onClick = { onSelect(option) },
+            )
+        }
     }
 }
 
@@ -252,20 +264,22 @@ private fun EventEmptyContent(
     onCreateEvent: () -> Unit,
     onCreateType: (PlanKind) -> Unit,
     modifier: Modifier = Modifier,
+    footer: @Composable () -> Unit = {},
+    chips: @Composable () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space12)) {
+        chips()
+        PlanKind.entries.forEach { kind ->
+            PlanTypeCard(kind = kind, onClick = { onCreateType(kind) })
+        }
         Text(
             text = stringResource(R.string.plans_empty_note),
             style = typography.body,
             color = colors.onSurfaceMuted,
-            modifier = Modifier.padding(top = dimens.space8, bottom = dimens.space4),
         )
-        PlanKind.entries.forEach { kind ->
-            PlanTypeCard(kind = kind, onClick = { onCreateType(kind) })
-        }
         ProButton(
             text = stringResource(R.string.events_new_event),
             onClick = onCreateEvent,
@@ -282,6 +296,7 @@ private fun EventEmptyContent(
             },
             modifier = Modifier.padding(top = dimens.space4),
         )
+        footer()
     }
 }
 
@@ -305,13 +320,19 @@ private fun PlanTypeCard(
                 .proClickable(onClick = onClick, shape = shape, role = Role.Button)
                 .padding(dimens.space16),
         horizontalArrangement = Arrangement.spacedBy(dimens.space14),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         PlanTypeTile(glyph = kind.glyph)
-        Column(verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
             Text(text = stringResource(kind.nameRes), style = typography.sectionHead, color = colors.onSurface)
             Text(text = stringResource(kind.bodyRes), style = typography.body, color = colors.onSurfaceMuted)
         }
+        ProIcon(
+            glyph = ProIconGlyph.ChevronRight,
+            contentDescription = null,
+            tint = colors.muted,
+            size = dimens.iconInline,
+        )
     }
 }
 

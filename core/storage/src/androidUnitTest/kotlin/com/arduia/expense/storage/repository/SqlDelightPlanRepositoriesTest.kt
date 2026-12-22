@@ -31,7 +31,16 @@ class SqlDelightPlanRepositoriesTest {
         name: String = "Bali",
         type: PlanType = PlanType.TRIP,
         limit: Long? = 200_000,
-    ) = Plan(PlanId(id), name, type, usd, limit, startDate = "2026-05-12", endDate = "2026-05-26", tripCurrency = CurrencyCode("IDR"))
+    ) = Plan(
+        PlanId(id),
+        name,
+        type,
+        usd,
+        limit,
+        startDate = "2026-05-12",
+        endDate = "2026-05-26",
+        tripCurrency = CurrencyCode("IDR"),
+    )
 
     @Test
     fun planRoundTripsAndClosedAtIsSetOnceOnTheClosingTransition() =
@@ -98,7 +107,11 @@ class SqlDelightPlanRepositoriesTest {
             )
             assertEquals(
                 mapOf("food" to 40_000L),
-                (plans.getTripCategoryPlans(PlanId("p1")) as com.arduia.expense.data.Result.Success<Map<String, Long>>).data,
+                (
+                    plans.getTripCategoryPlans(
+                        PlanId("p1"),
+                    ) as com.arduia.expense.data.Result.Success<Map<String, Long>>
+                ).data,
             )
 
             plans.delete(PlanId("p1"))
@@ -107,19 +120,6 @@ class SqlDelightPlanRepositoriesTest {
             assertTrue(group.observePeople(PlanId("p1")).first().isEmpty())
             assertTrue(group.observeFund(PlanId("p1")).first().isEmpty())
             assertTrue(group.observeFundPayments(PlanId("p1")).first().isEmpty())
-        }
-
-    @Test
-    fun clearingARecordLinkKeepsTheItemTick() =
-        runTest {
-            val db = inMemoryDatabase()
-            val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
-            SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined).upsert(plan(type = PlanType.EVENT))
-            items.upsert(PlanItem("i1", PlanId("p1"), "Venue", bought = true, linkedRecordId = "r1"))
-            items.clearRecordLink("r1")
-            val item = items.observe(PlanId("p1")).first().single()
-            assertNull(item.linkedRecordId)
-            assertTrue(item.bought)
         }
 }
 
@@ -151,8 +151,12 @@ class PlanExportImportTest {
                     dispatcher = Dispatchers.Unconfined,
                 )
 
-            plans.upsert(Plan(PlanId("g"), "Bali", PlanType.GROUP, CurrencyCode("USD"), 90_000, "2026-05-12", "2026-05-26"))
-            items.upsert(PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1))
+            plans.upsert(
+                Plan(PlanId("g"), "Bali", PlanType.GROUP, CurrencyCode("USD"), 90_000, "2026-05-12", "2026-05-26"),
+            )
+            items.upsert(
+                PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1),
+            )
             group.setPeople(PlanId("g"), listOf(PlanPerson(PlanId("g"), "me", true), PlanPerson(PlanId("g"), "min")))
             group.addFundEntry(FundEntry("f", PlanId("g"), "min", 5_000, null, 9))
             group.addFundPayment(FundPayment("r9", PlanId("g"), 10))
@@ -198,7 +202,11 @@ class PlanExportImportTest {
             )
             assertEquals(
                 mapOf("food" to 20_000L),
-                (plans.getTripCategoryPlans(PlanId("g")) as com.arduia.expense.data.Result.Success<Map<String, Long>>).data,
+                (
+                    plans.getTripCategoryPlans(
+                        PlanId("g"),
+                    ) as com.arduia.expense.data.Result.Success<Map<String, Long>>
+                ).data,
             )
         }
 }

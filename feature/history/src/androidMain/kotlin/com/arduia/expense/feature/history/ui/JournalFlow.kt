@@ -78,6 +78,7 @@ fun JournalFlow(
     onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
     repeatControl: JournalRepeatControl? = null,
+    partOfSlot: (@Composable (recordId: String) -> Unit)? = null,
     today: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()),
 ) {
     val colors = ProExpenseTheme.colors
@@ -238,6 +239,8 @@ fun JournalFlow(
                     },
                     onEdit = { onEditRecord(rowId) },
                     onDelete = { showDeleteConfirm = true },
+                    partOfSlot =
+                        partOfSlot?.takeIf { detail.linkedTag?.eventId != null }?.let { slot -> { slot(rowId) } },
                     repeatSlot =
                         selectedRepeat?.let { repeat ->
                             { JournalRepeatsCard(repeat = repeat, onClick = { showRepeatsSheet = true }) }
@@ -354,7 +357,7 @@ private fun handleJournalRowClick(
     }
 }
 
-private fun detailStateFor(
+internal fun detailStateFor(
     rowId: String,
     days: List<JournalDayUi>,
     categoryNames: Map<String, String>,

@@ -59,18 +59,20 @@ class HubArchiveTest {
     }
 
     @Test
-    fun archivedRowShowsOnlyInAllAndOnlyWhenArchivedExist() {
+    fun archivedRowShowsUnderEveryFilterWhileArchivedPlansExist() {
         show(archived)
-        rule.onAllNodesWithText("Archived plans (2)").assertCountEquals(0)
-        rule.onNodeWithText("All").performClick()
-        rule.onNodeWithText("Archived plans (2)").assertIsDisplayed()
+        listOf("Active", "Closed", "All").forEach { filter ->
+            rule.onNodeWithText(filter).performClick()
+            rule.onNodeWithText("Archived plans").assertIsDisplayed()
+            rule.onNodeWithText("2").assertIsDisplayed()
+        }
     }
 
     @Test
     fun noRowWithoutArchivedPlans() {
         show(emptyList())
         rule.onNodeWithText("All").performClick()
-        rule.onAllNodesWithText("Archived plans (2)").assertCountEquals(0)
+        rule.onAllNodesWithText("Archived plans").assertCountEquals(0)
     }
 
     @Test
@@ -78,7 +80,7 @@ class HubArchiveTest {
         var got: String? = null
         show(archived) { got = it }
         rule.onNodeWithText("All").performClick()
-        rule.onNodeWithText("Archived plans (2)").performClick()
+        rule.onNodeWithText("Archived plans").performClick()
         rule.onNodeWithText("Archived plans").assertIsDisplayed()
         rule.onAllNodesWithText("Unarchive")[0].performClick()
         assertEquals(archived.first().id, got)

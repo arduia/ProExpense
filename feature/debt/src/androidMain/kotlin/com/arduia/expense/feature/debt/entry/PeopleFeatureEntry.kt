@@ -60,6 +60,7 @@ import com.arduia.expense.feature.debt.ui.people.PeopleUiState
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.debt.ui.people.PersonDetailUi
 import com.arduia.expense.feature.debt.ui.people.PersonItemUi
+import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.debt.ui.people.PersonRowUi
 import com.arduia.expense.feature.debt.ui.people.SamePersonSheet
 import com.arduia.expense.feature.debt.ui.people.SettleProblem
@@ -95,6 +96,9 @@ interface PeopleFeatureEntry {
         initialPersonKey: String? = null,
         eventNames: Map<String, String> = emptyMap(),
         startWithShare: Boolean = false,
+        // The plans a person is in, supplied by the shell; null while they load (REQ-PLN-5 R18).
+        plansOf: @Composable (personKey: String) -> List<PersonPlanUi>? = { emptyList() },
+        onOpenPlan: (planId: String) -> Unit = {},
     )
 }
 
@@ -110,6 +114,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         initialPersonKey: String?,
         eventNames: Map<String, String>,
         startWithShare: Boolean,
+        plansOf: @Composable (personKey: String) -> List<PersonPlanUi>?,
+        onOpenPlan: (planId: String) -> Unit,
     ) {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
@@ -203,6 +209,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                     )
             }
         }
+        val personPlans = selected?.let { plansOf(it) }.orEmpty()
         if (sheetBalance != null) {
             val symbol = symbolFor(sheetBalance, homeCurrencySymbol, homeCurrencyCode)
             val detailUi = sheetBalance.toDetailUi(context, symbol, eventNames, selectedFriend)
@@ -226,6 +233,8 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 },
                 onBack = { if (startedOnDetail) onDismiss() else selected = null },
                 modifier = modifier,
+                plans = personPlans,
+                onOpenPlan = onOpenPlan,
             )
             ContactInfoSheet(
                 visible = infoOpen && selectedFriend != null && !editing,
@@ -279,7 +288,17 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onClose = { shareText = null },
             )
         } else {
-            val state = peopleState(context, data, openTab, query, homeCurrencySymbol, homeCurrencyCode, eventNames, highlightKey)
+            val state =
+                peopleState(
+                    context,
+                    data,
+                    openTab,
+                    query,
+                    homeCurrencySymbol,
+                    homeCurrencyCode,
+                    eventNames,
+                    highlightKey,
+                )
             PeopleScreen(
                 state = state,
                 onTabChange = { openTab = it },
@@ -311,7 +330,10 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val addForm by addController.state.collectAsState()
         val editForm = editController?.state?.collectAsState()?.value
         val addUi = addForm.toUi(context, null, null)
-        val editUi = editForm?.toUi(context, selectedFriend, selectedFriend?.id)
+        val editUi =
+            editForm
+                ?.toUi(context, selectedFriend, selectedFriend?.id)
+                ?.blockedByPlans(context, selectedFriend?.name.orEmpty(), personPlans)
         val addPhoto = remember(addForm.newPhoto) { addForm.newPhoto?.toBitmap() }
         val editPhoto = remember(editForm?.newPhoto) { editForm?.newPhoto?.toBitmap() }
 
@@ -358,7 +380,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             if (out is FriendFormOutcome.Saved) {
                                 val friend = out.friend
                                 val hasOpen =
-                                    data?.ledger?.people()?.any { it.personKey == friend.key && it.openItems.isNotEmpty() } == true
+                                    data?.ledger?.people()?.any {
+                                        it.personKey == friend.key &&
+                                            it.openItems.isNotEmpty()
+                                    } ==
+                                        true
                                 openTab = hasOpen
                                 query = ""
                                 highlightKey = friend.key
@@ -390,7 +416,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             selectedAvatar = pickerForm?.avatarIndex,
             photo = pickerPhoto,
             refused = pickerForm?.photoRefused == true,
-            onPickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onPickPhoto = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
             onPickAvatar = {
                 pickerController?.chooseAvatar(it)
                 pickerFor = PICKER_NONE
@@ -830,3 +860,25 @@ private fun FriendFormSnapshot.toUi(
         canDelete = friend != null && recordCount == 0,
     )
 }
+
+private fun FriendFormUi.blockedByPlans(
+    context: Context,
+    name: String,
+    plans: List<PersonPlanUi>,
+): FriendFormUi =
+    if (plans.isEmpty()) {
+        this
+    } else {
+        copy(
+            canDelete = false,
+            deleteBlockedTitle =
+                context.resources.getQuantityString(R.plurals.friends_in_plans_title, plans.size, name, plans.size),
+            deleteBlockedText =
+                context.resources.getQuantityString(
+                    R.plurals.friends_in_plans_body,
+                    plans.size,
+                    plans.joinToString { it.name },
+                    name,
+                ),
+        )
+    }

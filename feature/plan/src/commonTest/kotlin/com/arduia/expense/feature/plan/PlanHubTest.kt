@@ -9,6 +9,7 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordId
@@ -16,6 +17,7 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -90,7 +92,11 @@ class PlanHubTest {
     @Test
     fun closedSortsByClosedDateNewestFirstAndAllListsActiveThenClosed() {
         val plans =
-            listOf(plan("a"), plan("c1", status = PlanStatus.CLOSED, closedAt = 10), plan("c2", status = PlanStatus.CLOSED, closedAt = 20))
+            listOf(
+                plan("a"),
+                plan("c1", status = PlanStatus.CLOSED, closedAt = 10),
+                plan("c2", status = PlanStatus.CLOSED, closedAt = 20),
+            )
         val s = summarize(plans, emptyList())
         assertEquals(listOf("c2", "c1"), filterAndSort(s, PlanHubFilter.CLOSED).map { it.plan.id.value })
         assertEquals(listOf("a", "c2", "c1"), filterAndSort(s, PlanHubFilter.ALL).map { it.plan.id.value })
@@ -111,7 +117,10 @@ class PlanHubTest {
     @Test
     fun changingTheFilterNeverEmitsAnEmptyOrLoadingStateInBetween() =
         runTest {
-            val plans = MutableStateFlow(listOf(plan("a", end = "2026-03-01"), plan("c", status = PlanStatus.CLOSED, closedAt = 1)))
+            val plans =
+                MutableStateFlow(
+                    listOf(plan("a", end = "2026-03-01"), plan("c", status = PlanStatus.CLOSED, closedAt = 1)),
+                )
             val filter = MutableStateFlow(PlanHubFilter.ACTIVE)
             val seen = mutableListOf<PlanHubState>()
             val job =
@@ -165,6 +174,10 @@ internal class FakePlans(
         id: PlanId,
         plannedCents: Map<String, Long>,
     ): Result<Unit> = Result.Success(Unit)
+
+    val rates = MutableStateFlow<List<PlanRate>>(emptyList())
+
+    override fun observeRates(id: PlanId) = rates.map { list -> list.filter { it.planId == id } }
 }
 
 // PC6, PC7, PC9, PC10
@@ -176,9 +189,15 @@ class PlanUseCasesTest {
     @Test
     fun createBlocksInvalidInputAndSavesValid() =
         runTest {
-            assertEquals(PlanSaveResult.Invalid(PlanInputError.LIMIT_REQUIRED), uc.create(PlanType.EVENT, "Party", usd, null, null, null))
+            assertEquals(
+                PlanSaveResult.Invalid(PlanInputError.LIMIT_REQUIRED),
+                uc.create(PlanType.EVENT, "Party", usd, null, null, null),
+            )
             assertIs<PlanSaveResult.Saved>(uc.create(PlanType.EVENT, "Party", usd, 5_000, null, null))
-            assertEquals(PlanSaveResult.Invalid(PlanInputError.DUPLICATE_NAME), uc.create(PlanType.TRIP, "party ", usd, null, null, null))
+            assertEquals(
+                PlanSaveResult.Invalid(PlanInputError.DUPLICATE_NAME),
+                uc.create(PlanType.TRIP, "party ", usd, null, null, null),
+            )
             assertIs<PlanSaveResult.Saved>(uc.create(PlanType.TRIP, "Bali", usd, null, null, null))
         }
 

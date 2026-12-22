@@ -136,3 +136,26 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 9. **Avatar** — When the photo is loading or missing → the initial shows; it uses theme tokens so it stays visible in dark (R11).
 10. **Large text (200 %) and short windows** — headers truncate the name with an ellipsis, forms and sheets scroll, actions stay reachable (R16).
 11. **Locked / notifications** — no friend name, picture or info in notifications, the widget or while the PIN lock is shown (R15).
+
+---
+
+## REQ-PLN-5 — Connected plans (approved)
+
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
+
+## States
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| In plans | friend is in a plan | [light](../screenshots/screens/people-friend-in-plans-light.png) · [dark](../screenshots/screens/people-friend-in-plans-dark.png) | `PlanPageScreenshotTest.friend_in_plans` `PlanPageScreenshotTest.friend_in_plans_dark` |
+| Info cannot be deleted | friend is in a plan | [light](../screenshots/screens/people-friend-delete-blocked-light.png) · [dark](../screenshots/screens/people-friend-delete-blocked-dark.png) | `PlanPageScreenshotTest.friend_delete_blocked` `PlanPageScreenshotTest.friend_delete_blocked_dark` |
+
+- **In plans** lists active plans first, then closed; archived plans are left out but still count for the delete rule.
+- A rename shows in every plan.
+
+### REQ-PLN-5 annotations
+
+1. When the friend is in several plans → active first, newest first; archived plans are not listed but still block deleting info (R19).
+2. When the friend is renamed → plans, fund history and rows show the new name.
+3. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+4. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).

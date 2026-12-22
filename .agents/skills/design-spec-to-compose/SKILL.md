@@ -355,3 +355,11 @@ Files: `AddExpenseAmountScreen.kt`, `AddExpenseDetailsScreen.kt`, `QuickLogFlow.
 | **Build** | **design-spec-to-compose** (this file) | Spec → tokens → components → screens → screenshots |
 | Polish | `compose-motion-polish` | Ripple, press scale, nav transitions (if present) |
 | Audit | `compose-product-auditor` | Pre-merge product/UX/resilience review |
+
+## Touch targets
+
+Small glyphs in a mockup are drawn size, not target size. Before a screen is done, apply the
+`AGENTS.md` "Touch targets" rule: full-size click and ripple (`proIconClickable`, `ProTextAction`,
+`proOverflowTarget()`), field borders inside `decorationBox`, and no line for the screen in
+`touch-target-baseline.txt`. Never shrink a shared control's target to make a row match a mockup.
+

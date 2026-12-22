@@ -23,3 +23,7 @@ SELECT * FROM category ORDER BY sort_order, name;
 
 updateCategoryOrder:
 UPDATE category SET sort_order = ? WHERE id = ?;
+
+-- REQ-PLN-5 R20.
+deleteTripCategoryPlansOfCategory:
+DELETE FROM trip_category_plan WHERE category_id = ?;

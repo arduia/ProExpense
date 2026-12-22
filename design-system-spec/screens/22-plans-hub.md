@@ -49,3 +49,29 @@ Colors `ProExpenseTheme.colors` (primary, ptext, danger, gold, success, tint fam
 ## Edge / error states
 
 Long plan names wrap to two lines then ellipsize; more than ~12 plans scroll (lazy grid); the grid reflows to one column at 200% font scale (stage 4 stress variants).
+
+---
+
+## REQ-PLN-5 — Connected plans (approved)
+
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Active | plans exist | [light](../screenshots/screens/plan-hub-active-light.png) · [dark](../screenshots/screens/plan-hub-active-dark.png) | `EventBudgetScreenshotTest.event_list` `EventBudgetScreenshotTest.event_list_dark` |
+| First time | settled, no plan at all | [light](../screenshots/screens/plan-hub-none-light.png) · [dark](../screenshots/screens/plan-hub-none-dark.png) | `EventBudgetScreenshotTest.event_empty` `EventBudgetScreenshotTest.event_empty_dark` |
+| Only archived | settled, archived plans only | [light](../screenshots/screens/plan-hub-onlyarchived-light.png) · [dark](../screenshots/screens/plan-hub-onlyarchived-dark.png) | `PlanPageScreenshotTest.hub_only_archived` `PlanPageScreenshotTest.hub_only_archived_dark` |
+| Loading | plans not read yet | [light](../screenshots/screens/plan-hub-loading-light.png) · [dark](../screenshots/screens/plan-hub-loading-dark.png) | `EventBudgetScreenshotTest.event_loading` |
+
+- **Archived plans (N)** shows under every filter and in the empty state whenever one exists.
+- Trip card: per-day amount and pace; every amount in the plan's currency.
+- A card opens the plan as its own route; back returns to the hub with the same filter and scroll position.
+
+## Annotations
+
+1. When a card's name is long → two lines, then an ellipsis; the amount and Over pill stay visible.
+2. When a filter has no plan → the filter-empty text shows only after the list for that filter has settled.
+3. When back is pressed on an opened plan → same filter and scroll position; after process death the open plan returns.
+4. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+5. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+6. When the content is taller than the screen → everything between header and pinned button scrolls; the pinned button never scrolls away and grows with text (min 52 dp).

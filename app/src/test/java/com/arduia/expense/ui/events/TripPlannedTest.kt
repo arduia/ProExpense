@@ -8,11 +8,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.feature.plan.ui.trips.CategoryPlanFieldUi
-import com.arduia.expense.feature.plan.ui.trips.PlannedRowUi
 import com.arduia.expense.feature.plan.ui.trips.TRIP_CATEGORY_CHOICES_TAG
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
-import com.arduia.expense.feature.plan.ui.trips.TripSection
-import com.arduia.expense.feature.plan.ui.trips.TripUi
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -36,27 +33,6 @@ import org.robolectric.annotation.GraphicsMode
 class TripPlannedTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
-
-    @Test
-    fun plannedRowsAndNotPlannedLineShow() {
-        rule.setContent {
-            ProExpenseTheme {
-                TripSection(
-                    TripUi(
-                        headline = "Spent $400",
-                        hasBudget = true,
-                        planned = listOf(PlannedRowUi("Food", "$300", "$320", over = true, fraction = 1f)),
-                        notPlannedLabel = "$80",
-                    ),
-                    readOnly = false,
-                    onBudget = {},
-                )
-            }
-        }
-        rule.onNodeWithText("PLANNED VS SPENT").assertIsDisplayed()
-        rule.onNodeWithText("Food").assertIsDisplayed()
-        rule.onNodeWithText("Not planned: $80").assertIsDisplayed()
-    }
 
     private val fields = listOf(CategoryPlanFieldUi("food", "Food", "300"), CategoryPlanFieldUi("fun", "Fun", ""))
 

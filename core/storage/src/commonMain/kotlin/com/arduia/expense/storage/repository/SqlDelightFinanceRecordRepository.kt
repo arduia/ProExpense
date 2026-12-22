@@ -12,6 +12,7 @@ import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordIntegrityVerifier
+import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
@@ -69,6 +70,12 @@ class SqlDelightFinanceRecordRepository(
                         home_currency_code = if (sameCurrency) null else record.homeCurrencyMoney.currency.code,
                         wallet_id = record.walletId?.value?.toLong(),
                     )
+                    val planId = (record.link as? RecordLink.ToPlan)?.planId?.value
+                    if (planId == null) {
+                        queries.releaseItemLinks(record.id.value)
+                    } else {
+                        queries.releaseItemLinksOutsidePlan(record.id.value, planId)
+                    }
                 }
                 Unit
             }
@@ -80,6 +87,7 @@ class SqlDelightFinanceRecordRepository(
                 val row = queries.selectRecordById(id.value).executeAsOneOrNull()
                 queries.transaction {
                     queries.deleteRecord(id.value)
+                    queries.releaseItemLinks(id.value)
                     // REQ-PRD-1 D9: a repeat set on this entry stops with it, from every delete path.
                     repeatRuleQueries?.stopForRecord(currentEpochMillis(), id.value)
                     // Tombstone instead of a silent hard delete only, so a later Drive pull never

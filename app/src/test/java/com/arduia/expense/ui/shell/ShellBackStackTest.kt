@@ -163,4 +163,28 @@ class ShellBackStackTest {
 
         assertEquals(listOf(ShellRoute.Tabs), stack.entries)
     }
+
+    // REQ-PLN-5 — plan ⇄ expense ⇄ friend links return to an open screen instead of stacking it again.
+    @Test
+    fun openOrReturn_followingLinksBackNeverGrowsTheStack() {
+        val stack = ShellBackStack()
+        val plan = ShellRoute.Plan("p1")
+
+        stack.openOrReturn(plan)
+        stack.openOrReturn(ShellRoute.Record("r1"))
+        stack.openOrReturn(ShellRoute.Person("friend:1"))
+        stack.openOrReturn(plan)
+
+        assertEquals(listOf(ShellRoute.Tabs, plan), stack.entries)
+    }
+
+    @Test
+    fun restore_keepsThePlanExpenseAndFriendScreensWithTheirIds() {
+        val routes = listOf(ShellRoute.Plan("p1"), ShellRoute.Record("r1"), ShellRoute.Person("friend:1"))
+        val stack = ShellBackStack(routes)
+
+        val restored = ShellBackStack.restore(stack.save())
+
+        assertEquals(listOf(ShellRoute.Tabs) + routes, restored.entries)
+    }
 }

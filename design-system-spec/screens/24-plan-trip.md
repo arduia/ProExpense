@@ -12,13 +12,13 @@
 | State | Light | Dark | Implementation |
 |---|---|---|---|
 | New trip (budget off) | ![](../screenshots/screens/plan-trip-create-light.png) | ![](../screenshots/screens/plan-trip-create-dark.png) | `GroupScreenshotTest.plan_setup_trip` |
-| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | `EventBudgetScreenshotTest.trip_detail_no_budget` |
-| Detail · a rate is missing | — no mockup | — no mockup | — no baseline yet: the "No rate" note is covered by unit tests only |
+| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | — superseded by the REQ-PLN-5 state table below |
+| Detail · a rate is missing | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
 | Budget this trip (sheet) | ![](../screenshots/screens/plan-trip-budget-sheet-light.png) | ![](../screenshots/screens/plan-trip-budget-sheet-dark.png) | `EventBudgetScreenshotTest.trip_budget_sheet` |
 | Budget this trip (sheet) · a planned category | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_budget_sheet_planned` |
-| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | `EventBudgetScreenshotTest.event_detail` `EventBudgetScreenshotTest.event_detail_dark` |
-| Detail · budget, over pace | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_detail_over_pace` `EventBudgetScreenshotTest.trip_detail_over_pace_dark` |
-| Detail · closed | — no mockup | — no mockup | — no baseline yet: a closed trip uses the event closed layout (edge_event_closed) |
+| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | — superseded by the REQ-PLN-5 state table below |
+| Detail · budget, over pace | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
+| Detail · closed | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
 
 ## Behavior & interactions
 
@@ -47,3 +47,35 @@ As the hub; bar height 64dp, bar gap 4dp, over colour `dbar` token, today outlin
 ## Edge / error states
 
 Trip without dates: ring, Left and planned vs spent only (T6); before the start: "Starts in N days"; after the end, still Active: result shown (T6, PC7); 30-day trip scroll (stage 4 `long` variant).
+
+---
+
+## REQ-PLN-5 — Connected plans (approved)
+
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Over pace | budget, during the trip | [light](../screenshots/screens/plan-trip-active-light.png) · [dark](../screenshots/screens/plan-trip-active-dark.png) | `PlanPageScreenshotTest.trip_over_pace` `PlanPageScreenshotTest.trip_over_pace_dark` |
+| No budget | no limit | [light](../screenshots/screens/plan-trip-nobudget-light.png) · [dark](../screenshots/screens/plan-trip-nobudget-dark.png) | `PlanPageScreenshotTest.trip_no_budget` `PlanPageScreenshotTest.trip_no_budget_dark` |
+| Before it starts | today before the start | [light](../screenshots/screens/plan-trip-before-light.png) · [dark](../screenshots/screens/plan-trip-before-dark.png) | `PlanPageScreenshotTest.trip_before` `PlanPageScreenshotTest.trip_before_dark` |
+| Over the budget | left < 0 | [light](../screenshots/screens/plan-trip-over-light.png) · [dark](../screenshots/screens/plan-trip-over-dark.png) | `PlanPageScreenshotTest.trip_over_budget` `PlanPageScreenshotTest.trip_over_budget_dark` |
+| Closed | status closed | [light](../screenshots/screens/plan-trip-closed-light.png) · [dark](../screenshots/screens/plan-trip-closed-dark.png) | `PlanPageScreenshotTest.trip_closed` `PlanPageScreenshotTest.trip_closed_dark` |
+| Rate missing | an expense has no usable rate | [light](../screenshots/screens/plan-trip-norate-light.png) · [dark](../screenshots/screens/plan-trip-norate-dark.png) | `PlanPageScreenshotTest.trip_no_rate` `PlanPageScreenshotTest.trip_no_rate_dark` |
+| Add a rate | sheet, empty | [light](../screenshots/screens/plan-rate-new-light.png) · [dark](../screenshots/screens/plan-rate-new-dark.png) | `PlanPageScreenshotTest.rate_new` `PlanPageScreenshotTest.rate_new_dark` |
+| Rate entered | valid rate | [light](../screenshots/screens/plan-rate-filled-light.png) · [dark](../screenshots/screens/plan-rate-filled-dark.png) | `PlanPageScreenshotTest.rate_filled` `PlanPageScreenshotTest.rate_filled_dark` |
+
+- **By day**: newest first, only days up to today; the three latest with **See all N days**; bar scaled to the highest day; red when above the daily budget. Before / After the trip only when not zero.
+- **By category**: with a budget "$210 of $300", without one the amount, bar scaled to the highest.
+- Bars replace the day-bar chart. A rate counts for this plan only.
+
+## Annotations
+
+1. When the trip has no dates or has not started → no per-day amount; earlier expenses are listed as Before the trip (R3).
+2. When the rate field is empty, zero or not a number → Save rate stays off; up to 6 decimals are accepted (R11).
+3. When a rate is saved → the notice and the new totals change in the same frame (state matrix).
+4. When the sheet is dismissed or back is pressed → nothing is saved.
+5. When there are more than three days → the three latest, then See all; expanded state survives rotation.
+6. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+7. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+8. When the content is taller than the screen → everything between header and pinned button scrolls; the pinned button never scrolls away and grows with text (min 52 dp).

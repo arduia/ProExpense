@@ -8,6 +8,7 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 
@@ -112,16 +113,37 @@ internal object PlanCsv {
     fun peopleToCsv(people: List<PlanPerson>): String =
         csv("plan_id,person_key,holds_fund", people.map { listOf(it.planId.value, it.personKey, it.holdsFund) })
 
-    fun parsePeople(content: String): Parsed<PlanPerson> = parse(content, 3) { f -> PlanPerson(PlanId(f[0]), f[1], f[2].toBoolean()) }
+    fun parsePeople(content: String): Parsed<PlanPerson> {
+        val columns = 3
+        return parse(content, columns) { f -> PlanPerson(PlanId(f[0]), f[1], f[2].toBoolean()) }
+    }
 
     fun fundToCsv(entries: List<FundEntry>): String =
         csv(
             "id,plan_id,person_key,cents,settlement_id,created_at",
-            entries.map { listOf(it.id, it.planId.value, it.personKey, it.cents, it.settlementId, it.createdAtEpochMillis) },
+            entries.map {
+                listOf(
+                    it.id,
+                    it.planId.value,
+                    it.personKey,
+                    it.cents,
+                    it.settlementId,
+                    it.createdAtEpochMillis,
+                )
+            },
         )
 
     fun parseFund(content: String): Parsed<FundEntry> =
-        parse(content, 6) { f -> FundEntry(f[0], PlanId(f[1]), f[2], f[3].toLong(), f[4].ifEmpty { null }, f[5].toLongOrNull() ?: 0L) }
+        parse(content, 6) { f ->
+            FundEntry(
+                f[0],
+                PlanId(f[1]),
+                f[2],
+                f[3].toLong(),
+                f[4].ifEmpty { null },
+                f[5].toLongOrNull() ?: 0L,
+            )
+        }
 
     fun fundPaymentsToCsv(rows: List<FundPayment>): String =
         csv("record_id,plan_id,created_at", rows.map { listOf(it.recordId, it.planId.value, it.createdAtEpochMillis) })
@@ -134,4 +156,14 @@ internal object PlanCsv {
 
     fun parseCategories(content: String): Parsed<Triple<String, String, Long>> =
         parse(content, 3) { f -> Triple(f[0], f[1], f[2].toLong()) }
+
+    fun ratesToCsv(rows: List<PlanRate>): String =
+        csv("plan_id,currency_code,rate_micros", rows.map { listOf(it.planId.value, it.currency.code, it.rateMicros) })
+
+    fun parseRates(content: String): Parsed<PlanRate> =
+        parse(content, 3) { f ->
+            val micros = f[2].toLong()
+            require(micros > 0)
+            PlanRate(PlanId(f[0]), CurrencyCode(f[1]), micros)
+        }
 }
