@@ -354,6 +354,11 @@
       "impact": [
         "Every popup now scrolls when it is taller than the screen, and moves above the keyboard. No existing popup screenshot changed."
       ]
+    },
+    "docs/product_requirements/plan/REQ-PLN-4.md": {
+      "concerns": [
+        "Proposal only: keeping the date picker’s button above the keyboard is waiting for approval and not built yet."
+      ]
     }
   },
   "screens": {

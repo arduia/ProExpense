@@ -43,6 +43,7 @@ linked to the plan, with no splitting (shared bills with cloud sync come later).
 | S9 | Without splits there is nothing to owe: **Who owes whom and Settle are removed** from groups. Group detail uses the Event/Trip detail layout: status header, the budget summary card (Remaining, Spent, Budget; S5), the fund card (put in · paid from the fund · left, **Add to fund**), "Friends · N" with what each put in, and "Linked expenses · N" with **+ Add expense** as the section action (the bottom "Add shared expense" button goes). Close plan is offered any time. |
 | S10 | Existing groups keep their friends, fund and expenses; their old limit becomes the total budget when the plan had no fund, otherwise it is dropped; old split shares stay as recorded Journal entries; settled marks are kept but no longer shown. |
 | S11 | **Every plan shows its type** (feedback after the manual audit: "plan input screen and ring card doesn't have the icon for the type"), with the icons chosen in the brainstorm: Event — calendar, Trip — plane, Group cost — people. Each hub card has the type tile and a type pill (EVENT, TRIP, GROUP), or an **OVER** pill with an amber tile when over the limit; under the ring the amount and its word ("$360 left", "$1,520 left · on pace", "$45 over"); without a limit the amount alone: a trip "$420 spent · 3 days", a group "$108 left in the fund" while its fund has money, else "$X spent" (PC5 with S5: no "my share"). The empty hub shows the note that plans are optional, one card per type (tapping it opens that type's setup) and **New plan**. The setup screen shows the type tile beside its title and an icon on each type chip. The detail eyebrow names the type ("ACTIVE · EVENT", "ACTIVE · TRIP · ON PACE"). The hub eyebrow reads "SPENDING LIMITS". At large text the hub grid becomes one column. |
+| S12 | **The date picker's button is never behind the keyboard** (📝 Proposed 2026-12; requester: "use button visible when the keyboard is shown"). Opening a full-screen date picker closes an open keyboard, since a calendar needs no typing. If a keyboard is shown while the picker is open, the bottom button ("Use May 12 — May 19") moves above it and the calendar scrolls in the space left. Text typed before opening the picker is kept, and the keyboard stays closed on return. System back closes the picker, like its ×, and keeps the dates as they were. Applies to the event/trip/group dates, the expense date and time, and the debt due date, which share one frame. |
 
 ## Cases
 | ID | Case |
@@ -56,12 +57,17 @@ linked to the plan, with no splitting (shared bills with cloud sync come later).
 | C7 | New plan → Event "Party", Currency → EUR, Create → the event is in EUR. After an expense is linked, Edit plan shows the currency with "Stays as it is once an expense is linked" and the picker does not open. |
 | C8 | A THB group cost → Add expense opens the entry in THB, dated now, with the group linked; saved → the expense is in the group's list and counts toward its Spent. The group is also offered in the entry's plan list. |
 | C10 | Hub with an event, a budgeted trip, a trip without a budget, a group with a fund and an over-limit event → tiles and pills EVENT, TRIP, TRIP, GROUP, OVER; captions "left", "left · on pace", "spent · 4 days", "left in the fund", "over". With no plans, tapping Trip opens New trip. |
+| C11 | New event, name being typed (keyboard up) → tap Dates → the keyboard closes and the bottom button is fully visible; pick 12 and 19 May → "Use May 12 — May 19" → New event shows the dates and the typed name, keyboard closed (S12). |
+| C12 | A keyboard is shown while the picker is open → the button sits fully above it and the calendar still scrolls (S12). |
+| C13 | Picker open over a half-filled New event → system back → the picker closes, New event is unchanged and no "Discard this plan?" appears (S12). |
+| C14 | The expense date-and-time picker and the due-date picker, opened from a screen with the keyboard up, behave as in C11–C13 (S12). |
 
 ## Required verification
 - Screen tests (state per case), Roborazzi baselines for the new screens and the group detail.
 - Tests for S3 search, S4 range validation, S7 selection kept across searches, S8 link and fund payment, S10 migration of an existing group.
 - Back stack: New plan, pickers and group expense entry return to the screen they came from; discard prompt on system back as on the arrow.
 - State matrix: the friends list never shows "no friends" while a search is settling.
+- S12: tests with the keyboard shown, for each of the three pickers, that the button is fully above it; back tests per picker; a screenshot with the keyboard space taken, light and dark.
 
 ## Design alignment (stage 3 feedback: "align the new design with existing components")
 
