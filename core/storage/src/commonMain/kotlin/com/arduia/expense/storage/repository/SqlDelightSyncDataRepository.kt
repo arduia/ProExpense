@@ -45,7 +45,8 @@ class SqlDelightSyncDataRepository(
     private val friendRepository = SqlDelightFriendRepository(database, dispatcher)
 
     private val planRepository = SqlDelightPlanRepository(database.planQueries, dispatcher)
-    private val planItemRepository = SqlDelightPlanItemRepository(database.planQueries, dispatcher)
+    private val planItemRepository =
+        SqlDelightPlanItemRepository(database.planQueries, database.financeRecordQueries, dispatcher)
     private val planGroupRepository = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
 
     private suspend fun FriendRepository.getAllNow() = unwrap(getAll())
@@ -217,6 +218,7 @@ class SqlDelightSyncDataRepository(
                     if (it.bought) 1L else 0L,
                     it.linkedRecordId,
                     it.position.toLong(),
+                    it.categoryId,
                 )
             }
             q.deletePeopleOfPlan(id)

@@ -45,7 +45,7 @@ private class LinkPhone {
             dispatcher = Dispatchers.Unconfined,
         )
     val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-    val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
+    val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
     val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
     val settlements = SqlDelightSettlementRepository(db.settlementQueries, Dispatchers.Unconfined)
     val friends = SqlDelightFriendRepository(db, Dispatchers.Unconfined)

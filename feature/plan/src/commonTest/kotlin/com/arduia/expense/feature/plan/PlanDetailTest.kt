@@ -61,6 +61,11 @@ internal object NoItems : PlanItemRepository {
     override suspend fun upsert(item: PlanItem): Result<Unit> = Result.Success(Unit)
 
     override suspend fun delete(itemId: String): Result<Unit> = Result.Success(Unit)
+
+    override suspend fun confirmBought(
+        itemId: String,
+        record: FinanceRecord?,
+    ): Result<Boolean> = Result.Success(true)
 }
 
 // REQ-PLN-5 state matrix: plan page — loading, loaded, missing; fund removal; archived name

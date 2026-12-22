@@ -157,7 +157,13 @@ class ProExpenseStorage internal constructor(
                     dispatcher = dispatcher,
                 )
             val planRepo = SqlDelightPlanRepository(database.planQueries, dispatcher)
-            val planItemRepo = SqlDelightPlanItemRepository(database.planQueries, dispatcher)
+            val planItemRepo =
+                SqlDelightPlanItemRepository(
+                    database.planQueries,
+                    database.financeRecordQueries,
+                    dispatcher,
+                    integrityVerifier,
+                )
             val planGroupRepo = SqlDelightPlanGroupRepository(database.planQueries, dispatcher)
             return ProExpenseStorage(
                 database = database,

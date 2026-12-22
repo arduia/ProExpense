@@ -178,6 +178,9 @@ internal class FakePlans(
     val rates = MutableStateFlow<List<PlanRate>>(emptyList())
 
     override fun observeRates(id: PlanId) = rates.map { list -> list.filter { it.planId == id } }
+
+    override suspend fun getRates(id: PlanId): Result<List<PlanRate>> =
+        Result.Success(rates.value.filter { it.planId == id })
 }
 
 // PC6, PC7, PC9, PC10

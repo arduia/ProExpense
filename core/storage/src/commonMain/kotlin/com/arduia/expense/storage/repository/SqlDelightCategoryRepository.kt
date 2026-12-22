@@ -47,6 +47,7 @@ class SqlDelightCategoryRepository(
                 queries.transaction {
                     queries.deleteCategory(id.value)
                     queries.deleteTripCategoryPlansOfCategory(id.value)
+                    queries.clearItemCategory(id.value)
                 }
                 Unit
             }

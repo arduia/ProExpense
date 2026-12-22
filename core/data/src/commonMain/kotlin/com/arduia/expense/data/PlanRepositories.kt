@@ -1,5 +1,6 @@
 package com.arduia.expense.data
 
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
@@ -52,6 +53,15 @@ interface PlanItemRepository {
     suspend fun upsert(item: PlanItem): Result<Unit>
 
     suspend fun delete(itemId: String): Result<Unit>
+
+    /**
+     * Ticks an item for good and, with a [record], saves and links that expense: both or neither.
+     * False means the item was already bought and nothing was written (REQ-PLN-1 E15–E17).
+     */
+    suspend fun confirmBought(
+        itemId: String,
+        record: FinanceRecord?,
+    ): Result<Boolean>
 }
 
 interface PlanGroupRepository {

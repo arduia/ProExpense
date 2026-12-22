@@ -26,7 +26,8 @@ CREATE TABLE plan_item (
     expected_cents INTEGER,
     bought INTEGER NOT NULL DEFAULT 0,
     linked_record_id TEXT,
-    position INTEGER NOT NULL DEFAULT 0
+    position INTEGER NOT NULL DEFAULT 0,
+    category_id TEXT
 );
 CREATE INDEX plan_item_plan_idx ON plan_item(plan_id);
 
@@ -201,8 +202,14 @@ unlinkRecordsOfPlan:
 UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type IN ('PLAN', 'PLAN_ONLY') AND tag_id = ?;
 
 insertPlanItem:
-INSERT OR REPLACE INTO plan_item(id, plan_id, title, priority, expected_cents, bought, linked_record_id, position)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+INSERT OR REPLACE INTO plan_item(id, plan_id, title, priority, expected_cents, bought, linked_record_id, position, category_id)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectPlanItemById:
+SELECT * FROM plan_item WHERE id = ?;
+
+confirmItemBought:
+UPDATE plan_item SET bought = 1, linked_record_id = :recordId WHERE id = :id AND bought = 0;
 
 selectItemsOfPlan:
 SELECT * FROM plan_item WHERE plan_id = ? ORDER BY position, id;

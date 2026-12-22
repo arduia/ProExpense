@@ -102,7 +102,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 * "Nice-to-haves would take you $200 over."
 
-### Scenario 6: C6 — Tick Catering as bought
+### Scenario 6: C6 — Tick Catering as bought, without saving an expense
 
 **Given**
 
@@ -110,7 +110,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 **When**
 
-* Tick Catering as bought
+* The user taps the checkbox of Catering, turns **Save as an expense** off and taps **Confirm**
 
 **Then**
 
@@ -330,7 +330,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 
 **Then**
 
-* The expense entry opens with "Catering", $850 and the Wedding event chosen; after saving, Catering reads bought · recorded $850 and its checkbox cannot be unticked
+* The confirm popup opens (Scenario 24); the expense entry opens only from **Record**, and a bought item's checkbox cannot be unticked
 
 ---
 
@@ -356,7 +356,7 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E2** — The create sheet has Name (focused, empty), Limit (required) and optional Dates (Weekend, 1 week or custom). With dates it shows "N days · ≈ $X/day" (limit ÷ days). Validation per PC6.
 * [x] **E3** — An **item** has a title (1–40), an optional expected cost (0–999,999,999.99, plan currency), a priority (**Must-have** by default, or **Nice-to-have**), a **bought** tick (a square checkbox on the row), at most one recorded expense, and a position. An event holds up to 50 items; adding a 51st shows "You can add up to 50 items".
 * [x] **E4** — **Planned** is shown per priority: "Must-have planned $X of $limit" and "Nice-to-have planned $Y". When must-have planned exceeds the limit: "Your must-haves are planned $N over the limit." When must-have planned fits but must-have + nice-to-have planned exceeds it: "Nice-to-haves would take you $N over." Notes only; nothing is blocked.
-* [x] **E5** — **Bought** is one-way and is never set by hand: the item sheet has no bought switch, and the checkbox of an item that is not bought opens the same expense entry as **Record** (title and expected cost prefilled, the event chosen); saving the expense links it to the event and to the item and ticks it. A bought item's checkbox cannot be unticked. **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick. The tick is set only by saving that expense. Once saved, the expense's amount, currency and note cannot be changed when it is opened for editing (they show dimmed and read-only); its category, date and event can.
+* [x] **E5** — **Bought** is one-way: the item sheet has no bought switch, and the checkbox of an item that is not bought asks first (E14). A bought item's checkbox cannot be unticked. **Record** on an item opens the quick log with the item's title and expected cost prefilled and the event chosen; saving links the expense to the event and to the item and ticks it. Each row's status line reads "bought · recorded $X" for an item with a recorded expense, or "to buy · **Record** · expected $X" (or "bought · **Record**") for one without; **Record** is a link on the row, and the row's trailing amount is its expected cost. Deleting that expense clears the item's link and keeps the tick. The tick is set by the confirm popup (E14–E16) or by saving that expense. Once saved, the expense's amount, currency and note cannot be changed when it is opened for editing (they show dimmed and read-only); its category, date and event can.
 * [x] **E6** — When an event has at least one must-have item and all of them are bought, the status line reads "All must-haves bought".
 * [x] **E7** — The detail shows, in order: status chip and type, name, dates with days left (or "No dates"), summary card (ring and percent, Left, Spent, Limit), **Must-have** section, **Nice-to-have** section, **Latest expenses** (3, with **See all**), and **+ Add Expense** (PC8). An empty section shows **Add an item**. Items keep the user's order; a drag handle at the end of each row (or a long press anywhere on the row) lifts it and dragging sorts it within its own section (Must-have or Nice-to-have); the handle shows only on an open plan with two or more items in that section. The item sheet has no move buttons; TalkBack and Switch Access offer **Move up** / **Move down** as actions on the row (PC14). A closed plan cannot be sorted.
 * [x] **E8** — Over the limit, the detail follows PC3–PC4.
@@ -365,6 +365,12 @@ Part of the Plans service: one limit engine (Plan core PC1–PC14, see the [requ
 * [x] **E11** — Items, their priority, tick, position and expense link are part of export, import and sync (PC11).
 * [x] **E12** — **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending.
 * [x] **E13** — **Back to the plan.** After an expense is added from a plan's detail (**+ Add Expense**, **Record** on an item or the item's checkbox), the app returns to that plan's detail with the new expense in its list, not to the Plans list (requester, 2026-12).
+* [x] **E14** — **Confirm before ticking** (approved 2026-12; replaces the checkbox behaviour E5 had before). Tapping the checkbox of an item that is not bought, in either section, opens a popup instead of the expense entry. It names the item ("Bought {item}?"), says "Once confirmed, the tick stays.", and has a **Save as an expense** switch (on each time it opens), **Cancel** and **Confirm**. Nothing is ticked or saved until **Confirm**; Cancel, a tap outside or system back closes the popup and changes nothing.
+* [x] **E15** — **Switch on.** The popup shows the amount in the plan currency. When the item has an expected cost, the amount **is** that cost and cannot be changed in the popup ("To change it, edit the item"): tapping the item's row, instead of its checkbox, opens Edit item, where the cost can be changed (requester, 2026-12). When the item has no expected cost, or it is 0, the popup shows an empty **Amount paid** field, focused with the keyboard up; Confirm is then available only for an amount above 0 and up to 999,999,999.99. Confirm saves one expense (title = the item's title, that amount, now, the item's category (E19), linked to the event), links it to the item and ticks the item. If the expense cannot be saved, the item is not ticked and the popup stays open with a message. When the plan currency is not the home currency and the app has no rate for it, Confirm opens the expense entry prefilled instead, and the item is ticked when that is saved.
+* [x] **E16** — **Switch off.** The amount is hidden. Confirm ticks the item only: no expense is created and Spent does not change.
+* [x] **E17** — **The tick is final.** After Confirm the checkbox of the item cannot be changed again, whether or not an expense was saved, also after its expense is deleted.
+* [x] **E18** — **Record stays available.** An item that is bought without a recorded expense reads "Bought · **Record**" on an open plan; Record opens the expense entry as in E5 and links the expense. Record on an item to buy also keeps opening the expense entry directly.
+* [x] **E19** — **An item has a category** (approved 2026-12; requester: "the expense category should be defined since at the entry of the item"). The item form, for Must-have and Nice-to-have alike, when creating the event and on its page, has a **Category** choice with the same category chips as the expense entry, expense categories only. A new item starts on the user's default category; exactly one is always chosen. The popup (E14) shows the category beside the amount; it cannot be changed there, only in Edit item. The expense saved by Confirm, and the entry opened by **Record**, use it. Changing the category of a bought item does not change an expense already recorded. An item without a category (added before this, imported from an older file, or whose category was deleted) uses the default category. The category is in export, import and sync (E11).
 
 ---
 
@@ -394,3 +400,243 @@ Scenario names keep the requirement's case IDs (C1…) so test names and the PR 
 **Then**
 
 * The amount keys, the currency and the note are read-only; the category and date can still be changed; an expense not recorded for an item stays fully editable
+
+---
+
+### Scenario 24: C24 — Tap the checkbox of Cake ($150, not bought), leave the switch on, Confirm
+
+**Given**
+
+* an open event whose items are in the state the case names (E14, E15, E17)
+
+**When**
+
+* Tap the checkbox of Cake ($150, not bought), leave the switch on, Confirm
+
+**Then**
+
+* One $150 "Cake" expense linked to the event and the item; Cake reads "Paid $150"; Spent +$150; checkbox locked
+
+---
+
+### Scenario 25: C25 — Tap the checkbox of Flowers ($200), turn the switch off, Confirm
+
+**Given**
+
+* an open event whose items are in the state the case names (E16, E17, E18)
+
+**When**
+
+* Tap the checkbox of Flowers ($200), turn the switch off, Confirm
+
+**Then**
+
+* Flowers ticked and reads "Bought · Record"; no expense; Spent unchanged; checkbox locked
+
+---
+
+### Scenario 26: C26 — Open the popup, then Cancel, tap outside or go back
+
+**Given**
+
+* an open event whose items are in the state the case names (E14)
+
+**When**
+
+* Open the popup, then Cancel, tap outside or go back
+
+**Then**
+
+* Item not ticked, no expense
+
+---
+
+### Scenario 27: C27 — Item without an expected cost
+
+**Given**
+
+* an open event whose items are in the state the case names (E15, E16)
+
+**When**
+
+* Item without an expected cost
+
+**Then**
+
+* Amount empty and focused; Confirm unavailable until the amount is above 0; with the switch off Confirm is available
+
+---
+
+### Scenario 28: C28 — Cake costs $150. Tap its checkbox; then Cancel, tap the row, change the cost to $165, save, tap the checkbox and Confirm
+
+**Given**
+
+* an open event whose items are in the state the case names (E15)
+
+**When**
+
+* Cake costs $150. Tap its checkbox; then Cancel, tap the row, change the cost to $165, save, tap the checkbox and Confirm
+
+**Then**
+
+* The popup's $150 cannot be edited; after the edit it shows $165; the expense is $165 and the row reads "Paid $165"
+
+---
+
+### Scenario 29: C29 — Tap Confirm twice quickly
+
+**Given**
+
+* an open event whose items are in the state the case names (E15)
+
+**When**
+
+* Tap Confirm twice quickly
+
+**Then**
+
+* One expense only
+
+---
+
+### Scenario 30: C30 — Saving the expense fails
+
+**Given**
+
+* an open event whose items are in the state the case names (E15)
+
+**When**
+
+* Saving the expense fails
+
+**Then**
+
+* Item not ticked; popup stays with a message
+
+---
+
+### Scenario 31: C31 — Record on Flowers after C25
+
+**Given**
+
+* an open event whose items are in the state the case names (E17, E18)
+
+**When**
+
+* Record on Flowers after C25
+
+**Then**
+
+* The expense entry opens prefilled; saving links it and the tick stays
+
+---
+
+### Scenario 32: C32 — Closed plan
+
+**Given**
+
+* an open event whose items are in the state the case names (E14, E18)
+
+**When**
+
+* Closed plan
+
+**Then**
+
+* Checkboxes do nothing; no popup and no Record
+
+---
+
+### Scenario 33: C33 — THB plan, USD home currency, no THB rate, switch on, Confirm
+
+**Given**
+
+* an open event whose items are in the state the case names (E15)
+
+**When**
+
+* THB plan, USD home currency, no THB rate, switch on, Confirm
+
+**Then**
+
+* The expense entry opens prefilled; the item is ticked only after saving there
+
+---
+
+### Scenario 34: C34 — Default category Food. Add "Flowers", choose Shopping, save; then Confirm it with the switch on
+
+**Given**
+
+* an open event whose items are in the state the case names (E19)
+
+**When**
+
+* Default category Food. Add "Flowers", choose Shopping, save; then Confirm it with the switch on
+
+**Then**
+
+* The form starts on Food; the popup shows Shopping; the expense is in Shopping
+
+---
+
+### Scenario 35: C35 — Record on an item in Shopping
+
+**Given**
+
+* an open event whose items are in the state the case names (E18, E19)
+
+**When**
+
+* Record on an item in Shopping
+
+**Then**
+
+* The expense entry opens with Shopping chosen
+
+---
+
+### Scenario 36: C36 — Delete the custom category an item uses, then Confirm the item
+
+**Given**
+
+* an open event whose items are in the state the case names (E19)
+
+**When**
+
+* Delete the custom category an item uses, then Confirm the item
+
+**Then**
+
+* The popup shows the default category and the expense is saved in it
+
+---
+
+### Scenario 37: C37 — Export, import and sync an item in Shopping; import an older file without item categories
+
+**Given**
+
+* an open event whose items are in the state the case names (E11, E19)
+
+**When**
+
+* Export, import and sync an item in Shopping; import an older file without item categories
+
+**Then**
+
+* The category survives; items from the older file use the default category
+
+---
+
+### Scenario 38: C38 — Item bought and recorded in Shopping; change the item to Food
+
+**Given**
+
+* an open event whose items are in the state the case names (E19)
+
+**When**
+
+* Item bought and recorded in Shopping; change the item to Food
+
+**Then**
+
+* The recorded expense stays in Shopping

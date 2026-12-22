@@ -1,7 +1,7 @@
 # TD-PLN-4 — Confirm a bought item: popup, one atomic save, tick that stays
 
 > **Service:** `feature:plan` (with `core:data`, `core:storage`, `shared`, `app`) · **Requirements:** [REQ-PLN-1](../../product_requirements/plan/REQ-PLN-1.md) E5, E14–E19 · **Screens:** 23
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Scope
 

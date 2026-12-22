@@ -12,15 +12,11 @@ import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordIntegrityVerifier
-import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.domain.toCode
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
 import com.arduia.expense.storage.db.RepeatRuleQueries
-import com.arduia.expense.storage.mapping.tagId
-import com.arduia.expense.storage.mapping.tagType
 import com.arduia.expense.storage.mapping.toDomain
 import com.arduia.expense.storage.sync.yearMonthOf
 import kotlinx.coroutines.CoroutineDispatcher
@@ -49,34 +45,7 @@ class SqlDelightFinanceRecordRepository(
     override suspend fun upsert(record: FinanceRecord): Result<Unit> =
         withContext(dispatcher) {
             catchingResult {
-                // Always (re)stamp so the persisted checksum matches the persisted content.
-                val checksum = integrityVerifier.checksumFor(record)
-                val sameCurrency = record.money.currency == record.homeCurrencyMoney.currency
-                queries.transaction {
-                    queries.insertRecord(
-                        id = record.id.value,
-                        amount_cents = record.money.amount.valueInCents,
-                        currency_code = record.money.currency.code,
-                        home_amount_cents = if (sameCurrency) null else record.homeCurrencyMoney.amount.valueInCents,
-                        category_id = record.categoryId.value,
-                        type = record.type.toCode(),
-                        note = record.note,
-                        recorded_at = record.recordedAtEpochMillis,
-                        updated_at = currentEpochMillis(),
-                        tag_type = record.link.tagType(),
-                        tag_id = record.link.tagId(),
-                        integrity_algo = checksum.algorithm,
-                        integrity_hash = checksum.value,
-                        home_currency_code = if (sameCurrency) null else record.homeCurrencyMoney.currency.code,
-                        wallet_id = record.walletId?.value?.toLong(),
-                    )
-                    val planId = (record.link as? RecordLink.ToPlan)?.planId?.value
-                    if (planId == null) {
-                        queries.releaseItemLinks(record.id.value)
-                    } else {
-                        queries.releaseItemLinksOutsidePlan(record.id.value, planId)
-                    }
-                }
+                queries.transaction { queries.writeRecord(record, integrityVerifier) }
                 Unit
             }
         }

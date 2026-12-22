@@ -79,7 +79,7 @@ class SqlDelightPlanRepositoriesTest {
         runTest {
             val db = inMemoryDatabase()
             val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-            val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
+            val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
             val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
             plans.upsert(plan(type = PlanType.GROUP))
             items.upsert(PlanItem("i1", PlanId("p1"), "Venue", ItemPriority.NICE_TO_HAVE, 5_000, true, "r1", 2))
@@ -130,7 +130,7 @@ class PlanExportImportTest {
         runTest {
             val db = inMemoryDatabase()
             val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-            val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
+            val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
             val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
             val records =
                 SqlDelightFinanceRecordRepository(
@@ -155,7 +155,7 @@ class PlanExportImportTest {
                 Plan(PlanId("g"), "Bali", PlanType.GROUP, CurrencyCode("USD"), 90_000, "2026-05-12", "2026-05-26"),
             )
             items.upsert(
-                PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1),
+                PlanItem("i", PlanId("g"), "Villa, \"north\"", ItemPriority.NICE_TO_HAVE, 1_234, true, null, 1, "shopping"),
             )
             group.setPeople(PlanId("g"), listOf(PlanPerson(PlanId("g"), "me", true), PlanPerson(PlanId("g"), "min")))
             group.addFundEntry(FundEntry("f", PlanId("g"), "min", 5_000, null, 9))
@@ -182,6 +182,14 @@ class PlanExportImportTest {
                     .first()
                     .single()
                     .title,
+            )
+            assertEquals(
+                "shopping",
+                items
+                    .observe(PlanId("g"))
+                    .first()
+                    .single()
+                    .categoryId,
             )
             assertEquals(2, group.observePeople(PlanId("g")).first().size)
             assertEquals(

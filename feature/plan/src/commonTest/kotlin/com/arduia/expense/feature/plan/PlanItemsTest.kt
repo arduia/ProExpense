@@ -3,12 +3,14 @@ package com.arduia.expense.feature.plan
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
@@ -21,7 +23,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private class FakeItems : PlanItemRepository {
+internal class FakeItems : PlanItemRepository {
     val state = MutableStateFlow<List<PlanItem>>(emptyList())
 
     override fun observe(planId: PlanId) = state.map { l -> l.filter { it.planId == planId }.sortedBy { it.position } }
@@ -37,6 +39,27 @@ private class FakeItems : PlanItemRepository {
         state.value = state.value.filter { it.id != itemId }
         return Result.Success(Unit)
     }
+
+    val saved = mutableListOf<FinanceRecord>()
+    var gate: CompletableDeferred<Result<Boolean>>? = null
+    var confirmCalls = 0
+
+    /** Answers when the test completes [gate], so "saving" exists; the tick shows up only with the write. */
+    override suspend fun confirmBought(
+        itemId: String,
+        record: FinanceRecord?,
+    ): Result<Boolean> {
+        confirmCalls++
+        val answer = gate?.await() ?: Result.Success(true)
+        if (answer is Result.Success && answer.data) {
+            record?.let { saved += it }
+            state.value =
+                state.value.map {
+                    if (it.id == itemId) it.copy(bought = true, linkedRecordId = record?.id?.value) else it
+                }
+        }
+        return answer
+    }
 }
 
 // REQ-PLN-1 E1, E3–E6, E10; PC7, PC14
@@ -50,6 +73,19 @@ class PlanItemsTest {
     // E1 — a new event starts with no items: nothing is added for the user.
     @Test
     fun aNewEventStartsWithNoItems() = assertTrue(repo.state.value.isEmpty())
+
+    // E19, C34, C38 — an item keeps the category it was given; editing the rest leaves it alone.
+    @Test
+    fun anItemKeepsItsCategoryUntilItIsChanged() =
+        runTest {
+            val added = useCases.add(pid, emptyList(), "Flowers", null, ItemPriority.NICE_TO_HAVE, categoryId = "shopping")
+            val item = assertIs<ItemSaveResult.Saved>(added).item
+            assertEquals("shopping", item.categoryId)
+            useCases.edit(item, "Roses", 20_000L, ItemPriority.NICE_TO_HAVE)
+            assertEquals("shopping", repo.state.value.single().categoryId)
+            useCases.edit(repo.state.value.single(), "Roses", 20_000L, ItemPriority.NICE_TO_HAVE, categoryId = "food")
+            assertEquals("food", repo.state.value.single().categoryId)
+        }
 
     // E3 — "Already bought" saves the tick with the item, on add and on edit.
     @Test

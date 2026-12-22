@@ -1,7 +1,7 @@
 ## REQ-PLN-1 — Events: priorities and materials for an occasion
 
 > **Service:** `feature:plan` (Events flow) · **Screens:** Plans hub, New event, Event detail (active, over limit, closed), Add / edit item, Plan actions, Quick log (plan chip) · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Implemented · amendment E14–E18 ✅ Approved (option A, 2026-12; not built yet), E19 📝 Proposed · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
+> **Status:** ✅ Implemented · amendment E14–E19 ✅ Approved (option A, 2026-12) · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
 
 ### Summary
 An Event is a plan for an occasion: a wedding, a party, a birthday, a move. It keeps the occasion's
@@ -43,7 +43,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | E16 | **Switch off.** The amount is hidden. Confirm ticks the item only: no expense is created and Spent does not change. |
 | E17 | **The tick is final.** After Confirm the checkbox of the item cannot be changed again, whether or not an expense was saved, also after its expense is deleted. |
 | E18 | **Record stays available.** An item that is bought without a recorded expense reads "Bought · **Record**" on an open plan; Record opens the expense entry as in E5 and links the expense. Record on an item to buy also keeps opening the expense entry directly. |
-| E19 | **An item has a category** (📝 proposed; requester, 2026-12: "the expense category should be defined since at the entry of the item"). The item form, for Must-have and Nice-to-have alike, when creating the event and on its page, has a **Category** choice with the same category chips as the expense entry, expense categories only. A new item starts on the user's default category; exactly one is always chosen. The popup (E14) shows the category beside the amount; it cannot be changed there, only in Edit item. The expense saved by Confirm, and the entry opened by **Record**, use it. Changing the category of a bought item does not change an expense already recorded. An item without a category (added before this, imported from an older file, or whose category was deleted) uses the default category. The category is in export, import and sync (E11). |
+| E19 | **An item has a category** (approved 2026-12; requester: "the expense category should be defined since at the entry of the item"). The item form, for Must-have and Nice-to-have alike, when creating the event and on its page, has a **Category** choice with the same category chips as the expense entry, expense categories only. A new item starts on the user's default category; exactly one is always chosen. The popup (E14) shows the category beside the amount; it cannot be changed there, only in Edit item. The expense saved by Confirm, and the entry opened by **Record**, use it. Changing the category of a bought item does not change an expense already recorded. An item without a category (added before this, imported from an older file, or whose category was deleted) uses the default category. The category is in export, import and sync (E11). |
 
 ### Cases
 | ID | Condition | Expected outcome | Checks |

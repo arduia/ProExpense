@@ -7,6 +7,7 @@ import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.ItemPriority
@@ -17,8 +18,10 @@ import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.RecordIntegrityVerifier
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult
+import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.PlanQueries
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -212,7 +215,9 @@ class SqlDelightPlanRepository(
 
 class SqlDelightPlanItemRepository(
     private val queries: PlanQueries,
+    private val recordQueries: FinanceRecordQueries,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    private val integrityVerifier: RecordIntegrityVerifier = RecordIntegrityVerifier(),
 ) : PlanItemRepository {
     override fun observe(planId: PlanId): Flow<List<PlanItem>> =
         queries
@@ -240,6 +245,7 @@ class SqlDelightPlanItemRepository(
                     bought = if (item.bought) 1L else 0L,
                     linked_record_id = item.linkedRecordId,
                     position = item.position.toLong(),
+                    category_id = item.categoryId,
                 )
                 Unit
             }
@@ -250,6 +256,25 @@ class SqlDelightPlanItemRepository(
             catchingResult {
                 queries.deletePlanItem(itemId)
                 Unit
+            }
+        }
+
+    override suspend fun confirmBought(
+        itemId: String,
+        record: FinanceRecord?,
+    ): Result<Boolean> =
+        withContext(dispatcher) {
+            catchingResult {
+                queries.transactionWithResult {
+                    val item = queries.selectPlanItemById(itemId).executeAsOneOrNull() ?: error("No item with id $itemId")
+                    if (item.bought == 1L) {
+                        false
+                    } else {
+                        record?.let { recordQueries.writeRecord(it, integrityVerifier) }
+                        queries.confirmItemBought(recordId = record?.id?.value, id = itemId)
+                        true
+                    }
+                }
             }
         }
 }
@@ -342,4 +367,5 @@ private fun com.arduia.expense.storage.db.Plan_item.toItem(): PlanItem =
         bought = bought == 1L,
         linkedRecordId = linked_record_id,
         position = position.toInt(),
+        categoryId = category_id,
     )
