@@ -110,6 +110,14 @@ Walk every dimension. For each, the question is "what happens to the user when�
   as scrollable overflow and the compact render had kept the full 952dp height.
 
 ### 5. Accessibility
+- **Measure the clickable node, don't judge it from the picture.** A 16dp icon with a tappable look
+  in a screenshot can have a 16dp ripple and target (`minimumInteractiveComponentSize()` reserves 48dp
+  of room but leaves the click at the icon's size). Read
+  `app/src/test/resources/touch-target-baseline.txt` for every screen under audit: each line is an
+  open finding (High), not an accepted one. Check every control on every state, including rows'
+  delete/remove icons, links inside captions, checkboxes, clear crosses and text fields (tap the
+  field's padding: it must focus). The automated check only sees screens with a screenshot test —
+  a state without one is itself a finding.
 - Touch targets ≥ 48dp — **but bounded to the element**: a tap/ripple surface stretched far past its
   label/icon (via `weight(1f)`, `fillMaxWidth()`, or `minimumInteractiveComponentSize()` on a small
   text/icon action) mis-targets taps and shows an oversized ripple — flag it.

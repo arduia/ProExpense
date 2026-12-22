@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +45,7 @@ import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.EventBudgetField
 import com.arduia.expense.feature.plan.ui.EventFieldError
 import com.arduia.expense.feature.plan.ui.EventFieldGroup
+import com.arduia.expense.feature.plan.ui.rememberEndCursorValue
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -57,6 +60,7 @@ import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proOverflowTarget
 import com.arduia.expense.ui.design.proRippleClickable
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.design.rememberReorderState
@@ -368,9 +372,10 @@ private fun ItemStatusLine(
         color = colors.primaryText,
         modifier =
             Modifier
-                .clip(
-                    ProExpenseTheme.shapes.buttonSm,
-                ).proRippleClickable(onClick = onClick, role = Role.Button),
+                .proOverflowTarget()
+                .clip(ProExpenseTheme.shapes.buttonSm)
+                .proRippleClickable(onClick = onClick, role = Role.Button)
+                .wrapContentSize(),
     )
 
     FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
@@ -458,22 +463,34 @@ private fun ItemTitleField(
     val typography = ProExpenseTheme.typography
     val focus = rememberAutoFocusRequester()
     val shape = ProExpenseTheme.shapes.searchField
+    var field by rememberEndCursorValue(title)
     BasicTextField(
-        value = title,
-        onValueChange = { onTitleChange(it.take(MAX_ITEM_TITLE_CHARS)) },
+        value = field,
+        onValueChange = { input ->
+            if (input.text.length <= MAX_ITEM_TITLE_CHARS) {
+                field = input
+                onTitleChange(input.text)
+            }
+        },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, colors.lineStrong), shape)
-                .background(colors.surface)
-                .proOptionRowPadding()
                 .focusRequester(focus),
         textStyle = typography.body.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
         decorationBox = { inner ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // The box is drawn inside the field, so a tap anywhere in it starts typing.
+            Row(
+                modifier =
+                    Modifier
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, colors.lineStrong), shape)
+                        .background(colors.surface)
+                        .heightIn(min = ProExpenseTheme.dimensions.touchTargetMin)
+                        .proOptionRowPadding(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(Modifier.weight(1f)) {
                     if (title.isEmpty()) {
                         Text(

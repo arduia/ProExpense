@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -530,6 +531,7 @@ internal fun PlanPickerField(
                 .clip(shape)
                 .border(BorderStroke(1.dp, colors.lineStrong), shape)
                 .background(colors.surface)
+                .heightIn(min = dimens.touchTargetMin)
                 .proClickable(onClick = onClick, shape = shape, enabled = enabled)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
@@ -614,10 +616,6 @@ internal fun EventNameField(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, borderColor), shape)
-                .background(colors.surface)
-                .proOptionRowPadding()
                 .focusRequester(focusRequester),
         textStyle = typography.body.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
@@ -626,7 +624,17 @@ internal fun EventNameField(
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone?.invoke() ?: focusManager.clearFocus() }),
         decorationBox = { inner ->
-            Row(verticalAlignment = Alignment.Top) {
+            // The box is drawn inside the field, so a tap anywhere in it starts typing.
+            Row(
+                modifier =
+                    Modifier
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, borderColor), shape)
+                        .background(colors.surface)
+                        .heightIn(min = dimens.touchTargetMin)
+                        .proOptionRowPadding(),
+                verticalAlignment = Alignment.Top,
+            ) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
                         Text(
@@ -665,6 +673,7 @@ private fun SetupDatesField(
                 .clip(shape)
                 .border(BorderStroke(1.dp, colors.lineStrong), shape)
                 .background(colors.surface)
+                .heightIn(min = dimens.touchTargetMin)
                 .proClickable(onClick = onPick, shape = shape)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
@@ -750,20 +759,23 @@ internal fun EventBudgetField(
                 onValueChange(input.text)
             }
         },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .border(BorderStroke(1.dp, borderColor), shape)
-                .background(colors.surface)
-                .proOptionRowPadding(),
+        modifier = modifier.fillMaxWidth(),
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         visualTransformation = remember(symbol) { CurrencyVisualTransformation(symbol) },
         singleLine = true,
         decorationBox = { inner ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier =
+                    Modifier
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, borderColor), shape)
+                        .background(colors.surface)
+                        .heightIn(min = dimens.touchTargetMin)
+                        .proOptionRowPadding(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(modifier = Modifier.weight(1f)) {
                     if (rawValue.isEmpty()) {
                         Text(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -122,7 +123,7 @@ class OnboardingScreenshotTest {
         }
         composeTestRule.onNodeWithContentDescription("Language English, theme ${themeMode.label()}").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onRoot().captureRoboImageWithTolerance()
+        composeTestRule.onRoot().captureRoboImageWithTolerance(roots = composeTestRule.onAllNodes(isRoot()))
     }
 
     private fun ThemeMode.label() = name.lowercase().replaceFirstChar { it.uppercase() }

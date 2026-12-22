@@ -128,11 +128,6 @@ private fun FriendTextField(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(shape)
-                    .border(BorderStroke(1.dp, if (error != null) colors.danger else colors.line), shape)
-                    .background(colors.surface)
-                    .padding(horizontal = dimens.space14, vertical = dimens.space12)
-                    .heightIn(min = if (singleLine) 24.dp else 72.dp)
                     .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
                     .testTag(tag),
             textStyle = typography.bodyMedium.copy(color = colors.onSurface),
@@ -140,8 +135,18 @@ private fun FriendTextField(
             singleLine = singleLine,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             decorationBox = { inner ->
-                if (value.isEmpty()) Text(placeholder, style = typography.body, color = colors.muted)
-                inner()
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .border(BorderStroke(1.dp, if (error != null) colors.danger else colors.line), shape)
+                        .background(colors.surface)
+                        .padding(horizontal = dimens.space14, vertical = dimens.space12)
+                        .heightIn(min = if (singleLine) 24.dp else 72.dp),
+                ) {
+                    if (value.isEmpty()) Text(placeholder, style = typography.body, color = colors.muted)
+                    inner()
+                }
             },
         )
         if (error !=

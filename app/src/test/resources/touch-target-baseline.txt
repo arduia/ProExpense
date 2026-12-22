@@ -1,0 +1,88 @@
+# Controls that were too small when the check was added (screen|label). Fix them and delete the line;
+# do not add new ones. See AGENTS.md, touch targets.
+AddExpenseScreenshotTest|+ Add
+AddExpenseScreenshotTest|Change to next month
+AddExpenseScreenshotTest|Change to previous month
+AddExpenseScreenshotTest|Clear
+AddExpenseScreenshotTest|Decrease hour
+AddExpenseScreenshotTest|Decrease minute
+AddExpenseScreenshotTest|Edit
+AddExpenseScreenshotTest|Include in expense list, Turn off to count it toward this event only: not in Journal, Home, Reports or your monthly budget.
+AddExpenseScreenshotTest|Increase hour
+AddExpenseScreenshotTest|Increase minute
+AddExpenseScreenshotTest|May # Switch to selecting a year
+AddExpenseScreenshotTest|[field] 
+AddExpenseScreenshotTest|[field] Enter rate
+CaptureScreenshotTest|Keep photo, Off: the photo is discarded after reading
+CategoryListScreenshotTest|Bills color
+CategoryListScreenshotTest|Coffee color
+CategoryListScreenshotTest|Entertainment color
+CategoryListScreenshotTest|Food color
+CategoryListScreenshotTest|Health color
+CategoryListScreenshotTest|Other color
+CategoryListScreenshotTest|Pet color
+CategoryListScreenshotTest|Shopping color
+CategoryListScreenshotTest|Transport color
+CategoryListScreenshotTest|[field] #/#
+DebtScreenshotTest|May #
+DebtScreenshotTest|None
+DebtScreenshotTest|[field] #/#
+DebtScreenshotTest|[field] USD
+FollowUpScreenshotTest|Dec #
+FollowUpScreenshotTest|May #
+FollowUpScreenshotTest|None
+FollowUpScreenshotTest|[field] 
+FollowUpScreenshotTest|[field] #/#
+FollowUpScreenshotTest|[field] USD
+FollowUpStressScreenshotTest|Also record as expense/income, Counts this record toward your spend/income totals, same as a regular entry
+FollowUpStressScreenshotTest|Dec #
+FollowUpStressScreenshotTest|May #
+FollowUpStressScreenshotTest|None
+FollowUpStressScreenshotTest|[field] 
+FollowUpStressScreenshotTest|[field] #/#
+FollowUpStressScreenshotTest|[field] USD
+FriendsScreenshotTest|May #
+FriendsScreenshotTest|None
+FriendsScreenshotTest|[field] 
+FriendsScreenshotTest|[field] USD
+HomeScreenScreenshotTest|This week
+JournalScreenshotTest|Clear
+JournalScreenshotTest|May # – May #
+JournalScreenshotTest|This week
+MoreScreenshotTest|Monthly budget, Resets automatically on the #st of each month
+PeopleScreenshotTest|[field] 
+PickerScreenshotTest|Change to next month
+PickerScreenshotTest|Change to previous month
+PickerScreenshotTest|May # Switch to selecting a year
+PinScreenshotTest|[field] 
+ProfileSetupScreenshotTest|[field] 
+ReportsScreenshotTest|This week
+SharedCostsScreenshotTest|# Aiko, $#
+SharedCostsScreenshotTest|# Ben, $#
+SharedCostsScreenshotTest|# Carlos, $#
+SharedCostsScreenshotTest|# Dee, $#
+SharedCostsScreenshotTest|Amount
+SharedCostsScreenshotTest|Edit Aiko
+SharedCostsScreenshotTest|Edit Ben
+SharedCostsScreenshotTest|Edit Carlos
+SharedCostsScreenshotTest|Edit Dee
+SharedCostsScreenshotTest|Edit person
+SharedCostsScreenshotTest|Edit total amount
+SharedCostsScreenshotTest|New split
+SharedCostsScreenshotTest|None
+SharedCostsScreenshotTest|[field] 
+TabScreensStressScreenshotTest|Next period
+UiCatalogScreenshotTest|Amount
+UiCatalogScreenshotTest|Details
+UiCatalogScreenshotTest|Home · budget
+UiCatalogScreenshotTest|Home · casual
+UiCatalogScreenshotTest|Home · content only
+UiCatalogScreenshotTest|Home · event
+UiCatalogScreenshotTest|Onboarding · event budget
+UiCatalogScreenshotTest|Onboarding · journal
+UiCatalogScreenshotTest|Onboarding · money with friends
+UiCatalogScreenshotTest|Onboarding · quick log
+UiCatalogScreenshotTest|Onboarding · reports
+UiCatalogScreenshotTest|Onboarding · welcome
+UiCatalogScreenshotTest|Profile · setup
+UiCatalogScreenshotTest|Splash

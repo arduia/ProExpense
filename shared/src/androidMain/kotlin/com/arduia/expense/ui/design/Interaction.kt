@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -27,11 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -252,10 +256,32 @@ fun Modifier.proClickable(
 }
 
 /**
+ * Gives a small control a full-size target and ripple without changing the room it takes in the layout: the
+ * following modifiers are measured at least `touchTargetMin` square and centred over the content's own bounds.
+ * Follow the click modifier with `wrapContentSize()` so the content keeps its size.
+ */
+@Composable
+fun Modifier.proOverflowTarget(): Modifier {
+    val target = ProExpenseTheme.dimensions.touchTargetMin
+    return layout { measurable, constraints ->
+        val width = measurable.maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(constraints.maxWidth)
+        val height = measurable.minIntrinsicHeight(width)
+        val min = target.roundToPx()
+        val placeable = measurable.measure(Constraints.fixed(maxOf(width, min), maxOf(height, min)))
+        layout(width, height) {
+            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
+        }
+    }
+}
+
+/**
  * `minimumInteractiveComponentSize()` here puts a 48dp floor on the icon's *layout box*, not just
  * its touch target — nested inside a compact component (chip, pill, dense row) it inflates the
  * parent past its siblings (see retrospective 2026-07-02). For a secondary micro-target inside an
  * already-tappable surface, use `clip(CircleShape)` + [proCircularRippleClickable] instead.
+ *
+ * The click and ripple are `touchTargetMin` square even around a 16dp icon: the reserved space alone
+ * left the ripple, and the clickable node, at the icon's size.
  */
 @Composable
 fun Modifier.proIconClickable(
@@ -264,10 +290,11 @@ fun Modifier.proIconClickable(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ): Modifier {
     val motion = ProExpenseTheme.motion
+    val target = ProExpenseTheme.dimensions.touchTargetMin
     val pressed by interactionSource.collectIsPressedAsState()
     val scale = if (pressed && enabled) motion.pressedScale else 1f
     return this
-        .minimumInteractiveComponentSize()
+        .sizeIn(minWidth = target, minHeight = target)
         .scale(scale)
         .clip(CircleShape)
         .proCircularRippleClickable(
@@ -275,7 +302,7 @@ fun Modifier.proIconClickable(
             interactionSource = interactionSource,
             enabled = enabled,
             role = Role.Button,
-        )
+        ).wrapContentSize()
 }
 
 @Composable

@@ -523,6 +523,9 @@ resolving a lint failure, add a row there if the rule/situation isn't already co
    affordance). State the audit's finding in-session (clean, or defects found + fixed) before
    moving to Step 7 — don't silently skip the pass. Treat any finding this pass surfaces as a
    required fix before push, not a follow-up task.
+4a. **Touch targets (any UI change):** the screenshot run is green with no new baseline line, and
+   `grep` of `app/src/test/resources/touch-target-baseline.txt` for every touched screen's test class
+   is empty, or each remaining line is named in the report. Text fields are part of this.
 5. **Navigation and shared components (any UI change):** (a) every screen touched has its place in
    the back stack stated and tested — on-screen back and system back reach the same target, the
    root rule holds (tab → Home → exit), nothing draws above the PIN lock; (b) the same role on
@@ -1034,6 +1037,19 @@ components → screen content → flow → preview fakes → Roborazzi. See skil
 preview-fake wiring from real ViewModel/repository integration when reporting findings.
 
 - Split route (with ViewModel) from stateless content composable
+- **Touch targets (mandatory):** everything clickable is big enough to tap **and to show its ripple**.
+  The size that counts is the clickable node's own — room reserved around it does not.
+  - Icon or text with no visible frame: 48dp. Use `proIconClickable` or `ProTextAction`; where the
+    layout must not grow (a checkbox, a link inside a caption, a clear cross in a field) use
+    `proOverflowTarget()` before the click modifier and `wrapContentSize()` after it.
+  - Framed row or tile: at least 44dp. Chip or tab: at least 31dp, ripple filling the pill.
+  - Text fields draw their border and padding **inside** `decorationBox`, so a tap anywhere in the
+    visible box starts typing.
+  - Enforced: `captureRoboImageWithTolerance()` fails a screenshot test with a smaller control
+    (`app/src/test/java/com/arduia/expense/testing/TouchTargets.kt`). Every screen state needs a
+    screenshot test, so this covers it; pass `roots =` when a popup adds a root. Never add a line to
+    `touch-target-baseline.txt` for new or changed UI — fix the control. Remove a line when its
+    control is fixed, and clear the lines of any screen a change touches (or say in the report why not).
 - **Mandatory `@Preview` on every UI composable file** — any file under `app/src/main` or
   `feature/*/src/androidMain` that exposes a public `@Composable` for screens, flows, shells, or
   reusable view components **must** include at least one **relevant** `@Preview` per distinct UI

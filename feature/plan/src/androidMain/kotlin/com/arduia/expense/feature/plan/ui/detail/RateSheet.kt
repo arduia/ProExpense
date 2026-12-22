@@ -96,10 +96,6 @@ fun RateSheetContent(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clip(shape)
-                    .border(BorderStroke(2.dp, colors.primary), shape)
-                    .background(colors.surface)
-                    .padding(horizontal = dimens.space14, vertical = dimens.space12)
                     .focusRequester(focus)
                     .semantics { contentDescription = label },
             textStyle = typography.cardAmount.copy(color = colors.onSurface),
@@ -107,7 +103,15 @@ fun RateSheetContent(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             decorationBox = { inner ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier =
+                        Modifier
+                            .clip(shape)
+                            .border(BorderStroke(2.dp, colors.primary), shape)
+                            .background(colors.surface)
+                            .padding(horizontal = dimens.space14, vertical = dimens.space12),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(Modifier.weight(1f)) {
                         if (raw.isEmpty()) Text(text = "0.00", style = typography.cardAmount, color = colors.muted)
                         inner()

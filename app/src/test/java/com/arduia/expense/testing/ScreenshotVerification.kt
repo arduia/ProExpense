@@ -1,6 +1,7 @@
 package com.arduia.expense.testing
 
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import com.dropbox.differ.SimpleImageComparator
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -30,15 +31,18 @@ private const val CHANGE_THRESHOLD_FRACTION = 0.12f
 private fun toleranceComparator() = SimpleImageComparator(maxDistance = 0.1f, hShift = 1, vShift = 1)
 
 /**
- * Drop-in replacement for `captureRoboImage()` — every screenshot test should call this instead.
+ * Drop-in replacement for `captureRoboImage()` — every screenshot test must call this: it also fails on a
+ * control that is too small to tap ([assertTouchTargets]).
  *
  * Builds on [provideRoborazziContext]'s live options (rather than a bare `RoborazziOptions(...)`)
  * so the running Gradle task's mode (verify, record, ...) and every other default is preserved —
  * only `compareOptions` is overridden.
  */
 @OptIn(ExperimentalRoborazziApi::class)
-fun SemanticsNodeInteraction.captureRoboImageWithTolerance() {
+fun SemanticsNodeInteraction.captureRoboImageWithTolerance(roots: SemanticsNodeInteractionCollection? = null) {
     val ambientOptions = provideRoborazziContext().options
+    // A screen with a popup has several roots: pass them all, so the popup's controls are checked too.
+    (roots?.fetchSemanticsNodes() ?: listOf(fetchSemanticsNode())).forEach(::assertTouchTargets)
     captureRoboImage(
         roborazziOptions =
             ambientOptions.copy(

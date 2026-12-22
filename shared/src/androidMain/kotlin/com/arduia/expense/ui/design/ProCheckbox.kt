@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -22,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /**
- * A square checkbox with rounded corners: a 22dp mark inside a 48dp target. Checked fills with
+ * A square checkbox with rounded corners: a 22dp mark with a 48dp target around it. Checked fills with
  * success and shows a check. With [onCheckedChange] null it only draws the state (read-only rows).
  */
 @Composable
@@ -39,17 +40,16 @@ fun ProCheckbox(
         if (onCheckedChange == null) {
             Modifier
         } else {
-            // No minimum-size wrapper: it indents an unticked row past a ticked one. Compose still
-            // widens the touch area of a small toggle to 48dp.
+            // The target overflows the 22dp mark, so ticked and unticked rows stay aligned.
             Modifier
-                .clip(shape)
+                .proOverflowTarget()
                 .toggleable(
                     value = checked,
                     onValueChange = onCheckedChange,
                     role = Role.Checkbox,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = proIconRipple(),
-                )
+                ).wrapContentSize()
         }
     Box(
         modifier =
