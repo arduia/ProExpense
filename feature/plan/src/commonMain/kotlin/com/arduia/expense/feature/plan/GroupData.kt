@@ -83,7 +83,13 @@ fun fundHistory(
 ): List<FundRow> {
     val converter = PlanConverter(plan.currency.code, rates)
     val paidIds = snapshot.paidRecordIds(linked)
-    val paid = linked.filter { it.id.value in paidIds }.map { FundRow.PaidOut(it, converter.toPlanCents(it.toSpentLine())) }
+    val paid =
+        linked.filter { it.id.value in paidIds }.map {
+            FundRow.PaidOut(
+                it,
+                converter.toPlanCents(it.toSpentLine()),
+            )
+        }
     return (snapshot.fund.map { FundRow.PutIn(it) } + paid).sortedByDescending { it.atEpochMillis }
 }
 

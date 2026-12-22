@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /** Answers only when the test says so, so the in-between states exist. */
-private class SlowRecords : FinanceRecordRepository {
+internal class SlowRecords : FinanceRecordRepository {
     val rows = MutableSharedFlow<List<FinanceRecord>>(replay = 1)
 
     override fun observeAll(): Flow<List<FinanceRecord>> = rows
@@ -53,7 +53,7 @@ private class SlowRecords : FinanceRecordRepository {
     override fun observeChangeSignal(): Flow<RecordChangeSignal> = flowOf(RecordChangeSignal(0, 0))
 }
 
-private object NoItems : PlanItemRepository {
+internal object NoItems : PlanItemRepository {
     override fun observe(planId: PlanId) = flowOf(emptyList<PlanItem>())
 
     override fun observeAll() = flowOf(emptyList<PlanItem>())

@@ -4,7 +4,6 @@ import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.EventBudgetCardState
-import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.PlatformDateFormatter
 
 data class EventBalanceUi(
@@ -53,7 +52,12 @@ data class EventCreateFormState(
     /** Events need a limit (PC1); a trip's budget and a group's total budget are optional (S5). */
     val budgetIsValid: Boolean get() = AmountInput.canProceed(budgetRaw) || ((isTrip || isGroup) && budgetIsEmpty)
     val canSave: Boolean
-        get() = name.isNotBlank() && !isDuplicateName && !isArchivedName && budgetIsValid && (!isGroup || friends.isNotEmpty())
+        get() =
+            name.isNotBlank() &&
+                !isDuplicateName &&
+                !isArchivedName &&
+                budgetIsValid &&
+                (!isGroup || friends.isNotEmpty())
     val fundTotalCents: Long
         get() =
             fundRaws.values.sumOf {

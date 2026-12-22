@@ -1,8 +1,6 @@
 package com.arduia.expense.feature.plan.ui.detail
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +74,12 @@ fun PlanDetailScreen(
             backContentDescription = stringResource(R.string.events_back),
             trailing =
                 state?.let {
-                    { ProHeaderMenuButton(onClick = actions.onMore, contentDescription = stringResource(R.string.event_more)) }
+                    {
+                        ProHeaderMenuButton(
+                            onClick = actions.onMore,
+                            contentDescription = stringResource(R.string.event_more),
+                        )
+                    }
                 },
         )
         Column(
@@ -159,7 +162,10 @@ private fun PlanTitle(state: PlanPageUi) {
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(if (state.closed) R.string.plan_status_closed else R.string.plan_status_active),
+                    text =
+                        stringResource(
+                            if (state.closed) R.string.plan_status_closed else R.string.plan_status_active,
+                        ),
                     style = typography.captionMedium,
                     color = if (state.closed) colors.onSurfaceVariant else colors.success,
                     modifier =
@@ -314,31 +320,51 @@ private fun Bone(
     )
 }
 
-@Preview(name = "Plan — event", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Plan — event",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun PlanEventPreview() {
     ProExpenseTheme { PlanDetailScreen(previewEventPage, PlanPageActions()) }
 }
 
-@Preview(name = "Plan — trip", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Plan — trip",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun PlanTripPreview() {
     ProExpenseTheme { PlanDetailScreen(previewTripPage, PlanPageActions()) }
 }
 
-@Preview(name = "Plan — group", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Plan — group",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun PlanGroupPreview() {
     ProExpenseTheme { PlanDetailScreen(previewGroupPage, PlanPageActions()) }
 }
 
-@Preview(name = "Plan — closed", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Plan — closed",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun PlanClosedPreview() {
     ProExpenseTheme { PlanDetailScreen(previewClosedPage, PlanPageActions()) }
 }
 
-@Preview(name = "Plan — loading", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Plan — loading",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun PlanLoadingPreview() {
     ProExpenseTheme { PlanDetailScreen(null, PlanPageActions()) }

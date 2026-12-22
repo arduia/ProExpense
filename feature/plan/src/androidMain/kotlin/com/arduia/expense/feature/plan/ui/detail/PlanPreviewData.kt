@@ -8,12 +8,28 @@ val previewExpenses =
     listOf(
         PlanExpenseUi("e1", "Catering", "food", "For Catering", PlanPillTone.Info, "Jun 4", "$850"),
         PlanExpenseUi("e2", "Venue deposit", "home", "For Venue", PlanPillTone.Info, "May 20", "$790"),
-        PlanExpenseUi("e3", "Street food", "food", "No rate", PlanPillTone.Warning, "May 14", "฿1,000", "Not counted"),
+        PlanExpenseUi(
+            id = "e3",
+            title = "Street food",
+            categoryId = "food",
+            pill = "No rate",
+            pillTone = PlanPillTone.Warning,
+            meta = "May 14",
+            amount = "฿1,000",
+            secondAmount = "Not counted",
+        ),
     )
 
 val previewSummaries =
     listOf(
-        PlanSummaryUi.Ring("Left to spend", "$360", 82, EventBudgetTone.OnTrack, "$1,640 spent of $2,000", "2 of 3 must-haves bought"),
+        PlanSummaryUi.Ring(
+            "Left to spend",
+            "$360",
+            82,
+            EventBudgetTone.OnTrack,
+            "$1,640 spent of $2,000",
+            "2 of 3 must-haves bought",
+        ),
         PlanSummaryUi.Ring(
             "Over by",
             "$120",
@@ -23,7 +39,16 @@ val previewSummaries =
             "New expenses add to the overspend.",
             "Raise limit",
         ),
-        PlanSummaryUi.Pace("You can spend", "$95", "a day for 13 days", "On pace", false, 0.38f, "$760 spent of $2,000", "$1,240 left"),
+        PlanSummaryUi.Pace(
+            "You can spend",
+            "$95",
+            "a day for 13 days",
+            "On pace",
+            false,
+            0.38f,
+            "$760 spent of $2,000",
+            "$1,240 left",
+        ),
         PlanSummaryUi.Plain("Spent in 3 days", "$760", "$240 a day on average", canSetBudget = true),
         PlanSummaryUi.Final(
             "$20 under",
@@ -125,7 +150,15 @@ val previewFundHistory =
         rows =
             listOf(
                 FundRowUi.Paid(
-                    PlanExpenseUi("e9", "Seafood dinner", "food", null, PlanPillTone.Info, "Paid from the fund · Jun 7", "-$150"),
+                    PlanExpenseUi(
+                        "e9",
+                        "Seafood dinner",
+                        "food",
+                        null,
+                        PlanPillTone.Info,
+                        "Paid from the fund · Jun 7",
+                        "-$150",
+                    ),
                 ),
                 FundRowUi.PutIn("f1", "Su", "Jun 5", "$100"),
                 FundRowUi.PutIn("f2", "Min", "Jun 5", "$100"),

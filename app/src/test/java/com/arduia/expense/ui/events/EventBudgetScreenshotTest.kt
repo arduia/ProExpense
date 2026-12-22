@@ -154,13 +154,6 @@ class EventBudgetScreenshotTest {
             )
         }
 
-
-
-
-
-
-
-
     @Test
     fun event_item_sheet() =
         capture {
@@ -205,9 +198,6 @@ class EventBudgetScreenshotTest {
             }
         }
 
-
-
-
     @Test
     fun trip_budget_sheet() =
         capture {
@@ -244,8 +234,6 @@ class EventBudgetScreenshotTest {
             }
         }
 
-
     private val recordedItemForm =
         EventItemFormState(itemId = "2", title = "Catering", costRaw = "850", hasRecordedExpense = true)
-
 }

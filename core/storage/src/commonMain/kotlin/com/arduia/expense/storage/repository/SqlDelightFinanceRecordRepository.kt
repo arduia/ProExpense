@@ -11,8 +11,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
-import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordIntegrityVerifier
+import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.toCode
 import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.storage.catchingResult

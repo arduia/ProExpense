@@ -222,7 +222,16 @@ class SqlDelightSyncDataRepository(
             q.deletePeopleOfPlan(id)
             bundle.people.forEach { q.insertPlanPerson(id, it.personKey, if (it.holdsFund) 1L else 0L) }
             q.deleteFundOfPlan(id)
-            bundle.fund.forEach { q.insertFundEntry(it.id, id, it.personKey, it.cents, it.settlementId, it.createdAtEpochMillis) }
+            bundle.fund.forEach {
+                q.insertFundEntry(
+                    it.id,
+                    id,
+                    it.personKey,
+                    it.cents,
+                    it.settlementId,
+                    it.createdAtEpochMillis,
+                )
+            }
             q.deleteFundPaymentsOfPlan(id)
             bundle.payments.forEach { q.insertFundPayment(it.recordId, id, it.createdAtEpochMillis) }
             q.deleteTripCategoryPlansOfPlan(id)
@@ -326,7 +335,9 @@ class SqlDelightSyncDataRepository(
         when (deletion.kind) {
             SyncFiles.KIND_EXPENSE ->
                 database.financeRecordTombstoneQueries.applyRemoteTombstone(deletion.id, NO_MONTH, deletion.deletedAt)
-            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND, SyncFiles.KIND_PLAN, SyncFiles.KIND_SETTLEMENT ->
+            SyncFiles.KIND_DEBT, SyncFiles.KIND_SHARED_COST, SyncFiles.KIND_FRIEND,
+            SyncFiles.KIND_PLAN, SyncFiles.KIND_SETTLEMENT,
+            ->
                 database.peopleTombstoneQueries.upsertPeopleTombstone(deletion.kind, deletion.id, deletion.deletedAt)
         }
     }

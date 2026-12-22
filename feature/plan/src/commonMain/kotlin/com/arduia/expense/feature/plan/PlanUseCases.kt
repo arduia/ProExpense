@@ -41,8 +41,15 @@ class PlanUseCases(
     ): PlanSaveResult {
         val others = (repository.getAll() as? Result.Success)?.data.orEmpty()
         val limitRequired = type == PlanType.EVENT
-        validatePlanInput(name, others.map { it.name }, limitCents, limitRequired, startDate, endDate, others.archivedNames())
-            ?.let { return PlanSaveResult.Invalid(it) }
+        validatePlanInput(
+            name,
+            others.map { it.name },
+            limitCents,
+            limitRequired,
+            startDate,
+            endDate,
+            others.archivedNames(),
+        )?.let { return PlanSaveResult.Invalid(it) }
         val plan =
             Plan(
                 PlanId(newId()),

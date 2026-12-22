@@ -37,7 +37,6 @@ private class FakeItems : PlanItemRepository {
         state.value = state.value.filter { it.id != itemId }
         return Result.Success(Unit)
     }
-
 }
 
 // REQ-PLN-1 E1, E3–E6, E10; PC7, PC14
@@ -98,7 +97,16 @@ class PlanItemsTest {
     @Test
     fun tickingBoughtChangesNoSpendAndCostIsOnlyAnExpectation() =
         runTest {
-            val saved = (useCases.add(pid, emptyList(), "Catering", 85_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
+            val saved =
+                (
+                    useCases.add(
+                        pid,
+                        emptyList(),
+                        "Catering",
+                        85_000L,
+                        ItemPriority.MUST_HAVE,
+                    ) as ItemSaveResult.Saved
+                ).item
             useCases.setBought(saved, true)
             assertTrue(
                 repo.state.value
@@ -115,7 +123,16 @@ class PlanItemsTest {
     @Test
     fun recordingLinksTheExpenseAndTicksTheItem() =
         runTest {
-            val saved = (useCases.add(pid, emptyList(), "Catering", 85_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
+            val saved =
+                (
+                    useCases.add(
+                        pid,
+                        emptyList(),
+                        "Catering",
+                        85_000L,
+                        ItemPriority.MUST_HAVE,
+                    ) as ItemSaveResult.Saved
+                ).item
             useCases.linkRecord(saved, "rec1")
             val item = repo.state.value.single()
             assertTrue(item.bought)
@@ -136,7 +153,10 @@ class PlanItemsTest {
         assertTrue(o.allMustHavesBought)
         assertEquals(
             10_000L,
-            summarizeItems(items + PlanItem("d", pid, "D", ItemPriority.MUST_HAVE, 20_000L), 100_000L).mustHaveOverLimitCents,
+            summarizeItems(
+                items + PlanItem("d", pid, "D", ItemPriority.MUST_HAVE, 20_000L),
+                100_000L,
+            ).mustHaveOverLimitCents,
         )
         assertTrue(!summarizeItems(emptyList(), 100_000L).allMustHavesBought)
     }
@@ -148,7 +168,10 @@ class PlanItemsTest {
                 useCases.add(pid, repo.state.value, title, null, ItemPriority.MUST_HAVE)
             }
             val ids = repo.state.value.associate { it.title to it.id }
-            useCases.reorder(repo.state.value, listOf(ids.getValue("Drinks"), ids.getValue("Venue"), ids.getValue("Food")))
+            useCases.reorder(
+                repo.state.value,
+                listOf(ids.getValue("Drinks"), ids.getValue("Venue"), ids.getValue("Food")),
+            )
             assertEquals(listOf("Drinks", "Venue", "Food"), titlesOf(ItemPriority.MUST_HAVE))
         }
 
@@ -214,8 +237,26 @@ class PlanItemsTest {
         runTest {
             val seen = mutableListOf<List<PlanItem>>()
             val job = launch(UnconfinedTestDispatcher(testScheduler)) { repo.observe(pid).toList(seen) }
-            val first = (useCases.add(pid, emptyList(), "Venue", 80_000L, ItemPriority.MUST_HAVE) as ItemSaveResult.Saved).item
-            val second = (useCases.add(pid, listOf(first), "Flowers", null, ItemPriority.NICE_TO_HAVE) as ItemSaveResult.Saved).item
+            val first =
+                (
+                    useCases.add(
+                        pid,
+                        emptyList(),
+                        "Venue",
+                        80_000L,
+                        ItemPriority.MUST_HAVE,
+                    ) as ItemSaveResult.Saved
+                ).item
+            val second =
+                (
+                    useCases.add(
+                        pid,
+                        listOf(first),
+                        "Flowers",
+                        null,
+                        ItemPriority.NICE_TO_HAVE,
+                    ) as ItemSaveResult.Saved
+                ).item
             useCases.setBought(first, true)
             useCases.delete(second)
             job.cancel()

@@ -49,7 +49,6 @@ import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.RecordSettlementUseCase
 import com.arduia.expense.feature.debt.SettleOutcome
 import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.debt.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
 import com.arduia.expense.feature.debt.ui.people.FriendFormActions
@@ -61,6 +60,7 @@ import com.arduia.expense.feature.debt.ui.people.PeopleUiState
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.debt.ui.people.PersonDetailUi
 import com.arduia.expense.feature.debt.ui.people.PersonItemUi
+import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.debt.ui.people.PersonRowUi
 import com.arduia.expense.feature.debt.ui.people.SamePersonSheet
 import com.arduia.expense.feature.debt.ui.people.SettleProblem
@@ -288,7 +288,17 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onClose = { shareText = null },
             )
         } else {
-            val state = peopleState(context, data, openTab, query, homeCurrencySymbol, homeCurrencyCode, eventNames, highlightKey)
+            val state =
+                peopleState(
+                    context,
+                    data,
+                    openTab,
+                    query,
+                    homeCurrencySymbol,
+                    homeCurrencyCode,
+                    eventNames,
+                    highlightKey,
+                )
             PeopleScreen(
                 state = state,
                 onTabChange = { openTab = it },
@@ -370,7 +380,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                             if (out is FriendFormOutcome.Saved) {
                                 val friend = out.friend
                                 val hasOpen =
-                                    data?.ledger?.people()?.any { it.personKey == friend.key && it.openItems.isNotEmpty() } == true
+                                    data?.ledger?.people()?.any {
+                                        it.personKey == friend.key &&
+                                            it.openItems.isNotEmpty()
+                                    } ==
+                                        true
                                 openTab = hasOpen
                                 query = ""
                                 highlightKey = friend.key
@@ -402,7 +416,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             selectedAvatar = pickerForm?.avatarIndex,
             photo = pickerPhoto,
             refused = pickerForm?.photoRefused == true,
-            onPickPhoto = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onPickPhoto = {
+                photoPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
             onPickAvatar = {
                 pickerController?.chooseAvatar(it)
                 pickerFor = PICKER_NONE

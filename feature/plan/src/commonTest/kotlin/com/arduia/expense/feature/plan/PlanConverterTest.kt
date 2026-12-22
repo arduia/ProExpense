@@ -35,7 +35,12 @@ class PlanConverterTest {
     @Test
     fun eachExpenseIsRoundedHalfUpSoTheRowsAddUpToTheTotal() {
         val rates = mapOf("EUR" to 1_005_000L)
-        val total = sumSpent("USD", listOf(line(100, "EUR", homeCurrency = "THB"), line(100, "EUR", homeCurrency = "THB")), rates)
+        val total =
+            sumSpent(
+                "USD",
+                listOf(line(100, "EUR", homeCurrency = "THB"), line(100, "EUR", homeCurrency = "THB")),
+                rates,
+            )
         assertEquals(SpentTotal(202L, 0), total)
     }
 

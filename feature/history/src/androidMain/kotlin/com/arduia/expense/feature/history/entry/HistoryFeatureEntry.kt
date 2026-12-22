@@ -40,9 +40,10 @@ import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.RecordHistoryFilter
 import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.ui.JournalFlow
-import com.arduia.expense.feature.history.ui.RecordDetailFlow
-import com.arduia.expense.feature.history.ui.detailStateFor
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
+import com.arduia.expense.feature.history.ui.RecordDetailFlow
+import com.arduia.expense.feature.history.ui.RecordDetailLoading
+import com.arduia.expense.feature.history.ui.detailStateFor
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.JournalFilterUi
 import com.arduia.expense.feature.history.visibleUnrecordedDebts
@@ -95,6 +96,13 @@ interface JournalTabState {
 }
 
 interface HistoryFeatureEntry {
+    /** The expense page while its record is still being read, so an opened link is never blank. */
+    @Composable
+    fun RecordLoading(
+        onBack: () -> Unit,
+        modifier: Modifier,
+    )
+
     @Composable
     fun rememberJournalTabState(): JournalTabState
 
@@ -139,7 +147,19 @@ interface HistoryFeatureEntry {
     )
 }
 
+private fun debtSubtitlesOf(debts: List<Debt>): Map<String, String> =
+    debts.associate {
+        val amount = AmountInput.formatMoney(it.money.amount.valueInCents, currencySymbol(it.money.currency.code))
+        it.id.value to amount
+    }
+
 internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
+    @Composable
+    override fun RecordLoading(
+        onBack: () -> Unit,
+        modifier: Modifier,
+    ) = RecordDetailLoading(onBack, modifier)
+
     @Composable
     override fun RecordDetail(
         record: FinanceRecord,
@@ -296,15 +316,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                 }
             }
         val debtSubtitles =
-            remember(debts, homeCurrencySymbol) {
-                debts.associate {
-                    it.id.value to
-                        AmountInput.formatMoney(
-                            it.money.amount.valueInCents,
-                            currencySymbol(it.money.currency.code),
-                        )
-                }
-            }
+            remember(debts) { debtSubtitlesOf(debts) }
         val filters =
             remember(categories, allFilterLabel, splitFilterLabel, debtFilterLabel, state.hasUncategorized) {
                 val categoryChips = categories.sortedBy { it.sortOrder }.map { JournalFilterUi(it.id.value, it.name) }

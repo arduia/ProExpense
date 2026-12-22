@@ -54,6 +54,8 @@ fun JournalDetailScreen(
     repeatSlot: (@Composable () -> Unit)? = null,
     // The plan card of a plan expense (REQ-PLN-5 R14); it replaces the linked tag.
     partOfSlot: (@Composable () -> Unit)? = null,
+    // Null is the plain "Back", for a detail opened from somewhere other than Journal.
+    backContentDescription: String? = stringResource(R.string.journal_detail_back),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -70,7 +72,7 @@ fun JournalDetailScreen(
         ProFlatHeader(
             title = "",
             onBack = onBack,
-            backContentDescription = stringResource(R.string.journal_detail_back),
+            backContentDescription = backContentDescription,
             trailing = {
                 ProHeaderMenuButton(
                     onClick = onActions,

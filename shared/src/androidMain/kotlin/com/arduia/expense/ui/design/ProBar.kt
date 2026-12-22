@@ -26,8 +26,21 @@ fun ProBar(
     track: Color = ProExpenseTheme.colors.primaryTint,
 ) {
     val height = ProExpenseTheme.dimensions.space8
-    Box(modifier = modifier.fillMaxWidth().height(height).clip(CircleShape).background(track)) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(fill))
+    Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(height)
+                .clip(CircleShape)
+                .background(track),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(fill),
+        )
     }
 }
 

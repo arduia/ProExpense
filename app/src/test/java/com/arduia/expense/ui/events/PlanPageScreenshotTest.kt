@@ -16,6 +16,7 @@ import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.debt.ui.people.previewPersonDetail
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
+import com.arduia.expense.feature.history.ui.RecordDetailLoading
 import com.arduia.expense.feature.history.ui.preview.JournalDetailUiState
 import com.arduia.expense.feature.plan.ui.EventActionsSheetContent
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
@@ -123,6 +124,12 @@ class PlanPageScreenshotTest {
 
     @Test
     fun detail_loading_dark() = capture(darkTheme = true) { Page(null) }
+
+    @Test
+    fun record_loading() = capture { RecordDetailLoading(onBack = {}) }
+
+    @Test
+    fun record_loading_dark() = capture(darkTheme = true) { RecordDetailLoading(onBack = {}) }
 
     @Test
     fun trip_over_pace() = capture { Page(tripActive) }
@@ -233,10 +240,16 @@ class PlanPageScreenshotTest {
     fun setup_edit_dates_dark() = capture(darkTheme = true) { Setup(editForm) }
 
     @Test
-    fun setup_archived_name() = capture { Setup(editForm.copy(name = "Wedding", isArchivedName = true, hasDates = false)) }
+    fun setup_archived_name() {
+        val form = editForm.copy(name = "Wedding", isArchivedName = true, hasDates = false)
+        capture { Setup(form) }
+    }
 
     @Test
-    fun setup_archived_name_dark() = capture(darkTheme = true) { Setup(editForm.copy(name = "Wedding", isArchivedName = true, hasDates = false)) }
+    fun setup_archived_name_dark() =
+        capture(darkTheme = true) {
+            Setup(editForm.copy(name = "Wedding", isArchivedName = true, hasDates = false))
+        }
 
     @Test
     fun setup_raise_limit() = capture { Setup(editForm, raise = true) }
@@ -435,7 +448,8 @@ private val eventActive =
             ),
     )
 
-private val dinnerItems = EventItemsUi(mustHave = listOf(paid("1", "Dinner", "$200", "$265")), mustPlannedLabel = "$265 planned")
+private val dinnerItems =
+    EventItemsUi(mustHave = listOf(paid("1", "Dinner", "$200", "$265")), mustPlannedLabel = "$265 planned")
 
 private val partyExpenses =
     listOf(
@@ -607,7 +621,10 @@ private val tripOver =
         categories =
             PlanCategoriesUi(
                 true,
-                listOf(PlanCategoryUi("Stay", "$900 of $900", 1f), PlanCategoryUi("Food", "$640 of $300", 1f, over = true)),
+                listOf(
+                    PlanCategoryUi("Stay", "$900 of $900", 1f),
+                    PlanCategoryUi("Food", "$640 of $300", 1f, over = true),
+                ),
                 "$580",
             ),
         expenses = emptyList(),
@@ -639,7 +656,11 @@ private val tripNoRate =
                 "฿9,100 left",
             ),
         notCounted = "1 expense not counted",
-        days = PlanDaysUi("Daily budget ฿2,000", listOf(PlanDayUi("Today, Dec 20", "2 expenses", "฿900", 0.45f, false))),
+        days =
+            PlanDaysUi(
+                "Daily budget ฿2,000",
+                listOf(PlanDayUi("Today, Dec 20", "2 expenses", "฿900", 0.45f, false)),
+            ),
         expenses =
             listOf(
                 expense("1", "Travel SIM", "shopping", "Not counted", "$20", "No rate", PlanPillTone.Warning),
@@ -654,7 +675,8 @@ private val groupExpenses =
         expense("2", "Drinks", "food", "Jun 7", "$30", "Paid by you", PlanPillTone.Neutral),
     )
 
-private val fund = PlanFundUi("Shared fund, held by you", "$150 left", false, 0.5f, "$300 put in · $150 paid out", false)
+private val fund =
+    PlanFundUi("Shared fund, held by you", "$150 left", false, 0.5f, "$300 put in · $150 paid out", false)
 
 private val members =
     listOf(
@@ -671,7 +693,13 @@ private val groupActive =
         closed = false,
         meta = "Group cost · Jun 6 – Jun 8",
         summary =
-            PlanSummaryUi.Ring("Left of the group budget", "$1,820", 9, EventBudgetTone.OnTrack, "$180 spent of $2,000"),
+            PlanSummaryUi.Ring(
+                "Left of the group budget",
+                "$1,820",
+                9,
+                EventBudgetTone.OnTrack,
+                "$180 spent of $2,000",
+            ),
         fund = fund,
         friends = members,
         expenses = groupExpenses,
@@ -680,8 +708,20 @@ private val groupActive =
 private val groupShort =
     groupActive.copy(
         summary =
-            PlanSummaryUi.Ring("Left of the group budget", "$1,650", 17, EventBudgetTone.OnTrack, "$350 spent of $2,000"),
-        fund = fund.copy(headline = "Short by $20", short = true, progress = 1f, totals = "$300 put in · $320 paid out"),
+            PlanSummaryUi.Ring(
+                "Left of the group budget",
+                "$1,650",
+                17,
+                EventBudgetTone.OnTrack,
+                "$350 spent of $2,000",
+            ),
+        fund =
+            fund.copy(
+                headline = "Short by $20",
+                short = true,
+                progress = 1f,
+                totals = "$300 put in · $320 paid out",
+            ),
     )
 
 private val groupNoFund =

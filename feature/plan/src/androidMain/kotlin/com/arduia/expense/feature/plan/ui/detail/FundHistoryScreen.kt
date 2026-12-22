@@ -102,7 +102,11 @@ fun FundHistoryScreen(
                         style = typography.caption,
                         color = colors.onSurfaceMuted,
                     )
-                    FitAmount(state.left, typography.summaryAmount, if (state.short) colors.danger else colors.onSurface)
+                    FitAmount(
+                        state.left,
+                        typography.summaryAmount,
+                        if (state.short) colors.danger else colors.onSurface,
+                    )
                     Text(text = state.totals, style = typography.caption, color = colors.onSurfaceMuted)
                 }
             }
@@ -118,7 +122,11 @@ fun FundHistoryScreen(
                         state.rows.forEachIndexed { index, row ->
                             if (index > 0) PlanDivider()
                             when (row) {
-                                is FundRowUi.Paid -> PlanExpenseRow(row.expense, onClick = { onExpense(row.expense.id) })
+                                is FundRowUi.Paid ->
+                                    PlanExpenseRow(
+                                        row.expense,
+                                        onClick = { onExpense(row.expense.id) },
+                                    )
                                 is FundRowUi.PutIn -> PutInRow(row, readOnly, onRemove = { onRemove(row) })
                             }
                         }
@@ -190,13 +198,21 @@ private fun PutInRow(
     }
 }
 
-@Preview(name = "Fund history", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Fund history",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun FundHistoryPreview() {
     ProExpenseTheme { FundHistoryScreen(previewFundHistory, false, {}, {}, {}, {}) }
 }
 
-@Preview(name = "Fund history — empty", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Fund history — empty",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun FundHistoryEmptyPreview() {
     ProExpenseTheme {

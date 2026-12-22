@@ -12,11 +12,11 @@
 | State | Light | Dark | Implementation |
 |---|---|---|---|
 | New group cost (friends, fund, limit, dates) | ![](../screenshots/screens/plan-group-create-light.png) | ![](../screenshots/screens/plan-group-create-dark.png) | `GroupScreenshotTest.plan_setup_group` `GroupScreenshotTest.plan_setup_group_dark` |
-| Detail · fund, limit, who owes whom | ![](../screenshots/screens/plan-group-detail-light.png) | ![](../screenshots/screens/plan-group-detail-dark.png) | `GroupScreenshotTest.group_detail` `GroupScreenshotTest.group_detail_dark` |
-| Detail · fund short | — no mockup | — no mockup | `GroupScreenshotTest.group_detail_fund_short` |
+| Detail · fund, limit, who owes whom | ![](../screenshots/screens/plan-group-detail-light.png) | ![](../screenshots/screens/plan-group-detail-dark.png) | — superseded by the REQ-PLN-5 state table below |
+| Detail · fund short | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
 | Detail · all settled | ![](../screenshots/screens/plan-group-detail-settled-light.png) | ![](../screenshots/screens/plan-group-detail-settled-dark.png) | — superseded: pairwise settling was dropped (REQ-PLN-4 S5), so there is no all-settled state |
-| Detail · closed | — no mockup | — no mockup | `GroupScreenshotTest.group_detail_closed` |
-| Add shared expense (paid from the fund) | ![](../screenshots/screens/plan-group-add-expense-light.png) | ![](../screenshots/screens/plan-group-add-expense-dark.png) | `GroupScreenshotTest.group_expense_sheet` |
+| Detail · closed | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
+| Add shared expense (paid from the fund) | ![](../screenshots/screens/plan-group-add-expense-light.png) | ![](../screenshots/screens/plan-group-add-expense-dark.png) | — replaced by the fund switch on the expense (REQ-PLN-5 state table of the expense screen) |
 | Add to fund | — no mockup | — no mockup | `GroupScreenshotTest.group_add_fund_sheet` |
 | Settle with a friend | — no mockup | — no mockup | — superseded: pairwise settling was dropped (REQ-PLN-4 S5) |
 | Edit group cost (add / remove friends) | ![](../screenshots/screens/plan-group-edit-light.png) | ![](../screenshots/screens/plan-group-edit-dark.png) | `GroupScreenshotTest.plan_setup_edit_group` |
@@ -60,13 +60,13 @@ Up to 10 friends (create and edit sheets scroll with the action pinned); long na
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Active, with a fund | fund entries exist | [light](../screenshots/screens/plan-group-active-light.png) · [dark](../screenshots/screens/plan-group-active-dark.png) | — built in stage 5 |
-| No budget, no fund | neither set | [light](../screenshots/screens/plan-group-nofund-light.png) · [dark](../screenshots/screens/plan-group-nofund-dark.png) | — built in stage 5 |
-| Fund short | paid out > put in | [light](../screenshots/screens/plan-group-short-light.png) · [dark](../screenshots/screens/plan-group-short-dark.png) | — built in stage 5 |
-| Closed | status closed | [light](../screenshots/screens/plan-group-closed-light.png) · [dark](../screenshots/screens/plan-group-closed-dark.png) | — built in stage 5 |
-| Fund history | fund has rows | [light](../screenshots/screens/plan-fund-history-light.png) · [dark](../screenshots/screens/plan-fund-history-dark.png) | — built in stage 5 |
-| Fund empty | settled, no rows | [light](../screenshots/screens/plan-fund-empty-light.png) · [dark](../screenshots/screens/plan-fund-empty-dark.png) | — built in stage 5 |
-| Remove an entry | bin tapped | [light](../screenshots/screens/plan-fund-remove-light.png) · [dark](../screenshots/screens/plan-fund-remove-dark.png) | — built in stage 5 |
+| Active, with a fund | fund entries exist | [light](../screenshots/screens/plan-group-active-light.png) · [dark](../screenshots/screens/plan-group-active-dark.png) | `PlanPageScreenshotTest.group_active` `PlanPageScreenshotTest.group_active_dark` |
+| No budget, no fund | neither set | [light](../screenshots/screens/plan-group-nofund-light.png) · [dark](../screenshots/screens/plan-group-nofund-dark.png) | `PlanPageScreenshotTest.group_no_fund` `PlanPageScreenshotTest.group_no_fund_dark` |
+| Fund short | paid out > put in | [light](../screenshots/screens/plan-group-short-light.png) · [dark](../screenshots/screens/plan-group-short-dark.png) | `PlanPageScreenshotTest.group_fund_short` `PlanPageScreenshotTest.group_fund_short_dark` |
+| Closed | status closed | [light](../screenshots/screens/plan-group-closed-light.png) · [dark](../screenshots/screens/plan-group-closed-dark.png) | `PlanPageScreenshotTest.group_closed` `PlanPageScreenshotTest.group_closed_dark` |
+| Fund history | fund has rows | [light](../screenshots/screens/plan-fund-history-light.png) · [dark](../screenshots/screens/plan-fund-history-dark.png) | `PlanPageScreenshotTest.fund_history` `PlanPageScreenshotTest.fund_history_dark` |
+| Fund empty | settled, no rows | [light](../screenshots/screens/plan-fund-empty-light.png) · [dark](../screenshots/screens/plan-fund-empty-dark.png) | `PlanPageScreenshotTest.fund_history_empty` `PlanPageScreenshotTest.fund_history_empty_dark` |
+| Remove an entry | bin tapped | [light](../screenshots/screens/plan-fund-remove-light.png) · [dark](../screenshots/screens/plan-fund-remove-dark.png) | — the dialog draws in its own window, which the capture misses; PlanDetailTest.removingAFundEntryTakesOnlyThatEntryOut proves the removal |
 
 - Fund money never appears as a repayment in Friends.
 - A paid-out row opens its expense; a put-in row has a 48 dp bin. No bin on a closed plan.

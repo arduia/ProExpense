@@ -119,7 +119,15 @@ class SqlDelightImportExportRepository(
                     friendRepository?.let { repo ->
                         val friends = unwrap(repo.getAll())
                         put("friends.csv", FriendCsv.toCsv(friends))
-                        val photos = friends.filter { it.hasPhoto }.mapNotNull { f -> unwrap(repo.photo(f.id))?.let { f.id to it } }.toMap()
+                        val photos =
+                            friends
+                                .filter { it.hasPhoto }
+                                .mapNotNull { f ->
+                                    unwrap(repo.photo(f.id))?.let {
+                                        f.id to
+                                            it
+                                    }
+                                }.toMap()
                         if (photos.isNotEmpty()) put("friend_photos.csv", FriendCsv.photosToCsv(photos))
                     }
                 }
@@ -178,7 +186,9 @@ class SqlDelightImportExportRepository(
             files["plan_people.csv"]?.let { csv ->
                 val parsed = PlanCsv.parsePeople(csv)
                 skipped += parsed.skipped
-                parsed.items.groupBy { it.planId }.forEach { (id, list) -> tally(repo.setPeople(id, list) is Result.Success) }
+                parsed.items.groupBy { it.planId }.forEach { (id, list) ->
+                    tally(repo.setPeople(id, list) is Result.Success)
+                }
             }
             files["plan_fund.csv"]?.let { csv ->
                 val parsed = PlanCsv.parseFund(csv)
@@ -265,7 +275,17 @@ class SqlDelightImportExportRepository(
                                 if (existing == null) {
                                     repo.create(draft, photo)
                                 } else {
-                                    repo.update(existing.id, draft, if (photo != null) PhotoChange.Set(photo) else PhotoChange.Keep)
+                                    repo.update(
+                                        existing.id,
+                                        draft,
+                                        if (photo !=
+                                            null
+                                        ) {
+                                            PhotoChange.Set(photo)
+                                        } else {
+                                            PhotoChange.Keep
+                                        },
+                                    )
                                 }
                             tally(saved is Result.Success && saved.data is FriendSaveResult.Saved)
                         }

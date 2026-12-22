@@ -23,12 +23,12 @@ import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.feature.plan.ui.links.PartOfCard
 import com.arduia.expense.feature.plan.ui.EventsFlow
-import com.arduia.expense.feature.plan.ui.PlanPageState
 import com.arduia.expense.feature.plan.ui.PlanKind
+import com.arduia.expense.feature.plan.ui.PlanPageState
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
+import com.arduia.expense.feature.plan.ui.links.PartOfCard
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.shared.CurrencyCatalog
@@ -137,7 +137,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         val resources = androidx.compose.ui.platform.LocalContext.current.resources
         val plans = remember { planRepo.observeAll() }.collectAsState(initial = null).value ?: return null
         val groupIds = remember(plans) { plans.filter { it.type == PlanType.GROUP }.map { it.id } }
-        val snapshots = key(groupIds) { remember { groupObserver.observe(groupIds) }.collectAsState(initial = null).value }
+        val snapshots =
+            key(groupIds) { remember { groupObserver.observe(groupIds) }.collectAsState(initial = null).value }
         return snapshots?.let { friendPlans(personKey, plans, it, resources) }
     }
 
@@ -206,7 +207,11 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             }
             val plan = plans.firstOrNull { it.id.value == pending.planId }
             val snap = plan?.let { snapshots[it.id] } ?: return@LaunchedEffect
-            val linkedBefore = records.filter { r -> (r.link as? RecordLink.ToPlan)?.planId == plan.id && r.id != fresh.id }
+            val linkedBefore =
+                records.filter { r ->
+                    (r.link as? RecordLink.ToPlan)?.planId == plan.id &&
+                        r.id != fresh.id
+                }
             // S8 — paid from the fund only while the fund still had money before this expense.
             val planRates = rates.filter { it.planId == plan.id }.byCurrency()
             if (groupMoney(plan, snap, linkedBefore, planRates).fundLeftCents > 0) {
@@ -252,7 +257,15 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     PlanCardExtras(
                         fundLeftCents =
                             snapshots[plan.id]?.let {
-                                groupMoney(plan, it, own, rates.filter { r -> r.planId == plan.id }.byCurrency()).fundLeftCents
+                                groupMoney(
+                                    plan,
+                                    it,
+                                    own,
+                                    rates
+                                        .filter { r ->
+                                            r.planId == plan.id
+                                        }.byCurrency(),
+                                ).fundLeftCents
                             },
                     )
                 PlanType.EVENT -> PlanCardExtras()
@@ -315,17 +328,20 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     if (snap != null) {
                         scope.launch {
                             var people = snap.people
-                            snap.people.filter { p -> p.personKey != ME_KEY && chosen.none { it.key == p.personKey } }.forEach { p ->
-                                if (groupUseCases.removeFriend(
-                                        PlanId(planId),
-                                        people,
-                                        p.personKey,
-                                        snap.isInUse(p.personKey),
-                                    ) is GroupResult.Done
-                                ) {
-                                    people = people.filter { it.personKey != p.personKey }
+                            snap.people
+                                .filter { p ->
+                                    p.personKey != ME_KEY && chosen.none { it.key == p.personKey }
+                                }.forEach { p ->
+                                    if (groupUseCases.removeFriend(
+                                            PlanId(planId),
+                                            people,
+                                            p.personKey,
+                                            snap.isInUse(p.personKey),
+                                        ) is GroupResult.Done
+                                    ) {
+                                        people = people.filter { it.personKey != p.personKey }
+                                    }
                                 }
-                            }
                             chosen.filter { c -> people.none { it.personKey == c.key } }.forEach { c ->
                                 if (groupUseCases.addFriend(PlanId(planId), people, c.key) is GroupResult.Done) {
                                     people = people +
@@ -343,18 +359,32 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 p.id.value to
                     p.toEditForm().copy(
                         friends = people.map { GroupFriendOption(it.personKey, nameFor(it.personKey)) },
-                        lockedFriendKeys = people.map { it.personKey }.filter { snapshots[p.id]?.isInUse(it) == true }.toSet(),
+                        lockedFriendKeys =
+                            people
+                                .map { it.personKey }
+                                .filter {
+                                    snapshots[p.id]?.isInUse(
+                                        it,
+                                    ) == true
+                                }.toSet(),
                         currencyLocked = linkedByPlan[p.id.value].orEmpty().isNotEmpty(),
                     )
             }
         val recentCurrencies =
             remember(plans, homeCurrency) {
-                (listOf(homeCurrency.code) + plans.sortedByDescending { it.createdAtEpochMillis }.map { it.currency.code })
-                    .distinct()
+                (
+                    listOf(homeCurrency.code) +
+                        plans.sortedByDescending { it.createdAtEpochMillis }.map { it.currency.code }
+                ).distinct()
                     .take(RECENT_CURRENCIES)
             }
         val friendOptions = remember(friends) { friends.map { FriendOption(it.key, it.name) } }
-        val recentFriendKeys = remember(snapshots) { snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() - ME_KEY }
+        val recentFriendKeys =
+            remember(snapshots) {
+                snapshots.values.flatMap { s -> s.people.map { it.personKey } }.toSet() -
+                    ME_KEY
+            }
+
         fun detailFor(state: PlanDetailState): PlanDetail? = (state as? PlanDetailState.Loaded)?.detail
 
         @Composable

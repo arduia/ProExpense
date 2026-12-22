@@ -45,7 +45,11 @@ class ObservePlanDetail(
 ) {
     operator fun invoke(planId: PlanId): Flow<PlanDetailState> {
         val snapshot =
-            combine(group.observePeople(planId), group.observeFund(planId), group.observeFundPayments(planId)) { p, f, x ->
+            combine(
+                group.observePeople(planId),
+                group.observeFund(planId),
+                group.observeFundPayments(planId),
+            ) { p, f, x ->
                 GroupSnapshot(planId, p, f, x)
             }
         val settings = combine(plans.observeTripCategoryPlans(planId), plans.observeRates(planId)) { c, r -> c to r }

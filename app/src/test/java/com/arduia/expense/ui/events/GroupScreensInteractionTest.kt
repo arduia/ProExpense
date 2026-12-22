@@ -387,9 +387,6 @@ class GroupScreensInteractionTest {
         assertEquals(9, chosen.size)
     }
 
-
-
-
     @Test
     fun addToFundNeedsAnAmount() {
         var saved = 0

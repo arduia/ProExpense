@@ -67,7 +67,10 @@ class GroupCostsTest {
     @Test
     fun createNeedsAtLeastOneFriendAndAtMostNine() =
         runTest {
-            assertEquals(GroupResult.Invalid(GroupInputError.NEED_A_FRIEND), useCases.create("Trip", usd, emptyList(), emptyMap()))
+            assertEquals(
+                GroupResult.Invalid(GroupInputError.NEED_A_FRIEND),
+                useCases.create("Trip", usd, emptyList(), emptyMap()),
+            )
             assertEquals(
                 GroupResult.Invalid(GroupInputError.TOO_MANY_PEOPLE),
                 useCases.create("Trip", usd, (1..10).map { "f$it" }, emptyMap()),
@@ -107,7 +110,10 @@ class GroupCostsTest {
     @Test
     fun duplicateFriendIsRefusedCaseInsensitively() =
         runTest {
-            assertEquals(GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND), useCases.create("T", usd, listOf("Min", "min"), emptyMap()))
+            assertEquals(
+                GroupResult.Invalid(GroupInputError.DUPLICATE_FRIEND),
+                useCases.create("T", usd, listOf("Min", "min"), emptyMap()),
+            )
         }
 
     @Test

@@ -366,7 +366,11 @@ private fun ItemStatusLine(
         text = text,
         style = typography.caption,
         color = colors.primaryText,
-        modifier = Modifier.clip(ProExpenseTheme.shapes.buttonSm).proRippleClickable(onClick = onClick, role = Role.Button),
+        modifier =
+            Modifier
+                .clip(
+                    ProExpenseTheme.shapes.buttonSm,
+                ).proRippleClickable(onClick = onClick, role = Role.Button),
     )
 
     FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {

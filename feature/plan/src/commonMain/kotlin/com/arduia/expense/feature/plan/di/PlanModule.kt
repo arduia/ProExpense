@@ -13,7 +13,10 @@ import com.arduia.expense.feature.plan.TripBudgetUseCases
 import kotlinx.datetime.Clock
 import org.koin.dsl.module
 
-private fun idFor(prefix: String): () -> String = { "$prefix-${Clock.System.now().toEpochMilliseconds()}-${(0..9999).random()}" }
+private fun idFor(prefix: String): () -> String =
+    {
+        "$prefix-${Clock.System.now().toEpochMilliseconds()}-${(0..9999).random()}"
+    }
 
 private fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 

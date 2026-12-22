@@ -5,17 +5,26 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.node.Ref
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.detail.FundHistoryScreen
+import com.arduia.expense.feature.plan.ui.detail.FundHistoryUi
+import com.arduia.expense.feature.plan.ui.detail.FundRowUi
+import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
+import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
+import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
+import com.arduia.expense.feature.plan.ui.detail.RateSheetContent
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
@@ -39,15 +48,6 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
-import com.arduia.expense.feature.plan.ui.detail.RateSheetContent
-import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
-import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
-import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
-import com.arduia.expense.feature.plan.ui.detail.FundRowUi
-import com.arduia.expense.feature.plan.ui.detail.FundHistoryUi
-import com.arduia.expense.feature.plan.ui.detail.FundHistoryScreen
-import androidx.compose.ui.node.Ref
-import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun EventsFlow(
@@ -204,7 +204,12 @@ fun EventsFlow(
                 EventBudgetListScreen(
                     events = events,
                     onCreateEvent = {
-                        form = EventCreateFormState(canChooseType = true, currencyCode = recentCurrencies.firstOrNull() ?: "USD")
+                        form =
+                            EventCreateFormState(
+                                canChooseType = true,
+                                currencyCode =
+                                    recentCurrencies.firstOrNull() ?: "USD",
+                            )
                         formInitial = form
                         editingEventId = null
                         showCreate = true
@@ -257,7 +262,8 @@ fun EventsFlow(
                             onAddRate = ::openRate,
                             onAddItem = { mustHave ->
                                 val count = (shown?.items?.mustHave?.size ?: 0) + (shown?.items?.niceToHave?.size ?: 0)
-                                itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
+                                itemForm =
+                                    EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
                                 showItemSheet = true
                             },
                             onEditItem = { row ->
@@ -392,7 +398,12 @@ fun EventsFlow(
                 rateLine =
                     page?.rate?.let { rate ->
                         rate.fields.singleOrNull()?.takeIf { it.prefill.isNotEmpty() }?.let {
-                            stringResource(R.string.plan_action_rate_current, it.currency, it.prefill, rate.planCurrency)
+                            stringResource(
+                                R.string.plan_action_rate_current,
+                                it.currency,
+                                it.prefill,
+                                rate.planCurrency,
+                            )
                         }
                     },
                 onRate =
@@ -432,7 +443,11 @@ fun EventsFlow(
                     },
                     onSelectCurrency = { code ->
                         rateCurrency = code
-                        rateRaw = rate.fields.firstOrNull { it.currency == code }?.prefill.orEmpty()
+                        rateRaw =
+                            rate.fields
+                                .firstOrNull { it.currency == code }
+                                ?.prefill
+                                .orEmpty()
                     },
                 )
             }
@@ -445,7 +460,12 @@ fun EventsFlow(
                 iconTint = colors.danger,
                 iconBackground = colors.dangerTint,
                 title = stringResource(R.string.plan_fund_remove_title),
-                body = buildAnnotatedString { append(stringResource(R.string.plan_fund_remove_body, entry.amount, entry.name)) },
+                body =
+                    buildAnnotatedString {
+                        append(
+                            stringResource(R.string.plan_fund_remove_body, entry.amount, entry.name),
+                        )
+                    },
                 confirmLabel = stringResource(R.string.plan_fund_remove_confirm),
                 onConfirm = {
                     removeTarget = null
@@ -480,7 +500,12 @@ fun EventsFlow(
                     picker = null
                 },
                 onNameChange = { name ->
-                    form = form.copy(name = name, isDuplicateName = isDuplicate(name), isArchivedName = isArchivedName(name))
+                    form =
+                        form.copy(
+                            name = name,
+                            isDuplicateName = isDuplicate(name),
+                            isArchivedName = isArchivedName(name),
+                        )
                 },
                 focusBudget = focusBudget,
                 onClearDates = { form = form.copy(hasDates = false) },
@@ -521,7 +546,14 @@ fun EventsFlow(
                         }
                         when {
                             editingId != null ->
-                                onUpdateEvent(editingId, f.name.trim(), f.budgetRaw, start, end, f.currencyCode) { saved ->
+                                onUpdateEvent(
+                                    editingId,
+                                    f.name.trim(),
+                                    f.budgetRaw,
+                                    start,
+                                    end,
+                                    f.currencyCode,
+                                ) { saved ->
                                     if (saved && f.isGroup) groupActions.onSetFriends(editingId, f.friends)
                                     done(editingId.takeIf { saved })
                                 }
@@ -539,7 +571,14 @@ fun EventsFlow(
                                     ::done,
                                 )
                             else ->
-                                onCreateEvent(f.name.trim(), f.budgetRaw, start, end, f.isTrip, f.currencyCode) { newId ->
+                                onCreateEvent(
+                                    f.name.trim(),
+                                    f.budgetRaw,
+                                    start,
+                                    end,
+                                    f.isTrip,
+                                    f.currencyCode,
+                                ) { newId ->
                                     if (newId != null && f.items.isNotEmpty()) onCreateItems(newId, f.items)
                                     done(newId)
                                 }
@@ -560,7 +599,9 @@ fun EventsFlow(
                     PlanCurrencyScreen(
                         selectedCode = form.currencyCode,
                         title =
-                            stringResource(if (form.isTrip) R.string.trip_currency_title else R.string.plan_currency_title),
+                            stringResource(
+                                if (form.isTrip) R.string.trip_currency_title else R.string.plan_currency_title,
+                            ),
                         recentCodes = recentCurrencies,
                         eyebrow = setupTitle,
                         onUse = {

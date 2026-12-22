@@ -1,13 +1,13 @@
 package com.arduia.expense.storage.repository
 
 import com.arduia.expense.data.FriendDeleteResult
+import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.data.FriendSaveResult
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
-import com.arduia.expense.data.FriendDraft
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
@@ -78,7 +78,11 @@ private class LinkPhone {
 
     suspend fun settlementIds() = ok(settlements.getAll()).map { it.id }
 
-    fun tombstones() = db.peopleTombstoneQueries.selectPeopleTombstones().executeAsList().map { it.kind to it.id }
+    fun tombstones() =
+        db.peopleTombstoneQueries
+            .selectPeopleTombstones()
+            .executeAsList()
+            .map { it.kind to it.id }
 }
 
 // REQ-PLN-5 R11, R15, R16, R19, R20 · C3, C4, C9, C10, C12
@@ -137,8 +141,21 @@ class PlanLinksTest {
             phone.plans.repair()
 
             assertEquals(listOf("real-s"), phone.settlementIds())
-            assertEquals(100L, phone.group.observeFund(p1).first().single().cents)
-            assertNull(phone.group.observeFund(p1).first().single().settlementId)
+            assertEquals(
+                100L,
+                phone.group
+                    .observeFund(p1)
+                    .first()
+                    .single()
+                    .cents,
+            )
+            assertNull(
+                phone.group
+                    .observeFund(p1)
+                    .first()
+                    .single()
+                    .settlementId,
+            )
             assertTrue(("SETTLEMENT" to "fund-s") in phone.tombstones())
         }
 
@@ -163,8 +180,22 @@ class PlanLinksTest {
 
             ok(phone.friends.update(friend.id, FriendDraft("Min Thu")))
 
-            assertEquals(listOf("me", "min thu"), phone.group.observePeople(p1).first().map { it.personKey }.sorted())
-            assertEquals("min thu", phone.group.observeFund(p1).first().single().personKey)
+            assertEquals(
+                listOf("me", "min thu"),
+                phone.group
+                    .observePeople(p1)
+                    .first()
+                    .map { it.personKey }
+                    .sorted(),
+            )
+            assertEquals(
+                "min thu",
+                phone.group
+                    .observeFund(p1)
+                    .first()
+                    .single()
+                    .personKey,
+            )
             assertEquals(FriendDeleteResult.HasRecords(1), ok(phone.friends.delete(friend.id)))
         }
 
@@ -191,7 +222,12 @@ class PlanLinksTest {
 
             assertEquals(listOf(PlanRate(p1, thb, 30_000)), phone.plans.observeRates(p1).first())
             phone.plans.delete(p1)
-            assertTrue(phone.plans.observeAllRates().first().isEmpty())
+            assertTrue(
+                phone.plans
+                    .observeAllRates()
+                    .first()
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -218,7 +254,15 @@ class PlanLinksTest {
 
     @Test
     fun aBundleWithoutTheRatesColumnIsReadAsRatesUnknown() {
-        val bundle = PlanBundle(Plan(p1, "Penang", PlanType.TRIP, usd), emptyList(), emptyList(), emptyList(), emptyList(), emptyMap())
+        val bundle =
+            PlanBundle(
+                Plan(p1, "Penang", PlanType.TRIP, usd),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyList(),
+                emptyMap(),
+            )
         val csv = PlanSyncCsv.toCsv(listOf(bundle), emptyMap())
         val older = csv.substringBeforeLast(",\"plan_id,currency_code")
 

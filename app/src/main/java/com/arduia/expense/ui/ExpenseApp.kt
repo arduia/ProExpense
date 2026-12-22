@@ -1,7 +1,5 @@
 package com.arduia.expense.ui
 
-import com.arduia.expense.domain.RecordLink
-import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
@@ -47,6 +45,7 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
+import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.SHOW_SPLIT_AND_DEBT_ROWS
 import com.arduia.expense.domain.SPLIT_ROW_SUBTITLE_TYPE
@@ -65,6 +64,7 @@ import com.arduia.expense.feature.debt.ObservePeopleUseCase
 import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
+import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -132,10 +132,12 @@ import com.arduia.expense.ui.preview.HomeLoanNudge
 import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.previewHomeEmpty
+import com.arduia.expense.ui.shell.RecordRouteView
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.ShellNavDisplay
 import com.arduia.expense.ui.shell.ShellRoute
 import com.arduia.expense.ui.shell.allowsHomeOverlays
+import com.arduia.expense.ui.shell.recordRouteView
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
@@ -840,7 +842,7 @@ fun ExpenseApp(
             ShellGate.Shell -> {
                 // The Plans tab (no id) and one plan's own screen are the same feature entry.
                 val plansScreen: @Composable (String?) -> Unit = { planId ->
-            features.plans.PlansTab(
+                    features.plans.PlansTab(
                         plans = events,
                         onTabSelected = onTabSelected,
                         onAddClick = {
@@ -943,7 +945,11 @@ fun ExpenseApp(
                                                     allRecords.firstOrNull { it.id.value == recordId }?.let { record ->
                                                         features.plans.PartOfPlan(
                                                             record = record,
-                                                            onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                                            onOpenPlan = {
+                                                                shellStack.openOrReturn(
+                                                                    ShellRoute.Plan(it),
+                                                                )
+                                                            },
                                                         )
                                                     }
                                                 },
@@ -1225,9 +1231,16 @@ fun ExpenseApp(
                         is ShellRoute.Plan -> plansScreen(route.planId)
                         is ShellRoute.Record -> {
                             val record = allRecords.firstOrNull { it.id.value == route.recordId }
+                            val view = recordRouteView(record != null, recordsLoading)
                             // Deleted while open (here or elsewhere): back to what was below.
-                            LaunchedEffect(record, recordsLoading) {
-                                if (record == null && !recordsLoading) shellStack.close(route)
+                            LaunchedEffect(view) {
+                                if (view == RecordRouteView.Gone) shellStack.close(route)
+                            }
+                            if (view == RecordRouteView.Loading) {
+                                features.history.RecordLoading(
+                                    onBack = { shellStack.close(route) },
+                                    modifier = Modifier,
+                                )
                             }
                             if (record != null) {
                                 features.history.RecordDetail(

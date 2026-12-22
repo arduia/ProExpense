@@ -105,7 +105,10 @@ private fun DayRow(day: PlanDayUi) {
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
         FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(text = day.label, style = typography.bodyMedium, color = colors.onSurface)
-            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(text = day.count, style = typography.caption, color = colors.onSurfaceMuted)
                 Text(
                     text = day.amount,

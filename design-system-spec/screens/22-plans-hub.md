@@ -58,10 +58,10 @@ Long plan names wrap to two lines then ellipsize; more than ~12 plans scroll (la
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Active | plans exist | [light](../screenshots/screens/plan-hub-active-light.png) · [dark](../screenshots/screens/plan-hub-active-dark.png) | — built in stage 5 |
-| First time | settled, no plan at all | [light](../screenshots/screens/plan-hub-none-light.png) · [dark](../screenshots/screens/plan-hub-none-dark.png) | — built in stage 5 |
-| Only archived | settled, archived plans only | [light](../screenshots/screens/plan-hub-onlyarchived-light.png) · [dark](../screenshots/screens/plan-hub-onlyarchived-dark.png) | — built in stage 5 |
-| Loading | plans not read yet | [light](../screenshots/screens/plan-hub-loading-light.png) · [dark](../screenshots/screens/plan-hub-loading-dark.png) | — built in stage 5 |
+| Active | plans exist | [light](../screenshots/screens/plan-hub-active-light.png) · [dark](../screenshots/screens/plan-hub-active-dark.png) | `EventBudgetScreenshotTest.event_list` `EventBudgetScreenshotTest.event_list_dark` |
+| First time | settled, no plan at all | [light](../screenshots/screens/plan-hub-none-light.png) · [dark](../screenshots/screens/plan-hub-none-dark.png) | `EventBudgetScreenshotTest.event_empty` `EventBudgetScreenshotTest.event_empty_dark` |
+| Only archived | settled, archived plans only | [light](../screenshots/screens/plan-hub-onlyarchived-light.png) · [dark](../screenshots/screens/plan-hub-onlyarchived-dark.png) | `PlanPageScreenshotTest.hub_only_archived` `PlanPageScreenshotTest.hub_only_archived_dark` |
+| Loading | plans not read yet | [light](../screenshots/screens/plan-hub-loading-light.png) · [dark](../screenshots/screens/plan-hub-loading-dark.png) | `EventBudgetScreenshotTest.event_loading` |
 
 - **Archived plans (N)** shows under every filter and in the empty state whenever one exists.
 - Trip card: per-day amount and pace; every amount in the plan's currency.

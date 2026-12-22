@@ -67,7 +67,6 @@ class GroupScreenshotTest {
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
-
     @Composable
     private fun Setup(
         form: EventCreateFormState,
@@ -93,13 +92,8 @@ class GroupScreenshotTest {
         Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) { content() }
     }
 
-
-
-
-
     @Test
     fun group_add_fund_sheet() = capture { Sheet { GroupFundSheetContent(people, "min", "50", {}, {}, {}) } }
-
 
     @Test
     fun plan_setup_event() =

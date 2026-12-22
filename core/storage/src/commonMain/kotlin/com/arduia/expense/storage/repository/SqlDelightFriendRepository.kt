@@ -116,7 +116,9 @@ class SqlDelightFriendRepository(
         withContext(dispatcher) {
             catchingResult {
                 database.transactionWithResult {
-                    val friend = q.selectFriendById(id).executeAsOneOrNull() ?: return@transactionWithResult FriendDeleteResult.Deleted
+                    val friend =
+                        q.selectFriendById(id).executeAsOneOrNull()
+                            ?: return@transactionWithResult FriendDeleteResult.Deleted
                     val count = countRecords(friend.name_key)
                     if (!FriendRules.canDelete(count)) return@transactionWithResult FriendDeleteResult.HasRecords(count)
                     q.deleteFriend(id)
@@ -240,9 +242,16 @@ class SqlDelightFriendRepository(
         newName: String,
         newKey: String,
     ) {
-        database.debtQueries.selectAllDebts().executeAsList().filter { PersonKey.of(it.person_name) == oldKey }.forEach {
-            database.debtQueries.renameDebtPerson(newName, it.id)
-        }
+        database.debtQueries
+            .selectAllDebts()
+            .executeAsList()
+            .filter {
+                PersonKey.of(
+                    it.person_name,
+                ) == oldKey
+            }.forEach {
+                database.debtQueries.renameDebtPerson(newName, it.id)
+            }
         database.settlementQueries.renameSettlementKey(newKey, oldKey)
         database.planQueries
             .selectAllPlanPersonKeys()

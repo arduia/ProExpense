@@ -147,8 +147,8 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| In plans | friend is in a plan | [light](../screenshots/screens/people-friend-in-plans-light.png) · [dark](../screenshots/screens/people-friend-in-plans-dark.png) | — built in stage 5 |
-| Info cannot be deleted | friend is in a plan | [light](../screenshots/screens/people-friend-delete-blocked-light.png) · [dark](../screenshots/screens/people-friend-delete-blocked-dark.png) | — built in stage 5 |
+| In plans | friend is in a plan | [light](../screenshots/screens/people-friend-in-plans-light.png) · [dark](../screenshots/screens/people-friend-in-plans-dark.png) | `PlanPageScreenshotTest.friend_in_plans` `PlanPageScreenshotTest.friend_in_plans_dark` |
+| Info cannot be deleted | friend is in a plan | [light](../screenshots/screens/people-friend-delete-blocked-light.png) · [dark](../screenshots/screens/people-friend-delete-blocked-dark.png) | `PlanPageScreenshotTest.friend_delete_blocked` `PlanPageScreenshotTest.friend_delete_blocked_dark` |
 
 - **In plans** lists active plans first, then closed; archived plans are left out but still count for the delete rule.
 - A rename shows in every plan.

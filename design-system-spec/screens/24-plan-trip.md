@@ -12,13 +12,13 @@
 | State | Light | Dark | Implementation |
 |---|---|---|---|
 | New trip (budget off) | ![](../screenshots/screens/plan-trip-create-light.png) | ![](../screenshots/screens/plan-trip-create-dark.png) | `GroupScreenshotTest.plan_setup_trip` |
-| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | `EventBudgetScreenshotTest.trip_detail_no_budget` |
-| Detail · a rate is missing | — no mockup | — no mockup | — no baseline yet: the "No rate" note is covered by unit tests only |
+| Detail · no budget | ![](../screenshots/screens/plan-trip-detail-nobudget-light.png) | ![](../screenshots/screens/plan-trip-detail-nobudget-dark.png) | — superseded by the REQ-PLN-5 state table below |
+| Detail · a rate is missing | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
 | Budget this trip (sheet) | ![](../screenshots/screens/plan-trip-budget-sheet-light.png) | ![](../screenshots/screens/plan-trip-budget-sheet-dark.png) | `EventBudgetScreenshotTest.trip_budget_sheet` |
 | Budget this trip (sheet) · a planned category | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_budget_sheet_planned` |
-| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | `EventBudgetScreenshotTest.event_detail` `EventBudgetScreenshotTest.event_detail_dark` |
-| Detail · budget, over pace | — no mockup | — no mockup | `EventBudgetScreenshotTest.trip_detail_over_pace` `EventBudgetScreenshotTest.trip_detail_over_pace_dark` |
-| Detail · closed | — no mockup | — no mockup | — no baseline yet: a closed trip uses the event closed layout (edge_event_closed) |
+| Detail · budget, on pace | ![](../screenshots/screens/plan-trip-detail-budget-light.png) | ![](../screenshots/screens/plan-trip-detail-budget-dark.png) | — superseded by the REQ-PLN-5 state table below |
+| Detail · budget, over pace | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
+| Detail · closed | — no mockup | — no mockup | — superseded by the REQ-PLN-5 state table below |
 
 ## Behavior & interactions
 
@@ -56,14 +56,14 @@ Trip without dates: ring, Left and planned vs spent only (T6); before the start:
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Over pace | budget, during the trip | [light](../screenshots/screens/plan-trip-active-light.png) · [dark](../screenshots/screens/plan-trip-active-dark.png) | — built in stage 5 |
-| No budget | no limit | [light](../screenshots/screens/plan-trip-nobudget-light.png) · [dark](../screenshots/screens/plan-trip-nobudget-dark.png) | — built in stage 5 |
-| Before it starts | today before the start | [light](../screenshots/screens/plan-trip-before-light.png) · [dark](../screenshots/screens/plan-trip-before-dark.png) | — built in stage 5 |
-| Over the budget | left < 0 | [light](../screenshots/screens/plan-trip-over-light.png) · [dark](../screenshots/screens/plan-trip-over-dark.png) | — built in stage 5 |
-| Closed | status closed | [light](../screenshots/screens/plan-trip-closed-light.png) · [dark](../screenshots/screens/plan-trip-closed-dark.png) | — built in stage 5 |
-| Rate missing | an expense has no usable rate | [light](../screenshots/screens/plan-trip-norate-light.png) · [dark](../screenshots/screens/plan-trip-norate-dark.png) | — built in stage 5 |
-| Add a rate | sheet, empty | [light](../screenshots/screens/plan-rate-new-light.png) · [dark](../screenshots/screens/plan-rate-new-dark.png) | — built in stage 5 |
-| Rate entered | valid rate | [light](../screenshots/screens/plan-rate-filled-light.png) · [dark](../screenshots/screens/plan-rate-filled-dark.png) | — built in stage 5 |
+| Over pace | budget, during the trip | [light](../screenshots/screens/plan-trip-active-light.png) · [dark](../screenshots/screens/plan-trip-active-dark.png) | `PlanPageScreenshotTest.trip_over_pace` `PlanPageScreenshotTest.trip_over_pace_dark` |
+| No budget | no limit | [light](../screenshots/screens/plan-trip-nobudget-light.png) · [dark](../screenshots/screens/plan-trip-nobudget-dark.png) | `PlanPageScreenshotTest.trip_no_budget` `PlanPageScreenshotTest.trip_no_budget_dark` |
+| Before it starts | today before the start | [light](../screenshots/screens/plan-trip-before-light.png) · [dark](../screenshots/screens/plan-trip-before-dark.png) | `PlanPageScreenshotTest.trip_before` `PlanPageScreenshotTest.trip_before_dark` |
+| Over the budget | left < 0 | [light](../screenshots/screens/plan-trip-over-light.png) · [dark](../screenshots/screens/plan-trip-over-dark.png) | `PlanPageScreenshotTest.trip_over_budget` `PlanPageScreenshotTest.trip_over_budget_dark` |
+| Closed | status closed | [light](../screenshots/screens/plan-trip-closed-light.png) · [dark](../screenshots/screens/plan-trip-closed-dark.png) | `PlanPageScreenshotTest.trip_closed` `PlanPageScreenshotTest.trip_closed_dark` |
+| Rate missing | an expense has no usable rate | [light](../screenshots/screens/plan-trip-norate-light.png) · [dark](../screenshots/screens/plan-trip-norate-dark.png) | `PlanPageScreenshotTest.trip_no_rate` `PlanPageScreenshotTest.trip_no_rate_dark` |
+| Add a rate | sheet, empty | [light](../screenshots/screens/plan-rate-new-light.png) · [dark](../screenshots/screens/plan-rate-new-dark.png) | `PlanPageScreenshotTest.rate_new` `PlanPageScreenshotTest.rate_new_dark` |
+| Rate entered | valid rate | [light](../screenshots/screens/plan-rate-filled-light.png) · [dark](../screenshots/screens/plan-rate-filled-dark.png) | `PlanPageScreenshotTest.rate_filled` `PlanPageScreenshotTest.rate_filled_dark` |
 
 - **By day**: newest first, only days up to today; the three latest with **See all N days**; bar scaled to the highest day; red when above the daily budget. Before / After the trip only when not zero.
 - **By category**: with a budget "$210 of $300", without one the amount, bar scaled to the highest.

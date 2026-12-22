@@ -1,7 +1,5 @@
 package com.arduia.expense.feature.debt.ui.people
 
-import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.ProIcon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -48,6 +46,8 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProIcon
+import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProPicturePicker
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
@@ -144,7 +144,16 @@ private fun FriendTextField(
                 inner()
             },
         )
-        if (error != null) Text(error, style = typography.caption, color = colors.danger, modifier = Modifier.testTag("$tag-error"))
+        if (error !=
+            null
+        ) {
+            Text(
+                error,
+                style = typography.caption,
+                color = colors.danger,
+                modifier = Modifier.testTag("$tag-error"),
+            )
+        }
     }
 }
 
@@ -349,7 +358,11 @@ fun FriendEditScreen(
             FriendPictureSlot(form, ProAvatarSize.Hero, actions.onPicture)
             FriendFields(form, actions, showAllFields = true, nameFocus = null)
             when {
-                form.deleteBlockedTitle != null -> DeleteBlockedCard(form.deleteBlockedTitle, form.deleteBlockedText.orEmpty())
+                form.deleteBlockedTitle != null ->
+                    DeleteBlockedCard(
+                        form.deleteBlockedTitle,
+                        form.deleteBlockedText.orEmpty(),
+                    )
                 form.deleteBlockedText != null ->
                     Text(
                         form.deleteBlockedText,
@@ -374,7 +387,12 @@ fun FriendEditScreen(
             loading = form.saving,
             size = ProButtonSize.Lg,
             fillMaxWidth = true,
-            modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16).testTag("friend-save"),
+            modifier =
+                Modifier
+                    .padding(
+                        horizontal = dimens.screenPadding,
+                    ).padding(bottom = dimens.space16)
+                    .testTag("friend-save"),
         )
     }
 }
@@ -426,7 +444,11 @@ val previewFriendErrors =
 @Composable
 private fun SheetOverPaper(content: @Composable () -> Unit) {
     ProExpenseTheme {
-        Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.space18)) { content() }
+        Box(
+            Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).padding(ProExpenseTheme.dimensions.space18),
+        ) {
+            content()
+        }
     }
 }
 
@@ -490,7 +512,8 @@ private fun EditFriendErrorsPreview() =
 @Composable
 private fun PickerNonePreview() =
     SheetOverPaper {
-        ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {}, onPickAvatar = {}, onRemove = {})
+        ProPicturePicker("K", null, null, hasPicture = false, refused = false, onPickPhoto = {
+        }, onPickAvatar = {}, onRemove = {})
     }
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)

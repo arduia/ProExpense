@@ -1,8 +1,5 @@
 package com.arduia.expense.feature.debt.ui.people
 
-import com.arduia.expense.ui.design.proClickable
-import com.arduia.expense.ui.design.proListRowPadding
-import com.arduia.expense.ui.design.PlanTypeTile
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -38,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.ui.DebtDatePill
+import com.arduia.expense.ui.design.PlanTypeTile
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -50,6 +48,8 @@ import com.arduia.expense.ui.design.ProHeaderIconButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
+import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -158,7 +158,13 @@ fun PersonDetailScreen(
                 ProSectionHeader(label = stringResource(R.string.people_section_open).uppercase())
                 ItemGroup(detail.openItems, settled = false)
             }
-            plans.filterNot { it.archived }.takeIf { it.isNotEmpty() }?.let { InPlansSection(detail.name, it, onOpenPlan) }
+            plans.filterNot { it.archived }.takeIf { it.isNotEmpty() }?.let {
+                InPlansSection(
+                    detail.name,
+                    it,
+                    onOpenPlan,
+                )
+            }
             if (detail.settledItems.isNotEmpty()) {
                 ProSectionHeader(label = stringResource(R.string.people_section_settled).uppercase())
                 ItemGroup(detail.settledItems, settled = true)

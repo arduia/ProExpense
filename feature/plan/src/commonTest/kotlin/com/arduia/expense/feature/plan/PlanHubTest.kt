@@ -92,7 +92,11 @@ class PlanHubTest {
     @Test
     fun closedSortsByClosedDateNewestFirstAndAllListsActiveThenClosed() {
         val plans =
-            listOf(plan("a"), plan("c1", status = PlanStatus.CLOSED, closedAt = 10), plan("c2", status = PlanStatus.CLOSED, closedAt = 20))
+            listOf(
+                plan("a"),
+                plan("c1", status = PlanStatus.CLOSED, closedAt = 10),
+                plan("c2", status = PlanStatus.CLOSED, closedAt = 20),
+            )
         val s = summarize(plans, emptyList())
         assertEquals(listOf("c2", "c1"), filterAndSort(s, PlanHubFilter.CLOSED).map { it.plan.id.value })
         assertEquals(listOf("a", "c2", "c1"), filterAndSort(s, PlanHubFilter.ALL).map { it.plan.id.value })
@@ -113,7 +117,10 @@ class PlanHubTest {
     @Test
     fun changingTheFilterNeverEmitsAnEmptyOrLoadingStateInBetween() =
         runTest {
-            val plans = MutableStateFlow(listOf(plan("a", end = "2026-03-01"), plan("c", status = PlanStatus.CLOSED, closedAt = 1)))
+            val plans =
+                MutableStateFlow(
+                    listOf(plan("a", end = "2026-03-01"), plan("c", status = PlanStatus.CLOSED, closedAt = 1)),
+                )
             val filter = MutableStateFlow(PlanHubFilter.ACTIVE)
             val seen = mutableListOf<PlanHubState>()
             val job =
@@ -182,9 +189,15 @@ class PlanUseCasesTest {
     @Test
     fun createBlocksInvalidInputAndSavesValid() =
         runTest {
-            assertEquals(PlanSaveResult.Invalid(PlanInputError.LIMIT_REQUIRED), uc.create(PlanType.EVENT, "Party", usd, null, null, null))
+            assertEquals(
+                PlanSaveResult.Invalid(PlanInputError.LIMIT_REQUIRED),
+                uc.create(PlanType.EVENT, "Party", usd, null, null, null),
+            )
             assertIs<PlanSaveResult.Saved>(uc.create(PlanType.EVENT, "Party", usd, 5_000, null, null))
-            assertEquals(PlanSaveResult.Invalid(PlanInputError.DUPLICATE_NAME), uc.create(PlanType.TRIP, "party ", usd, null, null, null))
+            assertEquals(
+                PlanSaveResult.Invalid(PlanInputError.DUPLICATE_NAME),
+                uc.create(PlanType.TRIP, "party ", usd, null, null, null),
+            )
             assertIs<PlanSaveResult.Saved>(uc.create(PlanType.TRIP, "Bali", usd, null, null, null))
         }
 

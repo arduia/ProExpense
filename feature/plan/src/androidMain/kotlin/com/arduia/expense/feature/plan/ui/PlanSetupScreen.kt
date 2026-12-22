@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,9 +44,6 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.arduia.expense.ui.design.ProTextAction
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
@@ -66,6 +65,7 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
@@ -304,7 +304,11 @@ fun PlanSetupScreen(
                 // After a rotation the section's callback is gone; choosing straight into the form does the same.
                 val pick =
                     onFriendAdded ?: { f: FriendOption ->
-                        if (form.friends.none { it.key == f.key }) onFriendsChange(form.friends + GroupFriendOption(f.key, f.name))
+                        if (form.friends.none { it.key == f.key }) {
+                            onFriendsChange(
+                                form.friends + GroupFriendOption(f.key, f.name),
+                            )
+                        }
                     }
                 if (existing != null) pick(existing) else friends.onNewFriend(name, pick)
                 newFriendName = null
@@ -460,14 +464,22 @@ private fun PlanSetupFields(
         }
         if (!form.isEdit && form.friends.isNotEmpty()) {
             EventFieldGroup(label = stringResource(R.string.group_fund_start_label)) {
-                FundRow(stringResource(R.string.group_holds_fund, youLabel), form.fundRaws[ME_FORM_KEY].orEmpty(), symbol) {
+                FundRow(
+                    stringResource(R.string.group_holds_fund, youLabel),
+                    form.fundRaws[ME_FORM_KEY].orEmpty(),
+                    symbol,
+                ) {
                     onFundChange(ME_FORM_KEY, it)
                 }
                 form.friends.forEach { f ->
                     FundRow(f.name, form.fundRaws[f.key].orEmpty(), symbol) { onFundChange(f.key, it) }
                 }
                 Text(
-                    text = stringResource(R.string.group_fund_total_note, AmountInput.formatMoney(form.fundTotalCents, symbol)),
+                    text =
+                        stringResource(
+                            R.string.group_fund_total_note,
+                            AmountInput.formatMoney(form.fundTotalCents, symbol),
+                        ),
                     style = typography.caption,
                     color = colors.onSurfaceMuted,
                 )
@@ -487,8 +499,15 @@ private fun FundRow(
     val dimens = ProExpenseTheme.dimensions
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
         ProAvatar(initial = name.take(1).uppercase())
-        Text(text = name, style = ProExpenseTheme.typography.bodyMedium, color = colors.onSurface, modifier = Modifier.weight(1f))
-        Box(Modifier.weight(1f)) { EventBudgetField(raw, isError = false, onValueChange = onChange, symbol = symbol, code = "") }
+        Text(
+            text = name,
+            style = ProExpenseTheme.typography.bodyMedium,
+            color = colors.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Box(Modifier.weight(1f)) {
+            EventBudgetField(raw, isError = false, onValueChange = onChange, symbol = symbol, code = "")
+        }
     }
 }
 
@@ -521,7 +540,12 @@ internal fun PlanPickerField(
             caption?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
         }
         if (enabled) {
-            ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+            ProIcon(
+                glyph = ProIconGlyph.ChevronRight,
+                contentDescription = null,
+                tint = colors.muted,
+                size = dimens.iconInline,
+            )
         }
     }
 }
@@ -687,7 +711,12 @@ private fun SetupBanner(
     ) {
         Text(text = message, style = ProExpenseTheme.typography.body, color = colors.danger)
         action?.let {
-            ProTextAction(text = it, onClick = onAction, style = ProExpenseTheme.typography.bodySemiBold, color = colors.danger)
+            ProTextAction(
+                text = it,
+                onClick = onAction,
+                style = ProExpenseTheme.typography.bodySemiBold,
+                color = colors.danger,
+            )
         }
     }
 }
@@ -754,7 +783,14 @@ private class CurrencyVisualTransformation(
         val display = symbol + grouped
         val mapping =
             object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = if (offset <= 0) symbol.length else display.length
+                override fun originalToTransformed(offset: Int): Int =
+                    if (offset <=
+                        0
+                    ) {
+                        symbol.length
+                    } else {
+                        display.length
+                    }
 
                 override fun transformedToOriginal(offset: Int): Int = if (offset <= symbol.length) 0 else digits.length
             }
@@ -795,7 +831,14 @@ private fun PlanSetupEventPreview() {
 private fun PlanSetupTripPreview() {
     ProExpenseTheme {
         PlanSetupScreen(
-            form = previewSetupDates.copy(name = "Bali", budgetRaw = "60000", isTrip = true, currencyCode = "THB", canChooseType = true),
+            form =
+                previewSetupDates.copy(
+                    name = "Bali",
+                    budgetRaw = "60000",
+                    isTrip = true,
+                    currencyCode = "THB",
+                    canChooseType = true,
+                ),
             dirty = true,
             onBack = {},
             onNameChange = {},
@@ -950,7 +993,11 @@ val EventCreateFormSaver =
                 currencyCode = v[7] as String,
                 isEdit = v[8] as Boolean,
                 friends =
-                    strings(9).map { it.split(SEP, limit = 2).let { p -> GroupFriendOption(p[0], p.getOrElse(1) { "" }) } },
+                    strings(9).map {
+                        it.split(SEP, limit = 2).let { p ->
+                            GroupFriendOption(p[0], p.getOrElse(1) { "" })
+                        }
+                    },
                 fundRaws =
                     strings(10).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
                 lockedFriendKeys = strings(11).toSet(),

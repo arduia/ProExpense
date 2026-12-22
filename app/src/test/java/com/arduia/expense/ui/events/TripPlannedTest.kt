@@ -34,7 +34,6 @@ class TripPlannedTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-
     private val fields = listOf(CategoryPlanFieldUi("food", "Food", "300"), CategoryPlanFieldUi("fun", "Fun", ""))
 
     @Test

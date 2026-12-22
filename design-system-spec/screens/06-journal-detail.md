@@ -244,8 +244,9 @@ Stress: at 200% font the sheet scrolls and **Stop repeating** stays reachable; l
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Pays for an item | linked plan and item | [light](../screenshots/screens/journal-detail-part-of-event-light.png) · [dark](../screenshots/screens/journal-detail-part-of-event-dark.png) | — built in stage 5 |
-| Group expense | linked group cost | [light](../screenshots/screens/journal-detail-part-of-group-light.png) · [dark](../screenshots/screens/journal-detail-part-of-group-dark.png) | — built in stage 5 |
+| Pays for an item | linked plan and item | [light](../screenshots/screens/journal-detail-part-of-event-light.png) · [dark](../screenshots/screens/journal-detail-part-of-event-dark.png) | `PlanPageScreenshotTest.part_of_event` `PlanPageScreenshotTest.part_of_event_dark` |
+| Group expense | linked group cost | [light](../screenshots/screens/journal-detail-part-of-group-light.png) · [dark](../screenshots/screens/journal-detail-part-of-group-dark.png) | `PlanPageScreenshotTest.part_of_group` `PlanPageScreenshotTest.part_of_group_dark` |
+| Loading | opened by link before the record has arrived | — no separate mockup: the plan page's placeholder treatment | `PlanPageScreenshotTest.record_loading` `PlanPageScreenshotTest.record_loading_dark` |
 
 - **Part of** replaces the linked-tag card for plans: name, what it pays for, what is left. It opens the plan; back returns to this expense.
 - **Paid from the fund** shows only for a group with a fund; it is fixed on a closed plan.

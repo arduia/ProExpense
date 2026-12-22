@@ -65,7 +65,12 @@ internal fun ArchivedRow(
             modifier = Modifier.weight(1f),
         )
         Text(text = count.toString(), style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
-        ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        ProIcon(
+            glyph = ProIconGlyph.ChevronRight,
+            contentDescription = null,
+            tint = colors.muted,
+            size = dimens.iconInline,
+        )
     }
 }
 

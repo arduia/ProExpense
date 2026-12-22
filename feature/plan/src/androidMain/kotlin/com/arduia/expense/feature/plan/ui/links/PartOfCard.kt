@@ -87,10 +87,20 @@ fun PartOfCard(
                 ) {
                     PlanTypeTile(glyph = state.kind.glyph)
                     Column(Modifier.weight(1f)) {
-                        Text(text = state.planName, style = typography.bodySemiBold, color = colors.onSurface, maxLines = 2)
+                        Text(
+                            text = state.planName,
+                            style = typography.bodySemiBold,
+                            color = colors.onSurface,
+                            maxLines = 2,
+                        )
                         Text(text = state.caption, style = typography.caption, color = colors.onSurfaceMuted)
                     }
-                    ProIcon(ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+                    ProIcon(
+                        ProIconGlyph.ChevronRight,
+                        contentDescription = null,
+                        tint = colors.muted,
+                        size = dimens.iconInline,
+                    )
                 }
                 state.fraction?.let { ProBar(fraction = it, fill = if (state.over) colors.danger else colors.primary) }
             }
@@ -143,11 +153,25 @@ internal val previewPartOfGroup =
 @Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun PartOfEventPreview() {
-    ProExpenseTheme { PartOfCard(previewPartOfEvent, {}, {}, Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) }
+    ProExpenseTheme {
+        PartOfCard(
+            previewPartOfEvent,
+            {},
+            {},
+            Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
+        )
+    }
 }
 
 @Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun PartOfGroupPreview() {
-    ProExpenseTheme { PartOfCard(previewPartOfGroup, {}, {}, Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) }
+    ProExpenseTheme {
+        PartOfCard(
+            previewPartOfGroup,
+            {},
+            {},
+            Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
+        )
+    }
 }

@@ -86,7 +86,11 @@ internal class PlanPageBuilder(
         private val start = plan.startDate?.let(LocalDate::parse)
         private val end = plan.endDate?.let(LocalDate::parse)
         private val linked = detail.linked.sortedByDescending { it.recordedAtEpochMillis }
-        private val cents: Map<String, Long?> = linked.associate { it.id.value to converter.toPlanCents(it.toSpentLine()) }
+        private val cents: Map<String, Long?> =
+            linked.associate {
+                it.id.value to
+                    converter.toPlanCents(it.toSpentLine())
+            }
         private val spent = cents.values.sumOf { it ?: 0L }
         private val notCounted = cents.values.count { it == null }
         private val progress = computePlanProgress(spent, plan.limitCents)
@@ -158,7 +162,12 @@ internal class PlanPageBuilder(
             return when {
                 closed -> final()
                 plan.type == PlanType.TRIP && p == null -> noBudgetTrip()
-                p == null -> PlanSummaryUi.Plain(text(R.string.plan_spent_together), money(spent), text(R.string.plan_no_budget_set))
+                p == null ->
+                    PlanSummaryUi.Plain(
+                        text(R.string.plan_spent_together),
+                        money(spent),
+                        text(R.string.plan_no_budget_set),
+                    )
                 plan.type == PlanType.TRIP && !p.exceeded -> pace(p) ?: ring(p)
                 else -> ring(p)
             }
@@ -292,8 +301,10 @@ internal class PlanPageBuilder(
                     )
                 }
 
-            fun planned(total: Long): String? =
-                total.takeIf { it > 0 }?.let { text(R.string.plan_items_planned_short, money(it)) }
+            fun planned(total: Long): String? {
+                val shown = total.takeIf { it > 0 } ?: return null
+                return text(R.string.plan_items_planned_short, money(shown))
+            }
             return EventItemsUi(
                 mustHave = rows(ItemPriority.MUST_HAVE),
                 niceToHave = rows(ItemPriority.NICE_TO_HAVE),
@@ -321,7 +332,13 @@ internal class PlanPageBuilder(
                     used.map {
                         PlanDayUi(
                             label =
-                                if (it.date == today) text(R.string.plan_today_date, it.date.label()) else it.date.label(),
+                                if (it.date ==
+                                    today
+                                ) {
+                                    text(R.string.plan_today_date, it.date.label())
+                                } else {
+                                    it.date.label()
+                                },
                             count = resources.getQuantityString(R.plurals.trip_day_expenses, it.count, it.count),
                             amount = money(it.totalCents),
                             fraction = it.totalCents.toFloat() / (daily?.coerceAtLeast(1L) ?: most),
@@ -381,7 +398,10 @@ internal class PlanPageBuilder(
                     },
             )
 
-        private fun totals(): String = text(R.string.plan_fund_totals, money(money.putInCents), money(money.paidFromFundCents))
+        private fun totals(): String {
+            val putIn = money(money.putInCents)
+            return text(R.string.plan_fund_totals, putIn, money(money.paidFromFundCents))
+        }
 
         private fun fundLeft(): String =
             if (money.fundLeftCents < 0) {
@@ -478,10 +498,16 @@ internal class PlanPageBuilder(
             )
 
         private fun title(record: FinanceRecord): String =
-            record.note?.trim().orEmpty().ifEmpty { categoryName(record.categoryId.value) }
+            record.note
+                ?.trim()
+                .orEmpty()
+                .ifEmpty { categoryName(record.categoryId.value) }
 
         private fun original(record: FinanceRecord): String =
-            AmountInput.formatMoney(record.money.amount.valueInCents, CurrencyCatalog.symbolFor(record.money.currency.code))
+            AmountInput.formatMoney(
+                record.money.amount.valueInCents,
+                CurrencyCatalog.symbolFor(record.money.currency.code),
+            )
 
         private fun expense(record: FinanceRecord): PlanExpenseUi {
             val id = record.id.value
