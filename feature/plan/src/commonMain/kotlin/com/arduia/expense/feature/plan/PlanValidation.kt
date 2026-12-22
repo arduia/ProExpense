@@ -7,6 +7,7 @@ enum class PlanInputError {
     EMPTY_NAME,
     NAME_TOO_LONG,
     DUPLICATE_NAME,
+    DUPLICATE_ARCHIVED_NAME,
     LIMIT_REQUIRED,
     LIMIT_TOO_LOW,
     LIMIT_TOO_HIGH,
@@ -21,12 +22,14 @@ fun validatePlanInput(
     limitRequired: Boolean,
     startDate: String?,
     endDate: String?,
+    archivedNames: Collection<String> = emptyList(),
 ): PlanInputError? {
     val trimmed = name.trim()
     return when {
         trimmed.isEmpty() -> PlanInputError.EMPTY_NAME
         trimmed.length > MAX_NAME_LENGTH -> PlanInputError.NAME_TOO_LONG
-        otherNames.any { it.trim().equals(trimmed, ignoreCase = true) } -> PlanInputError.DUPLICATE_NAME
+        archivedNames.anyNamed(trimmed) -> PlanInputError.DUPLICATE_ARCHIVED_NAME
+        otherNames.anyNamed(trimmed) -> PlanInputError.DUPLICATE_NAME
         limitRequired && limitCents == null -> PlanInputError.LIMIT_REQUIRED
         limitCents != null && limitCents <= 0 -> PlanInputError.LIMIT_TOO_LOW
         limitCents != null && limitCents > MAX_AMOUNT_CENTS -> PlanInputError.LIMIT_TOO_HIGH
@@ -34,3 +37,5 @@ fun validatePlanInput(
         else -> null
     }
 }
+
+private fun Collection<String>.anyNamed(name: String): Boolean = any { it.trim().equals(name, ignoreCase = true) }

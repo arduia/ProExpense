@@ -38,10 +38,6 @@ private class FakeItems : PlanItemRepository {
         return Result.Success(Unit)
     }
 
-    override suspend fun clearRecordLink(recordId: String): Result<Unit> {
-        state.value = state.value.map { if (it.linkedRecordId == recordId) it.copy(linkedRecordId = null) else it }
-        return Result.Success(Unit)
-    }
 }
 
 // REQ-PLN-1 E1, E3–E6, E10; PC7, PC14
@@ -124,15 +120,6 @@ class PlanItemsTest {
             val item = repo.state.value.single()
             assertTrue(item.bought)
             assertEquals("rec1", item.linkedRecordId)
-            repo.clearRecordLink("rec1")
-            assertTrue(
-                repo.state.value
-                    .single()
-                    .bought &&
-                    repo.state.value
-                        .single()
-                        .linkedRecordId == null,
-            )
         }
 
     @Test

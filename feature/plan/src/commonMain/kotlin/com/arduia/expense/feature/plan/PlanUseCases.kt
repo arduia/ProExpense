@@ -25,6 +25,8 @@ sealed interface PlanSaveResult {
     ) : PlanSaveResult
 }
 
+private fun List<Plan>.archivedNames(): List<String> = filter { it.archived }.map { it.name }
+
 class PlanUseCases(
     private val repository: PlanRepository,
     private val newId: () -> String,
@@ -37,9 +39,9 @@ class PlanUseCases(
         startDate: String?,
         endDate: String?,
     ): PlanSaveResult {
-        val others = (repository.getAll() as? Result.Success)?.data.orEmpty().map { it.name }
+        val others = (repository.getAll() as? Result.Success)?.data.orEmpty()
         val limitRequired = type == PlanType.EVENT
-        validatePlanInput(name, others, limitCents, limitRequired, startDate, endDate)
+        validatePlanInput(name, others.map { it.name }, limitCents, limitRequired, startDate, endDate, others.archivedNames())
             ?.let { return PlanSaveResult.Invalid(it) }
         val plan =
             Plan(
@@ -76,14 +78,14 @@ class PlanUseCases(
                 ?.data
                 .orEmpty()
                 .filter { it.id != id }
-                .map { it.name }
         validatePlanInput(
             name,
-            others,
+            others.map { it.name },
             limitCents,
             current.type == PlanType.EVENT,
             startDate,
             endDate,
+            others.archivedNames(),
         )?.let { return PlanSaveResult.Invalid(it) }
         val newCurrency = if (currency != null && !hasLinkedExpenses) currency else current.currency
         return save(

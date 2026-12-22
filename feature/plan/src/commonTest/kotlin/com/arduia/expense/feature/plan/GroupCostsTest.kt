@@ -2,14 +2,12 @@ package com.arduia.expense.feature.plan
 
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.SettlementRepository
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanType
-import com.arduia.expense.domain.Settlement
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
@@ -58,27 +56,12 @@ internal class FakeGroup : PlanGroupRepository {
     }
 }
 
-private class FakeSettlements : SettlementRepository {
-    val rows = mutableListOf<Settlement>()
-
-    override suspend fun record(settlement: Settlement): Result<Unit> {
-        rows += settlement
-        return Result.Success(Unit)
-    }
-
-    override suspend fun getAll(): Result<List<Settlement>> = Result.Success(rows.toList())
-
-    override fun observeAll() = MutableStateFlow(rows.toList())
-}
-
-// REQ-PLN-3 G1, G2, G9, G12; REQ-PLN-4 S8, S9
 class GroupCostsTest {
     private val plans = FakePlans()
     private val group = FakeGroup()
-    private val people = FakeSettlements()
     private var n = 0
     private val ids = { "g${n++}" }
-    private val useCases = GroupUseCases(plans, group, people, PlanUseCases(plans, ids), ids, now = { 1L })
+    private val useCases = GroupUseCases(plans, group, PlanUseCases(plans, ids), ids, now = { 1L })
     private val usd = CurrencyCode("USD")
 
     @Test
@@ -93,7 +76,7 @@ class GroupCostsTest {
         }
 
     @Test
-    fun createWithFundMakesPeopleAndFundEntriesAndOnePeopleSettlementPerFriend() =
+    fun createWithFundMakesPeopleAndFundEntriesThatAreNeverRepayments() =
         runTest {
             val r = useCases.create("Weekend", usd, listOf("Min", "Su"), mapOf("Min" to 10_000L, "Su" to 10_000L))
             assertIs<GroupResult.Done>(r)
@@ -105,8 +88,7 @@ class GroupCostsTest {
             )
             assertEquals(listOf("me", "Min", "Su"), group.people.value.map { it.personKey })
             assertEquals(2, group.fund.value.size)
-            assertEquals(2, people.rows.size)
-            assertTrue(group.fund.value.all { it.settlementId != null })
+            assertTrue(group.fund.value.all { it.settlementId == null })
         }
 
     // REQ-PLN-4 S3: a group cost is kept in the currency chosen on the setup screen, not the home currency.

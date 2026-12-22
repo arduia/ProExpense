@@ -47,11 +47,44 @@ fun groupMoney(
     plan: Plan,
     snapshot: GroupSnapshot,
     linked: List<FinanceRecord>,
+    rates: Map<String, Long> = emptyMap(),
 ): GroupMoney {
-    val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() })
+    val spent = sumSpent(plan.currency.code, linked.map { it.toSpentLine() }, rates)
     val paidIds = snapshot.paidRecordIds(linked)
-    val paid = sumSpent(plan.currency.code, linked.filter { it.id.value in paidIds }.map { it.toSpentLine() })
+    val paidLines = linked.filter { it.id.value in paidIds }.map { it.toSpentLine() }
+    val paid = sumSpent(plan.currency.code, paidLines, rates)
     return GroupMoney(spent.cents, spent.withoutRate, snapshot.putInCents, paid.cents)
+}
+
+/** REQ-PLN-5 R17 — one line of the shared fund: money put in, or an expense the fund paid. */
+sealed interface FundRow {
+    val atEpochMillis: Long
+
+    data class PutIn(
+        val entry: FundEntry,
+    ) : FundRow {
+        override val atEpochMillis: Long get() = entry.createdAtEpochMillis
+    }
+
+    /** [cents] is null when the expense has no rate into the plan currency. */
+    data class PaidOut(
+        val record: FinanceRecord,
+        val cents: Long?,
+    ) : FundRow {
+        override val atEpochMillis: Long get() = record.recordedAtEpochMillis
+    }
+}
+
+fun fundHistory(
+    plan: Plan,
+    snapshot: GroupSnapshot,
+    linked: List<FinanceRecord>,
+    rates: Map<String, Long> = emptyMap(),
+): List<FundRow> {
+    val converter = PlanConverter(plan.currency.code, rates)
+    val paidIds = snapshot.paidRecordIds(linked)
+    val paid = linked.filter { it.id.value in paidIds }.map { FundRow.PaidOut(it, converter.toPlanCents(it.toSpentLine())) }
+    return (snapshot.fund.map { FundRow.PutIn(it) } + paid).sortedByDescending { it.atEpochMillis }
 }
 
 class GroupObserver(

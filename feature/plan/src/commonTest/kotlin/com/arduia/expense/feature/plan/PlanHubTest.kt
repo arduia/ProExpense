@@ -9,6 +9,7 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
+import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordId
@@ -16,6 +17,7 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -165,6 +167,10 @@ internal class FakePlans(
         id: PlanId,
         plannedCents: Map<String, Long>,
     ): Result<Unit> = Result.Success(Unit)
+
+    val rates = MutableStateFlow<List<PlanRate>>(emptyList())
+
+    override fun observeRates(id: PlanId) = rates.map { list -> list.filter { it.planId == id } }
 }
 
 // PC6, PC7, PC9, PC10

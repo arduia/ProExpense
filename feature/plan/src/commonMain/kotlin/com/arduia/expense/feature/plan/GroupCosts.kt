@@ -3,17 +3,12 @@ package com.arduia.expense.feature.plan
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
-import com.arduia.expense.data.SettlementRepository
-import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
-import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
 import com.arduia.expense.domain.PlanType
-import com.arduia.expense.domain.Settlement
-import com.arduia.expense.domain.SettlementDirection
 
 const val ME_KEY = "me"
 const val MAX_GROUP_PEOPLE = 10
@@ -51,7 +46,6 @@ fun needsCloseConfirm(money: GroupMoney): Boolean = money.fundLeftCents > 0
 class GroupUseCases(
     private val plans: PlanRepository,
     private val group: PlanGroupRepository,
-    private val settlements: SettlementRepository,
     private val planUseCases: PlanUseCases,
     private val newId: () -> String,
     private val now: () -> Long,
@@ -89,7 +83,7 @@ class GroupUseCases(
         }
     }
 
-    /** G2 — money put in is a transfer, never spending. A friend's fund-in is also a People settlement with You. */
+    /** G2, REQ-PLN-5 R16 — money put in is a transfer: never spending and never a repayment. */
     suspend fun addFund(
         planId: PlanId,
         personKey: String,
@@ -98,17 +92,22 @@ class GroupUseCases(
         val plan = (plans.getById(planId) as? Result.Success)?.data
         if (plan == null || plan.type != PlanType.GROUP || plan.isReadOnly) return GroupResult.NotEditable
         if (cents <= 0 || cents > MAX_AMOUNT_CENTS) return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
-        val settlementId =
-            if (personKey !=
-                ME_KEY
-            ) {
-                newId().also { recordWithMe(it, personKey, cents, plan.currency, theyPaidMe = true, note = plan.name) }
-            } else {
-                null
-            }
-        val entry = FundEntry(newId(), planId, personKey, cents, settlementId, now())
+        val entry = FundEntry(newId(), planId, personKey, cents, createdAtEpochMillis = now())
         return when (val r = group.addFundEntry(entry)) {
             is Result.Success -> GroupResult.Done(planId)
+            is Result.Error -> GroupResult.Failed(r.message)
+        }
+    }
+
+    /** REQ-PLN-5 R17 — takes a wrong entry back out of the fund; expenses stay as they are. */
+    suspend fun removeFund(
+        planId: PlanId,
+        entryId: String,
+    ): GroupResult {
+        val plan = (plans.getById(planId) as? Result.Success)?.data
+        if (plan == null || plan.isReadOnly) return GroupResult.NotEditable
+        return when (val r = group.deleteFundEntry(entryId)) {
+            is Result.Success -> GroupResult.Done(planId, entryId)
             is Result.Error -> GroupResult.Failed(r.message)
         }
     }
@@ -172,24 +171,4 @@ class GroupUseCases(
             is Result.Success -> GroupResult.Done(planId, recordId)
             is Result.Error -> GroupResult.Failed(r.message)
         }
-
-    private suspend fun recordWithMe(
-        id: String,
-        friendKey: String,
-        cents: Long,
-        currency: CurrencyCode,
-        theyPaidMe: Boolean,
-        note: String,
-    ) {
-        settlements.record(
-            Settlement(
-                id = id,
-                personKey = friendKey,
-                money = Money(Amount(cents), currency),
-                direction = if (theyPaidMe) SettlementDirection.THEY_PAID_ME else SettlementDirection.I_PAID_THEM,
-                recordedAtEpochMillis = now(),
-                note = note,
-            ),
-        )
-    }
 }
