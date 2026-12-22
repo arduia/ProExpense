@@ -3,7 +3,7 @@ package com.arduia.expense.data
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The Journal's last searches, newest first (US-HIS-3). They can hold names, so they stay in the
+ * The Journal's last searches, newest first (US-HIS-2). They can hold names, so they stay in the
  * encrypted database: never exported or synced, and removed with the entries by Clear data.
  */
 interface RecentSearchRepository {

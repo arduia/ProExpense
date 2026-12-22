@@ -1,4 +1,4 @@
--- The Journal's last searches (US-HIS-3): personal words, so encrypted here, never exported or synced.
+-- The Journal's last searches (US-HIS-2): personal words, so encrypted here, never exported or synced.
 CREATE TABLE recent_search (
     term TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
     searched_at INTEGER NOT NULL
