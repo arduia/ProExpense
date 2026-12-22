@@ -11,8 +11,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.JournalFlowActions
+import com.arduia.expense.feature.history.ui.JournalFlowUi
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.JournalRepeatUi
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -61,6 +64,8 @@ class JournalRepeatsTest {
         rule.setContent {
             ProExpenseTheme {
                 JournalFlow(
+                    ui = JournalFlowUi(list = previewJournalWeek),
+                    actions = JournalFlowActions(),
                     selectedTab = HomeNavTab.Journal,
                     onTabSelected = {},
                     onAddClick = {},
@@ -109,10 +114,10 @@ class JournalRepeatsTest {
         rule.onNodeWithTag("journal_repeats_row").assertIsDisplayed()
     }
 
-    // ❽: only expenses repeat — a debt row's detail has no Repeats row.
+    // ❽: only expenses repeat — an income's detail has no Repeats row.
     @Test
     fun nonExpenseRows_haveNoRepeats() {
-        render(rowId = "d1")
+        render(rowId = "y2")
         rule.onAllNodesWithTag("journal_repeats_row").assertCountEquals(0)
     }
 

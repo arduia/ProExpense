@@ -13,8 +13,11 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.JournalFlowActions
+import com.arduia.expense.feature.history.ui.JournalFlowUi
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.JournalRepeatUi
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
@@ -64,6 +67,8 @@ class JournalRepeatsScreenshotTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                 ProExpenseTheme(darkTheme = darkTheme) {
                     JournalFlow(
+                        ui = JournalFlowUi(list = previewJournalWeek),
+                        actions = JournalFlowActions(),
                         selectedTab = HomeNavTab.Journal,
                         onTabSelected = {},
                         onAddClick = {},

@@ -45,10 +45,6 @@ FriendsScreenshotTest|May #
 FriendsScreenshotTest|None
 FriendsScreenshotTest|[field] 
 FriendsScreenshotTest|[field] USD
-HomeScreenScreenshotTest|This week
-JournalScreenshotTest|Clear
-JournalScreenshotTest|May # – May #
-JournalScreenshotTest|This week
 MoreScreenshotTest|Monthly budget, Resets automatically on the #st of each month
 PeopleScreenshotTest|[field] 
 PickerScreenshotTest|Change to next month

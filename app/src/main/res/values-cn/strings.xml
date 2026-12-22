@@ -210,6 +210,8 @@
     <string name="home_due_skip">本次跳过</string>
     <string name="home_due_skipped">已跳过%1$s（%2$s）</string>
     <string name="home_undo">撤销</string>
+    <string name="home_entry_deleted_named">已删除“%1$s”</string>
+    <string name="home_undo_failed">无法恢复此条目。</string>
     <string name="home_row_log_again">再记一笔</string>
     <string name="home_delete_title">删除“%1$s”？</string>
     <string name="home_delete_body">它将从你的记录中移除，且无法撤销。</string>
