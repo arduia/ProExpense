@@ -92,7 +92,7 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 
 ---
 
-## REQ-PLN-1 E14–E18 — Confirm a bought item (draft)
+## REQ-PLN-1 E14–E19 — Confirm a bought item (draft)
 
 > Option A of the canvas "Pro Expense — Confirm a bought item (REQ-PLN-1)". Draft: the mockups are reviewed with [TD-PLN-4](../../docs/technical_designs/plan/TD-PLN-4.md) and their images are added here once the design detail is done. Where this section conflicts with the sections above, this section wins.
 
@@ -105,11 +105,14 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 | Popup · saving | Confirm tapped, result not back | — added after approval | — not built yet |
 | Popup · could not save | the write failed | — added after approval | — not built yet |
 | Popup · plan in another currency | plan currency is not the home currency and the plan has no rate between them, switch on | — added after approval | — not built yet |
+| New item · with category | + Add an item; default category chosen | — added after approval | — not built yet |
+| Edit item · with category | row tapped | — added after approval | — not built yet |
 | Page after confirming | one item saved as an expense, one ticked only | — added after approval | — not built yet |
 
 - Checkbox of an item to buy → the popup. Row → Edit item. **Record** → the expense entry, as before (E14, E15, E18).
 - The switch is on each time the popup opens. The whole switch row toggles it; the amount block shows only while it is on (E15, E16).
-- An item's cost is shown, not editable: "To change it, edit the item". Without a cost, **Amount paid** is focused with the keyboard up, and Confirm waits for an amount above 0 (E15).
+- Item form: **Category** after Priority, chips as in the expense entry, expense categories only, always one chosen (E19).
+- An item's cost and category are shown, not editable: "To change these, edit the item". Without a cost, **Amount paid** is focused with the keyboard up, and Confirm waits for an amount above 0 (E15).
 - Cancel, a tap outside and system back close the popup and change nothing; all three do nothing while saving (E14).
 - The popup closes only when the row behind it is ticked. A failed save keeps the popup, the switch and the typed amount (E15).
 - Another currency without a rate: Confirm opens the expense entry with the title and amount filled; the item is ticked when that is saved (E15).
@@ -119,6 +122,7 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 |---|---|
 | Popup | `ProAlertDialog`, extended with a content slot, a Confirm that can be unavailable or loading, system back, and scrolling above the keyboard |
 | Switch row | `Modifier.proSwitchRow` + `ProSwitch` |
-| Fixed amount | new row inside the popup: `paper` fill, `searchField` shape, `bodySemiBold` label, `caption` hint, `detailsAmount` value |
+| Fixed amount and category | new block inside the popup: `paper` fill, `searchField` shape, `bodySemiBold` labels, `detailsAmount` value, category icon and name, `caption` hint |
+| Category in the item form | `CategoryPicker` inside `EventFieldGroup`; two swipeable rows of default and one of custom categories |
 | Amount paid | `EventFieldGroup` + `EventBudgetField` in the plan's symbol and code |
 | Failure text | `EventFieldError` |

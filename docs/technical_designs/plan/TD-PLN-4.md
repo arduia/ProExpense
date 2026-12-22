@@ -1,11 +1,11 @@
 # TD-PLN-4 — Confirm a bought item: popup, one atomic save, tick that stays
 
-> **Service:** `feature:plan` (with `core:data`, `core:storage`, `shared`, `app`) · **Requirements:** [REQ-PLN-1](../../product_requirements/plan/REQ-PLN-1.md) E5, E14–E18 · **Screens:** 23
+> **Service:** `feature:plan` (with `core:data`, `core:storage`, `shared`, `app`) · **Requirements:** [REQ-PLN-1](../../product_requirements/plan/REQ-PLN-1.md) E5, E14–E19 · **Screens:** 23
 > **Status:** 📝 Proposed
 
 ## Scope
 
-Cases C6, C21, C24–C33. Not covered: trips, group costs, the item sheet, the expense entry itself.
+Cases C6, C21, C24–C38. Not covered: trips, group costs, the expense entry itself, adding a new category from the item form.
 
 ## Solution per requirement
 
@@ -16,6 +16,7 @@ Cases C6, C21, C24–C33. Not covered: trips, group costs, the item sheet, the e
 | E15 no rate | The use case returns `NeedsRate`; the flow calls the existing `onRecordItem` with the title and amount | `feature:plan`, `app` unchanged |
 | E16 tick only | The same call without an expense | same |
 | E17 final | The update only touches a row that is not bought; nothing sets `bought` back | `Plan.sq` |
+| E19 item category | `PlanItem.categoryId`, chosen in the item form with `CategoryPicker`; missing or unknown → default category | `core:domain`, `core:storage`, `EventItemSheetContent`, `ConfirmItemBought` |
 | E18 Record stays | Status line shows **Record** for a bought item with no linked expense | `EventItemsSection`, `PlanPageBuilder` |
 
 ## New dependencies
@@ -29,6 +30,9 @@ None.
 - `SqlDelightFinanceRecordRepository.upsert` stamps the checksum and releases item links in one transaction. `SqlDelightPlanItemRepository.upsert` replaces the whole item row. Both use the same database.
 - `LogExpenseUseCase` lives in `feature:logging`, which `feature:plan` must not depend on.
 - `ProAlertDialog` has no content slot, no unavailable or loading Confirm, no back handling and no scrolling.
+- `EventItemSheetContent` has title, cost and priority. `CategoryPicker` in `shared` is used by the expense entry and the default-category screen; `app` already builds its default and custom lists with their types.
+- `PlanCsv` items are read by position with a minimum column count, and sync carries the same CSV.
+- The item sheet always shows "$" and "USD", also for a plan in another currency.
 - Rates: the app stores only plan rates (`PlanRate`, plan units for one unit of a currency). There is no app-wide rate table.
 
 ## Technical challenges
@@ -38,6 +42,7 @@ None.
 | 1 | Expense and tick are saved together or not at all | They live in two repositories; today they are two writes | E15, C29, C30 |
 | 2 | Save an expense from a plan | The save logic is in another feature | E15 |
 | 3 | A popup with a switch, a field and a saving state | The shared popup only holds text and two buttons, and 17 files use it | E14, E15 |
+| 5 | An item needs a category that can later be deleted | The item outlives the category; older data has none | E19 |
 | 4 | No wrong state between Confirm and the ticked row | Items and records arrive in separate emissions | E14, E17 |
 
 ## Options
@@ -81,15 +86,27 @@ None.
 
 **Recommended: A.** **Rejected:** B — transitions cannot be proven cheaply; C — a new pattern for one popup.
 
+### 5 — The item's category
+
+| Criterion | A — Optional column, default used when empty | B — Required column | C — Remember it outside the database |
+|---|---|---|---|
+| Old and imported items | work as they are | need a value written for each | work |
+| Deleted category | cleared in the same transaction | must be rewritten to another | stale entry |
+| Export, import, sync | one more column at the end | the same, but older files fail | missing |
+
+**Recommended: A.** **Rejected:** B — breaks older files; C — not exported or synced.
+
 ## Chosen design
 
-- **Module impact:** `core:data` → `core:storage` → `shared` → `feature:plan`. `app` passes `defaultCategoryId` to `PlansTab`.
+- **Module impact:** `core:domain` → `core:data` → `core:storage` → `shared` → `feature:plan`. `app` passes `defaultCategoryId` and the category lists (expense types only) to `PlansTab`, and uses the item's category in the `onRecordItem` prefill.
 - **Contract:** `PlanItemRepository.confirmBought(itemId: String, record: FinanceRecord?): Result<Boolean>`. True when this call ticked the item; false when it was already bought, and then nothing is written.
 - **Storage:** in one transaction: read the item; missing → error; bought → false; write the record if given; `UPDATE plan_item SET bought = 1, linked_record_id = :recordId WHERE id = :id AND bought = 0`. The record write (checksum, insert, release of links) moves from `SqlDelightFinanceRecordRepository` into one internal function that both repositories call.
 - **Logic (`commonMain`):** `ConfirmItemBought(plans, items, newRecordId, now)` returns `Ticked`, `NeedsRate`, `InvalidAmount`, `NotEditable` or `Failed`.
   - Amount: the item's cost read again at Confirm when it is above 0, else the typed amount; above 0 and at most 999,999,999.99.
-  - Expense: note = item title, plan currency, `RecordType.EXPENSE`, default category, now, `RecordLink.ToPlan(planId)`.
+  - Expense: note = item title, plan currency, `RecordType.EXPENSE`, the item's category if it still exists as an expense category, else the default, now, `RecordLink.ToPlan(planId)`.
   - Home amount: same currency → same money. A plan rate for the home currency → plan cents ÷ rate, rounded half up to the home currency's minor unit; over the limit → `InvalidAmount`. No such rate → `NeedsRate`.
+- **Item form:** `EventItemFormState` and `DraftPlanItem` gain `categoryId`, so items listed while creating an event keep it. A new item starts on the default category. The cost field also takes the plan's symbol and code, because the popup sends people here to change the amount.
+- **Category deleted:** `SqlDelightCategoryRepository.delete` also clears `plan_item.category_id`, in its existing transaction.
 - **State holder:** `ItemConfirmState(itemId, title, fixedCents?, saveExpense, amountRaw, needsRate, saving, failed)` with `canConfirm`. Item id, switch and typed amount are saveable, so rotation keeps the popup.
 - **UI:** `ItemConfirmDialog` in `feature/plan/.../ui/events/`, previews for each state, hosted in `EventsFlow`.
 - **Platform seams and iOS:** none new; the logic is in `commonMain`.
@@ -138,13 +155,20 @@ classDiagram
 
 ### Database schema
 
-No schema change and no migration: `plan_item.bought` and `plan_item.linked_record_id` exist. One new query. Amounts stay integers ×100.
+| Table | Column | Type | Null | Default | Index |
+|---|---|---|---|---|---|
+| `plan_item` | `category_id` (new) | TEXT | yes | NULL | none |
+
+Two new queries: tick an item that is not bought, and clear a deleted category. Amounts stay integers ×100.
+
+**Migration:** none. The app is not released and the schema is edited in place (TD-PLN-1, TD-PLN-3). An installed test build must have its app data cleared (export first to keep it). **Files:** `category_id` is added as the last CSV column; older files without it still load, and older builds ignore it.
 
 ```mermaid
 erDiagram
   PLAN ||--o{ PLAN_ITEM : has
   PLAN ||--o{ PLAN_RATE : has
   PLAN_ITEM |o--o| FINANCE_RECORD : linked_record_id
+  CATEGORY |o--o{ PLAN_ITEM : category_id
 ```
 
 ### Navigation stack
@@ -165,7 +189,8 @@ With an open keyboard, back first closes the keyboard. The popup belongs to the 
 | Switch row | `proSwitchRow`, `ProSwitch` | reuse | settings, expense entry |
 | Amount field | `EventBudgetField` with symbol and code | reuse, focus passed in | plan setup, item sheet |
 | Error text | `EventFieldError` | reuse | plan setup |
-| Fixed amount row | private to `ItemConfirmDialog` | new, one use | — |
+| Category choice | `CategoryPicker` | reuse | expense entry, default category |
+| Fixed amount and category | private to `ItemConfirmDialog` | new, one use | — |
 
 ### State matrix
 
@@ -198,6 +223,7 @@ The holder keeps `saving` until the observed item is bought. **Record** depends 
 | 1 | Where the transaction lives | `PlanItemRepository`: it learns to write a record · a new repository: one more contract and binding | `PlanItemRepository` | the action is "this item is bought" |
 | 2 | Double tap | guard in the UI only · guard in storage too | both | the storage guard also covers sync and restarts |
 | 3 | Rate | only same currency saves directly · also use the plan's own rate | also the plan's rate | the user already typed it |
+| 5 | Category chosen by default | none, must pick: one more tap per item · the default category | the default category | adding an item stays fast |
 | 4 | When the popup closes | on the save result · when the row is ticked | when the row is ticked | no flash |
 
 ## Impact analysis
@@ -207,6 +233,8 @@ Callers found with `grep` over `*.kt`.
 | Changed | Callers and consumers | Must not regress | Protected by |
 |---|---|---|---|
 | `PlanItemRepository` | `PlanItems`, `PlanDetail`, `PlanModule`, export/import, sync, two test fakes | export, import, sync | their storage tests |
+| `PlanItem`, `plan_item` insert | `PlanItems`, plan repository, sync repository, `PlanCsv`, test data | import of older files, sync | `SqlDelightPlanSyncTest`, `SyncFormatCompatibilityTest`, `SqlDelightImportExportRepositoryTest` |
+| Category delete | Categories screen | trip budgets still cleared | `SqlDelightCategoryEventDebtRepositoryTest` |
 | Record write moved | every expense save | checksum, link release | `SqlDelightFinanceRecordRepositoryTest`, `PlanLinksTest` |
 | `ProAlertDialog` | 17 files in `app` and ten features | look and behaviour | existing Roborazzi baselines |
 | `ItemRowActions`, status line | event page, plan setup items | Record, drag, edit | `EventItemsRowTest`, `EventItemsReorderTest`, `EventSetupItemsTest` |
@@ -217,10 +245,11 @@ Callers found with `grep` over `*.kt`.
 | # | Step | Verified by |
 |---|---|---|
 | 1 | Update US-PLN-1 (E5, scenarios 6 and 21, new scenarios) | review |
+| 1a | `PlanItem.categoryId`, column, CSV, sync, category delete | storage tests |
 | 2 | `confirmBought` contract, query, storage, shared record write | storage tests |
 | 3 | `ConfirmItemBought`, home amount, `ItemConfirmHolder` | `commonTest` |
 | 4 | `ProAlertDialog` extension | baselines unchanged |
-| 5 | `ItemConfirmDialog`, row and status line, strings en/th/my | previews, Roborazzi |
+| 5 | Item form category, `ItemConfirmDialog`, row and status line, strings en/th/my | previews, Roborazzi |
 | 6 | Wiring in `EventsFlow`, `PlansFeatureEntry`, `ExpenseApp` | interaction tests |
 | 7 | `verifyAll`, design compare, product audit | gate |
 
@@ -231,8 +260,11 @@ Callers found with `grep` over `*.kt`.
 | C24, C25, C27–C30, C32, C33, plan rate, limits | unit | `feature/plan/src/commonTest` |
 | Every transition above, with a save the test completes | state sequence | `feature/plan/src/commonTest` |
 | Both rows saved or neither; second call writes nothing; checksum valid | storage | `core/storage/src/androidUnitTest` |
+| C34, C36, C38 | unit | `feature/plan/src/commonTest` |
+| C36 delete clears, C37 export, import, sync, older file | storage | `core/storage/src/androidUnitTest` |
+| C35, form starts on the default category, draft items keep theirs | Compose UI | `app/src/test` |
 | C21, C26 (Cancel, outside, back), C31, row tap opens Edit item | Compose UI | `app/src/test` |
-| Eight states, light and dark | Roborazzi | `app/src/test/screenshots` |
+| Ten states, light and dark | Roborazzi | `app/src/test/screenshots` |
 | Navigation rows, keyboard keeps Confirm visible | Compose UI | `app/src/test` |
 | Buttons and switch measure the same as in other popups and rows | layout bounds | `app/src/test` |
 | New strings in en, th, my | wording | `PlanWordingTest` |
@@ -244,6 +276,9 @@ Callers found with `grep` over `*.kt`.
 
 - The shared popup changes for others — every new parameter has a default, and existing baselines must not move.
 - Moving the record write breaks a save — its tests run unchanged first.
+
+- A test install opens an old database without the new column and fails — clear app data; stated at the review.
+- The item form gets taller — it already scrolls; stress renders in stage 4.
 
 ## Assumptions & sources
 
@@ -259,5 +294,8 @@ Callers found with `grep` over `*.kt`.
 |---|---|
 | Plan has a rate for the home currency: save directly? | Yes |
 | Show a toast after Confirm? | No |
+| Which category does a new item start on? | The user's default category |
+| Show the category on the item's row? | No, only in the form and the popup |
+| Add a new category from the item form? | Not in this change |
 
 ## As-built notes *(filled at stage 7)*

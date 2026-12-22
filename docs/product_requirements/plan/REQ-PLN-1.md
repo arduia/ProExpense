@@ -1,7 +1,7 @@
 ## REQ-PLN-1 — Events: priorities and materials for an occasion
 
 > **Service:** `feature:plan` (Events flow) · **Screens:** Plans hub, New event, Event detail (active, over limit, closed), Add / edit item, Plan actions, Quick log (plan chip) · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Implemented · amendment E14–E18 ✅ Approved (option A, 2026-12; not built yet) · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
+> **Status:** ✅ Implemented · amendment E14–E18 ✅ Approved (option A, 2026-12; not built yet), E19 📝 Proposed · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
 
 ### Summary
 An Event is a plan for an occasion: a wedding, a party, a birthday, a move. It keeps the occasion's
@@ -39,10 +39,11 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | E12 | **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending. |
 | E13 | **Back to the plan.** After an expense is added from a plan's detail (**+ Add Expense**, **Record** on an item or the item's checkbox), the app returns to that plan's detail with the new expense in its list, not to the Plans list (requester, 2026-12). |
 | E14 | **Confirm before ticking** (approved 2026-12; replaces the checkbox behaviour E5 had before). Tapping the checkbox of an item that is not bought, in either section, opens a popup instead of the expense entry. It names the item ("Bought {item}?"), says "Once confirmed, the tick stays.", and has a **Save as an expense** switch (on each time it opens), **Cancel** and **Confirm**. Nothing is ticked or saved until **Confirm**; Cancel, a tap outside or system back closes the popup and changes nothing. |
-| E15 | **Switch on.** The popup shows the amount in the plan currency. When the item has an expected cost, the amount **is** that cost and cannot be changed in the popup ("To change it, edit the item"): tapping the item's row, instead of its checkbox, opens Edit item, where the cost can be changed (requester, 2026-12). When the item has no expected cost, or it is 0, the popup shows an empty **Amount paid** field, focused with the keyboard up; Confirm is then available only for an amount above 0 and up to 999,999,999.99. Confirm saves one expense (title = the item's title, that amount, now, the default category, linked to the event), links it to the item and ticks the item. If the expense cannot be saved, the item is not ticked and the popup stays open with a message. When the plan currency is not the home currency and the app has no rate for it, Confirm opens the expense entry prefilled instead, and the item is ticked when that is saved. |
+| E15 | **Switch on.** The popup shows the amount in the plan currency. When the item has an expected cost, the amount **is** that cost and cannot be changed in the popup ("To change it, edit the item"): tapping the item's row, instead of its checkbox, opens Edit item, where the cost can be changed (requester, 2026-12). When the item has no expected cost, or it is 0, the popup shows an empty **Amount paid** field, focused with the keyboard up; Confirm is then available only for an amount above 0 and up to 999,999,999.99. Confirm saves one expense (title = the item's title, that amount, now, the item's category (E19), linked to the event), links it to the item and ticks the item. If the expense cannot be saved, the item is not ticked and the popup stays open with a message. When the plan currency is not the home currency and the app has no rate for it, Confirm opens the expense entry prefilled instead, and the item is ticked when that is saved. |
 | E16 | **Switch off.** The amount is hidden. Confirm ticks the item only: no expense is created and Spent does not change. |
 | E17 | **The tick is final.** After Confirm the checkbox of the item cannot be changed again, whether or not an expense was saved, also after its expense is deleted. |
 | E18 | **Record stays available.** An item that is bought without a recorded expense reads "Bought · **Record**" on an open plan; Record opens the expense entry as in E5 and links the expense. Record on an item to buy also keeps opening the expense entry directly. |
+| E19 | **An item has a category** (📝 proposed; requester, 2026-12: "the expense category should be defined since at the entry of the item"). The item form, for Must-have and Nice-to-have alike, when creating the event and on its page, has a **Category** choice with the same category chips as the expense entry, expense categories only. A new item starts on the user's default category; exactly one is always chosen. The popup (E14) shows the category beside the amount; it cannot be changed there, only in Edit item. The expense saved by Confirm, and the entry opened by **Record**, use it. Changing the category of a bought item does not change an expense already recorded. An item without a category (added before this, imported from an older file, or whose category was deleted) uses the default category. The category is in export, import and sync (E11). |
 
 ### Cases
 | ID | Condition | Expected outcome | Checks |
@@ -80,6 +81,11 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | C31 | Record on Flowers after C25 | The expense entry opens prefilled; saving links it and the tick stays | E17, E18 |
 | C32 | Closed plan | Checkboxes do nothing; no popup and no Record | E14, E18 |
 | C33 | THB plan, USD home currency, no THB rate, switch on, Confirm | The expense entry opens prefilled; the item is ticked only after saving there | E15 |
+| C34 | Default category Food. Add "Flowers", choose Shopping, save; then Confirm it with the switch on | The form starts on Food; the popup shows Shopping; the expense is in Shopping | E19 |
+| C35 | Record on an item in Shopping | The expense entry opens with Shopping chosen | E18, E19 |
+| C36 | Delete the custom category an item uses, then Confirm the item | The popup shows the default category and the expense is saved in it | E19 |
+| C37 | Export, import and sync an item in Shopping; import an older file without item categories | The category survives; items from the older file use the default category | E11, E19 |
+| C38 | Item bought and recorded in Shopping; change the item to Food | The recorded expense stays in Shopping | E19 |
 
 ### Wording
 | Key meaning | English | Notes for th / my |
@@ -101,7 +107,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 - Unit tests in `commonMain` for E1, E3–E6, E10, E12, E13, PC1–PC4 and cases C1–C17, C19–C23.
 - Roborazzi per designed state in light and dark; `compose-product-auditor` pass.
 - State matrix: filter change, tick bought, record from item, add / delete / reorder item, close / reopen — every transition recorded with its intermediate states; no empty or "all bought" state before data settles.
-- E14–E18: unit tests for C24–C33; a screenshot test per popup state (on with a fixed amount, off, no expected cost, save failed) in light and dark; state matrix for open → cancel / confirm (never a ticked box before the save succeeds); iOS compile; wording test for the new strings in English, Thai and Burmese.
+- E14–E19: unit tests for C24–C38; a storage test for the category in export, import, sync and category deletion; screenshots of the item form with the category, light and dark; a screenshot test per popup state (on with a fixed amount, off, no expected cost, save failed) in light and dark; state matrix for open → cancel / confirm (never a ticked box before the save succeeds); iOS compile; wording test for the new strings in English, Thai and Burmese.
 - Export / import / sync round trip with items; iOS klib compile; wording test; `verifyAll`.
 
 ### Impact
