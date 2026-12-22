@@ -5,3 +5,4 @@
 | [TD-PLN-1](TD-PLN-1.md) | Plan service: core, three flows, removal of the old events service | ✅ Implemented |
 | [TD-PLN-2](TD-PLN-2.md) | Plan setup screen, plan currency, group budget and friends | ✅ Implemented |
 | [TD-PLN-3](TD-PLN-3.md) | Connected plans: one converted amount, links that stay true, one plan route | ✅ Implemented |
+| [TD-PLN-4](TD-PLN-4.md) | Confirm a bought item: popup, one atomic save, tick that stays | 📝 Proposed |

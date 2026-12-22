@@ -89,3 +89,36 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 8. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
 9. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
 10. When the content is taller than the screen → everything between header and pinned button scrolls; the pinned button never scrolls away and grows with text (min 52 dp).
+
+---
+
+## REQ-PLN-1 E14–E18 — Confirm a bought item (draft)
+
+> Option A of the canvas "Pro Expense — Confirm a bought item (REQ-PLN-1)". Draft: the mockups are reviewed with [TD-PLN-4](../../docs/technical_designs/plan/TD-PLN-4.md) and their images are added here once the design detail is done. Where this section conflicts with the sections above, this section wins.
+
+| State | When | Mockup | Implementation |
+|---|---|---|---|
+| Popup · item with a cost | checkbox of a not-bought item with an expected cost above 0 | — added after approval | — not built yet |
+| Popup · tick only | switch off | — added after approval | — not built yet |
+| Popup · no cost yet | expected cost empty or 0, switch on, field empty | — added after approval | — not built yet |
+| Popup · amount typed | the same, amount above 0 | — added after approval | — not built yet |
+| Popup · saving | Confirm tapped, result not back | — added after approval | — not built yet |
+| Popup · could not save | the write failed | — added after approval | — not built yet |
+| Popup · plan in another currency | plan currency is not the home currency and the plan has no rate between them, switch on | — added after approval | — not built yet |
+| Page after confirming | one item saved as an expense, one ticked only | — added after approval | — not built yet |
+
+- Checkbox of an item to buy → the popup. Row → Edit item. **Record** → the expense entry, as before (E14, E15, E18).
+- The switch is on each time the popup opens. The whole switch row toggles it; the amount block shows only while it is on (E15, E16).
+- An item's cost is shown, not editable: "To change it, edit the item". Without a cost, **Amount paid** is focused with the keyboard up, and Confirm waits for an amount above 0 (E15).
+- Cancel, a tap outside and system back close the popup and change nothing; all three do nothing while saving (E14).
+- The popup closes only when the row behind it is ticked. A failed save keeps the popup, the switch and the typed amount (E15).
+- Another currency without a rate: Confirm opens the expense entry with the title and amount filled; the item is ticked when that is saved (E15).
+- A bought item without an expense reads "Bought · **Record**" on an open plan; its checkbox never changes again (E17, E18).
+
+| Role | Component |
+|---|---|
+| Popup | `ProAlertDialog`, extended with a content slot, a Confirm that can be unavailable or loading, system back, and scrolling above the keyboard |
+| Switch row | `Modifier.proSwitchRow` + `ProSwitch` |
+| Fixed amount | new row inside the popup: `paper` fill, `searchField` shape, `bodySemiBold` label, `caption` hint, `detailsAmount` value |
+| Amount paid | `EventFieldGroup` + `EventBudgetField` in the plan's symbol and code |
+| Failure text | `EventFieldError` |
