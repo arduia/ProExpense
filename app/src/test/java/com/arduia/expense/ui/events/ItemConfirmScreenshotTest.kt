@@ -188,6 +188,14 @@ class ItemConfirmScreenshotTest {
     fun confirm_landscape() = popup(failed)
 
     @Test
+    @Config(sdk = [33], qualifiers = "th-w360dp-h640dp")
+    fun confirm_thai_compact() = popup(failed)
+
+    @Test
+    @Config(sdk = [33], qualifiers = "my-w360dp-h640dp")
+    fun confirm_burmese_compact() = popup(failed)
+
+    @Test
     fun item_sheet_font200() = sheet(editItem, fontScale = 2f)
 
     @Test

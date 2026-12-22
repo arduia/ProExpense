@@ -92,22 +92,22 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 
 ---
 
-## REQ-PLN-1 E14–E19 — Confirm a bought item (draft)
+## REQ-PLN-1 E14–E19 — Confirm a bought item
 
-> Option A of the canvas "Pro Expense — Confirm a bought item (REQ-PLN-1)". Draft: the mockups are reviewed with [TD-PLN-4](../../docs/technical_designs/plan/TD-PLN-4.md) and their images are added here once the design detail is done. Where this section conflicts with the sections above, this section wins.
+> Option A of the canvas "Pro Expense — Confirm a bought item (REQ-PLN-1)", approved with [TD-PLN-4](../../docs/technical_designs/plan/TD-PLN-4.md). Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the sections above, this section wins.
 
-| State | When | Mockup | Implementation |
+| State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Popup · item with a cost | checkbox of a not-bought item with an expected cost above 0 | — added after approval | — not built yet |
-| Popup · tick only | switch off | — added after approval | — not built yet |
-| Popup · no cost yet | expected cost empty or 0, switch on, field empty | — added after approval | — not built yet |
-| Popup · amount typed | the same, amount above 0 | — added after approval | — not built yet |
-| Popup · saving | Confirm tapped, result not back | — added after approval | — not built yet |
-| Popup · could not save | the write failed | — added after approval | — not built yet |
-| Popup · plan in another currency | plan currency is not the home currency and the plan has no rate between them, switch on | — added after approval | — not built yet |
-| New item · with category | + Add an item; default category chosen | — added after approval | — not built yet |
-| Edit item · with category | row tapped | — added after approval | — not built yet |
-| Page after confirming | one item saved as an expense, one ticked only | — added after approval | — not built yet |
+| Popup · item with a cost | checkbox of a not-bought item with an expected cost above 0 | [light](../screenshots/screens/plan-item-confirm-on-light.png) · [dark](../screenshots/screens/plan-item-confirm-on-dark.png) | `ItemConfirmScreenshotTest.confirm_on` `ItemConfirmScreenshotTest.confirm_on_dark` |
+| Popup · tick only | switch off | [light](../screenshots/screens/plan-item-confirm-off-light.png) · [dark](../screenshots/screens/plan-item-confirm-off-dark.png) | `ItemConfirmScreenshotTest.confirm_off` `ItemConfirmScreenshotTest.confirm_off_dark` |
+| Popup · no cost yet | expected cost empty or 0, switch on, field empty | [light](../screenshots/screens/plan-item-confirm-amount-light.png) · [dark](../screenshots/screens/plan-item-confirm-amount-dark.png) | `ItemConfirmScreenshotTest.confirm_amount` `ItemConfirmScreenshotTest.confirm_amount_dark` |
+| Popup · amount typed | the same, amount above 0 | [light](../screenshots/screens/plan-item-confirm-amount-entered-light.png) · [dark](../screenshots/screens/plan-item-confirm-amount-entered-dark.png) | `ItemConfirmScreenshotTest.confirm_amount_entered` `ItemConfirmScreenshotTest.confirm_amount_entered_dark` |
+| Popup · saving | Confirm tapped, result not back | [light](../screenshots/screens/plan-item-confirm-saving-light.png) · [dark](../screenshots/screens/plan-item-confirm-saving-dark.png) | `ItemConfirmScreenshotTest.confirm_saving` `ItemConfirmScreenshotTest.confirm_saving_dark` |
+| Popup · could not save | the write failed | [light](../screenshots/screens/plan-item-confirm-failed-light.png) · [dark](../screenshots/screens/plan-item-confirm-failed-dark.png) | `ItemConfirmScreenshotTest.confirm_failed` `ItemConfirmScreenshotTest.confirm_failed_dark` |
+| Popup · plan in another currency | plan currency is not the home currency and the plan has no rate between them, switch on | [light](../screenshots/screens/plan-item-confirm-rate-light.png) · [dark](../screenshots/screens/plan-item-confirm-rate-dark.png) | `ItemConfirmScreenshotTest.confirm_rate` `ItemConfirmScreenshotTest.confirm_rate_dark` |
+| New item · with category | + Add an item; default category chosen | [light](../screenshots/screens/plan-item-sheet-new-light.png) · [dark](../screenshots/screens/plan-item-sheet-new-dark.png) | `ItemConfirmScreenshotTest.item_sheet_new` `ItemConfirmScreenshotTest.item_sheet_new_dark` |
+| Edit item · with category | row tapped | [light](../screenshots/screens/plan-item-sheet-edit-light.png) · [dark](../screenshots/screens/plan-item-sheet-edit-dark.png) | `ItemConfirmScreenshotTest.item_sheet_edit` `ItemConfirmScreenshotTest.item_sheet_edit_dark` |
+| Page after confirming | one item saved as an expense, one ticked only | [light](../screenshots/screens/plan-event-items-confirmed-light.png) · [dark](../screenshots/screens/plan-event-items-confirmed-dark.png) | `ItemConfirmScreenshotTest.items_confirmed` `ItemConfirmScreenshotTest.items_confirmed_dark` |
 
 - Checkbox of an item to buy → the popup. Row → Edit item. **Record** → the expense entry, as before (E14, E15, E18).
 - The switch is on each time the popup opens. The whole switch row toggles it; the amount block shows only while it is on (E15, E16).
@@ -117,6 +117,25 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 - The popup closes only when the row behind it is ticked. A failed save keeps the popup, the switch and the typed amount (E15).
 - Another currency without a rate: Confirm opens the expense entry with the title and amount filled; the item is ticked when that is saved (E15).
 - A bought item without an expense reads "Bought · **Record**" on an open plan; its checkbox never changes again (E17, E18).
+- When the content is taller than the space, the popup's content scrolls with a fading edge and its buttons stay in view. The item form does the same with **Save item**; when less than 360 dp is left (landscape, or a small phone with the keyboard up) the whole form scrolls.
+- With large text the category moves under its label and the priority buttons wrap.
+
+Stress images — popup: [small phone](../screenshots/screens/plan-item-confirm-on-compact.png) · [landscape](../screenshots/screens/plan-item-confirm-on-landscape.png) · [tablet](../screenshots/screens/plan-item-confirm-on-expanded.png) · [130 %](../screenshots/screens/plan-item-confirm-on-font130.png) · [200 %](../screenshots/screens/plan-item-confirm-on-font200.png) · [longest content](../screenshots/screens/plan-item-confirm-on-long.png) · [small phone, keyboard](../screenshots/screens/plan-item-confirm-amount-compact.png) · [200 %, keyboard](../screenshots/screens/plan-item-confirm-amount-font200.png); item form: [small phone](../screenshots/screens/plan-item-sheet-new-compact.png) · [tablet](../screenshots/screens/plan-item-sheet-new-expanded.png) · [200 %](../screenshots/screens/plan-item-sheet-new-font200.png).
+
+### Annotations — Confirm a bought item
+
+Numbers match the markers on the annotated images: [popup](../screenshots/screens/plan-item-confirm-on-annotated.png) · [popup, no cost](../screenshots/screens/plan-item-confirm-amount-annotated.png) · [item form](../screenshots/screens/plan-item-sheet-new-annotated.png) · [page after](../screenshots/screens/plan-event-items-confirmed-annotated.png).
+
+1. When Confirm succeeds → the tick is final, also after its expense is deleted (E17, C25).
+2. When the popup opens → the switch is on, every time; turning it off and on keeps a typed amount (E15, E16).
+3. When the item has a cost above 0 → that cost is saved; it is read again at Confirm, so a change made elsewhere is respected (E15, C28).
+4. When Confirm is tapped → expense and tick are written together, once, however often it is tapped; the popup closes only over the ticked row. When the write fails → nothing is ticked or saved, and the message shows. When the plan has no rate to the home currency → the expense entry opens filled in, and the item is ticked when that is saved (E15, C24, C29, C30, C33).
+5. When Cancel, outside or system back is used → the popup closes and nothing changes; while saving, all three do nothing. An open keyboard takes the first back (E14, C26).
+6. When the item has no cost → the field is focused with the keyboard up; Confirm waits for an amount above 0, up to 999,999,999.99. After rotation the popup, switch and amount are still there (E15, C27).
+7. When the item's category was deleted, or the item has none → the default expense category shows and is saved; the first expense category if the default is not one (E19, C36).
+8. When a new item is saved → it keeps the category shown, so changing the default later does not move it. Income categories are not listed. A recorded expense keeps its own category when the item changes (E19, C34, C38).
+9. When a ticked checkbox is tapped → nothing happens, and the row's form does not open either (E17).
+10. When a ticked item has no expense → **Record** opens the expense entry in the item's category; hidden on a closed plan (E18, C31, C32, C35).
 
 | Role | Component |
 |---|---|
@@ -125,4 +144,4 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 | Fixed amount and category | new block inside the popup: `paper` fill, `searchField` shape, `bodySemiBold` labels, `detailsAmount` value, category icon and name, `caption` hint |
 | Category in the item form | `CategoryPicker` inside `EventFieldGroup`; two swipeable rows of default and one of custom categories |
 | Amount paid | `EventFieldGroup` + `EventBudgetField` in the plan's symbol and code |
-| Failure text | `EventFieldError` |
+| Failure text | `ProAlertDialog` `errorMessage`: one red caption above the buttons |

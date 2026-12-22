@@ -449,7 +449,15 @@ fun EventItemSheetContent(
                 modifier = if (pinned) Modifier.weight(1f, fill = false).then(scrolling) else Modifier,
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
-                ItemFields(form, onTitleChange, onCostChange, onPriorityChange, categories, onCategoryChange, currencyCode)
+                ItemFields(
+                    form = form,
+                    onTitleChange = onTitleChange,
+                    onCostChange = onCostChange,
+                    onPriorityChange = onPriorityChange,
+                    categories = categories,
+                    onCategoryChange = onCategoryChange,
+                    currencyCode = currencyCode,
+                )
             }
             if (form.capReached) {
                 EventFieldError(message = stringResource(R.string.plan_items_cap))

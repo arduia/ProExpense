@@ -1,7 +1,7 @@
 # TD-PLN-4 — Confirm a bought item: popup, one atomic save, tick that stays
 
 > **Service:** `feature:plan` (with `core:data`, `core:storage`, `shared`, `app`) · **Requirements:** [REQ-PLN-1](../../product_requirements/plan/REQ-PLN-1.md) E5, E14–E19 · **Screens:** 23
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -299,3 +299,14 @@ Callers found with `grep` over `*.kt`.
 | Add a new category from the item form? | Not in this change |
 
 ## As-built notes *(filled at stage 7)*
+
+## As built
+
+Built as designed. Differences, all inside the approved direction:
+
+- `ProAlertDialog` also takes `errorMessage`, shown above its buttons, so the message stays in view while the content scrolls. `EventFieldError` is not used in the popup.
+- All callers of the shared popup now scroll with a fading edge when the content is too tall. Content that fits looks the same.
+- The item form pins **Save item** while its fields scroll, and scrolls as a whole when less than 360 dp is left.
+- A ticked checkbox takes its own tap. Before, a tap on it reached the row behind and opened the form.
+- While the category list is still loading, an item's stored category is kept instead of falling back.
+- The disabled Confirm uses the shared button's look (faded fill with its outline); the mockup draws it without the outline.
