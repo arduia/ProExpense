@@ -54,20 +54,30 @@ Up to 10 friends (create and edit sheets scroll with the action pinned); long na
 
 ---
 
-## REQ-PLN-5 — Connected plans (proposed)
+## REQ-PLN-5 — Connected plans (approved)
 
-> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Active, with a fund | fund entries exist | `plan-group-active` | — built in stage 5 |
-| No budget, no fund | neither set | `plan-group-nofund` | — built in stage 5 |
-| Fund short | paid out > put in | `plan-group-short` | — built in stage 5 |
-| Closed | status closed | `plan-group-closed` | — built in stage 5 |
-| Fund history | fund has rows | `plan-fund-history` | — built in stage 5 |
-| Fund empty | settled, no rows | `plan-fund-empty` | — built in stage 5 |
-| Remove an entry | bin tapped | `plan-fund-remove` | — built in stage 5 |
+| Active, with a fund | fund entries exist | [light](../screenshots/screens/plan-group-active-light.png) · [dark](../screenshots/screens/plan-group-active-dark.png) | — built in stage 5 |
+| No budget, no fund | neither set | [light](../screenshots/screens/plan-group-nofund-light.png) · [dark](../screenshots/screens/plan-group-nofund-dark.png) | — built in stage 5 |
+| Fund short | paid out > put in | [light](../screenshots/screens/plan-group-short-light.png) · [dark](../screenshots/screens/plan-group-short-dark.png) | — built in stage 5 |
+| Closed | status closed | [light](../screenshots/screens/plan-group-closed-light.png) · [dark](../screenshots/screens/plan-group-closed-dark.png) | — built in stage 5 |
+| Fund history | fund has rows | [light](../screenshots/screens/plan-fund-history-light.png) · [dark](../screenshots/screens/plan-fund-history-dark.png) | — built in stage 5 |
+| Fund empty | settled, no rows | [light](../screenshots/screens/plan-fund-empty-light.png) · [dark](../screenshots/screens/plan-fund-empty-dark.png) | — built in stage 5 |
+| Remove an entry | bin tapped | [light](../screenshots/screens/plan-fund-remove-light.png) · [dark](../screenshots/screens/plan-fund-remove-dark.png) | — built in stage 5 |
 
 - Fund money never appears as a repayment in Friends.
 - A paid-out row opens its expense; a put-in row has a 48 dp bin. No bin on a closed plan.
 - A friend row opens that friend; back returns to the group.
+
+## Annotations
+
+1. When an entry is removed → the dialog closes first; the list keeps its old rows until the new ones arrive, never empty in between (R17).
+2. When the plan is closed → history is read only.
+3. When a friend's info is missing → the stored key is shown as the name.
+4. When more was paid out than put in → "Short by" in red; nothing is blocked.
+5. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+6. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+7. When the content is taller than the screen → everything between header and pinned button scrolls; the pinned button never scrolls away and grows with text (min 52 dp).

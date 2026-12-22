@@ -52,27 +52,40 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 
 ---
 
-## REQ-PLN-5 — Connected plans (proposed)
+## REQ-PLN-5 — Connected plans (approved)
 
-> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Active | status active, left ≥ 0 | `plan-event-active` | — built in stage 5 |
-| Over the limit | left < 0; amber to 110 %, red above | `plan-event-over` | — built in stage 5 |
-| Nothing yet | settled, no items, no expenses | `plan-event-empty` | — built in stage 5 |
-| All expenses shown | See all tapped | `plan-event-expanded` | — built in stage 5 |
-| Closed | status closed | `plan-event-closed` | — built in stage 5 |
-| Loading (every type) | a source has not answered | `plan-detail-loading` | — built in stage 5 |
-| Actions | ⋯ | `plan-actions-active` | — built in stage 5 |
-| Actions, closed | ⋯ on a closed plan | `plan-actions-closed` | — built in stage 5 |
-| New, no dates | create | `plan-setup-new` | — built in stage 5 |
-| Edit | cents kept, dates with Clear | `plan-setup-dates` | — built in stage 5 |
-| Name of an archived plan | duplicate is archived | `plan-setup-archived` | — built in stage 5 |
-| Raise limit | from the over notice; limit focused | `plan-setup-raise` | — built in stage 5 |
-| Could not save | write failed | `plan-setup-failed` | — built in stage 5 |
+| Active | status active, left ≥ 0 | [light](../screenshots/screens/plan-event-active-light.png) · [dark](../screenshots/screens/plan-event-active-dark.png) | — built in stage 5 |
+| Over the limit | left < 0; amber to 110 %, red above | [light](../screenshots/screens/plan-event-over-light.png) · [dark](../screenshots/screens/plan-event-over-dark.png) | — built in stage 5 |
+| Nothing yet | settled, no items, no expenses | [light](../screenshots/screens/plan-event-empty-light.png) · [dark](../screenshots/screens/plan-event-empty-dark.png) | — built in stage 5 |
+| All expenses shown | See all tapped | [light](../screenshots/screens/plan-event-expanded-light.png) · [dark](../screenshots/screens/plan-event-expanded-dark.png) | — built in stage 5 |
+| Closed | status closed | [light](../screenshots/screens/plan-event-closed-light.png) · [dark](../screenshots/screens/plan-event-closed-dark.png) | — built in stage 5 |
+| Loading (every type) | a source has not answered | [light](../screenshots/screens/plan-detail-loading-light.png) · [dark](../screenshots/screens/plan-detail-loading-dark.png) | — built in stage 5 |
+| Actions | ⋯ | [light](../screenshots/screens/plan-actions-active-light.png) · [dark](../screenshots/screens/plan-actions-active-dark.png) | — built in stage 5 |
+| Actions, closed | ⋯ on a closed plan | [light](../screenshots/screens/plan-actions-closed-light.png) · [dark](../screenshots/screens/plan-actions-closed-dark.png) | — built in stage 5 |
+| New, no dates | create | [light](../screenshots/screens/plan-setup-new-light.png) · [dark](../screenshots/screens/plan-setup-new-dark.png) | — built in stage 5 |
+| Edit | cents kept, dates with Clear | [light](../screenshots/screens/plan-setup-dates-light.png) · [dark](../screenshots/screens/plan-setup-dates-dark.png) | — built in stage 5 |
+| Name of an archived plan | duplicate is archived | [light](../screenshots/screens/plan-setup-archived-light.png) · [dark](../screenshots/screens/plan-setup-archived-dark.png) | — built in stage 5 |
+| Raise limit | from the over notice; limit focused | [light](../screenshots/screens/plan-setup-raise-light.png) · [dark](../screenshots/screens/plan-setup-raise-dark.png) | — built in stage 5 |
+| Could not save | write failed | [light](../screenshots/screens/plan-setup-failed-light.png) · [dark](../screenshots/screens/plan-setup-failed-dark.png) | — built in stage 5 |
 
 - Order: header, summary, items, expenses; **Add expense** (closed: **Reopen plan**) stays pinned.
 - Item: "Paid $790 · expected $800"; the paid amount opens the expense; without a link, **Record**.
 - Expense row opens the expense; back returns to the same scroll position.
 - See all expands in place. ⋯ shows **Exchange rate** only when an expense uses another currency.
+
+## Annotations
+
+1. When the plan is opened by a link → the loading page shows until plan, expenses, items and rates have all arrived; never $0 or "Nothing yet" meanwhile (state matrix).
+2. When the plan is deleted while open → the page closes to the screen before it.
+3. When an item's expense is deleted or moved to another plan → the item reads "To buy" again and stays ticked as it was (R15).
+4. When a paid amount's expense cannot be converted → the item shows the original amount with "Not counted" (R10, R12).
+5. When Reopen or Add expense is tapped twice → one action.
+6. When saving fails → the form keeps every entry and shows the message; nothing navigates (R7).
+7. When Raise limit opens the form → the limit is selected and the keyboard is up; back closes the keyboard first (R4).
+8. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+9. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+10. When the content is taller than the screen → everything between header and pinned button scrolls; the pinned button never scrolls away and grows with text (min 52 dp).

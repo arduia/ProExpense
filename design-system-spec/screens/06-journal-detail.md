@@ -236,15 +236,25 @@ Stress: at 200% font the sheet scrolls and **Stop repeating** stays reachable; l
 
 ---
 
-## REQ-PLN-5 — Connected plans (proposed)
+## REQ-PLN-5 — Connected plans (approved)
 
-> Option A, one page with the next action pinned. Draft until the stage 3 review is approved. Images are in the canvas "Pro Expense — Connected plans (REQ-PLN-5)" and are committed here, light and dark, at stage 4. Where this section conflicts with the states above, this section wins.
+> Option A, one page with the next action pinned. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
+
+## States
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| Pays for an item | linked plan and item | `journal-detail-part-of-event` | — built in stage 5 |
-| Group expense | linked group cost | `journal-detail-part-of-group` | — built in stage 5 |
+| Pays for an item | linked plan and item | [light](../screenshots/screens/journal-detail-part-of-event-light.png) · [dark](../screenshots/screens/journal-detail-part-of-event-dark.png) | — built in stage 5 |
+| Group expense | linked group cost | [light](../screenshots/screens/journal-detail-part-of-group-light.png) · [dark](../screenshots/screens/journal-detail-part-of-group-dark.png) | — built in stage 5 |
 
 - **Part of** replaces the linked-tag card for plans: name, what it pays for, what is left. It opens the plan; back returns to this expense.
 - **Paid from the fund** shows only for a group with a fund; it is fixed on a closed plan.
 - The same page opens by id for event-only expenses.
+
+## Annotations
+
+1. When the expense's plan was deleted → no Part of card.
+2. When the fund switch is tapped → it moves only after the change is saved.
+3. When the expense is opened from a plan and Part of names that plan → it returns there, without a second copy (R13, R14).
+4. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
+5. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
