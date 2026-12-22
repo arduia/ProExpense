@@ -39,6 +39,7 @@ enum class ProIconGlyph(
     Archive(R.drawable.ic_archive),
     Trash(R.drawable.ic_trash),
     Repeat(R.drawable.ic_repeat),
+    Refresh(R.drawable.ic_refresh),
     Lock(R.drawable.ic_lock),
     User(R.drawable.ic_user),
     Eye(R.drawable.ic_eye),
@@ -84,6 +85,7 @@ enum class ProIconGlyph(
     Plane(R.drawable.ic_plane),
     Wallet(R.drawable.ic_wallet),
     Undo(R.drawable.ic_undo),
+    Filter(R.drawable.ic_sliders),
     Swap(R.drawable.ic_swap),
 }
 

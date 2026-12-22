@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +28,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -150,19 +156,35 @@ fun SearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
     active: Boolean = false,
+    /** Runs on the keyboard's search key; the keyboard then closes. */
+    onSearch: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val borderColor = if (active) colors.primary else colors.line
+    var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    // Text set from outside (a recent search) is typed on from its end, not from its start.
+    val field = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length))
 
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = field,
+        onValueChange = {
+            typed = it
+            if (it.text != value) onValueChange(it.text)
+        },
         modifier = modifier.fillMaxWidth(),
         textStyle = typography.searchField.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = if (onSearch == null) ImeAction.Default else ImeAction.Search),
+        keyboardActions =
+            KeyboardActions(
+                onSearch = {
+                    onSearch?.invoke()
+                    defaultKeyboardAction(ImeAction.Done)
+                },
+            ),
         decorationBox = { inner ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -267,13 +289,15 @@ fun FilterChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = Color.Transparent,
+    minHeight: Dp = 0.dp,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val chipShape = ProExpenseTheme.shapes.chip
-    val background = if (selected) colors.onSurface else Color.Transparent
+    val background = if (selected) colors.onSurface else containerColor
     val contentColor = if (selected) colors.paper else colors.onSurfaceVariant
     val borderColor = if (selected) colors.onSurface else colors.lineStrong
     val textStyle = if (selected) typography.chipLabelSelected else typography.chipLabel
@@ -289,6 +313,8 @@ fun FilterChip(
                 .background(background)
                 .border(BorderStroke(1.dp, borderColor), chipShape)
                 .proSelectableClickable(selected = selected, onClick = onClick, interactionSource = interactionSource)
+                .heightIn(min = minHeight)
+                .wrapContentHeight()
                 .padding(horizontal = dimens.space12, vertical = dimens.space6),
     )
 }

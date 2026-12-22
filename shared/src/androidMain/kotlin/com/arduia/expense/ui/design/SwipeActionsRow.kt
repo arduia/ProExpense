@@ -225,8 +225,8 @@ private fun swipeToneColors(tone: ProSwipeActionTone): Pair<Color, Color> {
     val colors = ProExpenseTheme.colors
     return when (tone) {
         ProSwipeActionTone.Primary -> colors.primary to colors.onPrimary
-        ProSwipeActionTone.Neutral -> colors.primaryTint to colors.primary
-        ProSwipeActionTone.Danger -> colors.danger to colors.onPrimary
+        ProSwipeActionTone.Neutral -> colors.primaryTint to colors.primaryText
+        ProSwipeActionTone.Danger -> colors.dangerFill to colors.onPrimary
         ProSwipeActionTone.Warning -> colors.warningTint to colors.warning
     }
 }

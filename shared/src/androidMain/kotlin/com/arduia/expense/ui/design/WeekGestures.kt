@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +65,7 @@ fun Modifier.weekSwipe(
     }
 }
 
-/** REQ-UI-3 R2: the "This week" pill; the 48dp touch target wraps it, the pill and its ripple keep their size. */
+/** REQ-UI-3 R2: the "This week" pill; the tap area and its ripple are 48dp tall, the pill keeps its size. */
 @Composable
 fun ProThisWeekPill(
     text: String,
@@ -78,12 +78,15 @@ fun ProThisWeekPill(
         text = text,
         style = ProExpenseTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
         color = colors.primaryText,
+        maxLines = 1,
+        softWrap = false,
         modifier =
             modifier
-                .minimumInteractiveComponentSize()
+                .heightIn(min = dimens.touchTargetMin)
                 .clip(ProExpenseTheme.shapes.chip)
-                .background(colors.primaryTint)
                 .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.chip, role = Role.Button)
+                .wrapContentHeight()
+                .background(colors.primaryTint, ProExpenseTheme.shapes.chip)
                 .padding(horizontal = dimens.space12, vertical = dimens.space8),
     )
 }
