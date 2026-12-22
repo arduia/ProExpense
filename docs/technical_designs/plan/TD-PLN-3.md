@@ -11,6 +11,9 @@ Option A of each trade-off (T1–T4) was built. Where the code differs from the 
 - The old group expense sheet is replaced by the fund switch on an expense's **Part of** card.
 - A plan's page keeps the older **Balances** list at its bottom, so data already on screen is not hidden.
 - With more than one foreign currency, the rate sheet shows currency choices.
+- Header tint, warning box colour, tab eyebrow, friend-page header case and edit wording follow the app's existing
+  shared components where the flat mockup differs.
+- The shared `ProCheckbox` no longer applies its own minimum touch size; the row around it is the touch target.
 - State-transition tests are `PlanDetailTest`, `PlanDetailTransitionTest`, `PlanSetupTransitionTest`,
   `RecordRouteTest` and `PlanHubTest`, in place of the names in the state matrix.
 
