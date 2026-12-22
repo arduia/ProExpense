@@ -4,15 +4,20 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.ui.EventsFlow
+import com.arduia.expense.feature.plan.ui.PlanPageState
+import com.arduia.expense.feature.plan.ui.detail.previewEventPage
+import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
@@ -63,5 +68,33 @@ class PlanSetupTransitionTest {
         rule.onNodeWithText(message).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Wedding party").assertExists()
         rule.onNodeWithText("Create event").assertIsDisplayed()
+    }
+
+    // C16 — a plan without dates stays without dates when something else is edited.
+    @Test
+    fun editingAPlanWithoutDatesSavesItWithoutDates() {
+        var saved: Pair<Long?, Long?>? = null
+        val undated = EventCreateFormState(isEdit = true, name = "Wedding", budgetRaw = "500", hasDates = false)
+        rule.setContent {
+            ProExpenseTheme {
+                EventsFlow(
+                    onTabSelected = {},
+                    onAddClick = {},
+                    events = previewEventList,
+                    planPage = { PlanPageState(previewEventPage) },
+                    initialSelectedEventId = "bali",
+                    eventEditForms = mapOf("bali" to undated),
+                    onUpdateEvent = { _, _, _, start, end, _, onSaved ->
+                        saved = start to end
+                        onSaved(true)
+                    },
+                )
+            }
+        }
+        rule.onNodeWithContentDescription("More options").performClick()
+        rule.onNodeWithText("Edit plan").performClick()
+        rule.onNodeWithText("Save changes").performClick()
+
+        rule.runOnIdle { assertEquals(null to null, saved) }
     }
 }

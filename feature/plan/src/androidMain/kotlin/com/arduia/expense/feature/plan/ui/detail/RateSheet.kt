@@ -15,6 +15,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.applyRate
 import com.arduia.expense.feature.plan.parseRate
+import com.arduia.expense.feature.plan.ui.rememberEndCursorValue
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
@@ -80,10 +83,15 @@ fun RateSheetContent(
             color = colors.onSurfaceVariant,
         )
         Text(text = label, style = typography.bodyMedium, color = colors.onSurface)
+        var typed by rememberEndCursorValue(raw)
         BasicTextField(
-            value = raw,
-            onValueChange = { text ->
-                if (text.length <= MAX_RATE_CHARS && text.all { it.isDigit() || it == '.' }) onChange(text)
+            value = typed,
+            onValueChange = { input ->
+                val text = input.text
+                if (text.length <= MAX_RATE_CHARS && text.all { it.isDigit() || it == '.' }) {
+                    typed = input
+                    onChange(text)
+                }
             },
             modifier =
                 Modifier

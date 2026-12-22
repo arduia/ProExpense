@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProButton
@@ -126,6 +128,7 @@ fun FundHistoryScreen(
                                     PlanExpenseRow(
                                         row.expense,
                                         onClick = { onExpense(row.expense.id) },
+                                        modifier = Modifier.heightIn(min = paidRowMinHeight(readOnly)),
                                     )
                                 is FundRowUi.PutIn -> PutInRow(row, readOnly, onRemove = { onRemove(row) })
                             }
@@ -154,6 +157,13 @@ fun FundHistoryScreen(
             }
         }
     }
+}
+
+/** A paid row is as tall as a put-in row, which holds a full-size remove button until the plan closes. */
+@Composable
+private fun paidRowMinHeight(readOnly: Boolean): Dp {
+    val dimens = ProExpenseTheme.dimensions
+    return if (readOnly) 0.dp else dimens.touchTargetMin + dimens.rowPaddingV * 2
 }
 
 @Composable

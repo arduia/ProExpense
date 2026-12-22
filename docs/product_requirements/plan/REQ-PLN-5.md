@@ -1,7 +1,7 @@
 # REQ-PLN-5 — Connected plans: clearer screens, right numbers, two-way links
 
 > **Service:** `feature:plan` · **Screens:** Plans hub, Event / Trip / Group cost detail (active, over, closed), Plan setup, Shared fund history, Journal expense detail, Friend detail, Home plan header · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Approved · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md), [REQ-PLN-4](REQ-PLN-4.md) · **Builds on:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds)
+> **Status:** ✅ Implemented · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md), [REQ-PLN-4](REQ-PLN-4.md) · **Builds on:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds)
 
 ## Summary
 

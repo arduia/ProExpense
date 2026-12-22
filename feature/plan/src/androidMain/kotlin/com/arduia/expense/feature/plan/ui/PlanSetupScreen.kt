@@ -603,10 +603,14 @@ internal fun EventNameField(
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.searchField
     val borderColor = if (isError) colors.danger else colors.lineStrong
+    var field by rememberEndCursorValue(value)
 
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = field,
+        onValueChange = {
+            field = it
+            onValueChange(it.text)
+        },
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -736,9 +740,16 @@ internal fun EventBudgetField(
     val shape = ProExpenseTheme.shapes.searchField
     val borderColor = if (isError) colors.danger else colors.lineStrong
 
+    var field by rememberEndCursorValue(rawValue)
+
     BasicTextField(
-        value = rawValue,
-        onValueChange = { input -> if (AMOUNT_TEXT.matches(input)) onValueChange(input) },
+        value = field,
+        onValueChange = { input ->
+            if (AMOUNT_TEXT.matches(input.text)) {
+                field = input
+                onValueChange(input.text)
+            }
+        },
         modifier =
             modifier
                 .fillMaxWidth()

@@ -1,7 +1,18 @@
 # TD-PLN-3 — Connected plans: one converted amount, links that stay true, one plan route
 
 > **Service:** `feature:plan` · **Requirements:** REQ-PLN-5 (R1–R20, C1–C19) · **Screens:** 22, 23, 24, 25, 06, 18, Home plan header
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
+
+## As built
+
+Option A of each trade-off (T1–T4) was built. Where the code differs from the sections below:
+
+- The shared piece is the bar alone (`ProBar`); Reports keeps its own category row, which looks different.
+- The old group expense sheet is replaced by the fund switch on an expense's **Part of** card.
+- A plan's page keeps the older **Balances** list at its bottom, so data already on screen is not hidden.
+- With more than one foreign currency, the rate sheet shows currency choices.
+- State-transition tests are `PlanDetailTest`, `PlanDetailTransitionTest`, `PlanSetupTransitionTest`,
+  `RecordRouteTest` and `PlanHubTest`, in place of the names in the state matrix.
 
 ## Scope
 
@@ -251,7 +262,7 @@ Root rule: tab → Home → exit. PIN lock: `ShellGate` replaces the whole stack
 |---------|-----------------------|-----------|---------|
 | Plan page frame with pinned action | new | `PlanDetailScreen` | three types |
 | Summary with ring | reuse | `EventBudgetSummaryCard` | event, group, trip over budget |
-| Label, name, amount and bar | extract from `ReportsCategoryRow` | `ProBarRow` | days, categories, Reports |
+| Amount bar | new | `ProBar` | days, categories, fund, Part of |
 | Expense row with relation chip | extract from `EventLinkedExpenseRow` | `PlanExpenseRow` | three types |
 | Section title and action | reuse | `ProSectionHeader` | all |
 | Notice with action | reuse | `NoticeBanner` | over limit, rate, setup |

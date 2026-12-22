@@ -157,11 +157,15 @@ private fun PaceSummary(summary: PlanSummaryUi.Pace) {
     val typography = ProExpenseTheme.typography
     Text(text = summary.caption, style = typography.caption, color = colors.onSurfaceMuted)
     FlowRow(
-        itemVerticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
-        FitAmount(summary.amount, typography.summaryAmount, colors.primaryText)
-        Text(text = summary.suffix, style = typography.body, color = colors.onSurfaceVariant)
+        FitAmount(summary.amount, typography.summaryAmount, colors.primaryText, Modifier.alignByBaseline())
+        Text(
+            text = summary.suffix,
+            style = typography.body,
+            color = colors.onSurfaceVariant,
+            modifier = Modifier.alignByBaseline(),
+        )
     }
     summary.notice?.let {
         SummaryNotice(it, if (summary.noticeOver) EventBudgetTone.SignificantlyOver else EventBudgetTone.OnTrack)
@@ -240,7 +244,7 @@ private fun Tile(
         modifier =
             modifier
                 .clip(ProExpenseTheme.shapes.tile)
-                .background(colors.paperAlt)
+                .background(colors.paper)
                 .padding(horizontal = dimens.space10, vertical = dimens.space8),
     ) {
         Text(text = tile.label, style = ProExpenseTheme.typography.caption, color = colors.onSurfaceMuted)
