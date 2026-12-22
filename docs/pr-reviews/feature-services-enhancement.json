@@ -354,8 +354,7 @@
       "impact": [
         "Every popup now scrolls when it is taller than the screen, and moves above the keyboard. No existing popup screenshot changed."
       ]
-    },
-    "docs/pr-reviews/feature-services-enhancement.json": {}
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
