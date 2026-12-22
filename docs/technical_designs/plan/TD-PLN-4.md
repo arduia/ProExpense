@@ -37,7 +37,7 @@ None.
 |---|-----------|---------------------|-------------|
 | 1 | Expense and tick are saved together or not at all | They live in two repositories; today they are two writes | E15, C29, C30 |
 | 2 | Save an expense from a plan | The save logic is in another feature | E15 |
-| 3 | A popup with a switch, a field and a saving state | The shared popup only holds text and two buttons, and 19 files use it | E14, E15 |
+| 3 | A popup with a switch, a field and a saving state | The shared popup only holds text and two buttons, and 17 files use it | E14, E15 |
 | 4 | No wrong state between Confirm and the ticked row | Items and records arrive in separate emissions | E14, E17 |
 
 ## Options
@@ -161,7 +161,7 @@ With an open keyboard, back first closes the keyboard. The popup belongs to the 
 
 | Role | Component | Kind | Also used by |
 |---|---|---|---|
-| Popup | `ProAlertDialog` | extend, defaults unchanged | 19 files |
+| Popup | `ProAlertDialog` | extend, defaults unchanged | 17 files |
 | Switch row | `proSwitchRow`, `ProSwitch` | reuse | settings, expense entry |
 | Amount field | `EventBudgetField` with symbol and code | reuse, focus passed in | plan setup, item sheet |
 | Error text | `EventFieldError` | reuse | plan setup |
@@ -208,7 +208,7 @@ Callers found with `grep` over `*.kt`.
 |---|---|---|---|
 | `PlanItemRepository` | `PlanItems`, `PlanDetail`, `PlanModule`, export/import, sync, two test fakes | export, import, sync | their storage tests |
 | Record write moved | every expense save | checksum, link release | `SqlDelightFinanceRecordRepositoryTest`, `PlanLinksTest` |
-| `ProAlertDialog` | 19 files in `app` and nine features | look and behaviour | existing Roborazzi baselines |
+| `ProAlertDialog` | 17 files in `app` and ten features | look and behaviour | existing Roborazzi baselines |
 | `ItemRowActions`, status line | event page, plan setup items | Record, drag, edit | `EventItemsRowTest`, `EventItemsReorderTest`, `EventSetupItemsTest` |
 | `PlansTab` | `ExpenseApp` | recording from an item, group costs | existing tests, compile |
 
