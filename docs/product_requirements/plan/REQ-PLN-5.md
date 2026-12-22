@@ -1,7 +1,7 @@
 # REQ-PLN-5 — Connected plans: clearer screens, right numbers, two-way links
 
 > **Service:** `feature:plan` · **Screens:** Plans hub, Event / Trip / Group cost detail (active, over, closed), Plan setup, Shared fund history, Journal expense detail, Friend detail, Home plan header · **Priority:** 🔵 Phase 2
-> **Status:** 📝 Proposed · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md), [REQ-PLN-4](REQ-PLN-4.md) · **Builds on:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds)
+> **Status:** ✅ Approved · **Amends:** [REQ-PLN-1](REQ-PLN-1.md), [REQ-PLN-2](REQ-PLN-2.md), [REQ-PLN-3](REQ-PLN-3.md), [REQ-PLN-4](REQ-PLN-4.md) · **Builds on:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds)
 
 ## Summary
 
@@ -113,7 +113,7 @@ Found by reading the code and the committed screenshots; the app was not run.
 ## Impact
 
 - **Screens:** all plan screens, Journal expense detail, Friend detail, Home plan header, rates · **Modules:** `feature:plan`, `feature:history`, `feature:debt`, `core:domain`, `core:data`, `core:storage`, `app` · **Other requirements:** changes REQ-PLN-3 G6 (fund money owed back) and extends REQ-PLN-4 S8–S9
-- **Design:** needed — sample drawn with two options · approved option: pending
+- **Design:** needed — sample drawn with two options · approved option: **A** — one page, next action pinned (canvas "Pro Expense — Connected plans (REQ-PLN-5)")
 - **Stage 3 (technical design):** needed — repository contracts, stored data and money handling change, and several features are involved
 
 ## Assumptions & sources
