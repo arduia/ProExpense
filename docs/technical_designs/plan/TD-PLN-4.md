@@ -309,4 +309,7 @@ Built as designed. Differences, all inside the approved direction:
 - The item form pins **Save item** while its fields scroll, and scrolls as a whole when less than 360 dp is left.
 - A ticked checkbox takes its own tap. Before, a tap on it reached the row behind and opened the form.
 - While the category list is still loading, an item's stored category is kept instead of falling back.
+- When an item's category is gone and the default is not an expense category, the first expense category is used, so saving is never blocked.
+- An item keeps the category it was saved with; changing the default category later does not move existing items.
+- If the phone is rotated while saving, the popup asks again unless the item is already ticked, so nothing is saved twice.
 - The disabled Confirm uses the shared button's look (faded fill with its outline); the mockup draws it without the outline.
