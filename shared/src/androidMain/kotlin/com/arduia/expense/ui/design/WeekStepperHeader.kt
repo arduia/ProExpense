@@ -41,7 +41,7 @@ fun ProWeekStepperHeader(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        WeekStepperControl(
+        ProStepperControl(
             glyph = ProIconGlyph.Back,
             contentDescription = previousContentDescription,
             enabled = canGoPrevious,
@@ -56,7 +56,7 @@ fun ProWeekStepperHeader(
                 (if (fillLabel) Modifier.weight(1f) else Modifier.padding(horizontal = dimens.space2))
                     .semantics { liveRegion = LiveRegionMode.Polite },
         )
-        WeekStepperControl(
+        ProStepperControl(
             glyph = ProIconGlyph.ChevronRight,
             contentDescription = nextContentDescription,
             enabled = canGoNext,
@@ -66,7 +66,7 @@ fun ProWeekStepperHeader(
 }
 
 @Composable
-private fun WeekStepperControl(
+internal fun ProStepperControl(
     glyph: ProIconGlyph,
     contentDescription: String,
     enabled: Boolean,

@@ -3,8 +3,10 @@ package com.arduia.expense.feature.plan.ui.events
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -46,6 +49,8 @@ import com.arduia.expense.feature.plan.ui.EventBudgetField
 import com.arduia.expense.feature.plan.ui.EventFieldError
 import com.arduia.expense.feature.plan.ui.EventFieldGroup
 import com.arduia.expense.feature.plan.ui.rememberEndCursorValue
+import com.arduia.expense.shared.CurrencyCatalog
+import com.arduia.expense.ui.design.CategoryPicker
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -66,6 +71,7 @@ import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.design.reorderGesture
 import com.arduia.expense.ui.design.reorderItem
+import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -80,6 +86,8 @@ data class EventItemUi(
     val mustHave: Boolean = true,
     val costRaw: String = "",
     val hasRecordedExpense: Boolean = false,
+    // As stored with the item; ItemCategories says which one that means today.
+    val categoryId: String? = null,
 )
 
 data class EventItemsUi(
@@ -98,6 +106,7 @@ data class EventItemFormState(
     val bought: Boolean = false,
     val hasRecordedExpense: Boolean = false,
     val capReached: Boolean = false,
+    val categoryId: String? = null,
 ) {
     val canSave: Boolean get() = title.isNotBlank() && !capReached
 }
@@ -110,6 +119,7 @@ fun EventItemsSection(
     onAdd: (mustHave: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onRecord: (EventItemUi) -> Unit = {},
+    onConfirm: (EventItemUi) -> Unit = {},
     onReorder: (orderedIds: List<String>) -> Unit = {},
     onExpense: (recordId: String) -> Unit = {},
 ) {
@@ -119,7 +129,7 @@ fun EventItemsSection(
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space20)) {
         items.plannedNote?.let { Text(text = it, style = typography.caption, color = colors.warning) }
-        val actions = ItemRowActions(readOnly, onEdit, onRecord, onReorder, onExpense)
+        val actions = ItemRowActions(readOnly, onEdit, onRecord, onConfirm, onReorder, onExpense)
         val empty = items.mustHave.isEmpty() && items.niceToHave.isEmpty()
         EventItemGroup(
             label = stringResource(R.string.plan_items_must_have),
@@ -146,6 +156,7 @@ private class ItemRowActions(
     val readOnly: Boolean,
     val onEdit: (EventItemUi) -> Unit,
     val onRecord: (EventItemUi) -> Unit,
+    val onConfirm: (EventItemUi) -> Unit,
     val onReorder: (orderedIds: List<String>) -> Unit,
     val onExpense: (recordId: String) -> Unit,
 )
@@ -320,9 +331,19 @@ private fun EventItemRow(
     ) {
         ProCheckbox(
             checked = row.bought,
-            // E5: a tick is never taken back and is never set by hand — it comes from recording the expense.
-            onCheckedChange = if (actions.readOnly || row.bought) null else { _ -> actions.onRecord(row) },
+            // E5, E14: a tick is never taken back, so it is asked for first.
+            onCheckedChange = if (actions.readOnly || row.bought) null else { _ -> actions.onConfirm(row) },
             contentDescription = boughtCd,
+            // A final tick answers to nothing: without this the tap would fall through to the row and open the form.
+            modifier =
+                if (row.bought && !actions.readOnly) {
+                    Modifier
+                        .proOverflowTarget()
+                        .pointerInput(Unit) { detectTapGestures {} }
+                        .wrapContentSize()
+                } else {
+                    Modifier
+                },
         )
         // Large text: the amount moves under the title so the title keeps the row's width (PC14).
         val amountBelow = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
@@ -387,9 +408,8 @@ private fun ItemStatusLine(
                 Link(paid) { row.recordId?.let(actions.onExpense) }
                 if (expected != null && row.costLabel != paid) Plain(separator + expected)
             }
-            row.bought -> Plain(stringResource(R.string.plan_item_done))
             else -> {
-                Plain(stringResource(R.string.plan_item_to_buy))
+                Plain(stringResource(if (row.bought) R.string.plan_item_done else R.string.plan_item_to_buy))
                 if (canRecord) {
                     Plain(separator)
                     Link(stringResource(R.string.plan_item_record)) { actions.onRecord(row) }
@@ -398,6 +418,8 @@ private fun ItemStatusLine(
         }
     }
 }
+
+private const val PINNED_SAVE_MIN_HEIGHT = 360
 
 @Composable
 fun EventItemSheetContent(
@@ -408,49 +430,105 @@ fun EventItemSheetContent(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    categories: ItemCategories = ItemCategories(),
+    onCategoryChange: (String) -> Unit = {},
+    currencyCode: String = "USD",
 ) {
     val dimens = ProExpenseTheme.dimensions
 
-    Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(dimens.space16),
-    ) {
-        EventFieldGroup(label = stringResource(R.string.plan_item_title_label)) {
-            ItemTitleField(title = form.title, onTitleChange = onTitleChange)
-        }
-        EventFieldGroup(label = stringResource(R.string.plan_item_cost_label)) {
-            EventBudgetField(rawValue = form.costRaw, isError = false, onValueChange = onCostChange)
-        }
-        EventFieldGroup(label = stringResource(R.string.plan_item_priority_label)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                ProButton(
-                    text = stringResource(R.string.plan_items_must_have),
-                    onClick = { onPriorityChange(true) },
-                    variant = if (form.mustHave) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                    size = ProButtonSize.Md,
-                )
-                ProButton(
-                    text = stringResource(R.string.plan_items_nice_to_have),
-                    onClick = { onPriorityChange(false) },
-                    variant = if (!form.mustHave) ProButtonVariant.Primary else ProButtonVariant.Secondary,
-                    size = ProButtonSize.Md,
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        // Saving stays in view while the fields scroll, unless that would leave the fields no room.
+        val pinned = maxHeight >= PINNED_SAVE_MIN_HEIGHT.dp
+        val scroll = rememberScrollState()
+        val scrolling = Modifier.verticalFadingEdge(scroll).verticalScroll(scroll)
+        Column(
+            modifier = Modifier.fillMaxWidth().then(if (pinned) Modifier else scrolling),
+            verticalArrangement = Arrangement.spacedBy(dimens.space16),
+        ) {
+            Column(
+                modifier = if (pinned) Modifier.weight(1f, fill = false).then(scrolling) else Modifier,
+                verticalArrangement = Arrangement.spacedBy(dimens.space16),
+            ) {
+                ItemFields(
+                    form = form,
+                    onTitleChange = onTitleChange,
+                    onCostChange = onCostChange,
+                    onPriorityChange = onPriorityChange,
+                    categories = categories,
+                    onCategoryChange = onCategoryChange,
+                    currencyCode = currencyCode,
                 )
             }
+            if (form.capReached) {
+                EventFieldError(message = stringResource(R.string.plan_items_cap))
+            }
+            ProButton(
+                text = stringResource(R.string.plan_item_save),
+                onClick = onSave,
+                variant = ProButtonVariant.Primary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                enabled = form.canSave,
+            )
+            if (form.itemId != null) {
+                ItemEditActions(form.hasRecordedExpense, onDelete)
+            }
         }
-        if (form.capReached) {
-            EventFieldError(message = stringResource(R.string.plan_items_cap))
-        }
-        ProButton(
-            text = stringResource(R.string.plan_item_save),
-            onClick = onSave,
-            variant = ProButtonVariant.Primary,
-            size = ProButtonSize.Lg,
-            fillMaxWidth = true,
-            enabled = form.canSave,
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemFields(
+    form: EventItemFormState,
+    onTitleChange: (String) -> Unit,
+    onCostChange: (String) -> Unit,
+    onPriorityChange: (mustHave: Boolean) -> Unit,
+    categories: ItemCategories,
+    onCategoryChange: (String) -> Unit,
+    currencyCode: String,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    EventFieldGroup(label = stringResource(R.string.plan_item_title_label)) {
+        ItemTitleField(title = form.title, onTitleChange = onTitleChange)
+    }
+    EventFieldGroup(label = stringResource(R.string.plan_item_cost_label)) {
+        EventBudgetField(
+            rawValue = form.costRaw,
+            isError = false,
+            onValueChange = onCostChange,
+            symbol = CurrencyCatalog.symbolFor(currencyCode),
+            code = currencyCode,
         )
-        if (form.itemId != null) {
-            ItemEditActions(form.hasRecordedExpense, onDelete)
+    }
+    EventFieldGroup(label = stringResource(R.string.plan_item_priority_label)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+            verticalArrangement = Arrangement.spacedBy(dimens.space8),
+        ) {
+            ProButton(
+                text = stringResource(R.string.plan_items_must_have),
+                onClick = { onPriorityChange(true) },
+                variant = if (form.mustHave) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
+            ProButton(
+                text = stringResource(R.string.plan_items_nice_to_have),
+                onClick = { onPriorityChange(false) },
+                variant = if (!form.mustHave) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+                size = ProButtonSize.Md,
+            )
         }
+    }
+    EventFieldGroup(label = stringResource(R.string.plan_item_category_label)) {
+        CategoryPicker(
+            defaultCategories = categories.default,
+            customCategories = categories.custom,
+            selectedCategoryId = categories.resolve(form.categoryId),
+            onCategorySelected = onCategoryChange,
+            defaultSectionRows = DEFAULT_CATEGORY_ROWS,
+            customSectionRows = CUSTOM_CATEGORY_ROWS,
+        )
     }
 }
 
@@ -541,6 +619,8 @@ private fun ItemEditActions(
 }
 
 private const val MAX_ITEM_TITLE_CHARS = 40
+private const val DEFAULT_CATEGORY_ROWS = 2
+private const val CUSTOM_CATEGORY_ROWS = 1
 private const val LARGE_TEXT_SCALE = 1.5f
 
 val previewEventItems =
@@ -585,6 +665,7 @@ private fun EventItemSheetPreview() {
                 onPriorityChange = {},
                 onSave = {},
                 onDelete = {},
+                categories = previewItemCategories,
             )
         }
     }

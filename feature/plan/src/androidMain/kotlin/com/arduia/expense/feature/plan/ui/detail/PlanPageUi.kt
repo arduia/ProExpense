@@ -27,6 +27,7 @@ data class PlanPageUi(
     val budget: PlanBudgetUi? = null,
     val group: GroupDetailUi? = null,
     val rate: PlanRateUi? = null,
+    val currencyCode: String = "USD",
 )
 
 sealed interface PlanSummaryUi {
@@ -167,6 +168,7 @@ data class PlanPageActions(
     val onAddItem: (mustHave: Boolean) -> Unit = {},
     val onEditItem: (EventItemUi) -> Unit = {},
     val onRecordItem: (EventItemUi) -> Unit = {},
+    val onConfirmItem: (EventItemUi) -> Unit = {},
     val onReorderItems: (orderedIds: List<String>) -> Unit = {},
     val onAddFund: () -> Unit = {},
     val onFundHistory: () -> Unit = {},

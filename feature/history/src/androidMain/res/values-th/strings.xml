@@ -26,12 +26,7 @@
     <string name="journal_delete_body">การลบนี้จะลบรายการและอัปเดตกิจกรรมหรือหนี้สินที่เชื่อมโยงไว้</string>
     <string name="journal_date_range_title">กรองตามวันที่</string>
     <string name="journal_date_range_clear">ล้าง</string>
-    <string name="journal_date_range_apply">นำไปใช้</string>
     <string name="journal_date_range_cd">กรองตามช่วงวันที่</string>
-    <string name="journal_date_range_preset_today">วันนี้</string>
-    <string name="journal_date_range_preset_week">สัปดาห์นี้</string>
-    <string name="journal_date_range_preset_month">เดือนนี้</string>
-    <string name="journal_date_range_hint">เคล็ดลับ: แตะวันที่สองครั้งเพื่อกรองวันเดียว</string>
     <string name="journal_empty_title">ยังไม่มีรายจ่าย</string>
     <string name="journal_empty_body">บันทึกรายจ่ายสักสองสามรายการแล้วจะแสดงที่นี่</string>
     <string name="journal_empty_action">บันทึกรายจ่าย</string>

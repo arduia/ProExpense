@@ -4,6 +4,7 @@ import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
+import com.arduia.expense.feature.plan.ConfirmItemBought
 import com.arduia.expense.feature.plan.GroupObserver
 import com.arduia.expense.feature.plan.GroupUseCases
 import com.arduia.expense.feature.plan.ObservePlanDetail
@@ -24,6 +25,14 @@ val planModule =
     module {
         factory { PlanUseCases(get<PlanRepository>(), newId = idFor("plan")) }
         factory { PlanItemUseCases(get<PlanRepository>(), get<PlanItemRepository>(), newId = idFor("item")) }
+        factory {
+            ConfirmItemBought(
+                get<PlanRepository>(),
+                get<PlanItemRepository>(),
+                newRecordId = idFor("rec"),
+                now = ::nowMillis,
+            )
+        }
         factory { TripBudgetUseCases(get<PlanRepository>()) }
         factory {
             ObservePlanDetail(

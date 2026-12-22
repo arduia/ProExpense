@@ -81,7 +81,7 @@ internal object PlanCsv {
 
     fun itemsToCsv(items: List<PlanItem>): String =
         csv(
-            "id,plan_id,title,priority,expected_cents,bought,linked_record_id,position",
+            "id,plan_id,title,priority,expected_cents,bought,linked_record_id,position,category_id",
             items.map {
                 listOf(
                     it.id,
@@ -92,6 +92,7 @@ internal object PlanCsv {
                     it.bought,
                     it.linkedRecordId,
                     it.position,
+                    it.categoryId,
                 )
             },
         )
@@ -107,6 +108,8 @@ internal object PlanCsv {
                 f[5].toBoolean(),
                 f[6].ifEmpty { null },
                 f[7].toInt(),
+                // Files written before items had a category end one column earlier.
+                f.getOrNull(8)?.ifEmpty { null },
             )
         }
 

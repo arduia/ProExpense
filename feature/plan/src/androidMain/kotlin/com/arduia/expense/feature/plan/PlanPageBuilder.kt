@@ -115,6 +115,7 @@ internal class PlanPageBuilder(
                 id = plan.id.value,
                 title = plan.name,
                 kind = PlanKind.of(isTrip, isGroup),
+                currencyCode = plan.currency.code,
                 closed = closed,
                 meta = meta(),
                 summary = summary(),
@@ -298,6 +299,7 @@ internal class PlanPageBuilder(
                         mustHave = priority == ItemPriority.MUST_HAVE,
                         costRaw = item.expectedCents?.let(::centsToRaw).orEmpty(),
                         hasRecordedExpense = record != null,
+                        categoryId = item.categoryId,
                     )
                 }
 

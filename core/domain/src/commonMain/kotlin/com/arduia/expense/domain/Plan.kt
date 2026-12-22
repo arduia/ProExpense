@@ -40,6 +40,8 @@ data class PlanItem(
     val bought: Boolean = false,
     val linkedRecordId: String? = null,
     val position: Int = 0,
+    /** The category its expense is filed in; null means the user's default category (REQ-PLN-1 E19). */
+    val categoryId: String? = null,
 )
 
 data class PlanPerson(

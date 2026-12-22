@@ -27,6 +27,9 @@ import com.arduia.expense.feature.history.ui.preview.JournalListUiState
 import com.arduia.expense.feature.history.ui.preview.JournalQuickNoteUiState
 import com.arduia.expense.feature.history.ui.preview.journalFilters
 import com.arduia.expense.feature.history.ui.preview.previewJournalList
+import com.arduia.expense.ui.design.DateRangeKind
+import com.arduia.expense.ui.design.DateRangePickerSheet
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.DateZone
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -96,7 +99,7 @@ fun JournalFlow(
     var quickNoteText by remember { mutableStateOf("") }
     var showActions by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
-    var showDateRangeSheet by remember { mutableStateOf(false) }
+    var showDateRangeSheet by rememberSaveable { mutableStateOf(false) }
     var showRepeatsSheet by remember { mutableStateOf(false) }
     val repeatScope = rememberCoroutineScope()
     val selectedIsExpense =
@@ -141,7 +144,7 @@ fun JournalFlow(
                 onAddForDay(day.year, day.monthNumber, day.dayOfMonth)
             },
         )
-    // DateRangePickerState reports UTC-midnight millis, not device-local instants — must be
+    // The filter keeps UTC-midnight millis, not device-local instants — must be
     // read back with the same UTC calendar or the label/filter drift by a day off UTC.
     val dateRangeLabel =
         if (dateRangeStart != null && dateRangeEnd != null) {
@@ -333,16 +336,29 @@ fun JournalFlow(
             confirmVariant = ProButtonVariant.Danger,
         )
 
-        JournalDateRangeSheet(
+        DateRangePickerSheet(
             visible = showDateRangeSheet,
-            initialStartEpochMillis = dateRangeStart,
-            initialEndEpochMillis = dateRangeEnd,
-            onConfirm = onDateRangeChange,
+            title = stringResource(R.string.journal_date_range_title),
+            initial = journalSpan(dateRangeStart, dateRangeEnd),
+            kind = DateRangeKind.History,
+            onUse = {
+                onDateRangeChange(JournalWeek.utcMidnightMillis(it.start), JournalWeek.utcMidnightMillis(it.end))
+            },
             onClear = { onDateRangeChange(null, null) },
             onDismiss = { showDateRangeSheet = false },
         )
     }
 }
+
+private fun journalSpan(
+    startMillis: Long?,
+    endMillis: Long?,
+): DateSpan? =
+    if (startMillis != null && endMillis != null) {
+        DateSpan(JournalWeek.dateOfUtcMillis(startMillis), JournalWeek.dateOfUtcMillis(endMillis))
+    } else {
+        null
+    }
 
 private fun handleJournalRowClick(
     row: ProTransactionRowModel,

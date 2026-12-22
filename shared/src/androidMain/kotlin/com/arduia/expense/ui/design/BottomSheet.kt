@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -90,6 +89,11 @@ fun ProBottomSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     fullHeight: Boolean = false,
+    // Wraps its content like a normal sheet, but may grow as tall as a full-height one.
+    allowTall: Boolean = false,
+    contentPadding: Dp = ProExpenseTheme.dimensions.space18,
+    // Sits left of the close control, e.g. a "Clear" text action.
+    headerAction: (@Composable () -> Unit)? = null,
     // Real available height of the window this sheet is hosted in. Defaults to the design-artboard
     // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost
     // always overrides this with a BoxWithConstraints-measured value, since the artboard constant
@@ -115,7 +119,7 @@ fun ProBottomSheet(
             imeHeight = imeHeight,
             fraction =
                 sheetHeightFraction(
-                    fullHeight = fullHeight,
+                    fullHeight = fullHeight || allowTall,
                     imeOpen = imeHeight > 0.dp,
                     normal = dimens.sheetMaxHeightFraction,
                     full = dimens.sheetFullHeightFraction,
@@ -180,13 +184,14 @@ fun ProBottomSheet(
                             .fillMaxWidth()
                             .padding(horizontal = dimens.space20, vertical = dimens.space8),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = title,
                         style = typography.sectionHead,
                         color = colors.onSurface,
+                        modifier = Modifier.weight(1f),
                     )
+                    headerAction?.invoke()
                     ProIcon(
                         glyph = ProIconGlyph.Close,
                         contentDescription = stringResource(R.string.close),
@@ -209,7 +214,7 @@ fun ProBottomSheet(
                         // overflowing past it (a Box/Column doesn't clip by default, so an
                         // unbounded budget let tall content render off-screen under the keyboard).
                         .weight(1f, fill = fullHeight)
-                        .padding(horizontal = dimens.space18, vertical = dimens.space8),
+                        .padding(horizontal = contentPadding, vertical = dimens.space8),
             ) {
                 content()
             }
@@ -224,6 +229,10 @@ fun ProBottomSheetHost(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     fullHeight: Boolean = false,
+    // Wraps its content like a normal sheet, but may grow as tall as a full-height one.
+    allowTall: Boolean = false,
+    contentPadding: Dp = ProExpenseTheme.dimensions.space18,
+    headerAction: (@Composable () -> Unit)? = null,
     sheetContent: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -283,6 +292,9 @@ fun ProBottomSheetHost(
                 title = title,
                 onClose = onClose,
                 fullHeight = fullHeight,
+                allowTall = allowTall,
+                contentPadding = contentPadding,
+                headerAction = headerAction,
                 maxHeight = containerHeight,
             ) {
                 sheetContent()

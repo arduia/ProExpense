@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -14,9 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProArtboard
@@ -34,6 +41,9 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
  * Centered confirmation dialog with a tinted icon badge, title, body and a
  * dismiss / confirm button pair. Always mounted so the scrim and card animate
  * out — toggle with [visible] rather than wrapping in `if`.
+ *
+ * [content] sits under the body and scrolls with it when the card is taller than the screen or the keyboard is up;
+ * [errorMessage] and the buttons stay in view. While [busy], confirm shows a spinner and neither button responds.
  */
 @Composable
 fun ProAlertDialog(
@@ -49,12 +59,20 @@ fun ProAlertDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     confirmVariant: ProButtonVariant = ProButtonVariant.Primary,
+    confirmEnabled: Boolean = true,
+    busy: Boolean = false,
+    errorMessage: String? = null,
+    dismissOnBack: Boolean = false,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val motion = ProExpenseTheme.motion
     val dialogElevation = ProExpenseTheme.elevation.sheet.firstOrNull()
+
+    // Registered when the dialog opens, so it is asked before the screen underneath.
+    if (visible && dismissOnBack) BackHandler(onBack = onDismiss)
 
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedVisibility(
@@ -80,6 +98,7 @@ fun ProAlertDialog(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .imePadding()
                     .padding(dimens.space24),
             enter =
                 fadeIn(tween(motion.fadeDurationMillis, easing = motion.standardEasing)) +
@@ -121,31 +140,50 @@ fun ProAlertDialog(
                                 .padding(dimens.space24),
                         verticalArrangement = Arrangement.spacedBy(dimens.space16),
                     ) {
-                        Box(
+                        val scroll = rememberScrollState()
+                        Column(
                             modifier =
                                 Modifier
-                                    .size(dimens.touchTargetMin)
-                                    .clip(CircleShape)
-                                    .background(iconBackground),
-                            contentAlignment = Alignment.Center,
+                                    .weight(1f, fill = false)
+                                    .verticalFadingEdge(scroll)
+                                    .verticalScroll(scroll),
+                            verticalArrangement = Arrangement.spacedBy(dimens.space16),
                         ) {
-                            ProIcon(
-                                glyph = icon,
-                                contentDescription = null,
-                                tint = iconTint,
-                                size = dimens.iconNav,
-                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(dimens.touchTargetMin)
+                                        .clip(CircleShape)
+                                        .background(iconBackground),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ProIcon(
+                                    glyph = icon,
+                                    contentDescription = null,
+                                    tint = iconTint,
+                                    size = dimens.iconNav,
+                                )
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                                Text(
+                                    text = title,
+                                    style = typography.sheetTitle,
+                                    color = colors.onSurface,
+                                )
+                                Text(
+                                    text = body,
+                                    style = typography.body,
+                                    color = colors.onSurfaceMuted,
+                                )
+                            }
+                            content?.invoke()
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+                        errorMessage?.let {
                             Text(
-                                text = title,
-                                style = typography.sheetTitle,
-                                color = colors.onSurface,
-                            )
-                            Text(
-                                text = body,
-                                style = typography.body,
-                                color = colors.onSurfaceMuted,
+                                text = it,
+                                style = typography.caption,
+                                color = colors.danger,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
                         ProButtonRow(
@@ -158,6 +196,7 @@ fun ProAlertDialog(
                                 variant = ProButtonVariant.Secondary,
                                 size = ProButtonSize.Lg,
                                 fillMaxWidth = true,
+                                enabled = !busy,
                             )
                             ProButton(
                                 text = confirmLabel,
@@ -165,6 +204,8 @@ fun ProAlertDialog(
                                 variant = confirmVariant,
                                 size = ProButtonSize.Lg,
                                 fillMaxWidth = true,
+                                enabled = confirmEnabled,
+                                loading = busy,
                             )
                         }
                     }

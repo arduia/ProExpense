@@ -127,6 +127,9 @@ data class ProTypography(
     val bodySemiBold: TextStyle,
     /** A step larger and bolder than [body] — for a form's single primary "name" input. */
     val fieldValue: TextStyle,
+    /** Calendar day numbers and picked dates (date range picker). */
+    val pickerDay: TextStyle,
+    val pickerDaySelected: TextStyle,
     /** Supporting text under a row title — between [body] and [caption] (Notifications rows). */
     val bodyCompact: TextStyle,
     val caption: TextStyle,
@@ -282,6 +285,20 @@ val ProDefaultTypography =
                 fontFamily = ManropeFamily,
                 fontSize = 14.sp,
                 lineHeight = proLineHeight(14f, 1.4f),
+                fontWeight = FontWeight.SemiBold,
+            ),
+        pickerDay =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 15.sp,
+                lineHeight = proLineHeight(15f, 1.3f),
+                fontWeight = FontWeight.Medium,
+            ),
+        pickerDaySelected =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 15.sp,
+                lineHeight = proLineHeight(15f, 1.3f),
                 fontWeight = FontWeight.SemiBold,
             ),
         fieldValue =

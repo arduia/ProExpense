@@ -43,10 +43,32 @@
     <string name="date_picker_select">ရက်စွဲရွေးရန်</string>
     <string name="date_range_picker_start_label">စတင်ရက်</string>
     <string name="date_range_picker_end_label">ပြီးဆုံးရက်</string>
-    <string name="date_range_picker_select">ရွေးရန်</string>
-    <string name="date_range_picker_pick_start">စတင်ရက်ရွေးရန်</string>
-    <string name="date_range_picker_pick_end">ပြီးဆုံးရက်ရွေးရန်</string>
-    <string name="date_range_picker_use">%1$s — %2$s သုံးမည်</string>
+    <string name="date_range_same_day">တစ်ရက်တည်း</string>
+    <string name="date_range_clear">ရှင်းလင်းရန်</string>
+    <string name="date_range_use">%1$s · %2$s သုံးမည်</string>
+    <string name="date_range_previous_month">ယခင်လ</string>
+    <string name="date_range_next_month">နောက်လ</string>
+    <string name="date_range_today">ယနေ့</string>
+    <string name="date_range_this_weekend">ဒီစနေ၊ တနင်္ဂနွေ</string>
+    <string name="date_range_next_weekend">နောက်စနေ၊ တနင်္ဂနွေ</string>
+    <string name="date_range_next_7_days">လာမည့် 7 ရက်</string>
+    <string name="date_range_last_7_days">ပြီးခဲ့သည့် 7 ရက်</string>
+    <string name="date_range_this_month">ဒီလ</string>
+    <string name="date_range_last_month">ပြီးခဲ့သည့်လ</string>
+    <string name="date_range_this_year">ဒီနှစ်</string>
+    <string name="date_range_day_start">စတင်ရက်</string>
+    <string name="date_range_day_end">ပြီးဆုံးရက်</string>
+    <string name="date_range_day_start_end">စတင်ရက်နှင့် ပြီးဆုံးရက်</string>
+    <string name="date_range_day_between">ရွေးထားသည့် ကာလအတွင်း</string>
+    <string name="date_range_pattern_day">MMM d</string>
+    <string name="date_range_pattern_day_year">yyyy MMM d</string>
+    <string name="date_range_pattern_weekday">MMM d၊ EEE</string>
+    <string name="date_range_pattern_weekday_year">yyyy MMM d၊ EEE</string>
+    <string name="date_range_pattern_month">yyyy LLLL</string>
+    <string name="date_range_pattern_full">yyyy MMMM d၊ EEEE</string>
+    <plurals name="date_range_days">
+        <item quantity="other">%1$s ရက်</item>
+    </plurals>
     <!-- Friend picture picker (REQ-PRD-3 R10) -->
     <string name="friend_picker_photo">ဓာတ်ပုံရွေးပါ</string>
     <string name="friend_picker_avatars">သို့မဟုတ် အဗတာရွေးပါ</string>

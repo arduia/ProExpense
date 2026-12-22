@@ -1,0 +1,842 @@
+{
+  "title": "Plans and Journal: confirm a bought item, and one new date range picker",
+  "summary": "Ticking an item on an event now opens a popup first. It can save the item as an expense at the same time, and after Confirm the tick stays. Each item also has a category, chosen in its form. Plans and the Journal also share one new date range picker: change either date on its own, use quick choices, and always see the button. It also fixes plan dates that could be saved one day off.",
+  "impact": [
+    "Every popup in the app now scrolls when it is taller than the screen.",
+    "Test builds already installed need their app data cleared once. Export first to keep it.",
+    "Two features now use the same date picker; the two old ones are gone."
+  ],
+  "overview": {
+    "not_included": "Trips and group costs, adding a new category from the item form, and undoing a tick, and a new look for the single-date pickers.",
+    "key_points": [
+      "The expense and the tick are saved together or not at all.",
+      "An amount set on the item cannot be changed in the popup; tap the item to edit it.",
+      "An item ticked without an expense still offers Record.",
+      "If the exchange rate is missing, Confirm opens Add expense, already filled in.",
+      "The new date sheet opens with today already chosen; either date can be changed without losing the other.",
+      "The button is never behind the keyboard, and Back closes only the picker.",
+      "The day picked for a plan is the day saved, in every time zone. Before, it could be a day off."
+    ],
+    "risks": [
+      "Thai and Burmese texts have not been read by a native speaker.",
+      "Keyboard behaviour was only tested in simulation, not on a phone.",
+      "Plan dates saved a day off by earlier builds are not corrected."
+    ],
+    "checked": "The full automated gate passed, including screenshots and the iOS compile. Not yet tried on a device."
+  },
+  "security": {
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No new library. The shared module now also uses kotlinx-datetime, which the app already ships."
+    },
+    "pin-lock": {
+      "status": "ok",
+      "note": "The popup is part of the plan page, inside the PIN lock. The date sheet is drawn inside the plan page and the Journal, also behind the lock."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Export and sync carry the item category as a last column; older files still load."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "One new optional column in the same encrypted local database."
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Nothing about items or amounts is logged."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "E14",
+        "title": "Confirm before ticking",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "E15",
+        "title": "Save as an expense",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "E16",
+        "title": "Tick only",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "E17",
+        "title": "The tick is final",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "E18",
+        "title": "Record stays available",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "E19",
+        "title": "An item has a category",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "R2",
+        "title": "One tap changes one date",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R6",
+        "title": "Quick choices",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R7",
+        "title": "One month at a time",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R8",
+        "title": "Button always visible",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R9",
+        "title": "Clear",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R10",
+        "title": "Closing keeps everything",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R12",
+        "title": "Read out loud",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R13",
+        "title": "The day picked is the day saved",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "E14 / C26",
+        "requirement": "E14",
+        "scenario": "Cancel, back or tap outside",
+        "verifies": "Leaving the popup ticks and saves nothing; back closes the popup before the page.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.theCheckboxAsksFirstAndCancelBackAndOutsideWriteNothing",
+          "ItemConfirmHolderTest.cancelWritesNothing"
+        ]
+      },
+      {
+        "id": "E15 / C24",
+        "requirement": "E15",
+        "scenario": "Confirm with the switch on",
+        "verifies": "One expense, linked to the item; the popup never closes over an unticked row, checked frame by frame.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.confirmKeepsThePopupUntilTheRowIsTicked",
+          "ConfirmItemBoughtTest.switchOnSavesTheItemsCostAsAnExpenseAndTicksIt",
+          "ConfirmBoughtTest.confirmingWithAnExpenseSavesItLinksItAndTicksTheItem"
+        ]
+      },
+      {
+        "id": "E15 / C27",
+        "requirement": "E15",
+        "scenario": "Item without a cost",
+        "verifies": "Confirm waits for an amount above 0 and within the limit.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.anItemWithoutACostWaitsForAnAmount",
+          "ConfirmItemBoughtTest.anItemWithoutACostUsesTheTypedAmountWithinTheLimit"
+        ]
+      },
+      {
+        "id": "E15 / C28",
+        "requirement": "E15",
+        "scenario": "A set cost cannot be changed in the popup",
+        "verifies": "No amount field; a cost edited in the item form is the one saved.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aSetCostHasNoAmountField",
+          "ConfirmItemBoughtTest.aCostChangedBeforeConfirmIsTheOneSaved"
+        ]
+      },
+      {
+        "id": "E15 / C29",
+        "requirement": "E15",
+        "scenario": "Confirm twice",
+        "verifies": "A second confirm writes nothing.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmHolderTest.confirmStaysSavingUntilThePageShowsTheTickThenCloses",
+          "ConfirmBoughtTest.aSecondConfirmWritesNothing"
+        ]
+      },
+      {
+        "id": "E15 / C30",
+        "requirement": "E15",
+        "scenario": "Saving fails",
+        "verifies": "Neither the expense nor the tick is kept; the popup stays with a message.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aFailedSaveSaysSoAndKeepsThePopup",
+          "ConfirmBoughtTest.aTickThatCannotBeSavedLeavesNoExpense",
+          "ConfirmBoughtTest.anExpenseThatCannotBeSavedLeavesTheItemUnticked"
+        ]
+      },
+      {
+        "id": "E15 / C33",
+        "requirement": "E15",
+        "scenario": "Exchange rate missing",
+        "verifies": "The expense entry is asked for with title, amount and category; the item is not ticked yet.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aMissingRateOpensTheFilledInEntry",
+          "ConfirmItemBoughtTest.anotherCurrencyWithoutARateNeedsOneOnlyWhenAnExpenseIsSaved"
+        ]
+      },
+      {
+        "id": "E16 / C25",
+        "requirement": "E16",
+        "scenario": "Confirm with the switch off",
+        "verifies": "The item is ticked; no expense is created.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aTickWithoutAnExpenseOffersRecordAndItsCheckboxIsFinal",
+          "ConfirmItemBoughtTest.switchOffTicksTheItemAndSavesNoExpense"
+        ]
+      },
+      {
+        "id": "E17 / C25, C31",
+        "requirement": "E17",
+        "scenario": "The tick is final",
+        "verifies": "Tapping a ticked checkbox does nothing and does not open the form.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aTickWithoutAnExpenseOffersRecordAndItsCheckboxIsFinal",
+          "EventItemsRowTest.aBoughtItemCannotBeUnticked"
+        ]
+      },
+      {
+        "id": "E18 / C32",
+        "requirement": "E18",
+        "scenario": "Closed plan",
+        "verifies": "No popup and no Record.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aClosedEventOpensNoPopup",
+          "ItemConfirmHolderTest.boughtItemsAndClosedPlansOpenNoPopup"
+        ]
+      },
+      {
+        "id": "E18 / C35",
+        "requirement": "E18",
+        "scenario": "Record on an item",
+        "verifies": "The plan page passes the item, its cost and its category on.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.aTickWithoutAnExpenseOffersRecordAndItsCheckboxIsFinal"
+        ]
+      },
+      {
+        "id": "E19 / C34",
+        "requirement": "E19",
+        "scenario": "Choose a category in the item form",
+        "verifies": "It starts on the default, keeps the choice, and the popup shows it.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.theRowOpensTheFormAndTheChosenCategoryIsSaved",
+          "EventSetupItemsTest.anItemTakesTheCategoryChosenInItsForm"
+        ]
+      },
+      {
+        "id": "E19 / C36",
+        "requirement": "E19",
+        "scenario": "Deleted category",
+        "verifies": "The default category is shown and saved.",
+        "status": "pass",
+        "tests": [
+          "ItemConfirmFlowTest.anItemWithoutACostWaitsForAnAmount",
+          "ConfirmItemBoughtTest.aMissingDeletedOrIncomeCategoryFallsBackToTheDefault",
+          "ConfirmBoughtTest.deletingTheCategoryClearsItFromTheItem"
+        ]
+      },
+      {
+        "id": "E19 / C37",
+        "requirement": "E19",
+        "scenario": "Export, import and older files",
+        "verifies": "The category survives; older files load without one.",
+        "status": "pass",
+        "tests": [
+          "ConfirmBoughtTest.theCategorySurvivesTheItemFileAndOlderFilesHaveNone"
+        ]
+      },
+      {
+        "id": "R2 / C1, C12",
+        "requirement": "R2",
+        "scenario": "Open, pick, use",
+        "verifies": "Today is ready to use; start, then end, then Use returns exactly those days.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r2_c12_opensOnTodayReadyToUse",
+          "DateRangePickerSheetTest.c1_startThenEndThenUse"
+        ]
+      },
+      {
+        "id": "R2 / C2–C5",
+        "requirement": "R2",
+        "scenario": "Change one end",
+        "verifies": "The other date stays; an end before the start becomes the start; one day is allowed.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.c2_tappingEndClearsNothingAndMovesOnlyTheEnd",
+          "DateRangeSelectionTest.r3_c3_startAfterTheEndAsksForTheEndAgain",
+          "DateRangeSelectionTest.r3_c4_endBeforeTheStartBecomesTheStart",
+          "DateRangeSelectionTest.r4_c5_tappingTheSameDayTwiceIsOneDay"
+        ]
+      },
+      {
+        "id": "R2 / C7",
+        "requirement": "R2",
+        "scenario": "Across the year",
+        "verifies": "Four days counted and the other year written.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.c7_theOtherYearIsWritten",
+          "DateRangeSelectionTest.r5_c7_daysCountBothEndsAcrossTheYear"
+        ]
+      },
+      {
+        "id": "R6 / C6",
+        "requirement": "R6",
+        "scenario": "Quick choice",
+        "verifies": "Both dates set, sheet stays open; weekends right on every weekday.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r6_aQuickChoiceSetsBothDatesAndStaysOpen",
+          "DateRangePickerSheetTest.c6_theJournalReopensOnLastMonth",
+          "DateRangePresetTest.r6_weekendsFromEveryWeekday",
+          "DateRangePresetTest.r6_monthsAndYearsAreWhole"
+        ]
+      },
+      {
+        "id": "R7 / month",
+        "requirement": "R7",
+        "scenario": "Swipe and month layout",
+        "verifies": "Swiping keeps the dates; every month from 1999 to 2030 is laid out right for three week starts.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r7_swipingChangesTheMonthAndKeepsTheDates",
+          "MonthLayoutTest.everyMonthHoldsAllItsDaysInOrderOnTheRightWeekday"
+        ]
+      },
+      {
+        "id": "R8 / C8",
+        "requirement": "R8",
+        "scenario": "Keyboard open",
+        "verifies": "Opening drops the field; the button of all three date pickers sits above the keyboard.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r8_c8_openingDropsTheFieldAndTheButtonStaysAboveTheKeyboard",
+          "PickerScreenKeyboardAndBackTest.dueDatePicker",
+          "PickerScreenKeyboardAndBackTest.dateAndTimePicker"
+        ]
+      },
+      {
+        "id": "R9 / C10",
+        "requirement": "R9",
+        "scenario": "Clear in the Journal",
+        "verifies": "Dates removed; no empty state in any frame before the records arrive.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r9_clearRemovesTheDatesAndCloses",
+          "JournalDateRangeTransitionTest.c10_clearingFromAnEmptyRangeNeverFlashesNoExpensesYet",
+          "JournalDateRangeTransitionTest.applyingARangeKeepsTheOldRowsUntilTheNewOnesArrive"
+        ]
+      },
+      {
+        "id": "R10 / C9",
+        "requirement": "R10",
+        "scenario": "Back over a half-filled plan",
+        "verifies": "Only the picker closes; no discard question; typed text and dates stay.",
+        "status": "pass",
+        "tests": [
+          "PlanDateRangeTest.c9_backOverAChangedFormClosesThePickerWithoutAskingToDiscard",
+          "DateRangePickerSheetTest.c9_systemBackClosesOnlyThePickerAndKeepsTheDates"
+        ]
+      },
+      {
+        "id": "R12 / days",
+        "requirement": "R12",
+        "scenario": "Screen reader",
+        "verifies": "Full date with its part in the range and today.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r12_daysAreReadOutWithTheirPartInTheRange",
+          "DateRangePickerSheetTest.r12_todayIsNamed"
+        ]
+      },
+      {
+        "id": "R13 / C11",
+        "requirement": "R13",
+        "scenario": "Four time zones",
+        "verifies": "New York, UTC, Bangkok and Kiritimati save and reopen the same days.",
+        "status": "pass",
+        "tests": [
+          "PlanDateRangeTest.c11_theSavedDaysAreTheDaysPicked",
+          "PlanDateRangeTest.r13_openingAndUsingWithoutAChangeMovesNothing"
+        ]
+      }
+    ]
+  },
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "concerns": [
+        "The filled-in category is tested up to the plan screen’s callback, not in the app shell that opens Add expense."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/events/EventBudgetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventItemsRowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/EventSetupItemsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/ItemConfirmFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/ItemConfirmScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/PlanRepositories.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Plan.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ConfirmBoughtTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanSyncTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/TestDatabase.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanCsv.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RecordWriter.kt": {
+      "critical": true,
+      "review": "The expense write moved here unchanged from the record repository. Compare it line by line with the removed code."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositories.kt": {
+      "critical": true,
+      "review": "Check that the expense and the tick are written in one transaction, and that a bought item writes nothing."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {
+      "critical": true,
+      "review": "New column on plan_item without a migration, as for earlier plan work before release.",
+      "impact": [
+        "Installed test builds need their app data cleared once; export first."
+      ]
+    },
+    "design-system-spec/screens/23-plan-event.md": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    "docs/product_requirements/plan/REQ-PLN-1.md": {},
+    "docs/product_requirements/plan/index.md": {},
+    "docs/technical_designs/plan/TD-PLN-4.md": {},
+    "docs/technical_designs/plan/index.md": {},
+    "docs/user_stories/plan/US-PLN-1.md": {},
+    "feature/plan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/plan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/plan/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/plan/detekt-baseline-MetadataMain.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ItemConfirmBinding.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanPageBuilder.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanDetailScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPageUi.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {
+      "resolved": [
+        "A tap on a ticked checkbox reached the row and opened the form. The checkbox now takes its own tap; a test covers it.",
+        "On a short window the pinned Save left one line for the fields. The whole form now scrolls there."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/ItemCategories.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/ItemConfirmDialog.kt": {
+      "resolved": [
+        "While saving, the switch turned grey and looked off. It now stays blue, dimmed."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/preview/EventBudgetPreviewData.kt": {},
+    "feature/plan/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "feature/plan/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "feature/plan/src/androidMain/res/values/strings.xml": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/ConfirmItemBought.kt": {
+      "critical": true,
+      "review": "Check the amount limit, the rounding of the home amount and the category fallback.",
+      "concerns": [
+        "If a converted amount goes over the limit, the popup says \"Couldn’t save … Try again\", but trying again cannot help. Very rare."
+      ]
+    },
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/ItemConfirmHolder.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanItems.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ConfirmItemBoughtTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/ItemConfirmHolderTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDetailTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanHubTest.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanItemsTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AlertDialog.kt": {
+      "critical": true,
+      "review": "Used by 17 other files. New parameters are optional; check the scroll and keyboard padding.",
+      "impact": [
+        "Every popup now scrolls when it is taller than the screen, and moves above the keyboard. No existing popup screenshot changed."
+      ]
+    },
+    "docs/product_requirements/app-shell/REQ-UI-4.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-4.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerSheet.kt": {
+      "critical": true,
+      "review": "Check that nothing reaches the form before Use, and the scrolling rule for low windows.",
+      "resolved": [
+        "In landscape the calendar was not visible; the fields now scroll with it.",
+        "On small phones only three weeks fitted; the sheet may now use 94% of the height."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
+      "critical": true,
+      "review": "Used by every sheet. New parameters are optional; no other sheet screenshot changed."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PickerScreenShell.kt": {
+      "impact": [
+        "The due-date and date-time pickers now close the keyboard on opening and close with system Back."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanFormDates.kt": {
+      "critical": true,
+      "review": "The conversion that fixes plan dates saved a day off. Check the time zone on both sides."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {
+      "resolved": [
+        "Leaving an empty date range showed \"No expenses yet\" for a frame. A test that fails without the fix covers it."
+      ]
+    },
+    "shared/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "shared/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/testing/FakeKeyboard.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/PickerScreenKeyboardAndBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/PickerScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanDateRangeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDateRangeSameDayTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDateRangeTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "design-system-spec/README.md": {},
+    "design-system-spec/components/bottom-sheet.md": {},
+    "design-system-spec/components/date-time-picker.md": {},
+    "design-system-spec/dev-signoff/date-time-picker-signoff.md": {},
+    "design-system-spec/screens/26-date-range-picker.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/history/REQ-HIS-1.md": {},
+    "docs/product_requirements/plan/REQ-PLN-4.md": {},
+    "docs/technical_designs/plan/TD-PLN-2.md": {},
+    "docs/user_stories/history/US-HIS-8.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDateRangeSheet.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/res/values-my/strings.xml": {},
+    "feature/history/src/androidMain/res/values-th/strings.xml": {},
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "shared/build.gradle.kts": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerScreen.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangeText.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Focus.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MonthGrid.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/DateRangePreset.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/DateRangeSelection.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/MonthLayout.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/DateRangePresetTest.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/DateRangeSelectionTest.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/MonthLayoutTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_set.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
+      "screen": "Item form",
+      "description": "The item form now has a Category choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet_new.png": {
+      "screen": "Item form",
+      "description": "The item form now has a Category choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_amount.png": {
+      "screen": "Confirm a bought item",
+      "description": "Item without a cost: type the amount; Confirm waits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_amount_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Item without a cost: type the amount; Confirm waits. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_amount_entered.png": {
+      "screen": "Confirm a bought item",
+      "description": "Amount typed; Confirm available."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_amount_entered_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Amount typed; Confirm available. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_burmese_compact.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup in Burmese; the longer buttons stack."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_compact.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_failed.png": {
+      "screen": "Confirm a bought item",
+      "description": "Could not save: message above the buttons."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_failed_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Could not save: message above the buttons. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_font130.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup at 130% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_font200.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup at 200% text; the category wraps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_landscape.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup in landscape: content scrolls, buttons stay."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_long.png": {
+      "screen": "Confirm a bought item",
+      "description": "Longest name, amount and category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_off.png": {
+      "screen": "Confirm a bought item",
+      "description": "Switch off: only ticks the item."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_off_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Switch off: only ticks the item. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_on.png": {
+      "screen": "Confirm a bought item",
+      "description": "New popup: amount and category shown, switch on."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_on_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "New popup: amount and category shown, switch on. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_rate.png": {
+      "screen": "Confirm a bought item",
+      "description": "Event in another currency without a rate: the next step is named."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_rate_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Event in another currency without a rate: the next step is named. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_saving.png": {
+      "screen": "Confirm a bought item",
+      "description": "Saving: spinner in Confirm, everything else locked."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_saving_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Saving: spinner in Confirm, everything else locked. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.confirm_thai_compact.png": {
+      "screen": "Confirm a bought item",
+      "description": "Popup in Thai on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_compact.png": {
+      "screen": "Confirm a bought item",
+      "description": "Item form on a small phone; Save stays in view."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_edit.png": {
+      "screen": "Confirm a bought item",
+      "description": "Edit item form with Category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_edit_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "Edit item form with Category. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_font200.png": {
+      "screen": "Confirm a bought item",
+      "description": "Item form at 200% text; Save stays in view."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_landscape.png": {
+      "screen": "Confirm a bought item",
+      "description": "Item form in landscape: the whole form scrolls."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_new.png": {
+      "screen": "Confirm a bought item",
+      "description": "New item form with Category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.item_sheet_new_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "New item form with Category. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.items_confirmed.png": {
+      "screen": "Confirm a bought item",
+      "description": "After confirming: Cake paid, Flowers bought with Record."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.items_confirmed_dark.png": {
+      "screen": "Confirm a bought item",
+      "description": "After confirming: Cake paid, Flowers bought with Record. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_both_dark.png": {
+      "screen": "Date range picker",
+      "description": "Both dates, with the days between. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_both_light.png": {
+      "screen": "Date range picker",
+      "description": "Both dates, with the days between."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_journal_dark.png": {
+      "screen": "Date range picker",
+      "description": "Journal filter with saved dates. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_journal_light.png": {
+      "screen": "Date range picker",
+      "description": "Journal filter with saved dates."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_keyboard_dark.png": {
+      "screen": "Date range picker",
+      "description": "Keyboard open: the button stays above it. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_keyboard_light.png": {
+      "screen": "Date range picker",
+      "description": "Keyboard open: the button stays above it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_months_dark.png": {
+      "screen": "Date range picker",
+      "description": "A range across two months. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_months_light.png": {
+      "screen": "Date range picker",
+      "description": "A range across two months."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_opened_dark.png": {
+      "screen": "Date range picker",
+      "description": "Opens with today chosen. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_opened_light.png": {
+      "screen": "Date range picker",
+      "description": "Opens with today chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_start_dark.png": {
+      "screen": "Date range picker",
+      "description": "Start chosen; End is asked next. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_start_light.png": {
+      "screen": "Date range picker",
+      "description": "Start chosen; End is asked next."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_burmese.png": {
+      "screen": "Date range picker",
+      "description": "Burmese."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_compact.png": {
+      "screen": "Date range picker",
+      "description": "Small phone, dates in two years."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_expanded.png": {
+      "screen": "Date range picker",
+      "description": "Tablet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_font130.png": {
+      "screen": "Date range picker",
+      "description": "130% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_font200.png": {
+      "screen": "Date range picker",
+      "description": "200% text: dates wrap."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_landscape.png": {
+      "screen": "Date range picker",
+      "description": "Landscape."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_landscape_scrolled.png": {
+      "screen": "Date range picker",
+      "description": "Landscape, scrolled to the days."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_rtl.png": {
+      "screen": "Date range picker",
+      "description": "Right to left."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_thai.png": {
+      "screen": "Date range picker",
+      "description": "Thai."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_today_not_chosen.png": {
+      "screen": "Date range picker",
+      "description": "Today ringed when another day is chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_date_range_sheet.png": {
+      "screen": "Journal",
+      "description": "Filter by date now opens the shared picker."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_empty.png": {
+      "screen": "Old plan date picker",
+      "description": "Removed; replaced by the shared sheet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_set.png": {
+      "screen": "Old plan date picker",
+      "description": "Removed; replaced by the shared sheet."
+    }
+  }
+}

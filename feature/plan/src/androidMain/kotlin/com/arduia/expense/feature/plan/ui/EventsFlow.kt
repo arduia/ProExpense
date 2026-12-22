@@ -27,6 +27,11 @@ import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
 import com.arduia.expense.feature.plan.ui.detail.RateSheetContent
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.ItemCategories
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmActions
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmDialog
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateRequest
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
@@ -35,10 +40,10 @@ import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
-import com.arduia.expense.ui.design.DateRangePickerScreen
+import com.arduia.expense.ui.design.DateRangeKind
+import com.arduia.expense.ui.design.DateRangePickerSheet
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.HomeNavTab
-import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -82,7 +87,11 @@ fun EventsFlow(
     onNewFriend: (name: String, onSaved: (FriendOption) -> Unit) -> Unit = { _, _ -> },
     fundMarkToast: Pair<String, String>? = null,
     onFundToastDismiss: () -> Unit = {},
-    onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
+    onRecordItem: (planId: String, item: EventItemUi) -> Unit = { _, _ -> },
+    itemCategories: ItemCategories = ItemCategories(),
+    onConfirmItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
+    itemConfirm: ItemConfirmUi? = null,
+    itemConfirmActions: ItemConfirmActions = ItemConfirmActions(),
     onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
     onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
@@ -131,7 +140,7 @@ fun EventsFlow(
     var form by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
     var formInitial by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
-    var showDatePicker by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
     var showCloseConfirm by remember { mutableStateOf(false) }
     var archiveTargetId by remember { mutableStateOf<String?>(null) }
@@ -275,10 +284,12 @@ fun EventsFlow(
                                         mustHave = row.mustHave,
                                         bought = row.bought,
                                         hasRecordedExpense = row.hasRecordedExpense,
+                                        categoryId = row.categoryId,
                                     )
                                 showItemSheet = true
                             },
-                            onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
+                            onRecordItem = { row -> onRecordItem(targetId, row) },
+                            onConfirmItem = { row -> onConfirmItem(targetId, row.id) },
                             onReorderItems = { ids -> onReorderItems(targetId, ids) },
                             onAddFund = {
                                 groupSheets.fundKey = "me"
@@ -355,8 +366,16 @@ fun EventsFlow(
                     onTitleChange = { itemForm = form0.copy(title = it) },
                     onCostChange = { itemForm = form0.copy(costRaw = it) },
                     onPriorityChange = { itemForm = form0.copy(mustHave = it) },
+                    categories = itemCategories,
+                    onCategoryChange = { itemForm = form0.copy(categoryId = it) },
+                    currencyCode = page?.currencyCode ?: "USD",
                     onSave = {
-                        onSaveItem(planId, form0.itemId, form0.copy(title = form0.title.trim()))
+                        val saved =
+                            form0.copy(
+                                title = form0.title.trim(),
+                                categoryId = itemCategories.resolve(form0.categoryId),
+                            )
+                        onSaveItem(planId, form0.itemId, saved)
                         showItemSheet = false
                     },
                     onDelete = {
@@ -514,6 +533,7 @@ fun EventsFlow(
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
                 onItemsChange = { items -> form = form.copy(items = items) },
+                itemCategories = itemCategories,
                 onPickDates = { showDatePicker = true },
                 onPickCurrency = { picker = PICKER_CURRENCY },
                 onFriendsChange = { chosen ->
@@ -696,22 +716,22 @@ fun EventsFlow(
             )
         }
 
-        DateRangePickerScreen(
+        ItemConfirmDialog(state = itemConfirm, actions = itemConfirmActions)
+
+        DateRangePickerSheet(
             visible = showDatePicker,
-            title = stringResource(R.string.event_date_range_picker_title),
-            initialStartEpochMillis = form.startEpochMillis,
-            initialEndEpochMillis = form.endEpochMillis,
-            onApply = { start, end ->
-                form =
-                    form.copy(
-                        startEpochMillis = start,
-                        startLabel = PlatformDateFormatter.shortDateLabel(start),
-                        endEpochMillis = end,
-                        endLabel = PlatformDateFormatter.shortDateLabel(end),
-                        hasDates = true,
-                    )
-                showDatePicker = false
-            },
+            title =
+                stringResource(
+                    when {
+                        form.isTrip -> R.string.trip_date_range_picker_title
+                        form.isGroup -> R.string.group_date_range_picker_title
+                        else -> R.string.event_date_range_picker_title
+                    },
+                ),
+            initial = form.dateSpan(),
+            kind = DateRangeKind.Plan,
+            onUse = { form = form.withDates(it) },
+            onClear = { form = form.copy(hasDates = false) },
             onDismiss = { showDatePicker = false },
         )
     }

@@ -12,9 +12,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.feature.plan.ui.EventCreateFormSaver
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.events.previewItemCategories
 import com.arduia.expense.feature.plan.ui.events.setupItemTag
 import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
@@ -54,6 +56,7 @@ class EventSetupItemsTest {
                     onPickDates = {},
                     onSave = {},
                     onItemsChange = { form = form.copy(items = it) },
+                    itemCategories = previewItemCategories,
                 )
             }
         }
@@ -92,7 +95,7 @@ class EventSetupItemsTest {
         rule.onNodeWithText("What do you need?").performTextInput("Venue")
         rule.onNodeWithText("Save item").performClick()
         rule.waitForIdle()
-        assertEquals(listOf(DraftPlanItem("Venue", "", true)), latest.items)
+        assertEquals(listOf(DraftPlanItem("Venue", "", true, "food")), latest.items)
         rule.onNodeWithTag(setupItemTag(0)).assertIsDisplayed()
     }
 
@@ -106,9 +109,21 @@ class EventSetupItemsTest {
         assertEquals(emptyList<DraftPlanItem>(), latest.items)
     }
 
+    // E19, C34 — the category is chosen while the event is set up.
+    @Test
+    fun anItemTakesTheCategoryChosenInItsForm() {
+        show(EventCreateFormState(name = "Wedding", budgetRaw = "2000"))
+        rule.onAllNodesWithText("Add an item")[1].performClick()
+        rule.onNodeWithText("What do you need?").performTextInput("Flowers")
+        rule.onNodeWithText("Shopping").performScrollTo().performClick()
+        rule.onNodeWithText("Save item").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(DraftPlanItem("Flowers", "", false, "shopping")), latest.items)
+    }
+
     @Test
     fun theFormKeepsItsItemsThroughSaveAndRestore() {
-        val items = listOf(DraftPlanItem("Venue", "800"), DraftPlanItem("Flowers", "", false))
+        val items = listOf(DraftPlanItem("Venue", "800"), DraftPlanItem("Flowers", "", false, "shopping"))
         val form = EventCreateFormState(items = items)
         val saved =
             with(EventCreateFormSaver) {

@@ -82,6 +82,7 @@ class PlanItemUseCases(
         expectedCents: Long?,
         priority: ItemPriority,
         bought: Boolean = false,
+        categoryId: String? = null,
     ): ItemSaveResult {
         if (!editable(planId)) return ItemSaveResult.NotEditable
         validateItemInput(title, expectedCents, current.size, isNew = true)?.let { return ItemSaveResult.Invalid(it) }
@@ -95,6 +96,7 @@ class PlanItemUseCases(
                 bought = bought,
                 position =
                     (current.maxOfOrNull { it.position } ?: -1) + 1,
+                categoryId = categoryId,
             )
         return persist(item)
     }
@@ -105,11 +107,18 @@ class PlanItemUseCases(
         expectedCents: Long?,
         priority: ItemPriority,
         bought: Boolean = item.bought,
+        categoryId: String? = item.categoryId,
     ): ItemSaveResult {
         if (!editable(item.planId)) return ItemSaveResult.NotEditable
         validateItemInput(title, expectedCents, 0, isNew = false)?.let { return ItemSaveResult.Invalid(it) }
         val updated =
-            item.copy(title = title.trim(), expectedCents = expectedCents, priority = priority, bought = bought)
+            item.copy(
+                title = title.trim(),
+                expectedCents = expectedCents,
+                priority = priority,
+                bought = bought,
+                categoryId = categoryId,
+            )
         return persist(updated)
     }
 

@@ -27,7 +27,7 @@ private class PlanPhone {
             dispatcher = Dispatchers.Unconfined,
         )
     val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)
-    val items = SqlDelightPlanItemRepository(db.planQueries, Dispatchers.Unconfined)
+    val items = SqlDelightPlanItemRepository(db.planQueries, db.financeRecordQueries, Dispatchers.Unconfined)
     val group = SqlDelightPlanGroupRepository(db.planQueries, Dispatchers.Unconfined)
     val sync =
         SqlDelightSyncDataRepository(
@@ -61,7 +61,7 @@ class SqlDelightPlanSyncTest {
 
     private suspend fun PlanPhone.seedGroup() {
         plans.upsert(Plan(pid, "Penang", PlanType.GROUP, usd, 100_000L))
-        items.upsert(PlanItem("i1", pid, "Venue", ItemPriority.MUST_HAVE, 80_000L, position = 0))
+        items.upsert(PlanItem("i1", pid, "Venue", ItemPriority.MUST_HAVE, 80_000L, position = 0, categoryId = "shopping"))
         group.setPeople(pid, listOf(PlanPerson(pid, "me", true), PlanPerson(pid, "min", false)))
         group.addFundEntry(FundEntry("f1", pid, "me", 5_000L, null, 10L))
     }
@@ -79,11 +79,11 @@ class SqlDelightPlanSyncTest {
 
             assertEquals("Penang", (b.plans.getById(pid) as Result.Success).data?.name)
             assertEquals(
-                1,
+                listOf("shopping"),
                 b.items
                     .observe(pid)
                     .first()
-                    .size,
+                    .map { it.categoryId },
             )
             assertEquals(
                 2,

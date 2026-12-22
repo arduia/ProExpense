@@ -78,36 +78,6 @@ class PickerScreenshotTest {
         }
     }
 
-    @Test
-    fun date_range_picker_empty() {
-        capture {
-            DateRangePickerScreen(
-                visible = true,
-                title = "Event dates",
-                initialStartEpochMillis = null,
-                initialEndEpochMillis = null,
-                onApply = { _, _ -> },
-                onDismiss = {},
-                initialDisplayedMonthEpochMillis = DISPLAYED_MONTH_MILLIS,
-            )
-        }
-    }
-
-    @Test
-    fun date_range_picker_set() {
-        capture {
-            // Fixed instants keep the baseline deterministic across runs.
-            DateRangePickerScreen(
-                visible = true,
-                title = "Event dates",
-                initialStartEpochMillis = 1_716_600_000_000L,
-                initialEndEpochMillis = 1_717_200_000_000L,
-                onApply = { _, _ -> },
-                onDismiss = {},
-            )
-        }
-    }
-
     private companion object {
         // May 2024: a month the real "today" never falls in again.
         const val DISPLAYED_MONTH_MILLIS = 1_716_600_000_000L
