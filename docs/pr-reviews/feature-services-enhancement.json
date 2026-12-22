@@ -564,7 +564,50 @@
       "concerns": [
         "Not reviewed by a native speaker."
       ]
-    }
+    },
+    "app/src/test/java/com/arduia/expense/testing/FakeKeyboard.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/DateRangePickerSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/PickerScreenKeyboardAndBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/PickerScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanDateRangeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDateRangeSameDayTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDateRangeTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "design-system-spec/README.md": {},
+    "design-system-spec/components/bottom-sheet.md": {},
+    "design-system-spec/components/date-time-picker.md": {},
+    "design-system-spec/dev-signoff/date-time-picker-signoff.md": {},
+    "design-system-spec/screens/26-date-range-picker.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/history/REQ-HIS-1.md": {},
+    "docs/product_requirements/plan/REQ-PLN-4.md": {},
+    "docs/technical_designs/plan/TD-PLN-2.md": {},
+    "docs/user_stories/history/US-HIS-8.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDateRangeSheet.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/res/values-my/strings.xml": {},
+    "feature/history/src/androidMain/res/values-th/strings.xml": {},
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "shared/build.gradle.kts": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerScreen.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangeText.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Focus.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MonthGrid.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/DateRangePreset.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/DateRangeSelection.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/MonthLayout.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/DateRangePresetTest.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/DateRangeSelectionTest.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/MonthLayoutTest.kt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_empty.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_set.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
@@ -694,6 +737,106 @@
     "app/src/test/screenshots/com.arduia.expense.ui.events.ItemConfirmScreenshotTest.items_confirmed_dark.png": {
       "screen": "Confirm a bought item",
       "description": "After confirming: Cake paid, Flowers bought with Record. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_both_dark.png": {
+      "screen": "Date range picker",
+      "description": "Both dates, with the days between. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_both_light.png": {
+      "screen": "Date range picker",
+      "description": "Both dates, with the days between."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_journal_dark.png": {
+      "screen": "Date range picker",
+      "description": "Journal filter with saved dates. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_journal_light.png": {
+      "screen": "Date range picker",
+      "description": "Journal filter with saved dates."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_keyboard_dark.png": {
+      "screen": "Date range picker",
+      "description": "Keyboard open: the button stays above it. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_keyboard_light.png": {
+      "screen": "Date range picker",
+      "description": "Keyboard open: the button stays above it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_months_dark.png": {
+      "screen": "Date range picker",
+      "description": "A range across two months. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_months_light.png": {
+      "screen": "Date range picker",
+      "description": "A range across two months."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_opened_dark.png": {
+      "screen": "Date range picker",
+      "description": "Opens with today chosen. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_opened_light.png": {
+      "screen": "Date range picker",
+      "description": "Opens with today chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_start_dark.png": {
+      "screen": "Date range picker",
+      "description": "Start chosen; End is asked next. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_start_light.png": {
+      "screen": "Date range picker",
+      "description": "Start chosen; End is asked next."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_burmese.png": {
+      "screen": "Date range picker",
+      "description": "Burmese."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_compact.png": {
+      "screen": "Date range picker",
+      "description": "Small phone, dates in two years."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_expanded.png": {
+      "screen": "Date range picker",
+      "description": "Tablet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_font130.png": {
+      "screen": "Date range picker",
+      "description": "130% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_font200.png": {
+      "screen": "Date range picker",
+      "description": "200% text: dates wrap."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_landscape.png": {
+      "screen": "Date range picker",
+      "description": "Landscape."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_landscape_scrolled.png": {
+      "screen": "Date range picker",
+      "description": "Landscape, scrolled to the days."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_rtl.png": {
+      "screen": "Date range picker",
+      "description": "Right to left."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_stress_thai.png": {
+      "screen": "Date range picker",
+      "description": "Thai."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.DateRangePickerSheetScreenshotTest.range_today_not_chosen.png": {
+      "screen": "Date range picker",
+      "description": "Today ringed when another day is chosen."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_date_range_sheet.png": {
+      "screen": "Journal",
+      "description": "Filter by date now opens the shared picker."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_empty.png": {
+      "screen": "Old plan date picker",
+      "description": "Removed; replaced by the shared sheet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.PickerScreenshotTest.date_range_picker_set.png": {
+      "screen": "Old plan date picker",
+      "description": "Removed; replaced by the shared sheet."
     }
   }
 }
