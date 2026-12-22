@@ -1,9 +1,16 @@
 package com.arduia.expense.domain
 
 /**
- * Split/Debt filter selection for Journal — separate from [CategoryId] because Split and Debt
- * records aren't real user categories (they're bookkeeped under a sentinel category id, see
- * [RecordKind]). Selecting one of these instead of a category is mutually exclusive with
- * category-id filtering.
+ * The Journal filter's "Kind". [SPENT] and [INCOME] follow [RecordType] and combine with categories.
+ * [SPLIT] and [DEBT] replace category filtering: those records are bookkeeped under a sentinel
+ * category id (see [RecordKind]), so a category means nothing for them.
  */
-enum class RecordKindFilter { SPLIT, DEBT }
+enum class RecordKindFilter {
+    SPENT,
+    INCOME,
+    SPLIT,
+    DEBT,
+    ;
+
+    val ignoresCategories: Boolean get() = this == SPLIT || this == DEBT
+}

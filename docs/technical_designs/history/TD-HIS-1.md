@@ -1,7 +1,7 @@
 # TD-HIS-1 — Journal by week: complete search, true totals, swipe actions with Undo
 
 > **Service:** `feature:history` · **Requirements:** REQ-HIS-2 · **Screens:** 05 Journal, 06 Journal Detail (delete copy unchanged), Home rows (delete)
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Scope
 

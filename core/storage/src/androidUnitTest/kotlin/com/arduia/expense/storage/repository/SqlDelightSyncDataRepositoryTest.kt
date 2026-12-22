@@ -80,6 +80,30 @@ private fun loan(
 
 // REQ-SYNC-1 R1–R5, R7; cases C1–C5, C11, C14.
 class SqlDelightSyncDataRepositoryTest {
+    // REQ-HIS-2 R10: Undo holds on every phone even when a sync ran between the delete and the Undo.
+    @Test
+    fun `an undone delete survives a sync that already carried the deletion`() =
+        runTest {
+            val a = Phone()
+            val b = Phone()
+            val drive = Drive()
+            a.records.upsert(expense("e1"))
+            a.syncWith(drive)
+            b.syncWith(drive)
+
+            a.records.delete(RecordId("e1"))
+            a.syncWith(drive)
+            b.syncWith(drive)
+            a.records.restore(expense("e1"))
+            repeat(2) {
+                a.syncWith(drive)
+                b.syncWith(drive)
+            }
+
+            assertEquals("lunch", (a.records.getById(RecordId("e1")) as Result.Success).data?.note)
+            assertEquals("lunch", (b.records.getById(RecordId("e1")) as Result.Success).data?.note)
+        }
+
     @Test
     fun `a second phone receives expenses and people data the first pushed`() =
         runTest {

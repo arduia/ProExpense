@@ -68,6 +68,50 @@ state.
 
 * It narrows to show only entries in that category.
 
+### Scenario 3 — Combining filters (REQ-HIS-2 R11)
+
+**Given**
+
+* I open the filter sheet.
+
+**When**
+
+* I choose one kind (Spent, Income, Splits, Loans), any number of categories and, when I use more than one, a currency.
+
+**Then**
+
+* The button counts the matches as I choose; only entries matching all of them are listed after I tap it, and closing the sheet otherwise changes nothing.
+* Splits and Loans have no categories, so that part is hidden for them.
+
+### Scenario 4 — Everything follows the filter (REQ-HIS-2 R8)
+
+**Given**
+
+* A filter is on.
+
+**When**
+
+* I view the week.
+
+**Then**
+
+* Dots, totals and list count matching entries only, and the filter button shows how many filters are on.
+* The filter stays when I change week and clears when I leave the Journal tab.
+
+### Scenario 5 — Nothing matches (REQ-HIS-2 R12)
+
+**Given**
+
+* No entry in the week matches the filter.
+
+**When**
+
+* It has loaded.
+
+**Then**
+
+* It offers Clear filter, and Go to the date of the nearest earlier match when there is one.
+
 ---
 
 ## Functional Requirements
@@ -75,6 +119,7 @@ state.
 * [ ] Filter chip set mirrors the live category catalogue (defaults + custom, in their configured order).
 * [ ] "All" is selected by default.
 * [ ] Selecting a chip filters the visible list to that category only; selecting "All" clears the filter.
+* [ ] Categories combine as "any of"; kind, categories, currency and dates combine as "all of".
 
 ---
 

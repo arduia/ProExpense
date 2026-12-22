@@ -1,0 +1,5 @@
+-- Version 1 to 2 (REQ-HIS-2): the Journal's recent searches. Additive; no existing row is touched.
+CREATE TABLE recent_search (
+    term TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+    searched_at INTEGER NOT NULL
+);

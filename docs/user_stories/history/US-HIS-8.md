@@ -114,8 +114,37 @@ chips keeps the affordance consistent with how filtering already works on this s
 
 **Then**
 
-* The strip shows the week before or after; the next arrow is disabled on the current week, since
+* The card and the list show the week before or after; the next arrow is disabled on the current week, since
   future days hold no records.
+
+### Scenario 6 — Whole local days (REQ-HIS-2 R2)
+
+**Given**
+
+* Entries at 00:05 and 23:55 on May 20 in the phone's time zone.
+
+**When**
+
+* I choose May 20, or a range that ends on it.
+
+**Then**
+
+* Both are listed and none from another day.
+
+### Scenario 7 — The list follows the week (REQ-HIS-2 R7)
+
+**Given**
+
+* The Journal shows a week.
+
+**When**
+
+* I use an arrow, swipe the card, or tap This week.
+
+**Then**
+
+* Card, totals and list change together once the new week is loaded; the previous list stays until then.
+* This week shows the whole current week.
 
 ---
 
@@ -127,6 +156,7 @@ chips keeps the affordance consistent with how filtering already works on this s
 * [ ] The date filter combines with category filter and search (AND semantics).
 * [ ] The week strip runs Monday to Sunday; tapping a day sets a single-day range (start = end), tapping it again clears it.
 * [ ] The strip's next-week arrow is disabled on the current week.
+* [ ] A range or day covers 00:00 of its first day to the end of its last day in the phone's time zone.
 
 ---
 

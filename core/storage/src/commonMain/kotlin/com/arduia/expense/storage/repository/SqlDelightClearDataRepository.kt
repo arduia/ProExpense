@@ -18,6 +18,7 @@ class SqlDelightClearDataRepository(
             catchingResult {
                 database.financeRecordQueries.deleteAllRecords()
                 database.repeatRuleQueries.deleteAllRules()
+                database.recentSearchQueries.deleteAllSearches()
                 Unit
             }
         }
@@ -66,6 +67,7 @@ class SqlDelightClearDataRepository(
                 database.friendQueries.deleteAllFriends()
                 database.peopleTombstoneQueries.deleteAllPeopleTombstones()
                 database.repeatRuleQueries.deleteAllRules()
+                database.recentSearchQueries.deleteAllSearches()
                 Unit
             }
         }
