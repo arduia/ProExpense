@@ -151,6 +151,12 @@
     "title": "Deleting a category",
     "change": "added",
     "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "AGENTS touch targets",
+    "title": "Controls are large enough to tap",
+    "change": "added",
+    "source": "AGENTS.md"
    }
   ],
   "scenarios": [
@@ -344,6 +350,15 @@
     "verifies": "Its planned amount goes with it.",
     "tests": [
      "PlanLinksTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "AGENTS touch targets / 1",
+    "scenario": "Small controls have a full-size target and the check catches ones that do not",
+    "verifies": "Icon buttons and checkboxes are 48 dp; a 16 dp control fails the screenshot check.",
+    "tests": [
+     "TouchTargetsTest"
     ],
     "status": "pass"
    }
@@ -585,13 +600,54 @@
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProBar.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCheckbox.kt": {
    "critical": true,
-   "review": "Shared component: the checkbox no longer forces its own 48 dp box; its row is the touch target."
+   "review": "Shared component: the checkbox no longer forces its own 48 dp box; its row is the touch target.",
+   "resolved": [
+    "The 22 dp checkbox had a tiny ripple; its target is 48 dp again without indenting rows."
+   ]
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SectionHeader.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
   "shared/src/androidMain/res/drawable/ic_swap.xml": {},
   "shared/src/androidMain/res/drawable/ic_undo.xml": {},
-  "shared/src/androidMain/res/drawable/ic_wallet.xml": {}
+  "shared/src/androidMain/res/drawable/ic_wallet.xml": {},
+  ".agents/skills/compose-product-auditor/SKILL.md": {},
+  ".agents/skills/design-spec-to-compose/SKILL.md": {},
+  ".cursor/context/retrospectives.md": {},
+  "AGENTS.md": {
+   "critical": true,
+   "review": "New mandatory touch-target rule and gate 4a for all agents."
+  },
+  "app/src/test/java/com/arduia/expense/testing/ScreenshotVerification.kt": {},
+  "app/src/test/java/com/arduia/expense/testing/TouchTargets.kt": {
+   "critical": true,
+   "review": "New gate: screenshot tests fail on small controls. Check the two size floors (44 dp rows, 31 dp chips).",
+   "impact": [
+    "Every screenshot test in every agent session now checks control sizes."
+   ]
+  },
+  "app/src/test/java/com/arduia/expense/testing/TouchTargetsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/onboarding/OnboardingScreenshotTest.kt": {},
+  "app/src/test/resources/touch-target-baseline.txt": {
+   "critical": true,
+   "review": "Controls still too small on screens this PR does not change.",
+   "concerns": [
+    "Old small controls remain on Add expense, Shared costs, Categories, Journal list, follow-ups and several text fields; each line is a follow-up."
+   ]
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {
+   "critical": true,
+   "review": "Search field box moved inside the field so its padding takes taps; it is 4 dp taller.",
+   "impact": [
+    "Changes every search field in the app."
+   ]
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Interaction.kt": {
+   "critical": true,
+   "review": "Shared icon button: click and ripple are now 48 dp everywhere in the app; layout space is unchanged.",
+   "resolved": [
+    "Icon buttons kept their ripple and click at the icon size."
+   ]
+  }
  },
  "overview": {
   "not_included": "Splitting or settling inside a plan, a rates screen for the whole app, notifications about limits.",
@@ -679,6 +735,18 @@
   "app/src/test/screenshots/*TabScreensStressScreenshotTest*.png": {
    "screen": "Large text",
    "description": "Plan page at 130% and 200% text."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_currency.png": {
+   "description": "Fields and small controls take taps over their whole box; a few are slightly taller."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.more.MoreScreenshotTest.more_currency_dark.png": {
+   "description": "Fields and small controls take taps over their whole box; a few are slightly taller."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_currency_sheet.png": {
+   "description": "Fields and small controls take taps over their whole box; a few are slightly taller."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_searchEmpty.png": {
+   "description": "Fields and small controls take taps over their whole box; a few are slightly taller."
   }
  }
 }
