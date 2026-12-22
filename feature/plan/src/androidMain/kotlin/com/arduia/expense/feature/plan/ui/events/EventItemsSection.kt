@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -418,6 +419,8 @@ private fun ItemStatusLine(
     }
 }
 
+private const val PINNED_SAVE_MIN_HEIGHT = 360
+
 @Composable
 fun EventItemSheetContent(
     form: EventItemFormState,
@@ -433,28 +436,35 @@ fun EventItemSheetContent(
 ) {
     val dimens = ProExpenseTheme.dimensions
 
-    // The fields scroll in what is left above the keyboard; saving stays in view.
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.space16)) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        // Saving stays in view while the fields scroll, unless that would leave the fields no room.
+        val pinned = maxHeight >= PINNED_SAVE_MIN_HEIGHT.dp
         val scroll = rememberScrollState()
+        val scrolling = Modifier.verticalFadingEdge(scroll).verticalScroll(scroll)
         Column(
-            modifier = Modifier.weight(1f, fill = false).verticalFadingEdge(scroll).verticalScroll(scroll),
+            modifier = Modifier.fillMaxWidth().then(if (pinned) Modifier else scrolling),
             verticalArrangement = Arrangement.spacedBy(dimens.space16),
         ) {
-            ItemFields(form, onTitleChange, onCostChange, onPriorityChange, categories, onCategoryChange, currencyCode)
-        }
-        if (form.capReached) {
-            EventFieldError(message = stringResource(R.string.plan_items_cap))
-        }
-        ProButton(
-            text = stringResource(R.string.plan_item_save),
-            onClick = onSave,
-            variant = ProButtonVariant.Primary,
-            size = ProButtonSize.Lg,
-            fillMaxWidth = true,
-            enabled = form.canSave,
-        )
-        if (form.itemId != null) {
-            ItemEditActions(form.hasRecordedExpense, onDelete)
+            Column(
+                modifier = if (pinned) Modifier.weight(1f, fill = false).then(scrolling) else Modifier,
+                verticalArrangement = Arrangement.spacedBy(dimens.space16),
+            ) {
+                ItemFields(form, onTitleChange, onCostChange, onPriorityChange, categories, onCategoryChange, currencyCode)
+            }
+            if (form.capReached) {
+                EventFieldError(message = stringResource(R.string.plan_items_cap))
+            }
+            ProButton(
+                text = stringResource(R.string.plan_item_save),
+                onClick = onSave,
+                variant = ProButtonVariant.Primary,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+                enabled = form.canSave,
+            )
+            if (form.itemId != null) {
+                ItemEditActions(form.hasRecordedExpense, onDelete)
+            }
         }
     }
 }

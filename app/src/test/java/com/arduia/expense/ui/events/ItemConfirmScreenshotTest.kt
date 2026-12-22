@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -29,6 +28,7 @@ import com.arduia.expense.feature.plan.ui.events.previewItemConfirmAmount
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.EventBudgetTone
+import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -81,7 +81,8 @@ class ItemConfirmScreenshotTest {
         dark: Boolean = false,
         fontScale: Float = 1f,
     ) = capture(dark, fontScale) {
-        Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
+        PlanDetailScreen(state = previewEventPage, actions = PlanPageActions())
+        ProBottomSheetHost(visible = true, title = if (form.itemId == null) "New item" else "Edit item", onClose = {}) {
             EventItemSheetContent(
                 form = form,
                 onTitleChange = {},
@@ -190,6 +191,10 @@ class ItemConfirmScreenshotTest {
     fun item_sheet_font200() = sheet(editItem, fontScale = 2f)
 
     @Test
+    @Config(sdk = [33], qualifiers = "w844dp-h390dp-land")
+    fun item_sheet_landscape() = sheet(editItem)
+
+    @Test
     @Config(sdk = [33], qualifiers = "w360dp-h640dp")
     fun item_sheet_compact() = sheet(editItem)
 
@@ -205,7 +210,7 @@ class ItemConfirmScreenshotTest {
                             90,
                             EventBudgetTone.OnTrack,
                             "\$1,790 spent of \$2,000",
-                            "3 of 3 must-haves bought",
+                            "All must-haves bought",
                         ),
                     items =
                         EventItemsUi(
