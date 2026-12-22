@@ -73,7 +73,12 @@ class ConfirmItemBoughtTest {
         runTest {
             seed(cake.copy(expectedCents = 16_500L))
             confirm(request())
-            assertEquals(16_500L, items.saved.single().money.amount.valueInCents)
+            assertEquals(
+                16_500L,
+                items.saved
+                    .single()
+                    .money.amount.valueInCents,
+            )
         }
 
     @Test
@@ -85,7 +90,12 @@ class ConfirmItemBoughtTest {
             }
             assertEquals(0, items.confirmCalls)
             assertEquals(ItemConfirmResult.Ticked, confirm(request(typedCents = MAX_AMOUNT_CENTS)))
-            assertEquals(MAX_AMOUNT_CENTS, items.saved.single().money.amount.valueInCents)
+            assertEquals(
+                MAX_AMOUNT_CENTS,
+                items.saved
+                    .single()
+                    .money.amount.valueInCents,
+            )
         }
 
     @Test

@@ -13,6 +13,7 @@ import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.previewItemCategories
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
@@ -165,6 +166,7 @@ class EventBudgetScreenshotTest {
                     onPriorityChange = {},
                     onSave = {},
                     onDelete = {},
+                    categories = previewItemCategories,
                 )
             }
         }
@@ -180,6 +182,7 @@ class EventBudgetScreenshotTest {
                     onPriorityChange = {},
                     onSave = {},
                     onDelete = {},
+                    categories = previewItemCategories,
                 )
             }
         }

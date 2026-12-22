@@ -64,4 +64,15 @@ class PlanWordingTest {
         assertTrue(text, text.contains("info"))
         assertTrue(text, !deletesFriend.containsMatchIn(text))
     }
+
+    // REQ-PLN-1 E14–E17 — the popup promises only what it does and never scolds.
+    @Test
+    fun theConfirmPopupSpeaksCalmlyAndKeepsTheItemsName() {
+        val banned = Regex("cannot|can't|can’t|forever|permanent|warning|error|undo", RegexOption.IGNORE_CASE)
+        val english = values("").filterKeys { it.startsWith("plan_item_confirm_") }
+        assertTrue("$english", english.size >= 12 && english.values.none { banned.containsMatchIn(it) })
+        listOf("", "-th", "-my").forEach { locale ->
+            assertTrue(locale, "%1\$s" in values(locale).getValue("plan_item_confirm_title"))
+        }
+    }
 }

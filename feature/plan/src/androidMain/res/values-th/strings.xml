@@ -327,4 +327,17 @@
     <string name="plan_action_rate_current">1 %1$s = %2$s %3$s</string>
     <string name="plan_name_placeholder_event">งานแต่ง วันเกิด ย้ายบ้าน…</string>
     <string name="plan_total_budget_label">งบประมาณรวม</string>
+    <string name="plan_item_category_label">หมวดหมู่</string>
+    <string name="plan_item_confirm_title">ซื้อ %1$s แล้วใช่ไหม</string>
+    <string name="plan_item_confirm_body">เมื่อยืนยันแล้ว เครื่องหมายถูกจะคงอยู่</string>
+    <string name="plan_item_confirm_switch">บันทึกเป็นรายจ่าย</string>
+    <string name="plan_item_confirm_on_hint">เพิ่มในกิจกรรมนี้และบันทึกของคุณ ลงวันที่วันนี้</string>
+    <string name="plan_item_confirm_off_hint">ทำเครื่องหมายถูกเท่านั้น ยอดใช้จ่ายเท่าเดิม</string>
+    <string name="plan_item_confirm_rate_hint">ถัดไป ใส่อัตราแลกเปลี่ยนแล้วบันทึก</string>
+    <string name="plan_item_confirm_amount">จำนวนเงิน</string>
+    <string name="plan_item_confirm_amount_paid">จำนวนที่จ่าย</string>
+    <string name="plan_item_confirm_change_these">หากต้องการเปลี่ยน ให้แก้ไขรายการ</string>
+    <string name="plan_item_confirm_change_it">หากต้องการเปลี่ยน ให้แก้ไขรายการ</string>
+    <string name="plan_item_confirm_failed">บันทึกไม่สำเร็จ รายการยังไม่ถูกทำเครื่องหมาย ลองอีกครั้ง</string>
+    <string name="plan_item_confirm_action">ยืนยัน</string>
 </resources>

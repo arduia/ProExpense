@@ -49,6 +49,7 @@ import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.events.SetupItemsSection
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
@@ -147,6 +148,7 @@ fun PlanSetupScreen(
     onFriendsChange: (List<GroupFriendOption>) -> Unit = {},
     onFundChange: (key: String, raw: String) -> Unit = { _, _ -> },
     onItemsChange: (List<DraftPlanItem>) -> Unit = {},
+    itemCategories: ItemCategories = ItemCategories(),
     friends: SetupFriends = SetupFriends(),
     youLabel: String = stringResource(R.string.group_you_label),
     startDiscardOpen: Boolean = false,
@@ -229,6 +231,7 @@ fun PlanSetupScreen(
                                     title = it.title,
                                     costRaw = it.costRaw,
                                     mustHave = it.mustHave,
+                                    categoryId = it.categoryId,
                                 )
                         }
                     },
@@ -259,8 +262,17 @@ fun PlanSetupScreen(
                     onTitleChange = { itemForm = f0.copy(title = it) },
                     onCostChange = { itemForm = f0.copy(costRaw = it) },
                     onPriorityChange = { itemForm = f0.copy(mustHave = it) },
+                    categories = itemCategories,
+                    onCategoryChange = { itemForm = f0.copy(categoryId = it) },
+                    currencyCode = form.currencyCode,
                     onSave = {
-                        val draft = DraftPlanItem(f0.title.trim(), f0.costRaw, f0.mustHave)
+                        val draft =
+                            DraftPlanItem(
+                                f0.title.trim(),
+                                f0.costRaw,
+                                f0.mustHave,
+                                itemCategories.resolve(f0.categoryId),
+                            )
                         val at = f0.itemId?.toIntOrNull()
                         onItemsChange(
                             if (at != null && at in form.items.indices) {
@@ -742,6 +754,7 @@ internal fun EventBudgetField(
     symbol: String = "$",
     code: String = "USD",
     modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -760,6 +773,7 @@ internal fun EventBudgetField(
             }
         },
         modifier = modifier.fillMaxWidth(),
+        readOnly = readOnly,
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -996,7 +1010,12 @@ val EventCreateFormSaver =
                 f.isDuplicateName,
                 f.isArchivedName,
                 f.saveFailed,
-                ArrayList(f.items.map { it.title + SEP + it.costRaw + SEP + (if (it.mustHave) "1" else "0") }),
+                ArrayList(
+                    f.items.map {
+                        listOf(it.title, it.costRaw, if (it.mustHave) "1" else "0", it.categoryId.orEmpty())
+                            .joinToString(SEP)
+                    },
+                ),
             )
         },
         restore = { v ->
@@ -1031,8 +1050,13 @@ val EventCreateFormSaver =
                 saveFailed = v[16] as Boolean,
                 items =
                     strings(17).map {
-                        it.split(SEP, limit = 3).let { p ->
-                            DraftPlanItem(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "1" } == "1")
+                        it.split(SEP, limit = 4).let { p ->
+                            DraftPlanItem(
+                                title = p[0],
+                                costRaw = p.getOrElse(1) { "" },
+                                mustHave = p.getOrElse(2) { "1" } == "1",
+                                categoryId = p.getOrNull(3)?.ifEmpty { null },
+                            )
                         }
                     },
             )

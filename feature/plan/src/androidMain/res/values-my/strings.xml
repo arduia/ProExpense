@@ -327,4 +327,17 @@
     <string name="plan_action_rate_current">1 %1$s = %2$s %3$s</string>
     <string name="plan_name_placeholder_event">မင်္ဂလာဆောင်၊ မွေးနေ့၊ အိမ်ပြောင်း…</string>
     <string name="plan_total_budget_label">စုစုပေါင်း ဘတ်ဂျက်</string>
+    <string name="plan_item_category_label">အမျိုးအစား</string>
+    <string name="plan_item_confirm_title">%1$s ဝယ်ပြီးပြီလား။</string>
+    <string name="plan_item_confirm_body">အတည်ပြုပြီးရင် အမှန်ခြစ် ဆက်ရှိနေပါမယ်။</string>
+    <string name="plan_item_confirm_switch">အသုံးစရိတ်အဖြစ် သိမ်းမယ်</string>
+    <string name="plan_item_confirm_on_hint">ဒီပွဲနဲ့ မှတ်တမ်းထဲ ဒီနေ့ရက်စွဲနဲ့ ထည့်ပါမယ်</string>
+    <string name="plan_item_confirm_off_hint">အမှန်ခြစ်ရုံပါပဲ။ သုံးပြီးငွေ မပြောင်းပါ</string>
+    <string name="plan_item_confirm_rate_hint">နောက်တစ်ဆင့်မှာ ငွေလဲနှုန်းထည့်ပြီး သိမ်းပါ</string>
+    <string name="plan_item_confirm_amount">ပမာဏ</string>
+    <string name="plan_item_confirm_amount_paid">ပေးခဲ့တဲ့ ပမာဏ</string>
+    <string name="plan_item_confirm_change_these">ပြောင်းချင်ရင် ပစ္စည်းကို ပြင်ပါ</string>
+    <string name="plan_item_confirm_change_it">ပြောင်းချင်ရင် ပစ္စည်းကို ပြင်ပါ</string>
+    <string name="plan_item_confirm_failed">မသိမ်းနိုင်ပါ။ အမှန်မခြစ်ရသေးပါ။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="plan_item_confirm_action">အတည်ပြုမယ်</string>
 </resources>

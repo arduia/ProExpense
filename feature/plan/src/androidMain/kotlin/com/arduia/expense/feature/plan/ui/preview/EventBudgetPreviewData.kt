@@ -17,6 +17,7 @@ data class DraftPlanItem(
     val title: String,
     val costRaw: String = "",
     val mustHave: Boolean = true,
+    val categoryId: String? = null,
 )
 
 data class EventCreateFormState(

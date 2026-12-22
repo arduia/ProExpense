@@ -43,6 +43,7 @@ class EventItemsRowTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val recorded = mutableListOf<EventItemUi>()
+    private val confirming = mutableListOf<EventItemUi>()
 
     private fun show(readOnly: Boolean = false) =
         rule.setContent {
@@ -53,6 +54,7 @@ class EventItemsRowTest {
                     onEdit = {},
                     onAdd = {},
                     onRecord = { recorded += it },
+                    onConfirm = { confirming += it },
                 )
             }
         }
@@ -67,19 +69,20 @@ class EventItemsRowTest {
         rule.onNodeWithText("$200 planned").assertExists()
     }
 
-    // REQ-PLN-1 E5 — a tick is one-way: an unbought item's checkbox records its expense, a bought one is fixed.
+    // REQ-PLN-1 E5, E14 — a tick is one-way: an unbought item's checkbox asks first, a bought one is fixed.
     @Test
-    fun theCheckboxOfAnUnboughtItemOpensTheExpenseEntryForIt() {
+    fun theCheckboxOfAnUnboughtItemAsksForConfirmation() {
         show()
         rule.onAllNodesWithContentDescription("Not bought yet")[0].performClick()
-        assertEquals(listOf("Catering"), recorded.map { it.title })
+        assertEquals(listOf("Catering"), confirming.map { it.title })
+        assertEquals(emptyList<String>(), recorded.map { it.title })
     }
 
     @Test
     fun aBoughtItemCannotBeUnticked() {
         show()
         rule.onNodeWithContentDescription("Bought").performClick()
-        assertEquals(emptyList<String>(), recorded.map { it.title })
+        assertEquals(emptyList<String>(), (recorded + confirming).map { it.title })
     }
 
     @Test

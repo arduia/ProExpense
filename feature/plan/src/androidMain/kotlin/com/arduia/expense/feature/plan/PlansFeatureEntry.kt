@@ -1,6 +1,7 @@
 package com.arduia.expense.feature.plan
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -26,6 +27,8 @@ import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.feature.plan.ui.EventsFlow
 import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.PlanPageState
+import com.arduia.expense.feature.plan.ui.events.ItemCategories
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupFriendOption
 import com.arduia.expense.feature.plan.ui.links.PartOfCard
@@ -71,7 +74,10 @@ interface PlansFeatureEntry {
         isLoading: Boolean = false,
         planBalances: Map<String, List<EventBalanceUi>> = emptyMap(),
         onShareBalances: (planId: String) -> Unit = {},
-        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit = { _, _, _ -> },
+        /** [categoryId] is null when the expense is not for an item. */
+        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String, categoryId: String?) -> Unit =
+            { _, _, _, _ -> },
+        itemCategories: ItemCategories = ItemCategories(),
         pendingItemRecord: PlanItemRecordRequest? = null,
         onItemRecordLinked: () -> Unit = {},
         onOpenFriend: (personKey: String) -> Unit = {},
@@ -165,7 +171,8 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
         isLoading: Boolean,
         planBalances: Map<String, List<EventBalanceUi>>,
         onShareBalances: (planId: String) -> Unit,
-        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String) -> Unit,
+        onRecordItem: (PlanItemRecordRequest, title: String, costRaw: String, categoryId: String?) -> Unit,
+        itemCategories: ItemCategories,
         pendingItemRecord: PlanItemRecordRequest?,
         onItemRecordLinked: () -> Unit,
         onOpenFriend: (personKey: String) -> Unit,
@@ -393,6 +400,25 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                 remember { observeDetail(PlanId(planId)) }.collectAsState(initial = PlanDetailState.Loading).value
             }
 
+        val confirm = rememberItemConfirmHolder(scope)
+        val confirmState by confirm.state.collectAsState()
+        var confirmPage by remember { mutableStateOf<ItemConfirmPage?>(null) }
+
+        fun planCurrency(planId: String?): String = (plans.firstOrNull { it.id.value == planId }?.currency ?: homeCurrency).code
+
+        fun recordItem(
+            planId: String,
+            itemId: String,
+            title: String,
+            costRaw: String,
+            categoryId: String?,
+        ) = onRecordItem(
+            PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()),
+            title,
+            costRaw,
+            itemCategories.resolve(categoryId),
+        )
+
         val builder = PlanPageBuilder(resources, categoryNames, friendNames)
         EventsFlow(
             onTabSelected = onTabSelected,
@@ -400,6 +426,11 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             events = cards,
             planPage = { planId ->
                 val state = detailState(planId)
+                LaunchedEffect(state, homeCurrency) {
+                    if (state == PlanDetailState.Loading) return@LaunchedEffect
+                    confirmPage = detailFor(state)?.confirmPage(homeCurrency)
+                    confirm.onPage(confirmPage)
+                }
                 PlanPageState(
                     page = detailFor(state)?.let { builder.page(it).copy(balances = planBalances[planId].orEmpty()) },
                     missing = state is PlanDetailState.Missing,
@@ -454,14 +485,39 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                 .parseOrNull(d.costRaw)
                                 ?.valueInCents
                         val priority = if (d.mustHave) ItemPriority.MUST_HAVE else ItemPriority.NICE_TO_HAVE
-                        val result = itemUseCases.add(PlanId(planId), added, d.title, cents, priority)
+                        val result =
+                            itemUseCases.add(
+                                PlanId(planId),
+                                added,
+                                d.title,
+                                cents,
+                                priority,
+                                categoryId = d.categoryId,
+                            )
                         if (result is ItemSaveResult.Saved) added = added + result.item
                     }
                 }
             },
-            onRecordItem = { planId, itemId, title, costRaw ->
-                onRecordItem(PlanItemRecordRequest(planId, itemId, records.map { it.id.value }.toSet()), title, costRaw)
+            onRecordItem = { planId, item ->
+                recordItem(planId, item.id, item.title, item.costRaw, item.categoryId)
             },
+            itemCategories = itemCategories,
+            onConfirmItem = { planId, itemId ->
+                confirmPage?.takeIf { it.planId.value == planId }?.let { confirm.open(it, itemId) }
+            },
+            itemConfirm = confirmState?.toUi(planCurrency(confirmState?.planId), itemCategories),
+            itemConfirmActions =
+                ItemConfirmActions(
+                    onSaveExpenseChange = confirm::setSaveExpense,
+                    onAmountChange = confirm::setAmount,
+                    onDismiss = confirm::dismiss,
+                    onConfirm = {
+                        confirm.confirm(homeCurrency, itemCategories::resolve) {
+                            val costRaw = it.fixedCents?.let(::centsToRaw) ?: it.amountRaw
+                            recordItem(it.planId, it.itemId, it.title, costRaw, it.categoryId)
+                        }
+                    },
+                ),
             onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode, onSaved ->
                 scope.launch {
                     val cents =
@@ -513,9 +569,22 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                     val current = allItems.filter { it.planId.value == planId }
                     val existing = current.firstOrNull { it.id == itemId }
                     if (existing != null) {
-                        itemUseCases.edit(existing, itemForm.title, cents, priority, itemForm.bought)
+                        itemUseCases.edit(
+                            existing,
+                            itemForm.title,
+                            cents,
+                            priority,
+                            categoryId = itemForm.categoryId,
+                        )
                     } else {
-                        itemUseCases.add(PlanId(planId), current, itemForm.title, cents, priority, itemForm.bought)
+                        itemUseCases.add(
+                            PlanId(planId),
+                            current,
+                            itemForm.title,
+                            cents,
+                            priority,
+                            categoryId = itemForm.categoryId,
+                        )
                     }
                 }
             },
@@ -532,7 +601,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             onLeavePlan = onLeavePlan,
             onAddTaggedExpense = { planId ->
                 if (plans.firstOrNull { it.id.value == planId }?.type == PlanType.GROUP) {
-                    onRecordItem(PlanItemRecordRequest(planId, null, records.map { it.id.value }.toSet()), "", "")
+                    onRecordItem(PlanItemRecordRequest(planId, null, records.map { it.id.value }.toSet()), "", "", null)
                 } else {
                     onAddTaggedExpense(planId)
                 }

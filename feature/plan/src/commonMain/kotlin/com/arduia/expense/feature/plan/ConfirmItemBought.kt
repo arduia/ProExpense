@@ -134,7 +134,8 @@ fun resolveItemCategory(
     defaultCategoryId: String,
 ): String =
     when {
-        stored != null && stored in expenseCategoryIds -> stored
+        // Not loaded yet: keep what the item says rather than moving it to the default.
+        stored != null && (expenseCategoryIds.isEmpty() || stored in expenseCategoryIds) -> stored
         defaultCategoryId in expenseCategoryIds -> defaultCategoryId
         else -> expenseCategoryIds.firstOrNull() ?: defaultCategoryId
     }

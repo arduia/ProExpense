@@ -88,6 +88,7 @@ import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.feature.plan.PlanHubFilter
 import com.arduia.expense.feature.plan.filterAndSort
 import com.arduia.expense.feature.plan.summarize
+import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
@@ -287,6 +288,11 @@ fun ExpenseApp(
     val categoryTypeById =
         remember(categories) {
             categories.associate { it.id.value to it.type }
+        }
+    val itemCategories =
+        remember(defaultCategoryChips, customCategoryChips, categoryTypeById, defaultCategoryId) {
+            fun List<Pair<String, String>>.expenseOnly() = filter { categoryTypeById[it.first] == RecordType.EXPENSE }
+            ItemCategories(defaultCategoryChips.expenseOnly(), customCategoryChips.expenseOnly(), defaultCategoryId)
         }
     val itemLinkedRecordIds = features.plans.itemLinkedRecordIds()
     val eventsOrNull by planRepository.observeAll().collectAsState(initial = null)
@@ -862,7 +868,8 @@ fun ExpenseApp(
                             quickLogCurrencyCode = planCurrencyOf(eventId)
                             shellStack.open(ShellRoute.QuickLog)
                         },
-                        onRecordItem = { request, title, costRaw ->
+                        itemCategories = itemCategories,
+                        onRecordItem = { request, title, costRaw, itemCategoryId ->
                             pendingItemRecord = request
                             quickLogLinkedEventId = request.planId
                             quickLogCurrencyCode = planCurrencyOf(request.planId)
@@ -872,7 +879,7 @@ fun ExpenseApp(
                                     title = title,
                                     currencyCode = planCurrencyOf(request.planId),
                                     homeCurrencyCode = homeCurrencyCode,
-                                    categoryId = defaultCategoryId,
+                                    categoryId = itemCategoryId ?: defaultCategoryId,
                                     recordedAtEpochMillis = System.currentTimeMillis(),
                                 )
                             shellStack.open(ShellRoute.QuickLog)

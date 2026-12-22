@@ -122,6 +122,7 @@ private fun PlanBody(
             onEdit = actions.onEditItem,
             onAdd = actions.onAddItem,
             onRecord = actions.onRecordItem,
+            onConfirm = actions.onConfirmItem,
             onReorder = actions.onReorderItems,
             onExpense = actions.onExpense,
         )

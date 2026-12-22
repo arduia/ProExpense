@@ -82,9 +82,19 @@ class PlanItemsTest {
             val item = assertIs<ItemSaveResult.Saved>(added).item
             assertEquals("shopping", item.categoryId)
             useCases.edit(item, "Roses", 20_000L, ItemPriority.NICE_TO_HAVE)
-            assertEquals("shopping", repo.state.value.single().categoryId)
+            assertEquals(
+                "shopping",
+                repo.state.value
+                    .single()
+                    .categoryId,
+            )
             useCases.edit(repo.state.value.single(), "Roses", 20_000L, ItemPriority.NICE_TO_HAVE, categoryId = "food")
-            assertEquals("food", repo.state.value.single().categoryId)
+            assertEquals(
+                "food",
+                repo.state.value
+                    .single()
+                    .categoryId,
+            )
         }
 
     // E3 — "Already bought" saves the tick with the item, on add and on edit.

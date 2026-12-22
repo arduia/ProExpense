@@ -27,6 +27,11 @@ import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
 import com.arduia.expense.feature.plan.ui.detail.RateSheetContent
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
+import com.arduia.expense.feature.plan.ui.events.EventItemUi
+import com.arduia.expense.feature.plan.ui.events.ItemCategories
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmActions
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmDialog
+import com.arduia.expense.feature.plan.ui.events.ItemConfirmUi
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupActions
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupCreateRequest
 import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
@@ -82,7 +87,11 @@ fun EventsFlow(
     onNewFriend: (name: String, onSaved: (FriendOption) -> Unit) -> Unit = { _, _ -> },
     fundMarkToast: Pair<String, String>? = null,
     onFundToastDismiss: () -> Unit = {},
-    onRecordItem: (planId: String, itemId: String, title: String, costRaw: String) -> Unit = { _, _, _, _ -> },
+    onRecordItem: (planId: String, item: EventItemUi) -> Unit = { _, _ -> },
+    itemCategories: ItemCategories = ItemCategories(),
+    onConfirmItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
+    itemConfirm: ItemConfirmUi? = null,
+    itemConfirmActions: ItemConfirmActions = ItemConfirmActions(),
     onSetTripBudget: (planId: String, budgetRaw: String, planned: Map<String, String>) -> Unit = { _, _, _ -> },
     onRemoveTripBudget: (planId: String) -> Unit = {},
     onUpdateEvent: (
@@ -275,10 +284,12 @@ fun EventsFlow(
                                         mustHave = row.mustHave,
                                         bought = row.bought,
                                         hasRecordedExpense = row.hasRecordedExpense,
+                                        categoryId = row.categoryId,
                                     )
                                 showItemSheet = true
                             },
-                            onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
+                            onRecordItem = { row -> onRecordItem(targetId, row) },
+                            onConfirmItem = { row -> onConfirmItem(targetId, row.id) },
                             onReorderItems = { ids -> onReorderItems(targetId, ids) },
                             onAddFund = {
                                 groupSheets.fundKey = "me"
@@ -355,8 +366,16 @@ fun EventsFlow(
                     onTitleChange = { itemForm = form0.copy(title = it) },
                     onCostChange = { itemForm = form0.copy(costRaw = it) },
                     onPriorityChange = { itemForm = form0.copy(mustHave = it) },
+                    categories = itemCategories,
+                    onCategoryChange = { itemForm = form0.copy(categoryId = it) },
+                    currencyCode = page?.currencyCode ?: "USD",
                     onSave = {
-                        onSaveItem(planId, form0.itemId, form0.copy(title = form0.title.trim()))
+                        val saved =
+                            form0.copy(
+                                title = form0.title.trim(),
+                                categoryId = itemCategories.resolve(form0.categoryId),
+                            )
+                        onSaveItem(planId, form0.itemId, saved)
                         showItemSheet = false
                     },
                     onDelete = {
@@ -514,6 +533,7 @@ fun EventsFlow(
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
                 onItemsChange = { items -> form = form.copy(items = items) },
+                itemCategories = itemCategories,
                 onPickDates = { showDatePicker = true },
                 onPickCurrency = { picker = PICKER_CURRENCY },
                 onFriendsChange = { chosen ->
@@ -695,6 +715,8 @@ fun EventsFlow(
                 confirmVariant = ProButtonVariant.Danger,
             )
         }
+
+        ItemConfirmDialog(state = itemConfirm, actions = itemConfirmActions)
 
         DateRangePickerScreen(
             visible = showDatePicker,
