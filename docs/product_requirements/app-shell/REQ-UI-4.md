@@ -1,7 +1,7 @@
 # REQ-UI-4 — One quick date range picker
 
 > **Service:** shared design system + `feature:plan` + `feature:history` · **Screens:** 05 Journal, 22–25 Plans (New / Edit plan) · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (option A)
 
 ## Summary
 
@@ -10,7 +10,8 @@ picker replaces the two the app has today. Its main button is always visible, al
 open.
 
 Requester: "use button visible when the keyboard is shown", then "make a new picker with better ux for
-date range selection".
+date range selection", then "approved option A, the one sheet picker. start date is auto
+selected."
 
 ## Scope
 
@@ -38,22 +39,21 @@ date range selection".
 
 ## Requirements
 
-Written for the recommended option A; the approved option is recorded under Impact.
-
 | ID | Requirement |
 |----|-------------|
 | R1 | One shared picker is used for plan dates and the Journal filter: a bottom sheet with title, **Clear**, close, **Start** and **End** fields, quick choices, one month, and one main button. |
-| R2 | The highlighted field is the one the next tapped day changes. Start is highlighted on opening; after a start is chosen, End is highlighted. Tapping either field highlights it and clears nothing. |
+| R2 | The highlighted field is the one the next tapped day changes. **On opening with no dates, today is already set as the start** (requester). Start is highlighted on opening; after a start is chosen, End is highlighted. Tapping either field highlights it and clears nothing. |
 | R3 | Changing one end keeps the other. When a new start is after the end, the end is cleared and asked for again. When a tapped end is before the start, that day becomes the start and the end is asked for again. |
 | R4 | A start alone is a complete one-day choice: End reads "Same day" and the button reads "Use Jun 12 · 1 day". |
-| R5 | The button always states the choice and its length, counting both ends: "Use Jun 12 – Jun 18 · 7 days". With nothing chosen it reads "Pick a start date" and is disabled. The year is added when it is not the current year. |
+| R5 | The button always states the choice and its length, counting both ends: "Use Jun 12 – Jun 18 · 7 days". A start is always set, so it is always enabled. The year is added when it is not the current year. |
 | R6 | Quick choices fill both dates in one tap, move the calendar to them and do not close the picker. Plans: Today, This weekend, Next weekend, Next 7 days. Journal: Today, Last 7 days, This month, Last month, This year. A choice is highlighted while the dates equal it. A weekend is Saturday and Sunday; on a Sunday, "This weekend" is that Sunday only. |
 | R7 | One month is shown; arrows or a sideways swipe change it. It opens on the month of the end for a past range, of the start for a plan, else on today, which is ringed. The week starts as the phone's region sets it. |
 | R8 | **The main button is never behind the keyboard.** Opening the picker closes the keyboard; if one is shown, the button sits above it and the content above scrolls. The button also stays pinned on short screens and with large text. |
 | R9 | Clear removes the dates and closes the picker, as the Journal does today. It is shown only when dates were set. |
-| R10 | Close, system back, a tap outside and a downward swipe close only the picker, keep the dates as they were, and keep what was typed on the form beneath. |
+| R10 | Close, system back and a tap outside close only the picker, keep the dates as they were, and keep what was typed on the form beneath. |
 | R11 | The full-screen single-date pickers follow R8, and system back closes them (R10). |
 | R12 | Every day is read out with its full date and its part in the range (start, end, in range); the range is not shown by colour alone. |
+| R13 | **The day picked is the day saved and shown, in every time zone.** Today a plan date picked west of UTC is saved one day early, and Edit plan opens the picker one day early east of UTC. Dates saved before this change are left as they are. |
 
 ## Cases
 
@@ -69,6 +69,8 @@ Written for the recommended option A; the approved option is recorded under Impa
 | C8 | Keyboard shown while a picker is open | Button fully above it, content scrolls | R8, R11 |
 | C9 | System back with a picker open over a half-filled plan | Only the picker closes; no "Discard this plan?" | R10, R11 |
 | C10 | Clear in the Journal | Range removed, the week view returns, the empty state never flashes | R9 |
+| C11 | Phone in New York, then Bangkok: pick Jun 12–18, save, open Edit plan → Dates | Jun 12–18 in the plan and in the picker | R13 |
+| C12 | New plan without dates → Dates → Use | One-day plan today | R2, R4 |
 
 ## Non-functional constraints
 
@@ -87,7 +89,7 @@ Written for the recommended option A; the approved option is recorded under Impa
 ## Impact
 
 - **Screens:** Journal, New / Edit plan · **Modules:** `shared`, `feature:plan`, `feature:history`, `app` tests · **Other requirements:** REQ-PLN-4 S4 (dates), REQ-HIS-1 R13 (date filter)
-- **Design:** needed · approved option: — (canvas "Pro Expense — Date range picker (REQ-UI-4)")
+- **Design:** needed · approved option: A (canvas "Pro Expense — Date range picker (REQ-UI-4)")
 - **Stage 3 (technical design):** needed — shared component used by two features
 
 ## Assumptions & sources

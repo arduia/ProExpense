@@ -357,10 +357,13 @@
     },
     "docs/product_requirements/app-shell/REQ-UI-4.md": {
       "concerns": [
-        "Proposal only: the new date range picker is waiting for approval and not built yet."
+        "Approved but not built yet: the new date range picker is waiting for the technical review."
       ]
     },
-    "docs/product_requirements/app-shell/index.md": {}
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-4.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "design-system-spec/components/date-range-picker.md": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {
