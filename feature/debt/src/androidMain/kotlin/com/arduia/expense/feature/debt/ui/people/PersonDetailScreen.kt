@@ -1,5 +1,8 @@
 package com.arduia.expense.feature.debt.ui.people
 
+import com.arduia.expense.ui.design.proClickable
+import com.arduia.expense.ui.design.proListRowPadding
+import com.arduia.expense.ui.design.PlanTypeTile
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -59,6 +62,8 @@ fun PersonDetailScreen(
     onShare: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onInfo: (() -> Unit)? = null,
+    plans: List<PersonPlanUi> = emptyList(),
+    onOpenPlan: (planId: String) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -153,6 +158,7 @@ fun PersonDetailScreen(
                 ProSectionHeader(label = stringResource(R.string.people_section_open).uppercase())
                 ItemGroup(detail.openItems, settled = false)
             }
+            plans.filterNot { it.archived }.takeIf { it.isNotEmpty() }?.let { InPlansSection(detail.name, it, onOpenPlan) }
             if (detail.settledItems.isNotEmpty()) {
                 ProSectionHeader(label = stringResource(R.string.people_section_settled).uppercase())
                 ItemGroup(detail.settledItems, settled = true)
@@ -168,6 +174,46 @@ fun PersonDetailScreen(
             )
         }
     }
+}
+
+/** The plans this friend is in (REQ-PLN-5 R18); each row opens its plan. */
+@Composable
+private fun InPlansSection(
+    name: String,
+    plans: List<PersonPlanUi>,
+    onOpenPlan: (planId: String) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    ProSectionHeader(label = stringResource(R.string.people_section_plans).uppercase())
+    plans.forEach { plan ->
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(BorderStroke(1.dp, colors.line), shape)
+                    .background(colors.surface)
+                    .proClickable(onClick = { onOpenPlan(plan.planId) }, shape = shape)
+                    .proListRowPadding(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+        ) {
+            PlanTypeTile(glyph = plan.glyph)
+            Column(Modifier.weight(1f)) {
+                Text(plan.name, style = typography.bodySemiBold, color = colors.onSurface, maxLines = 2)
+                Text(plan.caption, style = typography.caption, color = colors.onSurfaceMuted)
+            }
+            ProIcon(ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
+        }
+    }
+    Text(
+        stringResource(R.string.people_plans_note, name),
+        style = typography.caption,
+        color = colors.onSurfaceMuted,
+    )
 }
 
 @OptIn(ExperimentalFoundationApi::class)

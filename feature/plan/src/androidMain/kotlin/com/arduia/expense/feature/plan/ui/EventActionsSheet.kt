@@ -36,7 +36,12 @@ fun EventActionsSheetContent(
     onDelete: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    showClose: Boolean = true,
+    closed: Boolean = false,
+    onReopen: () -> Unit = {},
+    // Offered only when the plan holds an expense in another currency.
+    onRate: (() -> Unit)? = null,
+    // The rate in use, when the plan has exactly one.
+    rateLine: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -46,30 +51,49 @@ fun EventActionsSheetContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        EventActionRow(
-            icon = ProIconGlyph.Note,
-            iconTint = colors.onSurfaceVariant,
-            iconBackground = colors.paperAlt,
-            title = stringResource(R.string.event_edit),
-            titleColor = colors.onSurface,
-            subtitle = stringResource(R.string.event_edit_subtitle),
-            onClick = onEdit,
-        )
-        // An already-closed event has nothing left to close (US-PLN-1 grace period may still
-        // allow edits, but re-closing a closed event is meaningless).
-        if (showClose) {
+        if (closed) {
             EventActionRow(
-                icon = ProIconGlyph.Close,
-                iconTint = colors.danger,
-                iconBackground = colors.dangerTint,
+                icon = ProIconGlyph.Undo,
+                iconTint = colors.onSurfaceVariant,
+                iconBackground = colors.paperAlt,
+                title = stringResource(R.string.plan_reopen),
+                titleColor = colors.onSurface,
+                subtitle = stringResource(R.string.plan_reopen_subtitle),
+                onClick = onReopen,
+            )
+        } else {
+            EventActionRow(
+                icon = ProIconGlyph.Edit,
+                iconTint = colors.onSurfaceVariant,
+                iconBackground = colors.paperAlt,
+                title = stringResource(R.string.event_edit),
+                titleColor = colors.onSurface,
+                subtitle = stringResource(R.string.event_edit_subtitle),
+                onClick = onEdit,
+            )
+            onRate?.let {
+                EventActionRow(
+                    icon = ProIconGlyph.Swap,
+                    iconTint = colors.onSurfaceVariant,
+                    iconBackground = colors.paperAlt,
+                    title = stringResource(R.string.plan_action_rate),
+                    titleColor = colors.onSurface,
+                    subtitle = rateLine ?: stringResource(R.string.plan_action_rate_subtitle),
+                    onClick = it,
+                )
+            }
+            EventActionRow(
+                icon = ProIconGlyph.Check,
+                iconTint = colors.onSurfaceVariant,
+                iconBackground = colors.paperAlt,
                 title = stringResource(R.string.event_close),
-                titleColor = colors.danger,
+                titleColor = colors.onSurface,
                 subtitle = stringResource(R.string.event_close_subtitle),
                 onClick = onClose,
             )
         }
         EventActionRow(
-            icon = ProIconGlyph.EyeOff,
+            icon = ProIconGlyph.Archive,
             iconTint = colors.onSurfaceVariant,
             iconBackground = colors.paperAlt,
             title = stringResource(R.string.event_archive),
@@ -78,7 +102,7 @@ fun EventActionsSheetContent(
             onClick = onArchive,
         )
         EventActionRow(
-            icon = ProIconGlyph.Close,
+            icon = ProIconGlyph.Trash,
             iconTint = colors.danger,
             iconBackground = colors.dangerTint,
             title = stringResource(R.string.event_delete),
@@ -204,7 +228,7 @@ private fun EventActionsSheetClosedPreview() {
                 onArchive = {},
                 onDelete = {},
                 onCancel = {},
-                showClose = false,
+                closed = true,
             )
         }
     }

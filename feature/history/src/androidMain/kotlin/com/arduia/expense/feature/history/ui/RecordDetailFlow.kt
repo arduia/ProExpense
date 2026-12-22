@@ -1,0 +1,135 @@
+package com.arduia.expense.feature.history.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.feature.history.R
+import com.arduia.expense.feature.history.ui.preview.JournalDetailUiState
+import com.arduia.expense.ui.design.ProAlertDialog
+import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProButtonVariant
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+
+/**
+ * One expense on its own screen, opened from a plan (REQ-PLN-5 R13): the same detail as in Journal,
+ * for any record, including those Journal does not list. Back returns to wherever it was opened from.
+ */
+@Composable
+internal fun RecordDetailFlow(
+    state: JournalDetailUiState,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    repeatControl: JournalRepeatControl? = null,
+    partOfSlot: (@Composable () -> Unit)? = null,
+) {
+    val colors = ProExpenseTheme.colors
+    val scope = rememberCoroutineScope()
+    var showActions by rememberSaveable { mutableStateOf(false) }
+    var showRepeats by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val repeat by remember(state.id, repeatControl) {
+        if (state.isExpense && repeatControl != null) repeatControl.observe(state.id) else flowOf(null)
+    }.collectAsState(initial = null)
+
+    Box(modifier = modifier.fillMaxSize()) {
+        JournalDetailScreen(
+            state = state,
+            onBack = onBack,
+            onActions = { showActions = true },
+            onLinkedTagClick = {},
+            onEdit = onEdit,
+            onDelete = { confirmDelete = true },
+            repeatSlot = repeat?.let { r -> { JournalRepeatsCard(repeat = r, onClick = { showRepeats = true }) } },
+            partOfSlot = partOfSlot,
+        )
+        ProBottomSheetHost(
+            visible = showRepeats && repeat != null,
+            title = stringResource(R.string.journal_repeats_label),
+            onClose = { showRepeats = false },
+        ) {
+            val current = repeat
+            if (current != null && repeatControl != null) {
+                JournalRepeatsSheetContent(
+                    repeat = current,
+                    onSelect = { frequency -> scope.launch { repeatControl.set(state.id, frequency) } },
+                    onStop = {
+                        showRepeats = false
+                        scope.launch { repeatControl.set(state.id, null) }
+                    },
+                )
+            }
+        }
+        ProBottomSheetHost(visible = showActions, title = null, onClose = { showActions = false }) {
+            JournalActionsSheetContent(
+                onEdit = {
+                    showActions = false
+                    onEdit()
+                },
+                onDelete = {
+                    showActions = false
+                    confirmDelete = true
+                },
+                onCancel = { showActions = false },
+            )
+        }
+        ProAlertDialog(
+            visible = confirmDelete,
+            icon = ProIconGlyph.Close,
+            iconTint = colors.danger,
+            iconBackground = colors.dangerTint,
+            title = stringResource(R.string.journal_delete_title),
+            body =
+                AnnotatedString(
+                    stringResource(
+                        if (repeat?.frequency != null) {
+                            R.string.journal_delete_body_repeat
+                        } else {
+                            R.string.journal_delete_body
+                        },
+                    ),
+                ),
+            confirmLabel = stringResource(R.string.journal_delete_action),
+            onConfirm = {
+                confirmDelete = false
+                onDelete()
+            },
+            dismissLabel = stringResource(R.string.journal_action_cancel),
+            onDismiss = { confirmDelete = false },
+            confirmVariant = ProButtonVariant.Danger,
+        )
+    }
+}
+
+@Preview(
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun RecordDetailFlowPreview() {
+    ProExpenseTheme {
+        RecordDetailFlow(
+            state = JournalDetailUiState("1", "food", "FOOD", "$850", "Jun 4", "Catering", isExpense = true),
+            onBack = {},
+            onEdit = {},
+            onDelete = {},
+        )
+    }
+}

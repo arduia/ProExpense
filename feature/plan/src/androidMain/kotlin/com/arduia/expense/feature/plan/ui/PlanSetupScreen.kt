@@ -42,6 +42,9 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.ui.design.ProTextAction
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
@@ -53,7 +56,6 @@ import com.arduia.expense.feature.plan.ui.preview.EVENT_NAME_MAX
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.shared.CurrencyCatalog
 import com.arduia.expense.ui.design.AmountInput
-import com.arduia.expense.ui.design.PlanTypeTile
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProAvatar
@@ -148,6 +150,9 @@ fun PlanSetupScreen(
     youLabel: String = stringResource(R.string.group_you_label),
     startDiscardOpen: Boolean = false,
     startNewFriendName: String? = null,
+    focusBudget: Boolean = false,
+    onClearDates: () -> Unit = {},
+    onShowArchived: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -176,12 +181,10 @@ fun PlanSetupScreen(
                 .imePadding(),
         ) {
             ProFlatHeader(
-                title = stringResource(form.titleRes()),
+                title = "",
                 onBack = leave,
-                eyebrow = stringResource(R.string.plan_setup_eyebrow),
                 backContentDescription = stringResource(R.string.events_back),
                 systemBack = !showDiscard && newFriendName == null,
-                titleLeading = { PlanTypeTile(glyph = PlanKind.of(form.isTrip, form.isGroup).glyph) },
             )
             Column(
                 modifier =
@@ -193,8 +196,17 @@ fun PlanSetupScreen(
                         .padding(top = dimens.space8, bottom = dimens.space18),
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
             ) {
+                if (form.saveFailed) SetupBanner(stringResource(R.string.plan_save_failed))
+                Text(
+                    text = stringResource(form.titleRes()),
+                    style = ProExpenseTheme.typography.heroGreeting,
+                    color = colors.onSurface,
+                )
                 PlanSetupFields(
                     form = form,
+                    focusBudget = focusBudget,
+                    onClearDates = onClearDates,
+                    onShowArchived = onShowArchived,
                     onNameChange = onNameChange,
                     onBudgetChange = onBudgetChange,
                     onPickDates = onPickDates,
@@ -327,6 +339,9 @@ private fun EventCreateFormState.ctaRes(): Int =
 @Composable
 private fun PlanSetupFields(
     form: EventCreateFormState,
+    focusBudget: Boolean,
+    onClearDates: () -> Unit,
+    onShowArchived: () -> Unit,
     onNameChange: (String) -> Unit,
     onBudgetChange: (String) -> Unit,
     onPickDates: () -> Unit,
@@ -342,7 +357,11 @@ private fun PlanSetupFields(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val nameFocusRequester = rememberAutoFocusRequester()
+    // Raise limit opens on the limit; every other way in opens on the name.
+    val autoFocus = rememberAutoFocusRequester()
+    val otherFocus = remember { FocusRequester() }
+    val nameFocusRequester = if (focusBudget) otherFocus else autoFocus
+    val budgetFocusRequester = if (focusBudget) autoFocus else otherFocus
     val symbol = CurrencyCatalog.symbolFor(form.currencyCode)
 
     if (form.canChooseType) {
@@ -367,29 +386,30 @@ private fun PlanSetupFields(
         EventNameField(
             value = form.name,
             counter = stringResource(R.string.event_name_counter, form.name.length, EVENT_NAME_MAX),
-            isError = form.isDuplicateName,
+            isError = form.isDuplicateName || form.isArchivedName,
             onValueChange = { onNameChange(it.take(EVENT_NAME_MAX)) },
             focusRequester = nameFocusRequester,
+            placeholder =
+                stringResource(
+                    if (form.isTrip || form.isGroup) {
+                        R.string.event_name_placeholder
+                    } else {
+                        R.string.plan_name_placeholder_event
+                    },
+                ),
         )
-        if (form.isDuplicateName) EventFieldError(message = stringResource(R.string.event_name_duplicate))
-    }
-    EventFieldGroup(label = stringResource(R.string.event_dates_label)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.space12)) {
-            EventDatePill(label = form.startLabel, onClick = onPickDates)
-            ProIcon(glyph = ProIconGlyph.ChevronRight, contentDescription = null, tint = colors.muted, size = dimens.iconInline)
-            EventDatePill(label = form.endLabel, onClick = onPickDates)
+        when {
+            form.isArchivedName ->
+                SetupBanner(
+                    message = stringResource(R.string.plan_name_archived),
+                    action = stringResource(R.string.plan_name_show_it),
+                    onAction = onShowArchived,
+                )
+            form.isDuplicateName -> EventFieldError(message = stringResource(R.string.event_name_duplicate))
         }
     }
-    val currencyLabel = stringResource(if (form.isTrip) R.string.trip_currency_label else R.string.plan_currency_label)
-    EventFieldGroup(label = currencyLabel) {
-        val currencyName = CurrencyCatalog.ALL.firstOrNull { it.code == form.currencyCode }?.name
-        PlanPickerField(
-            leading = symbol,
-            title = form.currencyCode,
-            caption = if (form.currencyLocked) stringResource(R.string.plan_currency_locked) else currencyName,
-            onClick = onPickCurrency,
-            enabled = !form.currencyLocked,
-        )
+    EventFieldGroup(label = stringResource(R.string.event_dates_label)) {
+        SetupDatesField(form = form, onPick = onPickDates, onClear = onClearDates)
     }
     EventFieldGroup(
         label =
@@ -408,8 +428,19 @@ private fun PlanSetupFields(
             rawValue = form.budgetRaw,
             isError = showError,
             onValueChange = onBudgetChange,
+            modifier = Modifier.focusRequester(budgetFocusRequester),
         )
         if (showError) EventFieldError(message = stringResource(R.string.event_budget_positive_error))
+    }
+    val currencyLabel = stringResource(if (form.isTrip) R.string.trip_currency_label else R.string.plan_currency_label)
+    EventFieldGroup(label = currencyLabel) {
+        val currencyName = CurrencyCatalog.ALL.firstOrNull { it.code == form.currencyCode }?.name
+        PlanPickerField(
+            title = listOfNotNull(form.currencyCode, currencyName).joinToString(" · "),
+            caption = stringResource(R.string.plan_currency_locked).takeIf { form.currencyLocked },
+            onClick = onPickCurrency,
+            enabled = !form.currencyLocked,
+        )
     }
     if (!form.isGroup && !form.isTrip && !form.isEdit) {
         SetupItemsSection(items = form.items, symbol = symbol, onAdd = onAddItem, onEdit = onEditItem)
@@ -464,7 +495,6 @@ private fun FundRow(
 /** A bordered row that opens a picker; the name field's border, shape and padding with an avatar and a chevron. */
 @Composable
 internal fun PlanPickerField(
-    leading: String,
     title: String,
     caption: String?,
     onClick: () -> Unit,
@@ -486,7 +516,6 @@ internal fun PlanPickerField(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
-        ProAvatar(initial = leading)
         Column(Modifier.weight(1f)) {
             Text(text = title, style = typography.bodySemiBold, color = colors.onSurface)
             caption?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
@@ -509,7 +538,7 @@ fun EventFieldGroup(
     val typography = ProExpenseTheme.typography
 
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-        Text(text = label, style = typography.eyebrow, color = colors.onSurfaceVariant)
+        Text(text = label, style = typography.bodyMedium, color = colors.onSurface)
         content()
     }
 }
@@ -592,33 +621,74 @@ internal fun EventNameField(
 }
 
 @Composable
-internal fun EventDatePill(
-    label: String,
-    onClick: () -> Unit,
+private fun SetupDatesField(
+    form: EventCreateFormState,
+    onPick: () -> Unit,
+    onClear: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.searchField
-
     Row(
         modifier =
             Modifier
+                .fillMaxWidth()
                 .clip(shape)
                 .border(BorderStroke(1.dp, colors.lineStrong), shape)
                 .background(colors.surface)
-                .proClickable(onClick = onClick, shape = shape)
+                .proClickable(onClick = onPick, shape = shape)
                 .proOptionRowPadding(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
-        ProIcon(
-            glyph = ProIconGlyph.Calendar,
-            contentDescription = null,
-            tint = colors.onSurfaceMuted,
-            size = dimens.iconInline,
+        ProIcon(ProIconGlyph.Calendar, contentDescription = null, tint = colors.primaryText, size = dimens.iconInline)
+        Text(
+            text =
+                if (form.hasDates) {
+                    "${form.startLabel} – ${form.endLabel}"
+                } else {
+                    stringResource(R.string.plan_add_dates)
+                },
+            style = typography.bodySemiBold,
+            color = colors.primaryText,
+            modifier = Modifier.weight(1f),
         )
-        Text(text = label, style = typography.bodyMedium, color = colors.onSurface)
+        if (form.hasDates) {
+            ProTextAction(
+                text = stringResource(R.string.plan_clear_dates),
+                onClick = onClear,
+                style = typography.bodyMedium,
+                color = colors.primaryText,
+            )
+        }
+    }
+}
+
+/** A problem the whole form has to be read with: a failed save, or a name an archived plan holds. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SetupBanner(
+    message: String,
+    action: String? = null,
+    onAction: () -> Unit = {},
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    FlowRow(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(ProExpenseTheme.shapes.tile)
+                .background(colors.dangerTint)
+                .padding(horizontal = dimens.space12, vertical = dimens.space10),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = message, style = ProExpenseTheme.typography.body, color = colors.danger)
+        action?.let {
+            ProTextAction(text = it, onClick = onAction, style = ProExpenseTheme.typography.bodySemiBold, color = colors.danger)
+        }
     }
 }
 
@@ -629,6 +699,7 @@ internal fun EventBudgetField(
     onValueChange: (String) -> Unit,
     symbol: String = "$",
     code: String = "USD",
+    modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -638,9 +709,9 @@ internal fun EventBudgetField(
 
     BasicTextField(
         value = rawValue,
-        onValueChange = { input -> onValueChange(input.filter { it.isDigit() }.take(9)) },
+        onValueChange = { input -> if (AMOUNT_TEXT.matches(input)) onValueChange(input) },
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .clip(shape)
                 .border(BorderStroke(1.dp, borderColor), shape)
@@ -648,7 +719,7 @@ internal fun EventBudgetField(
                 .proOptionRowPadding(),
         textStyle = typography.detailsAmount.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         visualTransformation = remember(symbol) { CurrencyVisualTransformation(symbol) },
         singleLine = true,
         decorationBox = { inner ->
@@ -855,6 +926,10 @@ val EventCreateFormSaver =
                 ArrayList(f.fundRaws.map { (k, v) -> k + SEP + v }),
                 ArrayList(f.lockedFriendKeys.toList()),
                 f.currencyLocked,
+                f.hasDates,
+                f.isDuplicateName,
+                f.isArchivedName,
+                f.saveFailed,
                 ArrayList(f.items.map { it.title + SEP + it.costRaw + SEP + (if (it.mustHave) "1" else "0") }),
             )
         },
@@ -880,8 +955,12 @@ val EventCreateFormSaver =
                     strings(10).associate { it.split(SEP, limit = 2).let { p -> p[0] to p.getOrElse(1) { "" } } },
                 lockedFriendKeys = strings(11).toSet(),
                 currencyLocked = v[12] as Boolean,
+                hasDates = v[13] as Boolean,
+                isDuplicateName = v[14] as Boolean,
+                isArchivedName = v[15] as Boolean,
+                saveFailed = v[16] as Boolean,
                 items =
-                    strings(13).map {
+                    strings(17).map {
                         it.split(SEP, limit = 3).let { p ->
                             DraftPlanItem(p[0], p.getOrElse(1) { "" }, p.getOrElse(2) { "1" } == "1")
                         }
@@ -891,3 +970,4 @@ val EventCreateFormSaver =
     )
 
 private const val MAX_SETUP_ITEMS = 50
+private val AMOUNT_TEXT = Regex("""\d{0,9}(\.\d{0,2})?""")

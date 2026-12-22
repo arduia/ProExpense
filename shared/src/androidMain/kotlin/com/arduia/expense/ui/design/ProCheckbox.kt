@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -40,8 +39,9 @@ fun ProCheckbox(
         if (onCheckedChange == null) {
             Modifier
         } else {
+            // No minimum-size wrapper: it indents an unticked row past a ticked one. Compose still
+            // widens the touch area of a small toggle to 48dp.
             Modifier
-                .minimumInteractiveComponentSize()
                 .clip(shape)
                 .toggleable(
                     value = checked,

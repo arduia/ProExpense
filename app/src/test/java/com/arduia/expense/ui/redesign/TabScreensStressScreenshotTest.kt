@@ -16,10 +16,11 @@ import com.arduia.expense.feature.history.ui.JournalListScreen
 import com.arduia.expense.feature.history.ui.preview.previewJournalList
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
+import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
+import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
+import com.arduia.expense.feature.plan.ui.detail.previewEventPage
 import com.arduia.expense.feature.plan.ui.events.EventItemsSection
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailItems
+import com.arduia.expense.feature.plan.ui.events.previewEventItems
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
@@ -87,19 +88,12 @@ class TabScreensStressScreenshotTest {
         )
 
     @Composable
-    private fun EventDetail() =
-        EventDetailScreen(
-            state = previewEventDetail,
-            onBack = {},
-            onMore = {},
-            onAddTagged = {},
-            onExpenseClick = {},
-        )
+    private fun EventDetail() = PlanDetailScreen(state = previewEventPage, actions = PlanPageActions())
 
     @Composable
     private fun EventItems() =
         EventItemsSection(
-            items = checkNotNull(previewEventDetailItems.items),
+            items = previewEventItems,
             readOnly = false,
             onEdit = {},
             onAdd = {},

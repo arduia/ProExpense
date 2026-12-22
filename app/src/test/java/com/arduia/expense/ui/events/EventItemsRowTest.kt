@@ -58,13 +58,13 @@ class EventItemsRowTest {
         }
 
     @Test
-    fun rowsSayBoughtOrToBuyAndPlannedSitsInTheHeader() {
+    fun rowsSayPaidOrToBuyAndPlannedSitsInTheHeader() {
         show()
-        rule.onNodeWithText("bought").assertExists()
-        rule.onNodeWithText(" · recorded \$800").assertExists()
-        rule.onNodeWithText(" · expected \$850").assertExists()
-        rule.onNodeWithText("planned \$1,650 of \$2,000").assertExists()
-        rule.onNodeWithText("planned \$200").assertExists()
+        rule.onAllNodesWithText("$790").assertCountEquals(2)
+        rule.onNodeWithText(" · expected $800").assertExists()
+        rule.onAllNodesWithText("To buy").assertCountEquals(2)
+        rule.onNodeWithText("$1,650 planned").assertExists()
+        rule.onNodeWithText("$200 planned").assertExists()
     }
 
     // REQ-PLN-1 E5 — a tick is one-way: an unbought item's checkbox records its expense, a bought one is fixed.

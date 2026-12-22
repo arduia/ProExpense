@@ -40,6 +40,8 @@ import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.RecordHistoryFilter
 import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.RecordDetailFlow
+import com.arduia.expense.feature.history.ui.detailStateFor
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.preview.JournalDayUi
 import com.arduia.expense.feature.history.ui.preview.JournalFilterUi
@@ -119,10 +121,66 @@ interface HistoryFeatureEntry {
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
         /** REQ-PRD-1 R4: Repeats on an expense's detail; null hides the row. */
         repeatControl: JournalRepeatControl? = null,
+        partOfSlot: (@Composable (recordId: String) -> Unit)? = null,
+    )
+
+    /** One expense as its own screen, for any record Journal may or may not list (REQ-PLN-5 R13). */
+    @Composable
+    fun RecordDetail(
+        record: FinanceRecord,
+        categories: List<Category>,
+        events: List<Plan>,
+        onBack: () -> Unit,
+        onEdit: () -> Unit,
+        modifier: Modifier = Modifier,
+        homeCurrencySymbol: String = "$",
+        repeatControl: JournalRepeatControl? = null,
+        partOfSlot: (@Composable () -> Unit)? = null,
     )
 }
 
 internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
+    @Composable
+    override fun RecordDetail(
+        record: FinanceRecord,
+        categories: List<Category>,
+        events: List<Plan>,
+        onBack: () -> Unit,
+        onEdit: () -> Unit,
+        modifier: Modifier,
+        homeCurrencySymbol: String,
+        repeatControl: JournalRepeatControl?,
+        partOfSlot: (@Composable () -> Unit)?,
+    ) {
+        val deleteRecord: DeleteRecordUseCase = koinInject()
+        val scope = rememberCoroutineScope()
+        val categoryNames = remember(categories) { categories.associate { it.id.value to it.name } }
+        val labels =
+            JournalLinkLabels(
+                eventNames = events.associate { it.id.value to it.name },
+                debtNames = emptyMap(),
+                sharedCostNames = emptyMap(),
+                eventSubtitles = emptyMap(),
+                debtSubtitles = emptyMap(),
+                categoryNames = categoryNames,
+            )
+        val days = groupByDay(listOf(record), emptyList(), recordsFullyLoaded = true, labels, homeCurrencySymbol)
+        RecordDetailFlow(
+            state = detailStateFor(record.id.value, days, categoryNames),
+            onBack = onBack,
+            onEdit = onEdit,
+            onDelete = {
+                scope.launch {
+                    deleteRecord(record.id.value)
+                    onBack()
+                }
+            },
+            modifier = modifier,
+            repeatControl = repeatControl,
+            partOfSlot = partOfSlot,
+        )
+    }
+
     @Composable
     override fun rememberJournalTabState(): JournalTabState {
         val loadJournalPage: LoadJournalPageUseCase = koinInject()
@@ -148,6 +206,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         onOpenDebt: (String) -> Unit,
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
         repeatControl: JournalRepeatControl?,
+        partOfSlot: (@Composable (recordId: String) -> Unit)?,
     ) {
         state as JournalTabStateImpl
         val scope = rememberCoroutineScope()
@@ -304,6 +363,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             }
 
         JournalFlow(
+            partOfSlot = partOfSlot,
             selectedTab = selectedTab,
             onTabSelected = onTabSelected,
             onAddClick = onAddClick,

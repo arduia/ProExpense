@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.debt.ui.people
 
+import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProIcon
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -69,6 +71,8 @@ data class FriendFormUi(
     val errors: Map<FriendField, String> = emptyMap(),
     val deleteBlockedText: String? = null,
     val canDelete: Boolean = false,
+    // In a plan: a card says why the info stays, in place of Delete (REQ-PLN-5 R19).
+    val deleteBlockedTitle: String? = null,
 ) {
     val initial: String get() =
         name
@@ -284,6 +288,34 @@ fun NewFriendContent(
     }
 }
 
+@Composable
+private fun DeleteBlockedCard(
+    title: String,
+    body: String,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val shape = ProExpenseTheme.shapes.card
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .border(BorderStroke(1.dp, colors.line), shape)
+                .background(colors.surface)
+                .padding(dimens.cardPadding)
+                .testTag("friend-delete-blocked"),
+        horizontalArrangement = Arrangement.spacedBy(dimens.space12),
+    ) {
+        ProIcon(ProIconGlyph.Info, contentDescription = null, tint = colors.primary, size = dimens.iconInline)
+        Column {
+            Text(title, style = typography.bodySemiBold, color = colors.onSurface)
+            Text(body, style = typography.caption, color = colors.onSurfaceMuted)
+        }
+    }
+}
+
 /** Edit friend (REQ-PRD-3 R5, R6): a full-screen form; Delete only when no split, loan or payment refers to them. */
 @Composable
 fun FriendEditScreen(
@@ -317,6 +349,7 @@ fun FriendEditScreen(
             FriendPictureSlot(form, ProAvatarSize.Hero, actions.onPicture)
             FriendFields(form, actions, showAllFields = true, nameFocus = null)
             when {
+                form.deleteBlockedTitle != null -> DeleteBlockedCard(form.deleteBlockedTitle, form.deleteBlockedText.orEmpty())
                 form.deleteBlockedText != null ->
                     Text(
                         form.deleteBlockedText,

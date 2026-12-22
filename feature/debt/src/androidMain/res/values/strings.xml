@@ -197,4 +197,14 @@
     <string name="friends_info_empty">Nothing added yet. Add a phone, email or note to keep it here.</string>
     <string name="friends_info_add">Add contact info</string>
     <string name="friends_info_edit">Edit info</string>
+    <string name="people_section_plans">In plans</string>
+    <string name="people_plans_note">Fund money is shared spending. It never changes what you and %1$s owe each other.</string>
+    <plurals name="friends_in_plans_title">
+        <item quantity="one">%1$s is in %2$d plan</item>
+        <item quantity="other">%1$s is in %2$d plans</item>
+    </plurals>
+    <plurals name="friends_in_plans_body">
+        <item quantity="one">%1$s. %2$s\'s info stays while the plan has it. Take %2$s out of the plan first if you want to delete the info.</item>
+        <item quantity="other">%1$s. %2$s\'s info stays while those plans have it. Take %2$s out of them first if you want to delete the info.</item>
+    </plurals>
 </resources>

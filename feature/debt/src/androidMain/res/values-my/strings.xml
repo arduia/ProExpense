@@ -163,4 +163,12 @@
     <string name="friends_info_empty">မထည့်ရသေးပါ။ ဖုန်း၊ အီးမေးလ် သို့မဟုတ် မှတ်စုကို ဤနေရာတွင် သိမ်းနိုင်ပါသည်</string>
     <string name="friends_info_add">ဆက်သွယ်ရန် အချက်အလက် ထည့်ရန်</string>
     <string name="friends_info_edit">အချက်အလက် ပြင်ရန်</string>
+    <string name="people_section_plans">ပါဝင်သော အစီအစဉ်များ</string>
+    <string name="people_plans_note">ရန်ပုံငွေသည် အတူသုံးငွေ ဖြစ်သည်။ သင်နှင့် %1$s ကြား ပေးရန်ရရန်ကို မပြောင်းလဲပါ။</string>
+    <plurals name="friends_in_plans_title">
+        <item quantity="other">%1$s သည် အစီအစဉ် %2$d ခုတွင် ပါဝင်သည်</item>
+    </plurals>
+    <plurals name="friends_in_plans_body">
+        <item quantity="other">%1$s။ အစီအစဉ်တွင် ပါဝင်နေသရွေ့ %2$s ၏ အချက်အလက်များ ကျန်ရှိမည်။ အချက်အလက်ကို ဖျက်လိုပါက %2$s ကို အစီအစဉ်မှ အရင်ထုတ်ပါ။</item>
+    </plurals>
 </resources>

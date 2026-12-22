@@ -58,13 +58,14 @@ import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
-import com.arduia.expense.feature.plan.ui.EventDetailScreen
 import com.arduia.expense.feature.plan.ui.PlanSetupScreen
+import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
+import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
+import com.arduia.expense.feature.plan.ui.detail.previewClosedPage
+import com.arduia.expense.feature.plan.ui.detail.previewEventPage
+import com.arduia.expense.feature.plan.ui.detail.previewGroupPage
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetail
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailClosed
-import com.arduia.expense.feature.plan.ui.preview.previewEventDetailWarn
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.reports.ui.ReportsScreen
 import com.arduia.expense.feature.reports.ui.preview.previewReports
@@ -446,31 +447,13 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                         }
                     },
                     UiCatalogEntry("event_detail", "Detail") {
-                        EventDetailScreen(
-                            state = previewEventDetail,
-                            onBack = {},
-                            onMore = {},
-                            onAddTagged = {},
-                            onExpenseClick = {},
-                        )
+                        PlanDetailScreen(state = previewEventPage, actions = PlanPageActions())
                     },
-                    UiCatalogEntry("event_warn", "Detail · over budget", edge = true) {
-                        EventDetailScreen(
-                            state = previewEventDetailWarn,
-                            onBack = {},
-                            onMore = {},
-                            onAddTagged = {},
-                            onExpenseClick = {},
-                        )
+                    UiCatalogEntry("group_detail", "Detail · group", edge = true) {
+                        PlanDetailScreen(state = previewGroupPage, actions = PlanPageActions())
                     },
                     UiCatalogEntry("event_closed", "Detail · closed", edge = true) {
-                        EventDetailScreen(
-                            state = previewEventDetailClosed,
-                            onBack = {},
-                            onMore = {},
-                            onAddTagged = {},
-                            onExpenseClick = {},
-                        )
+                        PlanDetailScreen(state = previewClosedPage, actions = PlanPageActions())
                     },
                 ),
         ),

@@ -54,7 +54,7 @@ Found by reading the code and the committed screenshots; the app was not run.
 |----|-------------|
 | R9 | **Cents survive.** Opening and saving Edit without a change leaves every amount identical. |
 | R10 | **One conversion for everything.** Spent, days, pace, categories, recap, hub and Home use the same converted amount in the plan's currency, in both directions between home and foreign currency. The parts always add up to Spent. |
-| R11 | **No rate:** an expense without a usable rate shows its original amount and "No rate · Not counted"; the notice "1 expense not counted" opens the rates screen with **Add a rate** (PC2). Back returns to the plan. |
+| R11 | **No rate:** an expense without a usable rate shows its original amount and "No rate · Not counted"; the notice "1 expense not counted" has **Add a rate**, which opens a sheet on the plan; the saved rate counts for this plan only and never changes the expense (PC2). |
 | R12 | **A bought item shows what was paid** ("Paid $790 · expected $800"); the expected cost shows only when it differs. Section totals use the paid amount for bought items and the expected cost for the rest. |
 
 ### Relations
@@ -80,7 +80,7 @@ Found by reading the code and the committed screenshots; the app was not run.
 | C4 | Move that expense to another plan | Same as C3 in the first plan; Spent rises in the second | R15 |
 | C5 | Limit $1,999.50, open Edit, Save | Limit is still $1,999.50 | R9 |
 | C6 | USD trip with a THB expense that has a rate | Days, categories, pace and Spent all use the same converted amount | R10 |
-| C7 | THB plan, home currency USD, expense in USD | Converted to THB and counted; Home shows ฿ for the plan | R10 |
+| C7 | THB plan, home currency USD, expense in USD | Shown as "not counted" until the plan has a USD rate; after **Save rate** it is converted to THB and counted; Home shows ฿ for the plan | R10 |
 | C8 | An IDR expense with no rate | "1 expense not counted"; Add a rate → save → back: counted, notice gone | R11 |
 | C9 | Min owes $40; Min puts $100 in a fund | Min still owes $40; the fund shows $100 | R16 |
 | C10 | Existing data where fund money covered a loan | The loan is open again; the fund total is unchanged | R16 |

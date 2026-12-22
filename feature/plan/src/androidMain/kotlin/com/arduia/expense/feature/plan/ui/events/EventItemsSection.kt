@@ -70,7 +70,9 @@ data class EventItemUi(
     val title: String,
     val costLabel: String? = null,
     val bought: Boolean = false,
-    val recordedLabel: String? = null,
+    // What the linked expense cost, in the plan currency; null while nothing is recorded.
+    val paidLabel: String? = null,
+    val recordId: String? = null,
     val mustHave: Boolean = true,
     val costRaw: String = "",
     val hasRecordedExpense: Boolean = false,
@@ -82,7 +84,6 @@ data class EventItemsUi(
     val mustPlannedLabel: String? = null,
     val nicePlannedLabel: String? = null,
     val plannedNote: String? = null,
-    val allBoughtLabel: String? = null,
 )
 
 data class EventItemFormState(
@@ -106,31 +107,34 @@ fun EventItemsSection(
     modifier: Modifier = Modifier,
     onRecord: (EventItemUi) -> Unit = {},
     onReorder: (orderedIds: List<String>) -> Unit = {},
+    onExpense: (recordId: String) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space20)) {
-        items.allBoughtLabel?.let {
-            Text(text = it, style = typography.bodySemiBold, color = colors.success)
-        }
         items.plannedNote?.let { Text(text = it, style = typography.caption, color = colors.warning) }
-        val actions = ItemRowActions(readOnly, onEdit, onRecord, onReorder)
+        val actions = ItemRowActions(readOnly, onEdit, onRecord, onReorder, onExpense)
+        val empty = items.mustHave.isEmpty() && items.niceToHave.isEmpty()
         EventItemGroup(
             label = stringResource(R.string.plan_items_must_have),
             plannedLabel = items.mustPlannedLabel,
             rows = items.mustHave,
             actions = actions,
             onAdd = { onAdd(true) },
+            hint = stringResource(R.string.plan_items_empty_hint).takeIf { empty && !readOnly },
         )
-        EventItemGroup(
-            label = stringResource(R.string.plan_items_nice_to_have),
-            plannedLabel = items.nicePlannedLabel,
-            rows = items.niceToHave,
-            actions = actions,
-            onAdd = { onAdd(false) },
-        )
+        // An empty second list is only shown while the whole plan is empty.
+        if (empty || items.niceToHave.isNotEmpty()) {
+            EventItemGroup(
+                label = stringResource(R.string.plan_items_nice_to_have),
+                plannedLabel = items.nicePlannedLabel,
+                rows = items.niceToHave,
+                actions = actions,
+                onAdd = { onAdd(false) },
+            )
+        }
     }
 }
 
@@ -139,6 +143,7 @@ private class ItemRowActions(
     val onEdit: (EventItemUi) -> Unit,
     val onRecord: (EventItemUi) -> Unit,
     val onReorder: (orderedIds: List<String>) -> Unit,
+    val onExpense: (recordId: String) -> Unit,
 )
 
 @Composable
@@ -148,16 +153,21 @@ private fun EventItemGroup(
     rows: List<EventItemUi>,
     actions: ItemRowActions,
     onAdd: () -> Unit,
+    hint: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
 
     Column(verticalArrangement = Arrangement.spacedBy(dimens.space10)) {
+        if (actions.readOnly && rows.isEmpty()) return@Column
         ProSectionHeader(
             label = label,
+            labelColor = colors.onSurface,
+            labelStyle = typography.sectionHead,
             trailing = plannedLabel?.let { { ProSectionHeaderCount(it) } },
         )
+        hint?.let { Text(text = it, style = typography.caption, color = colors.onSurfaceMuted) }
         if (rows.isNotEmpty()) {
             Column(
                 modifier =
@@ -315,12 +325,12 @@ private fun EventItemRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = row.title, style = typography.bodySemiBold, color = colors.onSurface)
             if (amountBelow) {
-                row.costLabel?.let { Text(text = it, style = typography.listAmount, color = colors.onSurface) }
+                row.amountLabel?.let { Text(text = it, style = typography.listAmount, color = colors.onSurface) }
             }
-            ItemStatusLine(row, canRecord = !actions.readOnly, onRecord = { actions.onRecord(row) })
+            ItemStatusLine(row, canRecord = !actions.readOnly, actions = actions)
         }
         if (!amountBelow) {
-            row.costLabel?.let {
+            row.amountLabel?.let {
                 Text(text = it, style = typography.listAmount, color = colors.onSurface)
             }
         }
@@ -331,44 +341,50 @@ private fun EventItemRow(
     }
 }
 
+private val EventItemUi.amountLabel: String? get() = paidLabel ?: costLabel
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemStatusLine(
     row: EventItemUi,
     canRecord: Boolean,
-    onRecord: () -> Unit,
+    actions: ItemRowActions,
 ) {
     val colors = ProExpenseTheme.colors
     val typography = ProExpenseTheme.typography
     val separator = stringResource(R.string.plan_item_separator)
     val muted = colors.onSurfaceMuted
+
+    @Composable
+    fun Plain(text: String) = Text(text = text, style = typography.caption, color = muted)
+
+    @Composable
+    fun Link(
+        text: String,
+        onClick: () -> Unit,
+    ) = Text(
+        text = text,
+        style = typography.caption,
+        color = colors.primaryText,
+        modifier = Modifier.clip(ProExpenseTheme.shapes.buttonSm).proRippleClickable(onClick = onClick, role = Role.Button),
+    )
+
     FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(if (row.bought) R.string.plan_item_state_bought else R.string.plan_item_state_to_buy),
-            style = typography.caption,
-            color = muted,
-        )
-        if (row.recordedLabel != null) {
-            Text(text = separator + row.recordedLabel, style = typography.caption, color = muted)
-        } else {
-            if (canRecord) {
-                Text(text = separator, style = typography.caption, color = muted)
-                Text(
-                    text = stringResource(R.string.plan_item_record),
-                    style = typography.caption,
-                    color = colors.primaryText,
-                    modifier =
-                        Modifier
-                            .clip(ProExpenseTheme.shapes.buttonSm)
-                            .proRippleClickable(onClick = onRecord, role = Role.Button),
-                )
+        val paid = row.paidLabel
+        val expected = row.costLabel?.let { stringResource(R.string.plan_item_expected, it) }
+        when {
+            paid != null -> {
+                Plain(stringResource(R.string.plan_item_paid) + " ")
+                Link(paid) { row.recordId?.let(actions.onExpense) }
+                if (expected != null && row.costLabel != paid) Plain(separator + expected)
             }
-            row.costLabel?.let {
-                Text(
-                    text = separator + stringResource(R.string.plan_item_expected, it),
-                    style = typography.caption,
-                    color = muted,
-                )
+            row.bought -> Plain(stringResource(R.string.plan_item_done))
+            else -> {
+                Plain(stringResource(R.string.plan_item_to_buy))
+                if (canRecord) {
+                    Plain(separator)
+                    Link(stringResource(R.string.plan_item_record)) { actions.onRecord(row) }
+                }
             }
         }
     }
@@ -515,14 +531,15 @@ val previewEventItems =
                     "Venue",
                     "$800",
                     bought = true,
-                    recordedLabel = "recorded $800",
+                    paidLabel = "$790",
+                    recordId = "r1",
                     hasRecordedExpense = true,
                 ),
                 EventItemUi("2", "Catering", "$850"),
             ),
         niceToHave = listOf(EventItemUi("4", "Flowers", "$200", mustHave = false)),
-        mustPlannedLabel = "planned $1,650 of $2,000",
-        nicePlannedLabel = "planned $200",
+        mustPlannedLabel = "$1,650 planned",
+        nicePlannedLabel = "$200 planned",
     )
 
 @Preview(name = "Event items", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 560, showBackground = true)

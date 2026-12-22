@@ -24,13 +24,10 @@ import com.arduia.expense.feature.plan.ui.groupcosts.GroupSheetsHost
 import com.arduia.expense.feature.plan.ui.groupcosts.rememberGroupSheetState
 import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
-import com.arduia.expense.feature.plan.ui.preview.EventDetailUiState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
 import com.arduia.expense.ui.design.DateRangePickerScreen
 import com.arduia.expense.ui.design.EventBudgetCardState
-import com.arduia.expense.ui.design.EventBudgetSummaryState
-import com.arduia.expense.ui.design.EventBudgetTone
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
@@ -42,6 +39,15 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
 import com.arduia.expense.ui.theme.stepTransition
+import com.arduia.expense.feature.plan.ui.detail.RateSheetContent
+import com.arduia.expense.feature.plan.ui.detail.PlanPageUi
+import com.arduia.expense.feature.plan.ui.detail.PlanPageActions
+import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
+import com.arduia.expense.feature.plan.ui.detail.FundRowUi
+import com.arduia.expense.feature.plan.ui.detail.FundHistoryUi
+import com.arduia.expense.feature.plan.ui.detail.FundHistoryScreen
+import androidx.compose.ui.node.Ref
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun EventsFlow(
@@ -50,18 +56,24 @@ fun EventsFlow(
     events: List<EventBudgetCardState> = previewEventList,
     // See EventBudgetListScreen's matching params — status-aware callers (closed events stay in
     // `events` but aren't "active") must pass these explicitly rather than relying on the default.
-    eventDetails: Map<String, EventDetailUiState> = emptyMap(),
+    planPage: @Composable (planId: String) -> PlanPageState = { PlanPageState() },
+    fundHistory: @Composable (planId: String) -> FundHistoryUi? = { null },
+    onReopenEvent: (id: String) -> Unit = {},
+    onRemoveFund: (planId: String, entryId: String) -> Unit = { _, _ -> },
+    onSaveRate: (planId: String, currency: String, rateMicros: Long) -> Unit = { _, _, _ -> },
+    onOpenFriend: (key: String) -> Unit = {},
     eventEditForms: Map<String, EventCreateFormState> = emptyMap(),
     // `onCreated` fires once the event is actually persisted (id resolved async) — the caller
     // uses it to navigate straight to the new event's detail instead of just closing the sheet.
     onCreateEvent: (
         name: String,
         budgetRaw: String,
-        startEpochMillis: Long,
-        endEpochMillis: Long,
+        startEpochMillis: Long?,
+        endEpochMillis: Long?,
         isTrip: Boolean,
         currencyCode: String,
-        onCreated: (eventId: String) -> Unit,
+        // Null when nothing could be saved; the form stays.
+        onCreated: (eventId: String?) -> Unit,
     ) -> Unit = { _, _, _, _, _, _, _ -> },
     onCreateItems: (planId: String, items: List<DraftPlanItem>) -> Unit = { _, _ -> },
     recentCurrencies: List<String> = listOf("USD"),
@@ -77,10 +89,11 @@ fun EventsFlow(
         id: String,
         name: String,
         budgetRaw: String,
-        startEpochMillis: Long,
-        endEpochMillis: Long,
+        startEpochMillis: Long?,
+        endEpochMillis: Long?,
         currencyCode: String,
-    ) -> Unit = { _, _, _, _, _, _ -> },
+        onSaved: (Boolean) -> Unit,
+    ) -> Unit = { _, _, _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
     onSaveItem: (planId: String, itemId: String?, form: EventItemFormState) -> Unit = { _, _, _ -> },
     onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
@@ -89,6 +102,9 @@ fun EventsFlow(
     onArchiveEvent: (id: String) -> Unit = {},
     onDeleteEvent: (id: String) -> Unit = {},
     initialSelectedEventId: String? = null,
+    // With these two the shell owns a plan's page: the list opens it there, and leaving it goes back.
+    onOpenPlan: ((planId: String) -> Unit)? = null,
+    onLeavePlan: (() -> Unit)? = null,
     onAddTaggedExpense: (eventId: String) -> Unit = { onAddClick() },
     onExpenseClick: (recordId: String) -> Unit = {},
     isLoading: Boolean = false,
@@ -102,7 +118,14 @@ fun EventsFlow(
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
 
-    var selectedEventId by remember { mutableStateOf(initialSelectedEventId) }
+    var selectedEventId by rememberSaveable { mutableStateOf(initialSelectedEventId) }
+    var showHistory by rememberSaveable { mutableStateOf(false) }
+    var showRate by rememberSaveable { mutableStateOf(false) }
+    var rateCurrency by rememberSaveable { mutableStateOf("") }
+    var rateRaw by rememberSaveable { mutableStateOf("") }
+    var removeTarget by remember { mutableStateOf<FundRowUi.PutIn?>(null) }
+    var focusBudget by rememberSaveable { mutableStateOf(false) }
+    var showArchivedOverForm by rememberSaveable { mutableStateOf(false) }
     var showCreate by rememberSaveable { mutableStateOf(false) }
     var editingEventId by rememberSaveable { mutableStateOf<String?>(null) }
     var form by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
@@ -123,6 +146,41 @@ fun EventsFlow(
     fun isDuplicate(name: String): Boolean =
         name.isNotBlank() &&
             events.any { it.title.equals(name.trim(), ignoreCase = true) && it.id != editingEventId }
+
+    fun isArchivedName(name: String): Boolean =
+        archivedEvents.any { it.title.equals(name.trim(), ignoreCase = true) && it.id != editingEventId }
+
+    fun openPlan(id: String) {
+        if (onOpenPlan != null) onOpenPlan(id) else selectedEventId = id
+    }
+
+    fun leavePlan() {
+        if (onLeavePlan != null) onLeavePlan() else selectedEventId = null
+    }
+
+    val current = selectedEventId?.let { planPage(it) } ?: PlanPageState()
+    val page = current.page
+    val history = selectedEventId?.takeIf { showHistory }?.let { fundHistory(it) }
+    // A plan removed while it is open closes back to the list.
+    LaunchedEffect(current.missing) { if (current.missing) leavePlan() }
+
+    fun openEdit(
+        id: String,
+        raiseBudget: Boolean = false,
+    ) {
+        editingEventId = id
+        focusBudget = raiseBudget
+        form = eventEditForms[id] ?: EventCreateFormState(isEdit = true)
+        formInitial = form
+        showCreate = true
+    }
+
+    fun openRate() {
+        val field = page?.rate?.fields?.firstOrNull() ?: return
+        rateCurrency = field.currency
+        rateRaw = field.prefill
+        showRate = true
+    }
 
     Box(
         modifier =
@@ -151,7 +209,7 @@ fun EventsFlow(
                         editingEventId = null
                         showCreate = true
                     },
-                    onEventClick = { selectedEventId = it },
+                    onEventClick = ::openPlan,
                     selectedTab = HomeNavTab.Budget,
                     onTabSelected = onTabSelected,
                     onAddClick = onAddClick,
@@ -172,51 +230,78 @@ fun EventsFlow(
                     },
                 )
             } else {
-                val detail = detailStateFor(targetId, events, eventDetails)
-                val isGroup = detail.group != null
-                run {
-                    EventDetailScreen(
-                        state = detail,
-                        onBack = { selectedEventId = null },
-                        onMore = { if (!detail.readOnly) showActionsSheet = true },
-                        onAddTagged = { onAddTaggedExpense(targetId) },
-                        onExpenseClick = { id -> if (isGroup) groupSheets.expenseId = id else onExpenseClick(id) },
-                        onAddFund = {
-                            groupSheets.fundKey = "me"
-                            groupSheets.fundRaw = ""
-                            groupSheets.fund = true
-                        },
-                        onShareBalances = { onShareBalances(targetId) },
-                        onTripBudget = {
-                            tripBudgetRaw = detail.trip?.budgetRaw.orEmpty()
-                            tripCategoryRaw =
-                                detail.trip
-                                    ?.categoryFields
-                                    .orEmpty()
-                                    .associate { it.id to it.raw }
-                            showTripBudget = true
-                        },
-                        onEditItem = { row ->
-                            itemForm =
-                                EventItemFormState(
-                                    itemId = row.id,
-                                    title = row.title,
-                                    costRaw = row.costRaw,
-                                    mustHave = row.mustHave,
-                                    bought = row.bought,
-                                    hasRecordedExpense = row.hasRecordedExpense,
-                                )
-                            showItemSheet = true
-                        },
-                        onAddItem = { mustHave ->
-                            val count = (detail.items?.mustHave?.size ?: 0) + (detail.items?.niceToHave?.size ?: 0)
-                            itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
-                            showItemSheet = true
-                        },
-                        onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
-                        onReorderItems = { ids -> onReorderItems(targetId, ids) },
-                    )
-                }
+                // The leaving page keeps what it showed while the next one slides in.
+                val held = remember { Ref<PlanPageUi>() }
+                if (targetId == selectedEventId) held.value = page
+                val shown = held.value
+                PlanDetailScreen(
+                    state = shown,
+                    actions =
+                        PlanPageActions(
+                            onBack = ::leavePlan,
+                            onMore = { showActionsSheet = true },
+                            onAddExpense = { onAddTaggedExpense(targetId) },
+                            onReopen = { onReopenEvent(targetId) },
+                            onExpense = onExpenseClick,
+                            onRaiseLimit = { openEdit(targetId, raiseBudget = true) },
+                            onSetBudget = {
+                                tripBudgetRaw = shown?.budget?.raw.orEmpty()
+                                tripCategoryRaw =
+                                    shown
+                                        ?.budget
+                                        ?.categoryFields
+                                        .orEmpty()
+                                        .associate { it.id to it.raw }
+                                showTripBudget = true
+                            },
+                            onAddRate = ::openRate,
+                            onAddItem = { mustHave ->
+                                val count = (shown?.items?.mustHave?.size ?: 0) + (shown?.items?.niceToHave?.size ?: 0)
+                                itemForm = EventItemFormState(mustHave = mustHave, capReached = count >= MAX_PLAN_ITEMS_UI)
+                                showItemSheet = true
+                            },
+                            onEditItem = { row ->
+                                itemForm =
+                                    EventItemFormState(
+                                        itemId = row.id,
+                                        title = row.title,
+                                        costRaw = row.costRaw,
+                                        mustHave = row.mustHave,
+                                        bought = row.bought,
+                                        hasRecordedExpense = row.hasRecordedExpense,
+                                    )
+                                showItemSheet = true
+                            },
+                            onRecordItem = { row -> onRecordItem(targetId, row.id, row.title, row.costRaw) },
+                            onReorderItems = { ids -> onReorderItems(targetId, ids) },
+                            onAddFund = {
+                                groupSheets.fundKey = "me"
+                                groupSheets.fundRaw = ""
+                                groupSheets.fund = true
+                            },
+                            onFundHistory = { showHistory = true },
+                            onEditFriends = { openEdit(targetId) },
+                            onFriend = onOpenFriend,
+                            onShareBalances = { onShareBalances(targetId) },
+                        ),
+                )
+            }
+        }
+
+        if (showHistory) {
+            history?.let { state ->
+                FundHistoryScreen(
+                    state = state,
+                    readOnly = page?.closed != false,
+                    onBack = { showHistory = false },
+                    onExpense = onExpenseClick,
+                    onRemove = { removeTarget = it },
+                    onAddMoney = {
+                        groupSheets.fundKey = "me"
+                        groupSheets.fundRaw = ""
+                        groupSheets.fund = true
+                    },
+                )
             }
         }
 
@@ -226,11 +311,11 @@ fun EventsFlow(
             onClose = { showTripBudget = false },
         ) {
             val planId = selectedEventId
-            val trip = planId?.let { detailStateFor(it, events, eventDetails).trip }
+            val trip = page?.budget
             if (planId != null) {
                 TripBudgetSheetContent(
                     budgetRaw = tripBudgetRaw,
-                    preview = trip?.budgetPreview,
+                    preview = trip?.preview,
                     hasBudget = trip?.hasBudget == true,
                     onBudgetChange = { tripBudgetRaw = it },
                     currencyCode = trip?.currencyCode ?: "USD",
@@ -284,12 +369,7 @@ fun EventsFlow(
             EventActionsSheetContent(
                 onEdit = {
                     showActionsSheet = false
-                    selectedEventId?.let { id ->
-                        editingEventId = id
-                        form = eventEditForms[id] ?: EventCreateFormState(isEdit = true)
-                        formInitial = form
-                        showCreate = true
-                    }
+                    selectedEventId?.let { openEdit(it) }
                 },
                 onClose = {
                     showActionsSheet = false
@@ -304,18 +384,78 @@ fun EventsFlow(
                     deleteTargetId = selectedEventId
                 },
                 onCancel = { showActionsSheet = false },
-                showClose = selectedEventId?.let { !detailStateFor(it, events, eventDetails).isClosed } ?: true,
+                closed = page?.closed == true,
+                onReopen = {
+                    showActionsSheet = false
+                    selectedEventId?.let(onReopenEvent)
+                },
+                rateLine =
+                    page?.rate?.let { rate ->
+                        rate.fields.singleOrNull()?.takeIf { it.prefill.isNotEmpty() }?.let {
+                            stringResource(R.string.plan_action_rate_current, it.currency, it.prefill, rate.planCurrency)
+                        }
+                    },
+                onRate =
+                    page?.rate?.let {
+                        {
+                            showActionsSheet = false
+                            openRate()
+                        }
+                    },
             )
         }
 
         GroupSheetsHost(
             planId = selectedEventId,
-            group = selectedEventId?.let { eventDetails[it]?.group },
+            group = page?.group,
             state = groupSheets,
             actions = groupActions,
-            readOnly = selectedEventId?.let { eventDetails[it]?.readOnly } ?: true,
-            onOpenExpense = onExpenseClick,
         )
+
+        ProBottomSheetHost(
+            visible = showRate && page?.rate != null,
+            title = stringResource(R.string.plan_rate_title),
+            onClose = { showRate = false },
+        ) {
+            val rate = page?.rate
+            val field = rate?.fields?.firstOrNull { it.currency == rateCurrency }
+            val planId = selectedEventId
+            if (rate != null && field != null && planId != null) {
+                RateSheetContent(
+                    rate = rate,
+                    field = field,
+                    raw = rateRaw,
+                    onChange = { rateRaw = it },
+                    onSave = {
+                        onSaveRate(planId, field.currency, it)
+                        showRate = false
+                    },
+                    onSelectCurrency = { code ->
+                        rateCurrency = code
+                        rateRaw = rate.fields.firstOrNull { it.currency == code }?.prefill.orEmpty()
+                    },
+                )
+            }
+        }
+
+        removeTarget?.let { entry ->
+            ProAlertDialog(
+                visible = true,
+                icon = ProIconGlyph.Trash,
+                iconTint = colors.danger,
+                iconBackground = colors.dangerTint,
+                title = stringResource(R.string.plan_fund_remove_title),
+                body = buildAnnotatedString { append(stringResource(R.string.plan_fund_remove_body, entry.amount, entry.name)) },
+                confirmLabel = stringResource(R.string.plan_fund_remove_confirm),
+                onConfirm = {
+                    removeTarget = null
+                    selectedEventId?.let { onRemoveFund(it, entry.entryId) }
+                },
+                dismissLabel = stringResource(R.string.event_actions_cancel),
+                onDismiss = { removeTarget = null },
+                confirmVariant = ProButtonVariant.Danger,
+            )
+        }
 
         val toast = fundMarkToast
         com.arduia.expense.ui.design.ProToastHost(
@@ -339,7 +479,12 @@ fun EventsFlow(
                     editingEventId = null
                     picker = null
                 },
-                onNameChange = { name -> form = form.copy(name = name, isDuplicateName = isDuplicate(name)) },
+                onNameChange = { name ->
+                    form = form.copy(name = name, isDuplicateName = isDuplicate(name), isArchivedName = isArchivedName(name))
+                },
+                focusBudget = focusBudget,
+                onClearDates = { form = form.copy(hasDates = false) },
+                onShowArchived = { showArchivedOverForm = true },
                 onTypeChange = { trip, group -> form = form.copy(isTrip = trip, isGroup = group) },
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
@@ -355,18 +500,31 @@ fun EventsFlow(
                 },
                 friends = SetupFriends(friendOptions, recentFriendKeys, onNewFriend),
                 onSave = {
-                    if (!form.canSave) {
+                    if (!form.canSave || form.isArchivedName) {
                         form = form.copy(showBudgetError = true, isDuplicateName = isDuplicate(form.name))
                     } else {
                         val editingId = editingEventId
+                        form = form.copy(saveFailed = false)
                         val f = form
-                        when {
-                            editingId != null -> {
-                                onUpdateEvent(editingId, f.name.trim(), f.budgetRaw, f.startEpochMillis, f.endEpochMillis, f.currencyCode)
-                                if (f.isGroup) groupActions.onSetFriends(editingId, f.friends)
+                        val start = f.startEpochMillis.takeIf { f.hasDates }
+                        val end = f.endEpochMillis.takeIf { f.hasDates }
+
+                        // Keep the screen until the save is known, so the list never flashes before the plan.
+                        fun done(id: String?) {
+                            if (id == null) {
+                                form = f.copy(saveFailed = true)
+                            } else {
                                 showCreate = false
                                 editingEventId = null
+                                if (editingId == null) openPlan(id)
                             }
+                        }
+                        when {
+                            editingId != null ->
+                                onUpdateEvent(editingId, f.name.trim(), f.budgetRaw, start, end, f.currencyCode) { saved ->
+                                    if (saved && f.isGroup) groupActions.onSetFriends(editingId, f.friends)
+                                    done(editingId.takeIf { saved })
+                                }
                             f.isGroup ->
                                 groupActions.onCreate(
                                     GroupCreateRequest(
@@ -374,27 +532,16 @@ fun EventsFlow(
                                         f.friends,
                                         f.fundRaws,
                                         f.budgetRaw,
-                                        f.startEpochMillis,
-                                        f.endEpochMillis,
+                                        start,
+                                        end,
                                         f.currencyCode,
                                     ),
-                                ) { newId ->
-                                    selectedEventId = newId
-                                    showCreate = false
-                                }
-                            // Keep the screen until the new id resolves, so the list never flashes before Detail.
+                                    ::done,
+                                )
                             else ->
-                                onCreateEvent(
-                                    f.name.trim(),
-                                    f.budgetRaw,
-                                    f.startEpochMillis,
-                                    f.endEpochMillis,
-                                    f.isTrip,
-                                    f.currencyCode,
-                                ) { newId ->
-                                    if (f.items.isNotEmpty()) onCreateItems(newId, f.items)
-                                    selectedEventId = newId
-                                    showCreate = false
+                                onCreateEvent(f.name.trim(), f.budgetRaw, start, end, f.isTrip, f.currencyCode) { newId ->
+                                    if (newId != null && f.items.isNotEmpty()) onCreateItems(newId, f.items)
+                                    done(newId)
                                 }
                         }
                     }
@@ -425,8 +572,22 @@ fun EventsFlow(
             }
         }
 
+        if (showCreate && showArchivedOverForm) {
+            ArchivedPlansList(
+                plans = archivedEvents,
+                onBack = { showArchivedOverForm = false },
+                onOpen = { id ->
+                    showArchivedOverForm = false
+                    showCreate = false
+                    editingEventId = null
+                    openPlan(id)
+                },
+                onUnarchive = onUnarchiveEvent,
+            )
+        }
+
         selectedEventId?.let { id ->
-            val eventTitle = detailStateFor(id, events, eventDetails).title
+            val eventTitle = events.titleOf(id)
             ProAlertDialog(
                 visible = showCloseConfirm,
                 icon = ProIconGlyph.Close,
@@ -436,7 +597,7 @@ fun EventsFlow(
                 body =
                     buildAnnotatedString {
                         append(stringResource(R.string.event_close_confirm_body))
-                        if (eventDetails[id]?.group?.closeWarning == true) {
+                        if (page?.group?.closeWarning == true) {
                             append(" ")
                             append(stringResource(R.string.group_close_warning))
                         }
@@ -453,7 +614,7 @@ fun EventsFlow(
         }
 
         archiveTargetId?.let { id ->
-            val eventTitle = detailStateFor(id, events, eventDetails).title
+            val eventTitle = events.titleOf(id)
             ProAlertDialog(
                 visible = true,
                 icon = ProIconGlyph.EyeOff,
@@ -464,7 +625,7 @@ fun EventsFlow(
                 confirmLabel = stringResource(R.string.event_archive_confirm),
                 onConfirm = {
                     onArchiveEvent(id)
-                    if (selectedEventId == id) selectedEventId = null
+                    if (selectedEventId == id) leavePlan()
                     archiveTargetId = null
                 },
                 dismissLabel = stringResource(R.string.event_actions_cancel),
@@ -474,7 +635,7 @@ fun EventsFlow(
         }
 
         deleteTargetId?.let { id ->
-            val eventTitle = detailStateFor(id, events, eventDetails).title
+            val eventTitle = events.titleOf(id)
             ProAlertDialog(
                 visible = true,
                 icon = ProIconGlyph.Close,
@@ -485,7 +646,7 @@ fun EventsFlow(
                 confirmLabel = stringResource(R.string.event_delete_confirm),
                 onConfirm = {
                     onDeleteEvent(id)
-                    if (selectedEventId == id) selectedEventId = null
+                    if (selectedEventId == id) leavePlan()
                     deleteTargetId = null
                 },
                 dismissLabel = stringResource(R.string.event_actions_cancel),
@@ -506,6 +667,7 @@ fun EventsFlow(
                         startLabel = PlatformDateFormatter.shortDateLabel(start),
                         endEpochMillis = end,
                         endLabel = PlatformDateFormatter.shortDateLabel(end),
+                        hasDates = true,
                     )
                 showDatePicker = false
             },
@@ -517,32 +679,13 @@ fun EventsFlow(
 private const val MAX_PLAN_ITEMS_UI = 50
 private const val PICKER_CURRENCY = "currency"
 
-private fun detailStateFor(
-    id: String,
-    events: List<EventBudgetCardState>,
-    eventDetails: Map<String, EventDetailUiState>,
-): EventDetailUiState {
-    eventDetails[id]?.let { return it }
-    val event = events.firstOrNull { it.id == id }
-    return EventDetailUiState(
-        id = id,
-        title = event?.title.orEmpty(),
-        subtitle = event?.dateRange.orEmpty(),
-        statusEyebrow = "ACTIVE · EVENT",
-        summary =
-            EventBudgetSummaryState(
-                eyebrow = "REMAINING",
-                remainingLabel = event?.budgetLabel?.removePrefix("of ").orEmpty(),
-                spentLabel = "$0",
-                budgetLabel = event?.budgetLabel?.removePrefix("of ").orEmpty(),
-                spentCaption = "Spent",
-                budgetCaption = "Budget",
-                progress = 0f,
-                tone = EventBudgetTone.OnTrack,
-            ),
-        showAddExpense = true,
-    )
-}
+private fun List<EventBudgetCardState>.titleOf(id: String): String = firstOrNull { it.id == id }?.title.orEmpty()
+
+/** The open plan: [page] is null while it loads; [missing] once the plan no longer exists. */
+data class PlanPageState(
+    val page: PlanPageUi? = null,
+    val missing: Boolean = false,
+)
 
 @Preview(
     name = "Events flow — list",
