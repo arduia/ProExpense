@@ -647,27 +647,27 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one."
+      "description": "Same screen; the sample entry changed."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly_dark.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one. Dark theme."
+      "description": "Same screen; the sample entry changed. Dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_off.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one."
+      "description": "Same screen; the sample entry changed."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one."
+      "description": "Same screen; the sample entry changed."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_dark.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one. Dark theme."
+      "description": "Same screen; the sample entry changed. Dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_font200.png": {
       "screen": "Entry repeats",
-      "description": "The Journal behind it is the new one."
+      "description": "Same screen; the sample entry changed."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_date_range_sheet.png": {
       "screen": "Date range",
@@ -700,14 +700,6 @@
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_ask_dark.png": {
       "screen": "Journal",
       "description": "Deleting a repeating entry asks first. Dark theme."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_detail.png": {
-      "screen": "Entry",
-      "description": "The day title above the entry follows the new format."
-    },
-    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_detail_dark.png": {
-      "screen": "Entry",
-      "description": "The day title above the entry follows the new format. Dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty.png": {
       "screen": "Journal",
