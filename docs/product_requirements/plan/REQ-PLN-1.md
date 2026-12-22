@@ -1,7 +1,7 @@
 ## REQ-PLN-1 — Events: priorities and materials for an occasion
 
 > **Service:** `feature:plan` (Events flow) · **Screens:** Plans hub, New event, Event detail (active, over limit, closed), Add / edit item, Plan actions, Quick log (plan chip) · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Implemented · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
+> **Status:** ✅ Implemented · amendment E14–E18 📝 Proposed · **Builds on:** [Plan core](index.md#plan-core) PC1–PC14 · **Replaces:** REQ-PLN-1…3, US-PLN-1…6
 
 ### Summary
 An Event is a plan for an occasion: a wedding, a party, a birthday, a move. It keeps the occasion's
@@ -38,6 +38,11 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | E11 | Items, their priority, tick, position and expense link are part of export, import and sync (PC11). |
 | E12 | **Include in expense list.** An expense tagged to an event has an **Include in expense list** switch under the tag, on by default (requester, 2026-12). Turned off, the expense is **event-only**: it still counts toward that event's Spent and shows in its linked expenses, but it is left out of Journal, Home, Reports and the monthly budget. The switch shows only for an expense tagged to an event (not a debt, not untagged); changing or clearing the tag turns it back on. Export and import keep the expense event-only. Deleting the event unlinks the expense, which then counts as normal spending. |
 | E13 | **Back to the plan.** After an expense is added from a plan's detail (**+ Add Expense**, **Record** on an item or the item's checkbox), the app returns to that plan's detail with the new expense in its list, not to the Plans list (requester, 2026-12). |
+| E14 | **Confirm before ticking** (📝 proposed; replaces the checkbox behaviour in E5). Tapping the checkbox of an item that is not bought, in either section, opens a popup instead of the expense entry. It names the item ("Bought {item}?"), says "Once confirmed, the tick stays.", and has a **Save as an expense** switch (on each time it opens), **Cancel** and **Confirm**. Nothing is ticked or saved until **Confirm**; Cancel, a tap outside or system back closes the popup and changes nothing. |
+| E15 | **Switch on.** The popup shows **Amount paid** in the plan currency, prefilled with the expected cost. With no expected cost it is empty and focused with the keyboard up. Confirm is available only for an amount above 0 and up to 999,999,999.99. Confirm saves one expense (title = the item's title, that amount, now, the default category, linked to the event), links it to the item and ticks the item. If the expense cannot be saved, the item is not ticked and the popup stays open with a message. When the plan currency is not the home currency and the app has no rate for it, Confirm opens the expense entry prefilled instead, and the item is ticked when that is saved. |
+| E16 | **Switch off.** The amount is hidden. Confirm ticks the item only: no expense is created and Spent does not change. |
+| E17 | **The tick is final.** After Confirm the checkbox of the item cannot be changed again, whether or not an expense was saved, also after its expense is deleted. |
+| E18 | **Record stays available.** An item that is bought without a recorded expense reads "Bought · **Record**" on an open plan; Record opens the expense entry as in E5 and links the expense. Record on an item to buy also keeps opening the expense entry directly. |
 
 ### Cases
 | ID | Condition | Expected outcome | Checks |
@@ -47,7 +52,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | C3 | Venue $800 (must, recorded), Catering $850 (must), Flowers $200 (nice) | "Must-have planned $1,650 of $2,000"; "Nice-to-have planned $200"; no note | E4 |
 | C4 | Must-have planned $2,300 against $2,000 | "Your must-haves are planned $300 over the limit."; saving allowed | E4 |
 | C5 | Must-have planned $1,900, nice-to-have $300, limit $2,000 | "Nice-to-haves would take you $200 over." | E4 |
-| C6 | Tick Catering as bought | Item ticked; Spent unchanged | E5 |
+| C6 | Tick Catering as bought with **Save as an expense** off | Item ticked; Spent unchanged | E16 |
 | C7 | Record Catering at $850 | Expense linked to the event and the item; item ticked and shows "recorded $850"; Spent +$850 | E5 |
 | C8 | Delete Catering's recorded expense in Journal | Item keeps the tick, loses "recorded $850"; Spent −$850 | E5, PC2 |
 | C9 | Every must-have bought | Status "All must-haves bought" | E6 |
@@ -62,9 +67,19 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 | C18 | Must-have Venue, Catering, Cake; long-press Venue and drag it below Cake | Order is Catering, Cake, Venue and stays so; Nice-to-have keeps its order; TalkBack offers Move up / Move down on the row; a closed plan cannot be sorted | E7, PC14 |
 | C19 | Log $120 "Gift" tagged to Wedding with Include in expense list off | Wedding Spent rises by $120 and the expense is in its linked expenses; it is not in Journal, Home totals, Reports or the monthly budget; export and import keep it event-only; deleting Wedding makes it normal spending | E12 |
 | C20 | New event "Wedding", limit $2,000: add Venue $800 under Must-have and Flowers $200 under Nice-to-have, then save | The event opens with both items under their priorities and planned $800 of $2,000 / planned $200 | E1 |
-| C21 | Tap the checkbox of Catering (not bought) | The expense entry opens with "Catering", $850 and the Wedding event chosen; after saving, Catering reads bought · recorded $850 and its checkbox cannot be unticked | E5 |
+| C21 | *(superseded by C24 when E14 is approved)* Tap the checkbox of Catering (not bought) | The expense entry opens with "Catering", $850 and the Wedding event chosen; after saving, Catering reads bought · recorded $850 and its checkbox cannot be unticked | E5 |
 | C22 | From the Wedding detail tap + Add Expense and save | The Wedding detail opens with the new expense in Latest expenses, not the Plans list | E13 |
 | C23 | Edit the recorded $850 Catering expense in Journal | Amount keys, currency and note are read-only; category and date still change; an ordinary expense stays fully editable | E5 |
+| C24 | Tap the checkbox of Cake ($150, not bought), leave the switch on, Confirm | One $150 "Cake" expense linked to the event and the item; Cake reads "Paid $150"; Spent +$150; checkbox locked | E14, E15, E17 |
+| C25 | Tap the checkbox of Flowers ($200), turn the switch off, Confirm | Flowers ticked and reads "Bought · Record"; no expense; Spent unchanged; checkbox locked | E16, E17, E18 |
+| C26 | Open the popup, then Cancel, tap outside or go back | Item not ticked, no expense | E14 |
+| C27 | Item without an expected cost | Amount empty and focused; Confirm unavailable until the amount is above 0; with the switch off Confirm is available | E15, E16 |
+| C28 | Change $150 to $165, Confirm | Expense of $165; row reads "Paid $165 · expected $150" | E15 |
+| C29 | Tap Confirm twice quickly | One expense only | E15 |
+| C30 | Saving the expense fails | Item not ticked; popup stays with a message | E15 |
+| C31 | Record on Flowers after C25 | The expense entry opens prefilled; saving links it and the tick stays | E17, E18 |
+| C32 | Closed plan | Checkboxes do nothing; no popup and no Record | E14, E18 |
+| C33 | THB plan, USD home currency, no THB rate, switch on, Confirm | The expense entry opens prefilled; the item is ticked only after saving there | E15 |
 
 ### Wording
 | Key meaning | English | Notes for th / my |
@@ -86,6 +101,7 @@ One event type with name, dates and budget (`feature:eventbudget`); templates pr
 - Unit tests in `commonMain` for E1, E3–E6, E10, E12, E13, PC1–PC4 and cases C1–C17, C19–C23.
 - Roborazzi per designed state in light and dark; `compose-product-auditor` pass.
 - State matrix: filter change, tick bought, record from item, add / delete / reorder item, close / reopen — every transition recorded with its intermediate states; no empty or "all bought" state before data settles.
+- E14–E18: unit tests for C24–C33; a screenshot test per popup state (on, off, no expected cost, save failed) in light and dark; state matrix for open → cancel / confirm (never a ticked box before the save succeeds); iOS compile; wording test for the new strings in English, Thai and Burmese.
 - Export / import / sync round trip with items; iOS klib compile; wording test; `verifyAll`.
 
 ### Impact
