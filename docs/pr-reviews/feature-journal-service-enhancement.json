@@ -638,8 +638,7 @@
     "shared/src/androidMain/res/drawable/ic_refresh.xml": {},
     "shared/src/androidMain/res/drawable/ic_sliders.xml": {},
     "app/src/test/screenshots/*.png": {},
-    "design-system-spec/screenshots/screens/*.png": {},
-    "docs/pr-reviews/feature-journal-service-enhancement.json": {}
+    "design-system-spec/screenshots/screens/*.png": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete_dark.png": {
