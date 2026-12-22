@@ -8,9 +8,6 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
@@ -20,7 +17,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 private fun sampleRecord(
@@ -125,144 +121,4 @@ class UpdateRecordNoteUseCaseTest {
 
             assertEquals(null, repo.lastUpsert)
         }
-}
-
-private class FakeHistoryRepository(
-    var recordsResult: Result<List<FinanceRecord>> = Result.Success(emptyList()),
-) : HistoryRepository {
-    var lastFilter: RecordHistoryFilter? = null
-    var lastCursor: RecordPageCursor? = null
-    var lastLimit: Int? = null
-
-    override suspend fun getRecords(filter: RecordHistoryFilter): Result<List<FinanceRecord>> {
-        lastFilter = filter
-        return recordsResult
-    }
-
-    override suspend fun getSummary(
-        period: SummaryPeriod,
-        anchorEpochMillis: Long,
-    ): Result<RecordSummary> = Result.Error("not implemented")
-
-    override suspend fun getRecordsPage(
-        filter: RecordHistoryFilter,
-        cursor: RecordPageCursor?,
-        limit: Int,
-    ): Result<List<FinanceRecord>> {
-        lastFilter = filter
-        lastCursor = cursor
-        lastLimit = limit
-        return recordsResult
-    }
-
-    override suspend fun hasAnyRecordIn(categoryId: CategoryId): Result<Boolean> = Result.Success(false)
-
-    override fun observeChangeSignal() = MutableStateFlow(RecordChangeSignal(0L, 0L)).asStateFlow()
-}
-
-class LoadJournalPageUseCaseTest {
-    @Test
-    fun invoke_delegatesToRepositoryWithFilterCursorAndLimit() =
-        runTest {
-            val record = sampleRecord("r1")
-            val repo = FakeHistoryRepository(recordsResult = Result.Success(listOf(record)))
-            val useCase = LoadJournalPageUseCase(repo)
-            val filter = RecordHistoryFilter(categoryId = CategoryId("food"), query = "lunch")
-            val cursor = RecordPageCursor(recordedAtEpochMillis = 500L, recordId = RecordId("r0"))
-
-            val result = useCase(filter, cursor, limit = 20)
-
-            assertIs<Result.Success<List<FinanceRecord>>>(result)
-            assertEquals(listOf(record), result.data)
-            assertEquals(filter, repo.lastFilter)
-            assertEquals(cursor, repo.lastCursor)
-            assertEquals(20, repo.lastLimit)
-        }
-
-    @Test
-    fun invoke_defaultsToFirstPageAtDefaultPageSize() =
-        runTest {
-            val repo = FakeHistoryRepository()
-            val useCase = LoadJournalPageUseCase(repo)
-
-            useCase(RecordHistoryFilter())
-
-            assertEquals(null, repo.lastCursor)
-            assertEquals(LoadJournalPageUseCase.DEFAULT_PAGE_SIZE, repo.lastLimit)
-        }
-
-    @Test
-    fun invoke_propagatesRepositoryError() =
-        runTest {
-            val repo = FakeHistoryRepository(recordsResult = Result.Error("db error"))
-            val useCase = LoadJournalPageUseCase(repo)
-
-            val result = useCase(RecordHistoryFilter(), limit = 20)
-
-            assertIs<Result.Error>(result)
-        }
-}
-
-private fun sampleDebt(
-    id: String,
-    recordedAtEpochMillis: Long,
-    recordAsTransaction: Boolean = false,
-) = Debt(
-    id = DebtId(id),
-    personName = "Alex",
-    money = Money(Amount(1000), CurrencyCode("USD")),
-    direction = DebtDirection.OWED_TO_ME,
-    recordedAtEpochMillis = recordedAtEpochMillis,
-    recordAsTransaction = recordAsTransaction,
-)
-
-class VisibleUnrecordedDebtsTest {
-    @Test
-    fun invoke_excludesDebtsThatAlreadyHaveALinkedFinanceRecord() {
-        val debts = listOf(sampleDebt("d1", recordedAtEpochMillis = 1_000L, recordAsTransaction = true))
-
-        val visible = visibleUnrecordedDebts(debts, oldestLoadedRecordMillis = null, recordsFullyLoaded = true)
-
-        assertEquals(emptyList(), visible)
-    }
-
-    @Test
-    fun invoke_includesEverythingWhenRecordsAreFullyLoaded_regardlessOfAge() {
-        val debts = listOf(sampleDebt("d1", recordedAtEpochMillis = 1L))
-
-        val visible = visibleUnrecordedDebts(debts, oldestLoadedRecordMillis = 999_999L, recordsFullyLoaded = true)
-
-        assertEquals(listOf(DebtId("d1")), visible.map { it.id })
-    }
-
-    @Test
-    fun invoke_includesEverythingWhenNoRecordsLoadedYet() {
-        val debts = listOf(sampleDebt("d1", recordedAtEpochMillis = 1L))
-
-        val visible = visibleUnrecordedDebts(debts, oldestLoadedRecordMillis = null, recordsFullyLoaded = false)
-
-        assertEquals(listOf(DebtId("d1")), visible.map { it.id })
-    }
-
-    @Test
-    fun invoke_excludesADebtOlderThanTheOldestLoadedRecord_whenMorePagesRemain() {
-        val debts = listOf(sampleDebt("d1", recordedAtEpochMillis = 500L))
-
-        val visible = visibleUnrecordedDebts(debts, oldestLoadedRecordMillis = 1_000L, recordsFullyLoaded = false)
-
-        assertEquals(emptyList(), visible)
-    }
-
-    @Test
-    fun invoke_includesADebtAtOrAfterTheOldestLoadedRecord() {
-        val debts =
-            listOf(
-                sampleDebt("d1", recordedAtEpochMillis = 1_000L),
-                sampleDebt("d2", recordedAtEpochMillis = 2_000L),
-            )
-
-        val visible = visibleUnrecordedDebts(debts, oldestLoadedRecordMillis = 1_000L, recordsFullyLoaded = false)
-
-        assertEquals(listOf(DebtId("d1"), DebtId("d2")), visible.map { it.id })
-    }
 }

@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /**
- * One expense on its own screen, opened from a plan (REQ-PLN-5 R13): the same detail as in Journal,
+ * One expense on its own screen, in Journal or opened from a plan (REQ-PLN-5 R13): the same detail
  * for any record, including those Journal does not list. Back returns to wherever it was opened from.
  */
 @Composable
@@ -49,6 +49,8 @@ internal fun RecordDetailFlow(
     modifier: Modifier = Modifier,
     repeatControl: JournalRepeatControl? = null,
     partOfSlot: (@Composable () -> Unit)? = null,
+    onLinkedTagClick: () -> Unit = {},
+    backContentDescription: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val scope = rememberCoroutineScope()
@@ -64,12 +66,12 @@ internal fun RecordDetailFlow(
             state = state,
             onBack = onBack,
             onActions = { showActions = true },
-            onLinkedTagClick = {},
+            onLinkedTagClick = onLinkedTagClick,
             onEdit = onEdit,
             onDelete = { confirmDelete = true },
             repeatSlot = repeat?.let { r -> { JournalRepeatsCard(repeat = r, onClick = { showRepeats = true }) } },
             partOfSlot = partOfSlot,
-            backContentDescription = null,
+            backContentDescription = backContentDescription,
         )
         ProBottomSheetHost(
             visible = showRepeats && repeat != null,
