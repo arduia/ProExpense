@@ -5,4 +5,4 @@
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
 | [REQ-HIS-1](REQ-HIS-1.md) | Journal: week strip, search with recents, filter, empty states, date range, detail actions | 🔴 Must | 📝 Draft |
-| [REQ-HIS-2](REQ-HIS-2.md) | Journal: find any entry, read a week at a glance, fix it in place | 🔴 Must | 📝 Proposed |
+| [REQ-HIS-2](REQ-HIS-2.md) | Journal: find any entry, read a week at a glance, fix it in place | 🔴 Must | ✅ Approved |

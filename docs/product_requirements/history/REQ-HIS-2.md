@@ -1,7 +1,7 @@
 # REQ-HIS-2 — Journal: find any entry, read a week at a glance, fix it in place
 
 > **Service:** `feature:history` · **Screens:** 05 Journal (week, search, filter), 06 Journal Detail (delete) · **Priority:** 🔴 Must (R1–R4) / 🟡 Should (R5–R12)
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (design option A4, compact week)
 > **Builds on:** REQ-HIS-1 (delivers its unbuilt R1, R2 dots, R5–R8 and R12), REQ-UI-3, REQ-UI-4, REQ-PRD-1 R3 · **Changes:** US-HIS-7 (delete rule, see R10)
 
 ## Summary
@@ -58,8 +58,8 @@ screen.
 | R4 | Totals shall cover every matching entry, not only the entries loaded so far. |
 | R5 | An empty search field shall show up to 5 recent searches, newest first, removable one by one or with **Clear all**, and category suggestions. Recents stay on the device, are not exported or synced, and are removed by Clear data. |
 | R6 | Search results shall show the number of entries and total spent, and highlight the matched text. |
-| R7 | The list shall follow the shown week: arrows, swipe and **This week** change strip and list together. After the week's last entry a **Previous week** row shows that week's dates, entry count and spending, and opens it. *(Option A; replaced if B or C is approved.)* |
-| R8 | The strip shall mark each day that has entries matching the active filter, and show the week's spending, income and entry count. The header shows the current month's spending. |
+| R7 | The list shall follow the shown week: arrows, swipe and **This week** change strip and list together. After the week's last entry a **Previous week** row shows that week's dates, entry count and spending, and opens it. The week card stays pinned at the top while the list scrolls. |
+| R8 | The strip shall mark each day that has entries matching the active filter, and the week card shows the week's spending under its dates. Income shows on its day. The header shows the spending of the month of the week's last shown day. All of them follow the active filter. |
 | R9 | Swiping a plain expense or income row shall reveal **Edit** and **Delete** on one side and **Log again** on the other, identical to Home, with the same accessibility actions. Split and loan rows do not swipe. |
 | R10 | Deleting by swipe shall remove the entry at once and offer **Undo** for 5 seconds; Undo restores the entry with its links. An entry that repeats, or belongs to a plan, still asks first. Delete from detail still asks first. |
 | R11 | A filter sheet shall combine kind (one), categories (any number) and currency (one; shown only when entries use more than one). Its button states how many entries will show. The category chips stay for one-tap filtering. |
@@ -101,8 +101,8 @@ screen.
 ## Impact
 
 - **Screens:** 05, 06; Home rows for R10 (Q2) · **Modules:** `feature:history`, `core:data`, `core:storage`, `app` · **Other requirements:** REQ-HIS-1, REQ-UI-3, REQ-HOME-2 R17, US-HIS-7
-- **Design:** needed · approved option: *(filled on approval)*
-- **Stage 3 (technical design):** needed — changes the paged-query contract in `core:data` and the storage queries.
+- **Design:** needed · approved option: **A4 compact week**, canvas "Pro Expense Journal enhancement"
+- **Stage 3 (technical design):** [TD-HIS-1](../../technical_designs/history/TD-HIS-1.md).
 
 ## Assumptions & sources
 
@@ -113,9 +113,9 @@ screen.
 | Recents: 5, device-only | REQ-HIS-1 Q4 |
 | Undo lasts 5 seconds | `Motion.kt`, `undoToastDurationMillis` |
 
-## Open questions
+## Resolved questions
 
-| Question | Proposed default |
+| Question | Approved answer |
 |----------|------------------|
 | Q1 Does search start from the whole Journal or the shown week? | Whole Journal |
 | Q2 Should Home's swipe-delete follow R10 too? | Yes, one behaviour in both places |
