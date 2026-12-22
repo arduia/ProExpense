@@ -177,7 +177,10 @@ class ItemConfirmFlowTest {
         rule.waitForIdle()
     }
 
-    private fun checkbox(title: String) = rule.onAllNodesWithContentDescription("Not bought yet")[if (title == "Cake") 0 else 1]
+    private fun checkbox(title: String): SemanticsNodeInteraction {
+        val index = if (title == "Cake") 0 else 1
+        return rule.onAllNodesWithContentDescription("Not bought yet")[index]
+    }
 
     private fun openPopup(title: String = "Cake") {
         checkbox(title).performScrollTo().performClick()
@@ -185,7 +188,9 @@ class ItemConfirmFlowTest {
         rule.onNodeWithText("Bought $title?").assertExists()
     }
 
-    private fun switch(): SemanticsNodeInteraction = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+    private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+
+    private fun switch() = rule.onNode(isSwitch)
 
     private fun confirm() = rule.onNodeWithText("Confirm")
 

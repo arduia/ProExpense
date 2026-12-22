@@ -266,7 +266,8 @@ class SqlDelightPlanItemRepository(
         withContext(dispatcher) {
             catchingResult {
                 queries.transactionWithResult {
-                    val item = queries.selectPlanItemById(itemId).executeAsOneOrNull() ?: error("No item with id $itemId")
+                    val item =
+                        checkNotNull(queries.selectPlanItemById(itemId).executeAsOneOrNull()) { "No item with id $itemId" }
                     if (item.bought == 1L) {
                         false
                     } else {

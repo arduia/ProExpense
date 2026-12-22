@@ -2,9 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>ComplexCondition:ItemConfirmHolder.kt$ItemConfirmHolder$item == null || item.bought || page.readOnly || _state.value != null</ID>
     <ID>CyclomaticComplexMethod:PlanValidation.kt$fun validatePlanInput( name: String, otherNames: Collection&lt;String&gt;, limitCents: Long?, limitRequired: Boolean, startDate: String?, endDate: String?, archivedNames: Collection&lt;String&gt; = emptyList(), ): PlanInputError?</ID>
     <ID>LongParameterList:GroupCosts.kt$GroupUseCases$( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, )</ID>
-    <ID>LongParameterList:PlanItems.kt$PlanItemUseCases$( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = false, )</ID>
+    <ID>LongParameterList:PlanItems.kt$PlanItemUseCases$( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = item.bought, categoryId: String? = item.categoryId, )</ID>
+    <ID>LongParameterList:PlanItems.kt$PlanItemUseCases$( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = false, categoryId: String? = null, )</ID>
     <ID>LongParameterList:PlanUseCases.kt$PlanUseCases$( id: PlanId, name: String, limitCents: Long?, startDate: String?, endDate: String?, currency: CurrencyCode? = null, hasLinkedExpenses: Boolean = true, )</ID>
     <ID>LongParameterList:PlanUseCases.kt$PlanUseCases$( type: PlanType, name: String, currency: CurrencyCode, limitCents: Long?, startDate: String?, endDate: String?, )</ID>
     <ID>LongParameterList:PlanValidation.kt$( name: String, otherNames: Collection&lt;String&gt;, limitCents: Long?, limitRequired: Boolean, startDate: String?, endDate: String?, archivedNames: Collection&lt;String&gt; = emptyList(), )</ID>
@@ -13,13 +15,15 @@
     <ID>MagicNumber:PlanProgress.kt$100</ID>
     <ID>MaxLineLength:FriendSelection.kt$/** S6 — the friend already in People under [name] (any case, outer spaces ignored), so New friend never makes a duplicate. */</ID>
     <ID>MaxLineLength:PlanRecap.kt$/** E9 / T10 — what a closed plan shows besides its result: count, biggest expense, average per day (dated plans only). */</ID>
+    <ID>ReturnCount:ConfirmItemBought.kt$ConfirmItemBought$private suspend fun saveExpense( plan: Plan, item: PlanItem, request: ItemConfirmRequest, ): ItemConfirmResult</ID>
+    <ID>ReturnCount:ConfirmItemBought.kt$fun planToHomeCents( planCents: Long, planCurrency: CurrencyCode, homeCurrency: CurrencyCode, rates: Map&lt;String, Long&gt;, ): Long?</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, fundCents: Long = 0, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFund( planId: PlanId, personKey: String, cents: Long, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun create( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun removeFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, inUse: Boolean, ): GroupResult</ID>
     <ID>ReturnCount:PlanConverter.kt$fun parseRate(raw: String): Long?</ID>
-    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun add( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = false, ): ItemSaveResult</ID>
-    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun edit( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = item.bought, ): ItemSaveResult</ID>
+    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun add( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = false, categoryId: String? = null, ): ItemSaveResult</ID>
+    <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun edit( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = item.bought, categoryId: String? = item.categoryId, ): ItemSaveResult</ID>
     <ID>ReturnCount:PlanUseCases.kt$PlanUseCases$suspend fun edit( id: PlanId, name: String, limitCents: Long?, startDate: String?, endDate: String?, currency: CurrencyCode? = null, hasLinkedExpenses: Boolean = true, ): PlanSaveResult</ID>
     <ID>ReturnCount:TripBudget.kt$TripBudgetUseCases$suspend fun removeBudget(id: PlanId): TripBudgetResult</ID>
     <ID>ReturnCount:TripBudget.kt$TripBudgetUseCases$suspend fun setBudget( id: PlanId, limitCents: Long, tripCurrency: CurrencyCode, planned: Map&lt;String, Long&gt;, ): TripBudgetResult</ID>
