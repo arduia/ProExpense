@@ -65,7 +65,7 @@ linked to the plan, with no splitting (shared bills with cloud sync come later).
 
 ## Design alignment (stage 3 feedback: "align the new design with existing components")
 
-Every new screen is built from existing components: `ProFlatHeader`, the setup fields of the old create sheet (`EventFieldGroup`, name field, date pills, `EventBudgetField`, fund rows), `SearchField`, the currency cards of `CurrencyPickerContent`, `DateRangePickerScreen`, `ProAlertDialog`, `ProFilterChip`, `ProAvatar`, `EventBudgetSummaryCard`, the group fund card and the linked-expense card; the entry is `AddExpenseDetailsScreen` unchanged.
+Every new screen is built from existing components: `ProFlatHeader`, the setup fields of the old create sheet (`EventFieldGroup`, name field, date pills, `EventBudgetField`, fund rows), `SearchField`, the currency cards of `CurrencyPickerContent`, the date range picker (REQ-UI-4), `ProAlertDialog`, `ProFilterChip`, `ProAvatar`, `EventBudgetSummaryCard`, the group fund card and the linked-expense card; the entry is `AddExpenseDetailsScreen` unchanged.
 
 ## Open points (decided as assumptions, overrule at the gate)
 - S9 removes settling entirely; it returns with cloud sync.

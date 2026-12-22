@@ -59,6 +59,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 23 | [Plan · Event](23-plan-event.md) | Plans | 6 |
 | 24 | [Plan · Trip](24-plan-trip.md) | Plans | 7 |
 | 25 | [Plan · Group cost](25-plan-group.md) | Plans | 9 |
+| 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
 
 _17 screens · 60 states & edge cases total._
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /**
@@ -20,4 +21,17 @@ fun rememberAutoFocusRequester(): FocusRequester {
         keyboardController?.show()
     }
     return focusRequester
+}
+
+/** A picker opened from a form needs no typing: drop the field's focus and its keyboard (REQ-UI-4 R8). */
+@Composable
+fun CloseKeyboardOnOpen(visible: Boolean) {
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(visible) {
+        if (visible) {
+            focusManager.clearFocus()
+            keyboardController?.hide()
+        }
+    }
 }

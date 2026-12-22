@@ -1,21 +1,26 @@
 {
-  "title": "Events: confirm a bought item, and save it as an expense in one step",
-  "summary": "Ticking an item on an event now opens a popup first. It can save the item as an expense at the same time, and after Confirm the tick stays. Each item also has a category, chosen in its form.",
+  "title": "Plans and Journal: confirm a bought item, and one new date range picker",
+  "summary": "Ticking an item on an event now opens a popup first. It can save the item as an expense at the same time, and after Confirm the tick stays. Each item also has a category, chosen in its form. Plans and the Journal also share one new date range picker: change either date on its own, use quick choices, and always see the button. It also fixes plan dates that could be saved one day off.",
   "impact": [
     "Every popup in the app now scrolls when it is taller than the screen.",
-    "Test builds already installed need their app data cleared once. Export first to keep it."
+    "Test builds already installed need their app data cleared once. Export first to keep it.",
+    "Two features now use the same date picker; the two old ones are gone."
   ],
   "overview": {
-    "not_included": "Trips and group costs, adding a new category from the item form, and undoing a tick.",
+    "not_included": "Trips and group costs, adding a new category from the item form, and undoing a tick, and a new look for the single-date pickers.",
     "key_points": [
       "The expense and the tick are saved together or not at all.",
       "An amount set on the item cannot be changed in the popup; tap the item to edit it.",
       "An item ticked without an expense still offers Record.",
-      "If the exchange rate is missing, Confirm opens Add expense, already filled in."
+      "If the exchange rate is missing, Confirm opens Add expense, already filled in.",
+      "The new date sheet opens with today already chosen; either date can be changed without losing the other.",
+      "The button is never behind the keyboard, and Back closes only the picker.",
+      "The day picked for a plan is the day saved, in every time zone. Before, it could be a day off."
     ],
     "risks": [
       "Thai and Burmese texts have not been read by a native speaker.",
-      "Keyboard behaviour was only tested in simulation, not on a phone."
+      "Keyboard behaviour was only tested in simulation, not on a phone.",
+      "Plan dates saved a day off by earlier builds are not corrected."
     ],
     "checked": "The full automated gate passed, including screenshots and the iOS compile. Not yet tried on a device."
   },
@@ -30,11 +35,12 @@
       "status": "untouched"
     },
     "dependencies": {
-      "status": "untouched"
+      "status": "ok",
+      "note": "No new library. The shared module now also uses kotlinx-datetime, which the app already ships."
     },
     "pin-lock": {
       "status": "ok",
-      "note": "The popup is part of the plan page, inside the PIN lock."
+      "note": "The popup is part of the plan page, inside the PIN lock. The date sheet is drawn inside the plan page and the Journal, also behind the lock."
     },
     "data-export": {
       "status": "ok",
@@ -86,6 +92,54 @@
         "title": "An item has a category",
         "change": "added",
         "source": "docs/product_requirements/plan/REQ-PLN-1.md"
+      },
+      {
+        "id": "R2",
+        "title": "One tap changes one date",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R6",
+        "title": "Quick choices",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R7",
+        "title": "One month at a time",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R8",
+        "title": "Button always visible",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R9",
+        "title": "Clear",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R10",
+        "title": "Closing keeps everything",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R12",
+        "title": "Read out loud",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
+      },
+      {
+        "id": "R13",
+        "title": "The day picked is the day saved",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-4.md"
       }
     ],
     "scenarios": [
@@ -243,6 +297,122 @@
         "tests": [
           "ConfirmBoughtTest.theCategorySurvivesTheItemFileAndOlderFilesHaveNone"
         ]
+      },
+      {
+        "id": "R2 / C1, C12",
+        "requirement": "R2",
+        "scenario": "Open, pick, use",
+        "verifies": "Today is ready to use; start, then end, then Use returns exactly those days.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r2_c12_opensOnTodayReadyToUse",
+          "DateRangePickerSheetTest.c1_startThenEndThenUse"
+        ]
+      },
+      {
+        "id": "R2 / C2–C5",
+        "requirement": "R2",
+        "scenario": "Change one end",
+        "verifies": "The other date stays; an end before the start becomes the start; one day is allowed.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.c2_tappingEndClearsNothingAndMovesOnlyTheEnd",
+          "DateRangeSelectionTest.r3_c3_startAfterTheEndAsksForTheEndAgain",
+          "DateRangeSelectionTest.r3_c4_endBeforeTheStartBecomesTheStart",
+          "DateRangeSelectionTest.r4_c5_tappingTheSameDayTwiceIsOneDay"
+        ]
+      },
+      {
+        "id": "R2 / C7",
+        "requirement": "R2",
+        "scenario": "Across the year",
+        "verifies": "Four days counted and the other year written.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.c7_theOtherYearIsWritten",
+          "DateRangeSelectionTest.r5_c7_daysCountBothEndsAcrossTheYear"
+        ]
+      },
+      {
+        "id": "R6 / C6",
+        "requirement": "R6",
+        "scenario": "Quick choice",
+        "verifies": "Both dates set, sheet stays open; weekends right on every weekday.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r6_aQuickChoiceSetsBothDatesAndStaysOpen",
+          "DateRangePickerSheetTest.c6_theJournalReopensOnLastMonth",
+          "DateRangePresetTest.r6_weekendsFromEveryWeekday",
+          "DateRangePresetTest.r6_monthsAndYearsAreWhole"
+        ]
+      },
+      {
+        "id": "R7 / month",
+        "requirement": "R7",
+        "scenario": "Swipe and month layout",
+        "verifies": "Swiping keeps the dates; every month from 1999 to 2030 is laid out right for three week starts.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r7_swipingChangesTheMonthAndKeepsTheDates",
+          "MonthLayoutTest.everyMonthHoldsAllItsDaysInOrderOnTheRightWeekday"
+        ]
+      },
+      {
+        "id": "R8 / C8",
+        "requirement": "R8",
+        "scenario": "Keyboard open",
+        "verifies": "Opening drops the field; the button of all three date pickers sits above the keyboard.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r8_c8_openingDropsTheFieldAndTheButtonStaysAboveTheKeyboard",
+          "PickerScreenKeyboardAndBackTest.dueDatePicker",
+          "PickerScreenKeyboardAndBackTest.dateAndTimePicker"
+        ]
+      },
+      {
+        "id": "R9 / C10",
+        "requirement": "R9",
+        "scenario": "Clear in the Journal",
+        "verifies": "Dates removed; no empty state in any frame before the records arrive.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r9_clearRemovesTheDatesAndCloses",
+          "JournalDateRangeTransitionTest.c10_clearingFromAnEmptyRangeNeverFlashesNoExpensesYet",
+          "JournalDateRangeTransitionTest.applyingARangeKeepsTheOldRowsUntilTheNewOnesArrive"
+        ]
+      },
+      {
+        "id": "R10 / C9",
+        "requirement": "R10",
+        "scenario": "Back over a half-filled plan",
+        "verifies": "Only the picker closes; no discard question; typed text and dates stay.",
+        "status": "pass",
+        "tests": [
+          "PlanDateRangeTest.c9_backOverAChangedFormClosesThePickerWithoutAskingToDiscard",
+          "DateRangePickerSheetTest.c9_systemBackClosesOnlyThePickerAndKeepsTheDates"
+        ]
+      },
+      {
+        "id": "R12 / days",
+        "requirement": "R12",
+        "scenario": "Screen reader",
+        "verifies": "Full date with its part in the range and today.",
+        "status": "pass",
+        "tests": [
+          "DateRangePickerSheetTest.r12_daysAreReadOutWithTheirPartInTheRange",
+          "DateRangePickerSheetTest.r12_todayIsNamed"
+        ]
+      },
+      {
+        "id": "R13 / C11",
+        "requirement": "R13",
+        "scenario": "Four time zones",
+        "verifies": "New York, UTC, Bangkok and Kiritimati save and reopen the same days.",
+        "status": "pass",
+        "tests": [
+          "PlanDateRangeTest.c11_theSavedDaysAreTheDaysPicked",
+          "PlanDateRangeTest.r13_openingAndUsingWithoutAChangeMovesNothing"
+        ]
       }
     ]
   },
@@ -355,15 +525,46 @@
         "Every popup now scrolls when it is taller than the screen, and moves above the keyboard. No existing popup screenshot changed."
       ]
     },
-    "docs/product_requirements/app-shell/REQ-UI-4.md": {
-      "concerns": [
-        "Approved but not built yet: the new date range picker is waiting for the technical review."
-      ]
-    },
+    "docs/product_requirements/app-shell/REQ-UI-4.md": {},
     "docs/product_requirements/app-shell/index.md": {},
     "docs/technical_designs/app-shell/TD-UI-4.md": {},
     "docs/technical_designs/app-shell/index.md": {},
-    "design-system-spec/components/date-range-picker.md": {}
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerSheet.kt": {
+      "critical": true,
+      "review": "Check that nothing reaches the form before Use, and the scrolling rule for low windows.",
+      "resolved": [
+        "In landscape the calendar was not visible; the fields now scroll with it.",
+        "On small phones only three weeks fitted; the sheet may now use 94% of the height."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {
+      "critical": true,
+      "review": "Used by every sheet. New parameters are optional; no other sheet screenshot changed."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/PickerScreenShell.kt": {
+      "impact": [
+        "The due-date and date-time pickers now close the keyboard on opening and close with system Back."
+      ]
+    },
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanFormDates.kt": {
+      "critical": true,
+      "review": "The conversion that fixes plan dates saved a day off. Check the time zone on both sides."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {
+      "resolved": [
+        "Leaving an empty date range showed \"No expenses yet\" for a frame. A test that fails without the fix covers it."
+      ]
+    },
+    "shared/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "shared/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.events.EventBudgetScreenshotTest.event_item_sheet.png": {

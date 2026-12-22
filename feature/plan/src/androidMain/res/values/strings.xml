@@ -42,6 +42,8 @@
 <string name="event_name_placeholder">e.g. Bali Trip</string>
 <string name="event_dates_label">Dates (optional)</string>
 <string name="event_date_range_picker_title">Event dates</string>
+<string name="trip_date_range_picker_title">Trip dates</string>
+<string name="group_date_range_picker_title">Group cost dates</string>
 <string name="event_total_budget_label">Limit</string>
 <string name="event_name_counter">%1$d/%2$d</string>
 <string name="event_name_duplicate">An event with this name already exists</string>

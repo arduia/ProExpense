@@ -40,10 +40,10 @@ import com.arduia.expense.feature.plan.ui.preview.DraftPlanItem
 import com.arduia.expense.feature.plan.ui.preview.EventCreateFormState
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
 import com.arduia.expense.feature.plan.ui.trips.TripBudgetSheetContent
-import com.arduia.expense.ui.design.DateRangePickerScreen
+import com.arduia.expense.ui.design.DateRangeKind
+import com.arduia.expense.ui.design.DateRangePickerSheet
 import com.arduia.expense.ui.design.EventBudgetCardState
 import com.arduia.expense.ui.design.HomeNavTab
-import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -140,7 +140,7 @@ fun EventsFlow(
     var form by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
     var formInitial by rememberSaveable(stateSaver = EventCreateFormSaver) { mutableStateOf(EventCreateFormState()) }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
-    var showDatePicker by remember { mutableStateOf(false) }
+    var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showActionsSheet by remember { mutableStateOf(false) }
     var showCloseConfirm by remember { mutableStateOf(false) }
     var archiveTargetId by remember { mutableStateOf<String?>(null) }
@@ -718,22 +718,20 @@ fun EventsFlow(
 
         ItemConfirmDialog(state = itemConfirm, actions = itemConfirmActions)
 
-        DateRangePickerScreen(
+        DateRangePickerSheet(
             visible = showDatePicker,
-            title = stringResource(R.string.event_date_range_picker_title),
-            initialStartEpochMillis = form.startEpochMillis,
-            initialEndEpochMillis = form.endEpochMillis,
-            onApply = { start, end ->
-                form =
-                    form.copy(
-                        startEpochMillis = start,
-                        startLabel = PlatformDateFormatter.shortDateLabel(start),
-                        endEpochMillis = end,
-                        endLabel = PlatformDateFormatter.shortDateLabel(end),
-                        hasDates = true,
-                    )
-                showDatePicker = false
-            },
+            title =
+                stringResource(
+                    when {
+                        form.isTrip -> R.string.trip_date_range_picker_title
+                        form.isGroup -> R.string.group_date_range_picker_title
+                        else -> R.string.event_date_range_picker_title
+                    },
+                ),
+            initial = form.dateSpan(),
+            kind = DateRangeKind.Plan,
+            onUse = { form = form.withDates(it) },
+            onClear = { form = form.copy(hasDates = false) },
             onDismiss = { showDatePicker = false },
         )
     }

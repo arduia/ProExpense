@@ -1,7 +1,7 @@
 # REQ-UI-4 — One quick date range picker
 
 > **Service:** shared design system + `feature:plan` + `feature:history` · **Screens:** 05 Journal, 22–25 Plans (New / Edit plan) · **Priority:** 🟡 Should
-> **Status:** ✅ Approved (option A)
+> **Status:** ✅ Implemented (option A)
 
 ## Summary
 

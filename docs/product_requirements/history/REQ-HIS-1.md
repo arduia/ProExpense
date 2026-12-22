@@ -43,7 +43,7 @@ date-range filter. The week strip, recents, scope chips, "Log again" and the exp
 | R10 | Empty today shows "Nothing logged today", **Add expense** and **Log again** chips built from the last 7 days' most frequent entries (note/category + last amount); one tap logs that entry for today. |
 | R11 | An empty past day shows "Nothing logged on {Weekday · date}" with **Add entry for {date}** pre-filled with that date. |
 | R12 | An empty week shows "No entries this week", the date of the last entry before it, **Add entry** and **Go to {date}**. |
-| R13 | The date-range picker offers presets (Today, Last 7 days, This month, Last month, This year), From/To fields, a month grid, **Clear** and **Apply**; applying shows the range as the label and filters the list; clearing restores the week view. |
+| R13 | *(Picker replaced by REQ-UI-4.)* The date-range picker offers presets (Today, Last 7 days, This month, Last month, This year), From/To fields, a month grid, **Clear** and **Apply**; applying shows the range as the label and filters the list; clearing restores the week view. |
 | R14 | Entry detail shows category, amount, date and time, note, a "Linked to" card when tagged to an event, and **Edit** / **Delete**; the actions sheet offers Edit (pre-filled) and Delete (confirms first). |
 | R15 | Back from detail returns to where it was opened (Journal, Home recents, event) with the list position kept. |
 | R16 | Edits and deletes update totals, strip dots, linked event balances and Home immediately (US-HIS-7 S2). |

@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.design
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -48,6 +50,10 @@ fun PickerScreenShell(
     val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
 
+    // Composed only while open, so it registers after the screen beneath and closes the picker first.
+    if (visible) BackHandler(onBack = onClose)
+    CloseKeyboardOnOpen(visible)
+
     AnimatedVisibility(
         visible = visible,
         enter = motion.forwardScreenEnter(reduceMotion, rtl),
@@ -60,6 +66,7 @@ fun PickerScreenShell(
                     .background(colors.paper)
                     .statusBarsPadding()
                     .navigationBarsPadding()
+                    .imePadding()
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

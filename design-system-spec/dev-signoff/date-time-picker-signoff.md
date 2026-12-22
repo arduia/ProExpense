@@ -1,5 +1,7 @@
 # Dev Sign-off — Date & Time Picker
 
+> The event date range part is superseded by [26 · Date range picker](../screens/26-date-range-picker.md) (REQ-UI-4).
+
 **Component spec:** [`components/date-time-picker.md`](../components/date-time-picker.md)
 **Design source:** Claude Design project *"Pro Expense - Finance Tracker"*
 (`79eccec0-6ad2-477a-95ec-18df4a5dc017`) → **`Date & Time Picker - Dev Handoff.html`** (the

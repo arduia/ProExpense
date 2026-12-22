@@ -43,10 +43,32 @@
     <string name="date_picker_select">เลือกวันที่</string>
     <string name="date_range_picker_start_label">เริ่ม</string>
     <string name="date_range_picker_end_label">สิ้นสุด</string>
-    <string name="date_range_picker_select">เลือก</string>
-    <string name="date_range_picker_pick_start">เลือกวันที่เริ่มต้น</string>
-    <string name="date_range_picker_pick_end">เลือกวันที่สิ้นสุด</string>
-    <string name="date_range_picker_use">ใช้ %1$s — %2$s</string>
+    <string name="date_range_same_day">วันเดียวกัน</string>
+    <string name="date_range_clear">ล้าง</string>
+    <string name="date_range_use">ใช้ %1$s · %2$s</string>
+    <string name="date_range_previous_month">เดือนก่อนหน้า</string>
+    <string name="date_range_next_month">เดือนถัดไป</string>
+    <string name="date_range_today">วันนี้</string>
+    <string name="date_range_this_weekend">สุดสัปดาห์นี้</string>
+    <string name="date_range_next_weekend">สุดสัปดาห์หน้า</string>
+    <string name="date_range_next_7_days">7 วันข้างหน้า</string>
+    <string name="date_range_last_7_days">7 วันที่ผ่านมา</string>
+    <string name="date_range_this_month">เดือนนี้</string>
+    <string name="date_range_last_month">เดือนที่แล้ว</string>
+    <string name="date_range_this_year">ปีนี้</string>
+    <string name="date_range_day_start">วันเริ่ม</string>
+    <string name="date_range_day_end">วันสิ้นสุด</string>
+    <string name="date_range_day_start_end">วันเริ่มและวันสิ้นสุด</string>
+    <string name="date_range_day_between">อยู่ในช่วงที่เลือก</string>
+    <string name="date_range_pattern_day">d MMM</string>
+    <string name="date_range_pattern_day_year">d MMM yyyy</string>
+    <string name="date_range_pattern_weekday">EEE d MMM</string>
+    <string name="date_range_pattern_weekday_year">EEE d MMM yyyy</string>
+    <string name="date_range_pattern_month">LLLL yyyy</string>
+    <string name="date_range_pattern_full">EEEE d MMMM yyyy</string>
+    <plurals name="date_range_days">
+        <item quantity="other">%1$s วัน</item>
+    </plurals>
     <!-- Friend picture picker (REQ-PRD-3 R10) -->
     <string name="friend_picker_photo">เลือกรูปภาพ</string>
     <string name="friend_picker_avatars">หรือเลือกอวตาร</string>

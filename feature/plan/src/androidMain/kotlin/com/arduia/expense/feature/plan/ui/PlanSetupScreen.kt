@@ -694,10 +694,10 @@ private fun SetupDatesField(
         ProIcon(ProIconGlyph.Calendar, contentDescription = null, tint = colors.primaryText, size = dimens.iconInline)
         Text(
             text =
-                if (form.hasDates) {
-                    "${form.startLabel} – ${form.endLabel}"
-                } else {
-                    stringResource(R.string.plan_add_dates)
+                when {
+                    !form.hasDates -> stringResource(R.string.plan_add_dates)
+                    form.startLabel == form.endLabel -> form.startLabel
+                    else -> "${form.startLabel} – ${form.endLabel}"
                 },
             style = typography.bodySemiBold,
             color = colors.primaryText,

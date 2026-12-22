@@ -43,10 +43,35 @@
     <string name="date_picker_select">Select a date</string>
     <string name="date_range_picker_start_label">Start</string>
     <string name="date_range_picker_end_label">End</string>
-    <string name="date_range_picker_select">Select</string>
-    <string name="date_range_picker_pick_start">Pick a start date</string>
-    <string name="date_range_picker_pick_end">Pick an end date</string>
-    <string name="date_range_picker_use">Use %1$s — %2$s</string>
+    <string name="date_range_same_day">Same day</string>
+    <string name="date_range_clear">Clear</string>
+    <string name="date_range_use">Use %1$s · %2$s</string>
+    <string name="date_range_previous_month">Previous month</string>
+    <string name="date_range_next_month">Next month</string>
+    <string name="date_range_today">Today</string>
+    <string name="date_range_this_weekend">This weekend</string>
+    <string name="date_range_next_weekend">Next weekend</string>
+    <string name="date_range_next_7_days">Next 7 days</string>
+    <string name="date_range_last_7_days">Last 7 days</string>
+    <string name="date_range_this_month">This month</string>
+    <string name="date_range_last_month">Last month</string>
+    <string name="date_range_this_year">This year</string>
+    <!-- Read out with a day: its part in the chosen range -->
+    <string name="date_range_day_start">Start date</string>
+    <string name="date_range_day_end">End date</string>
+    <string name="date_range_day_start_end">Start and end date</string>
+    <string name="date_range_day_between">In range</string>
+    <!-- Date patterns (SimpleDateFormat); keep the letters, change only order and punctuation -->
+    <string name="date_range_pattern_day">MMM d</string>
+    <string name="date_range_pattern_day_year">MMM d, yyyy</string>
+    <string name="date_range_pattern_weekday">EEE, MMM d</string>
+    <string name="date_range_pattern_weekday_year">EEE, MMM d, yyyy</string>
+    <string name="date_range_pattern_month">LLLL yyyy</string>
+    <string name="date_range_pattern_full">EEEE, MMMM d, yyyy</string>
+    <plurals name="date_range_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
     <!-- Friend picture picker (REQ-PRD-3 R10) -->
     <string name="friend_picker_photo">Choose a photo</string>
     <string name="friend_picker_avatars">OR PICK AN AVATAR</string>

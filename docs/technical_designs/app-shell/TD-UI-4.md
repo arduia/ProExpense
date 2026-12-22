@@ -1,7 +1,7 @@
 # TD-UI-4 — One quick date range picker
 
 > **Service:** shared design system + `feature:plan` + `feature:history` · **Requirements:** REQ-UI-4 · **Screens:** 05 Journal, 22–25 New / Edit plan
-> **Status:** 📝 Proposed · **Review:** full (shared component used by two features)
+> **Status:** ✅ Implemented · **Review:** full (shared component used by two features)
 
 ## Scope
 
@@ -65,7 +65,7 @@ No new library. `kotlinx-datetime` 0.6.2 is already used by `app`, `feature:hist
 ## Chosen design
 
 - **Module impact:** `shared` (dependency, 2 commonMain files, 2 androidMain files, sheet and shell edits, strings) → `feature:plan` (`EventsFlow.kt`) → `feature:history` (`JournalFlow.kt`, `HistoryFeatureEntry.kt`) → `app` tests and baselines. Deleted: `DateRangePickerScreen.kt`, `JournalDateRangeSheet.kt` and their strings.
-- **Contracts:** `DateRangePickerSheet(visible, title, initial: DateSpan?, presets, today, onUse: (DateSpan) -> Unit, onClear: (() -> Unit)?, onDismiss)`. `ProBottomSheet` / `ProBottomSheetHost` gain `headerAction: (@Composable () -> Unit)? = null`; existing calls are unchanged.
+- **Contracts:** `DateRangePickerSheet(visible, title, initial: DateSpan?, kind: DateRangeKind, onUse: (DateSpan) -> Unit, onClear, onDismiss, today, firstDayOfWeek)`. `DateRangeKind` (`Plan`, `History`) holds the quick choices and which end the calendar opens on. `ProBottomSheet` / `ProBottomSheetHost` gain optional `headerAction`, `contentPadding` and `allowTall`; `ProButton` gains optional `maxLines`; existing calls are unchanged.
 - **Data:** no change. Plans keep ISO dates; the Journal filter keeps UTC-midnight milliseconds.
 - **Logic:** `commonMain`, no Android types. The week start comes from the platform.
 - **UI:** selection and shown month use `rememberSaveable`, so rotation keeps them; they are seeded again on each opening. Month names, weekdays and dates in the picker follow the app language, with Latin digits as in the rest of the app.
@@ -77,8 +77,9 @@ No new library. `kotlinx-datetime` 0.6.2 is already used by `app`, `feature:hist
 ```mermaid
 classDiagram
   class DateSpan { <<new, commonMain>> +start LocalDate +end LocalDate +days Int }
-  class DateRangeSelection { <<new, commonMain>> +start +end +active +tap(day) +highlight(field) +apply(preset) +toSpan() }
+  class DateRangeSelection { <<new, commonMain>> +start +end +active +span +tap(day) +highlight(field) }
   class DateRangePreset { <<new, commonMain>> +rangeFor(today) DateSpan }
+  class DateRangeKind { <<new, commonMain>> +presets +focusDay(span, today) }
   class DateRangePickerSheet { <<new composable>> }
   class MonthGrid { <<new composable>> }
   class ProBottomSheetHost { <<changed>> +headerAction }
@@ -88,7 +89,8 @@ classDiagram
   DateRangeSelection --> DateSpan
   DateRangePreset --> DateSpan
   DateRangePickerSheet --> DateRangeSelection
-  DateRangePickerSheet --> DateRangePreset
+  DateRangePickerSheet --> DateRangeKind
+  DateRangeKind --> DateRangePreset
   DateRangePickerSheet --> MonthGrid
   DateRangePickerSheet --> ProBottomSheetHost
   EventsFlow --> DateRangePickerSheet
@@ -112,7 +114,7 @@ classDiagram
 | Clear | header, only when dates were set | dates removed, sheet closes | row shows "Add dates"; week view returns | pick again |
 
 - **Inert areas:** empty cells, month title, weekday letters. **Accidental taps:** nothing is saved before Use; a tap outside discards only the picker's changes.
-- **Targets:** cells are at least 48dp wide at 360dp and wider, and 44dp tall; arrows 48dp; fields 58dp; chips use the shared size.
+- **Targets:** cells are 44dp tall and at least 45dp wide on a 360dp phone; arrows 48dp; fields 58dp; chips use the shared size.
 - **No gesture needed:** arrows replace the swipe; each field and day is reachable with TalkBack.
 
 ## State matrix
@@ -195,7 +197,7 @@ Root rule unchanged: tab → Home → exit. The PIN lock covers every picker.
 | 1 | Selection rules, quick choices, month layout in `commonMain`, tests first | `:shared` tests, `verifyIosCompat` |
 | 2 | `MonthGrid`, `DateRangePickerSheet`, header action, strings (en, th, my), previews | sheet tests, screenshots |
 | 3 | Shell: keyboard and back | shell tests |
-| 4 | Plans use the sheet; dates as calendar days | plan flow test in three time zones |
+| 4 | Plans use the sheet; dates as calendar days | `PlanDateRangeTest` in four time zones |
 | 5 | Journal uses the sheet; loading flag | transition test |
 | 6 | Delete the old pickers; specs and baselines | `verifyAll`, `design-compare` |
 
@@ -204,7 +206,7 @@ Root rule unchanged: tab → Home → exit. The PIN lock covers every picker.
 | Requirement / case | Test type | Location |
 |--------------------|-----------|----------|
 | R2–R7, C2–C5, C7 | unit: rules, leap year, year end, weekend on each weekday | `shared` commonTest |
-| R13, C11 | unit and flow: New York, Bangkok, UTC; save and reopen | `feature:plan`, `app` tests |
+| R13, C11 | flow: New York, UTC, Bangkok, Kiritimati; save and reopen | `feature:plan`, `app` tests |
 | R8, C1, C8 | Compose test with a simulated keyboard, each of the three pickers | `app` tests |
 | R10, R11, C9 | back tests per row of the navigation table | `app` tests |
 | R9, C6, C10 | transition test recording every state, delayed fake | `app` tests |
@@ -217,7 +219,7 @@ Root rule unchanged: tab → Home → exit. The PIN lock covers every picker.
 ## Risks and mitigations
 
 - Our own calendar arithmetic — library functions plus tests over leap years and year ends.
-- Large text makes the sheet tall — the middle scrolls, the button stays pinned.
+- Large text or a low window — the middle scrolls, the button stays pinned; under 340dp of room the fields scroll too.
 
 ## Assumptions & sources
 

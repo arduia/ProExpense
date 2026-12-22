@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,6 +65,8 @@ fun ProButton(
     loading: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // More than one only where the label states a value that must not be cut, e.g. a date range.
+    maxLines: Int = 1,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -141,6 +144,7 @@ fun ProButton(
                     leading = leading,
                     trailing = trailing,
                     loading = loading,
+                    maxLines = maxLines,
                 )
             }
         }
@@ -161,7 +165,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Success -> {
@@ -181,7 +192,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Danger -> {
@@ -201,7 +219,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.DangerOutline -> {
@@ -220,7 +245,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Warning -> {
@@ -240,7 +272,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Dark -> {
@@ -260,7 +299,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Secondary -> {
@@ -279,7 +325,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
         ProButtonVariant.Ghost -> {
@@ -297,7 +350,14 @@ fun ProButton(
                 contentPadding = contentPadding,
                 interactionSource = interactionSource,
             ) {
-                ProButtonLabel(text = text, textStyle = textStyle, leading = leading, trailing = trailing, loading = loading)
+                ProButtonLabel(
+                    text = text,
+                    textStyle = textStyle,
+                    leading = leading,
+                    trailing = trailing,
+                    loading = loading,
+                    maxLines = maxLines,
+                )
             }
         }
     }
@@ -310,6 +370,7 @@ private fun ProButtonLabel(
     leading: (@Composable () -> Unit)?,
     trailing: (@Composable () -> Unit)?,
     loading: Boolean = false,
+    maxLines: Int = 1,
 ) {
     if (loading) {
         CircularProgressIndicator(
@@ -323,7 +384,13 @@ private fun ProButtonLabel(
     // Height is a min-height, not fixed — an unconstrained Text wraps on narrow screens/long
     // labels (e.g. "Mark as settled" + leading icon) and silently grows the button to 2 lines.
     if (leading == null && trailing == null) {
-        Text(text = text, style = textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            text = text,
+            style = textStyle,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
         return
     }
 

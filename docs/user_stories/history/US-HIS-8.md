@@ -205,3 +205,5 @@ chips keeps the affordance consistent with how filtering already works on this s
   `JournalDateRangeSheet` through Robolectric: tapping the same day twice sets
   `selectedStartDateMillis == selectedEndDateMillis`, enables Apply, and `onConfirm` fires with a
   single-day range. No code change was needed — this is now a permanent regression test.
+* **Replaced (2026-12):** the Material3 range sheet described above is now the shared date range picker
+  of REQ-UI-4; the one-day rule is kept in `DateRangeSelectionTest` and `DateRangePickerSheetTest`.

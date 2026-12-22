@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
-import com.arduia.expense.feature.history.ui.JournalDateRangeSheet
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListScreen
 import com.arduia.expense.feature.history.ui.JournalQuickNoteSheetContent
@@ -32,6 +31,9 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeekEmptyDay
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.DateRangeKind
+import com.arduia.expense.ui.design.DateRangePickerSheet
+import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.theme.ProArtboard
@@ -303,13 +305,16 @@ class JournalScreenshotTest {
                     onTabSelected = {},
                     onAddClick = {},
                 )
-                JournalDateRangeSheet(
+                DateRangePickerSheet(
                     visible = true,
-                    initialStartEpochMillis = 1_716_600_000_000L,
-                    initialEndEpochMillis = 1_717_200_000_000L,
-                    onConfirm = { _, _ -> },
+                    title = "Filter by date",
+                    initial = DateSpan(LocalDate(2024, 5, 19), LocalDate(2024, 5, 25)),
+                    kind = DateRangeKind.History,
+                    onUse = {},
                     onClear = {},
                     onDismiss = {},
+                    today = LocalDate(2024, 5, 25),
+                    firstDayOfWeek = 7,
                 )
             }
         }

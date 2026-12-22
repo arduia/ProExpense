@@ -383,7 +383,9 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             filters = filters,
             categoryNames = categoryNames,
             initialSelectedRowId = initialSelectedRowId,
-            isLoading = pager.isLoadingFirstPage,
+            // A filter that is not loaded yet counts as loading: the reload starts one frame later, and
+            // an already empty list would claim "no entries" for the new filter in between.
+            isLoading = pager.isLoadingFirstPage || state.loadedFilter != filter,
             isLoadingMore = pager.isLoadingMore,
             onLoadMore = { scope.launch { pager.loadNextPage() } },
             query = state.query,
