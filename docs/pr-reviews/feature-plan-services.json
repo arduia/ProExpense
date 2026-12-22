@@ -1,0 +1,684 @@
+{
+ "title": "Plans: one page per plan, correct amounts, and links to expenses and friends",
+ "summary": "Each plan now answers its main question on one page with Add expense always in reach. Amounts are counted by one rule, including other currencies, and you can move from a plan to its expenses and friends and back.",
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "The new pages are inside the same lock gate; nothing draws above the lock."
+  },
+  "data-export": {
+   "status": "ok",
+   "note": "Export and sync also carry plan rates; older files still import."
+  },
+  "storage": {
+   "status": "ok",
+   "note": "Plan rates are stored in the same encrypted local database."
+  },
+  "network": {
+   "status": "untouched"
+  },
+  "permissions": {
+   "status": "untouched"
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "untouched"
+  },
+  "dependencies": {
+   "status": "untouched"
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "R1",
+    "title": "One layout for every plan",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R2",
+    "title": "Summary answers the question",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R3",
+    "title": "Trip days and categories",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R4",
+    "title": "Over the limit",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R5",
+    "title": "Closed plan",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R6",
+    "title": "Archived plans reachable",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R7",
+    "title": "Setup",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R8",
+    "title": "Same words",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R9",
+    "title": "Cents survive editing",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R10",
+    "title": "One conversion",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R11",
+    "title": "No rate",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R12",
+    "title": "Paid amount on bought items",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R13",
+    "title": "Plan to expense and back",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R14",
+    "title": "Expense to plan and back",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R15",
+    "title": "Item links stay true",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R16",
+    "title": "Fund money is not repayment",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R17",
+    "title": "Fund history",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R18",
+    "title": "Plan and friend",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R19",
+    "title": "Rename and delete a friend",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   },
+   {
+    "id": "R20",
+    "title": "Deleting a category",
+    "change": "added",
+    "source": "docs/product_requirements/plan/REQ-PLN-5.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "R1 / 1",
+    "scenario": "One layout for every plan",
+    "verifies": "Each type draws the same page with its action pinned.",
+    "tests": [
+     "PlanPageScreenshotTest",
+     "PlanPageInteractionTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R2 / 1",
+    "scenario": "Summary answers the question",
+    "verifies": "The main amount per plan type.",
+    "tests": [
+     "PlanPageScreenshotTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R3 / 1",
+    "scenario": "Trip days and categories",
+    "verifies": "Days and categories with their totals.",
+    "tests": [
+     "TripOverviewTest",
+     "PlanPageScreenshotTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R4 / 1",
+    "scenario": "Over the limit",
+    "verifies": "Over state and raising the limit.",
+    "tests": [
+     "PlanDetailTransitionTest",
+     "PlanPageScreenshotTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R5 / 1",
+    "scenario": "Closed plan",
+    "verifies": "Only Reopen is offered; expenses stay on screen.",
+    "tests": [
+     "PlanPageInteractionTest",
+     "PlanDetailTransitionTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R6 / 1",
+    "scenario": "Archived plans reachable",
+    "verifies": "The archived row shows whenever one exists.",
+    "tests": [
+     "HubArchiveTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R7 / 1",
+    "scenario": "Setup",
+    "verifies": "Optional dates, archived name, failed save.",
+    "tests": [
+     "PlanSetupTransitionTest",
+     "PlanPageInteractionTest",
+     "PlanDetailTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R8 / 1",
+    "scenario": "Same words",
+    "verifies": "Every plan string exists in three languages.",
+    "tests": [
+     "PlanWordingTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R9 / 1",
+    "scenario": "Cents survive editing",
+    "verifies": "What the form shows is read back unchanged.",
+    "tests": [
+     "PlanEditRoundTripTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R10 / 1",
+    "scenario": "One conversion",
+    "verifies": "Parts add up to the total, in either currency.",
+    "tests": [
+     "PlanConverterTest",
+     "PlanHubTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R11 / 1",
+    "scenario": "No rate",
+    "verifies": "Uncounted until a rate is saved.",
+    "tests": [
+     "PlanConverterTest",
+     "PlanDetailTransitionTest",
+     "PlanPageInteractionTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R12 / 1",
+    "scenario": "Paid amount on bought items",
+    "verifies": "Items show what was paid.",
+    "tests": [
+     "EventItemsRowTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R13 / 1",
+    "scenario": "Plan to expense and back",
+    "verifies": "The stack returns to the open plan.",
+    "tests": [
+     "ShellBackStackTest",
+     "RecordRouteTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R14 / 1",
+    "scenario": "Expense to plan and back",
+    "verifies": "No second copy of a page.",
+    "tests": [
+     "ShellBackStackTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R15 / 1",
+    "scenario": "Item links stay true",
+    "verifies": "Deleting or moving an expense releases the item.",
+    "tests": [
+     "PlanLinksTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R16 / 1",
+    "scenario": "Fund money is not repayment",
+    "verifies": "No repayment is written; old ones are repaired.",
+    "tests": [
+     "GroupCostsTest",
+     "PlanLinksTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R17 / 1",
+    "scenario": "Fund history",
+    "verifies": "Remove, read-only when closed, fund switch.",
+    "tests": [
+     "PlanDetailTest",
+     "PlanPageInteractionTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R18 / 1",
+    "scenario": "Plan and friend",
+    "verifies": "Friend route is kept and restored.",
+    "tests": [
+     "ShellBackStackTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R19 / 1",
+    "scenario": "Rename and delete a friend",
+    "verifies": "Rename follows into plans; delete is blocked calmly.",
+    "tests": [
+     "PlanLinksTest",
+     "PlanWordingTest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "R20 / 1",
+    "scenario": "Deleting a category",
+    "verifies": "Its planned amount goes with it.",
+    "tests": [
+     "PlanLinksTest"
+    ],
+    "status": "pass"
+   }
+  ]
+ },
+ "files": {
+  "app/detekt-baseline.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {
+   "critical": true,
+   "review": "Runs the data repair at every start."
+  },
+  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+   "critical": true,
+   "review": "New routes for plan, expense and friend; back must reach the same place with the on-screen and system controls.",
+   "concerns": [
+    "No device run; returning to the same scroll position is not asserted by a test."
+   ],
+   "resolved": [
+    "An expense opened by link showed a blank page while loading; it now shows a placeholder."
+   ]
+  },
+  "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/shell/RecordRouteView.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/shell/ShellBackStack.kt": {
+   "critical": true,
+   "review": "openOrReturn closes what is above an already open page."
+  },
+  "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/EventBudgetScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/EventItemsRowTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/GroupScreensInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/GroupScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/HubArchiveTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/PlanPageInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/PlanPageScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/PlanRecapScreenshotTest.kt": {
+   "critical": true,
+   "review": "Deleted with the screens it tested; coverage moved to the plan page tests."
+  },
+  "app/src/test/java/com/arduia/expense/ui/events/PlanSetupTransitionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/TripPlannedTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/events/TripSectionInteractionTest.kt": {
+   "critical": true,
+   "review": "Deleted with the screens it tested; coverage moved to the plan page tests."
+  },
+  "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/shell/RecordRouteTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/shell/ShellBackStackTest.kt": {},
+  "app/src/test/screenshots/*.png": {},
+  "core/data/detekt-baseline-MetadataCommonMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "core/data/detekt-baseline-MetadataMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "core/data/src/commonMain/kotlin/com/arduia/expense/data/PlanRepositories.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Plan.kt": {},
+  "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "core/storage/detekt-baseline-MetadataMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
+  "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanCsv.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanSyncCsv.kt": {
+   "critical": true,
+   "review": "New rates column; a file without it must keep the phone's rates."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFriendRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+   "critical": true,
+   "review": "Export and import now carry plan rates."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositories.kt": {
+   "critical": true,
+   "review": "The start-up repair removes settlements that fund money had created, so affected loans show as open again."
+  },
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {},
+  "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {
+   "critical": true,
+   "review": "Merging rates and settlement removals between devices."
+  },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Category.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {},
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {
+   "critical": true,
+   "review": "New plan_rate table and triggers, added by editing the pre-launch schema with no migration file.",
+   "concerns": [
+    "A phone that already has this app's database does not get the new table; it needs a reinstall or Clear data (export first). Approved as pre-launch policy; confirm no beta tester holds data."
+   ]
+  },
+  "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Settlement.sq": {
+   "critical": true,
+   "review": "New tombstone triggers so removed settlements do not return at sync."
+  },
+  "design-system-spec/screens/06-journal-detail.md": {},
+  "design-system-spec/screens/18-people.md": {},
+  "design-system-spec/screens/22-plans-hub.md": {},
+  "design-system-spec/screens/23-plan-event.md": {},
+  "design-system-spec/screens/24-plan-trip.md": {},
+  "design-system-spec/screens/25-plan-group.md": {},
+  "design-system-spec/screenshots/*.png": {},
+  "docs/product_requirements/plan/REQ-PLN-5.md": {},
+  "docs/product_requirements/plan/index.md": {},
+  "docs/technical_designs/plan/TD-PLN-3.md": {},
+  "docs/technical_designs/plan/index.md": {},
+  "feature/debt/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/debt/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/FriendForm.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
+  "feature/debt/src/androidMain/res/values-my/strings.xml": {},
+  "feature/debt/src/androidMain/res/values-th/strings.xml": {},
+  "feature/debt/src/androidMain/res/values/strings.xml": {},
+  "feature/history/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/history/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordDetailFlow.kt": {},
+  "feature/history/src/androidMain/res/values-my/strings.xml": {},
+  "feature/history/src/androidMain/res/values-th/strings.xml": {},
+  "feature/history/src/androidMain/res/values/strings.xml": {},
+  "feature/plan/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/plan/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/plan/detekt-baseline-MetadataCommonMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/plan/detekt-baseline-MetadataMain.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/GroupEntry.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanLinks.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanPageBuilder.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/ArchivedPlans.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EndCursorValue.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventActionsSheet.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventBudgetListScreen.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventDetailScreen.kt": {
+   "critical": true,
+   "review": "Deleted; replaced by the one plan page."
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {
+   "concerns": [
+    "The flow is still one very long composable; splitting it is worth a follow-up."
+   ]
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {
+   "resolved": [
+    "The cursor started before an existing limit or name, so typing went in front of it."
+   ]
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/FundHistoryScreen.kt": {
+   "resolved": [
+    "The paid-out row was shorter than the put-in rows."
+   ]
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanDetailScreen.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPageUi.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanParts.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPreviewData.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanSections.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanSummaryCard.kt": {
+   "resolved": [
+    "Closed-plan result tiles were invisible in dark theme.",
+    "The daily amount and its text now share a baseline."
+   ]
+  },
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/RateSheet.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/events/EventItemsSection.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupUi.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/links/PartOfCard.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/preview/EventBudgetPreviewData.kt": {},
+  "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/trips/TripSection.kt": {},
+  "feature/plan/src/androidMain/res/values-my/strings.xml": {},
+  "feature/plan/src/androidMain/res/values-th/strings.xml": {},
+  "feature/plan/src/androidMain/res/values/strings.xml": {},
+  "feature/plan/src/androidUnitTest/kotlin/com/arduia/expense/feature/plan/PlanEditRoundTripTest.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupCosts.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanConverter.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanDetail.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanSpent.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanUseCases.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanValidation.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/di/PlanModule.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/GroupCostsTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanConverterTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDetailTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDetailTransitionTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanHubTest.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanItemsTest.kt": {},
+  "shared/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "shared/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Regenerated because signatures changed; it also records new long-composable findings."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProBar.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCheckbox.kt": {
+   "critical": true,
+   "review": "Shared component: the checkbox no longer forces its own 48 dp box; its row is the touch target."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SectionHeader.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+  "shared/src/androidMain/res/drawable/ic_swap.xml": {},
+  "shared/src/androidMain/res/drawable/ic_undo.xml": {},
+  "shared/src/androidMain/res/drawable/ic_wallet.xml": {}
+ },
+ "overview": {
+  "not_included": "Splitting or settling inside a plan, a rates screen for the whole app, notifications about limits.",
+  "key_points": [
+   "One layout for events, trips and group costs.",
+   "An exchange rate can be added on the plan when an expense is not counted.",
+   "An expense shows which plan it is part of; a friend shows which plans they are in.",
+   "Money put into a shared fund no longer counts as repaying a loan."
+  ],
+  "risks": [
+   "A phone that already has this build installed needs a reinstall or Clear data.",
+   "Loans that fund money had covered will show as open again. That is intended."
+  ],
+  "checked": "The full automated gate passed. Not yet tried on a device. Thai and Burmese wording not reviewed by a native speaker."
+ },
+ "screens": {
+  "app/src/test/screenshots/*PlanPageScreenshotTest.event_*.png": {
+   "screen": "Event plan",
+   "description": "One page: what is left, items to buy, expenses, Add expense pinned."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.detail_loading*.png": {
+   "screen": "Plan loading",
+   "description": "A placeholder while the plan is read."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.record_loading*.png": {
+   "screen": "Expense loading",
+   "description": "A placeholder while the expense is read."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.trip_*.png": {
+   "screen": "Trip plan",
+   "description": "What can be spent a day, days and categories with bars, uncounted notice."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.group_*.png": {
+   "screen": "Group cost plan",
+   "description": "Group budget, shared fund card, friends and expenses."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.fund_*.png": {
+   "screen": "Shared fund history",
+   "description": "Every amount put in and paid out, with removal."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.rate_*.png": {
+   "screen": "Exchange rate",
+   "description": "A sheet to add the plan's rate."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.actions_*.png": {
+   "screen": "Plan menu",
+   "description": "Edit, rate, close, reopen, archive, delete."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.setup_*.png": {
+   "screen": "Plan setup",
+   "description": "Optional dates, archived-name message, save failure, limit focus."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.hub_*.png": {
+   "screen": "Plans",
+   "description": "Archived plans reachable when nothing else is listed."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.part_of_*.png": {
+   "screen": "Expense detail",
+   "description": "A Part of card that opens the plan."
+  },
+  "app/src/test/screenshots/*PlanPageScreenshotTest.friend_*.png": {
+   "screen": "Friend",
+   "description": "Lists the plans they are in; delete explains why it waits."
+  },
+  "app/src/test/screenshots/*EventBudgetScreenshotTest*.png": {
+   "screen": "Plan screens",
+   "description": "Old event page images removed; list, create and sheets redrawn."
+  },
+  "app/src/test/screenshots/*GroupScreenshotTest*.png": {
+   "screen": "Plan setup",
+   "description": "Setup order is name, dates, limit, currency; old group page images removed."
+  },
+  "app/src/test/screenshots/*PlanRecapScreenshotTest*.png": {
+   "screen": "Closed plan recap",
+   "description": "Removed; the closed result is now on the plan page."
+  },
+  "app/src/test/screenshots/*JournalScreenshotTest*.png": {
+   "screen": "Journal detail",
+   "description": "Expense detail shows the plan it is part of."
+  },
+  "app/src/test/screenshots/*JournalRepeatsScreenshotTest*.png": {
+   "screen": "Journal repeats",
+   "description": "Expense detail layout with the new Part of space."
+  },
+  "app/src/test/screenshots/*TabScreensStressScreenshotTest*.png": {
+   "screen": "Large text",
+   "description": "Plan page at 130% and 200% text."
+  }
+ }
+}
