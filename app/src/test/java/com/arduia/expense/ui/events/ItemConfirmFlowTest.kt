@@ -220,7 +220,7 @@ class ItemConfirmFlowTest {
         rule.onAllNodesWithContentDescription("Bought").assertCountEquals(0)
     }
 
-    // C24, C27, C33 — every frame from Confirm to the settled page: no unticked page without the popup.
+    // C24, C29 — every frame from Confirm to the settled page: no unticked page without the popup.
     @Test
     fun confirmKeepsThePopupUntilTheRowIsTicked() {
         show()
@@ -288,7 +288,7 @@ class ItemConfirmFlowTest {
         assertEquals(listOf("cake", "Cake", "150", "food"), entry)
     }
 
-    // C28, C36 — no cost: the amount is typed, and a deleted category falls back to the default.
+    // C27, C36 — no cost: the amount is typed, and a deleted category falls back to the default.
     @Test
     fun anItemWithoutACostWaitsForAnAmount() {
         show()
@@ -304,7 +304,7 @@ class ItemConfirmFlowTest {
         assertEquals("food", saved.categoryId.value)
     }
 
-    // C29 — a set cost is shown, never typed over.
+    // C28 — a set cost is shown, never typed over.
     @Test
     fun aSetCostHasNoAmountField() {
         show()
@@ -326,7 +326,7 @@ class ItemConfirmFlowTest {
         assertEquals(false, item("cake").bought)
     }
 
-    // C27 — a missing rate hands over to the expense entry, filled in; the item waits for that save.
+    // C33 — a missing rate hands over to the expense entry, filled in; the item waits for that save.
     @Test
     fun aMissingRateOpensTheFilledInEntry() {
         plans.value = plans.value.map { it.copy(currency = CurrencyCode("THB")) }
@@ -351,7 +351,7 @@ class ItemConfirmFlowTest {
         rule.onAllNodesWithText("Record").assertCountEquals(0)
     }
 
-    // C34, C38 — the row opens Edit item, where the category and the amount are changed.
+    // C28, C34 — the row opens Edit item, where the category and the amount are changed.
     @Test
     fun theRowOpensTheFormAndTheChosenCategoryIsSaved() {
         show()
