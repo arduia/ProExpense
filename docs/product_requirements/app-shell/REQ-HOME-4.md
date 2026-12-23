@@ -1,7 +1,7 @@
 # REQ-HOME-4 — Home answers each person's question first
 
 > **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Split sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
-> **Status:** ✅ Approved (final approval of BRN-HOME-1, 2026-12-23) · ⏸ Amendment A1 (R6, R7, C13) waits for approval with stage 3 of TD-HOME-5
+> **Status:** ✅ Approved (final approval of BRN-HOME-1, 2026-12-23) · Amendment A1 (R6, R7, C13) approved 2026-12-23
 
 ## Problem statement
 
@@ -204,4 +204,4 @@ None. The three stage 1 questions were settled with their defaults.
 
 | ID | Change | Why | Status |
 |----|--------|-----|--------|
-| A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ⏸ Proposed at stage 3 |
+| A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ✅ Approved 2026-12-23 |

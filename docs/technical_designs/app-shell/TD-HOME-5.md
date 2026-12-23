@@ -1,7 +1,7 @@
 # TD-HOME-5 — Home for each kind of user
 
 > **Service:** `app` (Home) · **Requirements:** REQ-HOME-4, with amendment A1 · **Screens:** 27 (Home, Debt and Split sheets, Customize Home, Quick access), 18 Friends
-> **Status:** 📝 Proposed · **Review:** full
+> **Status:** ✅ Approved · **Review:** full
 
 ## Scope
 
