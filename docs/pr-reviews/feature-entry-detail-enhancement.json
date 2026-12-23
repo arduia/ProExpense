@@ -217,6 +217,227 @@
       }
     ]
   },
-  "files": {},
-  "screens": {}
+  "files": {
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check that the page opened from a plan closes once after a delete, and that Log again there drops the plan."
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanPageScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/QuickLogPrefillTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalBackOrderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDetailNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalRepeatsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabHarness.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailLabelsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailTransitionTest.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/ExchangeRate.kt": {
+      "critical": true,
+      "review": "Money: check the rate rule, its four significant digits for display and the full precision for reuse."
+    },
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/ExchangeRateTest.kt": {},
+    "design-system-spec/screens/06-journal-detail.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/history/REQ-HIS-2.md": {},
+    "docs/product_requirements/history/REQ-HIS-3.md": {},
+    "docs/product_requirements/history/index.md": {},
+    "docs/technical_designs/history/TD-HIS-2.md": {},
+    "docs/technical_designs/history/index.md": {},
+    "docs/user_stories/history/US-HIS-5.md": {},
+    "docs/user_stories/history/US-HIS-6.md": {},
+    "docs/user_stories/history/US-HIS-7.md": {},
+    "docs/user_stories/history/US-HIS-9.md": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Entries follow the changed signatures and the new previews; check that no real finding is hidden."
+    },
+    "feature/history/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Entries follow the changed signatures and the new previews; check that no real finding is hidden."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {
+      "critical": true,
+      "review": "Check that a save or delete that has begun finishes when the page goes away, and that the result callback is harmless then."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalLinkLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {
+      "resolved": [
+        "The amount kept the font's tall line and pushed its neighbours away → it has a fixed slot.",
+        "Edit had no fill of its own → it now matches the design."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {
+      "concerns": [
+        "The Journal's swipe Quick note can still change the note of an expense that pays for a plan item, and still says nothing when its save fails. Left out on purpose; needs a decision on a follow-up."
+      ],
+      "critical": true,
+      "review": "Check that back and delete return to Journal or to Home, depending on where the entry was opened."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSheets.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordDetailFlow.kt": {
+      "critical": true,
+      "review": "Check the order of leaving after a delete: the page closes only after the delete worked, and once.",
+      "resolved": [
+        "Back with the delete question open closed the whole page → it now closes only the question.",
+        "Back while a delete was running could leave the page → it now waits for the result."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordNoteSheet.kt": {
+      "resolved": [
+        "In landscape the note box was cut hard at its edge → it now fades."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The new texts are drafts and need a native speaker's review."
+      ]
+    },
+    "feature/history/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The new texts are drafts and need a native speaker's review."
+      ]
+    },
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalUseCases.kt": {
+      "impact": [
+        "Saving a note and deleting now report whether they worked; a missing entry counts as a failure."
+      ]
+    },
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalUseCasesTest.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {
+      "critical": true,
+      "review": "Money: the form now starts from the full recorded rate. Check that saving without a change keeps the home value."
+    },
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Entries follow the changed signatures and the new previews; check that no real finding is hidden."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Entries follow the changed signatures and the new previews; check that no real finding is hidden."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FactRow.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {
+      "impact": [
+        "A page can ask for a centred title; every other page keeps its left-aligned one."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/RememberLast.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/NoteInput.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/NoteInputTest.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/expense-*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_main*.png": {
+      "screen": "Expense detail",
+      "description": "An ordinary expense: amount, category, date and note, with Edit and Log again below."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_foreign*.png": {
+      "screen": "Expense detail",
+      "description": "A foreign expense with its recorded home amount and rate under the amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_no_note*.png": {
+      "screen": "Expense detail",
+      "description": "Without a note the page offers “Add a note” instead of repeating the category."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_income*.png": {
+      "screen": "Expense detail",
+      "description": "The same page for an income: its own title and a green amount."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_repeats*.png": {
+      "screen": "Expense detail",
+      "description": "A repeating expense says how often and when next."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_plan*.png": {
+      "screen": "Expense detail",
+      "description": "An expense that pays for a plan item: note fixed, with the reason below the plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_linked*.png": {
+      "screen": "Expense detail",
+      "description": "An expense linked to a loan; tapping the card opens the loan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_older*.png": {
+      "screen": "Expense detail",
+      "description": "An entry of an earlier year shows its year."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_long*.png": {
+      "screen": "Expense detail",
+      "description": "The largest amount on one line, with a long note in full."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_loading*.png": {
+      "screen": "Expense detail",
+      "description": "Placeholder while an entry opened from a plan is being read."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_delete_failed*.png": {
+      "screen": "Expense detail",
+      "description": "A delete that did not work: the page stays and says so."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.note_edit*.png": {
+      "screen": "Expense detail",
+      "description": "Changing only the note, in a sheet over the page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.note_add*.png": {
+      "screen": "Expense detail",
+      "description": "Adding a first note; Save is off until something is typed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.note_saving*.png": {
+      "screen": "Expense detail",
+      "description": "While the note is being saved the button is off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.note_failed*.png": {
+      "screen": "Expense detail",
+      "description": "A note that could not be saved: the text stays and a message offers another try."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.note_limit*.png": {
+      "screen": "Expense detail",
+      "description": "At 200 characters the box and counter turn red."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.menu_expense*.png": {
+      "screen": "Expense detail",
+      "description": "The ⋯ menu of an expense: Repeats, Delete, Cancel."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.menu_income*.png": {
+      "screen": "Expense detail",
+      "description": "The ⋯ menu of an income: Delete and Cancel."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.delete_confirm*.png": {
+      "screen": "Expense detail",
+      "description": "The delete question names the entry and says what else changes, such as a repeat or a plan."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.edge_*.png": {
+      "screen": "Expense detail",
+      "description": "Large text, small, landscape, wide and right-to-left screens: nothing is cut off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanPageScreenshotTest.part_of_*.png": {
+      "screen": "Expense of a plan",
+      "description": "The plan card of an expense, now on the new expense page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanPageScreenshotTest.record_loading*.png": {
+      "screen": "Expense of a plan",
+      "description": "Placeholder shapes follow the new page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_*.png": {
+      "screen": "Repeats",
+      "description": "Edit moved from the menu to the page; Repeats and Delete stay."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_*.png": {
+      "screen": "Repeats",
+      "description": "The Repeats sheet over the new expense page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_quicknote.png": {
+      "screen": "Journal",
+      "description": "Quick note uses the same note box as the expense page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_*.png": {
+      "screen": "Journal",
+      "description": "Old detail page and menu; replaced by the new Expense detail images."
+    }
+  }
 }
