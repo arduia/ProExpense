@@ -57,8 +57,8 @@
     ".agents/skills/brainstorm/SKILL.md": {
       "critical": true,
       "review": "Check the Gates table: every stage waits for approved, and at stage 3 it counts only after the complete document and designs were shown.",
-      "concerns": [
-        "Stage 3 has not been used on a real brainstorm yet; stages 1 and 2 have."
+      "resolved": [
+        "Stage 3 had not been used on a real brainstorm; BRN-ONB-1 has now gone through all three stages to the final approval."
       ]
     },
     ".agents/skills/brainstorm/examples/BRN-LOG-1/README.md": {},
