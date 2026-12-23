@@ -417,3 +417,13 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 | Which currency does Add use for a trip? | The latest trip expense's, else the plan's |
 | Do four long shortcut names stay in one row? | No, two per row; names are never shortened |
 | Does the week card keep its pace line and "Why?" | No; both explained a day list that is gone |
+
+## As built
+
+- The builder's rules are split in two files: `HomeModel.kt` (card, bills, week) and `HomeTodayModel.kt` (today's rows).
+- Rules for bills and the usual day are tested in `SafeToSpendTest`; plan rules in `HomePlansTest`.
+- A bill counts as settling from the tap on **Log**, so the old figures also hold while the entry is being saved.
+- Nothing with an amount is built before the home currency has been read.
+- `FilterChip` is used for the main card choice; `ProChoicePill` is a drop-down.
+- `ProCard` can let a dragged row reach past its edge (`clipContent`).
+- `SpendPace`, `QuickAccessTile`, the picker sheet, the ring, the pace line and the Friends card are deleted.

@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** shortcuts are pills the user picks and orders; the picker sheet became the Quick access screen. REQ-HOME-3 is replaced where it differs.
+
 > **ID:** US-HOME-4 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** any user
 
@@ -40,34 +42,29 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 ## Acceptance Criteria
 
-### Scenario 1 — Quick-access tiles
+### Scenario 1 — Shortcuts
 
-**Given**
-
-* Home.
-
-**When**
-
-* I tap a quick-access tile.
-
-**Then**
-
-* It deep-links directly into Reports, Debt Tracker, Shared Costs (Split), or Events.
+**Given** Home
+**When** I tap a shortcut
+**Then** Reports, Plans, Record a loan, Categories or Search Journal open directly; Debt and Split open their sheet ([US-HOME-11](US-HOME-11.md))
 
 ### Scenario 2 — Persistent navigation
 
-**Given**
+**Given** any top-level screen
+**When** I view it
+**Then** the bottom navigation bar and the raised **Add** button are always present
 
-* Any top-level screen.
+### Scenario 3 — Choose up to four (C22, C23)
 
-**When**
+**Given** the Quick access screen
+**When** I add a fifth shortcut, or remove the last one
+**Then** "Up to 4 shortcuts fit on Home" shows and nothing changes; the last one stays
 
-* I view it.
+### Scenario 4 — My order is kept (C25)
 
-**Then**
-
-* The bottom navigation bar (with Home shown active when relevant) and the raised center `Add`
-  button are always present.
+**Given** I ordered Split, Reports in an earlier version
+**When** I update the app
+**Then** Home shows Split, Reports
 
 ---
 

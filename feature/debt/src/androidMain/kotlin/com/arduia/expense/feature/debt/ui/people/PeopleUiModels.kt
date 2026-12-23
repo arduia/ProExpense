@@ -30,6 +30,7 @@ data class PeopleUiState(
     val showSearch: Boolean = false,
     val pendingPair: Pair<String, String>? = null,
     val highlightKey: String? = null,
+    val lateLoan: LateLoanUi? = null,
 )
 
 @Immutable

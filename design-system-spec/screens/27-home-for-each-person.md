@@ -7,59 +7,59 @@
 
 | State | Condition | Light | Dark | Implementation |
 |-------|-----------|-------|------|----------------|
-| Home · month with a budget (top) | budget set, no plan showing (R8) | ![](../screenshots/screens/27-home-budget-light.png) | ![](../screenshots/screens/27-home-budget-dark.png) | — not built yet |
-| Home · month with a budget (end of the page) | budget set, no plan showing (R8) | ![](../screenshots/screens/27-home-end-light.png) | ![](../screenshots/screens/27-home-end-dark.png) | — not built yet |
-| Home · month without a budget | no budget (R9) | ![](../screenshots/screens/27-home-nobudget-light.png) | ![](../screenshots/screens/27-home-nobudget-dark.png) | — not built yet |
-| Home · trip | running trip showing (R5) | ![](../screenshots/screens/27-home-trip-light.png) | ![](../screenshots/screens/27-home-trip-dark.png) | — not built yet |
-| Home · trip (with a limit) | running trip showing (R5) | ![](../screenshots/screens/27-card-trip-limit-light.png) | ![](../screenshots/screens/27-card-trip-limit-dark.png) | — not built yet |
-| Home · event | running event showing (R6) | ![](../screenshots/screens/27-home-event-light.png) | ![](../screenshots/screens/27-home-event-dark.png) | — not built yet |
-| Home · event (two plans) | running event showing (R6) | ![](../screenshots/screens/27-card-two-plans-light.png) | ![](../screenshots/screens/27-card-two-plans-dark.png) | — not built yet |
-| Home · group cost | running group cost showing (R6) | ![](../screenshots/screens/27-home-group-light.png) | ![](../screenshots/screens/27-home-group-dark.png) | — not built yet |
-| Home · group cost (no budget) | running group cost showing (R6) | ![](../screenshots/screens/27-card-group-open-light.png) | ![](../screenshots/screens/27-card-group-open-dark.png) | — not built yet |
-| Home · first day | everything loaded, no entry exists (R16) | ![](../screenshots/screens/27-home-first-light.png) | ![](../screenshots/screens/27-home-first-dark.png) | — not built yet |
-| Home · nothing today | today loaded and empty; no bill due; phone without voice and photo (R17–R19) | ![](../screenshots/screens/27-home-quiet-light.png) | ![](../screenshots/screens/27-home-quiet-dark.png) | — not built yet |
-| Home · many bills | more than 3 due; one in another currency (R14, R17) | ![](../screenshots/screens/27-home-bills-light.png) | ![](../screenshots/screens/27-home-bills-dark.png) | — not built yet |
-| Home · long shortcut names | a label does not fit a quarter of the width (R23) | ![](../screenshots/screens/27-home-wide-light.png) | ![](../screenshots/screens/27-home-wide-dark.png) | — not built yet |
-| Home · loading | main card or section data not ready (R27) | ![](../screenshots/screens/27-home-loading-light.png) | ![](../screenshots/screens/27-home-loading-dark.png) | — not built yet |
-| Home · text 200% | font scale 2.0 (C31) | ![](../screenshots/screens/27-home-large-light.png) | ![](../screenshots/screens/27-home-large-dark.png) | — not built yet |
-| Card · 80% used | spent ≥ 80% of the budget (R13) | ![](../screenshots/screens/27-card-warning-light.png) | ![](../screenshots/screens/27-card-warning-dark.png) | — not built yet |
-| Card · bills more than what is left | bills > budget − spent (R12) | ![](../screenshots/screens/27-card-bills-over-light.png) | ![](../screenshots/screens/27-card-bills-over-dark.png) | — not built yet |
-| Card · over budget | spent > budget (R12) | ![](../screenshots/screens/27-card-over-light.png) | ![](../screenshots/screens/27-card-over-dark.png) | — not built yet |
-| Card · last day | no day left after today (R11) | ![](../screenshots/screens/27-card-last-day-light.png) | ![](../screenshots/screens/27-card-last-day-dark.png) | — not built yet |
-| Card · cannot read | reading the month failed (R28) | ![](../screenshots/screens/27-card-error-light.png) | ![](../screenshots/screens/27-card-error-dark.png) | — not built yet |
-| Debt sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | — not built yet |
-| Debt sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | — not built yet |
-| Debt sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | — not built yet |
-| Split sheet | open shares (R25) | ![](../screenshots/screens/27-sheet-split-light.png) | ![](../screenshots/screens/27-sheet-split-dark.png) | — not built yet |
-| Split sheet · empty | loaded, no open share (R25) | ![](../screenshots/screens/27-sheet-split-empty-light.png) | ![](../screenshots/screens/27-sheet-split-empty-dark.png) | — not built yet |
-| Customize Home | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-light.png) | ![](../screenshots/screens/27-customize-dark.png) | — not built yet |
-| Customize Home (changed) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-changed-light.png) | ![](../screenshots/screens/27-customize-changed-dark.png) | — not built yet |
-| Customize Home (reset question) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-reset-light.png) | ![](../screenshots/screens/27-customize-reset-dark.png) | — not built yet |
-| Quick access | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-light.png) | ![](../screenshots/screens/27-quickaccess-dark.png) | — not built yet |
-| Quick access (fifth tapped) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-full-light.png) | ![](../screenshots/screens/27-quickaccess-full-dark.png) | — not built yet |
-| Quick access (one left) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-one-light.png) | ![](../screenshots/screens/27-quickaccess-one-dark.png) | — not built yet |
-| Friends · late loan | a loan is due or 30 days old (R26) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | — not built yet |
+| Home · month with a budget (top) | budget set, no plan showing (R8) | ![](../screenshots/screens/27-home-budget-light.png) | ![](../screenshots/screens/27-home-budget-dark.png) | `HomeForEachPersonScreenshotTest.budget` |
+| Home · month with a budget (end of the page) | budget set, no plan showing (R8) | ![](../screenshots/screens/27-home-end-light.png) | ![](../screenshots/screens/27-home-end-dark.png) | `HomeForEachPersonScreenshotTest.budget_end` |
+| Home · month without a budget | no budget (R9) | ![](../screenshots/screens/27-home-nobudget-light.png) | ![](../screenshots/screens/27-home-nobudget-dark.png) | `HomeForEachPersonScreenshotTest.no_budget` |
+| Home · trip | running trip showing (R5) | ![](../screenshots/screens/27-home-trip-light.png) | ![](../screenshots/screens/27-home-trip-dark.png) | `HomeForEachPersonScreenshotTest.trip` |
+| Home · trip (with a limit) | running trip showing (R5) | ![](../screenshots/screens/27-card-trip-limit-light.png) | ![](../screenshots/screens/27-card-trip-limit-dark.png) | `HomeForEachPersonScreenshotTest.trip_limit` |
+| Home · event | running event showing (R6) | ![](../screenshots/screens/27-home-event-light.png) | ![](../screenshots/screens/27-home-event-dark.png) | `HomeForEachPersonScreenshotTest.event` |
+| Home · event (two plans) | running event showing (R6) | ![](../screenshots/screens/27-card-two-plans-light.png) | ![](../screenshots/screens/27-card-two-plans-dark.png) | `HomeForEachPersonScreenshotTest.two_plans` |
+| Home · group cost | running group cost showing (R6) | ![](../screenshots/screens/27-home-group-light.png) | ![](../screenshots/screens/27-home-group-dark.png) | `HomeForEachPersonScreenshotTest.group` |
+| Home · group cost (no budget) | running group cost showing (R6) | ![](../screenshots/screens/27-card-group-open-light.png) | ![](../screenshots/screens/27-card-group-open-dark.png) | `HomeForEachPersonScreenshotTest.group_open` |
+| Home · first day | everything loaded, no entry exists (R16) | ![](../screenshots/screens/27-home-first-light.png) | ![](../screenshots/screens/27-home-first-dark.png) | `HomeForEachPersonScreenshotTest.first_day` |
+| Home · nothing today | today loaded and empty; no bill due; phone without voice and photo (R17–R19) | ![](../screenshots/screens/27-home-quiet-light.png) | ![](../screenshots/screens/27-home-quiet-dark.png) | `HomeForEachPersonScreenshotTest.quiet` |
+| Home · many bills | more than 3 due; one in another currency (R14, R17) | ![](../screenshots/screens/27-home-bills-light.png) | ![](../screenshots/screens/27-home-bills-dark.png) | `HomeForEachPersonScreenshotTest.many_bills` |
+| Home · long shortcut names | a label does not fit a quarter of the width (R23) | ![](../screenshots/screens/27-home-wide-light.png) | ![](../screenshots/screens/27-home-wide-dark.png) | `HomeForEachPersonScreenshotTest.long_shortcuts` |
+| Home · loading | main card or section data not ready (R27) | ![](../screenshots/screens/27-home-loading-light.png) | ![](../screenshots/screens/27-home-loading-dark.png) | `HomeForEachPersonScreenshotTest.loading` |
+| Home · text 200% | font scale 2.0 (C31) | ![](../screenshots/screens/27-home-large-light.png) | ![](../screenshots/screens/27-home-large-dark.png) | `HomeForEachPersonScreenshotTest.budget_font200` |
+| Card · 80% used | spent ≥ 80% of the budget (R13) | ![](../screenshots/screens/27-card-warning-light.png) | ![](../screenshots/screens/27-card-warning-dark.png) | `HomeForEachPersonScreenshotTest.card_warning` |
+| Card · bills more than what is left | bills > budget − spent (R12) | ![](../screenshots/screens/27-card-bills-over-light.png) | ![](../screenshots/screens/27-card-bills-over-dark.png) | `HomeForEachPersonScreenshotTest.card_bills_short` |
+| Card · over budget | spent > budget (R12) | ![](../screenshots/screens/27-card-over-light.png) | ![](../screenshots/screens/27-card-over-dark.png) | `HomeForEachPersonScreenshotTest.card_over` |
+| Card · last day | no day left after today (R11) | ![](../screenshots/screens/27-card-last-day-light.png) | ![](../screenshots/screens/27-card-last-day-dark.png) | `HomeForEachPersonScreenshotTest.card_last_day` |
+| Card · cannot read | reading the month failed (R28) | ![](../screenshots/screens/27-card-error-light.png) | ![](../screenshots/screens/27-card-error-dark.png) | `HomeForEachPersonScreenshotTest.card_error` |
+| Debt sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | `MoneySheetScreenshotTest.debt` |
+| Debt sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | `MoneySheetScreenshotTest.debt_both_ways` |
+| Debt sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | `MoneySheetScreenshotTest.debt_empty` |
+| Split sheet | open shares (R25) | ![](../screenshots/screens/27-sheet-split-light.png) | ![](../screenshots/screens/27-sheet-split-dark.png) | `MoneySheetScreenshotTest.split` |
+| Split sheet · empty | loaded, no open share (R25) | ![](../screenshots/screens/27-sheet-split-empty-light.png) | ![](../screenshots/screens/27-sheet-split-empty-dark.png) | `MoneySheetScreenshotTest.split_empty` |
+| Customize Home | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-light.png) | ![](../screenshots/screens/27-customize-dark.png) | `CustomizeHomeScreenshotTest.customize` |
+| Customize Home (changed) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-changed-light.png) | ![](../screenshots/screens/27-customize-changed-dark.png) | `CustomizeHomeScreenshotTest.customize_changed` |
+| Customize Home (reset question) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-reset-light.png) | ![](../screenshots/screens/27-customize-reset-dark.png) | `CustomizeHomeScreenshotTest.customize_reset` |
+| Quick access | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-light.png) | ![](../screenshots/screens/27-quickaccess-dark.png) | `CustomizeHomeScreenshotTest.quick_access` |
+| Quick access (fifth tapped) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-full-light.png) | ![](../screenshots/screens/27-quickaccess-full-dark.png) | `CustomizeHomeScreenshotTest.quick_access_full` |
+| Quick access (one left) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-one-light.png) | ![](../screenshots/screens/27-quickaccess-one-dark.png) | `CustomizeHomeScreenshotTest.quick_access_one_left` |
+| Friends · late loan | a loan is due or 30 days old (R26) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | `PeopleScreenshotTest.people_late_loan` |
 
 ## Composition
 
 | Element | Component · tokens |
 |---------|--------------------|
 | Greeting, bell, PIN reminder | unchanged `HomeHeader`, `NoticeBanner` |
-| Main card | new `HomeMainCard` on `ProCard`; plan states have a `tag` border |
+| Main card | new `HomeMainCard` on `ProCard`; plan states have a `tagSoft` border at half strength |
 | Card labels | new `ProCardLabels`: 32dp pills in 48dp targets, selected `primaryTint` and `onPrimaryTint`; amber dot `tag` |
 | Main figure | Prompt; `success` safe to spend, `danger` over, `onSurface` otherwise; the unit is smaller, on the same line |
-| Bar | `ProBar` extended to two parts: `primary` spent, `warning` family bills, 8dp high, 2dp gap |
+| Bar | `ProBar` extended to two parts: `primary` spent, `warningAccent` bills, 8dp high, 2dp gap |
 | Card button | `ProButton` with plus |
 | Section title and count | `ProSectionHeader`, `ProSectionHeaderCount` (muted, never link-coloured) |
 | Shortcut | new `ProShortcutPill`: icon left of the label, 44dp high, `surface`, 1dp `line`; four in a row, or two per row when any label does not fit |
-| Bills | `HomeDueCard` rows in the outside-title form, `ProSwipeActionsRow` |
-| Voice and photo | two `ProOptionRow`-family rows in one `ProCard`, or one Turn on row |
+| Bills | `HomeRow` in `HomeBillsSection`, `ProSwipeActionsRow` |
+| Voice and photo | two `HomeRow`s in one `ProCard`, or one Turn on row |
 | Today | `TransactionRow` in one card |
 | This week | `HomeWeekCard` without the pace line and "Why?" |
-| Customize Home link | `ProTextAction`, centred |
+| Customize Home link | `ProTextAction`, centred; shown once the sections have loaded |
 | Sheets | `ProBottomSheetHost` with **See all** as `headerAction`; `ProAvatar` rows; `ProButton` |
 | Customize screens | `ProFlatHeader`; `ProSelectRow` (extracted from the current sheet): check or plus · badge · title and line · Edit · handle |
-| Main card choice | `ProChoicePill` × 3 |
+| Main card choice | `FilterChip` × 3, blue when chosen (`ProChoicePill` is a drop-down) |
 | Reset question | `ProAlertDialog`: Keep mine, Reset |
 | Friends reminder | `ProAlertBanner` (warn) with Remind, moved from the Home Friends card |
 

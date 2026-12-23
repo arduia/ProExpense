@@ -1,19 +1,13 @@
 package com.arduia.expense.ui
 
-import com.arduia.expense.domain.DayPace
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordType
-import com.arduia.expense.domain.SpendPace
 import com.arduia.expense.domain.isVisibleInHomeRecents
 import com.arduia.expense.domain.kind
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
-import com.arduia.expense.ui.preview.HomeDayPaceState
-import com.arduia.expense.ui.preview.HomePaceState
-import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeWeekDay
 import com.arduia.expense.ui.preview.HomeWeekState
-import com.arduia.expense.ui.preview.HomeWhyState
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -50,41 +44,14 @@ internal fun monthExpenseCents(
         }.sumOf { it.homeCurrencyMoney.amount.valueInCents }
 }
 
-/** US-HOME-5 / REQ-HOME-2 R1–R4: the budget ring card, or null when no budget is set. */
-internal fun buildHomePace(
-    spentCents: Long,
-    budgetCents: Long?,
-    daysRemainingAfterToday: Int,
-    symbol: String,
-): HomePaceState? {
-    if (budgetCents == null || budgetCents <= 0L) return null
-    val pace = SpendPace.month(budgetCents, spentCents, daysRemainingAfterToday)
-    return HomePaceState(
-        percentUsed = pace.percentUsed,
-        ringFraction = pace.ringFraction,
-        isOverBudget = pace.isOverBudget,
-        safePerDayCents = pace.safePerDayCents,
-        safePerDayLabel = pace.safePerDayCents?.let { AmountInput.formatMoney(it, symbol) },
-        overLabel = AmountInput.formatMoney(pace.overCents, symbol),
-        leftLabel = AmountInput.formatMoney(pace.leftCents, symbol),
-        spentLabel = AmountInput.formatMoney(spentCents, symbol),
-        budgetLabel = AmountInput.formatMoney(budgetCents, symbol),
-        daysToGo = daysRemainingAfterToday,
-    )
-}
-
 /**
- * REQ-HOME-2 R5–R9, R14, R15: the week [weekOffset] weeks from the current one (locale week start),
- * one entry per day with its total, entries in time order and biggest-first, and — for the current
- * week only — the pace line against [safePerDayCents].
+ * REQ-HOME-2 R5, R14: the week [weekOffset] weeks from the current one (locale week start),
+ * one cell per day with its total and how many entries it has.
  */
-@Suppress("LongParameterList") // independent inputs; bundling them would add a type only for the linter
 internal fun buildHomeWeek(
     records: List<FinanceRecord>,
     symbol: String,
-    safePerDayCents: Long?,
     now: Calendar,
-    toItem: (FinanceRecord) -> HomeTransactionItem,
     weekOffset: Int = 0,
 ): HomeWeekState {
     val todayKey = PlatformDateFormatter.dayKey(now.timeInMillis)
@@ -96,9 +63,6 @@ internal fun buildHomeWeek(
     val letterFormat = SimpleDateFormat("EEEEE", Locale.getDefault())
     val captionFormat = SimpleDateFormat("EEE · MMM d", Locale.US)
     val byDay = records.groupBy { PlatformDateFormatter.dayKey(it.recordedAtEpochMillis) }
-    // R15: safe-to-spend is a current-month figure, so past weeks carry no pace line or "why".
-    val weekSafePerDay = safePerDayCents.takeIf { weekOffset == 0 }
-
     val raw = homeWeekDays(weekStart, todayKey, byDay)
     val dayTotals = raw.map { (_, _, dayRecords) -> dayRecords.expenseCents() }
     val maxTotal = dayTotals.maxOrNull()?.takeIf { it > 0L }
@@ -107,10 +71,6 @@ internal fun buildHomeWeek(
         raw.mapIndexed { index, (day, flags, dayRecords) ->
             val (isToday, isFuture) = flags
             val totalCents = dayTotals[index]
-            val visible = dayRecords.filter { it.kind().isVisibleInHomeRecents() }
-            val entries = visible.map(toItem)
-            val biggestFirst = visible.sortedByDescending { it.homeCurrencyMoney.amount.valueInCents }
-            val dayPace = weekSafePerDay?.let { SpendPace.day(totalCents, it) }
             HomeWeekDay(
                 letter = letterFormat.format(day.time),
                 caption = captionFormat.format(day.time),
@@ -119,14 +79,7 @@ internal fun buildHomeWeek(
                 barFraction = if (maxTotal == null) 0f else totalCents.toFloat() / maxTotal,
                 isToday = isToday,
                 isFuture = isFuture,
-                entries = entries,
-                biggestFirst = biggestFirst.map(toItem),
-                pace = dayPace?.toState(weekSafePerDay, totalCents, symbol),
-                why =
-                    (dayPace as? DayPace.Over)
-                        ?.let {
-                            biggestFirst.firstOrNull { record -> record.type == RecordType.EXPENSE }
-                        }?.let { biggest -> whyFor(biggest, totalCents, isToday, symbol, toItem(biggest).note) },
+                entryCount = dayRecords.count { it.kind().isVisibleInHomeRecents() },
                 valueLabels = barValueLabels(totalCents, symbol),
                 dayStartMillis = day.timeInMillis,
             )
@@ -188,44 +141,3 @@ private val SHORT_SCALES = listOf(THOUSAND to "K", MILLION to "M", BILLION to "B
 
 private fun List<FinanceRecord>.expenseCents(): Long =
     filter { it.type == RecordType.EXPENSE }.sumOf { it.homeCurrencyMoney.amount.valueInCents }
-
-private fun DayPace.toState(
-    safePerDayCents: Long,
-    totalCents: Long,
-    symbol: String,
-): HomeDayPaceState? =
-    when (this) {
-        DayPace.None -> null
-        DayPace.OnPace -> {
-            val fraction = if (safePerDayCents > 0L) totalCents.toFloat() / safePerDayCents else 0f
-            HomeDayPaceState(
-                isOver = false,
-                overLabel = null,
-                safeLabel = AmountInput.formatMoney(safePerDayCents, symbol),
-                barFraction = fraction.coerceAtMost(1f),
-            )
-        }
-        is DayPace.Over ->
-            HomeDayPaceState(
-                isOver = true,
-                overLabel = AmountInput.formatMoney(overCents, symbol),
-                safeLabel = AmountInput.formatMoney(safePerDayCents, symbol),
-                barFraction = 1f,
-            )
-    }
-
-private fun whyFor(
-    biggest: FinanceRecord,
-    totalCents: Long,
-    isToday: Boolean,
-    symbol: String,
-    name: String,
-): HomeWhyState {
-    val cents = biggest.homeCurrencyMoney.amount.valueInCents
-    return HomeWhyState(
-        name = name,
-        amountLabel = AmountInput.formatMoney(cents, symbol),
-        percent = SpendPace.sharePercent(cents, totalCents),
-        isToday = isToday,
-    )
-}

@@ -81,6 +81,7 @@ fun DebtFlow(
     // Recents) should be returned to directly on back, instead of DebtListScreen.
     deepLinkBackLabel: String? = null,
     onDeepLinkBack: (() -> Unit)? = null,
+    startWithAdd: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
@@ -105,7 +106,9 @@ fun DebtFlow(
             hasAppliedInitialSide = true
         }
     }
-    var showAdd by remember { mutableStateOf(false) }
+    var showAdd by remember { mutableStateOf(startWithAdd) }
+    // Until a loan is saved, closing the form that opened the screen also leaves the screen.
+    var leavesWithForm by remember { mutableStateOf(startWithAdd) }
     var addForm by remember { mutableStateOf(DebtAddFormState()) }
     var showDuePicker by remember { mutableStateOf(false) }
     var conflictPerson by remember { mutableStateOf<String?>(null) }
@@ -140,6 +143,7 @@ fun DebtFlow(
         }
         side = addForm.side
         showAdd = false
+        leavesWithForm = false
     }
 
     Box(
@@ -250,7 +254,10 @@ fun DebtFlow(
                 stringResource(
                     if (addForm.editingId != null) R.string.debt_edit_record else R.string.debt_new_record,
                 ),
-            onClose = { showAdd = false },
+            onClose = {
+                showAdd = false
+                if (leavesWithForm) onDismiss()
+            },
             // Person, amount, date, due date, note, and the record-as-transaction toggle already
             // fill almost the whole default cap (see DebtScreenshotTest.debt_add) — fullHeight
             // gives it the same room as Shared Cost's custom split sheet instead of leaving no

@@ -207,4 +207,16 @@
         <item quantity="one">%1$s. %2$s\'s info stays while the plan has it. Take %2$s out of the plan first if you want to delete the info.</item>
         <item quantity="other">%1$s. %2$s\'s info stays while those plans have it. Take %2$s out of them first if you want to delete the info.</item>
     </plurals>
+    <!-- REQ-HOME-4 R26: the late loan line, moved here from Home -->
+    <plurals name="friends_late_days">
+        <item quantity="one">%1$s hasn\'t paid back %2$s in %3$d day</item>
+        <item quantity="other">%1$s hasn\'t paid back %2$s in %3$d days</item>
+    </plurals>
+    <string name="friends_late_due_today">%1$s hasn\'t paid back %2$s — due today</string>
+    <string name="friends_late_overdue">%1$s hasn\'t paid back %2$s — overdue</string>
+    <plurals name="friends_late_more">
+        <item quantity="one">+%d more loan to follow up</item>
+        <item quantity="other">+%d more loans to follow up</item>
+    </plurals>
+    <string name="friends_late_remind">Remind</string>
 </resources>

@@ -62,6 +62,7 @@ fun PeopleScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onAddFriend: () -> Unit = {},
+    onRemind: (LateLoanUi) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -110,6 +111,7 @@ fun PeopleScreen(
         ) {
             // Nothing below the toggle until the data has settled, so empty never shows for data still loading.
             if (!state.isLoading) {
+                state.lateLoan?.let { LateLoanReminder(it, onRemind = { onRemind(it) }) }
                 PeopleBody(state, onQueryChange, onPersonClick, onSplitBill, onRecordLoan, onReviewPair)
             }
         }
@@ -359,6 +361,10 @@ private fun PeopleSearchEmpty(
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable
 private fun PeopleListPreview() = PeopleStatePreview(previewPeopleList)
+
+@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Composable
+private fun PeopleLateLoanPreview() = PeopleStatePreview(previewPeopleLateLoan)
 
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
 @Composable

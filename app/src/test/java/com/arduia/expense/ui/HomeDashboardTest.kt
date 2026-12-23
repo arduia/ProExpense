@@ -7,16 +7,14 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
-import com.arduia.expense.ui.preview.HomeTransactionItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.Locale
 
-/** US-HOME-5 (REQ-HOME-2): budget ring, week chart, day pace and "why" on Home. */
+/** US-HOME-5 (REQ-HOME-2): the week chart on Home. */
 class HomeDashboardTest {
     private fun at(
         day: Int,
@@ -44,37 +42,6 @@ class HomeDashboardTest {
         recordedAtEpochMillis = at(day, hour).timeInMillis,
     )
 
-    private val toItem: (FinanceRecord) -> HomeTransactionItem = { r ->
-        HomeTransactionItem(id = r.id.value, categoryId = "food", note = r.note ?: "Food", meta = "", amount = "")
-    }
-
-    // Scenario 1
-    @Test
-    fun pace_showsPercentLeftAndSafePerDay() {
-        val pace = requireNotNull(buildHomePace(8_090, 13_000, 6, "$"))
-        assertEquals(62, pace.percentUsed)
-        assertEquals("$8", pace.safePerDayLabel)
-        assertEquals("$49.10", pace.leftLabel)
-        assertEquals("$130", pace.budgetLabel)
-        assertFalse(pace.isOverBudget)
-    }
-
-    // Scenario 4
-    @Test
-    fun pace_overBudget_hasNoSafePace() {
-        val pace = requireNotNull(buildHomePace(8_090, 7_500, 6, "$"))
-        assertTrue(pace.isOverBudget)
-        assertEquals("$5.90", pace.overLabel)
-        assertEquals(1f, pace.ringFraction)
-        assertNull(pace.safePerDayLabel)
-    }
-
-    // Scenario 7
-    @Test
-    fun pace_isNull_withoutBudget() {
-        assertNull(buildHomePace(8_090, null, 6, "$"))
-    }
-
     // Scenario 2 (FR2): last day of the month has no days remaining after today
     @Test
     fun daysRemaining_isZeroOnLastDay() {
@@ -86,7 +53,7 @@ class HomeDashboardTest {
     @Test
     fun week_marksTodayAndFutureDays_andScalesBars() {
         val records = listOf(record("m", 1_000, 23), record("w", 6_290, 25))
-        val week = buildHomeWeek(records, "$", 800L, at(25), toItem)
+        val week = buildHomeWeek(records, "$", at(25))
         assertEquals(7, week.days.size)
         assertEquals(2, week.todayIndex)
         assertTrue(week.days[2].isToday)
@@ -98,67 +65,30 @@ class HomeDashboardTest {
 
     // Scenario 10
     @Test
-    fun week_dayTotalAndEntriesInTimeOrder() {
+    fun week_dayTotalCountsExpenses_andEveryEntry() {
         val records =
             listOf(
                 record("a", 1_240, 25, hour = 12),
                 record("b", 4_200, 25, hour = 17),
                 record("i", 5_000, 25, hour = 9).copy(type = RecordType.INCOME),
             )
-        val today = buildHomeWeek(records, "$", 800L, at(25), toItem).days[2]
+        val today = buildHomeWeek(records, "$", at(25)).days[2]
         assertEquals(5_440L, today.totalCents)
-        assertEquals(listOf("b", "a", "i"), today.entries.map { it.id })
-    }
-
-    // Scenario 5 and 8
-    @Test
-    fun week_dayOverPace_explainsBiggestEntry() {
-        val records =
-            listOf(
-                record("g", 4_200, 25, hour = 17, note = "Groceries"),
-                record("l", 1_240, 25, hour = 12),
-                record("t", 350, 25, hour = 9),
-                record("c", 500, 25, hour = 8),
-            )
-        val today = buildHomeWeek(records, "$", 800L, at(25), toItem).days[2]
-        val pace = requireNotNull(today.pace)
-        assertTrue(pace.isOver)
-        assertEquals("$54.90", pace.overLabel)
-        val why = requireNotNull(today.why)
-        assertEquals("Groceries", why.name)
-        assertEquals("$42", why.amountLabel)
-        assertEquals(67, why.percent)
-        assertEquals(listOf("g", "l", "c", "t"), today.biggestFirst.map { it.id })
-    }
-
-    // Scenario 6
-    @Test
-    fun week_dayOnPace_hasNoWhy() {
-        val today = buildHomeWeek(listOf(record("t", 800, 25)), "$", 800L, at(25), toItem).days[2]
-        assertFalse(requireNotNull(today.pace).isOver)
-        assertNull(today.why)
-    }
-
-    // Scenario 7: no budget means no pace line
-    @Test
-    fun week_withoutSafePace_hasNoPaceLine() {
-        val today = buildHomeWeek(listOf(record("t", 800, 25)), "$", null, at(25), toItem).days[2]
-        assertNull(today.pace)
+        assertEquals(3, today.entryCount)
     }
 
     // REQ-HOME-2 C14, C18 / R14, R15
     @Test
-    fun pastWeek_showsItsDaysAndTotals_withoutPaceOrWhy() {
+    fun pastWeek_showsItsDaysAndTotals_andNoTodayOrFuture() {
         val records = listOf(record("p", 4_830, 18), record("q", 9_000, 20), record("t", 6_290, 25))
-        val week = buildHomeWeek(records, "$", 800L, at(25), toItem, weekOffset = -1)
+        val week = buildHomeWeek(records, "$", at(25), weekOffset = -1)
 
         assertEquals(-1, week.weekOffset)
         assertEquals("May 16 – 22", week.rangeLabel)
         assertEquals("$138.30", week.weekTotalLabel)
         assertEquals("$48.30", week.days[2].totalLabel)
-        assertEquals(1, week.days[2].entries.size)
+        assertEquals(1, week.days[2].entryCount)
         assertTrue(week.days.none { it.isToday || it.isFuture })
-        assertTrue(week.days.all { it.pace == null && it.why == null })
     }
 
     // REQ-HOME-2 C17 / R14
@@ -166,15 +96,15 @@ class HomeDashboardTest {
     fun oldestWeek_cannotGoPrevious() {
         val records = listOf(record("p", 4_830, 18), record("t", 6_290, 25))
 
-        assertTrue(buildHomeWeek(records, "$", 800L, at(25), toItem).canGoPrevious)
-        assertFalse(buildHomeWeek(records, "$", 800L, at(25), toItem, weekOffset = -1).canGoPrevious)
-        assertFalse(buildHomeWeek(emptyList(), "$", 800L, at(25), toItem).canGoPrevious)
+        assertTrue(buildHomeWeek(records, "$", at(25)).canGoPrevious)
+        assertFalse(buildHomeWeek(records, "$", at(25), weekOffset = -1).canGoPrevious)
+        assertFalse(buildHomeWeek(emptyList(), "$", at(25)).canGoPrevious)
     }
 
     // REQ-HOME-2 R14: a range across two months names both
     @Test
     fun rangeLabel_acrossMonths_namesBothMonths() {
-        val week = buildHomeWeek(listOf(record("p", 100, 2)), "$", null, at(2), toItem, weekOffset = -1)
+        val week = buildHomeWeek(listOf(record("p", 100, 2)), "$", at(2), weekOffset = -1)
 
         assertEquals("Apr 25 – May 1", week.rangeLabel)
     }
@@ -185,8 +115,8 @@ class HomeDashboardTest {
         val before = listOf(record("p", 4_830, 18), record("x", 1_000, 18))
         val after = before.filterNot { it.id.value == "x" }
 
-        assertEquals("$58.30", buildHomeWeek(before, "$", null, at(25), toItem, weekOffset = -1).days[2].totalLabel)
-        assertEquals("$48.30", buildHomeWeek(after, "$", null, at(25), toItem, weekOffset = -1).days[2].totalLabel)
+        assertEquals("$58.30", buildHomeWeek(before, "$", at(25), weekOffset = -1).days[2].totalLabel)
+        assertEquals("$48.30", buildHomeWeek(after, "$", at(25), weekOffset = -1).days[2].totalLabel)
     }
 
     // REQ-HOME-2 R18, C28: full → whole units → short form, rounded down
@@ -206,7 +136,7 @@ class HomeDashboardTest {
     // REQ-HOME-2 R16: every day carries its own date for long-press and Journal
     @Test
     fun week_daysCarryTheirStartOfDay() {
-        val week = buildHomeWeek(emptyList(), "$", null, at(25), toItem, weekOffset = -1)
+        val week = buildHomeWeek(emptyList(), "$", at(25), weekOffset = -1)
 
         assertEquals(at(18, hour = 0).timeInMillis, week.days[2].dayStartMillis)
     }

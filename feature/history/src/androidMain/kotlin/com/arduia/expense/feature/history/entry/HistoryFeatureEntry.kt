@@ -63,6 +63,9 @@ interface JournalTabState {
     /** Back to the current week with no day chosen (REQ-HOME-2 R17, Q11). */
     fun showThisWeek()
 
+    /** Opens search, for a shortcut outside the Journal; closing it shows the Journal's week. */
+    fun openSearch()
+
     /** The user left the tab: its filter and search end with the visit (REQ-HIS-2 R7). */
     fun leave()
 }
@@ -338,6 +341,8 @@ private class JournalTabStateImpl(
     override fun showEntry(record: FinanceRecord) = holder.showEntry(record)
 
     override fun showThisWeek() = holder.showThisWeek()
+
+    override fun openSearch() = holder.openSearch()
 
     override fun leave() = holder.leave()
 }

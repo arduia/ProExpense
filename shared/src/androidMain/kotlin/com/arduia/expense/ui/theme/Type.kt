@@ -109,6 +109,8 @@ private fun amountTextStyle(
 data class ProTypography(
     val displayAmount: TextStyle,
     val summaryAmount: TextStyle,
+    /** The one big figure of Home's main card and the money sheets, between [summaryAmount] and [detailsAmount]. */
+    val heroAmount: TextStyle,
     val detailsAmount: TextStyle,
     val cardAmount: TextStyle,
     val listAmount: TextStyle,
@@ -172,6 +174,12 @@ val ProDefaultTypography =
                 fontSizeSp = 40f,
                 lineHeightSp = 40f,
                 letterSpacingEm = -0.02f,
+            ),
+        heroAmount =
+            amountTextStyle(
+                fontSizeSp = 34f,
+                lineHeightSp = 38f,
+                letterSpacingEm = -0.01f,
             ),
         detailsAmount =
             amountTextStyle(

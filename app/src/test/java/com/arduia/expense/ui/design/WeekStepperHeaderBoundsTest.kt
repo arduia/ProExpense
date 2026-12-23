@@ -52,8 +52,6 @@ class WeekStepperHeaderBoundsTest {
                         week = previewHomeWeekPast,
                         selectedIndex = 2,
                         onSelectDay = {},
-                        whyExpanded = false,
-                        onToggleWhy = {},
                         actions = HomeWeekActions(onShiftWeek = { shifts += "home $it" }),
                     )
                     // Journal's week strip draws this header with these arguments (JournalWeekStrip).

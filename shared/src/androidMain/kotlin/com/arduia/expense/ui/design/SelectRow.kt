@@ -108,7 +108,7 @@ fun ProSelectRow(
                 .testTag(selectRowTag(model.id))
                 .fillMaxWidth()
                 .then(if (order != null) Modifier.reorderItem(order.state, order.index) else Modifier)
-                .then(if (dragging) Modifier.liftedRow() else Modifier.background(colors.surface))
+                .then(if (dragging) Modifier.liftedRow() else Modifier)
                 .drawBehind {
                     if (showDivider && !dragging) {
                         val stroke = 1.dp.toPx()
@@ -128,7 +128,7 @@ fun ProSelectRow(
         LogCategoryBadge(
             categoryId = "",
             overrideGlyph = model.glyph,
-            overrideColors = CategoryColorPair(accent = colors.primary, tint = colors.primaryTint),
+            overrideColors = CategoryColorPair(accent = colors.primaryText, tint = colors.primaryTint),
         )
         Column(modifier = Modifier.weight(1f).padding(start = dimens.space12, top = dimens.space4, bottom = dimens.space4)) {
             Text(text = model.title, style = typography.bodyMedium, color = colors.onSurface)

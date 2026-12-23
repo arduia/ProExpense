@@ -26,10 +26,7 @@ import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.home.HomePeopleCard
 import com.arduia.expense.ui.more.MoreSettingRow
-import com.arduia.expense.ui.preview.HomeLoanNudge
-import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.MoreSettingRowUi
 import com.arduia.expense.ui.theme.ProArtboard
@@ -42,7 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-PRD-2 states: nudge banner, same-person prompt, Paid on, event picker, blocked reminders, newer backup. */
+/** REQ-PRD-2 states: same-person prompt, Paid on, event picker, blocked reminders, newer backup. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -69,32 +66,6 @@ class FollowUpScreenshotTest {
         }
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
-
-    private val people =
-        listOf(
-            HomePersonItem("aiko", "USD", "Aiko", "owes you \$45.00", true),
-            HomePersonItem("sam", "USD", "Sam", "you owe \$12.50", false),
-        )
-    private val nudge =
-        HomeLoanNudge("aiko", "USD", "Aiko hasn't paid back \$45.00 in 34 days", "Remind", "Remind Aiko about \$45.00")
-
-    @Composable
-    private fun Card(nudge: HomeLoanNudge?) =
-        HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, modifier = Modifier.padding(16.dp), nudge = nudge)
-
-    @Test
-    fun people_nudge_default() = capture { Card(nudge) }
-
-    @Test
-    fun people_nudge_default_dark() = capture(darkTheme = true) { Card(nudge) }
-
-    @Test
-    fun people_nudge_more_font200() {
-        capture(fontScale = 2f) { Card(nudge.copy(moreLine = "+1 more loan to follow up")) }
-    }
-
-    @Test
-    fun people_nudge_none() = capture { Card(null) }
 
     @Test
     fun loan_same_person_prompt() =

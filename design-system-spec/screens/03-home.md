@@ -1,5 +1,7 @@
 # 03 · Home
 
+> **Replaced (2026-12, REQ-HOME-4):** Home is built from [`27-home-for-each-person.md`](27-home-for-each-person.md). Only the week card and the swipe actions described here still apply.
+
 **Flow:** Central hub  
 **Purpose:** Contextual financial snapshot + fast access to logging. Header adapts to persona.
 

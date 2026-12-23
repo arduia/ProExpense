@@ -1,5 +1,7 @@
 # 18 · People and Person detail (draft — REQ-PRD-1)
 
+> **Changed (2026-12, REQ-HOME-4):** the Friends card is no longer on Home. Its late-loan line is at the top of this screen; see [`27-home-for-each-person.md`](27-home-for-each-person.md).
+
 **Flow:** Money with people
 **Purpose:** One balance per person across splits and loans; settle up, share a summary.
 

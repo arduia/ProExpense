@@ -1,7 +1,7 @@
 # REQ-HOME-4 — Home answers each person's question first
 
 > **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Split sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
-> **Status:** ✅ Approved (final approval of BRN-HOME-1, 2026-12-23) · Amendment A1 (R6, R7, C13) approved 2026-12-23
+> **Status:** ✅ Implemented (approved 2026-12-23) · Amendment A1 (R6, R7, C13) approved 2026-12-23
 
 ## Problem statement
 

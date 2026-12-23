@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** the Due card is the **Bills** section with "N due"; its unpaid bills are set aside in safe to spend ([US-HOME-5](US-HOME-5.md)).
+
 ## Title
 
 > See and handle bills that are due
@@ -41,19 +43,19 @@ repeat rules set on an expense (US-HIS-9). The card holds only items whose date 
 
 **Given** no repeat rule has a due date on or before today
 **When** Home shows
-**Then** there is no Due card
+**Then** there is no Bills section and no gap in its place
 
 ### Scenario 2 — Oldest first, overdue marked (C8)
 
 **Given** a monthly bill not handled for two months
 **When** Home shows
-**Then** the Due card lists two rows, oldest first, both marked "Overdue · <date>" in the danger colour
+**Then** Bills lists two rows, oldest first, both marked "Overdue · <date>" in the danger colour
 
 ### Scenario 3 — At most three rows (R5)
 
 **Given** five items due
 **When** Home shows
-**Then** three rows show, then **Show all (5)**, which expands the card in place
+**Then** three rows show, then **Show all 5**, which expands the list in place
 
 ### Scenario 4 — Log (R4)
 
@@ -77,7 +79,7 @@ repeat rules set on an expense (US-HIS-9). The card holds only items whose date 
 
 **Given** the PIN lock is showing
 **When** a bill is due
-**Then** neither the Due card nor its skip toast is drawn over the lock
+**Then** neither Bills nor its skip toast is drawn over the lock
 
 ---
 

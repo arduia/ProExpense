@@ -61,8 +61,6 @@ class WeekRolesConsistencyTest {
                         week = previewHomeWeekPast,
                         selectedIndex = 2,
                         onSelectDay = {},
-                        whyExpanded = false,
-                        onToggleWhy = {},
                     )
                     JournalWeekStrip(
                         weekStart = LocalDate(2026, 5, 18),
@@ -91,8 +89,6 @@ class WeekRolesConsistencyTest {
                         week = previewHomeWeekPast,
                         selectedIndex = 2,
                         onSelectDay = {},
-                        whyExpanded = false,
-                        onToggleWhy = {},
                     )
                     ReportsFlow(
                         onBack = {},
@@ -119,8 +115,6 @@ class WeekRolesConsistencyTest {
                         week = previewHomeWeekPast,
                         selectedIndex = 2,
                         onSelectDay = {},
-                        whyExpanded = false,
-                        onToggleWhy = {},
                     )
                     ReportsFlow(
                         onBack = {},

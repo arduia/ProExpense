@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.feature.auth.ui.PinEntryScreen
 import com.arduia.expense.feature.auth.ui.PinRecoveryScreen
 import com.arduia.expense.feature.auth.ui.PinSecurityQuestionScreen
@@ -93,13 +94,23 @@ import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.home.HomeScreenContent
+import com.arduia.expense.ui.home.CustomizeHomeScreen
+import com.arduia.expense.ui.home.HomeActions
 import com.arduia.expense.ui.home.HomeShell
+import com.arduia.expense.ui.home.MoneySheet
+import com.arduia.expense.ui.home.MoneySheetActions
+import com.arduia.expense.ui.home.QuickAccessScreen
+import com.arduia.expense.ui.home.previewDebtSheet
+import com.arduia.expense.ui.home.previewHomeBudget
+import com.arduia.expense.ui.home.previewHomeError
+import com.arduia.expense.ui.home.previewHomeEvent
+import com.arduia.expense.ui.home.previewHomeFirstDay
+import com.arduia.expense.ui.home.previewHomeGroup
+import com.arduia.expense.ui.home.previewHomeLoading
+import com.arduia.expense.ui.home.previewHomeNoBudget
+import com.arduia.expense.ui.home.previewHomeTrip
+import com.arduia.expense.ui.home.previewSplitSheet
 import com.arduia.expense.ui.more.MoreHubScreen
-import com.arduia.expense.ui.preview.previewHomeBudget
-import com.arduia.expense.ui.preview.previewHomeCasual
-import com.arduia.expense.ui.preview.previewHomeEmpty
-import com.arduia.expense.ui.preview.previewHomeEvent
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -193,35 +204,50 @@ fun uiCatalogSections(): List<UiCatalogSection> =
             specRef = "03",
             entries =
                 listOf(
-                    UiCatalogEntry("home_casual", "Home · casual") {
-                        HomeShell(previewHomeCasual, HomeNavTab.Home, {}, {})
-                    },
                     UiCatalogEntry("home_budget", "Home · budget") {
-                        HomeShell(previewHomeBudget, HomeNavTab.Home, {}, {})
+                        HomeShell(previewHomeBudget, HomeNavTab.Home, {}, {}, HomeActions())
+                    },
+                    UiCatalogEntry("home_no_budget", "Home · no budget") {
+                        HomeShell(previewHomeNoBudget, HomeNavTab.Home, {}, {}, HomeActions())
+                    },
+                    UiCatalogEntry("home_trip", "Home · trip") {
+                        HomeShell(previewHomeTrip, HomeNavTab.Home, {}, {}, HomeActions())
                     },
                     UiCatalogEntry("home_event", "Home · event") {
-                        HomeShell(previewHomeEvent, HomeNavTab.Home, {}, {})
+                        HomeShell(previewHomeEvent, HomeNavTab.Home, {}, {}, HomeActions())
                     },
-                    UiCatalogEntry("home_empty", "Home · empty", edge = true) {
-                        HomeShell(previewHomeEmpty, HomeNavTab.Home, {}, {})
+                    UiCatalogEntry("home_group", "Home · group") {
+                        HomeShell(previewHomeGroup, HomeNavTab.Home, {}, {}, HomeActions())
+                    },
+                    UiCatalogEntry("home_empty", "Home · first day", edge = true) {
+                        HomeShell(previewHomeFirstDay, HomeNavTab.Home, {}, {}, HomeActions())
+                    },
+                    UiCatalogEntry("home_loading", "Home · loading", edge = true) {
+                        HomeShell(previewHomeLoading, HomeNavTab.Home, {}, {}, HomeActions())
+                    },
+                    UiCatalogEntry("home_error", "Home · error", edge = true) {
+                        HomeShell(previewHomeError, HomeNavTab.Home, {}, {}, HomeActions())
                     },
                     UiCatalogEntry("home_pin_banner", "Home · PIN banner", edge = true) {
                         HomeShell(
-                            state = previewHomeCasual,
+                            state = previewHomeBudget.copy(showPinSetupBanner = true),
                             selectedTab = HomeNavTab.Home,
                             onTabSelected = {},
                             onAddClick = {},
-                            showPinSetupBanner = true,
+                            actions = HomeActions(),
                         )
                     },
-                    UiCatalogEntry("home_content_only", "Home · content only") {
-                        HomeScreenContent(
-                            state = previewHomeCasual,
-                            onReportsClick = {},
-                            onDebtClick = {},
-                            onSplitClick = {},
-                            onEventsClick = {},
-                        )
+                    UiCatalogEntry("home_customize", "Customize Home") {
+                        CustomizeHomeScreen(HomeLayout(), onChange = {}, onEditShortcuts = {}, onBack = {})
+                    },
+                    UiCatalogEntry("home_quick_access", "Quick access") {
+                        QuickAccessScreen(HomeLayout(), onChange = {}, onBack = {})
+                    },
+                    UiCatalogEntry("home_debt_sheet", "Debt sheet") {
+                        MoneySheet(true, previewDebtSheet, object : MoneySheetActions {})
+                    },
+                    UiCatalogEntry("home_split_sheet", "Split sheet") {
+                        MoneySheet(true, previewSplitSheet, object : MoneySheetActions {})
                     },
                 ),
         ),

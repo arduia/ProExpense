@@ -87,6 +87,8 @@ enum class ProIconGlyph(
     Undo(R.drawable.ic_undo),
     Filter(R.drawable.ic_sliders),
     Swap(R.drawable.ic_swap),
+    ArrowOut(R.drawable.ic_arrow_out),
+    Tag(R.drawable.ic_tag),
 }
 
 private val categoryIconByCatalogueId: Map<String, ProIconGlyph> =

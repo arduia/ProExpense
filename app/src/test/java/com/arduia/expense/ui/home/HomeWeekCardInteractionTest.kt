@@ -85,8 +85,6 @@ class HomeWeekCardInteractionTest {
                             week = week,
                             selectedIndex = selectedIndex,
                             onSelectDay = { selected += it },
-                            whyExpanded = false,
-                            onToggleWhy = {},
                             actions = actions,
                         )
                     }

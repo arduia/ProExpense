@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,13 +30,17 @@ import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 @Composable
-fun Modifier.proCardShadow(shape: Shape = ProExpenseTheme.shapes.card): Modifier {
+fun Modifier.proCardShadow(
+    shape: Shape = ProExpenseTheme.shapes.card,
+    clipContent: Boolean = true,
+): Modifier {
     val layers = ProExpenseTheme.elevation.card
     return layers.fold(this) { modifier, layer ->
         if (layer.blur > 0.dp) {
             modifier.shadow(
                 elevation = layer.blur,
                 shape = shape,
+                clip = clipContent,
                 spotColor = layer.color,
                 ambientColor = layer.color,
             )
@@ -78,6 +83,9 @@ fun ProCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     padding: Dp = ProExpenseTheme.dimensions.cardPadding,
+    borderColor: Color = ProExpenseTheme.colors.line,
+    /** False lets a child reach past the edge, such as a row being dragged. */
+    clipContent: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -86,10 +94,10 @@ fun ProCard(
 
     var cardModifier =
         modifier
-            .proCardShadow(shape)
-            .clip(shape)
-            .border(BorderStroke(1.dp, colors.line), shape)
-            .background(colors.surface)
+            .proCardShadow(shape, clipContent)
+            .then(if (clipContent) Modifier.clip(shape) else Modifier)
+            .border(BorderStroke(1.dp, borderColor), shape)
+            .background(colors.surface, shape)
 
     cardModifier =
         if (onClick != null) {

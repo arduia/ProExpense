@@ -124,6 +124,8 @@ class ShellBackStackTest {
                 ShellRoute.Reports,
                 ShellRoute.HomeBudget,
                 ShellRoute.Notifications,
+                ShellRoute.CustomizeHome,
+                ShellRoute.QuickAccess,
             )
 
         all.forEach { route -> assertEquals(route, ShellRoute.fromId(route.id)) }

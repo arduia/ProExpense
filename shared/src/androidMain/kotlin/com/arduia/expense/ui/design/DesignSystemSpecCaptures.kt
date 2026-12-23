@@ -213,12 +213,19 @@ fun SpecSearchFilledCapture() {
 
 @Composable
 fun SpecQuickAccessCapture() {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuickAccessTile(label = "Reports", icon = ProIconGlyph.FeatReports, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Debts", icon = ProIconGlyph.FeatDebt, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Split", icon = ProIconGlyph.FeatSplit, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Events", icon = ProIconGlyph.FeatEvents, onClick = {}, modifier = Modifier.width(78.dp))
-    }
+    ProShortcutPills(
+        shortcuts =
+            listOf(
+                ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
+                ProShortcut("debt", "Debt", ProIconGlyph.FeatDebt, attention = "Debt, a loan is late"),
+                ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
+                ProShortcut("plans", "Plans", ProIconGlyph.FeatEvents),
+            ),
+        onClick = {},
+        onLongClick = {},
+        onLongClickLabel = "Customize Home",
+        modifier = Modifier.width(383.dp),
+    )
 }
 
 @Composable

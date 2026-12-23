@@ -1,5 +1,7 @@
 # 03a — Home · Customize quick access (sheet)
 
+> **Replaced (2026-12, REQ-HOME-4):** the sheet became the Customize Home and Quick access screens in [`27-home-for-each-person.md`](27-home-for-each-person.md).
+
 > Requirement: `REQ-HOME-3` · Parent screen: `03-home.md` · Status: ready for implementation (stage 4)
 > Canvas: "Design canvas — Quick access customize" · Images: `design-system-spec/screenshots/screens/03a-*.png`
 

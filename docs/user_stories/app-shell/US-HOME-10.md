@@ -1,7 +1,10 @@
 # User Story
 
+> **Replaced by REQ-HOME-4 (2026-12):** Home shows no friends, debts or balances. They are one tap away in the
+> Debt and Split sheets.
+
 > **ID:** US-HOME-10 · **Service:** `app` · **Screen:** 03 Home
-> **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** 👫 Aiko (Cost Sharer)
+> **Priority:** 🟡 Should · **Status:** ⛔ Replaced by [US-HOME-11](US-HOME-11.md) · **Persona:** 👫 Aiko (Cost Sharer)
 
 ## Title
 
