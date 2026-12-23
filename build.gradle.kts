@@ -152,6 +152,15 @@ subprojects {
     }
 }
 
+// Robolectric fetches its Android runtime jars itself while tests run, bypassing the repositories in
+// settings.gradle.kts — send it to the same mirror (docs/dependency_downloads.md).
+subprojects {
+    tasks.withType(Test::class.java).configureEach {
+        systemProperty("robolectric.dependency.repo.id", "MavenCentralMirror")
+        systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+    }
+}
+
 // iOS compatibility gates — see AGENTS.md "iOS Compatibility" and docs/ios_compatibility_plan.md.
 val requiredIosTargets = setOf("iosArm64", "iosSimulatorArm64")
 

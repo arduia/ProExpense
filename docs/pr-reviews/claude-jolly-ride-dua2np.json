@@ -1,0 +1,55 @@
+{
+  "title": "Avoid Maven Central's download limit",
+  "summary": "Maven Central refuses downloads from shared addresses (HTTP 429), which breaks cloud sessions and CI. The build now asks Google's public mirror of Maven Central first, sends Robolectric's own downloads there too, and adds a script that fills the caches once so cloud sessions can start with them.",
+  "impact": [
+    "Every build, local and CI, now downloads from the mirror first; cached dependencies are looked up once more from the new source."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "ok",
+      "note": "Build-time downloads only; the app makes no new network call."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No version changes. The new source is Google's public copy of Maven Central over HTTPS; Central stays as fallback."
+    }
+  },
+  "tests": {
+    "none": "Build configuration, a shell script and docs only; checked by running verifyAll from a nearly empty cache."
+  },
+  "files": {
+    "AGENTS.md": {},
+    "docs/dependency_downloads.md": {},
+    "docs/pr-reviews/claude-jolly-ride-dua2np.json": {},
+    "scripts/warm-gradle-cache.sh": {},
+    "build.gradle.kts": {
+      "concerns": [
+        "Robolectric accepts one repository, so it has no fallback if the mirror lacks a runtime jar after an upgrade; the doc says how to switch back."
+      ],
+      "critical": true,
+      "review": "Check that sending every test task's Robolectric downloads to the mirror, without a fallback, is acceptable."
+    },
+    "settings.gradle.kts": {
+      "critical": true,
+      "review": "Check the repository order: Google, mirror, Maven Central, then the plugin portal last for plugins."
+    }
+  }
+}

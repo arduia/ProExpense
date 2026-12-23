@@ -340,6 +340,7 @@ This script:
 | Fresh clone, cloud agent, or CI runner | Run setup before Step 6 |
 | `SDK location not found` / missing `sdk.dir` | Run setup, then retry Gradle |
 | Gradle plugin or dependency resolution fails on first run | Run setup, then retry |
+| A download is refused with HTTP 429 | See `docs/dependency_downloads.md` |
 | SDK already configured and `./gradlew verifyAll` works | ✅ skip |
 
 **Do not declare G1** until setup has been attempted when the failure is environmental.
@@ -1417,5 +1418,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `scripts/design-compare.py` | Step 2.1 / Step 6 item 3a — checks that every design image a spec in `design-system-spec/screens/` references is committed and that each state's `Implementation` cell names an existing Roborazzi baseline (`--check`, `--base REF` requires the column on changed specs); `--html DIR` writes the mockup ⇄ baseline side-by-side page; tests in `scripts/tests/`, CI job `review-tooling` |
 | `scripts/pipeline-review.py` | Builds the `/pipeline` gate review page (`Pipeline review — <REQ-ID> <branch>` artifact, presentation only, kept through every gate and deleted at cleanup after the final approval — or once the last PR of the intended changes is merged) from the run's audit documents and design images into `build/pipeline-reviews/`; with `--kind brainstorm` it builds the `/brainstorm` review page (`Brainstorm review — Pro Expense · <branch> — <BRN-ID> <topic>`, retitled `Brainstorm — …` with `--final` after the final approval and kept) into `build/brainstorm-reviews/`; tests in `scripts/tests/` |
 | `docs/pr-reviews/` | One `<branch-slug>.json` notes file per PR branch (the workbook is published as a Claude artifact, not committed) — see `docs/pr-reviews/README.md` |
+| `docs/dependency_downloads.md` | How the build avoids Maven Central's download limit (HTTP 429): mirror first, Robolectric mirror, caches |
+| `scripts/warm-gradle-cache.sh` | Fills the Gradle, Robolectric and Kotlin/Native caches once; called by the cloud environment's setup script |
 | `app/build.gradle.kts` | App module build config |
 | `gradle/libs.versions.toml` | Version catalog |
