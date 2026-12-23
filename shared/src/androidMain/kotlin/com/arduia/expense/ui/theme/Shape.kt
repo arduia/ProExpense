@@ -11,7 +11,6 @@ data class ProShapes(
     val chip: Shape,
     val tile: Shape,
     val tileSmall: Shape,
-    val quickAccessChip: Shape,
     val card: Shape,
     /** The Journal's week card, between [card] and [heroCard]. */
     val weekCard: Shape,
@@ -37,7 +36,6 @@ val ProDefaultShapes =
         chip = RoundedCornerShape(999.dp),
         tile = RoundedCornerShape(14.dp),
         tileSmall = RoundedCornerShape(11.dp),
-        quickAccessChip = RoundedCornerShape(11.dp),
         card = RoundedCornerShape(16.dp),
         weekCard = RoundedCornerShape(18.dp),
         // Home's floating hero cards (spend summary, active event) — canvas's vbCardBase uses

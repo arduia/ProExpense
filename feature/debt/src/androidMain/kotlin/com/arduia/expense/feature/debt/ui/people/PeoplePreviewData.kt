@@ -13,6 +13,10 @@ val previewPeopleList =
             ),
     )
 
+val previewLateLoan = LateLoanUi("dewi", "USD", "Dewi hasn't paid back $30 in 32 days")
+
+val previewPeopleLateLoan = previewPeopleList.copy(lateLoan = previewLateLoan)
+
 val previewPeopleListPictures =
     previewPeopleList.copy(
         rows =

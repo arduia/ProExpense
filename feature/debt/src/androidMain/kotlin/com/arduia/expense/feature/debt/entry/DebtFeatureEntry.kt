@@ -39,6 +39,8 @@ interface DebtFeatureEntry {
         initialSelectedRecordId: String? = null,
         deepLinkBackLabel: String? = null,
         onDeepLinkBack: (() -> Unit)? = null,
+        /** Opens on the New record form; closing it unsaved goes back to where it was opened from. */
+        startWithAdd: Boolean = false,
     )
 }
 
@@ -51,6 +53,7 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
         initialSelectedRecordId: String?,
         deepLinkBackLabel: String?,
         onDeepLinkBack: (() -> Unit)?,
+        startWithAdd: Boolean,
     ) {
         val scope = rememberCoroutineScope()
         val debtRepository: DebtRepository = koinInject()
@@ -142,6 +145,7 @@ internal class DebtFeatureEntryImpl : DebtFeatureEntry {
             initialSelectedRecordId = initialSelectedRecordId,
             deepLinkBackLabel = deepLinkBackLabel,
             onDeepLinkBack = onDeepLinkBack,
+            startWithAdd = startWithAdd,
             modifier = modifier,
         )
     }

@@ -291,15 +291,17 @@ fun FilterChip(
     modifier: Modifier = Modifier,
     containerColor: Color = Color.Transparent,
     minHeight: Dp = 0.dp,
+    selectedColor: Color = ProExpenseTheme.colors.onSurface,
+    selectedContentColor: Color = ProExpenseTheme.colors.paper,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val interactionSource = remember { MutableInteractionSource() }
     val chipShape = ProExpenseTheme.shapes.chip
-    val background = if (selected) colors.onSurface else containerColor
-    val contentColor = if (selected) colors.paper else colors.onSurfaceVariant
-    val borderColor = if (selected) colors.onSurface else colors.lineStrong
+    val background = if (selected) selectedColor else containerColor
+    val contentColor = if (selected) selectedContentColor else colors.onSurfaceVariant
+    val borderColor = if (selected) selectedColor else colors.lineStrong
     val textStyle = if (selected) typography.chipLabelSelected else typography.chipLabel
 
     Text(

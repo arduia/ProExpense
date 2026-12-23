@@ -171,4 +171,14 @@
     <plurals name="friends_in_plans_body">
         <item quantity="other">%1$s ข้อมูลของ %2$s จะยังอยู่ขณะที่แผนมีชื่อนี้ หากต้องการลบข้อมูล ให้นำ %2$s ออกจากแผนก่อน</item>
     </plurals>
+    <!-- REQ-HOME-4 R26: the late loan line, moved here from Home -->
+    <plurals name="friends_late_days">
+        <item quantity="other">%1$s ยังไม่คืน %2$s มา %3$d วันแล้ว</item>
+    </plurals>
+    <string name="friends_late_due_today">%1$s ยังไม่คืน %2$s — ครบกำหนดวันนี้</string>
+    <string name="friends_late_overdue">%1$s ยังไม่คืน %2$s — เลยกำหนด</string>
+    <plurals name="friends_late_more">
+        <item quantity="other">อีก %d รายการที่ต้องติดตาม</item>
+    </plurals>
+    <string name="friends_late_remind">เตือน</string>
 </resources>

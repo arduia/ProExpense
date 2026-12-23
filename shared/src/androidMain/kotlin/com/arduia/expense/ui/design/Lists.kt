@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.ui.theme.CategoryColorPair
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -75,6 +76,8 @@ fun TransactionRow(
     fresh: Boolean = false,
     rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE,
     emphasizeOwedAsIncome: Boolean = false,
+    /** Spending that belongs to a plan: the badge takes the plans' orange. */
+    planLinked: Boolean = false,
     /** Where a search matched in a given text; null outside search. */
     matchesIn: ((String) -> List<IntRange>)? = null,
     onClick: (() -> Unit)? = null,
@@ -135,7 +138,8 @@ fun TransactionRow(
         LogCategoryBadge(
             categoryId = categoryId,
             overrideGlyph = badgeOverride?.first,
-            overrideColors = badgeOverride?.second,
+            overrideColors =
+                badgeOverride?.second ?: CategoryColorPair(colors.tag, colors.tagTint).takeIf { planLinked },
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

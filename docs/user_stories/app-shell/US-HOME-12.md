@@ -1,0 +1,84 @@
+# User Story
+
+## Arrange Home my way
+
+> **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** any persona · **Requirement:** REQ-HOME-4
+
+---
+
+## User Story
+
+**As a** person who opens Home many times a day
+**I want to** choose which sections Home shows and in what order
+**So that** what I use most is where I look first
+
+---
+
+## Description
+
+### Background
+
+Home works with no setup. The link at its end, or holding a shortcut, opens Customize Home.
+
+### Scope
+
+**In Scope**
+
+* Order and visibility of the five sections, what the main card opens on, shortcuts, reset
+
+**Out of Scope**
+
+* Syncing or exporting the layout
+
+---
+
+## Acceptance Criteria
+
+### Scenario 1 — Reorder (C20)
+
+**Given** Customize Home
+**When** I drag Today above Quick access and restart the app
+**Then** Home shows Today first
+
+### Scenario 2 — Hide
+
+**Given** Customize Home
+**When** I tap a section's check
+**Then** it moves to Hidden and leaves Home; its plus brings it back
+
+### Scenario 3 — Everything hidden
+
+**Given** all five sections are hidden
+**When** I look at the list
+**Then** it says "Only the main card shows"
+
+### Scenario 4 — Back to the same place (C33)
+
+**Given** I scrolled down Home and held a shortcut
+**When** I go back from Customize Home
+**Then** Home is at the same place with the new order
+
+### Scenario 5 — Reset (C24)
+
+**Given** a changed Home
+**When** I tap **Reset to the standard Home** and confirm
+**Then** the standard order, sections, shortcuts and Automatic are back; entries are untouched
+
+### Scenario 6 — Without dragging
+
+**Given** TalkBack is on
+**When** I open a row's actions
+**Then** I can move it up, down or to the top
+
+---
+
+## Functional Requirements
+
+* [x] Every change is saved at once; dropping a row outside the list, or leaving while dragging, keeps the old order.
+* [x] A section or shortcut name this version does not know is ignored, and a missing one gets its standard place.
+
+---
+
+## UI / UX Notes
+
+* **Design / Mockup:** [`27-home-for-each-person.md`](../../../design-system-spec/screens/27-home-for-each-person.md)

@@ -16,6 +16,7 @@ import com.arduia.expense.feature.debt.ui.people.PeopleUiState
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.debt.ui.people.SettleUpSheet
 import com.arduia.expense.feature.debt.ui.people.previewPeopleEmpty
+import com.arduia.expense.feature.debt.ui.people.previewPeopleLateLoan
 import com.arduia.expense.feature.debt.ui.people.previewPeopleList
 import com.arduia.expense.feature.debt.ui.people.previewPeopleSearchEmpty
 import com.arduia.expense.feature.debt.ui.people.previewPeopleSettled
@@ -74,6 +75,7 @@ class PeopleScreenshotTest {
             onSplitBill = {},
             onRecordLoan = {},
             onReviewPair = {},
+            onRemind = {},
             onBack = {},
         )
 
@@ -88,6 +90,15 @@ class PeopleScreenshotTest {
 
     @Test
     fun people_list_font200() = capture(fontScale = 2f) { People(previewPeopleList) }
+
+    @Test
+    fun people_late_loan() = capture { People(previewPeopleLateLoan) }
+
+    @Test
+    fun people_late_loan_dark() = capture(darkTheme = true) { People(previewPeopleLateLoan) }
+
+    @Test
+    fun people_late_loan_font200() = capture(fontScale = 2f) { People(previewPeopleLateLoan) }
 
     @Test
     fun people_empty() = capture { People(previewPeopleEmpty) }

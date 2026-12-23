@@ -60,6 +60,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 24 | [Plan · Trip](24-plan-trip.md) | Plans | 7 |
 | 25 | [Plan · Group cost](25-plan-group.md) | Plans | 9 |
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
+| 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 32 |
 
 _17 screens · 60 states & edge cases total._
 

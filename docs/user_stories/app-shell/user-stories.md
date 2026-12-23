@@ -1,6 +1,6 @@
 # App Shell & Settings — User Stories
 
-> Service: `app` (Home + More) · Screens: 03 Home · 13 More
+> Service: `app` (Home + More) · Screens: 27 Home for each person · 13 More
 > PRD use case: Central hub / Foundation (🔴 Must).
 > Legend & format: [`../README.md`](../README.md) · [`../TEMPLATE.md`](../TEMPLATE.md).
 >
@@ -17,7 +17,9 @@
 | [US-HOME-7](US-HOME-7.md) | See and handle bills that are due | 🔴 Must |
 | [US-HOME-8](US-HOME-8.md) | Be warned before my budget runs out | 🟡 Should |
 | [US-HOME-9](US-HOME-9.md) | Start Voice or Scan from Home or the home-screen widget | 🟡 Should |
-| [US-HOME-10](US-HOME-10.md) | See who owes me from Home | 🟡 Should |
+| [US-HOME-10](US-HOME-10.md) | See who owes me from Home (replaced by US-HOME-11) | — |
+| [US-HOME-11](US-HOME-11.md) | See what is owed in one tap | 🔴 Must |
+| [US-HOME-12](US-HOME-12.md) | Arrange Home my way | 🟡 Should |
 | [US-MORE-1](US-MORE-1.md) | Navigate settings and features | 🔴 Must |
 | [US-MORE-2](US-MORE-2.md) | Set a monthly budget | 🟡 Should |
 | [US-MORE-3](US-MORE-3.md) | Adjust appearance and language | 🔵 Phase 2 |

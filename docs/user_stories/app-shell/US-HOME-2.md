@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** Home lists today only; earlier days are in the week card and the Journal.
+
 > **ID:** US-HOME-2 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** any user
 
@@ -41,48 +43,41 @@ through reuses Journal's detail view entirely rather than duplicating it on Home
 
 ## Acceptance Criteria
 
-### Scenario 1 — Recent list grouped by day
+### Scenario 1 — Today's entries
 
-**Given**
-
-* I have logged entries.
-
-**When**
-
-* I view Home.
-
-**Then**
-
-* Recent shows the last 5–10 entries, grouped by day with a per-day header (Today / Yesterday /
-  date) and badge, note, meta, and amount per row.
+**Given** I logged entries today
+**When** I view Home
+**Then** **Today** lists them newest first with the day's total, at most five rows, then **See all**
 
 ### Scenario 2 — See all
 
-**Given**
-
-* Recent is shown.
-
-**When**
-
-* I tap `See all`.
-
-**Then**
-
-* Journal opens.
+**Given** more than five entries today
+**When** I tap **See all**
+**Then** the Journal opens on today
 
 ### Scenario 3 — Row tap opens detail
 
-**Given**
+**Given** a row in Today
+**When** I tap it
+**Then** that entry opens
 
-* A recent row.
+### Scenario 4 — Nothing today
 
-**When**
+**Given** I have older entries but none today
+**When** I view Home
+**Then** Today says "Nothing logged today"
 
-* I tap it.
+### Scenario 5 — Loans and splits stay nameless (C19)
 
-**Then**
+**Given** I lent Dewi money today
+**When** I view Home
+**Then** the row says "Loan" with the amount, without the name
 
-* That record's Journal Detail opens — the same behavior as tapping the equivalent row in Journal.
+### Scenario 6 — The week does not change Today
+
+**Given** the week card is shown
+**When** I choose another day in it
+**Then** Today still lists today
 
 ---
 

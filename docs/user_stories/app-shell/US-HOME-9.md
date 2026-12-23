@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** the capture row is the section **Add by voice or photo** with two rows.
+
 ## Title
 
 > Start Voice or Scan from Home or the home-screen widget
@@ -28,19 +30,19 @@ REQ-PRD-1 (R9, R9a, R10, R24, R25; cases C4, C4a, C19, C28) — spec 03 capture 
 
 **Given** the model is ready
 **When** Home shows
-**Then** the capture row holds only **Voice** and **Scan receipt**; there is no Add button beside the mic
+**Then** **Add by voice or photo** has the rows **Say an expense** and **Scan a receipt**; the whole row can be tapped
 
 ### Scenario 2 — Turn on (C28, R25)
 
 **Given** the model is not downloaded on a supported phone
 **When** Home shows
-**Then** one **Turn on Voice & Scan** button with the size opens the On-device AI screen; back returns to Home
+**Then** one **Turn on Voice & Scan** row opens the On-device AI screen; back returns to Home
 
 ### Scenario 3 — Not supported (C4, R9)
 
 **Given** the phone cannot run the model
 **When** Home shows
-**Then** no capture row is shown; the bottom-bar Add still works
+**Then** the section is not shown; the bottom-bar Add still works
 
 ### Scenario 4 — Widget (R10, C19)
 

@@ -21,9 +21,6 @@ import com.arduia.expense.feature.sharedcost.ui.EventPickerSheet
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
-import com.arduia.expense.ui.home.HomePeopleCard
-import com.arduia.expense.ui.preview.HomeLoanNudge
-import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -58,13 +55,6 @@ class FollowUpStressScreenshotTest {
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
-    private val people =
-        listOf(
-            HomePersonItem("aiko", "USD", "Aiko", "owes you \$45.00", true),
-            HomePersonItem("sam", "USD", "Sam", "you owe \$12.50", false),
-        )
-    private val nudge =
-        HomeLoanNudge("aiko", "USD", "Aiko hasn't paid back \$45.00 in 34 days", "Remind", "Remind Aiko about \$45.00")
     private val events =
         listOf(
             EventOptionUi("bali", "Trip to Bali", "Dec 10 – Dec 17"),
@@ -78,9 +68,6 @@ class FollowUpStressScreenshotTest {
             partRemainingLabel = "\$25.00",
             paidOnLabel = "Dec 10",
         )
-
-    @Composable
-    private fun Nudge() = HomePeopleCard(people, {}, {}, Modifier.padding(16.dp), nudge = nudge)
 
     @Composable
     private fun Prompt() =
@@ -107,12 +94,6 @@ class FollowUpStressScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h640dp")
-    fun nudge_compact() {
-        capture(fontScale = 1f) { Nudge() }
-    }
-
-    @Test
-    @Config(qualifiers = "w360dp-h640dp")
     fun loan_prompt_compact() {
         capture(fontScale = 1f) { Prompt() }
     }
@@ -127,12 +108,6 @@ class FollowUpStressScreenshotTest {
     @Config(qualifiers = "w360dp-h640dp")
     fun event_picker_compact() {
         capture(fontScale = 1f) { Picker() }
-    }
-
-    @Test
-    @Config(qualifiers = "w844dp-h390dp")
-    fun nudge_landscape() {
-        capture(fontScale = 1f) { Nudge() }
     }
 
     @Test
@@ -155,12 +130,6 @@ class FollowUpStressScreenshotTest {
 
     @Test
     @Config(qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
-    fun nudge_font130() {
-        capture(fontScale = 1.3f) { Nudge() }
-    }
-
-    @Test
-    @Config(qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
     fun loan_prompt_font130() {
         capture(fontScale = 1.3f) { Prompt() }
     }
@@ -175,12 +144,6 @@ class FollowUpStressScreenshotTest {
     @Config(qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
     fun event_picker_font130() {
         capture(fontScale = 1.3f) { Picker() }
-    }
-
-    @Test
-    @Config(qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
-    fun nudge_font200() {
-        capture(fontScale = 2f) { Nudge() }
     }
 
     @Test

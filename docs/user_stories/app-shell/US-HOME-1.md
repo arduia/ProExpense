@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** one main card with labels replaces the separate headers and the plan card.
+
 > **ID:** US-HOME-1 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** any persona
 
@@ -41,43 +43,54 @@ going." A one-size header would bury the number that matters most to each of the
 
 ## Acceptance Criteria
 
-### Scenario 1 — Header reflects usage pattern
+### Scenario 1 — My month (C1, C17)
 
-**Given**
+**Given** no plan is running
+**When** Home opens
+**Then** the main card shows my month: safe to spend with a budget, today's spending without one
 
-* My usage pattern.
+### Scenario 2 — A running plan opens first (C11, C15)
 
-**When**
+**Given** a trip, event or group cost is active and today is within its dates, or it has no dates and an expense in the last 7 days
+**When** Home opens
+**Then** the card opens on it with or without a limit; the day after it ends the card shows my month again
 
-* Home renders.
+### Scenario 3 — Labels (C14)
 
-**Then**
+**Given** three plans are running
+**When** Home opens
+**Then** labels show the two ending soonest and **My month**; tapping one changes only the card, until the app is closed
 
-* The header switches accordingly: Casual shows total spent this month; Budget Planner shows spent
-  vs. budget with a progress indicator; Event Organizer shows the active event's name and remaining
-  budget.
+### Scenario 4 — Each plan answers its own question (C12, C13)
 
-### Scenario 2 — Active Event card visibility
+**Given** a running trip, event or group cost
+**When** its card shows
+**Then** a trip shows today, the total and the average or what I can spend a day; an event what is left or spent; a group cost what is left of the group's budget; no friend's name is shown
 
-**Given**
+### Scenario 5 — Add to the plan (C11)
 
-* An event is currently running.
+**Given** a plan card
+**When** I tap its button
+**Then** Add opens with that plan chosen, in the currency of its latest expense for a trip, else the plan's currency
 
-**When**
+### Scenario 6 — I choose what opens (C32)
 
-* I view Home.
+**Given** Main card opens on is set to My month while a trip runs
+**When** the app is reopened
+**Then** the card opens on my month and the trip's label is still there; **Current plan** with none running opens my month
 
-**Then**
+### Scenario 7 — Loading and errors (C29, C30)
 
-* An Active Event card appears; otherwise it is hidden entirely.
+**Given** the data is still being read, or reading it fails
+**When** Home shows
+**Then** a placeholder or the previous content shows, never a false $0; on failure the card says "Couldn't read your month" with **Try again**, and the other sections keep working
 
 ---
 
 ## Functional Requirements
 
-* [ ] Home header renders exactly one of three variants based on the user's usage pattern: total
-  spent this month, budget progress, or active event remaining.
-* [ ] Active Event card is rendered only while at least one event is currently active.
+* [x] At most two plan labels, soonest end first, plans without dates last.
+* [x] Every figure on the card is computed from one set of loaded data, so the card never shows half of a change.
 
 ---
 

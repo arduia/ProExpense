@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** safe to spend sets aside the bills still to be paid, a bar replaces the ring, and the pace line with "Why?" is gone.
+
 ## Title
 
 > See how much I can safely spend today
@@ -38,86 +40,85 @@ selected day. These rules make the numbers predictable and testable.
 
 ## Acceptance Criteria
 
-### Scenario 1 — Safe to spend per day
+### Scenario 1 — Bills set aside (C1)
 
-**Given** a monthly budget of $130.00, $80.90 spent this month and 6 days remaining after today
-**When** Home shows the budget card
-**Then** it shows 62% used, $49.10 left and a safe pace of $8 per day (amount left ÷ days remaining, rounded down to whole currency units)
+**Given** a budget of $1,400.00, $598.01 spent, $659.99 of bills to pay and 6 days after today
+**When** Home shows my month
+**Then** it shows $23 a day with Spent $598.01, Bills to pay $659.99 and Left for you $142.00
 
-### Scenario 2 — Last day of the month
+### Scenario 2 — Logging a bill changes nothing I can spend (C2)
 
-**Given** 0 days remaining after today and $12.40 left
-**When** the safe pace is computed
-**Then** the safe pace is the whole amount left ($12.40)
+**Given** scenario 1
+**When** the $650.00 rent is logged
+**Then** it is still $23 a day; the amount moves from Bills to pay to Spent, and never shows in both or in neither
 
-### Scenario 3 — Budget exactly spent
+### Scenario 3 — Skipping a bill frees it (C3)
 
-**Given** spent equals the budget
-**When** Home shows the budget card
-**Then** the ring is 100%, the card is not in the over-budget state and the safe pace is $0
+**Given** scenario 1
+**When** the rent is skipped
+**Then** $792.00 is left, $132 a day
 
-### Scenario 4 — Over budget
+### Scenario 4 — Bills are more than what is left (C4)
 
-**Given** a budget of $75.00 and $80.90 spent
-**When** Home shows the budget card
-**Then** it is in the over-budget state with $5.90 over, the ring is full and no safe pace is shown
+**Given** $980.00 spent and $659.99 of bills
+**When** Home shows my month
+**Then** $0 a day and "Bills to pay are $239.99 more than what is left"
 
-### Scenario 5 — Day over pace
+### Scenario 5 — Over budget (C5)
 
-**Given** a safe pace of $8 and a selected day totalling $62.90
-**When** the pace line is shown
-**Then** it reads $54.90 over the safe pace
+**Given** $1,442.50 spent of $1,400.00
+**When** Home shows my month
+**Then** "Over budget" and $42.50, with no safe to spend
 
-### Scenario 6 — Day on pace
+### Scenario 6 — Last day of the month (C6)
 
-**Given** a safe pace of $8 and a selected day totalling $8.00 or less
-**When** the pace line is shown
-**Then** it reads right on the safe pace
+**Given** no days after today and $142.00 left
+**When** Home shows my month
+**Then** $142.00 today
 
-### Scenario 7 — No budget
+### Scenario 7 — Month end and overdue bills (C7, C8)
 
-**Given** no monthly budget is set
-**When** Home is shown
-**Then** there is no ring, safe pace or pace line
+**Given** a bill due on the 31st in a 30-day month, or one overdue since last month and due again
+**When** bills to pay are added up
+**Then** the first counts on the 30th; the second counts twice until logged or skipped
 
-### Scenario 8 — Why over
+### Scenario 8 — Another currency (C9)
 
-**Given** a day over pace whose biggest entry is $42.00 of a $62.90 day
-**When** the user asks why
-**Then** the biggest entry is named with its share of the day, 67% (rounded to a whole percent)
+**Given** a bill of €2.99 and a home currency of USD
+**When** Home shows my month
+**Then** the bill is listed but not counted, and the card says so
 
-### Scenario 9 — This week's chart
+### Scenario 9 — A usual day (C10)
+
+**Given** no budget and at least 7 days with spending in the last 28
+**When** Home shows my month
+**Then** it shows today's spending beside "about X", the middle value of those days; with 6 such days it does not
+
+### Scenario 10 — This week's chart
 
 **Given** today is Wednesday and the week starts on Monday
-**When** Home shows the week chart
-**Then** Monday to Sunday are shown, today is selected, Thursday to Sunday are shown empty and cannot be selected, and each bar is scaled to the week's largest day
+**When** Home shows the week
+**Then** Monday to Sunday show, today is selected, later days are empty and cannot be selected, and bars are scaled to the week's largest day
 
-### Scenario 10 — Selected day's entries
-
-**Given** a selected day with expenses and an income entry
-**When** Home lists that day
-**Then** the entries are shown most recent first, and the day total counts expenses only
-
-### Scenario 11 — No budget invitation
+### Scenario 11 — Set a budget
 
 **Given** no monthly budget is set
-**When** the user taps Set budget on Home
-**Then** the Monthly budget screen opens, and saving a budget returns to Home showing the ring
+**When** I tap **Set a budget**
+**Then** the Monthly budget screen opens, and saving returns to Home with safe to spend
 
-### Scenario 12 — No invitation on first run
+### Scenario 12 — No invitation on the first day (C17)
 
-**Given** no monthly budget is set and nothing has been logged yet
+**Given** nothing has been logged yet
 **When** Home opens
-**Then** it shows the month total ($0) without the Set budget invitation, so "Log your first expense" is the only primary action
+**Then** it shows $0 without the invitation, so "Log your first expense" is the only primary action
 
 ---
 
 ## Functional Requirements
 
-* [ ] FR1 Percent used = spent ÷ budget, rounded to a whole percent; the ring fill is capped at 100%.
-* [ ] FR2 Safe pace = max(0, budget − spent) ÷ days remaining after today, rounded down to whole units; with 0 days remaining it is the whole amount left.
-* [ ] FR3 Over budget only when spent > budget.
-* [ ] FR4 A day is over pace when its total > safe pace; otherwise on pace.
+* [x] Safe to spend = max(0, budget − spent − bills to pay) ÷ days after today, rounded down to whole units; on the last day the whole amount left.
+* [x] Bills to pay = every unpaid due date of active repeating bills in the home currency up to the last day of the month, overdue included.
+* [x] Hiding the Bills section does not change safe to spend (C21).
 
 ## Priority
 

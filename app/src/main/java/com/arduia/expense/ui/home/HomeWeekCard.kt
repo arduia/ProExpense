@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -43,11 +42,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -57,17 +53,12 @@ import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProDayCaptionRow
 import com.arduia.expense.ui.design.ProHoldBubble
 import com.arduia.expense.ui.design.ProHoldReporter
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
-import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProThisWeekPill
 import com.arduia.expense.ui.design.ProWeekStepperHeader
 import com.arduia.expense.ui.design.proSelectableLongClickable
 import com.arduia.expense.ui.design.weekSwipe
-import com.arduia.expense.ui.preview.HomeDayPaceState
 import com.arduia.expense.ui.preview.HomeWeekDay
 import com.arduia.expense.ui.preview.HomeWeekState
-import com.arduia.expense.ui.preview.HomeWhyState
 import com.arduia.expense.ui.preview.previewHomeWeek
 import com.arduia.expense.ui.preview.previewHomeWeekOldestEmpty
 import com.arduia.expense.ui.preview.previewHomeWeekPast
@@ -80,7 +71,6 @@ private val BarTrackHeight = 64.dp
 private val BarMaxWidth = 22.dp
 private val BarStubHeight = 4.dp
 private val BarMinHeight = 6.dp
-private val PaceBarHeight = 6.dp
 private const val BAR_WIDTH_FRACTION = 0.6f
 private const val BAR_REST_ALPHA = 0.45f
 private const val DAYS_IN_WEEK = 7
@@ -104,18 +94,15 @@ data class HomeWeekControl(
 )
 
 /**
- * REQ-HOME-2 R5–R8, R13–R21: the shown week's bars with the selected day's value label, the week
- * stepper, the selected day's caption (a button into Journal), its pace line and, for a day over
- * pace, the "why" callout. Swipe on the bars moves the selection a day; a long-press adds for that
- * day. Days after today are shown but are inert.
+ * REQ-HOME-2 R5, R13–R21: the shown week's bars with the selected day's value label, the week
+ * stepper and the selected day's caption, a button into Journal. Swipe on the bars moves the
+ * selection a day; a long-press adds for that day. Days after today are shown but are inert.
  */
 @Composable
 internal fun HomeWeekCard(
     week: HomeWeekState,
     selectedIndex: Int,
     onSelectDay: (Int) -> Unit,
-    whyExpanded: Boolean,
-    onToggleWhy: () -> Unit,
     modifier: Modifier = Modifier,
     actions: HomeWeekActions = HomeWeekActions(),
     previewPressedIndex: Int? = null,
@@ -143,8 +130,6 @@ internal fun HomeWeekCard(
             )
             HomeDaySummary(
                 day = selected,
-                whyExpanded = whyExpanded,
-                onToggleWhy = onToggleWhy,
                 onOpenDay = { actions.onOpenDay(selectedIndex) },
                 modifier = Modifier.padding(start = dimens.space2, end = dimens.space2),
             )
@@ -442,15 +427,13 @@ private fun HomeWeekState.canStep(
 @Composable
 private fun HomeDaySummary(
     day: HomeWeekDay,
-    whyExpanded: Boolean,
-    onToggleWhy: () -> Unit,
     onOpenDay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val count = day.entries.size
+    val count = day.entryCount
     val openLabel = stringResource(R.string.home_week_open_in_journal, day.caption)
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -478,126 +461,13 @@ private fun HomeDaySummary(
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
         }
-        day.pace?.let { pace ->
-            HomePaceLine(
-                pace = pace,
-                why = day.why,
-                whyExpanded = whyExpanded,
-                onToggleWhy = onToggleWhy,
-            )
-        }
     }
 }
-
-@Composable
-private fun HomePaceLine(
-    pace: HomeDayPaceState,
-    why: HomeWhyState?,
-    whyExpanded: Boolean,
-    onToggleWhy: () -> Unit,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val ink = if (pace.isOver) colors.warning else colors.success
-    val fill = if (pace.isOver) colors.highlight else colors.success
-    val track = if (pace.isOver) colors.highlightTint else colors.successTint
-
-    PaceBar(fraction = pace.barFraction, fill = fill, track = track)
-    // The 48dp "Why?" target already spaces the line from the bar; without it, add the gap.
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = if (why == null) dimens.space8 else 0.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.space6),
-    ) {
-        ProIcon(
-            glyph = if (pace.isOver) ProIconGlyph.Warning else ProIconGlyph.Check,
-            contentDescription = null,
-            tint = ink,
-            size = dimens.iconTag,
-        )
-        Text(
-            text =
-                if (pace.isOver) {
-                    stringResource(R.string.home_pace_over, pace.overLabel.orEmpty(), pace.safeLabel)
-                } else {
-                    stringResource(R.string.home_pace_on, pace.safeLabel)
-                },
-            style = typography.caption,
-            color = ink,
-            modifier = Modifier.weight(1f),
-        )
-        if (why != null) {
-            ProTextAction(
-                text = stringResource(if (whyExpanded) R.string.home_why_hide else R.string.home_why_show),
-                onClick = onToggleWhy,
-                style = typography.caption.copy(fontWeight = FontWeight.SemiBold),
-                color = colors.primaryText,
-            )
-        }
-    }
-    if (why != null && whyExpanded) {
-        Text(
-            text = whyText(why),
-            style = typography.caption,
-            color = colors.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun PaceBar(
-    fraction: Float,
-    fill: Color,
-    track: Color,
-) {
-    val dimens = ProExpenseTheme.dimensions
-    Box(
-        modifier =
-            Modifier
-                .padding(top = dimens.space8)
-                .fillMaxWidth()
-                .height(PaceBarHeight)
-                .clip(ProExpenseTheme.shapes.chip)
-                .background(track),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                    .fillMaxHeight()
-                    .background(fill),
-        )
-    }
-}
-
-@Composable
-private fun whyText(why: HomeWhyState) =
-    buildAnnotatedString {
-        val template =
-            stringResource(
-                if (why.isToday) R.string.home_why_callout_today else R.string.home_why_callout_day,
-                why.name,
-                AMOUNT_TOKEN,
-                why.percent,
-            )
-        val at = template.indexOf(AMOUNT_TOKEN)
-        if (at < 0) {
-            append(template)
-        } else {
-            append(template.substring(0, at))
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(why.amountLabel) }
-            append(template.substring(at + AMOUNT_TOKEN.length))
-        }
-    }
-
-private const val AMOUNT_TOKEN = "\u0000"
 
 @Composable
 private fun HomeWeekCardPreviewHost(
     week: HomeWeekState,
     selectedIndex: Int,
-    whyExpanded: Boolean = false,
     pressedIndex: Int? = null,
 ) {
     ProExpenseTheme {
@@ -606,8 +476,6 @@ private fun HomeWeekCardPreviewHost(
                 week = week,
                 selectedIndex = selectedIndex,
                 onSelectDay = {},
-                whyExpanded = whyExpanded,
-                onToggleWhy = {},
                 previewPressedIndex = pressedIndex,
             )
         }
@@ -615,19 +483,13 @@ private fun HomeWeekCardPreviewHost(
 }
 
 @Preview(
-    name = "Week card — this week, over pace, why open",
+    name = "Week card — this week",
     showBackground = true,
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
 )
 @Composable
 private fun HomeWeekCardPreview() {
-    HomeWeekCardPreviewHost(previewHomeWeek, previewHomeWeek.todayIndex, whyExpanded = true)
-}
-
-@Preview(name = "Week card — this week, on pace", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
-@Composable
-private fun HomeWeekCardOnPacePreview() {
-    HomeWeekCardPreviewHost(previewHomeWeek, selectedIndex = 1)
+    HomeWeekCardPreviewHost(previewHomeWeek, previewHomeWeek.todayIndex)
 }
 
 @Preview(name = "Week card — holding a day", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)

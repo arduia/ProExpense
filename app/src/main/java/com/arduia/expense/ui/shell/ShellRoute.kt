@@ -49,6 +49,11 @@ sealed class ShellRoute(
 
     data object OnDeviceAi : ShellRoute("on-device-ai")
 
+    /** Order and hide Home's sections (REQ-HOME-4 R20–R24); [QuickAccess] opens above it. */
+    data object CustomizeHome : ShellRoute("customize-home")
+
+    data object QuickAccess : ShellRoute("quick-access")
+
     companion object {
         private const val EDIT_PREFIX = "edit:"
         private const val PLAN_PREFIX = "plan:"
@@ -76,6 +81,8 @@ sealed class ShellRoute(
                 HomeBudget,
                 Notifications,
                 OnDeviceAi,
+                CustomizeHome,
+                QuickAccess,
             )
         }
 

@@ -5,7 +5,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.Result
-import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.domain.DueItem
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
@@ -20,9 +19,11 @@ import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.text.SimpleDateFormat
@@ -43,7 +44,7 @@ data class HomeDeletedEntry(
 )
 
 /** A Home action's settled result, shown once as a toast (REQ-PRD-1 R3a, R4). */
-enum class HomeOutcome { DELETED, DELETE_FAILED, UNDO_FAILED, SKIP_FAILED }
+enum class HomeOutcome { DELETED, DELETE_FAILED, UNDO_FAILED, SKIP_FAILED, LOG_FAILED }
 
 /**
  * Home's phase A state that changes on a user action: due items, the Skip/Undo window, the delete
@@ -75,12 +76,24 @@ class HomeCaptureController(
     private val _outcome = MutableStateFlow<HomeOutcome?>(null)
     val outcome: StateFlow<HomeOutcome?> = _outcome.asStateFlow()
 
+    private val _settling = MutableStateFlow<DueItem?>(null)
+
+    /**
+     * The bill being logged. Its entry and its new due date are saved one after the other, so Home keeps
+     * its figures until the bill has moved (REQ-HOME-4 R27).
+     */
+    val settling: StateFlow<DueItem?> = _settling.asStateFlow()
+
     /** The due item a QuickLog opened from Due → Log belongs to; cleared on save or dismiss. */
     var pendingDueLog: DueItem? = null
         private set
 
+    private var reading: Job? = null
+
+    /** Also reads again after a failed read; Home's card shows the error (REQ-HOME-4 R28). */
     fun start() {
-        scope.launch { observeDueItems().collect { _dueItems.value = it } }
+        reading?.cancel()
+        reading = scope.launch { observeDueItems().catch { }.collect { _dueItems.value = it } }
     }
 
     fun skip(
@@ -114,6 +127,7 @@ class HomeCaptureController(
 
     fun startDueLog(ruleId: String): DueItem? {
         pendingDueLog = _dueItems.value?.firstOrNull { it.rule.id.value == ruleId }
+        _settling.value = pendingDueLog
         return pendingDueLog
     }
 
@@ -122,7 +136,14 @@ class HomeCaptureController(
         val item = pendingDueLog
         pendingDueLog = null
         if (saved && item != null) {
-            scope.launch { markDueLogged(item.rule.id, item.dueEpochDay) }
+            scope.launch {
+                if (markDueLogged(item.rule.id, item.dueEpochDay) is Result.Error) {
+                    _settling.value = null
+                    _outcome.value = HomeOutcome.LOG_FAILED
+                }
+            }
+        } else {
+            _settling.value = null
         }
     }
 
@@ -194,37 +215,19 @@ fun rememberHomeCaptureController(
     }
 }
 
-/** REQ-PRD-1 R5: a due item as the Due card shows it. */
+/** REQ-PRD-1 R5, REQ-HOME-4 R17: a due item as Home's Bills section shows it. */
 internal fun DueItem.toHomeDueItem(
     categoryNames: Map<String, String>,
-    nowEpochMillis: Long,
-): HomeDueItem {
-    val dueMillis = dueDateTimeMillisInSystemZone(dueEpochDay, nowEpochMillis)
-    return HomeDueItem(
+    todayEpochDay: Long,
+): HomeDueItem =
+    HomeDueItem(
         ruleId = rule.id.value,
         categoryId = rule.categoryId.value,
         title =
             rule.note?.trim()?.takeIf { it.isNotEmpty() }
                 ?: resolveCategoryLabel(rule.categoryId.value, categoryNames),
         amount = AmountInput.formatMoney(rule.money.amount.valueInCents, currencySymbol(rule.money.currency.code)),
-        frequency = rule.frequency,
-        dueDateLabel = SimpleDateFormat("MMM d", Locale.getDefault()).format(Date(dueMillis)),
-        isDueToday = !overdue,
-        overdue = overdue,
-    )
-}
-
-/** REQ-PRD-1 R21: the banner state for this month's expense spend against the monthly budget. */
-internal fun homeBudgetAlertState(
-    spentCents: Long,
-    budgetCents: Long?,
-    symbol: String,
-): HomeBudgetAlertState =
-    HomeBudgetAlertState(
-        alert = BudgetAlert.from(spentCents, budgetCents),
-        percentUsed = BudgetAlert.percentUsed(spentCents, budgetCents),
-        spentLabel = AmountInput.formatMoney(spentCents, symbol),
-        budgetLabel = AmountInput.formatMoney(budgetCents ?: 0L, symbol),
+        daysLate = (todayEpochDay - dueEpochDay).coerceAtLeast(0).toInt(),
     )
 
 /** "Dec 1" for an epoch day, in the phone's locale and time zone. */

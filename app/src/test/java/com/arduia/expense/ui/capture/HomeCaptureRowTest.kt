@@ -14,8 +14,9 @@ import com.arduia.expense.feature.logging.capture.CaptureAvailability
 import com.arduia.expense.feature.logging.capture.InstalledModel
 import com.arduia.expense.feature.logging.capture.captureAvailability
 import com.arduia.expense.testing.ComposeUiTests
-import com.arduia.expense.ui.home.HomeCaptureRow
 import com.arduia.expense.ui.home.HomeCaptureRowState
+import com.arduia.expense.ui.home.HomeCaptureSection
+import com.arduia.expense.ui.home.HomeRowActions
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -43,11 +44,22 @@ class HomeCaptureRowTest {
     private fun show() {
         rule.setContent {
             ProExpenseTheme {
-                HomeCaptureRow(
+                HomeCaptureSection(
                     state = HomeCaptureRowState(captureAvailability(status.value), 48L * 1024 * 1024),
-                    onVoice = { taps += "voice" },
-                    onScan = { taps += "scan" },
-                    onTurnOn = { taps += "turnOn" },
+                    actions =
+                        object : HomeRowActions {
+                            override fun onVoice() {
+                                taps += "voice"
+                            }
+
+                            override fun onScan() {
+                                taps += "scan"
+                            }
+
+                            override fun onTurnOnCapture() {
+                                taps += "turnOn"
+                            }
+                        },
                 )
             }
         }
@@ -64,8 +76,8 @@ class HomeCaptureRowTest {
         assertEquals(listOf("voice", "scan"), taps)
         val voice = rule.onNodeWithTag("home_capture_voice").getUnclippedBoundsInRoot()
         val scan = rule.onNodeWithTag("home_capture_scan").getUnclippedBoundsInRoot()
-        assertEquals(voice.height, scan.height)
-        // An odd row width splits with one pixel to spare.
+        assertTrue(abs(voice.height.value - scan.height.value) <= 1f)
+        // The row above carries the divider, and an odd size splits with one pixel to spare.
         assertTrue(abs(voice.width.value - scan.width.value) <= 1f)
     }
 
@@ -73,7 +85,7 @@ class HomeCaptureRowTest {
     fun notDownloaded_showsOneTurnOnButton() {
         status.value = AiModelStatus.NotDownloaded(48L * 1024 * 1024)
         show()
-        assertTrue(!shown("home_capture_row"))
+        assertTrue(!shown("home_capture_voice") && !shown("home_capture_scan"))
         rule.onNodeWithTag("home_capture_turn_on").performClick()
         assertEquals(listOf("turnOn"), taps)
     }

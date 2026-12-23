@@ -68,17 +68,3 @@ SharedCostsScreenshotTest|New split
 SharedCostsScreenshotTest|None
 SharedCostsScreenshotTest|[field] 
 TabScreensStressScreenshotTest|Next period
-UiCatalogScreenshotTest|Amount
-UiCatalogScreenshotTest|Details
-UiCatalogScreenshotTest|Home · budget
-UiCatalogScreenshotTest|Home · casual
-UiCatalogScreenshotTest|Home · content only
-UiCatalogScreenshotTest|Home · event
-UiCatalogScreenshotTest|Onboarding · event budget
-UiCatalogScreenshotTest|Onboarding · journal
-UiCatalogScreenshotTest|Onboarding · money with friends
-UiCatalogScreenshotTest|Onboarding · quick log
-UiCatalogScreenshotTest|Onboarding · reports
-UiCatalogScreenshotTest|Onboarding · welcome
-UiCatalogScreenshotTest|Profile · setup
-UiCatalogScreenshotTest|Splash

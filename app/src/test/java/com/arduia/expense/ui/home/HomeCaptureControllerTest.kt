@@ -28,7 +28,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -43,70 +42,11 @@ import org.junit.Test
 
 private const val TODAY = 20_000L
 
-/** Rules held in memory; [loaded] and [saveGate] let a test hold the in-between states open. */
-private class GatedRepeatRuleRepository(
-    rules: List<RepeatRule>,
-) : RepeatRuleRepository {
-    val state = MutableStateFlow(rules)
-    var saveGate: CompletableDeferred<Unit>? = null
-    var failWrites = false
-
-    override fun observeActive(): Flow<List<RepeatRule>> =
-        state.map { list ->
-            list.filter { it.isActive }.sortedBy { it.nextDueEpochDay }
-        }
-
-    override suspend fun getAll(): Result<List<RepeatRule>> = Result.Success(state.value)
-
-    override suspend fun getById(id: RepeatRuleId): Result<RepeatRule?> {
-        val rule = state.value.firstOrNull { it.id == id }
-        return Result.Success(rule)
-    }
-
-    override suspend fun getForRecord(recordId: RecordId): Result<RepeatRule?> =
-        Result.Success(state.value.firstOrNull { it.sourceRecordId == recordId && it.isActive })
-
-    override suspend fun upsert(rule: RepeatRule): Result<Unit> {
-        state.value = state.value.filterNot { it.id == rule.id } + rule
-        return Result.Success(Unit)
-    }
-
-    override suspend fun setNextDue(
-        id: RepeatRuleId,
-        nextDueEpochDay: Long,
-    ): Result<Unit> {
-        saveGate?.await()
-        if (failWrites) return Result.Error("disk full")
-        state.value = state.value.map { if (it.id == id) it.copy(nextDueEpochDay = nextDueEpochDay) else it }
-        return Result.Success(Unit)
-    }
-
-    override suspend fun stop(id: RepeatRuleId): Result<Unit> {
-        state.value = state.value.map { if (it.id == id) it.copy(isActive = false) else it }
-        return Result.Success(Unit)
-    }
-
-    override suspend fun stopForRecord(recordId: RecordId): Result<Unit> {
-        state.value = state.value.map { if (it.sourceRecordId == recordId) it.copy(isActive = false) else it }
-        return Result.Success(Unit)
-    }
-}
-
 private fun rule(
     id: String,
     nextDue: Long,
     record: String? = "rec-$id",
-) = RepeatRule(
-    id = RepeatRuleId(id),
-    sourceRecordId = record?.let(::RecordId),
-    money = Money(Amount(1_000), CurrencyCode("USD")),
-    categoryId = CategoryId("home"),
-    note = id,
-    frequency = RepeatFrequency.MONTHLY,
-    anchorDay = 1,
-    anchorMonth = null,
-    nextDueEpochDay = nextDue,
-)
+) = testRule(id, nextDue, record = record)
 
 private fun entry(id: String) =
     FinanceRecord(

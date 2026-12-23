@@ -43,12 +43,9 @@ class FriendsWordingTest {
     }
 
     @Test
-    fun homeAndSyncRowsSayFriends() {
+    fun syncRowSaysFriends() {
         forbidden.forEach { (locale, word) ->
-            val home = values("app", locale)["home_people_title"].orEmpty()
             val sync = values("feature/sync", locale)["sync_item_people"].orEmpty()
-            assertTrue("home title missing", home.isNotBlank() || locale == "-my" || locale == "-th")
-            assertTrue("home card title$locale: $home", !word.containsMatchIn(home))
             assertTrue("sync item$locale: $sync", !word.containsMatchIn(sync))
         }
     }

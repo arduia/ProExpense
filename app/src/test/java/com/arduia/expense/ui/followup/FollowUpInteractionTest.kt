@@ -9,15 +9,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.feature.debt.ui.SamePersonPrompt
 import com.arduia.expense.feature.sharedcost.ui.EventPickerSheet
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.testing.ComposeUiTests
-import com.arduia.expense.ui.home.HomePeopleCard
-import com.arduia.expense.ui.preview.HomeLoanNudge
-import com.arduia.expense.ui.preview.HomePersonItem
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -27,48 +23,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** REQ-PRD-2 C3–C5, C7, C10: nudge, same-person prompt and event picker react to taps with no in-between state. */
+/** REQ-PRD-2 C3–C5, C7, C10: same-person prompt and event picker react to taps with no in-between state. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 @Category(ComposeUiTests::class)
 class FollowUpInteractionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
-
-    private val people = listOf(HomePersonItem("aiko", "USD", "Aiko", "owes you \$45.00", true))
-    private val nudge =
-        HomeLoanNudge("aiko", "USD", "Aiko hasn't paid back \$45.00 in 34 days", "Remind", "Remind Aiko")
-
-    @Test
-    fun nudgeBannerShowsAndRemindReportsThePerson() {
-        var reminded: HomeLoanNudge? = null
-        rule.setContent {
-            ProExpenseTheme {
-                HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = nudge, onRemind = { reminded = it })
-            }
-        }
-        rule.onNodeWithTag("home_people_nudge").assertExists()
-        rule.onNodeWithTag("home_people_nudge_more").assertDoesNotExist()
-        rule.onNodeWithTag("home_people_nudge").performClick()
-        rule.onNodeWithText("Remind").performClick()
-        assertEquals("aiko", reminded?.key)
-    }
-
-    @Test
-    fun noNudgeMeansNoBannerAndAMoreLineOnlyWhenOthersWait() {
-        var current by mutableStateOf<HomeLoanNudge?>(null)
-        rule.setContent {
-            ProExpenseTheme { HomePeopleCard(people, onPersonClick = {}, onSeeAll = {}, nudge = current) }
-        }
-        rule.onAllNodesWithTag("home_people_nudge").assertCountEquals(0)
-        current = nudge.copy(moreLine = "+1 more loan to follow up")
-        rule.waitForIdle()
-        rule.onNodeWithTag("home_people_nudge").assertExists()
-        rule.onNodeWithTag("home_people_nudge_more").assertExists()
-        current = null
-        rule.waitForIdle()
-        rule.onAllNodesWithTag("home_people_nudge").assertCountEquals(0)
-    }
 
     @Test
     fun answeringThePromptSwapsTheButtonsForTheAnswerWithNothingBetween() {

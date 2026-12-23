@@ -1,5 +1,7 @@
 # User Story
 
+> **Updated by REQ-HOME-4 (2026-12):** the banner is part of the main card.
+
 ## Title
 
 > Be warned before my budget runs out
@@ -38,27 +40,33 @@ Reminders in phase C.
 
 ### Scenario 1 — Below 80%
 
-**Given** a monthly budget with 79% used, or no budget set
-**When** Home shows
-**Then** no banner shows
+**Given** 79% of the monthly budget is spent, or no budget is set
+**When** Home shows my month
+**Then** no warning shows
 
-### Scenario 2 — Warning, then used up (C18)
+### Scenario 2 — Warning, then over
 
-**Given** a monthly budget at 85%, later 101%
-**When** Home shows
-**Then** a warning banner shows, then a "used up" banner in the danger tone
+**Given** 85% is spent, later 103%
+**When** Home shows my month
+**Then** the card says "85% of your budget is used", then "Over budget" with the amount over
 
 ### Scenario 3 — No flash while loading
 
-**Given** Home is still loading the budget
+**Given** the budget is still being read
 **When** the screen first draws
-**Then** no banner shows until the budget has loaded
+**Then** no warning shows until everything has loaded
 
-### Scenario 4 — View
+### Scenario 4 — While a plan is showing (C16)
 
-**Given** a banner
-**When** I tap **View**
-**Then** the monthly budget screen opens
+**Given** a trip card is showing and 85% of the month's budget is spent
+**When** Home shows
+**Then** the **My month** label has an amber dot that TalkBack reads out
+
+### Scenario 5 — Open the budget
+
+**Given** my month with a budget
+**When** I tap the card
+**Then** the Monthly budget screen opens
 
 ---
 

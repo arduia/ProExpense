@@ -12,12 +12,8 @@ import com.arduia.expense.ui.design.HomeBottomNav
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProSwipeGroupState
 import com.arduia.expense.ui.design.ProSwipeRowValue
-import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.preview.HomeUiState
-import com.arduia.expense.ui.preview.previewHomeCapture
-import com.arduia.expense.ui.preview.previewHomeCaptureUsedUp
-import com.arduia.expense.ui.preview.previewHomeCasual
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -27,61 +23,21 @@ fun HomeShell(
     selectedTab: HomeNavTab,
     onTabSelected: (HomeNavTab) -> Unit,
     onAddClick: () -> Unit,
+    actions: HomeActions,
     modifier: Modifier = Modifier,
-    showPinSetupBanner: Boolean = false,
-    onPinBannerTap: () -> Unit = {},
-    onPinBannerDismiss: () -> Unit = {},
-    onReportsClick: () -> Unit = {},
-    onDebtClick: () -> Unit = {},
-    onSplitClick: () -> Unit = {},
-    onEventsClick: () -> Unit = {},
-    onActiveEventClick: (String) -> Unit = {},
-    onLogFirstExpense: () -> Unit = {},
-    onRowClick: (ProTransactionRowModel) -> Unit = {},
-    onSetBudget: () -> Unit = {},
-    onDismissBudgetInvite: () -> Unit = {},
-    onCustomizeQuickAccess: () -> Unit = {},
-    onNotificationsClick: () -> Unit = {},
-    visibleTiles: List<QuickAccessTileType> = QuickAccessPrefs.defaultVisible,
     weekControl: HomeWeekControl? = null,
-    captureActions: HomeCaptureActions? = null,
     swipeGroup: ProSwipeGroupState = rememberProSwipeGroupState(),
-    capture: HomeCaptureRowState? = null,
 ) {
-    val colors = ProExpenseTheme.colors
-
-    // No statusBarsPadding here — the gradient header handles its own top inset so the hero
-    // gradient can paint edge-to-edge behind the status bar (Blue Banking canvas).
+    // No statusBarsPadding here: the header handles its own top inset so its tint paints edge to edge
+    // behind the status bar (Blue Banking canvas).
     Box(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(colors.paper)
+                .background(ProExpenseTheme.colors.paper)
                 .navigationBarsPadding(),
     ) {
-        HomeScreenContent(
-            state = state,
-            onReportsClick = onReportsClick,
-            onDebtClick = onDebtClick,
-            onSplitClick = onSplitClick,
-            onEventsClick = onEventsClick,
-            showPinSetupBanner = showPinSetupBanner,
-            onPinBannerTap = onPinBannerTap,
-            onPinBannerDismiss = onPinBannerDismiss,
-            onActiveEventClick = onActiveEventClick,
-            onLogFirstExpense = onLogFirstExpense,
-            onRowClick = onRowClick,
-            onSetBudget = onSetBudget,
-            onDismissBudgetInvite = onDismissBudgetInvite,
-            onCustomizeQuickAccess = onCustomizeQuickAccess,
-            onNotificationsClick = onNotificationsClick,
-            visibleTiles = visibleTiles,
-            weekControl = weekControl,
-            captureActions = captureActions,
-            swipeGroup = swipeGroup,
-            capture = capture,
-        )
-
+        HomeScreenContent(state = state, actions = actions, weekControl = weekControl, swipeGroup = swipeGroup)
         if (selectedTab == HomeNavTab.Home) {
             HomeBottomNav(
                 selectedTab = selectedTab,
@@ -94,63 +50,26 @@ fun HomeShell(
 }
 
 @Preview(
-    name = "Home shell — casual",
+    name = "Home shell",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun HomeShellCasualPreview() {
+private fun HomeShellPreview() {
     ProExpenseTheme {
         HomeShell(
-            state = previewHomeCasual,
+            state = previewHomeBudget,
             selectedTab = HomeNavTab.Home,
             onTabSelected = {},
             onAddClick = {},
+            actions = HomeActions(),
         )
     }
 }
 
 @Preview(
-    name = "Home shell — due bills + budget warning",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun HomeShellCapturePreview() {
-    ProExpenseTheme {
-        HomeShell(
-            state = previewHomeCapture,
-            selectedTab = HomeNavTab.Home,
-            onTabSelected = {},
-            onAddClick = {},
-            captureActions = HomeCaptureActions(),
-        )
-    }
-}
-
-@Preview(
-    name = "Home shell — budget used up, five due",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun HomeShellCaptureUsedUpPreview() {
-    ProExpenseTheme {
-        HomeShell(
-            state = previewHomeCaptureUsedUp,
-            selectedTab = HomeNavTab.Home,
-            onTabSelected = {},
-            onAddClick = {},
-            captureActions = HomeCaptureActions(),
-        )
-    }
-}
-
-@Preview(
-    name = "Home shell — Recent row swiped left",
+    name = "Home shell, a row of today swiped left",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
@@ -159,12 +78,12 @@ private fun HomeShellCaptureUsedUpPreview() {
 private fun HomeShellRowRevealedPreview() {
     ProExpenseTheme {
         HomeShell(
-            state = previewHomeCapture,
+            state = previewHomeNoBudget,
             selectedTab = HomeNavTab.Home,
             onTabSelected = {},
             onAddClick = {},
-            captureActions = HomeCaptureActions(),
-            swipeGroup = ProSwipeGroupState("record:w1", ProSwipeRowValue.EndRevealed),
+            actions = HomeActions(),
+            swipeGroup = ProSwipeGroupState("record:lunch", ProSwipeRowValue.EndRevealed),
         )
     }
 }

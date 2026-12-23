@@ -78,6 +78,29 @@ fun ProTextAction(
     }
 }
 
+/**
+ * A text action that ends a row or a card: the label lines up with the edge and adds no height, while the
+ * target and ripple around it stay full size.
+ */
+@Composable
+fun ProInlineTextAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Text(
+        text = text,
+        style = ProExpenseTheme.typography.bodySemiBold,
+        color = ProExpenseTheme.colors.primaryText,
+        modifier =
+            modifier
+                .proOverflowTarget()
+                .proClickable(onClick = onClick, shape = ProExpenseTheme.shapes.searchField, enabled = enabled)
+                .wrapContentSize(),
+    )
+}
+
 @Composable
 fun Modifier.proPressScale(
     interactionSource: InteractionSource,
@@ -337,10 +360,13 @@ fun Modifier.proSelectable(
 @Composable
 private fun ProTextActionPreview() {
     ProExpenseTheme {
-        ProTextAction(
-            text = "See all",
-            onClick = {},
-            color = ProExpenseTheme.colors.primary,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ProTextAction(
+                text = "See all",
+                onClick = {},
+                color = ProExpenseTheme.colors.primary,
+            )
+            ProInlineTextAction(text = "Open", onClick = {})
+        }
     }
 }

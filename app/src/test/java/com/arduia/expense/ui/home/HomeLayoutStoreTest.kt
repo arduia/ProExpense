@@ -1,0 +1,68 @@
+package com.arduia.expense.ui.home
+
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.domain.HomeLayout
+import com.arduia.expense.domain.HomeSection
+import com.arduia.expense.domain.HomeShortcut
+import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.theme.ProArtboard
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** REQ-HOME-4 C20, C25, R21: the layout survives a restart, and an order saved by an older version is kept. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [33],
+    qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp",
+)
+@Category(ComposeUiTests::class)
+class HomeLayoutStoreTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val prefs = context.getSharedPreferences("quick_access_prefs", Context.MODE_PRIVATE)
+
+    @Test
+    fun nothingSaved_isTheStandardHome() = assertEquals(HomeLayout(), HomeLayoutStore(context).load())
+
+    @Test
+    fun c20_savedLayout_isReadBack() {
+        HomeLayoutStore(context).save(previewChangedLayout)
+        assertEquals(previewChangedLayout, HomeLayoutStore(context).load())
+    }
+
+    @Test
+    fun everythingHidden_staysHidden() {
+        HomeLayoutStore(context).save(HomeLayout(sections = emptyList()))
+        assertEquals(emptyList<HomeSection>(), HomeLayoutStore(context).load().sections)
+    }
+
+    @Test
+    fun c25_orderFromTheLastVersion_isKept() {
+        prefs.edit().putString("tile_order", "Split,Reports").commit()
+        assertEquals(listOf(HomeShortcut.Split, HomeShortcut.Reports), HomeLayoutStore(context).load().shortcuts)
+    }
+
+    @Test
+    fun c25_unorderedSetFromBeforeThat_isReadInTheStandardOrder() {
+        prefs.edit().putStringSet("visible_tiles", setOf("Split", "Debt")).commit()
+        assertEquals(listOf(HomeShortcut.Debt, HomeShortcut.Split), HomeLayoutStore(context).load().shortcuts)
+    }
+
+    @Test
+    fun seenLateLoans_areReadBack() {
+        HomeLayoutStore(context).saveSeenLateLoans(setOf("a", "b"))
+        assertEquals(setOf("a", "b"), HomeLayoutStore(context).loadSeenLateLoans())
+    }
+}

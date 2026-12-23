@@ -27,13 +27,10 @@ import com.arduia.expense.feature.logging.capture.ui.OnDeviceAiScreen
 import com.arduia.expense.feature.logging.capture.ui.captureSheetTitle
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
-import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProBottomSheet
-import com.arduia.expense.ui.home.HomeCaptureActions
-import com.arduia.expense.ui.home.HomeCaptureRow
 import com.arduia.expense.ui.home.HomeCaptureRowState
-import com.arduia.expense.ui.home.HomeShell
-import com.arduia.expense.ui.preview.previewHomeCapture
+import com.arduia.expense.ui.home.HomeCaptureSection
+import com.arduia.expense.ui.home.HomeRowActions
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -108,7 +105,7 @@ class CaptureScreenshotTest {
     @Composable
     private fun Row(availability: CaptureAvailability) =
         Box(Modifier.padding(ProExpenseTheme.dimensions.screenPadding)) {
-            HomeCaptureRow(HomeCaptureRowState(availability, 48 * mb), onVoice = {}, onScan = {}, onTurnOn = {})
+            HomeCaptureSection(HomeCaptureRowState(availability, 48 * mb), object : HomeRowActions {})
         }
 
     @Test fun ai_not_downloaded() = capture { Ai(AiModelStatus.NotDownloaded(48 * mb)) }
@@ -197,17 +194,4 @@ class CaptureScreenshotTest {
     @Test fun home_capture_row_turn_on_font200() = capture(fontScale = 2f) { Row(CaptureAvailability.TurnOn) }
 
     @Test fun home_capture_row_ready_font200() = capture(fontScale = 2f) { Row(CaptureAvailability.Ready) }
-
-    @Test
-    fun home_with_capture_row() =
-        capture {
-            HomeShell(
-                state = previewHomeCapture,
-                selectedTab = HomeNavTab.Home,
-                onTabSelected = {},
-                onAddClick = {},
-                captureActions = HomeCaptureActions(),
-                capture = HomeCaptureRowState(CaptureAvailability.Ready, 48 * mb),
-            )
-        }
 }

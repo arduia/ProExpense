@@ -4,6 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertHeightIsEqualTo
@@ -11,12 +14,16 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
 import com.arduia.expense.feature.debt.ui.people.FriendFormActions
+import com.arduia.expense.feature.debt.ui.people.LateLoanUi
+import com.arduia.expense.feature.debt.ui.people.PeopleScreen
 import com.arduia.expense.feature.debt.ui.people.previewFriendFilled
+import com.arduia.expense.feature.debt.ui.people.previewPeopleLateLoan
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProAvatarSize
@@ -77,5 +84,33 @@ class FriendsInteractionTest {
         rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
         assertEquals(2, backs)
+    }
+
+    /** REQ-HOME-4 R26: the reminder that used to be on Home is on Friends, and only while a loan is late. */
+    @Test
+    fun lateLoan_remindReportsThatLoan_andLeavesWithIt() {
+        val reminded = mutableListOf<LateLoanUi>()
+        var state by mutableStateOf(previewPeopleLateLoan)
+        rule.setContent {
+            ProExpenseTheme {
+                PeopleScreen(
+                    state = state,
+                    onTabChange = {},
+                    onQueryChange = {},
+                    onPersonClick = {},
+                    onSplitBill = {},
+                    onRecordLoan = {},
+                    onReviewPair = {},
+                    onBack = {},
+                    onRemind = { reminded += it },
+                )
+            }
+        }
+        rule.onNodeWithText("Remind").performClick()
+        assertEquals(listOf(previewPeopleLateLoan.lateLoan), reminded.toList<LateLoanUi?>())
+
+        state = previewPeopleLateLoan.copy(lateLoan = null)
+        rule.waitForIdle()
+        rule.onNodeWithTag("friends_late_loan").assertDoesNotExist()
     }
 }

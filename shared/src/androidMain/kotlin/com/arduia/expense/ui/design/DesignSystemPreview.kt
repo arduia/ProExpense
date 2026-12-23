@@ -209,28 +209,18 @@ fun ProDesignSystemChromeContent() {
             action = ProTopBarAction.More,
             onAction = {},
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
-            QuickAccessTile(
-                label = "Reports",
-                icon = ProIconGlyph.FeatReports,
-                onClick = {},
-            )
-            QuickAccessTile(
-                label = "Debt",
-                icon = ProIconGlyph.FeatDebt,
-                onClick = {},
-            )
-            QuickAccessTile(
-                label = "Split",
-                icon = ProIconGlyph.FeatSplit,
-                onClick = {},
-            )
-            QuickAccessTile(
-                label = "Events",
-                icon = ProIconGlyph.FeatEvents,
-                onClick = {},
-            )
-        }
+        ProShortcutPills(
+            shortcuts =
+                listOf(
+                    ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
+                    ProShortcut("debt", "Debt", ProIconGlyph.FeatDebt, attention = "Debt, a loan is late"),
+                    ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
+                    ProShortcut("plans", "Plans", ProIconGlyph.FeatEvents),
+                ),
+            onClick = {},
+            onLongClick = {},
+            onLongClickLabel = "Customize Home",
+        )
         ProToast(message = "Expense saved")
     }
 }

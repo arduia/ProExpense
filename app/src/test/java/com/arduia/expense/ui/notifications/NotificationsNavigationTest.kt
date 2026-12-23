@@ -12,9 +12,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.home.HomeActions
+import com.arduia.expense.ui.home.HomePageActions
 import com.arduia.expense.ui.home.HomeShell
+import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.preview.PREVIEW_NOTIFICATIONS_NOW
-import com.arduia.expense.ui.preview.previewHomeCasual
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -47,11 +49,19 @@ class NotificationsNavigationTest {
             ProExpenseTheme {
                 var showNotifications by rememberSaveable { mutableStateOf(false) }
                 HomeShell(
-                    state = previewHomeCasual,
+                    state = previewHomeNoBudget,
                     selectedTab = HomeNavTab.Home,
                     onTabSelected = {},
                     onAddClick = {},
-                    onNotificationsClick = { showNotifications = true },
+                    actions =
+                        HomeActions(
+                            page =
+                                object : HomePageActions {
+                                    override fun onNotifications() {
+                                        showNotifications = true
+                                    }
+                                },
+                        ),
                 )
                 if (showNotifications) {
                     NotificationsScreen(

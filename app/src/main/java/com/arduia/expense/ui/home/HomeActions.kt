@@ -1,0 +1,65 @@
+package com.arduia.expense.ui.home
+
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.HomeShortcut
+import com.arduia.expense.ui.preview.HomeTransactionItem
+
+/** What the main card can ask for (REQ-HOME-4 R4, R7–R9, R28). Defaults do nothing, for previews. */
+interface HomeCardActions {
+    fun onSelectLabel(id: String) = Unit
+
+    fun onOpenBudget() = Unit
+
+    fun onRetry() = Unit
+
+    fun onOpenPlan(planId: String) = Unit
+
+    fun onAddToPlan(
+        planId: String,
+        currency: CurrencyCode,
+    ) = Unit
+}
+
+/** What Home's rows can ask for: bills, voice and photo, today's entries. */
+interface HomeRowActions {
+    fun onLogDue(ruleId: String) = Unit
+
+    fun onSkipDue(ruleId: String) = Unit
+
+    fun onVoice() = Unit
+
+    fun onScan() = Unit
+
+    fun onTurnOnCapture() = Unit
+
+    fun onOpenEntry(item: HomeTransactionItem) = Unit
+
+    fun onSeeAllToday() = Unit
+
+    fun onLogAgain(recordId: String) = Unit
+
+    fun onEditRecord(recordId: String) = Unit
+
+    fun onDeleteRecord(recordId: String) = Unit
+}
+
+/** What the page around the sections can ask for. */
+interface HomePageActions {
+    fun onNotifications() = Unit
+
+    fun onSetUpPin() = Unit
+
+    fun onDismissPinBanner() = Unit
+
+    fun onShortcut(shortcut: HomeShortcut) = Unit
+
+    fun onCustomize() = Unit
+
+    fun onLogFirstExpense() = Unit
+}
+
+class HomeActions(
+    val card: HomeCardActions = object : HomeCardActions {},
+    val rows: HomeRowActions = object : HomeRowActions {},
+    val page: HomePageActions = object : HomePageActions {},
+)

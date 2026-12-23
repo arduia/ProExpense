@@ -213,12 +213,19 @@ fun SpecSearchFilledCapture() {
 
 @Composable
 fun SpecQuickAccessCapture() {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        QuickAccessTile(label = "Reports", icon = ProIconGlyph.FeatReports, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Debts", icon = ProIconGlyph.FeatDebt, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Split", icon = ProIconGlyph.FeatSplit, onClick = {}, modifier = Modifier.width(78.dp))
-        QuickAccessTile(label = "Events", icon = ProIconGlyph.FeatEvents, onClick = {}, modifier = Modifier.width(78.dp))
-    }
+    ProShortcutPills(
+        shortcuts =
+            listOf(
+                ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
+                ProShortcut("debt", "Debt", ProIconGlyph.FeatDebt, attention = "Debt, a loan is late"),
+                ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
+                ProShortcut("plans", "Plans", ProIconGlyph.FeatEvents),
+            ),
+        onClick = {},
+        onLongClick = {},
+        onLongClickLabel = "Customize Home",
+        modifier = Modifier.width(383.dp),
+    )
 }
 
 @Composable
@@ -414,6 +421,26 @@ fun SpecNoticeBannerCapture() {
         onDismiss = {},
         modifier = Modifier.width(360.dp),
     )
+}
+
+@Composable
+fun SpecCardLabelsCapture() {
+    Box(Modifier.width(360.dp)) { CardLabelsSample() }
+}
+
+@Composable
+fun SpecShortcutPillsCapture() {
+    Box(Modifier.width(383.dp)) { ShortcutPillsSample() }
+}
+
+@Composable
+fun SpecSelectRowCapture() {
+    Box(Modifier.width(383.dp)) { SelectRowSample() }
+}
+
+@Composable
+fun SpecTwoPartBarCapture() {
+    ProBar(fraction = 0.43f, second = 0.47f, modifier = Modifier.width(360.dp))
 }
 
 private fun categoryLabel(id: String): String =

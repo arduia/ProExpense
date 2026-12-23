@@ -67,6 +67,7 @@ import com.arduia.expense.feature.debt.ui.people.SettleProblem
 import com.arduia.expense.feature.debt.ui.people.SettleUi
 import com.arduia.expense.feature.debt.ui.people.SettleUpSheet
 import com.arduia.expense.feature.debt.ui.people.ShareSummarySheet
+import com.arduia.expense.feature.debt.ui.people.lateLoanUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DatePickerScreen
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -84,7 +85,7 @@ import org.koin.compose.koinInject
 private const val SEARCH_THRESHOLD = 10
 
 interface PeopleFeatureEntry {
-    /** People list and Person detail in one overlay; [initialPersonKey] opens a person directly (Home card). */
+    /** People list and Person detail in one overlay; [initialPersonKey] opens a person directly (Home's sheets). */
     @Composable
     fun PeopleOverlay(
         onDismiss: () -> Unit,
@@ -95,7 +96,6 @@ interface PeopleFeatureEntry {
         homeCurrencyCode: String = "USD",
         initialPersonKey: String? = null,
         eventNames: Map<String, String> = emptyMap(),
-        startWithShare: Boolean = false,
         // The plans a person is in, supplied by the shell; null while they load (REQ-PLN-5 R18).
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>? = { emptyList() },
         onOpenPlan: (planId: String) -> Unit = {},
@@ -113,7 +113,6 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         homeCurrencyCode: String,
         initialPersonKey: String?,
         eventNames: Map<String, String>,
-        startWithShare: Boolean,
         plansOf: @Composable (personKey: String) -> List<PersonPlanUi>?,
         onOpenPlan: (planId: String) -> Unit,
     ) {
@@ -147,7 +146,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         val startedOnDetail = remember { initialPersonKey != null }
 
         val data = dataOrNull
-        var shareOpened by rememberSaveable { mutableStateOf(false) }
+        var shareRequested by rememberSaveable { mutableStateOf(false) }
         val detailBalance =
             data?.let { d ->
                 selected?.let { k ->
@@ -198,9 +197,9 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                     )
                 }
         // Remind (REQ-PRD-2 R3) lands on the person with the editable summary already open, once.
-        LaunchedEffect(sheetBalance, startWithShare) {
-            if (startWithShare && !shareOpened && sheetBalance != null) {
-                shareOpened = true
+        LaunchedEffect(sheetBalance, shareRequested) {
+            if (shareRequested && sheetBalance != null) {
+                shareRequested = false
                 shareText =
                     buildSummaryText(
                         context,
@@ -315,6 +314,11 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 onAddFriend = {
                     addSession++
                     addOpen = true
+                },
+                onRemind = {
+                    selected = it.personKey
+                    selectedCurrency = it.currencyCode
+                    shareRequested = true
                 },
             )
             val pair = data?.pendingPairs?.firstOrNull()
@@ -531,6 +535,7 @@ private fun peopleState(
         showSearch = all.size > SEARCH_THRESHOLD,
         pendingPair = data.pendingPairs.firstOrNull()?.let { (a, b) -> displayName(data, a) to displayName(data, b) },
         highlightKey = highlightKey,
+        lateLoan = if (openTab) lateLoanUi(context.resources, data.ledger, now) else null,
     )
 }
 

@@ -42,28 +42,46 @@ object LoanNudge {
         nowMillis: Long,
         dayEndMillis: Long,
     ): LoanNudgeResult? {
-        val late =
-            ledger
-                .people()
-                .flatMap { b ->
-                    b.openItems
-                        .filter {
-                            it.source == LedgerSource.LOAN &&
-                                it.direction == DebtDirection.OWED_TO_ME &&
-                                isLate(it.atEpochMillis, it.dueAtEpochMillis, nowMillis, dayEndMillis)
-                        }.map {
-                            LateLoan(
-                                b.personKey,
-                                b.displayName,
-                                it.sourceId,
-                                it.atEpochMillis,
-                                it.dueAtEpochMillis,
-                                it.openAmount,
-                                b.currency,
-                            )
-                        }
-                }.sortedBy { it.atEpochMillis }
+        val late = late(ledger, nowMillis, dayEndMillis)
         val first = late.firstOrNull() ?: return null
         return LoanNudgeResult(first, late.size - 1)
     }
+
+    /** Every late open loan others owe you, oldest first. */
+    fun late(
+        ledger: PersonLedger,
+        nowMillis: Long,
+        dayEndMillis: Long,
+    ): List<LateLoan> =
+        ledger
+            .people()
+            .flatMap { b ->
+                b.openItems
+                    .filter {
+                        it.source == LedgerSource.LOAN &&
+                            it.direction == DebtDirection.OWED_TO_ME &&
+                            isLate(it.atEpochMillis, it.dueAtEpochMillis, nowMillis, dayEndMillis)
+                    }.map {
+                        LateLoan(
+                            b.personKey,
+                            b.displayName,
+                            it.sourceId,
+                            it.atEpochMillis,
+                            it.dueAtEpochMillis,
+                            it.openAmount,
+                            b.currency,
+                        )
+                    }
+            }.sortedBy { it.atEpochMillis }
+}
+
+/** The dot on Home's Debt shortcut (REQ-HOME-4 R26): on while a late loan has not been seen in the sheet yet. */
+object LateLoanDot {
+    fun isOn(
+        lateLoanIds: Collection<String>,
+        seenLoanIds: Set<String>,
+    ): Boolean = lateLoanIds.any { it !in seenLoanIds }
+
+    /** Seen after opening the sheet; loans that are no longer late are forgotten, so they can ask again. */
+    fun seenAfterOpening(lateLoanIds: Collection<String>): Set<String> = lateLoanIds.toSet()
 }

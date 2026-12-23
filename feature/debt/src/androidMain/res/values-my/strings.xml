@@ -171,4 +171,14 @@
     <plurals name="friends_in_plans_body">
         <item quantity="other">%1$s။ အစီအစဉ်တွင် ပါဝင်နေသရွေ့ %2$s ၏ အချက်အလက်များ ကျန်ရှိမည်။ အချက်အလက်ကို ဖျက်လိုပါက %2$s ကို အစီအစဉ်မှ အရင်ထုတ်ပါ။</item>
     </plurals>
+    <!-- REQ-HOME-4 R26: the late loan line, moved here from Home -->
+    <plurals name="friends_late_days">
+        <item quantity="other">%1$s သည် %2$s ကို %3$d ရက်ရှိပြီ မပြန်ပေးသေးပါ</item>
+    </plurals>
+    <string name="friends_late_due_today">%1$s သည် %2$s ကို မပြန်ပေးသေးပါ — ယနေ့ ကျေးရမည်</string>
+    <string name="friends_late_overdue">%1$s သည် %2$s ကို မပြန်ပေးသေးပါ — ကျော်လွန်နေပြီ</string>
+    <plurals name="friends_late_more">
+        <item quantity="other">နောက်ထပ် ချေးငွေ %d ခု ဆက်လက်စုံစမ်းရန်</item>
+    </plurals>
+    <string name="friends_late_remind">သတိပေးမည်</string>
 </resources>
