@@ -1,7 +1,7 @@
 # REQ-PLN-6 — Plan description
 
 > **Service:** `feature:plan` · **Screens:** New / Edit plan (Event, Trip, Group cost), Plan detail · **Priority:** 🔵 Phase 2
-> **Status:** 📝 Proposed · **Extends:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds) PC1, PC9, PC11; [REQ-PLN-4](REQ-PLN-4.md) S1–S2; [REQ-PLN-5](REQ-PLN-5.md) R1, R7
+> **Status:** ✅ Approved (by the requester, 2026-12-23, option B) · **Extends:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds) PC1, PC9, PC11; [REQ-PLN-4](REQ-PLN-4.md) S1–S2; [REQ-PLN-5](REQ-PLN-5.md) R1, R7
 
 ## Summary
 
@@ -31,15 +31,15 @@ never slows down creating a plan.
 
 | ID | Requirement |
 |----|-------------|
-| R1 | The system shall offer a **Description (optional)** field when creating and when editing an Event, a Trip and a Group cost. It accepts several lines, starts sentences with a capital, and Enter adds a line. |
+| R1 | The system shall offer a **Description (optional)** field when creating and when editing an Event, a Trip and a Group cost. It is the **last section of the form** for every type (event: after the items; trip: after the currency; group cost: after friends and the starting fund). It accepts several lines, starts sentences with a capital, and Enter adds a line. |
 | R2 | The system shall accept at most **500 characters**, show the count as "95/500", and stop accepting characters at the limit, including in pasted text. |
 | R3 | The system shall trim spaces and blank lines at both ends when saving and keep line breaks inside the text. A description that is blank after trimming is saved as none. |
 | R4 | The system shall never require a description: the name keeps the focus when setup opens, and an empty description never blocks or delays saving. |
 | R5 | The system shall treat the description like every other setup field: it is kept when the type changes, on rotation and when a save fails, and an unsaved change to it makes Back ask "Discard this plan?". |
-| R6 | The system shall show a saved description on the plan's page for active, closed and archived plans. Long text starts shortened, with **Show more** / **Show less**. |
-| R7 | A plan without a description shall show no empty placeholder text and no gap on its page. |
-| R8 | The system shall let the description change only while the plan is active; a closed plan shows it read-only (PC7). |
-| R9 | The system shall keep the description unchanged, line breaks, quotes, commas and emoji included, through export, import and opt-in sync. A file without a description still imports; a sync file written by an app version that does not know descriptions never erases the one on this device. |
+| R6 | The system shall show a saved description on the plan's page, in an **About** section below the money summary, for active, closed and archived plans. Text longer than four lines starts shortened, with **Show more** / **Show less**. |
+| R7 | A plan without a description shall show no About section at all: no heading, placeholder, add button or gap. The description is then added through Edit plan. |
+| R8 | The system shall let the description change only while the plan is active; a closed plan shows it read-only, without the **Edit plan** link (PC7). |
+| R9 | The system shall keep the description unchanged, line breaks, quotes, commas and emoji included, through export, import and opt-in sync. A file without a description still imports; a sync file written by an app version that does not know descriptions never erases the one on this device, and importing an older file over an existing plan keeps its description. |
 | R10 | Existing plans shall keep all their data after the update and have no description. |
 
 ### Wording
@@ -49,6 +49,17 @@ never slows down creating a plan.
 | Field label | Description (optional) | extra details about the plan, not required |
 | Field placeholder | Place, times, booking number… | examples of what is useful to keep here |
 | Expand / collapse | Show more / Show less | read the rest / shorten again |
+| Heading on the page | About | what this plan is about |
+| Link beside the heading | Edit plan | the existing wording, opens the same form |
+
+| English | Thai | Burmese |
+|---------|------|---------|
+| Description (optional) | รายละเอียด (ไม่บังคับ) | အကြောင်းအရာ (မထည့်လည်းရ) |
+| Place, times, booking number… | สถานที่ เวลา เลขที่จอง… | နေရာ၊ အချိန်၊ ဘိုကင်နံပါတ်… |
+| About | เกี่ยวกับแผนนี้ | အစီအစဉ်အကြောင်း |
+| Show more / Show less | แสดงเพิ่มเติม / แสดงน้อยลง | ပိုပြရန် / လျှော့ပြရန် |
+
+Thai and Burmese still need a native speaker's review.
 
 ## Cases
 
@@ -65,7 +76,7 @@ never slows down creating a plan.
 | C9 | Text longer than the shortened view | Show more opens all of it, Show less shortens it; short text has neither | R6 |
 | C10 | Closed plan with a description | Shown, not editable; Reopen allows Edit again | R6, R8 |
 | C11 | Text with a comma, quotes, a line break and an emoji, exported and imported | Identical text | R9 |
-| C12 | Import a file written before this change | Plans import with no description | R9 |
+| C12 | Import a file written before this change | New plans import with no description; a plan already here keeps its own | R9 |
 | C13 | Sync file from an app version without descriptions, newer than this device's plan | Its other changes are taken; the description here stays | R9 |
 | C14 | Update the app with plans stored | Every plan, item, friend and expense link intact | R10 |
 
@@ -87,7 +98,7 @@ never slows down creating a plan.
 ## Impact
 
 - **Screens:** New / Edit plan, Plan detail · **Modules:** `core:domain`, `core:storage`, `feature:plan` · **Other requirements:** extends PC1 with an optional description
-- **Design:** needed · approved option: *(filled on approval)*
+- **Design:** needed · approved option: B · its own section, with the field last in the form and the section hidden when empty
 - **Stage 3 (technical design):** needed — the stored data, export and sync formats change
 
 ## Assumptions & sources

@@ -72,6 +72,19 @@ Up to 10 friends (create and edit sheets scroll with the action pinned); long na
 - A paid-out row opens its expense; a put-in row has a 48 dp bin. No bin on a closed plan.
 - A friend row opens that friend; back returns to the group.
 
+## REQ-PLN-6 — Plan description (draft, awaiting review)
+
+> Option B: the description is the last field of the form, and the page shows it in an **About** section.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| New group cost with a description | field after the starting fund | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| About on a group cost | description saved; section sits above the fund card | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+
+- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text.
+- **About:** below the money summary and notices, before every other section. Heading, **Edit plan** link, card. Hidden completely without a description.
+- **Long text:** four lines, then **Show more** / **Show less** inside the card.
+
 ## Annotations
 
 1. When an entry is removed → the dialog closes first; the list keeps its old rows until the new ones arrive, never empty in between (R17).

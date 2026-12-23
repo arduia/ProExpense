@@ -77,6 +77,24 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 - Expense row opens the expense; back returns to the same scroll position.
 - See all expands in place. ⋯ shows **Exchange rate** only when an expense uses another currency.
 
+## REQ-PLN-6 — Plan description (draft, awaiting review)
+
+> Option B: the description is the last field of the form, and the page shows it in an **About** section.
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| New event, description empty | `form.description` empty | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| New event, description filled | 1–499 characters | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| Edit event, at the limit | 500 characters | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| About, short | text fits four lines | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| About, shortened | text exceeds four lines, collapsed | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| About, all shown | after Show more | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| About, closed plan | status closed: no Edit plan link | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+
+- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text.
+- **About:** below the money summary and notices, before every other section. Heading, **Edit plan** link, card. Hidden completely without a description.
+- **Long text:** four lines, then **Show more** / **Show less** inside the card.
+
 ## Annotations
 
 1. When the plan is opened by a link → the loading page shows until plan, expenses, items and rates have all arrived; never $0 or "Nothing yet" meanwhile (state matrix).
