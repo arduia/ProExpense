@@ -35,6 +35,7 @@ import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.expenseCategoryLabel
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -65,8 +66,9 @@ class JournalFlowActions(
     val onLogAgain: (String) -> Unit = {},
     /** Deletes from a list row, with Undo. */
     val onSwipeDelete: (ProTransactionRowModel) -> Unit = {},
-    /** Deletes from the entry's own screen, which has already asked. */
-    val onDelete: (String) -> Unit = {},
+    /** From the entry's own screen, which has already asked; reports whether it worked. */
+    val onDelete: (String, (Boolean) -> Unit) -> Unit = { _, onResult -> onResult(true) },
+    val onSaveNote: (String, String, (Boolean) -> Unit) -> Unit = { _, _, onResult -> onResult(true) },
     val onOpenLinkedEvent: (String) -> Unit = {},
     // Split/Debt-kind rows open their own feature's detail screen instead of the entry screen.
     val onOpenSplit: (String) -> Unit = {},
@@ -117,6 +119,7 @@ fun JournalFlow(
     revision: Any? = null,
     repeatControl: JournalRepeatControl? = null,
     partOfSlot: (@Composable (recordId: String) -> Unit)? = null,
+    isNoteLocked: (recordId: String) -> Boolean = { false },
 ) {
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
@@ -213,9 +216,11 @@ fun JournalFlow(
                         categoryNames = categoryNames,
                         actions = actions,
                         onBack = ::closeDetail,
-                        onGone = { if (selectedRowId == shown.rowId) selectedRowId = null },
+                        // Deleting ends here too; whichever comes first closes the page, once.
+                        onGone = { if (selectedRowId == shown.rowId) closeDetail() },
                         repeatControl = repeatControl,
                         partOfSlot = partOfSlot,
+                        noteEditable = !isNoteLocked(shown.rowId),
                     )
             }
         }
@@ -242,15 +247,6 @@ fun JournalFlow(
             bar = true,
         )
     }
-}
-
-/** The last value that was there, for a page that is animating out after its data has gone. */
-@Composable
-private fun <T : Any> rememberLast(value: T?): T? {
-    val last = remember { arrayOf<Any?>(null) }
-    if (value != null) last[0] = value
-    @Suppress("UNCHECKED_CAST")
-    return last[0] as T?
 }
 
 private fun listActions(
@@ -289,6 +285,7 @@ private fun JournalEntryStep(
     onGone: () -> Unit,
     repeatControl: JournalRepeatControl?,
     partOfSlot: (@Composable (recordId: String) -> Unit)?,
+    noteEditable: Boolean,
 ) {
     val listed =
         remember(ui.list.days, ui.search?.results, rowId) {
@@ -311,13 +308,19 @@ private fun JournalEntryStep(
     val detail = detailStateFor(row, categoryNames)
     RecordDetailFlow(
         state = detail,
-        onBack = onBack,
-        onEdit = { actions.onEdit(rowId) },
-        onDelete = {
-            onBack()
-            actions.onDelete(rowId)
-        },
-        onLinkedTagClick = { detail.linkedTag?.eventId?.let(actions.onOpenLinkedEvent) },
+        actions =
+            RecordDetailActions(
+                onBack = onBack,
+                onEdit = { actions.onEdit(rowId) },
+                onLogAgain = { actions.onLogAgain(rowId) },
+                onSaveNote = { note, onResult -> actions.onSaveNote(rowId, note, onResult) },
+                onDelete = { onResult -> actions.onDelete(rowId, onResult) },
+                onLinkedTag = {
+                    detail.linkedTag?.eventId?.let(actions.onOpenLinkedEvent)
+                    detail.linkedTag?.debtId?.let(actions.onOpenDebt)
+                },
+            ),
+        noteEditable = noteEditable,
         repeatControl = repeatControl,
         partOfSlot = partOfSlot?.takeIf { detail.linkedTag?.eventId != null }?.let { slot -> { slot(rowId) } },
         backContentDescription = stringResource(R.string.journal_detail_back),
@@ -429,15 +432,19 @@ internal fun detailStateFor(
     categoryId = row.categoryId,
     // Real category name for custom categories (US-HIS-5) — the raw id (e.g. a generated
     // "coffee-<timestamp>" slug) is not a label.
-    categoryLabel = (categoryNames[row.categoryId] ?: expenseCategoryLabel(row.categoryId)).uppercase(),
+    categoryLabel = categoryNames[row.categoryId] ?: expenseCategoryLabel(row.categoryId),
     amountLabel = row.amount,
     dateTimeLabel = row.detailDateTimeLabel.orEmpty(),
-    note = row.note,
+    // Never the list's title, which falls back to the category (REQ-HIS-3 R2).
+    note = row.rawNote.orEmpty(),
     linkedTag =
         row.tag?.let { title ->
-            JournalLinkedTagUi(title = title, meta = row.tagSubtitle.orEmpty(), eventId = row.linkedEventId)
+            JournalLinkedTagUi(title, row.tagSubtitle.orEmpty(), row.linkedEventId, row.linkedDebtId)
         },
     isExpense = row.rowKind == ProRowKind.EXPENSE,
+    isIncome = row.rowKind == ProRowKind.INCOME,
+    homeAmountLabel = row.homeAmountLabel,
+    rateLabel = row.rateLabel,
 )
 
 @Preview(

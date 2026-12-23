@@ -71,4 +71,27 @@ class QuickLogPrefillTest {
         assertEquals("EUR", foreign.currencyCode)
         assertEquals("", foreign.exchangeRateRaw)
     }
+
+    // REQ-HIS-3 C19: the rate of a weak currency survives, so saving again gives the stored home value.
+    @Test
+    fun logAgain_keepsTheRateOfAWeakCurrency() {
+        val state = foreign(cents = 5_000_000, home = 305).toCopyEntryState(now)
+        assertEquals("0.000061", state.exchangeRateRaw)
+        assertEquals("1.08", foreign(cents = 4500, home = 4860).toCopyEntryState(now).exchangeRateRaw)
+    }
+
+    // A foreign entry with no home value asks for the rate instead of assuming 1.
+    @Test
+    fun logAgain_asksForARateThatWasNeverRecorded() {
+        assertEquals("", foreign(cents = 4500, home = 0).toCopyEntryState(now).exchangeRateRaw)
+        assertEquals("1", coffee.toCopyEntryState(now).exchangeRateRaw)
+    }
+
+    private fun foreign(
+        cents: Long,
+        home: Long,
+    ) = coffee.copy(
+        money = Money(Amount(cents), CurrencyCode("IDR")),
+        homeCurrencyMoney = Money(Amount(home), CurrencyCode("USD")),
+    )
 }

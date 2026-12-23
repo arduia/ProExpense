@@ -1,0 +1,222 @@
+{
+  "title": "Expense detail: what was recorded, with Edit and Log again on the page",
+  "summary": "The page of one expense or income now shows exactly what was recorded, in a fixed order, and offers the two likely next steps in one tap: Edit and Log again. A foreign expense shows what it was worth at home and at which rate. The note can be changed on the page itself. Deleting says what else changes, and a save or delete that does not work says so instead of looking done.",
+  "overview": {
+    "not_included": "Split and loan pages, the Add/edit form's design, the Journal list and its swipe actions. The Journal's swipe Quick note can still change the note of an expense that pays for a plan item.",
+    "key_points": [
+      "An expense without a note no longer shows its category as if it were one.",
+      "Log again is on the page and starts a new entry dated now; nothing is saved until Save.",
+      "The rate of a weak currency is no longer rounded to four decimals in the Add/edit form, which used to save a wrong home value.",
+      "Tapping a linked loan now opens it; before, nothing happened.",
+      "After a delete the reader returns to where the page was opened: Journal, Home or a plan."
+    ],
+    "risks": [
+      "The new Thai and Burmese texts have not been read by a native speaker.",
+      "A foreign entry with no recorded home value now asks for a rate instead of assuming 1."
+    ],
+    "checked": "All builds, tests, screenshots and the iOS compile check ran in the session. Not tried on a real phone: how the keyboard feels and what a screen reader says."
+  },
+  "impact": [
+    "The Add/edit form keeps the full recorded rate, for every place that opens it.",
+    "ProFlatHeader gains centerTitle and the row model gains optional fields; defaults keep every other caller unchanged.",
+    "UpdateRecordNoteUseCase and DeleteRecordUseCase now return whether they worked."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The sheets and the dialog live inside the page, which the lock already covers; nothing new draws above it."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "No schema change. Note saves and deletes use the existing repository calls and now report failures."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Nothing is logged; note, amount and name appear only on the screen."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-HIS-5",
+        "title": "See one entry in full",
+        "change": "updated",
+        "source": "docs/user_stories/history/US-HIS-5.md"
+      },
+      {
+        "id": "US-HIS-6",
+        "title": "Edit an entry, log it again, change its note",
+        "change": "updated",
+        "source": "docs/user_stories/history/US-HIS-6.md"
+      },
+      {
+        "id": "US-HIS-7",
+        "title": "Delete an entry",
+        "change": "updated",
+        "source": "docs/user_stories/history/US-HIS-7.md"
+      },
+      {
+        "id": "US-HIS-9",
+        "title": "Repeats on an expense",
+        "change": "updated",
+        "source": "docs/user_stories/history/US-HIS-9.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-HIS-5 / Scenario 4",
+        "scenario": "The page shows what was recorded",
+        "verifies": "Title, amount, category, date and year; without a note the page offers to add one",
+        "tests": [
+          "RecordDetailLabelsTest.anIncome_saysSo",
+          "RecordDetailLabelsTest.anOlderEntry_saysItsYear",
+          "RecordDetailNavigationTest.anEntryWithoutANote_offersToAddOne"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-5 / Scenario 5",
+        "scenario": "A foreign entry",
+        "verifies": "Home amount and rate come from the record, to four significant digits, also for very small rates",
+        "tests": [
+          "RecordDetailLabelsTest.aForeignEntry_showsItsRecordedHomeAmountAndRate",
+          "RecordDetailLabelsTest.aVerySmallRate_keepsItsDigits",
+          "RecordDetailLabelsTest.anEntryInTheHomeCurrency_hasNoHomeLine",
+          "ExchangeRateTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-5 / Scenario 6",
+        "scenario": "What it is linked to",
+        "verifies": "Tapping the loan opens that loan",
+        "tests": [
+          "RecordDetailNavigationTest.linkedTo_opensTheLoan"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-5 / Scenario 7",
+        "scenario": "Large values and large text",
+        "verifies": "One-line amount and buttons in view on small, landscape and large-text screens",
+        "tests": [
+          "RecordDetailScreenshotTest.edge_long_compact",
+          "RecordDetailScreenshotTest.edge_long_landscape",
+          "RecordDetailScreenshotTest.edge_long_font200"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-6 / Scenario 4",
+        "scenario": "Edit and Log again on the page",
+        "verifies": "Both open the form for this entry, from the Journal and from a plan",
+        "tests": [
+          "RecordDetailNavigationTest.editAndLogAgain_openTheFormForThisEntry",
+          "RecordDetailNavigationTest.editAndLogAgain_workFromAPlanToo"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-6 / Scenario 5",
+        "scenario": "Change only the note",
+        "verifies": "Every frame shows the new note after saving; an over-long note can shrink but not grow",
+        "tests": [
+          "RecordDetailTransitionTest.savingANote_showsItAtOnce_andClearingItOffersToAddOne",
+          "RecordDetailTransitionTest.anUnchangedNote_cannotBeSaved",
+          "RecordDetailTransitionTest.whileANoteIsBeingSaved_theSheetStays_andItIsSavedOnce",
+          "RecordDetailNavigationTest.aNoteOverTheLimit_canBeShortenedButNotGrow",
+          "NoteInputTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-6 / Scenario 6",
+        "scenario": "A note that cannot be saved",
+        "verifies": "The sheet stays with the typed text, says so, and a second try works",
+        "tests": [
+          "RecordDetailTransitionTest.aNoteThatCannotBeSaved_keepsTheText_andTryAgainWorks",
+          "JournalUseCasesTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-6 / Scenario 7",
+        "scenario": "A note that belongs to a plan item",
+        "verifies": "The note is shown without any way to edit it",
+        "tests": [
+          "RecordDetailNavigationTest.aNoteThatBelongsToAPlanItem_isFixed",
+          "RecordDetailNavigationTest.anyOtherNote_opensItsEditor"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-6 / Scenario 8",
+        "scenario": "The recorded rate survives",
+        "verifies": "The form holds the full recorded rate, and asks for one that was never recorded",
+        "tests": [
+          "QuickLogPrefillTest.logAgain_keepsTheRateOfAWeakCurrency",
+          "QuickLogPrefillTest.logAgain_asksForARateThatWasNeverRecorded"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-7 / Scenario 5",
+        "scenario": "The question says what else changes",
+        "verifies": "Names the entry, the repeat and the plan; Cancel changes nothing",
+        "tests": [
+          "RecordDetailNavigationTest.cancellingADelete_changesNothing",
+          "RecordDetailScreenshotTest.delete_confirm_repeats"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-7 / Scenario 6",
+        "scenario": "Back to where I was",
+        "verifies": "Journal, Home and plan each get the reader back, once and without a blank frame",
+        "tests": [
+          "RecordDetailTransitionTest.deletingFromTheJournal_goesBackToTheList",
+          "RecordDetailTransitionTest.deletingAnEntryOpenedFromHome_goesBackToHome",
+          "RecordDetailTransitionTest.deletingAnEntryOpenedFromAPlan_neverBlanksThePage",
+          "RecordDetailTransitionTest.whileDeleting_backWaitsForTheResult"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-7 / Scenario 7",
+        "scenario": "A delete that does not work",
+        "verifies": "The page stays and says so",
+        "tests": [
+          "RecordDetailTransitionTest.aDeleteThatDoesNotWork_staysOnThePageAndSaysSo"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-HIS-9 / Scenario 6",
+        "scenario": "Shown on the page only when set",
+        "verifies": "A repeating expense shows its choice and next date; others show nothing",
+        "tests": [
+          "JournalRepeatsTest",
+          "RecordDetailScreenshotTest.detail_repeats"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {},
+  "screens": {}
+}

@@ -15,9 +15,10 @@ import com.arduia.expense.feature.debt.ui.people.FriendFormUi
 import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
 import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
 import com.arduia.expense.feature.debt.ui.people.previewPersonDetail
+import com.arduia.expense.feature.history.ui.JournalDetailActions
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.RecordDetailLoading
-import com.arduia.expense.feature.history.ui.preview.JournalDetailUiState
+import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
 import com.arduia.expense.feature.plan.ui.EventActionsSheetContent
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.PlanKind
@@ -350,19 +351,13 @@ class PlanPageScreenshotTest {
         val group = partOf.kind == PlanKind.Group
         JournalDetailScreen(
             state =
-                JournalDetailUiState(
-                    "e",
-                    "food",
-                    if (group) "Seafood dinner" else "Catering",
-                    if (group) "$150" else "$850",
-                    if (group) "Food · Jun 7" else "Food · Jun 4",
-                    "",
+                previewJournalDetail.copy(
+                    amountLabel = if (group) "$150" else "$850",
+                    dateTimeLabel = if (group) "Sun · Jun 7 · 7:40 PM" else "Thu · Jun 4 · 2:15 PM",
+                    note = if (group) "Seafood dinner" else "Catering",
                 ),
-            onBack = {},
-            onActions = {},
-            onLinkedTagClick = {},
-            onEdit = {},
-            onDelete = {},
+            // The item owns the note of an expense that pays for it.
+            actions = JournalDetailActions(onEditNote = if (partOf.paysForItem) null else ({})),
             partOfSlot = { PartOfCard(partOf, {}, {}) },
         )
     }

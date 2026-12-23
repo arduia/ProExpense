@@ -7,20 +7,18 @@
     <string name="journal_detail_back">Journal</string>
     <string name="journal_record_loading_cd">Loading the expense</string>
     <string name="journal_more_action">More</string>
-    <string name="journal_note_label">NOTE</string>
-    <string name="journal_linked_to_label">LINKED TO</string>
+    <string name="journal_note_label">Note</string>
+    <string name="journal_linked_to_label">Linked to</string>
     <string name="journal_edit_action">Edit</string>
     <string name="journal_delete_action">Delete</string>
     <string name="journal_quick_note_title">Quick note</string>
     <string name="journal_quick_note_placeholder">Add a quick note…</string>
     <string name="journal_save_note">Save note</string>
-    <string name="journal_action_edit_title">Edit expense</string>
-    <string name="journal_action_edit_subtitle">Opens Add Expense, pre-filled</string>
     <string name="journal_action_delete_title">Delete expense</string>
     <string name="journal_action_delete_subtitle">Asks to confirm first</string>
     <string name="journal_action_cancel">Cancel</string>
     <string name="journal_delete_title">Delete this expense?</string>
-    <string name="journal_delete_body">This removes the record and updates any linked event or debt.</string>
+    <string name="journal_delete_body">It leaves your records and totals.</string>
     <string name="journal_date_range_title">Filter by date</string>
     <string name="journal_date_range_clear">Clear</string>
     <string name="journal_date_range_cd">Filter by date range</string>
@@ -47,7 +45,6 @@
     <string name="journal_repeats_next_monthly">Next: %1$s. In short months it falls on the last day.</string>
     <string name="journal_repeats_hint">It shows in Due on its date. Nothing is added until you tap Log.</string>
     <string name="journal_repeats_stop">Stop repeating</string>
-    <string name="journal_delete_body_repeat">This removes the record and updates any linked event or debt. Its repeat stops too.</string>
     <!-- REQ-HIS-2: week, filter, search -->
     <string name="journal_first_use_eyebrow">Your money notebook</string>
     <string name="journal_month_spent">%1$s · %2$s spent</string>
@@ -99,4 +96,16 @@
     <string name="journal_try_category">Try a category</string>
     <string name="journal_search_dates_clear">Search all dates, not only %1$s</string>
     <string name="journal_row_log_again">Log again</string>
+    <string name="journal_detail_expense_title">Expense</string>
+    <string name="journal_date_label">Date</string>
+    <string name="journal_add_note">Add a note</string>
+    <string name="journal_edit_note">Edit note</string>
+    <string name="journal_linked_loan">Loan · %1$s</string>
+    <string name="journal_action_delete_income">Delete income</string>
+    <string name="journal_delete_income_title">Delete this income?</string>
+    <string name="journal_delete_repeat_stops">Its repeat stops too.</string>
+    <string name="journal_delete_plan_stays">The plan stays.</string>
+    <string name="journal_note_save_failed">Couldn’t save the note. Try again.</string>
+    <string name="journal_delete_expense_failed">Couldn’t delete the expense. Try again.</string>
+    <string name="journal_delete_income_failed">Couldn’t delete the income. Try again.</string>
 </resources>

@@ -18,7 +18,7 @@
 
 ### Background
 
-REQ-PRD-1 R4 (spec 06 ❽ ❾). An expense's **⋯** menu has **Repeats** (REQ-HIS-2 R13: a side option, so not on the page itself); choosing an
+REQ-PRD-1 R4 (spec 06 ❽ ❾). An expense's **⋯** menu has **Repeats** (REQ-HIS-2 R13); a repeating expense also says so on its page (REQ-HIS-3 R9); choosing an
 option saves at once. Due items appear on Home (US-HOME-7).
 
 ### Scope
@@ -68,11 +68,11 @@ option saves at once. Due items appear on Home (US-HOME-7).
 **When** I export my data
 **Then** the export includes `repeat_rules.csv`
 
-### Scenario 6 — A side option (REQ-HIS-2 R13)
+### Scenario 6 — Shown on the page only when set (REQ-HIS-2 R13, REQ-HIS-3 R9)
 
-**Given** an expense's detail
-**When** it shows
-**Then** the page has no Repeats; the **⋯** menu has it, with the current choice and next date
+**Given** an expense
+**When** I open its page
+**Then** a repeating one shows its choice and next date, the same as its menu; any other shows nothing about repeating
 
 ---
 

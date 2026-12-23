@@ -281,3 +281,92 @@ Repeating is a side option, so it is not on the entry's page. Where this section
 1. When Repeats is tapped → the menu closes and the Repeats sheet opens; back returns to the entry.
 2. When the entry is an income → the menu has no Repeats.
 3. When the menu is taller than the space (large text, sideways) → it scrolls; **Cancel** stays reachable.
+
+---
+
+## REQ-HIS-3 — Expense detail
+
+> Approved. What was recorded comes first, in one card; the two most likely next steps stay at the bottom. Where this section conflicts with the ones above, this section wins.
+
+### States
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Expense | any plain expense | [light](../screenshots/screens/expense-detail-main-light.png) · [dark](../screenshots/screens/expense-detail-main-dark.png) | `RecordDetailScreenshotTest.detail_main` `RecordDetailScreenshotTest.detail_main_dark` |
+| Foreign currency | recorded in a currency other than the home one | [light](../screenshots/screens/expense-detail-foreign-light.png) · [dark](../screenshots/screens/expense-detail-foreign-dark.png) | `RecordDetailScreenshotTest.detail_foreign` `RecordDetailScreenshotTest.detail_foreign_dark` |
+| No note | the recorded note is blank | [light](../screenshots/screens/expense-detail-no-note-light.png) · [dark](../screenshots/screens/expense-detail-no-note-dark.png) | `RecordDetailScreenshotTest.detail_no_note` `RecordDetailScreenshotTest.detail_no_note_dark` |
+| Repeating | a monthly or yearly repeat is set | [light](../screenshots/screens/expense-detail-repeats-light.png) · [dark](../screenshots/screens/expense-detail-repeats-dark.png) | `RecordDetailScreenshotTest.detail_repeats` `RecordDetailScreenshotTest.detail_repeats_dark` |
+| Pays for a plan item | linked to a plan and one of its items | [light](../screenshots/screens/expense-detail-plan-light.png) · [dark](../screenshots/screens/expense-detail-plan-dark.png) | `RecordDetailScreenshotTest.detail_plan` `RecordDetailScreenshotTest.detail_plan_dark` |
+| Linked to a loan | the entry belongs to a loan | [light](../screenshots/screens/expense-detail-linked-light.png) · [dark](../screenshots/screens/expense-detail-linked-dark.png) | `RecordDetailScreenshotTest.detail_linked` `RecordDetailScreenshotTest.detail_linked_dark` |
+| Income | the entry is an income | [light](../screenshots/screens/expense-detail-income-light.png) · [dark](../screenshots/screens/expense-detail-income-dark.png) | `RecordDetailScreenshotTest.detail_income` `RecordDetailScreenshotTest.detail_income_dark` |
+| Older entry | recorded in another year | [light](../screenshots/screens/expense-detail-older-light.png) · [dark](../screenshots/screens/expense-detail-older-dark.png) | `RecordDetailScreenshotTest.detail_older` `RecordDetailScreenshotTest.detail_older_dark` |
+| Longest values | largest amount and a full note | [light](../screenshots/screens/expense-detail-long-light.png) · [dark](../screenshots/screens/expense-detail-long-dark.png) | `RecordDetailScreenshotTest.detail_long` `RecordDetailScreenshotTest.detail_long_dark` |
+| 200% text | system text at its largest | [light](../screenshots/screens/expense-detail-font200-light.png) · [dark](../screenshots/screens/expense-detail-font200-dark.png) | `RecordDetailScreenshotTest.edge_detail_font200` `RecordDetailScreenshotTest.edge_detail_font200_dark` |
+| Loading | opened by link before the entry is read | [light](../screenshots/screens/expense-detail-loading-light.png) · [dark](../screenshots/screens/expense-detail-loading-dark.png) | `RecordDetailScreenshotTest.detail_loading` `RecordDetailScreenshotTest.detail_loading_dark` |
+| Delete not done | storage refused the delete | [light](../screenshots/screens/expense-detail-delete-failed-light.png) · [dark](../screenshots/screens/expense-detail-delete-failed-dark.png) | `RecordDetailScreenshotTest.detail_delete_failed` `RecordDetailScreenshotTest.detail_delete_failed_dark` |
+| Note, changing | the note was tapped | [light](../screenshots/screens/expense-note-edit-light.png) · [dark](../screenshots/screens/expense-note-edit-dark.png) | `RecordDetailScreenshotTest.note_edit` `RecordDetailScreenshotTest.note_edit_dark` |
+| Note, adding | **Add a note** was tapped | [light](../screenshots/screens/expense-note-add-light.png) · [dark](../screenshots/screens/expense-note-add-dark.png) | `RecordDetailScreenshotTest.note_add` `RecordDetailScreenshotTest.note_add_dark` |
+| Note, saving | a save is running | [light](../screenshots/screens/expense-note-saving-light.png) · [dark](../screenshots/screens/expense-note-saving-dark.png) | `RecordDetailScreenshotTest.note_saving` `RecordDetailScreenshotTest.note_saving_dark` |
+| Note, at the limit | 200 characters or more | [light](../screenshots/screens/expense-note-limit-light.png) · [dark](../screenshots/screens/expense-note-limit-dark.png) | `RecordDetailScreenshotTest.note_limit` `RecordDetailScreenshotTest.note_limit_dark` |
+| Note not saved | storage refused the save | [light](../screenshots/screens/expense-note-failed-light.png) · [dark](../screenshots/screens/expense-note-failed-dark.png) | `RecordDetailScreenshotTest.note_failed` `RecordDetailScreenshotTest.note_failed_dark` |
+| Menu, expense | ⋯ on an expense | [light](../screenshots/screens/expense-menu-expense-light.png) · [dark](../screenshots/screens/expense-menu-expense-dark.png) | `RecordDetailScreenshotTest.menu_expense` `RecordDetailScreenshotTest.menu_expense_dark` |
+| Menu, income | ⋯ on an income | [light](../screenshots/screens/expense-menu-income-light.png) · [dark](../screenshots/screens/expense-menu-income-dark.png) | `RecordDetailScreenshotTest.menu_income` `RecordDetailScreenshotTest.menu_income_dark` |
+| Delete question | Delete was tapped in the menu | [light](../screenshots/screens/expense-delete-confirm-light.png) · [dark](../screenshots/screens/expense-delete-confirm-dark.png) | `RecordDetailScreenshotTest.delete_confirm` `RecordDetailScreenshotTest.delete_confirm_dark` |
+| Delete question, plan | the entry belongs to a plan | [light](../screenshots/screens/expense-delete-confirm-plan-light.png) · [dark](../screenshots/screens/expense-delete-confirm-plan-dark.png) | `RecordDetailScreenshotTest.delete_confirm_plan` `RecordDetailScreenshotTest.delete_confirm_plan_dark` |
+| Delete question, repeating | the entry repeats | [light](../screenshots/screens/expense-delete-confirm-repeats-light.png) · [dark](../screenshots/screens/expense-delete-confirm-repeats-dark.png) | `RecordDetailScreenshotTest.delete_confirm_repeats` `RecordDetailScreenshotTest.delete_confirm_repeats_dark` |
+
+### Scrolling and stress behaviour
+
+| Variant | Behaviour |
+|---|---|
+| Any height | Header and the **Edit** / **Log again** bar are fixed; everything between scrolls and fades at its edges. |
+| Large text | The amount keeps its size and stays on one line; the home amount and its rate move to two lines when they no longer fit on one. |
+| Wide window | Content and buttons share one centred column of at most 560 dp. |
+| Right to left | The layout mirrors. |
+| Note sheet, short window | The text scrolls; the message and **Save note** stay in view above the keyboard. |
+
+### Annotations
+
+![](../screenshots/screens/expense-detail-foreign-annotated.png) ![](../screenshots/screens/expense-detail-plan-annotated.png) ![](../screenshots/screens/expense-detail-repeats-annotated.png) ![](../screenshots/screens/expense-note-edit-annotated.png) ![](../screenshots/screens/expense-delete-confirm-repeats-annotated.png)
+
+#### ① Home amount and rate
+- **Requirement:** R3, R4
+- Both come from the entry as recorded. When the home currency or a rate changes later → this line does not.
+- When the rate is very small → four significant digits, never "0.0000".
+- When the entry is in the home currency → no line.
+
+#### ② Note
+- **Requirement:** R2, R6
+- When tapped → the note sheet opens with the cursor at the end. When there is no note → the row reads **Add a note**; the category is never shown as if it were a note.
+
+#### ③ Edit and Log again
+- **Requirement:** R5
+- **Edit** opens the form with this entry. **Log again** opens it as a new entry dated now, without its plan, loan or split. When the form closes without saving → this page is shown again and nothing was recorded.
+
+#### ④ Plan expense
+- **Requirement:** R8
+- When the expense pays for a plan item → its note cannot be changed here; the item owns it, and the card says so.
+
+#### ⑤ Repeats row
+- **Requirement:** R9
+- Shown only when a repeat is set, for reading. It is changed in the menu. This replaces "repeating is not on the entry's page" above.
+
+#### ⑥ Menu
+- **Requirement:** R10
+- Repeats (expenses only), Delete, Cancel. Edit is on the page instead.
+
+#### ⑦ Note sheet
+- **Requirement:** R6, R7
+- When closed without saving → the typed text is let go. While a save is running → the sheet stays.
+- When an imported note is over 200 characters → it is shown in full, can be shortened, and cannot grow.
+
+#### ⑧ Save note
+- **Requirement:** R6, R12
+- Available once the text differs from the recorded note. The sheet closes only after the save worked, and the page already shows the new note.
+- When storage refuses → the sheet stays with the text and the reason; the button works again.
+
+#### ⑨ Delete question
+- **Requirement:** R11, R12, R14
+- Names the entry and what else changes: its repeat stops; its plan stays. A long note is shortened here.
+- When confirmed → back to where the entry was opened from (Journal, Home or the plan), without a blank page in between.
+- When storage refuses → the page stays with a message above the buttons.

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.arduia.expense.domain.ExchangeRate
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanType
@@ -420,15 +421,12 @@ private fun entryStateOf(
     recordedAtEpochMillis: Long,
 ): ExpenseEntryState {
     val calendar = Calendar.getInstance().apply { timeInMillis = recordedAtEpochMillis }
+    // A foreign entry without a usable rate asks for one instead of assuming 1.
     val exchangeRateRaw =
-        if (homeMoney == null || money.currency == homeMoney.currency || money.amount.valueInCents == 0L) {
+        if (homeMoney == null || homeMoney.currency == money.currency) {
             "1"
         } else {
-            String.format(
-                Locale.US,
-                "%.4f",
-                homeMoney.amount.valueInCents.toDouble() / money.amount.valueInCents.toDouble(),
-            )
+            ExchangeRate.between(money, homeMoney)?.toInputString().orEmpty()
         }
     return ExpenseEntryState(
         rawAmount =

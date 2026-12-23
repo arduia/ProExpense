@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.R
-import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
-import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalFilterSheetContent
 import com.arduia.expense.feature.history.ui.JournalListActions
 import com.arduia.expense.feature.history.ui.JournalListScreen
@@ -32,7 +30,6 @@ import com.arduia.expense.feature.history.ui.JournalSearchUi
 import com.arduia.expense.feature.history.ui.JournalWeekStrip
 import com.arduia.expense.feature.history.ui.journalSwipeKey
 import com.arduia.expense.feature.history.ui.preview.journalFilters
-import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
 import com.arduia.expense.feature.history.ui.preview.previewJournalEmptyDay
 import com.arduia.expense.feature.history.ui.preview.previewJournalEmptyWeek
 import com.arduia.expense.feature.history.ui.preview.previewJournalError
@@ -329,32 +326,6 @@ class JournalScreenshotTest {
     fun journal_mixed_kinds() = capture { Journal(previewJournalMixedKinds) }
 
     @Test
-    fun journal_detail() =
-        capture {
-            JournalDetailScreen(
-                state = previewJournalDetail,
-                onBack = {},
-                onActions = {},
-                onLinkedTagClick = {},
-                onEdit = {},
-                onDelete = {},
-            )
-        }
-
-    @Test
-    fun journal_detail_dark() =
-        capture(darkTheme = true) {
-            JournalDetailScreen(
-                state = previewJournalDetail,
-                onBack = {},
-                onActions = {},
-                onLinkedTagClick = {},
-                onEdit = {},
-                onDelete = {},
-            )
-        }
-
-    @Test
     fun edge_quicknote() =
         capture {
             Box(Modifier.fillMaxSize()) {
@@ -389,32 +360,6 @@ class JournalScreenshotTest {
                     today = LocalDate(2024, 5, 25),
                     firstDayOfWeek = 7,
                 )
-            }
-        }
-
-    @Test
-    fun journal_actions() =
-        capture {
-            Box(Modifier.fillMaxSize()) {
-                JournalDetailScreen(
-                    state = previewJournalDetail,
-                    onBack = {},
-                    onActions = {},
-                    onLinkedTagClick = {},
-                    onEdit = {},
-                    onDelete = {},
-                )
-                ProBottomSheetHost(
-                    visible = true,
-                    title = null,
-                    onClose = {},
-                ) {
-                    JournalActionsSheetContent(
-                        onEdit = {},
-                        onDelete = {},
-                        onCancel = {},
-                    )
-                }
             }
         }
 
