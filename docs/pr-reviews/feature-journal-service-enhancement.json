@@ -14,6 +14,7 @@
       "Late-evening entries stay on the right day in every time zone.",
       "Repeating entries and plan entries ask before they are deleted, because Undo could not fully repair them.",
       "An undone delete stays undone after a sync.",
+      "Repeats moved from an entry’s page into its menu.",
       "The Journal, Home and Reports are tested to give the same totals."
     ],
     "risks": [
@@ -125,6 +126,12 @@
       {
         "id": "R12",
         "title": "Useful empty screens",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R13",
+        "title": "Repeats in the menu",
         "change": "added",
         "source": "docs/product_requirements/history/REQ-HIS-2.md"
       }
@@ -299,6 +306,19 @@
         "status": "pass",
         "tests": [
           "SqlDelightSyncDataRepositoryTest.an undone delete survives a sync that already carried the deletion"
+        ]
+      },
+      {
+        "id": "US-HIS-9 / Scenarios 1, 3 and 6",
+        "requirement": "R13",
+        "scenario": "Repeats in the menu",
+        "verifies": "The page has no Repeats; an expense menu has it with its choice, an income menu does not.",
+        "status": "pass",
+        "tests": [
+          "JournalRepeatsTest.repeats_isInTheMenuOnly_withItsCurrentChoice",
+          "JournalRepeatsTest.choosingMonthly_savesAndShowsTheNextDate",
+          "JournalRepeatsTest.nonExpenseRows_haveNoRepeats",
+          "JournalRepeatsTest.back_closesTheSheetBeforeTheDetail"
         ]
       },
       {
@@ -491,6 +511,7 @@
     "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecordTombstone.sq": {},
     "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RecentSearch.sq": {},
     "design-system-spec/screens/05-journal.md": {},
+    "design-system-spec/screens/06-journal-detail.md": {},
     "design-system-spec/screens/README.md": {},
     "docs/product_requirements/README.md": {},
     "docs/product_requirements/app-shell/REQ-UI-1.md": {},
@@ -500,11 +521,13 @@
     "docs/technical_designs/history/TD-HIS-1.md": {},
     "docs/technical_designs/history/index.md": {},
     "docs/technical_designs/onboarding/TD-ONB-2.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
     "docs/user_stories/history/US-HIS-1.md": {},
     "docs/user_stories/history/US-HIS-2.md": {},
     "docs/user_stories/history/US-HIS-3.md": {},
     "docs/user_stories/history/US-HIS-7.md": {},
     "docs/user_stories/history/US-HIS-8.md": {},
+    "docs/user_stories/history/US-HIS-9.md": {},
     "feature/history/build.gradle.kts": {
       "critical": true,
       "review": "One line: a lifecycle library the app already ships."
@@ -528,16 +551,19 @@
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalLinkLabels.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalUiMapper.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFilterSheet.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalLabels.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRepeats.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRows.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSearchScreen.kt": {
       "concerns": [
         "Search speed on a very large journal was not measured on a phone."
       ]
     },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSheets.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalUi.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {},
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordDetailFlow.kt": {},
@@ -647,27 +673,47 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed."
+      "description": "Replaced: Repeats is no longer on the page."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly_dark.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed. Dark theme."
+      "description": "Replaced: Repeats is no longer on the page. Dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_off.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed."
+      "description": "Replaced: Repeats is no longer on the page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_landscape.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly_dark.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly_font200.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_off.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed."
+      "description": "The page behind the sheet no longer shows Repeats."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_dark.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed. Dark theme."
+      "description": "The page behind the sheet no longer shows Repeats. Dark theme."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_font200.png": {
       "screen": "Entry repeats",
-      "description": "Same screen; the sample entry changed."
+      "description": "The page behind the sheet no longer shows Repeats."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_date_range_sheet.png": {
       "screen": "Date range",
