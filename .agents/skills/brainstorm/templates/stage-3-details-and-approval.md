@@ -85,6 +85,7 @@ in Part 1 names that heading instead of repeating it — plus:>
 | Check | Result |
 |-------|--------|
 | Every stage 1 goal is met | |
+| Every document listed in stage 1 is delivered | |
 | Every requirement has a case and a design state | |
 | Every screen in the document has its designs | |
 | No drift from what was agreed in the rounds | |

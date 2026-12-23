@@ -1,33 +1,36 @@
 # <BRN-ID> <topic> — Stage 1: Problem & goal
 
-## 1. Idea
+## Summary
 
-> "<the requester's words, verbatim — or the document path>"
+| | |
+|---|---|
+| **Idea** | <1 sentence> |
+| **Problem statement** | <1–2 sentences: who, what goes wrong, what they need — no solution> |
+| **Final outcome** | <**a. 💡 Product solution** / **b. ⚙️ Technical solution** / **c. 🔗 Both**> — <1 sentence> |
+| **Documents you will get** | <📄 Business requirement — what it covers><br><🛠️ Technical design — what it covers><br><🎨 Screen designs — which screens> |
 
-<The idea in our words, 2–3 sentences.>
+## Details
 
-## 2. Problem statement
+**Requester's words:** "<verbatim — or the document path>"
 
-<3–5 sentences, no solution: who has the problem, what the pain is, what it causes, what they need.
-Technical: what is wrong or missing in the system, what it causes, what the system needs.>
-
-## 3. Session goal
-
-**We want:** <a. 💡 Product solution / b. ⚙️ Technical solution / c. 🔗 Both> — <why this one, one line>
-
-<One sentence: what we are trying to achieve in this brainstorm.>
+**Goals**
 
 | Goal | Must be true afterwards |
 |------|-------------------------|
 | G1 | <checkable outcome> |
 | G2 | <checkable outcome> |
 
-## Context
+**Questions to the requester**
+
+| Question | Proposed default | Answer |
+|----------|------------------|--------|
+| <only what the project cannot answer> | | |
 
 **Service:** `<feature:… / core:…>`
 
 | | |
 |---|---|
+| **Document IDs** | <REQ-SERVICE-n / TD-SERVICE-n — new or amended> |
 | **In scope** | <items> |
 | **Out of scope** | <items — with owner or "later"> |
 
@@ -49,12 +52,6 @@ Technical: what is wrong or missing in the system, what it causes, what the syst
 | Assumption | Source |
 |------------|--------|
 | | |
-
-**Questions to the requester**
-
-| Question | Proposed default | Answer |
-|----------|------------------|--------|
-| <only what the project cannot answer> | | |
 
 ## Discussion log
 

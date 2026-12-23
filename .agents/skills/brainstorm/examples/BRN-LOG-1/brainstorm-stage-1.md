@@ -1,24 +1,19 @@
 # BRN-LOG-1 Recurring expenses — Stage 1: Problem & goal  *(worked example)*
 
-## 1. Idea
+## Summary
 
-> "I pay rent and Netflix every month and keep re-typing them."
+| | |
+|---|---|
+| **Idea** | Bills that repeat every month should not have to be typed again each time. |
+| **Problem statement** | People with fixed bills (rent, subscriptions, gym) re-type them every month, and when they forget one, the month looks cheaper than it was. They need those bills recorded without re-typing, without forgetting, and still confirmed by them. |
+| **Final outcome** | **a. 💡 Product solution** — the easiest way to keep repeating bills complete in the notebook. |
+| **Documents you will get** | 📄 Business requirement — how repeating bills work<br>🎨 Screen designs — Home, expense detail, Add expense |
 
-People pay the same bills every month: rent, phone, subscriptions, gym. Today they type each one
-again every time, or they forget, so the month's total is too low until they notice.
+## Details
 
-## 2. Problem statement
+**Requester's words:** "I pay rent and Netflix every month and keep re-typing them."
 
-Users with fixed bills (rent, phone, subscriptions) must re-type the same 5–8 expenses every month.
-When they forget one, Home and Reports understate the month's spending, so the app they rely on
-for an honest picture of their money is quietly wrong. They need repeating bills recorded without
-re-typing and without being forgotten, and they still want to confirm each one themselves.
-
-## 3. Session goal
-
-**We want:** a. 💡 Product solution — the open question is what the user gets; the technical side follows from it.
-
-Find the easiest way to keep fixed bills in the notebook, complete and confirmed by the user.
+**Goals**
 
 | Goal | Must be true afterwards |
 |------|-------------------------|
@@ -26,12 +21,18 @@ Find the easiest way to keep fixed bills in the notebook, complete and confirmed
 | G2 | The user does not forget a repeating bill |
 | G3 | Nothing is recorded without the user confirming it |
 
-## Context
+**Questions to the requester**
+
+| Question | Proposed default | Answer |
+|----------|------------------|--------|
+| Should the app add the entry by itself, or only suggest it? | Suggest | "Suggest first; I want to confirm." |
+| Weekly as well as monthly? | Monthly only | "Monthly and yearly are enough to start." |
 
 **Service:** `feature:logging`
 
 | | |
 |---|---|
+| **Document IDs** | REQ-LOG-2 (new; illustrative) |
 | **In scope** | Fixed-amount expenses that repeat on a calendar rule |
 | **Out of scope** | Income, variable bills (electricity), bank-detected subscriptions, budgets |
 
@@ -59,13 +60,6 @@ Find the easiest way to keep fixed bills in the notebook, complete and confirmed
 |------------|--------|
 | Repetition was left out on purpose, not forgotten | REQ-LOG-1 §Out of scope |
 | A re-typed bill costs about 5 seconds, 5–8 times a month | PRD "log an expense in under 5 seconds" |
-
-**Questions to the requester**
-
-| Question | Proposed default | Answer |
-|----------|------------------|--------|
-| Should the app add the entry by itself, or only suggest it? | Suggest | "Suggest first; I want to confirm." |
-| Weekly as well as monthly? | Monthly only | "Monthly and yearly are enough to start." |
 
 ## Discussion log
 

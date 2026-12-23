@@ -14,7 +14,7 @@ weight, so the requester can find the most suitable one quickly. Detail belongs 
 
 | Part | Length | Content |
 |------|--------|---------|
-| **How it works** | 1–3 sentences | the approach; for goal c, the product direction and its technical approach |
+| **How it works** | 1–3 sentences | the approach; for outcome c, the product direction and its technical approach |
 | **Pros** | 2–4 short points | what it does well against the goals |
 | **Cons** | 2–4 short points | what it costs, risks or **fails to solve** from stage 1 |
 | **Sketch** | optional | only when the options are hard to tell apart in words: a text wireframe or a small ```mermaid diagram |

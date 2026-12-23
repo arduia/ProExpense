@@ -6,26 +6,36 @@ solves, and what this brainstorm must produce.
 | | |
 |---|---|
 | **IN** | The idea from the requester (prompt, note or document), recorded verbatim |
-| **Process** | Restate the idea, find the problem behind it, settle the session goal, check it against the project; discuss until it is right |
+| **Process** | Restate the idea, find the problem behind it, settle the final outcome and its documents, check it against the project; discuss until it is right |
 | **OUT** | `brainstorm-stage-1.md`, from [`../templates/stage-1-problem-and-goal.md`](../templates/stage-1-problem-and-goal.md); tab "Problem & Goal" |
 | **Gate** | **Manual** — `approve`/`approved` in the requester's own message |
 
-## The three outcomes
+## The summary comes first
 
-The document opens with these; everything after them is supporting context, kept short.
+The document opens with a **Summary** the requester can read in under half a minute and approve on its
+own: four rows, about 100 words in total, plain language, no IDs, file names or class names.
 
-1. **Idea** — the requester's words verbatim, then the idea in our words (2–3 sentences).
-2. **Problem statement** — 3–5 sentences: who has the problem, what the pain is, what it causes, what
-   they need. Technical goal: what is wrong or missing in the system, what it causes, what the system
-   needs. No solution in it.
-3. **Session goal** — what this brainstorm must produce, exactly one of:
-   - **a. 💡 Product solution** — what the user gets;
-   - **b. ⚙️ Technical solution** — how the system does it;
-   - **c. 🔗 Both** — decided together;
+| Row | Length | Content |
+|-----|--------|---------|
+| **Idea** | 1 sentence | the idea in our words |
+| **Problem statement** | 1–2 sentences | who has the problem, what goes wrong, what they need — no solution. Technical goal: what is wrong in the system and what it causes |
+| **Final outcome** | 1 sentence, starting with **a.**, **b.** or **c.** | what this session must produce: **a. 💡 Product solution** (what the user gets), **b. ⚙️ Technical solution** (how the system does it) or **c. 🔗 Both** |
+| **Documents you will get** | 1 line per document | the documents and designs the session ends with (below), each with what it will cover |
 
-   plus one sentence on what we are trying to achieve and the outcomes that **must be true
-   afterwards**. Stages 2 and 3 are measured against these outcomes, so number them (G1, G2, …) and
-   make each one checkable.
+Documents per outcome:
+
+| Outcome | Documents |
+|---------|-----------|
+| a. Product | business requirement (`REQ-<SERVICE>-<n>`) + screen designs (every state, light and dark) |
+| b. Technical | technical design (`TD-<SERVICE>-<n>`) with its class, data and sequence diagrams |
+| c. Both | business requirement + technical design + screen designs |
+
+IDs are the next free numbers and may change until stage 3; name a document that will be **amended**
+rather than created. Stage 3 delivers exactly this list; a later change to it is a stage 1 change.
+
+Everything else goes under **Details**, below the summary: the requester's words verbatim, the
+**goals** (G1, G2, …: checkable outcomes that must be true afterwards — stages 2 and 3 are measured
+against them), the questions, and the context. Do not repeat the summary there.
 
 ## Process
 
@@ -37,21 +47,21 @@ The document opens with these; everything after them is supporting context, kept
    - *Technical:* the modules, contracts and data involved, existing technical designs, constraints
      (offline-first, KMP + iOS targets, privacy, performance), how it works today in code.
    - *Both:* both.
-3. **Write the three outcomes.** When the requester did not say a, b or c, propose one with the
-   reason and ask them to confirm or change it.
-4. **Add the context**: what exists today (IDs and paths) · fit with the project (relevant beliefs
-   and constraints ✅/⚠️/❌) · in/out of scope · assumptions with sources · questions (only what the
-   project cannot answer, each with a proposed default).
+3. **Write the summary and the goals.** When the requester did not say a, b or c, propose one with
+   the reason and ask them to confirm or change it.
+4. **Add the details**: questions first (only what the project cannot answer, each with a proposed
+   default) · in/out of scope · what exists today (IDs and paths) · fit with the project (relevant
+   beliefs and constraints ✅/⚠️/❌) · assumptions with sources. Keep to what affects the decision.
 5. A ❌ against a "never violate" constraint stops here: present it and wait for the requester.
-6. **Present**: publish the review artifact, give its URL, state the problem in one sentence and the
-   session goal (a, b or c) in the message, list the questions, and end with "Reply `approved` to
+6. **Present**: publish the review artifact, give its URL, repeat the summary in the message
+   as it stands in the document, list the questions, and end with "Reply `approved` to
    start stage 2, or tell me what is off."
 
 ## Discussion rounds
 
 Getting the point right usually takes a few exchanges. Every reply without the approval keyword is a
-**discussion round**: apply the correction or answer to the document, keep the three outcomes
-consistent with each other (a new problem usually changes the goal), log the round, republish, and
+**discussion round**: apply the correction or answer to the document, keep the summary and
+the goals consistent (a new problem usually changes the outcome and the documents), log the round, republish, and
 end with the stage 1 line. If the replies show the problem itself is still unclear, ask one focused
 question at a time instead of a new full draft.
 
@@ -64,6 +74,7 @@ question at a time instead of a new full draft.
 
 ## Ready when
 
-- The problem statement names who, the pain, the consequence and the need — and no solution.
-- The session goal is one of a, b, c, and its outcomes are numbered and checkable.
+- The summary has its four rows, stays near 100 words and reads without the details.
+- The problem statement names who, the pain and the need — and no solution.
+- The final outcome is one of a, b, c, its documents are listed, and the goals are numbered and checkable.
 - Every "exists today" point carries an ID or path; every assumption has a source.

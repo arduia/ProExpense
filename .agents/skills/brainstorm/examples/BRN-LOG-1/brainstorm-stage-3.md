@@ -155,6 +155,7 @@ enhancement on the same model.
 | Check | Result |
 |-------|--------|
 | Every stage 1 goal (G1–G3) is met | ✅ |
+| Every document listed in stage 1 is delivered (requirement, screen designs) | ✅ |
 | Every requirement R has a case and a design state | ✅ |
 | Every screen in the document has its designs | ✅ |
 | No drift from what was agreed in the rounds | ✅ |

@@ -23,7 +23,7 @@ Every option approved at stage 2 gets the same six headings, at the same depth:
 | 5 | **Technical flexibility** | where the code lives (modules, `commonMain`), module rules and iOS, what can be added later without redesign | extension points, replaceability, what changes for a likely next requirement |
 | 6 | **Security considerations** | PIN lock (nothing shown while locked), local storage, export/import, network (none unless opted in), permissions, personal data in logs and notifications | same, plus secrets, dependency risk, injection |
 
-Session goal c: headings 4–6 cover both sides.
+Outcome c: headings 4–6 cover both sides.
 
 **Alignment with stage 1** follows: one row per goal (G1, G2, …) and scope boundary, showing how the
 option meets it (✅ / ⚠️ / ❌). A ⚠️ or ❌ is raised in the message, never left for the requester to find.
@@ -48,7 +48,7 @@ Completed for the **one** solution to finalize:
    `design/final-<screen>-<state>-<theme>.png` and embedded. Technical: the final class, schema and
    sequence diagrams as ```mermaid blocks. A design that cannot be produced blocks the final
    approval; it is not left out.
-3. **Final check**: every stage 1 goal is met · every requirement has a case and (UI) a design state ·
+3. **Final check**: every stage 1 goal is met · every document listed in the stage 1 summary is there · every requirement has a case and (UI) a design state ·
    every screen in the document has its designs · nothing drifted from what was agreed in the rounds.
 
 ## Process

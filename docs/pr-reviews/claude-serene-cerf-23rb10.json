@@ -1,6 +1,6 @@
 {
   "title": "Brainstorm in three discussed stages",
-  "summary": "The brainstorm workflow now runs in three stages instead of four. Stage 1 agrees on the idea, the problem statement and whether the session is for a product solution, a technical solution or both. Stage 2 shows short options with pros, cons and a weighted comparison. Stage 3 works out the approved option in full, checks it against stage 1 and ends with the final approval. Every stage is a back-and-forth discussion until the requester writes approved.",
+  "summary": "The brainstorm workflow now runs in three stages instead of four. Stage 1 opens with a short summary: the idea, the problem statement, the final outcome (a product solution, a technical solution or both) and the documents to expect. Stage 2 shows short options with pros, cons and a weighted comparison. Stage 3 works out the approved option in full, checks it against stage 1 and ends with the final approval. Every stage is a back-and-forth discussion until the requester writes approved.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -58,7 +58,7 @@
       "critical": true,
       "review": "Check the Gates table: every stage waits for approved, and at stage 3 it counts only after the complete document and designs were shown.",
       "concerns": [
-        "The new three-stage flow has not been used on a real brainstorm yet; only the worked example was rendered."
+        "Only stage 1 has been used on a real brainstorm so far; stages 2 and 3 are proven by the worked example alone."
       ]
     },
     ".agents/skills/brainstorm/examples/BRN-LOG-1/README.md": {},

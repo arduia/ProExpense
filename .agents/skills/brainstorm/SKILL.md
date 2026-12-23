@@ -29,24 +29,24 @@ Use when the requester has an idea that is not yet a decided requirement — "sh
 the app…", "how should we build…". Do not use for a change whose requirement is already clear (use
 `/pipeline` stage 1 or the default workflow), for bug fixes or for tiny edits.
 
-## Session goal
+## Final outcome and documents
 
-Stage 1 settles what the brainstorm must produce. The requester names it, or the agent proposes it
+Stage 1 settles what the brainstorm must produce and lists the documents to expect; stage 3 delivers that list. The requester names it, or the agent proposes it
 and the requester confirms it with the stage 1 approval.
 
-| Goal | The brainstorm produces | Final document |
+| Outcome | The brainstorm produces | Documents to expect |
 |------|-------------------------|----------------|
-| **a. 💡 Product solution** | what the user gets: a capability, a flow, a screen | business requirement `REQ-<SERVICE>-<n>` (pipeline requirement template) |
-| **b. ⚙️ Technical solution** | how the system does it: architecture, data, sync, performance, a library | technical design `TD-<SERVICE>-<n>` (pipeline technical-design template) |
-| **c. 🔗 Both** | both, decided together | a requirement **and** a technical design that reference each other |
+| **a. 💡 Product solution** | what the user gets: a capability, a flow, a screen | business requirement `REQ-<SERVICE>-<n>` (pipeline requirement template) + screen designs |
+| **b. ⚙️ Technical solution** | how the system does it: architecture, data, sync, performance, a library | technical design `TD-<SERVICE>-<n>` (pipeline technical-design template) with its diagrams |
+| **c. 🔗 Both** | both, decided together | a requirement **and** a technical design that reference each other + screen designs |
 
-All goals run the same three stages; what each stage holds per goal is in its reference file.
+All outcomes run the same three stages; what each stage holds per outcome is in its reference file.
 
 ## Stages
 
 | # | Stage | Outcome | Depth | Reference |
 |---|-------|---------|-------|-----------|
-| 1 | Problem & goal | the **idea**, the **problem statement** and the **session goal** (a, b or c) with numbered outcomes | short | [stage-1-problem-and-goal.md](references/stage-1-problem-and-goal.md) |
+| 1 | Problem & goal | a **short summary** — the **idea**, the **problem statement**, the **final outcome** (a, b or c) and the **documents to expect** — with the numbered goals under it | short | [stage-1-problem-and-goal.md](references/stage-1-problem-and-goal.md) |
 | 2 | Available options | 2–4 options, each with how it works, pros and cons; one **weighted comparison**; a recommendation | **brief** — no detail | [stage-2-available-options.md](references/stage-2-available-options.md) |
 | 3 | Option details & final approval | the approved option(s) in full, aligned with stage 1; then the **complete document + complete designs** for the final approval | full | [stage-3-details-and-approval.md](references/stage-3-details-and-approval.md) |
 
@@ -152,7 +152,7 @@ names the pipeline** ("approved — /pipeline", "approve and run the pipeline"),
 2. Commit the final document into the project: the requirement to
    `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` (+ the service's `index.md`), status
    `✅ Approved`, its approval reference = the brainstorm's final approval, with every section written
-   out in full (text the package only points to in Part 1 is copied in); for goal b or
+   out in full (text the package only points to in Part 1 is copied in); for outcome b or
    c also the technical design to
    `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (+ `index.md`), status `📝 Proposed`.
    No claude.ai link in either; name the brainstorm by its ID.
