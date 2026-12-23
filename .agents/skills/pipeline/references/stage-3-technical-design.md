@@ -37,6 +37,17 @@ cases, annotations) before implementation.
    design-system component that will change, search all callers and consumers. List everything
    affected outside the touched module and the behaviour that must not regress. This is the core
    output of the stage.
+4a. **External interactions.** Check every surface outside the app binary and record what the change
+   adds, changes or removes there: database schema, shared preferences and keys, files on the device,
+   export/import format, network API (endpoint, request, response), push messages, Android system and
+   other apps (permissions, intents, links, widget, notifications). For each touched one state the
+   direction (app writes/sends, reads/receives) and what happens to existing installs and data:
+   **safe** (existing data keeps working as it is), **migration** (it works after a tested conversion;
+   that an older app cannot open the newer database is normal, said in the note) or **breaking**
+   (existing data or backups are lost or unreadable, another phone still on the older version fails, or
+   the server or other app stops understanding us). Read the code for
+   each surface; "not touched" is a checked answer, not a default. Update it when the chosen solution
+   (step 6) changes the answer.
 5. **Name the challenges, then generate solutions.** First list the technical challenges the approved
    requirements create (a data rule, storage, motion, algorithm, entity or state problem) and why each is
    hard in this project. Then, for each challenge, **two or three realistic solutions at most** (module placement, contract shape, data model, state management, offline handling, reuse vs new
@@ -105,7 +116,7 @@ cases, annotations) before implementation.
 
 The technical design document (from [`../templates/technical-design.md`](../templates/technical-design.md))
 has a header (ID, service, requirement IDs and screens covered, status `📝 Proposed → ✅ Approved →
-✅ Implemented`) and: Scope; Current state (file paths); Options (each with pros/cons and the
+✅ Implemented`) and: Scope; **External interactions** (every surface, untouched ones included); Current state (file paths); Options (each with pros/cons and the
 criteria comparison, the recommended one and why, one-line reasons for rejected ones); Chosen design
 (module impact, contracts, **UX description**, **class relationships**, **database schema** and migration, where each
 business rule lives, UI architecture, platform seams and iOS, errors and edge handling, security and
@@ -121,6 +132,9 @@ agent applies them without asking (`SKILL.md`, "No interruptions after stage 3")
 
 - [ ] Every requirement, case and designed state is covered by the design and the test plan.
 - [ ] The research (sources opened, what each changed, what could not be confirmed) and the cover-check (every need mapped, gaps stated) are recorded in the technical design, and their outcome shows in the audit's description, key points and options — without a section describing the process.
+- [ ] The external interaction diagram opens the audit; every surface was checked in the code and is
+      shown as changed (with before → after and its effect on existing installs) or not touched, and
+      it agrees with the database schema, contracts and privacy sections.
 - [ ] Every technical challenge has two or three solutions (no more), or the reason there is only one is stated.
 - [ ] The engineering report covers schema, code relationships, data storage, APIs and integration, each with how a future change is absorbed.
 - [ ] The recommendation is justified against the criteria.
@@ -151,7 +165,7 @@ a single `approved`.
 - **Technical Solution Audit** — [`../templates/audit-stage-3.md`](../templates/audit-stage-3.md): a
   concise page for the approach, the options and the trade-offs. **No document codes in the body**
   (no `REQ`/`R`/`C`/`US`/`TD` IDs); the technical design document is linked once and carries the detail
-  (class relationships, schema tables, trade-off rows, test plan). Order: description; **technical challenges** (what makes the approved requirements hard to build here); **available solutions and recommendation** per challenge (two or three at most — data saving, animation, algorithm, entity, state — each with the idea, good, watch out, fit with the project, size, the recommended one and why it suits the project and its goal); **engineering report** (database schema, code relationships, data storage, APIs and contracts, integration — each with the design and how a future update or change is absorbed); what it touches; other things to know (privacy and security, risks, how we will check it, what cannot be checked in-session, assumptions); open questions with proposed answers. A section with nothing to say is dropped.
+  (class relationships, schema tables, trade-off rows, test plan). Order: **external interactions** (an SVG drawn **inside the audit document** by `python3 scripts/interaction-graph.py --embed audit-stage-3.md` from a spec comment — the app on the left, a card for each outside surface the change touches with what is added, changed or removed, the direction, and safe / needs migration / breaking for existing users, then the surfaces not touched; always first, also in a light review and when nothing outside changes; a filled-in example is [`../examples/audit-stage-3.sample.md`](../examples/audit-stage-3.sample.md)); description; **technical challenges** (what makes the approved requirements hard to build here); **available solutions and recommendation** per challenge (two or three at most — data saving, animation, algorithm, entity, state — each with the idea, good, watch out, fit with the project, size, the recommended one and why it suits the project and its goal); **engineering report** (database schema, code relationships, data storage, APIs and contracts, integration — each with the design and how a future update or change is absorbed); what it touches; other things to know (privacy and security, risks, how we will check it, what cannot be checked in-session, assumptions); open questions with proposed answers. A section with nothing to say is dropped.
 - **UI/UX Design Audit** — [`../templates/audit-stage-3-design.md`](../templates/audit-stage-3-design.md):
   the product design for a non-technical reader. It opens with the **screen navigation graph** (an SVG drawn **inside the audit document** by `python3 scripts/nav-graph.py --embed audit-stage-3-design.md` from a spec comment — tall rectangles for screens, short ones stacked below the screen that opens them for sheets and dialogs, aligned on a grid — plus an edge table: the new or updated screens, dialogs and sheets, and the screens one step away that open them or that they open — drawn from the real navigation code, with root rule, PIN lock and deep links; a filled-in example is [`../examples/audit-stage-3-design.sample.md`](../examples/audit-stage-3-design.sample.md)); then what changed from the approved sample (a line each); then **one block
   per new or updated screen**: its mockups in every state, both themes, with right beside them when each

@@ -14,7 +14,8 @@ gate. The markdown is rendered in the page (marked + DOMPurify, pinned from cdnj
 blocks — the class diagram and database schema of the technical solution — are drawn with Mermaid,
 loaded only when a diagram is present.
 
-The build fails when the folder has no audit document, an embedded image is missing, an image points
+The build fails when the folder has no audit document, the Technical Solution Audit has no current
+external interaction diagram (scripts/interaction-graph.py), an embedded image is missing, an image points
 outside the session folder, or a document carries a claude.ai link (the repository is public; links
 are given in the Claude session only).
 
@@ -32,6 +33,7 @@ Usage:
 """
 
 import argparse
+import importlib.util
 import json
 import re
 import shutil
@@ -103,6 +105,17 @@ def images_of(text):
     return [a or b for a, b in IMAGE_RE.findall(text)]
 
 
+def interaction_diagram_problem(text):
+    """Why the audit's external interaction diagram is missing, invalid or older than its spec; None when current."""
+    spec = importlib.util.spec_from_file_location("interaction_graph", ROOT / "scripts" / "interaction-graph.py")
+    graph = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(graph)
+    try:
+        return None if graph.embed(text) == text else "the external interaction diagram is not drawn from its current spec"
+    except SystemExit as error:
+        return str(error)
+
+
 def collect(session, documents=None):
     """Return (docs, problems): docs is [{file, label, text, images}] in gate order."""
     documents = documents or AUDITS
@@ -114,6 +127,8 @@ def collect(session, documents=None):
         text = path.read_text(encoding="utf-8")
         for link in CLAUDE_LINK_RE.findall(text):
             problems.append(f"{name}: claude.ai link in a committed document: {link} — give it in the session instead")
+        if name == "audit-stage-3.md" and (problem := interaction_diagram_problem(text)):
+            problems.append(f"{name}: {problem} — fix it and run python3 scripts/interaction-graph.py --embed {path}")
         images = []
         for src in images_of(text):
             if re.match(r"^[a-z]+:", src, re.I):
