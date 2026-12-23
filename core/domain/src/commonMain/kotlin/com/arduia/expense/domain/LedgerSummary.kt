@@ -1,0 +1,66 @@
+package com.arduia.expense.domain
+
+data class LedgerPersonLine(
+    val personKey: String,
+    val personName: String,
+    val direction: DebtDirection,
+    val currency: CurrencyCode,
+    val openCents: Long,
+    val oldestAtEpochMillis: Long,
+)
+
+/** A sum may be larger than one entry can hold, so it is plain cents. */
+data class LedgerTotal(
+    val currency: CurrencyCode,
+    val cents: Long,
+)
+
+/**
+ * The Debt or Split sheet over Home (REQ-HOME-4 R25): totals per currency, never added together, and
+ * one line per person and direction with the oldest open item first.
+ */
+data class LedgerSummary(
+    val owedToYou: List<LedgerTotal>,
+    val youOwe: List<LedgerTotal>,
+    val lines: List<LedgerPersonLine>,
+) {
+    val isEmpty: Boolean get() = lines.isEmpty()
+
+    companion object {
+        fun of(
+            ledger: PersonLedger,
+            source: LedgerSource,
+            homeCurrency: CurrencyCode,
+        ): LedgerSummary {
+            val lines =
+                ledger
+                    .people()
+                    .flatMap { person ->
+                        person.openItems.filter { it.source == source }.groupBy { it.direction }.map { (way, items) ->
+                            LedgerPersonLine(
+                                personKey = person.personKey,
+                                personName = person.displayName,
+                                direction = way,
+                                currency = person.currency,
+                                openCents = items.sumOf { it.openAmount.amount.valueInCents },
+                                oldestAtEpochMillis = items.minOf { it.atEpochMillis },
+                            )
+                        }
+                    }.sortedBy { it.oldestAtEpochMillis }
+            return LedgerSummary(
+                owedToYou = lines.totals(DebtDirection.OWED_TO_ME, homeCurrency),
+                youOwe = lines.totals(DebtDirection.I_OWE, homeCurrency),
+                lines = lines,
+            )
+        }
+
+        private fun List<LedgerPersonLine>.totals(
+            way: DebtDirection,
+            homeCurrency: CurrencyCode,
+        ): List<LedgerTotal> =
+            filter { it.direction == way }
+                .groupBy { it.currency }
+                .map { (currency, rows) -> LedgerTotal(currency, rows.sumOf { it.openCents }) }
+                .sortedWith(compareBy<LedgerTotal> { it.currency != homeCurrency }.thenBy { it.currency.code })
+    }
+}
