@@ -336,7 +336,8 @@
     <string name="shortcut_reports_line">Wofür der Monat draufging</string>
     <string name="shortcut_debt_line">Offene Leihgaben oder eine neue eintragen</string>
     <string name="shortcut_split_line">Offene Anteile oder neu teilen</string>
-    <string name="shortcut_plans_line">Events, Reisen, Gruppenkosten</string>
+    <string name="shortcut_friends">Freunde</string>
+    <string name="shortcut_friends_line">Ein Saldo je Person</string>
     <string name="shortcut_record_loan_line">Verliehenes oder geliehenes Geld eintragen</string>
     <string name="shortcut_categories_line">Kategorien hinzufügen oder ändern</string>
     <string name="shortcut_search_line">Einen Eintrag finden</string>
@@ -379,7 +380,6 @@
     <string name="quick_access_reports">Berichte</string>
     <string name="quick_access_debt">Schulden</string>
     <string name="quick_access_split">Teilen</string>
-    <string name="quick_access_events">Pläne</string>
     <string name="quick_access_move_up">Nach oben</string>
     <string name="quick_access_move_down">Nach unten</string>
     <string name="home_empty_title">Noch keine Ausgaben</string>

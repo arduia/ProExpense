@@ -78,7 +78,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | R20 | Customize Home shall offer "Main card opens on": **Automatic** (the first running plan, else My month; the default), **My month**, or **Current plan** (My month when none is running). |
 | R21 | It shall list the five sections under On Home (with "N of 5") and Hidden. Each row has the check or plus at the start; rows on Home have a drag handle at the end. Changes apply at once and are kept after a restart. All other behaviour follows REQ-HOME-3 R1 to R9. |
 | R22 | It opens from the link of R16 or by holding a shortcut on Home. Back returns to Home at the same scroll position. |
-| R23 | **Edit** on Quick access shall open the Quick access screen: 1 to 4 shortcuts on Home out of 7 (Reports, Debt, Split, Plans, Record a loan, Categories, Search Journal). With 4 on Home, adding another says "Up to 4 shortcuts fit on Home". The last one cannot be hidden. The user's saved order from today is kept. |
+| R23 | **Edit** on Quick access shall open the Quick access screen: 1 to 4 shortcuts on Home out of 7 (Reports, Debt, Split, Friends, Record a loan, Categories, Search Journal). Plans is not offered: it is in the bottom bar. With 4 on Home, adding another says "Up to 4 shortcuts fit on Home". The last one cannot be hidden. The user's saved order from today is kept; where it held Plans, Friends takes that place. |
 | R24 | **Reset to the standard Home** shall ask first, then restore the order, all sections, the shortcuts and Automatic. Hiding Bills never changes safe to spend. |
 
 **Debt and Split**

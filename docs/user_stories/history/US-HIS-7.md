@@ -52,7 +52,7 @@ recalculate immediately so nothing is left stale.
 
 **Then**
 
-* The entry is removed and I return to Journal.
+* The entry is removed and I return to where I opened it from.
 
 ### Scenario 2 — Linked balance recalculates
 
@@ -96,13 +96,56 @@ recalculate immediately so nothing is left stale.
 
 * It asks before deleting.
 
+### Scenario 5 — The question says what else changes (REQ-HIS-3 R11)
+
+**Given**
+
+* I choose Delete on an entry's page.
+
+**When**
+
+* The question opens.
+
+**Then**
+
+* It names the entry and its amount, and says when a repeat stops too or that the plan stays. **Cancel** changes nothing.
+
+### Scenario 6 — Back to where I was (REQ-HIS-3 R14)
+
+**Given**
+
+* I opened the entry from Journal, Home or a plan.
+
+**When**
+
+* I confirm the delete.
+
+**Then**
+
+* I return there, without a blank page in between.
+
+### Scenario 7 — A delete that does not work (REQ-HIS-3 R12)
+
+**Given**
+
+* Storage refuses the delete.
+
+**When**
+
+* I confirm it.
+
+**Then**
+
+* The page stays and says the entry could not be deleted.
+
 ---
 
 ## Functional Requirements
 
 * [ ] Delete from the entry's detail asks first. Delete by swipe removes at once and offers Undo, except for repeating and plan entries, which ask.
-* [ ] Confirmed delete removes the record and returns to Journal.
+* [ ] Confirmed delete removes the record and returns to where it was opened from.
 * [ ] Deleting (or editing) a linked record triggers immediate recalculation of the linked Event's/Debt's balance.
+* [ ] The page closes only after the delete worked.
 
 ---
 

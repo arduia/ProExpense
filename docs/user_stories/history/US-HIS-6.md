@@ -29,7 +29,7 @@ rather than creating a duplicate.
 
 **In Scope**
 
-* Action sheet (Edit · Delete · Cancel) from Journal Detail.
+* **Edit** and **Close** on Journal Detail; action sheet (Log again · Repeats · Delete · Cancel) from its **⋯**.
 * Edit opens Details pre-filled with the record's values.
 * Save updates the same record (no duplicate) and regroups it if the date changed.
 
@@ -53,7 +53,7 @@ rather than creating a duplicate.
 
 **Then**
 
-* It offers Edit · Delete · Cancel.
+* It offers Log again · Repeats (expenses only) · Delete · Cancel. Edit is on the page itself.
 
 ### Scenario 2 — Edit pre-fills existing values
 
@@ -83,6 +83,76 @@ rather than creating a duplicate.
 
 * The same record is updated (no duplicate created), I return to Journal, and a changed date regroups it under the new day.
 
+### Scenario 4 — Edit, Log again and Close (REQ-HIS-3 R5)
+
+**Given**
+
+* I am on an entry, opened from Journal, Home or a plan.
+
+**When**
+
+* I tap **Edit**, or **Log again** in the menu, or **Close**.
+
+**Then**
+
+* The form opens with this entry, or as a new entry dated now without its plan, loan or split. Closing the form without saving returns to the entry and records nothing. **Close** returns to where I opened the entry from.
+
+### Scenario 5 — Change only the note (REQ-HIS-3 R6, R7)
+
+**Given**
+
+* I am on an entry.
+
+**When**
+
+* I tap its note, or **Add a note**, change it and save.
+
+**Then**
+
+* The page shows the new note and nothing else changes. A note over 200 characters can be shortened but cannot grow.
+
+### Scenario 6 — A note that cannot be saved (REQ-HIS-3 R12)
+
+**Given**
+
+* Storage refuses the save.
+
+**When**
+
+* I tap **Save note**.
+
+**Then**
+
+* The sheet stays with my text and says so; trying again works.
+
+### Scenario 7 — A note that belongs to a plan item (REQ-HIS-3 R8)
+
+**Given**
+
+* An expense that pays for a plan item.
+
+**When**
+
+* I open it.
+
+**Then**
+
+* Its note cannot be changed there, and the page says why.
+
+### Scenario 8 — The recorded rate survives (REQ-HIS-3 R17)
+
+**Given**
+
+* A foreign entry, also one with a very small rate.
+
+**When**
+
+* I edit it or log it again.
+
+**Then**
+
+* The form holds the recorded rate, so saving without changes keeps its home value.
+
 ---
 
 ## Functional Requirements
@@ -91,6 +161,8 @@ rather than creating a duplicate.
 * [ ] Edit pre-fills amount, category, date/time, note, and any `@` tag from the existing record.
 * [ ] Save calls `FinanceRecordRepository.upsert(...)` on the existing record's id — never inserts a new record.
 * [ ] A changed date moves the record to the correct day group in Journal/Home on next render.
+* [ ] The note can be changed from the entry's page without opening the form.
+* [ ] A failed save never closes the sheet or loses the typed text.
 
 ---
 

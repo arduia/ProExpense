@@ -84,7 +84,7 @@ class QuickAccessScreenTest {
     @Test
     fun swappingOneShortcut_addsTheNewOneLast() {
         render()
-        toggle(HomeShortcut.Events)
+        toggle(HomeShortcut.Friends)
         toggle(HomeShortcut.Categories)
         assertEquals(
             listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Categories),
@@ -95,7 +95,7 @@ class QuickAccessScreenTest {
     @Test
     fun draggingTheHandle_savesTheNewOrder() {
         render()
-        val node = rule.onNodeWithTag(selectRowHandleTag("Events"), useUnmergedTree = true)
+        val node = rule.onNodeWithTag(selectRowHandleTag("Friends"), useUnmergedTree = true)
         val step = -1.2f * node.fetchSemanticsNode().size.height / DRAG_STEPS
         node.performTouchInput {
             down(center)
@@ -104,7 +104,7 @@ class QuickAccessScreenTest {
         }
         rule.waitForIdle()
         assertEquals(1, saved.size)
-        assertEquals(listOf(HomeShortcut.Events, HomeShortcut.Split), layout.shortcuts.takeLast(2))
+        assertEquals(listOf(HomeShortcut.Friends, HomeShortcut.Split), layout.shortcuts.takeLast(2))
     }
 
     private companion object {

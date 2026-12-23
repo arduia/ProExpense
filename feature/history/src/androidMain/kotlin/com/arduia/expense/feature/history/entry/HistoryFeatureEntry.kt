@@ -32,6 +32,7 @@ import com.arduia.expense.feature.history.ui.JournalFlow
 import com.arduia.expense.feature.history.ui.JournalFlowActions
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.JournalSearchActions
+import com.arduia.expense.feature.history.ui.RecordDetailActions
 import com.arduia.expense.feature.history.ui.RecordDetailFlow
 import com.arduia.expense.feature.history.ui.RecordDetailLoading
 import com.arduia.expense.feature.history.ui.detailStateFor
@@ -39,8 +40,10 @@ import com.arduia.expense.feature.history.ui.preview.JournalFilterUi
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.koin.compose.koinInject
 
@@ -113,6 +116,8 @@ interface HistoryFeatureEntry {
         /** REQ-PRD-1 R4: Repeats on an expense's detail; null hides the row. */
         repeatControl: JournalRepeatControl? = null,
         partOfSlot: (@Composable (recordId: String) -> Unit)? = null,
+        /** True for an expense that pays for a plan item: its note belongs to the item (REQ-HIS-3 R8). */
+        isNoteLocked: (recordId: String) -> Boolean = { false },
     )
 
     /** One expense as its own screen, for any record Journal may or may not list (REQ-PLN-5 R13). */
@@ -127,6 +132,8 @@ interface HistoryFeatureEntry {
         homeCurrencySymbol: String = "$",
         repeatControl: JournalRepeatControl? = null,
         partOfSlot: (@Composable () -> Unit)? = null,
+        onLogAgain: () -> Unit = {},
+        isNoteLocked: Boolean = false,
     )
 }
 
@@ -148,20 +155,26 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         homeCurrencySymbol: String,
         repeatControl: JournalRepeatControl?,
         partOfSlot: (@Composable () -> Unit)?,
+        onLogAgain: () -> Unit,
+        isNoteLocked: Boolean,
     ) {
         val deleteRecord: DeleteRecordUseCase = koinInject()
+        val updateNote: UpdateRecordNoteUseCase = koinInject()
         val scope = rememberCoroutineScope()
         val labels = remember(categories, events) { journalLinkLabels(categories, events) }
         RecordDetailFlow(
             state = detailStateFor(record.toRowModel(labels), labels.categoryNames),
-            onBack = onBack,
-            onEdit = onEdit,
-            onDelete = {
-                scope.launch {
-                    deleteRecord(record.id.value)
-                    onBack()
-                }
-            },
+            actions =
+                RecordDetailActions(
+                    onBack = onBack,
+                    onEdit = onEdit,
+                    onLogAgain = onLogAgain,
+                    onSaveNote = { note, onResult ->
+                        scope.launchToTheEnd(onResult) { updateNote(record.id.value, note) }
+                    },
+                    onDelete = { onResult -> scope.launchToTheEnd(onResult) { deleteRecord(record.id.value) } },
+                ),
+            noteEditable = !isNoteLocked,
             modifier = modifier,
             repeatControl = repeatControl,
             partOfSlot = partOfSlot,
@@ -204,6 +217,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
         repeatControl: JournalRepeatControl?,
         partOfSlot: (@Composable (recordId: String) -> Unit)?,
+        isNoteLocked: (recordId: String) -> Boolean,
     ) {
         state as JournalTabStateImpl
         val holder = state.holder
@@ -265,7 +279,10 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                     onLogAgain = entryActions.onLogAgain,
                     onSwipeDelete = { row -> entryActions.onDelete(row.id, row.note) },
                     // The tab may be on its way out when an entry opened from Home is deleted.
-                    onDelete = { id -> state.scope.launch { deleteRecord(id) } },
+                    onDelete = { id, onResult -> state.scope.launchToTheEnd(onResult) { deleteRecord(id) } },
+                    onSaveNote = { id, note, onResult ->
+                        state.scope.launchToTheEnd(onResult) { updateNote(id, note) }
+                    },
                     onOpenLinkedEvent = onOpenLinkedEvent,
                     onOpenSplit = onOpenSplit,
                     onOpenDebt = onOpenDebt,
@@ -280,8 +297,17 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             revision = revision,
             repeatControl = repeatControl,
             partOfSlot = partOfSlot,
+            isNoteLocked = isNoteLocked,
         )
     }
+}
+
+/** A save or delete that has begun is finished even when its page goes away, by back or by rotation. */
+private fun CoroutineScope.launchToTheEnd(
+    onResult: (Boolean) -> Unit,
+    write: suspend () -> Result<Unit>,
+) {
+    launch { onResult(withContext(NonCancellable) { write() } is Result.Success) }
 }
 
 private fun searchActions(holder: JournalStateHolder) =

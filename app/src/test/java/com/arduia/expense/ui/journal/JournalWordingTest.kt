@@ -55,4 +55,16 @@ class JournalWordingTest {
         val offenders = journal("").filterValues { alarming.containsMatchIn(it) }
         assertTrue("$offenders", offenders.isEmpty())
     }
+
+    // REQ-HIS-3 R11: the delete question says what goes and what stays, and names an income as one.
+    @Test
+    fun deletingSaysWhatStays_inEveryLanguage() {
+        listOf("", "-th", "-my").forEach { locale ->
+            val strings = journal(locale)
+            listOf("journal_delete_body", "journal_delete_plan_stays", "journal_delete_repeat_stops").forEach { key ->
+                assertTrue("values$locale is missing $key", strings[key].orEmpty().isNotBlank())
+            }
+            assertTrue(strings["journal_delete_title"] != strings["journal_delete_income_title"])
+        }
+    }
 }

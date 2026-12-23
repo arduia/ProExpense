@@ -3,6 +3,7 @@ package com.arduia.expense.feature.history.entry
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.DebtDirection
+import com.arduia.expense.domain.ExchangeRate
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordKind
@@ -16,6 +17,7 @@ import com.arduia.expense.domain.kind
 import com.arduia.expense.domain.linkedRowId
 import com.arduia.expense.domain.splitRowTitle
 import com.arduia.expense.domain.tagLabel
+import com.arduia.expense.shared.currentEpochMillis
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.design.ProRowKind
@@ -47,9 +49,7 @@ internal fun journalLinkLabels(
     sharedCostNames = sharedCosts.associate { it.id.value to it.title },
     eventSubtitles = events.associate { it.id.value to it.datesLabel() },
     debtSubtitles =
-        debts.associate {
-            it.id.value to AmountInput.formatMoney(it.money.amount.valueInCents, currencySymbol(it.money.currency.code))
-        },
+        debts.associate { it.id.value to PlatformDateFormatter.shortDateLabel(it.recordedAtEpochMillis) },
     categoryNames = categories.associate { it.id.value to it.name },
 )
 
@@ -105,6 +105,7 @@ internal fun FinanceRecord.toRowModel(linkLabels: JournalLinkLabels): ProTransac
                 note?.trim().orEmpty().ifEmpty { categoryLabel } to "$categoryLabel · $timeLabel"
             }
         }
+    val rate = ExchangeRate.between(money, homeCurrencyMoney)
     return ProTransactionRowModel(
         id = id.value,
         categoryId = categoryId.value,
@@ -115,12 +116,31 @@ internal fun FinanceRecord.toRowModel(linkLabels: JournalLinkLabels): ProTransac
         tag = tagLabel,
         tagSubtitle = tagSubtitleLabel,
         rawNote = note?.trim(),
-        detailDateTimeLabel =
-            "${PlatformDateFormatter.dayLabel(recordedAtEpochMillis)} · " +
-                PlatformDateFormatter.timeLabel(recordedAtEpochMillis),
+        detailDateTimeLabel = "${detailDayLabel(recordedAtEpochMillis)} · $timeLabel",
         linkedEventId = (link as? RecordLink.ToPlan)?.planId?.value,
+        linkedDebtId = (link as? RecordLink.ToDebt)?.debtId?.value,
+        homeAmountLabel =
+            rate?.let {
+                AmountInput.formatMoney(
+                    homeCurrencyMoney.amount.valueInCents,
+                    currencySymbol(homeCurrencyMoney.currency.code),
+                )
+            },
+        rateLabel =
+            rate?.let { "1 ${money.currency.code} = ${it.toDisplayString()} ${homeCurrencyMoney.currency.code}" },
         rowKind = rowKind,
         linkedId = linkedId,
+    )
+}
+
+/** The list's day, with its year when that is not the current one (REQ-HIS-3 R15). */
+private fun detailDayLabel(epochMillis: Long): String {
+    val day = PlatformDateFormatter.dayLabel(epochMillis)
+    val thisYear = PlatformDateFormatter.yearOf(currentEpochMillis())
+    if (PlatformDateFormatter.yearOf(epochMillis) == thisYear) return day
+    return day.replace(
+        PlatformDateFormatter.shortDateLabel(epochMillis),
+        PlatformDateFormatter.shortDateLabel(epochMillis, withYear = true),
     )
 }
 

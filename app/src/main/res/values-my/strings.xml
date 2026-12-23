@@ -13,7 +13,6 @@
     <string name="quick_access_reports">အစီရင်ခံစာများ</string>
     <string name="quick_access_debt">အကြွေး</string>
     <string name="quick_access_split">ခွဲဝေရန်</string>
-    <string name="quick_access_events">အစီအစဉ်</string>
     <string name="quick_access_move_up">အပေါ်သို့ရွှေ့ရန်</string>
     <string name="quick_access_move_down">အောက်သို့ရွှေ့ရန်</string>
     <string name="home_empty_title">အသုံးစရိတ်များ မရှိသေးပါ</string>
@@ -227,7 +226,8 @@
     <string name="shortcut_reports_line">ဤလ ဘယ်မှာသုံးခဲ့သလဲ</string>
     <string name="shortcut_debt_line">ကျန်ရှိသောချေးငွေများ၊ သို့မဟုတ် အသစ်မှတ်ရန်</string>
     <string name="shortcut_split_line">ကျန်ရှိသောဝေစုများ၊ သို့မဟုတ် အသစ်စရန်</string>
-    <string name="shortcut_plans_line">ပွဲများ၊ ခရီးများ၊ အဖွဲ့ကုန်ကျစရိတ်</string>
+    <string name="shortcut_friends">သူငယ်ချင်းများ</string>
+    <string name="shortcut_friends_line">သူငယ်ချင်းတစ်ဦးလျှင် လက်ကျန်တစ်ခု</string>
     <string name="shortcut_record_loan_line">ချေးပေး သို့မဟုတ် ချေးယူငွေ ထည့်ရန်</string>
     <string name="shortcut_categories_line">အမျိုးအစား ထည့် သို့မဟုတ် ပြင်ရန်</string>
     <string name="shortcut_search_line">စာရင်းတစ်ခု ရှာရန်</string>

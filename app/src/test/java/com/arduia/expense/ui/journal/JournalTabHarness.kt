@@ -1,9 +1,12 @@
 package com.arduia.expense.ui.journal
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,8 +20,10 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.Category
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordType
@@ -33,7 +38,9 @@ import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
 import com.arduia.expense.feature.history.entry.HistoryFeatureUi
 import com.arduia.expense.feature.history.entry.JournalEntryActions
 import com.arduia.expense.feature.history.entry.JournalTabState
+import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.coEvery
 import io.mockk.every
@@ -88,6 +95,12 @@ internal class FakeJournalRecords(
         private set
     var gate: CompletableDeferred<Unit>? = null
     var fails = false
+
+    /** Saves and deletes answer an error, or wait for [writeGate]. */
+    var writesFail = false
+    var writeGate: CompletableDeferred<Unit>? = null
+    var writes = 0
+        private set
     var reads = 0
         private set
     private val signal = MutableStateFlow(RecordChangeSignal(stored.size.toLong(), 1L))
@@ -95,6 +108,15 @@ internal class FakeJournalRecords(
     fun replaceWith(vararg records: FinanceRecord) {
         stored = records.toList()
         signal.update { RecordChangeSignal(stored.size.toLong(), it.lastUpdatedAtEpochMillis + 1) }
+    }
+
+    /** One save or delete: counted, held by [writeGate], then done unless [writesFail]. */
+    suspend fun write(change: (List<FinanceRecord>) -> List<FinanceRecord>): Result<Unit> {
+        writes++
+        writeGate?.await()
+        if (writesFail) return Result.Error("locked")
+        replaceWith(*change(stored).toTypedArray())
+        return Result.Success(Unit)
     }
 
     override suspend fun getRecordsPage(
@@ -159,17 +181,48 @@ internal class JournalTabHarness(
     val loggedAgain = mutableListOf<String>()
     val deleted = mutableListOf<Pair<String, String>>()
     val addedFor = mutableListOf<LocalDate>()
+    val openedDebts = mutableListOf<String>()
+    val openedPlans = mutableListOf<String>()
+    var lockedNotes = emptySet<String>()
+    var debtList = emptyList<Debt>()
+    var planList = emptyList<Plan>()
+    var repeat: JournalRepeatControl? = null
 
-    fun open(initialSelectedRowId: String? = null) {
+    fun open(initialSelectedRowId: String? = null) = host { if (visible) JournalTab(initialSelectedRowId) }
+
+    /** An entry opened from a plan, hosted the way the app shell does; [left] counts the ways out taken. */
+    fun openFromPlan(id: String) =
+        host {
+            val signal by records.observeChangeSignal().collectAsState(null)
+            val found = remember(signal) { records.stored.firstOrNull { it.id.value == id } }
+            val shown = rememberLast(found)
+            if (shown != null && visible) {
+                HistoryFeatureUi.RecordDetail(
+                    record = shown,
+                    categories = categories,
+                    events = planList,
+                    onBack = { left++ },
+                    onEdit = { edited += id },
+                    onLogAgain = { loggedAgain += id },
+                    isNoteLocked = id in lockedNotes,
+                    partOfSlot = { Text("Part of slot") },
+                )
+            }
+        }
+
+    var left = 0
+        private set
+
+    private fun host(content: @Composable () -> Unit) {
         val repository =
             object : FinanceRecordRepository by mockk() {
                 override suspend fun getById(id: RecordId): Result<FinanceRecord?> =
                     Result.Success(records.stored.firstOrNull { it.id == id })
 
-                override suspend fun delete(id: RecordId): Result<Unit> {
-                    records.replaceWith(*records.stored.filter { it.id != id }.toTypedArray())
-                    return Result.Success(Unit)
-                }
+                override suspend fun delete(id: RecordId) = records.write { all -> all.filter { it.id != id } }
+
+                override suspend fun upsert(record: FinanceRecord): Result<Unit> =
+                    records.write { all -> all.map { if (it.id == record.id) record else it } }
             }
         val debts = mockk<DebtRepository>()
         coEvery { debts.getAll() } returns Result.Success(emptyList())
@@ -188,7 +241,7 @@ internal class JournalTabHarness(
             KoinApplication(application = { modules(testModule) }) {
                 ProExpenseTheme {
                     state = HistoryFeatureUi.rememberJournalTabState()
-                    if (visible) JournalTab(initialSelectedRowId)
+                    content()
                 }
             }
         }
@@ -208,13 +261,15 @@ internal class JournalTabHarness(
                     onLogAgain = { loggedAgain += it },
                     onDelete = { id, title -> deleted += id to title },
                 ),
-            categories =
-                listOf("food" to "Food", "transport" to "Transport").mapIndexed { index, (id, name) ->
-                    Category(CategoryId(id), name, sortOrder = index)
-                },
-            events = emptyList(),
-            debts = emptyList(),
+            categories = categories,
+            events = planList,
+            debts = debtList,
             sharedCosts = emptyList(),
+            onOpenLinkedEvent = { openedPlans += it },
+            onOpenDebt = { openedDebts += it },
+            repeatControl = repeat,
+            partOfSlot = { Text("Part of slot") },
+            isNoteLocked = { it in lockedNotes },
             onAddForDay = { year, month, day -> addedFor += LocalDate(year, month, day) },
         )
 
@@ -250,6 +305,11 @@ internal class JournalTabHarness(
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
     }
+
+    private val categories =
+        listOf("food" to "Food", "transport" to "Transport").mapIndexed { index, (id, name) ->
+            Category(CategoryId(id), name, sortOrder = index)
+        }
 
     private companion object {
         /** Past the search delay and every page and sheet animation. */

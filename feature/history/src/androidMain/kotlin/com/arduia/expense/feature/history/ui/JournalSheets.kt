@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,17 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.preview.JournalQuickNoteUiState
 import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
-import com.arduia.expense.ui.design.NOTE_INPUT_MAX_LENGTH
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
@@ -40,7 +35,6 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.TransactionRow
 import com.arduia.expense.ui.design.proClickable
-import com.arduia.expense.ui.design.proOptionRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -51,15 +45,9 @@ fun JournalQuickNoteSheetContent(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val atLimit = state.note.length >= NOTE_INPUT_MAX_LENGTH
-    val borderColor = if (atLimit) colors.danger else colors.primary
-
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(dimens.space16),
+        verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space16),
     ) {
         TransactionRow(
             categoryId = state.row.categoryId,
@@ -69,38 +57,7 @@ fun JournalQuickNoteSheetContent(
             showDivider = true,
         )
 
-        BasicTextField(
-            value = state.note,
-            onValueChange = { if (it.length <= NOTE_INPUT_MAX_LENGTH) onNoteChange(it) },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(ProExpenseTheme.shapes.searchField)
-                    .border(BorderStroke(1.dp, borderColor), ProExpenseTheme.shapes.searchField)
-                    .background(colors.surface)
-                    .heightIn(min = dimens.space44 + dimens.space24)
-                    .proOptionRowPadding(),
-            textStyle = typography.body.copy(color = colors.onSurface),
-            cursorBrush = SolidColor(colors.primary),
-            decorationBox = { inner ->
-                if (state.note.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.journal_quick_note_placeholder),
-                        style = typography.body,
-                        color = colors.muted,
-                    )
-                }
-                inner()
-            },
-        )
-
-        Text(
-            text = "${state.note.length}/$NOTE_INPUT_MAX_LENGTH",
-            style = typography.caption,
-            color = if (atLimit) colors.danger else colors.muted,
-            textAlign = TextAlign.End,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        JournalNoteField(note = state.note, onNoteChange = onNoteChange)
 
         ProButton(
             text = stringResource(R.string.journal_save_note),
@@ -114,30 +71,30 @@ fun JournalQuickNoteSheetContent(
 
 @Composable
 fun JournalActionsSheetContent(
-    onEdit: () -> Unit,
+    onLogAgain: () -> Unit,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    isIncome: Boolean = false,
     // Null for an entry that cannot repeat, such as an income.
     repeat: JournalRepeatUi? = null,
     onRepeats: () -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
 
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
         JournalActionRow(
-            icon = ProIconGlyph.Note,
+            icon = ProIconGlyph.Plus,
             iconTint = colors.onSurfaceVariant,
             iconBackground = colors.paperAlt,
-            title = stringResource(R.string.journal_action_edit_title),
+            title = stringResource(R.string.journal_row_log_again),
             titleColor = colors.onSurface,
-            subtitle = stringResource(R.string.journal_action_edit_subtitle),
-            onClick = onEdit,
+            subtitle = stringResource(R.string.journal_action_log_again_subtitle),
+            onClick = onLogAgain,
         )
         if (repeat != null) {
             JournalActionRow(
@@ -152,31 +109,40 @@ fun JournalActionsSheetContent(
             )
         }
         JournalActionRow(
-            icon = ProIconGlyph.Close,
+            icon = ProIconGlyph.Trash,
             iconTint = colors.danger,
             iconBackground = colors.dangerTint,
-            title = stringResource(R.string.journal_action_delete_title),
+            title =
+                stringResource(
+                    if (isIncome) R.string.journal_action_delete_income else R.string.journal_action_delete_title,
+                ),
             titleColor = colors.danger,
             subtitle = stringResource(R.string.journal_action_delete_subtitle),
             onClick = onDelete,
         )
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(ProExpenseTheme.shapes.card)
-                    .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
-                    .background(colors.surface)
-                    .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
-                    .padding(vertical = dimens.space16),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.journal_action_cancel),
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-            )
-        }
+        JournalCancelRow(onCancel)
+    }
+}
+
+@Composable
+private fun JournalCancelRow(onCancel: () -> Unit) {
+    val colors = ProExpenseTheme.colors
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(ProExpenseTheme.shapes.card)
+                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
+                .background(colors.surface)
+                .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
+                .padding(vertical = ProExpenseTheme.dimensions.space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.journal_action_cancel),
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.onSurface,
+        )
     }
 }
 
@@ -272,7 +238,7 @@ private fun JournalActionsSheetPreview() {
             onClose = {},
         ) {
             JournalActionsSheetContent(
-                onEdit = {},
+                onLogAgain = {},
                 onDelete = {},
                 onCancel = {},
                 repeat = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"),

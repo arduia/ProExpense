@@ -54,6 +54,11 @@ data class ProTransactionRowModel(
     val detailDateTimeLabel: String? = null,
     /** Set when [tag] links to an event, so Journal Detail can navigate to that event's detail. */
     val linkedEventId: String? = null,
+    /** Set when [tag] links to a loan, so Journal Detail can open it. */
+    val linkedDebtId: String? = null,
+    /** "$48.60" and "1 EUR = 1.08 USD" of a foreign entry, as recorded; Journal Detail only. */
+    val homeAmountLabel: String? = null,
+    val rateLabel: String? = null,
     val rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE,
     /** Split/debt id to navigate to when [rowKind] isn't a plain [ProRowKind.EXPENSE]/[ProRowKind.INCOME]. */
     val linkedId: String? = null,

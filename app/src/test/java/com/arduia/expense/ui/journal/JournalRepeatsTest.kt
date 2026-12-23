@@ -84,14 +84,23 @@ class JournalRepeatsTest {
         rule.onNodeWithTag("journal_repeats_row").performClick()
     }
 
-    // US-HIS-9 Scenario 6: the page itself has no Repeats; the menu has it, with the current choice.
+    // US-HIS-9 Scenario 6, REQ-HIS-3 C11: a repeating entry says so on its page, and the menu agrees.
     @Test
-    fun repeats_isInTheMenuOnly_withItsCurrentChoice() {
+    fun repeats_isOnThePageAndInTheMenu_withTheSameChoice() {
         control.state.value = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25")
+        render()
+        rule.onAllNodesWithText("Monthly · Next: Jun 25").assertCountEquals(1)
+        openMenu()
+        rule.onAllNodesWithText("Monthly · Next: Jun 25").assertCountEquals(2)
+    }
+
+    // REQ-HIS-3 R9: an entry that does not repeat has no Repeats row; the menu offers it.
+    @Test
+    fun anEntryThatDoesNotRepeat_offersItInTheMenuOnly() {
         render()
         rule.onAllNodesWithText("Repeats").assertCountEquals(0)
         openMenu()
-        rule.onNodeWithText("Monthly · Next: Jun 25").assertIsDisplayed()
+        rule.onNodeWithTag("journal_repeats_row").assertIsDisplayed()
     }
 
     // US-HIS-9 Scenario 1: choosing Monthly saves at once and the row shows the next date.
@@ -129,7 +138,7 @@ class JournalRepeatsTest {
         rule.waitForIdle()
 
         rule.onAllNodesWithTag("journal_repeats_option_MONTHLY").assertCountEquals(0)
-        rule.onNodeWithText("NOTE").assertIsDisplayed()
+        rule.onNodeWithText("Close").assertIsDisplayed()
     }
 
     // US-HIS-9 Scenario 3: only expenses repeat, so an income's menu has no Repeats.
@@ -146,7 +155,8 @@ class JournalRepeatsTest {
     fun deleteDialog_ofARepeatingEntry_saysTheRepeatStops() {
         control.state.value = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25")
         render()
-        rule.onNodeWithText("Delete").performClick()
+        openMenu()
+        rule.onNodeWithText("Delete expense").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Its repeat stops too.", substring = true).assertIsDisplayed()
     }

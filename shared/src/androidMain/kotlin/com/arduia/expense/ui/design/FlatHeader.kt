@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -77,6 +78,8 @@ fun ProFlatHeader(
     outerInset: Dp = 0.dp,
     // Picture or mark between the back tile and the title (Friend detail's avatar).
     titleLeading: (@Composable () -> Unit)? = null,
+    // Centred between two tiles, for a page whose own hero is centred too.
+    centerTitle: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -133,6 +136,8 @@ fun ProFlatHeader(
                         color = colors.onSurface,
                         maxLines = TITLE_MAX_LINES,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = if (centerTitle) TextAlign.Center else null,
+                        modifier = if (centerTitle) Modifier.fillMaxWidth() else Modifier,
                     )
                 }
                 trailing?.invoke()

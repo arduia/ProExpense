@@ -30,6 +30,7 @@ data class JournalLinkedTagUi(
     val title: String,
     val meta: String,
     val eventId: String? = null,
+    val debtId: String? = null,
 )
 
 data class JournalDetailUiState(
@@ -38,10 +39,15 @@ data class JournalDetailUiState(
     val categoryLabel: String,
     val amountLabel: String,
     val dateTimeLabel: String,
+    /** The recorded note only, blank when there is none. */
     val note: String,
     val linkedTag: JournalLinkedTagUi? = null,
     /** Only expenses offer Repeats (REQ-PRD-1 R4). */
     val isExpense: Boolean = false,
+    val isIncome: Boolean = false,
+    /** What a foreign entry was worth at home and at which rate, as recorded (REQ-HIS-3 R3). */
+    val homeAmountLabel: String? = null,
+    val rateLabel: String? = null,
 )
 
 data class JournalQuickNoteUiState(
@@ -350,15 +356,38 @@ val previewJournalDetail =
     JournalDetailUiState(
         id = "t1",
         categoryId = "food",
-        categoryLabel = "FOOD",
+        categoryLabel = "Food",
         amountLabel = "$12.40",
-        dateTimeLabel = "Wed, May 25 · 12:30 PM",
-        note = "Lunch with M. at the noodle place on 5th. Tip included.",
-        linkedTag =
-            JournalLinkedTagUi(
-                title = "Bali Trip",
-                meta = "Event · May 12 — May 26",
-            ),
+        dateTimeLabel = "Wed · May 20 · 12:30 PM",
+        note = "Lunch with M.",
+        isExpense = true,
+    )
+
+val previewJournalDetailForeign =
+    previewJournalDetail.copy(
+        amountLabel = "€45",
+        dateTimeLabel = "Wed · May 20 · 8:15 PM",
+        note = "Dinner in Lisbon",
+        homeAmountLabel = "$48.60",
+        rateLabel = "1 EUR = 1.08 USD",
+    )
+
+val previewJournalDetailIncome =
+    previewJournalDetail.copy(
+        categoryId = "salary",
+        categoryLabel = "Salary",
+        amountLabel = "$2,400",
+        dateTimeLabel = "Tue · May 19 · 9:00 AM",
+        note = "May salary",
+        isExpense = false,
+        isIncome = true,
+    )
+
+val previewJournalDetailLinked =
+    previewJournalDetail.copy(
+        amountLabel = "$20",
+        note = "Lunch for Sam",
+        linkedTag = JournalLinkedTagUi(title = "Sam", meta = "May 20", debtId = "d1"),
     )
 
 val previewJournalQuickNote =

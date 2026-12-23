@@ -13,7 +13,6 @@
     <string name="quick_access_reports">รายงาน</string>
     <string name="quick_access_debt">หนี้สิน</string>
     <string name="quick_access_split">หารค่าใช้จ่าย</string>
-    <string name="quick_access_events">แผน</string>
     <string name="quick_access_move_up">เลื่อนขึ้น</string>
     <string name="quick_access_move_down">เลื่อนลง</string>
     <string name="home_empty_title">ยังไม่มีรายจ่าย</string>
@@ -227,7 +226,8 @@
     <string name="shortcut_reports_line">เดือนนี้ใช้ไปกับอะไร</string>
     <string name="shortcut_debt_line">เงินยืมที่ค้างอยู่ หรือบันทึกใหม่</string>
     <string name="shortcut_split_line">ส่วนที่ยังค้าง หรือเริ่มหารใหม่</string>
-    <string name="shortcut_plans_line">งานอีเวนต์ ทริป ค่าใช้จ่ายกลุ่ม</string>
+    <string name="shortcut_friends">เพื่อน</string>
+    <string name="shortcut_friends_line">ยอดคงเหลือกับเพื่อนแต่ละคน</string>
     <string name="shortcut_record_loan_line">เพิ่มเงินที่ให้ยืมหรือยืมมา</string>
     <string name="shortcut_categories_line">เพิ่มหรือแก้ไขหมวดหมู่</string>
     <string name="shortcut_search_line">ค้นหารายการ</string>

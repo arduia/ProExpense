@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private fun sampleRecord(
     id: String = "r1",
@@ -37,6 +38,7 @@ private class FakeFinanceRecordRepository(
 ) : FinanceRecordRepository {
     var deletedId: RecordId? = null
     var lastUpsert: FinanceRecord? = null
+    var fails = false
 
     fun put(record: FinanceRecord) {
         records[record.id.value] = record
@@ -47,12 +49,14 @@ private class FakeFinanceRecordRepository(
     override suspend fun getById(id: RecordId): Result<FinanceRecord?> = Result.Success(records[id.value])
 
     override suspend fun upsert(record: FinanceRecord): Result<Unit> {
+        if (fails) return Result.Error("locked")
         lastUpsert = record
         records[record.id.value] = record
         return Result.Success(Unit)
     }
 
     override suspend fun delete(id: RecordId): Result<Unit> {
+        if (fails) return Result.Error("locked")
         deletedId = id
         records.remove(id.value)
         return Result.Success(Unit)
@@ -85,6 +89,19 @@ class DeleteRecordUseCaseTest {
 
             assertEquals(RecordId("r1"), repo.deletedId)
         }
+
+    // REQ-HIS-3 C15
+    @Test
+    fun invoke_reportsWhetherTheRecordWasDeleted() =
+        runTest {
+            val repo = FakeFinanceRecordRepository().apply { put(sampleRecord("r1")) }
+            val useCase = DeleteRecordUseCase(repo)
+
+            repo.fails = true
+            assertTrue(useCase("r1") is Result.Error)
+            repo.fails = false
+            assertTrue(useCase("r1") is Result.Success)
+        }
 }
 
 class UpdateRecordNoteUseCaseTest {
@@ -112,13 +129,24 @@ class UpdateRecordNoteUseCaseTest {
         }
 
     @Test
-    fun invoke_doesNothingWhenRecordMissing() =
+    fun invoke_reportsWhetherTheNoteWasSaved() =
+        runTest {
+            val repo = FakeFinanceRecordRepository().apply { put(sampleRecord("r1", note = "old")) }
+            val useCase = UpdateRecordNoteUseCase(repo)
+
+            repo.fails = true
+            assertTrue(useCase("r1", "new") is Result.Error)
+            repo.fails = false
+            assertTrue(useCase("r1", "new") is Result.Success)
+        }
+
+    @Test
+    fun invoke_ofAMissingRecordSavesNothingAndSaysSo() =
         runTest {
             val repo = FakeFinanceRecordRepository()
             val useCase = UpdateRecordNoteUseCase(repo)
 
-            useCase("missing", "note")
-
+            assertTrue(useCase("missing", "note") is Result.Error)
             assertEquals(null, repo.lastUpsert)
         }
 }

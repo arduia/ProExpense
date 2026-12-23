@@ -44,7 +44,7 @@ class HomeLayoutStore(
     /** Saved before the order was: an unordered set, read in the standard order. */
     private fun legacyShortcuts(): List<String>? =
         prefs.getStringSet(KEY_LEGACY_VISIBLE, null)?.let { saved ->
-            HomeShortcut.entries.map { it.name }.filter { it in saved }
+            saved.mapNotNull(HomeShortcut::fromName).sorted().map { it.name }
         }
 
     private companion object {

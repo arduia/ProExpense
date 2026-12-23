@@ -55,7 +55,7 @@ class JournalBackOrderTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.onNodeWithText("Train ticket").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("NOTE").assertExists()
+        rule.onNodeWithText("Close").assertExists()
 
         journal.back()
         rule.onNode(hasSetTextAction()).assertExists()
@@ -95,7 +95,7 @@ class JournalBackOrderTest {
     @Test
     fun anEntryOpenedFromHome_showsAtOnce_andBackReturnsHome() {
         val journal = open(journalRecord("r2", "Train ticket", lastWeekMonday), initialRow = "r2")
-        rule.onNodeWithText("“Train ticket”").assertExists()
+        rule.onNodeWithText("Train ticket").assertExists()
 
         journal.back()
 
@@ -108,12 +108,12 @@ class JournalBackOrderTest {
         val journal = open(sushi, journalRecord("r2", "Bus to office"))
         rule.onNodeWithText("Bus to office").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("NOTE").assertExists()
+        rule.onNodeWithText("Close").assertExists()
 
         journal.records.replaceWith(sushi)
         rule.waitForIdle()
 
-        rule.onNodeWithText("NOTE").assertDoesNotExist()
+        rule.onNodeWithText("Close").assertDoesNotExist()
         rule.onNodeWithText("Sushi dinner").assertExists()
     }
 }

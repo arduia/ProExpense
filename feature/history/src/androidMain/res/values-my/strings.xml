@@ -14,13 +14,11 @@
     <string name="journal_quick_note_title">အမြန်မှတ်ချက်</string>
     <string name="journal_quick_note_placeholder">အမြန်မှတ်ချက် ထည့်ပါ…</string>
     <string name="journal_save_note">မှတ်ချက် သိမ်းရန်</string>
-    <string name="journal_action_edit_title">အသုံးစရိတ် ပြင်ဆင်ရန်</string>
-    <string name="journal_action_edit_subtitle">အသုံးစရိတ်ထည့်ရန်ကို ကြိုတင်ဖြည့်ပြီး ဖွင့်ပါမည်</string>
     <string name="journal_action_delete_title">အသုံးစရိတ် ဖျက်ရန်</string>
     <string name="journal_action_delete_subtitle">အရင်ဆုံးအတည်ပြုရန် တောင်းဆိုမည်</string>
     <string name="journal_action_cancel">မလုပ်တော့ပါ</string>
     <string name="journal_delete_title">ဒီအသုံးစရိတ်ကို ဖျက်မလား?</string>
-    <string name="journal_delete_body">ဒါသည် မှတ်တမ်းကို ဖယ်ရှားပြီး ချိတ်ဆက်ထားသော ပွဲ (သို့) အကြွေးကို အပ်ဒိတ်လုပ်ပါမည်။</string>
+    <string name="journal_delete_body">ဤစာရင်းသည် မှတ်တမ်းနှင့် စုစုပေါင်းမှ ထွက်သွားပါမည်။</string>
     <string name="journal_date_range_title">ရက်စွဲအလိုက် စစ်ထုတ်ရန်</string>
     <string name="journal_date_range_clear">ရှင်းလင်းရန်</string>
     <string name="journal_date_range_cd">ရက်စွဲအပိုင်းအခြားအလိုက် စစ်ထုတ်ရန်</string>
@@ -47,7 +45,6 @@
     <string name="journal_repeats_next_monthly">နောက်တစ်ကြိမ်- %1$s။ ရက်နည်းသောလများတွင် လကုန်ရက်ဖြစ်ပါမည်။</string>
     <string name="journal_repeats_hint">ရက်ရောက်လျှင် ပေးရန်တွင် ပြပါမည်။ မှတ်ရန် မနှိပ်မချင်း ဘာမှ မထည့်ပါ။</string>
     <string name="journal_repeats_stop">ထပ်ခါခြင်း ရပ်ရန်</string>
-    <string name="journal_delete_body_repeat">ဒါသည် မှတ်တမ်းကို ဖယ်ရှားပြီး ချိတ်ဆက်ထားသော ပွဲ (သို့) အကြွေးကို အပ်ဒိတ်လုပ်ပါမည်။ ထပ်ခါခြင်းလည်း ရပ်ပါမည်။</string>
     <!-- REQ-HIS-2: week, filter, search -->
     <string name="journal_first_use_eyebrow">သင့်ငွေစာရင်း မှတ်စု</string>
     <string name="journal_month_spent">%1$s · %2$s သုံးပြီး</string>
@@ -95,4 +92,17 @@
     <string name="journal_try_category">အမျိုးအစားဖြင့် စမ်းကြည့်ပါ</string>
     <string name="journal_search_dates_clear">%1$s သာမက ရက်အားလုံး ရှာရန်</string>
     <string name="journal_row_log_again">ထပ်မှတ်ရန်</string>
+    <string name="journal_action_log_again_subtitle">ယခုရက်စွဲဖြင့် စာရင်းအသစ်အဖြစ်</string>
+    <string name="journal_detail_expense_title">အသုံးစရိတ်</string>
+    <string name="journal_date_label">ရက်စွဲ</string>
+    <string name="journal_add_note">မှတ်ချက် ထည့်ရန်</string>
+    <string name="journal_edit_note">မှတ်ချက် ပြင်ဆင်ရန်</string>
+    <string name="journal_linked_loan">ချေးငွေ · %1$s</string>
+    <string name="journal_action_delete_income">ဝင်ငွေ ဖျက်ရန်</string>
+    <string name="journal_delete_income_title">ဒီဝင်ငွေကို ဖျက်မလား?</string>
+    <string name="journal_delete_repeat_stops">ထပ်ခါခြင်းလည်း ရပ်ပါမည်။</string>
+    <string name="journal_delete_plan_stays">အစီအစဉ်က ကျန်ရှိပါမည်။</string>
+    <string name="journal_note_save_failed">မှတ်ချက် မသိမ်းနိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="journal_delete_expense_failed">အသုံးစရိတ် မဖျက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
+    <string name="journal_delete_income_failed">ဝင်ငွေ မဖျက်နိုင်ပါ။ ထပ်ကြိုးစားပါ။</string>
 </resources>

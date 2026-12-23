@@ -37,6 +37,7 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
 import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
+import com.arduia.expense.feature.history.ui.JournalDetailActions
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.JournalListActions
 import com.arduia.expense.feature.history.ui.JournalListScreen
@@ -350,14 +351,7 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                         )
                     },
                     UiCatalogEntry("journal_detail", "Detail") {
-                        JournalDetailScreen(
-                            state = previewJournalDetail,
-                            onBack = {},
-                            onActions = {},
-                            onLinkedTagClick = {},
-                            onEdit = {},
-                            onDelete = {},
-                        )
+                        JournalDetailScreen(state = previewJournalDetail, actions = JournalDetailActions())
                     },
                     UiCatalogEntry("journal_quicknote", "Quick-note sheet", edge = true) {
                         Box(Modifier.fillMaxSize()) {
@@ -384,16 +378,9 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     },
                     UiCatalogEntry("journal_actions", "Actions sheet") {
                         Box(Modifier.fillMaxSize()) {
-                            JournalDetailScreen(
-                                state = previewJournalDetail,
-                                onBack = {},
-                                onActions = {},
-                                onLinkedTagClick = {},
-                                onEdit = {},
-                                onDelete = {},
-                            )
+                            JournalDetailScreen(state = previewJournalDetail, actions = JournalDetailActions())
                             ProBottomSheetHost(visible = true, title = null, onClose = {}) {
-                                JournalActionsSheetContent(onEdit = {}, onDelete = {}, onCancel = {})
+                                JournalActionsSheetContent(onLogAgain = {}, onDelete = {}, onCancel = {})
                             }
                         }
                     },

@@ -31,7 +31,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 **In Scope**
 
-* Quick-access tiles deep-linking to Reports / Debt / Split / Events.
+* Quick-access tiles deep-linking to Reports / Debt / Split / Friends; Plans is in the bottom bar.
 * Persistent bottom nav (Home active) + raised center `Add` across top-level screens.
 
 **Out of Scope**
@@ -46,7 +46,7 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 
 **Given** Home
 **When** I tap a shortcut
-**Then** Reports, Plans, Record a loan, Categories or Search Journal open directly; Debt and Split open their sheet ([US-HOME-11](US-HOME-11.md))
+**Then** Reports, Friends, Record a loan, Categories or Search Journal open directly; Debt and Split open their sheet ([US-HOME-11](US-HOME-11.md))
 
 ### Scenario 2 — Persistent navigation
 
@@ -66,11 +66,17 @@ bottom navigation and raised `Add` button, keep every top-level destination with
 **When** I update the app
 **Then** Home shows Split, Reports
 
+### Scenario 5 — Friends in place of Plans (REQ-HOME-4 R23)
+
+**Given** I had Plans among my shortcuts in an earlier version
+**When** I update the app
+**Then** Friends is in the same place and opens my friends; back returns to Home
+
 ---
 
 ## Functional Requirements
 
-* [ ] Home renders quick-access tiles for Reports, Debt Tracker, Shared Costs, and Events.
+* [ ] Home renders quick-access tiles for Reports, Debt Tracker, Shared Costs, and Friends.
 * [ ] Each tile navigates directly to its feature's entry screen.
 * [ ] Bottom navigation and the raised `Add` action are rendered on every top-level screen, not
   just Home.

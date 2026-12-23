@@ -348,7 +348,8 @@
     <string name="shortcut_reports_line">На что ушёл месяц</string>
     <string name="shortcut_debt_line">Открытые долги или новый</string>
     <string name="shortcut_split_line">Открытые доли или новый счёт</string>
-    <string name="shortcut_plans_line">События, поездки, общие расходы</string>
+    <string name="shortcut_friends">Друзья</string>
+    <string name="shortcut_friends_line">Один баланс на каждого друга</string>
     <string name="shortcut_record_loan_line">Добавить деньги, что дали или взяли</string>
     <string name="shortcut_categories_line">Добавить или изменить категории</string>
     <string name="shortcut_search_line">Найти запись</string>
@@ -399,7 +400,6 @@
     <string name="quick_access_reports">Отчёты</string>
     <string name="quick_access_debt">Долги</string>
     <string name="quick_access_split">Разделить</string>
-    <string name="quick_access_events">Планы</string>
     <string name="quick_access_move_up">Вверх</string>
     <string name="quick_access_move_down">Вниз</string>
     <string name="home_empty_title">Расходов пока нет</string>

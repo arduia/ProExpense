@@ -3,8 +3,24 @@ package com.arduia.expense.domain
 /** Home's movable sections, in the standard order (REQ-HOME-4 R16). Names are stored; never rename them. */
 enum class HomeSection { QuickAccess, Bills, Capture, Today, Week }
 
-/** Quick access shortcuts, in the standard order. The first four names are today's saved ones; never rename them. */
-enum class HomeShortcut { Reports, Debt, Split, Events, RecordLoan, Categories, SearchJournal }
+/** Quick access shortcuts, in the standard order. Names are stored; read them with [fromName]. */
+enum class HomeShortcut {
+    Reports,
+    Debt,
+    Split,
+    Friends,
+    RecordLoan,
+    Categories,
+    SearchJournal,
+    ;
+
+    companion object {
+        /** Saved by versions that offered Plans here; Friends took its place (REQ-HOME-4 R23). */
+        private const val PLANS = "Events"
+
+        fun fromName(name: String): HomeShortcut? = if (name == PLANS) Friends else entries.find { it.name == name }
+    }
+}
 
 /** What the main card opens on (REQ-HOME-4 R20). */
 enum class HomeMainCardChoice { Automatic, MyMonth, CurrentPlan }
@@ -42,7 +58,7 @@ data class HomeLayout(
     companion object {
         const val MAX_SHORTCUTS = 4
         val standardShortcuts =
-            listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Events)
+            listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Friends)
 
         /**
          * Reads stored names. Unknown and repeated names are dropped, a section in neither list goes to its
@@ -69,7 +85,8 @@ data class HomeLayout(
                 shortcuts =
                     shortcuts
                         .orEmpty()
-                        .toKnown(HomeShortcut.entries)
+                        .mapNotNull { HomeShortcut.fromName(it.trim()) }
+                        .distinct()
                         .take(MAX_SHORTCUTS)
                         .ifEmpty { standardShortcuts },
                 mainCard =

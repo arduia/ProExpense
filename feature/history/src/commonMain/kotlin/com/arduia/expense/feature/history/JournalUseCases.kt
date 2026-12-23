@@ -8,9 +8,7 @@ import com.arduia.expense.domain.RecordId
 class DeleteRecordUseCase(
     private val financeRecordRepository: FinanceRecordRepository,
 ) {
-    suspend operator fun invoke(recordId: String) {
-        financeRecordRepository.delete(RecordId(recordId))
-    }
+    suspend operator fun invoke(recordId: String): Result<Unit> = financeRecordRepository.delete(RecordId(recordId))
 }
 
 /** Updates the note on an existing journal record, leaving everything else untouched. */
@@ -20,9 +18,12 @@ class UpdateRecordNoteUseCase(
     suspend operator fun invoke(
         recordId: String,
         note: String,
-    ) {
-        val result = financeRecordRepository.getById(RecordId(recordId))
-        val record = (result as? Result.Success)?.data ?: return
-        financeRecordRepository.upsert(record.copy(note = note.ifBlank { null }))
-    }
+    ): Result<Unit> =
+        when (val found = financeRecordRepository.getById(RecordId(recordId))) {
+            is Result.Error -> found
+            is Result.Success ->
+                found.data
+                    ?.let { financeRecordRepository.upsert(it.copy(note = note.ifBlank { null })) }
+                    ?: Result.Error("No such record")
+        }
 }

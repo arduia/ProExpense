@@ -83,6 +83,7 @@ import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.design.currencySymbol
+import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
 import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.CustomizeHomeScreen
@@ -599,7 +600,10 @@ fun ExpenseApp(
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
                     HomeShortcut.Debt -> homeHost.moneySheet = LedgerSource.LOAN
                     HomeShortcut.Split -> homeHost.moneySheet = LedgerSource.SPLIT
-                    HomeShortcut.Events -> selectedTab = HomeNavTab.Budget
+                    HomeShortcut.Friends -> {
+                        peopleInitialKey = null
+                        shellStack.open(ShellRoute.People)
+                    }
                     HomeShortcut.RecordLoan -> recordLoan()
                     HomeShortcut.Categories -> shellStack.open(ShellRoute.Categories)
                     HomeShortcut.SearchJournal -> {
@@ -974,6 +978,7 @@ fun ExpenseApp(
                                                     shellStack.open(ShellRoute.Debt)
                                                 },
                                                 repeatControl = journalRepeatBridge,
+                                                isNoteLocked = { it in itemLinkedRecordIds },
                                                 onAddForDay = { year, month, dayOfMonth ->
                                                     val now = Calendar.getInstance()
                                                     val dayStart =
@@ -1215,8 +1220,10 @@ fun ExpenseApp(
                             OnDeviceAiRoute(onBack = { shellStack.close(ShellRoute.OnDeviceAi) })
                         is ShellRoute.Plan -> plansScreen(route.planId)
                         is ShellRoute.Record -> {
-                            val record = allRecords.firstOrNull { it.id.value == route.recordId }
-                            val view = recordRouteView(record != null, recordsLoading)
+                            val found = allRecords.firstOrNull { it.id.value == route.recordId }
+                            val view = recordRouteView(found != null, recordsLoading)
+                            // The page keeps what it showed while it closes, so deleting never blanks it.
+                            val record = rememberLast(found)
                             // Deleted while open (here or elsewhere): back to what was below.
                             LaunchedEffect(view) {
                                 if (view == RecordRouteView.Gone) shellStack.close(route)
@@ -1236,6 +1243,8 @@ fun ExpenseApp(
                                     onEdit = { shellStack.open(ShellRoute.EditRecord(route.recordId)) },
                                     homeCurrencySymbol = homeSymbol,
                                     repeatControl = journalRepeatBridge,
+                                    onLogAgain = { homeRowActions.onLogAgain(route.recordId) },
+                                    isNoteLocked = route.recordId in itemLinkedRecordIds,
                                     partOfSlot =
                                         (record.link as? RecordLink.ToPlan)?.let {
                                             {

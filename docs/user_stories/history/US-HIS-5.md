@@ -83,6 +83,62 @@ Recent section, so the same record always shows the same detail regardless of en
 
 * I return to the list I came from.
 
+### Scenario 4 — The page shows what was recorded (REQ-HIS-3 R1, R2, R15)
+
+**Given**
+
+* An entry with or without a note, of this year or an earlier one.
+
+**When**
+
+* I open it.
+
+**Then**
+
+* The title says Expense or Income, and the amount, category, date and note are the recorded ones. Without a note the page offers **Add a note** and never repeats the category as one. An entry of an earlier year shows its year.
+
+### Scenario 5 — A foreign entry (REQ-HIS-3 R3, R4)
+
+**Given**
+
+* An entry recorded in a currency other than the home one.
+
+**When**
+
+* I open it.
+
+**Then**
+
+* Below the amount I see what it was worth at home and at which rate, as recorded; later changes of rate or home currency do not alter it.
+
+### Scenario 6 — What it is linked to (REQ-HIS-3 R16)
+
+**Given**
+
+* An entry that belongs to a loan.
+
+**When**
+
+* I tap it under **Linked to**.
+
+**Then**
+
+* The loan opens, and back returns to the entry.
+
+### Scenario 7 — Large values and large text (REQ-HIS-3 R13)
+
+**Given**
+
+* The largest amount, a long note, or text at 200%.
+
+**When**
+
+* I open the entry.
+
+**Then**
+
+* The amount stays on one line, nothing is cut off, and **Edit** and **Close** stay in view.
+
 ---
 
 ## Functional Requirements
@@ -90,6 +146,8 @@ Recent section, so the same record always shows the same detail regardless of en
 * [ ] Journal Detail renders amount, category, date/time, note, and `@` tag link (when present).
 * [ ] Tapping a Home Recent row opens the same Detail screen for that exact record (no duplicate detail UI on Home).
 * [ ] `Back` returns to the originating screen (Journal or Home → Journal tab), preserving scroll position where feasible.
+* [ ] A foreign entry shows its recorded home amount and rate, with four significant digits.
+* [ ] The page never shows a fallback as if it were recorded.
 
 ---
 

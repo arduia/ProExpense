@@ -60,6 +60,19 @@ class HomeLayoutStoreTest {
         assertEquals(listOf(HomeShortcut.Debt, HomeShortcut.Split), HomeLayoutStore(context).load().shortcuts)
     }
 
+    // R23: Plans, saved by an earlier version, becomes Friends in the same place.
+    @Test
+    fun savedPlansShortcut_becomesFriends() {
+        prefs.edit().putString("tile_order", "Events,Reports").commit()
+        assertEquals(listOf(HomeShortcut.Friends, HomeShortcut.Reports), HomeLayoutStore(context).load().shortcuts)
+    }
+
+    @Test
+    fun plansInTheOlderUnorderedSet_becomesFriendsToo() {
+        prefs.edit().putStringSet("visible_tiles", setOf("Events", "Debt")).commit()
+        assertEquals(listOf(HomeShortcut.Debt, HomeShortcut.Friends), HomeLayoutStore(context).load().shortcuts)
+    }
+
     @Test
     fun seenLateLoans_areReadBack() {
         HomeLayoutStore(context).saveSeenLateLoans(setOf("a", "b"))
