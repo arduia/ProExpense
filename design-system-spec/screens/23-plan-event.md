@@ -77,23 +77,106 @@ Validation per PC6 (duplicate, limit 0, end before start); 50-item cap message; 
 - Expense row opens the expense; back returns to the same scroll position.
 - See all expands in place. ⋯ shows **Exchange rate** only when an expense uses another currency.
 
-## REQ-PLN-6 — Plan description (draft, awaiting review)
+## REQ-PLN-6 — Plan description (approved)
 
-> Option B: the description is the last field of the form, and the page shows it in an **About** section.
+> Option B of the canvas "Pro Expense — Connected plans (REQ-PLN-5)", page "Plan description", approved with [TD-PLN-5](../../docs/technical_designs/plan/TD-PLN-5.md): the description is the last field of the form, and the page shows it in an **About** section.
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| New event, description empty | `form.description` empty | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| New event, description filled | 1–499 characters | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| Edit event, at the limit | 500 characters | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About, short | text fits four lines | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About, shortened | text exceeds four lines, collapsed | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About, all shown | after Show more | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About, closed plan | status closed: no Edit plan link | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| New event, description empty | `form.description` empty | [light](../screenshots/screens/plan-setup-desc-empty-light.png) · [dark](../screenshots/screens/plan-setup-desc-empty-dark.png) | `PlanDescriptionScreenshotTest.setup_desc_empty` `PlanDescriptionScreenshotTest.setup_desc_empty_dark` |
+| New event, description filled | 1–499 characters | [light](../screenshots/screens/plan-setup-desc-light.png) · [dark](../screenshots/screens/plan-setup-desc-dark.png) | `PlanDescriptionScreenshotTest.setup_desc` `PlanDescriptionScreenshotTest.setup_desc_dark` |
+| Edit event, at the limit | 500 characters | [light](../screenshots/screens/plan-setup-desc-limit-light.png) · [dark](../screenshots/screens/plan-setup-desc-limit-dark.png) | `PlanDescriptionScreenshotTest.setup_desc_limit` `PlanDescriptionScreenshotTest.setup_desc_limit_dark` |
+| About, short | text fits four lines | [light](../screenshots/screens/plan-event-about-light.png) · [dark](../screenshots/screens/plan-event-about-dark.png) | `PlanDescriptionScreenshotTest.event_about` `PlanDescriptionScreenshotTest.event_about_dark` |
+| About, shortened | text exceeds four lines, collapsed | [light](../screenshots/screens/plan-event-about-long-light.png) · [dark](../screenshots/screens/plan-event-about-long-dark.png) | `PlanDescriptionScreenshotTest.event_about_long` `PlanDescriptionScreenshotTest.event_about_long_dark` |
+| About, all shown | after Show more | [light](../screenshots/screens/plan-event-about-expanded-light.png) · [dark](../screenshots/screens/plan-event-about-expanded-dark.png) | `PlanDescriptionScreenshotTest.event_about_expanded` `PlanDescriptionScreenshotTest.event_about_expanded_dark` |
+| About, closed plan | status closed: no Edit plan link | [light](../screenshots/screens/plan-event-about-closed-light.png) · [dark](../screenshots/screens/plan-event-about-closed-dark.png) | `PlanDescriptionScreenshotTest.event_about_closed` `PlanDescriptionScreenshotTest.event_about_closed_dark` |
 
-- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text.
+- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text; the form scrolls, the button stays pinned.
 - **About:** below the money summary and notices, before every other section. Heading, **Edit plan** link, card. Hidden completely without a description.
-- **Long text:** four lines, then **Show more** / **Show less** inside the card.
+- **Long text:** four lines, then **Show more** / **Show less** inside the card. Long words wrap.
+
+No About (no description) and the loading page look as in REQ-PLN-5: the section takes no space.
+
+Stress images — form: [small phone](../screenshots/screens/plan-setup-desc-compact.png), [landscape](../screenshots/screens/plan-setup-desc-landscape.png), [130 %](../screenshots/screens/plan-setup-desc-font130.png), [200 %](../screenshots/screens/plan-setup-desc-font200.png), [tablet](../screenshots/screens/plan-setup-desc-expanded.png); page: [small phone](../screenshots/screens/plan-event-about-compact.png), [landscape](../screenshots/screens/plan-event-about-landscape.png), [130 %](../screenshots/screens/plan-event-about-font130.png), [200 %](../screenshots/screens/plan-event-about-font200.png), [tablet](../screenshots/screens/plan-event-about-expanded-width.png), [long word, Thai and Burmese](../screenshots/screens/plan-event-about-longword.png).
+
+### Annotations — Plan description
+
+Numbers match the markers on the annotated images: [form](../screenshots/screens/plan-setup-desc-limit-annotated.png) · [page](../screenshots/screens/plan-event-about-long-annotated.png). They apply to all three plan types.
+
+### ① Count — the limit
+
+- **Concern:** rule
+- **Requirement:** R2, C5
+- **What happens:**
+  - When 500 characters are reached → nothing more is taken; the count stays "500/500". No error is shown.
+  - When a longer text is pasted → the part that fits is kept, and text already there after the cursor is never pushed out.
+  - When the cut would fall inside an emoji → the whole emoji is left out.
+- **Not shown in the design because:** happens while typing.
+
+### ② Text box — typing in the last field
+
+- **Concern:** behaviour
+- **Requirement:** R1, R4
+- **What happens:**
+  - When the form opens → the name has the focus, never the description.
+  - When any part of the box is tapped → typing starts there; the box scrolls above the keyboard and the pinned button.
+  - When Enter is pressed → a line is added; the form is not saved.
+- **Not shown in the design because:** the keyboard is not drawn.
+
+### ③ Description — what keeps the text
+
+- **Concern:** state · failure
+- **Requirement:** R5, C6, C7
+- **What happens:**
+  - When the plan type changes, the screen is recreated or a save fails → the text stays.
+  - When back is used after a change → "Discard this plan?"; Keep editing returns with the text.
+- **Not shown in the design because:** happens across other actions.
+
+### ④ Text box — blank text
+
+- **Concern:** edge case · rule
+- **Requirement:** R3, C4, C8
+- **What happens:**
+  - When only spaces or blank lines are saved → the plan has no description.
+  - When the text is cleared and saved → the About section goes away as a whole.
+- **Not shown in the design because:** it shows only after saving.
+
+### ⑤ About — while the plan loads
+
+- **Concern:** state
+- **Requirement:** R7, C3
+- **What happens:**
+  - When the plan arrives → its About section is there in the same frame; the page never shows first without it.
+  - When there is no description → no heading, link or gap; it is added through Edit plan in the menu.
+- **Not shown in the design because:** happens between two states.
+
+### ⑥ Edit plan — where it goes
+
+- **Concern:** behaviour · rule
+- **Requirement:** R8, C10
+- **What happens:**
+  - When tapped → the whole Edit form opens, as from the menu and the Friends section; back returns to the page.
+  - When the plan is closed → the link is not there; after Reopen it is back.
+- **Not shown in the design because:** happens after the tap.
+
+### ⑦ Show more — how long it stays open
+
+- **Concern:** state
+- **Requirement:** R6, C9
+- **What happens:**
+  - When the text fits four lines at the current width and text size → no link at all.
+  - When the screen is recreated → it stays open; when the text changes → it starts shortened again.
+- **Not shown in the design because:** depends on the content and on time.
+
+### ⑧ Text — personal content
+
+- **Concern:** privacy · rule
+- **Requirement:** R9, C11–C13
+- **What happens:**
+  - When the text holds an address, link or number → it is plain text; nothing opens.
+  - When the user exports or syncs plans → the description goes along, unchanged. It is never logged and never shown above the PIN lock.
+  - When a file from an app version without descriptions arrives → the text here stays.
+- **Not shown in the design because:** happens outside the screen.
 
 ## Annotations
 

@@ -1,7 +1,7 @@
 # REQ-PLN-6 — Plan description
 
 > **Service:** `feature:plan` · **Screens:** New / Edit plan (Event, Trip, Group cost), Plan detail · **Priority:** 🔵 Phase 2
-> **Status:** ✅ Approved (by the requester, 2026-12-23, option B) · **Extends:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds) PC1, PC9, PC11; [REQ-PLN-4](REQ-PLN-4.md) S1–S2; [REQ-PLN-5](REQ-PLN-5.md) R1, R7
+> **Status:** ✅ Implemented (approved by the requester, 2026-12-23, option B) · **Extends:** [Plan core](index.md#plan-core-shared-rules-referenced-by-all-three-prds) PC1, PC9, PC11; [REQ-PLN-4](REQ-PLN-4.md) S1–S2; [REQ-PLN-5](REQ-PLN-5.md) R1, R7
 
 ## Summary
 

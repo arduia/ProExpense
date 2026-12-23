@@ -69,18 +69,20 @@ Trip without dates: ring, Left and planned vs spent only (T6); before the start:
 - **By category**: with a budget "$210 of $300", without one the amount, bar scaled to the highest.
 - Bars replace the day-bar chart. A rate counts for this plan only.
 
-## REQ-PLN-6 — Plan description (draft, awaiting review)
+## REQ-PLN-6 — Plan description (approved)
 
-> Option B: the description is the last field of the form, and the page shows it in an **About** section.
+> Option B of the canvas "Pro Expense — Connected plans (REQ-PLN-5)", page "Plan description", approved with [TD-PLN-5](../../docs/technical_designs/plan/TD-PLN-5.md): the description is the last field of the form, and the page shows it in an **About** section.
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| New trip with a description | field after the currency | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About on a trip | description saved | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| New trip with a description | field after the currency | [light](../screenshots/screens/plan-setup-desc-trip-light.png) · [dark](../screenshots/screens/plan-setup-desc-trip-dark.png) | `PlanDescriptionScreenshotTest.setup_desc_trip` `PlanDescriptionScreenshotTest.setup_desc_trip_dark` |
+| About on a trip | description saved | [light](../screenshots/screens/plan-trip-about-light.png) · [dark](../screenshots/screens/plan-trip-about-dark.png) | `PlanDescriptionScreenshotTest.trip_about` `PlanDescriptionScreenshotTest.trip_about_dark` |
 
-- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text.
+- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text; the form scrolls, the button stays pinned.
 - **About:** below the money summary and notices, before every other section. Heading, **Edit plan** link, card. Hidden completely without a description.
-- **Long text:** four lines, then **Show more** / **Show less** inside the card.
+- **Long text:** four lines, then **Show more** / **Show less** inside the card. Long words wrap.
+
+Behaviour the images cannot show: [annotations in Plan · Event](23-plan-event.md#annotations--plan-description).
 
 ## Annotations
 

@@ -1,7 +1,7 @@
 # TD-PLN-5 — Plan description
 
 > **Service:** `feature:plan` · **Requirements:** [REQ-PLN-6](../../product_requirements/plan/REQ-PLN-6.md) · **Screens:** 23 Event, 24 Trip, 25 Group cost (setup and page)
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -193,10 +193,10 @@ links is upgraded and read back, and a description edit moves the stamp.
 | Page | loading | plan arrives | skeleton | About, or no About | page without About, then About | `PlanPageTransitionTest` |
 | Page | About (old) | save an edit | setup, then old or new text | About (new) | no About | `PlanPageTransitionTest` |
 | Page | About | clear and save | setup, then old text | no About | empty About card | `PlanPageTransitionTest` |
-| Page | shortened | Show more | — | all shown | — | `PlanPageInteractionTest` |
-| Page | any | first frame of long text | — | shortened with Show more | shortened without Show more | `PlanPageInteractionTest` |
-| Setup | filled | change type | — | filled | empty field | `PlanSetupTransitionTest` |
-| Setup | filled | save fails | saving | filled, with message | empty field | `PlanSetupTransitionTest` |
+| Page | shortened | Show more | — | all shown | — | `PlanPageTransitionTest` |
+| Page | any | first frame of long text | — | shortened with Show more | shortened without Show more | `PlanPageTransitionTest` |
+| Setup | filled | change type | — | filled | empty field | `PlanDescriptionSetupTest` |
+| Setup | filled | save fails | saving | filled, with message | empty field | `PlanDescriptionSetupTest` |
 
 The page state is built from one plan value, so the description arrives in the same emission as the name; there is no
 separate load that could show "none" first.
@@ -273,10 +273,10 @@ to `ProMultilineField` is a follow-up, because it would change a screen outside 
 | R1, R8 (C1, C2, C8, C10) | common unit | `feature/plan` use-case tests |
 | R10 (C14) | JVM database upgrade | `core/storage` |
 | R9 (C11–C13), equal stamps | JVM storage | `PlanLinksTest`, `SqlDelightPlanSyncTest` |
-| R4, R5 (C3, C6, C7) | Compose interaction | `PlanSetupTransitionTest`, `PlanEditRoundTripTest` |
-| R6, R7 (C9) and state matrix | Compose interaction and transition | `PlanPageInteractionTest`, `PlanPageTransitionTest` (new) |
+| R4, R5 (C3, C6, C7) | Compose interaction | `PlanDescriptionSetupTest`, `PlanEditRoundTripTest` |
+| R6, R7 (C9) and state matrix | Compose interaction and transition | `PlanPageTransitionTest` (new) |
 | last field stays above the keyboard | Compose layout | `PlanKeyboardInsetTest` |
-| designed states, light and dark | Roborazzi | `PlanPageScreenshotTest` |
+| designed states, light and dark | Roborazzi | `PlanDescriptionScreenshotTest` |
 | wording | unit | `PlanWordingTest` |
 
 **Cannot test in-session:** a real keyboard on a phone, and sync between real phones on two app versions — manual check proposed.
@@ -304,4 +304,9 @@ to `ProMultilineField` is a follow-up, because it would change a screen outside 
 
 ## As-built notes
 
-*(filled at stage 7)*
+Built with the chosen option. What differs from the design above:
+
+- `PlanUseCases.edit` takes `description: String?`: `null` leaves the saved text alone, blank text clears it. A caller that does not know descriptions can never erase one.
+- The 500-character cut lives in `shared` (`TextLimits.kt`), so the domain rule and the field use one helper. Typing or pasting into a nearly full text cuts only what is new.
+- In sync, a bundle of the same version with an empty text also keeps the text here: it is an older app passing the plan on.
+- The setup tests are in `PlanDescriptionSetupTest`, the page tests in `PlanPageTransitionTest`, the screens in `PlanDescriptionScreenshotTest` (tall windows, so a whole form or page is compared with its mockup).

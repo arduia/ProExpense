@@ -72,18 +72,20 @@ Up to 10 friends (create and edit sheets scroll with the action pinned); long na
 - A paid-out row opens its expense; a put-in row has a 48 dp bin. No bin on a closed plan.
 - A friend row opens that friend; back returns to the group.
 
-## REQ-PLN-6 — Plan description (draft, awaiting review)
+## REQ-PLN-6 — Plan description (approved)
 
-> Option B: the description is the last field of the form, and the page shows it in an **About** section.
+> Option B of the canvas "Pro Expense — Connected plans (REQ-PLN-5)", page "Plan description", approved with [TD-PLN-5](../../docs/technical_designs/plan/TD-PLN-5.md): the description is the last field of the form, and the page shows it in an **About** section.
 
 | State | Condition | Mockup | Implementation |
 |---|---|---|---|
-| New group cost with a description | field after the starting fund | — no mockup yet: approved images are added in the design detail stage | — not built yet |
-| About on a group cost | description saved; section sits above the fund card | — no mockup yet: approved images are added in the design detail stage | — not built yet |
+| New group cost with a description | field after the starting fund | [light](../screenshots/screens/plan-setup-desc-group-light.png) · [dark](../screenshots/screens/plan-setup-desc-group-dark.png) | `PlanDescriptionScreenshotTest.setup_desc_group` `PlanDescriptionScreenshotTest.setup_desc_group_dark` |
+| About on a group cost | description saved; section sits above the fund card | [light](../screenshots/screens/plan-group-about-light.png) · [dark](../screenshots/screens/plan-group-about-dark.png) | `PlanDescriptionScreenshotTest.group_about` `PlanDescriptionScreenshotTest.group_about_dark` |
 
-- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text.
+- **Field:** "Description (optional)", placeholder "Place, times, booking number…", count such as "138/500", three lines high when empty, grows with the text; the form scrolls, the button stays pinned.
 - **About:** below the money summary and notices, before every other section. Heading, **Edit plan** link, card. Hidden completely without a description.
-- **Long text:** four lines, then **Show more** / **Show less** inside the card.
+- **Long text:** four lines, then **Show more** / **Show less** inside the card. Long words wrap.
+
+Behaviour the images cannot show: [annotations in Plan · Event](23-plan-event.md#annotations--plan-description).
 
 ## Annotations
 
