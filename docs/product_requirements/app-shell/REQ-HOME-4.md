@@ -1,7 +1,7 @@
 # REQ-HOME-4 — Home answers each person's question first
 
 > **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Split sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
-> **Status:** ✅ Approved (final approval of BRN-HOME-1, 2026-12-23)
+> **Status:** ✅ Approved (final approval of BRN-HOME-1, 2026-12-23) · ⏸ Amendment A1 (R6, R7, C13) waits for approval with stage 3 of TD-HOME-5
 
 ## Problem statement
 
@@ -46,8 +46,8 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | R3 | With at least one running plan, the card shall show labels for up to 2 running plans, soonest end date first and plans without dates last, followed by **My month**. With none running, no labels are shown. |
 | R4 | The card shall open on the setting of R20. A label switch lasts until the app is closed and changes only the card. |
 | R5 | A **trip** shall show what was spent today, the total so far and the average per day. With a limit it shows what is left of the limit and "You can spend X a day" (REQ-PLN-2 T6) in place of the total and average. |
-| R6 | An **event** shall show what is left of its limit, or what was spent if it has none, and its end date. A **group cost** shall show the user's own share and what is left of the user's limit, if set. No friend's name is shown. |
-| R7 | The card's button (**Add to** the plan's name, or **Add shared expense**) shall open Add with that plan chosen, and for a trip its currency too. **Open** opens the plan. |
+| R6 | An **event** shall show what is left of its limit, or what was spent if it has none, and its end date. A **group cost** shall show what is left of the group's budget, or what the group has spent if it has none, and its end date if set *(A1)*. No friend's name is shown. |
+| R7 | The card's button (**Add to** the plan's name, or **Add shared expense**) shall open Add with that plan chosen, in the plan's currency; for a trip, in the currency of its latest expense, or the plan's currency before the first one *(A1)*. **Open** opens the plan. |
 | R8 | **My month with a budget** shall show safe to spend per day, the days to go, a bar, and the amounts Spent, Bills to pay and Left for you. Bills to pay is left out when it is zero. Tapping the card opens Monthly budget. |
 | R9 | **My month without a budget** shall show what was spent today, the usual day, the month's total and **Set a budget**. |
 
@@ -111,7 +111,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | C10 | 6 days with spending in the last 28 | No usual day line; with 7, it shows | R15 |
 | C11 | Trip without a limit, day 4 of 15 | The card opens on the trip; Add opens with the trip and its currency chosen | R1, R2, R5, R7 |
 | C12 | Trip limit €1,200.00, €480.00 spent, 12 days left with today | "€720.00 left of €1,200.00 · You can spend €60 a day" | R5 |
-| C13 | Event with a ¥100,000 limit and ¥38,000 spent; group cost where the user's share is ¥38,400 of ¥45,000 | "¥62,000 left"; "¥38,400 your share" and "¥6,600 left"; no names | R6 |
+| C13 | Event with a ¥100,000 limit and ¥38,000 spent; group cost with a ¥90,000 budget and ¥71,400 spent *(A1)* | "¥62,000 left"; "¥18,600 left" and "¥71,400 of ¥90,000 spent by the group"; no names | R6 |
 | C14 | Three running plans | The two ending soonest and My month | R3 |
 | C15 | The trip ended yesterday | No trip label; My month shows | R2, R4 |
 | C16 | Trip showing, month budget at 85% | Amber dot on My month | R13 |
@@ -199,3 +199,9 @@ None. The three stage 1 questions were settled with their defaults.
 | 2 | A · One clear answer, B · Switch focus, C · Today's page, D · Your Home | D approved, without friends or debts on Home. D uses A's main card, B's switch and C's closeness to today |
 | 3 | D, over 8 refinement rounds | D approved: separate sections, two-row voice and photo, Customize Home from the end of Home, sheets for Debt and Split |
 | Not chosen, kept on record | Log again row; three other looks for voice and photo; a More entry for Customize Home; Friends on Home | Possible later without a redesign |
+
+## Amendments
+
+| ID | Change | Why | Status |
+|----|--------|-----|--------|
+| A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ⏸ Proposed at stage 3 |
