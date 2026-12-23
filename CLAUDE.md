@@ -56,7 +56,9 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
   options (brief, each with a sample design and a flow; pros and cons, weighted comparison) → option details & final approval (complete
   document and designs). Ends at the final solution, kept as
   the artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; the pipeline starts (at its
-  stage 2) only when the final approval names it. See the `brainstorm` skill.
+  stage 2) only when the final approval names it. Brainstorm content (idea, options, designs,
+  documents, ID, title) is **private**: never in a commit, branch name or PR — run
+  `bash scripts/check-brainstorm-private.sh origin/refactor/v2-migration` before each commit or push. See the `brainstorm` skill.
 - **Run to completion** — after the plan/technical design is approved the agent runs implement →
   verify → push → reports in one continuous turn and stops only at the manual audit (or a hard
   blocker): no "should I continue?", no to-do hand-backs, long commands awaited in the background,

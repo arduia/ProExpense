@@ -26,3 +26,7 @@ app/src/*/*/google-services.json
 # Session work trackers are local working memory (AGENTS.md "Session work tracker"): never committed.
 docs/work/*/
 !docs/work/_templates/
+
+# Brainstorm content is private (artifact only); the invented worked example is the one exception.
+brainstorm-stage-*.md
+!.agents/skills/brainstorm/**/brainstorm-stage-*.md

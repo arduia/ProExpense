@@ -127,7 +127,8 @@ nothing by itself.
 
 Only when the requester names the pipeline in the brainstorm's final approval (or later sends
 `/pipeline from: <BRN-ID>`) does a run start, **after the requirement audit**: the final requirement
-is committed as `✅ Approved`, stage 1 is recorded `✅ from <BRN-ID>` with no gate of its own, and the
+is written to the local session folder as `✅ Approved` (brainstorm content is never committed; the documents of
+what was built are committed with the verified code), stage 1 is recorded `✅ from <BRN-ID>` with no gate of its own, and the
 run begins at stage 2 (mockup refinement) and stage 3 (technical solution & mockup review). A
 technical design from the brainstorm is the starting draft of stage 3. Details: the `pipeline`
 skill, "Start from a brainstorm".

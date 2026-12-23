@@ -41,7 +41,7 @@ Completed for the **one** solution to finalize:
    - Status `📝 Proposed` until the final approval. IDs: the next free `REQ-`/`TD-` number of the
      service.
    - Text already in Part 1 is not repeated: the section names the Part 1 heading that holds it. The
-     pipeline hand-off writes it out in full in the committed file.
+     pipeline hand-off writes it out in full in the local session folder.
 2. **Complete designs** — every screen in **every state** (main, empty, loading, error, validation,
    overflow where relevant), **light and dark**, plus the **flow** from entry to exit; exported from
    the canvas (`node scripts/canvas-render/export-artboards.js`) to

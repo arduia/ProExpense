@@ -129,13 +129,26 @@ pipeline review:
    (this renames it; nothing is deleted). From then on it is the permanent record of the final
    solution, found again by project and branch, and the source of a later pipeline hand-off. Never
    republish a final artifact with a later brainstorm; start a new one.
-4. Give the artifact URL in the session message at every stage. **Nothing of a brainstorm is
-   committed** (the session folder is gitignored) and no claude.ai link goes into the repository;
-   the artifact is the persistent copy, the session folder is working memory.
+4. Give the artifact URL in the session message at every stage. The artifact is the persistent copy,
+   the session folder is working memory.
 
 The artifact tools are pre-approved in `.claude/settings.json`. An agent without them (e.g. Cursor)
 builds the folder, tells the requester to open `index.html` locally, and notes that the final
 artifact must be published from a Claude Code session — until then the brainstorm is not kept.
+
+## Privacy — artifact only
+
+The repository and its PRs are public. **Everything about a real brainstorm lives only in its private
+artifact and the gitignored session folder**: the idea, problem, options, designs, documents,
+decisions, quotes, and its ID and title. None of it goes into a committed file (PR review notes and
+workflow documents included), a branch name, a commit message, a PR title, description or comment, or
+a GitHub issue. Where one must be mentioned, write only "a brainstorm". A new worked example uses an invented
+idea, never a real one.
+
+Before every commit or push in a session that held a brainstorm, run
+`bash scripts/check-brainstorm-private.sh origin/refactor/v2-migration` and read the diff for its
+subject: the script finds stage documents and IDs, not a paraphrased idea. CI repeats the script, but
+only after the push, when the content is already public.
 
 ## Sources and decisions
 
@@ -154,13 +167,11 @@ names the pipeline** ("approved — /pipeline", "approve and run the pipeline"),
 `/pipeline from: <BRN-ID>`:
 
 1. Publish the kept artifact (above) if not done.
-2. Commit the final document into the project: the requirement to
-   `docs/product_requirements/<service>/REQ-<SERVICE>-<n>.md` (+ the service's `index.md`), status
-   `✅ Approved`, its approval reference = the brainstorm's final approval, with every section written
-   out in full (text the package only points to in Part 1 is copied in); for outcome b or
-   c also the technical design to
-   `docs/technical_designs/<service>/TD-<SERVICE>-<n>.md` (+ `index.md`), status `📝 Proposed`.
-   No claude.ai link in either; name the brainstorm by its ID.
+2. **Commit nothing at the hand-off.** Write the requirement (and, for outcome b or c, the technical
+   design) from the package into the local session folder, every section in full; the pipeline
+   reviews them there and in its private artifact. They reach the repository only with the verified
+   code that implements them, and then describe only what was built: no brainstorm ID or title, no
+   options, scores, rejected or future ideas, no discussion or quotes ("Privacy" below).
 3. Start `/pipeline` **after its requirement audit** (pipeline `SKILL.md`, "Start from a
    brainstorm"): stage 1 is `✅ from <BRN-ID>`, the final designs (stage 3, Part 2) are the
    approved design sample, and the run begins at **stage 2 — mockup refinement**, then **stage 3 —
@@ -185,7 +196,8 @@ claude.ai (Share). A brainstorm that changed no file has no Workflow status bloc
 - Never ask for the final approval without the complete document **and** the complete designs.
 - Never put stage 3 detail into stage 2; options stay brief until one is approved.
 - Never present an option without its sample design and its flow.
-- Never start the pipeline, commit a requirement or write code unless the requester named the
+- Never commit, push or post brainstorm content, its ID or its title ("Privacy").
+- Never start the pipeline or write code unless the requester named the
   pipeline in the final approval or asked for it explicitly.
 - One brainstorm = one artifact, titled with the project and the branch; republish, never duplicate.
 - Nothing secret or personal in any document; the repository and its titles may be read by others.

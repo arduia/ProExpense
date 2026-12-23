@@ -59,10 +59,16 @@ the requester asks**: the brainstorm's final approval names the pipeline ("appro
 /pipeline"), or the requester sends `/pipeline from: <BRN-ID>`. The run then starts **after the
 requirement audit**:
 
-1. The brainstorm's final document is committed first (brainstorm skill, "Pipeline hand-off"): the
-   requirement as `✅ Approved` (and, for a technical or combined brainstorm, the technical design as
-   `📝 Proposed`). Read the final package from the kept artifact `Brainstorm — Pro Expense · <branch>
-   — <BRN-ID> <topic>` when the session folder no longer has it.
+1. The brainstorm's final document is written into the **local session folder** (brainstorm skill,
+   "Pipeline hand-off"): the requirement as `✅ Approved` (and, for a technical or combined
+   brainstorm, the technical design as `📝 Proposed`). Read the final package from the kept artifact
+   `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>` when the session folder no longer has it.
+   **Brainstorm content is never committed.** This overrides the stage commits below: in such a run the
+   requirement, technical design, screen specs and mockups stay local, reviewed in the private review
+   artifact, until stage 6 is green. They are then committed with the code, describe only what was
+   built, and never name the brainstorm, its options or its discussion; the approval reference reads
+   "approved by the requester". Run `bash scripts/check-brainstorm-private.sh
+   origin/refactor/v2-migration` before every push.
 2. **Stage 1 is `✅ from <BRN-ID>`** — no `audit-stage-1.md`, no stage 1 gate: the brainstorm's final
    approval is its approval reference, and the finalized option's complete designs are the approved
    design sample. Record this in the stage table.

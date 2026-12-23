@@ -1,6 +1,6 @@
 {
   "title": "Brainstorm in three discussed stages",
-  "summary": "The brainstorm workflow now runs in three stages instead of four. Stage 1 opens with a short summary: the idea, the problem statement, the final outcome (both a product and a technical solution unless the requester names one) and the expected documents, in formal wording. Stage 2 shows short options, each with a sample design and a flow, with pros, cons and a weighted comparison. Stage 3 works out the approved option in full, checks it against stage 1 and ends with the final approval. Every stage is a back-and-forth discussion until the requester writes approved.",
+  "summary": "The brainstorm workflow now runs in three stages instead of four. Stage 1 opens with a short summary: the idea, the problem statement, the final outcome (both a product and a technical solution unless the requester names one) and the expected documents, in formal wording. Stage 2 shows short options, each with a sample design and a flow, with pros, cons and a weighted comparison. Stage 3 works out the approved option in full, checks it against stage 1 and ends with the final approval. Every stage is a back-and-forth discussion until the requester writes approved. Brainstorm content is now private by rule: it lives only in its artifact, is never committed or named in a PR, and a script checks this locally and in CI.",
   "security": {
     "pin-lock": {
       "status": "untouched"
@@ -49,6 +49,19 @@
           "BrainstormTest.test_titles_pair_project_and_branch_working_then_final"
         ],
         "status": "pass"
+      },
+      {
+        "id": "brainstorm / Privacy",
+        "scenario": "Brainstorm content is stopped before it becomes public",
+        "verifies": "A staged stage document, or an ID in a file, commit message or PR text, fails the check; the worked example passes.",
+        "tests": [
+          "CheckBrainstormPrivateTest.test_clean_repository_and_worked_example_pass",
+          "CheckBrainstormPrivateTest.test_staged_stage_document_fails",
+          "CheckBrainstormPrivateTest.test_staged_file_naming_a_brainstorm_fails",
+          "CheckBrainstormPrivateTest.test_commit_message_naming_a_brainstorm_fails",
+          "CheckBrainstormPrivateTest.test_pr_text_naming_a_brainstorm_fails"
+        ],
+        "status": "pass"
       }
     ]
   },
@@ -58,7 +71,7 @@
       "critical": true,
       "review": "Check the Gates table: every stage waits for approved, and at stage 3 it counts only after the complete document and designs were shown.",
       "resolved": [
-        "Stage 3 had not been used on a real brainstorm; BRN-ONB-1 has now gone through all three stages to the final approval."
+        "Stage 3 had not been used on a real brainstorm; one has now gone through all three stages to the final approval."
       ]
     },
     ".agents/skills/brainstorm/examples/BRN-LOG-1/README.md": {},
@@ -79,7 +92,10 @@
     ".agents/skills/brainstorm/templates/stage-3-option-details.md": {},
     ".agents/skills/brainstorm/templates/stage-4-final-approval.md": {},
     ".agents/skills/brainstorm/templates/stage-table.md": {},
-    ".agents/skills/pipeline/SKILL.md": {},
+    ".agents/skills/pipeline/SKILL.md": {
+      "critical": true,
+      "review": "Check that a run started from a brainstorm should keep its requirement, design and specs local until the code is verified."
+    },
     "AGENTS.md": {
       "critical": true,
       "review": "Check that removing the light gate for brainstorm stage 1 is what you want."
@@ -87,10 +103,21 @@
     "CLAUDE.md": {},
     "docs/feature_delivery_pipeline.md": {},
     "scripts/pipeline-review.py": {},
-    "scripts/tests/test_pipeline_review.py": {}
+    "scripts/tests/test_pipeline_review.py": {},
+    ".gitignore": {},
+    "scripts/tests/test_check_brainstorm_private.py": {},
+    "scripts/check-brainstorm-private.sh": {
+      "critical": true,
+      "review": "The script finds stage documents and brainstorm IDs, not a paraphrased idea; check that the short list of files published before this rule is acceptable."
+    },
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "One step added to review-tooling; the PR title and description are passed as environment variables, not inserted into the script."
+    }
   },
   "impact": [
     "Stage 1 of a brainstorm no longer passes on a short go-ahead such as \"next stage\"; the approval keyword is now the same at every gate for every agent that follows AGENTS.md.",
-    "Brainstorms already finished in four stages stay valid; the pipeline hand-off reads their package from the old fourth tab."
+    "Brainstorms already finished in four stages stay valid; the pipeline hand-off reads their package from the old fourth tab.",
+    "A pipeline run started from a brainstorm now keeps its requirement, design and specs local until the code is verified, instead of committing them at each stage."
   ]
 }
