@@ -112,7 +112,6 @@
       ]
     },
     "scripts/tests/test_interaction_graph.py": {},
-    "scripts/tests/test_pipeline_review.py": {},
-    "docs/pr-reviews/claude-bold-mccarthy-035vhm.json": {}
+    "scripts/tests/test_pipeline_review.py": {}
   }
 }
