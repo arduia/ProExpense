@@ -124,19 +124,19 @@ BRN_STAGE1 = "# BRN-LOG-1 Recurring expenses — Stage 1: Requirement understand
 
 class BrainstormTest(unittest.TestCase):
     def test_stage_documents_are_collected_in_stage_order_with_their_tabs(self):
-        s = session({"brainstorm-stage-4.md": "d", "brainstorm-stage-2.md": "b", "brainstorm-stage-1.md": "a",
-                     "brainstorm-stage-3.md": "c", "audit-stage-1.md": "pipeline", "status.md": "z"})
+        s = session({"brainstorm-stage-3.md": "c", "brainstorm-stage-2.md": "b", "brainstorm-stage-1.md": "a",
+                     "audit-stage-1.md": "pipeline", "status.md": "z"})
         docs, problems = pr.collect(s, pr.BRAINSTORM_STAGES)
         self.assertEqual(problems, [])
         self.assertEqual([d["file"] for d in docs],
-                         ["brainstorm-stage-1.md", "brainstorm-stage-2.md", "brainstorm-stage-3.md", "brainstorm-stage-4.md"])
+                         ["brainstorm-stage-1.md", "brainstorm-stage-2.md", "brainstorm-stage-3.md"])
         self.assertEqual([d["label"] for d in docs],
-                         ["Requirement Understanding", "Available Options", "Option Details", "Final Approval"])
+                         ["Problem & Goal", "Available Options", "Details & Final Approval"])
 
     def test_a_run_in_progress_shows_only_the_stages_reached(self):
         docs, problems = pr.collect(session({"brainstorm-stage-1.md": BRN_STAGE1}), pr.BRAINSTORM_STAGES)
         self.assertEqual(problems, [])
-        self.assertEqual([d["label"] for d in docs], ["Requirement Understanding"])
+        self.assertEqual([d["label"] for d in docs], ["Problem & Goal"])
 
     def test_no_stage_document_fails(self):
         _, problems = pr.collect(session({"audit-stage-1.md": "pipeline only"}), pr.BRAINSTORM_STAGES)

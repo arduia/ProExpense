@@ -2,42 +2,59 @@
 
 ## Option A — <name>
 
-<One sentence: how it works for the user (technical type: how the system does it).>
+<How it works, 1–3 sentences.>
 
-| | |
-|---|---|
-| **Pros** | |
-| **Cons** | <incl. what it fails to solve from stage 1> |
-| **Scope** | In: … · Out: … |
-| **Sample designs** | ![A — <screen>](design/a-<screen>.png) <or a text wireframe below; technical type: a mermaid diagram> |
-| **Project compatibility** | ✅/⚠️/❌ beliefs and constraints · module rules · KMP/iOS · offline · existing REQs/screens |
-| **Long-term plan** | *Engineering:* where it lives, upkeep, migration · *Extensibility:* what it makes possible later |
+**Sample design**
+
+![Option A — <screens, in flow order>](design/option-a.png)
+
+**Flow**
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 22, "padding": 6}}}%%
+flowchart LR
+  a[<entry>] --> b[<step>] --> c{<choice>}
+  c -->|<branch>| d[<step>] --> e[<exit>]
+```
+
+| Pros | Cons |
+|------|------|
+| <point> | <point — incl. what it fails to solve> |
+| <point> | <point> |
 
 ## Option B — <name>
 
-<same six headings>
+<same parts>
 
 ## Option C — <name>
 
-<same six headings — 2 to 4 options in total>
+<same parts — 2 to 4 options in total>
 
-## Comparison
+## Weighted comparison
 
-| | A | B | C |
-|---|---|---|---|
-| Solves <stage 1 point 1> | | | |
-| Solves <stage 1 point 2> | | | |
-| User control / correctness | | | |
-| Project compatibility | | | |
-| Effort | | | |
-| Room to grow | | | |
+Score 1 (poor) – 5 (excellent); total = sum of weight × score, out of 5.
+
+| Criterion | Weight | A | B | C |
+|-----------|-------:|--:|--:|--:|
+| G1 — <stage 1 goal> | <n>% | | | |
+| G2 — <stage 1 goal> | <n>% | | | |
+| Project fit | <n>% | | | |
+| Effort (less = higher) | <n>% | | | |
+| <room to grow / risk / security> | <n>% | | | |
+| **Total** | **100%** | | | |
+
+**Why these weights:** <one line on the heaviest criteria>.
 
 **Recommendation:** <option(s)> — <reason in 2–3 sentences>.
+
+## Common to every option
+
+<what holds whichever option is chosen; the shared technical flow as a mermaid sequence diagram, for outcome b or c>
 
 ## Discussion log
 
 | Round | Requester (verbatim) | What changed |
 |-------|----------------------|--------------|
-| 1 | <question / new option / challenge> | <answer added to …; option D added; comparison updated> |
+| 1 | <question / new option / changed weight / challenge> | <option, score or weight updated; ranking changed or not> |
 
 **Requester decision:** <verbatim reply, e.g. "Option B & C - approved"> → <options going to stage 3>

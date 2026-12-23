@@ -165,7 +165,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 ## Impact
 
 - **Modules:** `app`, `core:domain` · read only: `feature:plan`, `feature:debt`, `feature:sharedcost`
-- **Design (sample + mockups + detail):** needed · approved option: D (BRN-HOME-1)
+- **Design (sample + mockups + detail):** needed · approved; see screen 27
 - **Stage 3 (technical design):** needed, because Home's structure and the safe to spend rule change
 - **Build order:** step 1, R1 to R19 and R25 to R28 with shortcuts edited as today; step 2, R20 to R24. Step 1 is useful alone.
 

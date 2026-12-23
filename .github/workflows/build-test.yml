@@ -48,6 +48,12 @@ jobs:
       - name: Only the dummy Firebase config is committed
         run: bash scripts/check-dummy-firebase-config.sh
 
+      - name: No brainstorm content is committed or named in the PR
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-brainstorm-private.sh
+
   # Design canvas artboard export (scripts/canvas-render/export-artboards.js), used by the
   # design-spec-refinement skill and pipeline stages 1, 2 and 4.
   canvas-export:

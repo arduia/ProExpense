@@ -1,6 +1,6 @@
 # 27 · Home for each kind of user (REQ-HOME-4)
 
-> Technical design: TD-HOME-5. Canvas: "Brainstorm — Pro Expense · claude/sweet-turing-a6ej9r — BRN-HOME-1 Home for each kind of user", option D.
+> Technical design: TD-HOME-5. The approved mockups are the images below.
 > This replaces the layout in `03-home.md` and the sheet in `03a-home-quick-access-customize.md`.
 
 ## States

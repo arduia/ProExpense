@@ -186,9 +186,7 @@ manual audit — the agent waits until the requester's own message contains `app
 Feedback, "ok", silence, hook output, background notifications and comments are not approval. The
 **final** approval also authorizes the agent to do the cleanup, **open the PR together with its
 review report** (base `refactor/v2-migration`) and finish the close-out in the same run; without it no
-PR is opened. **One exception, set by the requester:** stage 1 of a `/brainstorm` run (requirement
-understanding) is a light gate that a short go-ahead such as "next stage" passes; its stages 2–4 use
-the keyword as above (see the `brainstorm` skill, "Gates").
+PR is opened. All three stages of a `/brainstorm` run use the keyword too (see the `brainstorm` skill, "Gates").
 
 **Run to completion (mandatory, pipeline or not).** Once the scope is clear and any required plan or
 gate is approved, the agent runs Steps 4 → 7.5 in one continuous turn and delivers the **working
@@ -1176,6 +1174,16 @@ git push
 
 Retry on network failure: up to 4 times with exponential backoff (4s, 8s, 16s, 32s).
 
+### Brainstorm content stays private (mandatory)
+
+This repository and its PRs are public. The idea, problem, options, designs, documents, decisions, ID
+and title of a `/brainstorm` live **only** in its private artifact and the gitignored session folder:
+never in a committed file, branch name, commit message, PR title, description or comment, or issue.
+A pipeline started from a brainstorm keeps its documents local until the code is verified; what is
+then committed describes only what was built. Before each commit or push in a session that held a
+brainstorm, run `bash scripts/check-brainstorm-private.sh origin/refactor/v2-migration` and read the
+diff for the subject itself; CI repeats the script in `review-tooling`. Rules: `brainstorm` skill, "Privacy".
+
 ### Commit Messages
 
 - Focus on **why**, not what
@@ -1349,7 +1357,7 @@ docs take precedence** when they conflict with a skill.
 | **`compose-product-auditor`** | **Step 3, twice — planning advisory pass (UI/UX-impacting changes) and pre-push visual-verification audit (states, wiring, a11y, i18n, resilience)** |
 | **`kotlin-lint-style`** | **Writing/editing any `.kt` file — ktlint formatting + detekt baseline workflow, avoids Step 6 verify failures** |
 | **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in the pipeline: steps 1–4 in stage 2 (mockups), steps 5–10 in stage 4 (stress, edge cases, annotations, after the mockups are approved)** |
-| `brainstorm` | Opt-in, only when the user names it (`/brainstorm`): turns a raw idea — product idea, technical solution, or combined — into an approved final solution in four stages: requirement understanding (problem statement; light gate) → available options (pros, cons, scope, sample designs, project compatibility, long-term plan; discussion rounds, then approve one or more) → selected option details (detail, scope, trade-offs, full design, technical flexibility, security; refinement rounds, then approve) → final approval of the complete document and designs. The final solution is kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; nothing is committed or built unless the final approval names the pipeline, which then starts after its requirement audit (stage 2) |
+| `brainstorm` | Opt-in, only when the user names it (`/brainstorm`): turns a raw idea into an approved final solution in three stages, each a back-and-forth discussion that ends with the requester's `approved`: problem & goal (a short summary: idea, problem statement, final outcome — both a product and a technical solution unless the requester names one — and the documents to expect) → available options (brief, each with a sample design and a flow; pros, cons, weighted comparison; approve one or more) → option details & final approval (full details aligned with stage 1, then the complete document and designs). The final solution is kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; nothing is built unless the final approval names the pipeline, which then starts after its requirement audit (stage 2), and brainstorm content is never committed ("Brainstorm content stays private") |
 | `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → mockup refinement (no approval) → technical solution review (class relationships, database schema, engineering trade-offs) approved together with the mockups → design detail: stress variants, edge cases, annotations (no approval) → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
 | `android-cli` | SDK, emulator, docs, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
@@ -1388,7 +1396,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `design-system-spec/` | **Authoritative screen specs** (markdown + PNGs + component specs + tokens) |
 | Claude Design project **"Pro Expense - Finance Tracker"** | Hi-Fi mockup canvas mirroring `design-system-spec/` — find it via the design-sync tool's project listing (matched by name, scoped to the maintainer's account); no link is committed here since this repo is public |
 | Claude Design project **"Pro Expense - Finance Tracker"** (canvas variant) | A second, same-named Claude Design project — regular canvas type, not the design-system project above, so it does **not** appear in the design-sync tool's project listing; only reachable via a maintainer-shared link. Holds `Hi-Fi Variant - Blue Banking.html` (`variant-blue-*.jsx` sources) — **the adopted visual system**: `design-system-spec/tokens.md` is derived from it, and where a screen spec's visuals conflict with this canvas, the canvas wins (see `design-system-spec/screens/README.md`); no link is committed here since this repo is public |
-| `.agents/skills/brainstorm/` | `/brainstorm` — idea → final solution in four stages; stage references, templates and a worked example (`examples/BRN-LOG-1/`) |
+| `.agents/skills/brainstorm/` | `/brainstorm` — idea → final solution in three stages; stage references, templates and a worked example (`examples/BRN-LOG-1/`) |
 | `.agents/skills/design-spec-refinement/` | Step 0 — Raw design → final design spec with product-concern annotations (pipeline stages 2 and 4); templates for annotations and the design report |
 | `scripts/canvas-render/export-artboards.js` | Exports static Design canvas artboards (`.dc.html`) to PNG — used by `design-spec-refinement` and pipeline stages 1, 2 and 4 |
 | `.agents/skills/design-spec-to-compose/` | Step 1 — Design spec → Compose workflow |
@@ -1403,6 +1411,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/project_codebase.md` | Live codebase snapshot |
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
+| `scripts/check-brainstorm-private.sh` | Fails if a brainstorm document or ID is staged or tracked, or named in a commit message or the PR text; tests in `scripts/tests/`, CI job `review-tooling` |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `scripts/design-compare.py` | Step 2.1 / Step 6 item 3a — checks that every design image a spec in `design-system-spec/screens/` references is committed and that each state's `Implementation` cell names an existing Roborazzi baseline (`--check`, `--base REF` requires the column on changed specs); `--html DIR` writes the mockup ⇄ baseline side-by-side page; tests in `scripts/tests/`, CI job `review-tooling` |
