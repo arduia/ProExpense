@@ -1,9 +1,9 @@
 {
   "title": "Avoid Maven Central's download limit; log agent performance",
-  "summary": "Maven Central refuses downloads from shared addresses (HTTP 429), which breaks cloud sessions and CI. The build now asks Google's public mirror of Maven Central first, sends Robolectric's own downloads there too, and adds a script that fills the caches once so cloud sessions can start with them. It also adds a performance log: each agent session measures its own time and token use and keeps the history on one private page.",
+  "summary": "Maven Central refuses downloads from shared addresses (HTTP 429), which breaks cloud sessions and CI. The build now asks Google's public mirror of Maven Central first, sends Robolectric's own downloads there too, and adds a script that fills the caches once so cloud sessions can start with them. It also adds a performance log: each workflow is measured for time and token use, with one row in a private sheet and the detail on a private page.",
   "impact": [
     "Every build, local and CI, now downloads from the mirror first; cached dependencies are looked up once more from the new source.",
-    "Every agent session now has one more close-out step (AGENTS.md Step 7.4); it never blocks a push or PR."
+    "Every completed workflow now has one more close-out step (AGENTS.md Step 7.4); it never blocks a push or PR."
   ],
   "security": {
     "pin-lock": {
@@ -23,7 +23,7 @@
     },
     "personal-data-logs": {
       "status": "ok",
-      "note": "The log keeps counts, tool, branch and stage names only; a test checks that prompt, command and result text never reaches the output. Nothing measured is committed."
+      "note": "The log keeps counts, tool, branch and stage names, and the short name and scope the agent writes; a test checks that prompt, command and result text never reaches the output. Nothing measured is committed."
     },
     "network": {
       "status": "ok",
@@ -63,13 +63,23 @@
           "BuildTest.test_a_damaged_history_stops_the_build"
         ],
         "status": "pass"
+      },
+      {
+        "id": "performance-log / Workflow rows",
+        "scenario": "Each workflow of a session is its own row",
+        "verifies": "A session is split where a new request begins, and measuring again keeps the name, scope and PR.",
+        "tests": [
+          "BuildTest.test_each_workflow_of_a_session_is_its_own_row",
+          "BuildTest.test_measuring_again_keeps_the_name_scope_and_pr"
+        ],
+        "status": "pass"
       }
     ]
   },
   "files": {
     "AGENTS.md": {
       "critical": true,
-      "review": "Check that the new Step 7.4 is wanted for every session, including small ones."
+      "review": "Check that the new Step 7.4 is wanted for every workflow, including small ones."
     },
     "docs/dependency_downloads.md": {},
     "scripts/warm-gradle-cache.sh": {},

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Measure an agent session (time and tokens) and add it to the private performance page.
+"""Measure each workflow of an agent session (time and tokens) for the private performance page and sheet.
 
-    python3 scripts/agent-performance.py mark "6 Verify"      a workflow stage starts now
-    python3 scripts/agent-performance.py build [--history runs.json] [--label TEXT]
+    python3 scripts/agent-performance.py start "Short name"   a new workflow starts with the last user message
+    python3 scripts/agent-performance.py mark "6 Verify"      a stage of it starts now
+    python3 scripts/agent-performance.py build [--history runs.json] [--scope TEXT] [--pr URL]
 
-`build` reads this session's Claude Code transcript, merges the run into the history downloaded from
-the artifact and writes build/agent-performance/{index.html,runs.json}. Only numbers, tool names,
-Gradle task names, branch and stage names are kept: never a prompt, reply, command or file content.
+`build` reads this session's Claude Code transcript, merges its workflows into the history downloaded from
+the artifact and writes build/agent-performance/{index.html,runs.json,rows.json}; rows.json holds this
+session's rows for the workflow sheet. Only numbers, tool names,
+Gradle task names, branch, stage and
+the given workflow names and scopes are kept: never a prompt, reply, command or file content.
 Guide: docs/agent_performance.md
 """
 
@@ -25,6 +28,9 @@ OUT = ROOT / "build" / "agent-performance"
 MARKS = OUT / "marks"
 PAGE = Path(__file__).resolve().with_name("agent-performance.html")
 ARTIFACT_TITLE = "Agent performance — Pro Expense"
+SHEET_TITLE = "Agent workflow log — Pro Expense"
+SHEET_COLUMNS = ["Name", "Scope of change", "Date", "Agent min", "Output tokens", "Most time in", "Most AI in", "New input tokens",
+                 "User wait min", "Tool calls", "Failed calls", "PR", "Branch", "Model", "Run ID"]
 
 WAIT, REPORT, VERIFY, EDIT, GIT, EXPLORE = (
     "Waiting on background work", "Reports and artifacts", "Build and verify", "Writing code and docs",
@@ -116,6 +122,12 @@ def blocks_of(entry):
     return [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
 
 
+def is_human(entry):
+    if entry["type"] != "user" or entry.get("isMeta") or any(b.get("type") == "tool_result" for b in blocks_of(entry)):
+        return False
+    return (entry.get("origin") or {"kind": "human"}).get("kind") == "human"
+
+
 class Totals:
     """Seconds and output tokens per activity, area and stage."""
 
@@ -166,7 +178,7 @@ def measure(entries, marks=(), subagents=()):
         gap = max(0.0, (now - previous).total_seconds()) if previous else 0.0
         results = [b for b in blocks_of(entry) if b.get("type") == "tool_result"]
         is_prompt = entry["type"] == "user" and not results and not entry.get("isMeta")
-        from_human = is_prompt and (entry.get("origin") or {"kind": "human"}).get("kind") == "human"
+        from_human = is_human(entry)
         if pending:
             open_calls = [call for _, call in pending.values()]
             if any(call["name"] in USER_TOOLS for call in open_calls):
@@ -239,11 +251,35 @@ def measure(entries, marks=(), subagents=()):
     }
 
 
+def split_workflows(entries, starts):
+    """[(name, entries)]: a workflow begins at the last human message before its start mark."""
+    prompts = [i for i, e in enumerate(entries) if is_human(e)]
+    cuts = {0: None}
+    for at, name in starts:
+        before = [i for i in prompts if parse_time(entries[i]["timestamp"]) <= at]
+        cuts[before[-1] if before else 0] = name
+    edges = sorted(cuts)
+    if len(edges) > 1 and cuts[0] is None and not any(e["type"] == "assistant" for e in entries[:edges[1]]):
+        edges.pop(0)  # nothing was done before the first workflow
+    return [(cuts[a], entries[a:b]) for a, b in zip(edges, [*edges[1:], len(entries)])]
+
+
 def merge(history, run):
-    """The same session measured again replaces its earlier row; every other run is kept."""
-    key = (run["session"], run["started"])
-    kept = [r for r in history if (r["session"], r["started"]) != key]
-    return sorted([*kept, run], key=lambda r: r["started"])
+    """The same workflow measured again replaces its earlier row and keeps its name, scope and PR."""
+    def key(r):
+        return r["session"], r["started"]
+    earlier = next((r for r in history if key(r) == key(run)), {})
+    run = {**run, **{k: run.get(k) or earlier.get(k, "") for k in ("label", "scope", "pr")}}
+    return sorted([*(r for r in history if key(r) != key(run)), run], key=lambda r: r["started"])
+
+
+def sheet_row(run):
+    top_ai = max(run["activity"], key=lambda a: a["tokens"], default={"name": ""})
+    top_time = run["activity"][0] if run["activity"] else {"name": ""}
+    return [run["label"], run["scope"], run["started"][:10], round(run["seconds"]["agent"] / 60, 1), run["tokens"]["output"],
+            top_time["name"], top_ai["name"], run["tokens"]["new_input"], round(run["seconds"]["user"] / 60, 1),
+            run["tool_calls"], run["tool_errors"], run["pr"], run["branch"], ", ".join(run["models"]),
+            f"{run['session']} {run['started'][:16]}"]
 
 
 def load_history(path):
@@ -270,50 +306,73 @@ def find_transcript():
     return found[-1] if found else die(f"no Claude Code transcript in {folder}; pass --transcript")
 
 
-def read_marks(session):
+def read_marks(session, kind):
     path = MARKS / f"{session}.jsonl"
-    if not path.exists():
-        return []
-    return [(parse_time(m["at"]), m["stage"]) for m in map(json.loads, path.read_text(encoding="utf-8").splitlines())]
+    marks = map(json.loads, path.read_text(encoding="utf-8").splitlines()) if path.exists() else []
+    return sorted((parse_time(m["at"]), m[kind]) for m in marks if kind in m)
 
 
 def cmd_mark(args):
     MARKS.mkdir(parents=True, exist_ok=True)
-    now = dt.datetime.now(dt.timezone.utc).isoformat()
+    at = getattr(args, "at", None) or dt.datetime.now(dt.timezone.utc).isoformat()
+    parse_time(at)
     with open(MARKS / f"{session_id()}.jsonl", "a", encoding="utf-8") as marks:
-        marks.write(json.dumps({"at": now, "stage": args.stage}) + "\n")
-    print(f"agent-performance: stage '{args.stage}' starts now")
+        marks.write(json.dumps({"at": at, args.kind: args.name}) + "\n")
+    print(f"agent-performance: {args.kind} '{args.name}' starts at {at[:19]}")
 
 
 def cmd_build(args):
-    history = load_history(args.history)
+    runs = load_history(args.history)
     transcript = Path(args.transcript) if args.transcript else find_transcript()
     subagents = [read_entries(p) for p in sorted(transcript.with_suffix("").glob("subagents/**/*.jsonl"))]
     session = session_id()
-    run = measure(read_entries(transcript), read_marks(session), subagents)
+    stages = read_marks(session, "stage")
+    workflows = split_workflows(read_entries(transcript), read_marks(session, "workflow"))
     branch = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--abbrev-ref", "HEAD"],
                             capture_output=True, text=True).stdout.strip()
-    run = {"session": session, "branch": branch, "label": args.label or branch, **run}
-    runs = merge(history, run)
+    mine = []
+    for index, (name, entries) in enumerate(workflows):
+        last = index == len(workflows) - 1
+        since = parse_time(entries[0]["timestamp"]) if entries else None
+        until = parse_time(workflows[index + 1][1][0]["timestamp"]) if not last else None
+
+        def inside(when):
+            return since <= when and (until is None or when < until)
+        own_subagents = [[e for e in s if inside(parse_time(e["timestamp"]))] for s in subagents]
+        run = measure(entries, [m for m in stages if inside(m[0])], [s for s in own_subagents if s])
+        given = {"label": args.label, "scope": args.scope, "pr": args.pr} if last else {}
+        run = {"session": session, "branch": branch, "label": given.get("label") or name,
+               "scope": given.get("scope"), "pr": given.get("pr"), **run}
+        runs = merge(runs, run)
+        mine.append(run["started"])
+    for run in runs:
+        run["label"] = run["label"] or run["branch"]
+    rows = [sheet_row(r) for r in runs if r["session"] == session and r["started"] in mine]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "runs.json").write_text("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False) for r in runs) + "\n]\n", encoding="utf-8")
     (OUT / "index.html").write_text(PAGE.read_text(encoding="utf-8"), encoding="utf-8")
-    top = run["activity"][0]
-    print(f"agent-performance: {len(runs)} run(s) in {OUT.relative_to(ROOT)}/ (index.html, runs.json)\n"
-          f"  this run: {run['seconds']['agent'] // 60} min of agent time, {run['tokens']['output']:,} output tokens, "
-          f"{run['tool_calls']} tool calls ({run['tool_errors']} failed); most time: {top['name']} ({top['seconds'] // 60} min)\n"
-          f"  artifact title: {ARTIFACT_TITLE}")
+    (OUT / "rows.json").write_text(json.dumps({"columns": SHEET_COLUMNS, "rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"agent-performance: {len(runs)} run(s) in {OUT.relative_to(ROOT)}/ (index.html, runs.json; rows.json for the sheet)\n"
+          f"  page: {ARTIFACT_TITLE}\n  sheet: {SHEET_TITLE}, {len(rows)} row(s) from this session:")
+    for row in rows:
+        print("  " + json.dumps(row, ensure_ascii=False))
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
+    start = commands.add_parser("start")
+    start.add_argument("name", help="short name of the workflow")
+    start.add_argument("--at", help="ISO time, when the start was not marked at the time")
+    start.set_defaults(run=cmd_mark, kind="workflow")
     mark = commands.add_parser("mark")
-    mark.add_argument("stage")
-    mark.set_defaults(run=cmd_mark)
+    mark.add_argument("name", help="stage name")
+    mark.set_defaults(run=cmd_mark, kind="stage")
     build = commands.add_parser("build")
     build.add_argument("--history", help="runs.json downloaded from the artifact")
-    build.add_argument("--label", help="short name of the work, shown on the page")
+    build.add_argument("--label", help="rename the latest workflow")
+    build.add_argument("--scope", help="scope of change of the latest workflow, one line")
+    build.add_argument("--pr", help="pull request of the latest workflow")
     build.add_argument("--transcript", help="transcript file (default: the newest one of this project)")
     build.set_defaults(run=cmd_build)
     args = parser.parse_args()

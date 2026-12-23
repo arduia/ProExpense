@@ -27,6 +27,7 @@ ul{margin:0;padding-left:20px}li{margin:4px 0;max-width:75ch}
 <h1 id="title">Agent performance</h1><p class="soft" id="sub">Loading runs…</p>
 <div id="body" hidden>
 <label for="run">Run</label><select id="run"></select>
+<p id="scope" style="margin-top:14px"></p>
 <div class="figures" id="figures"></div>
 <section><h2>What stands out</h2><ul id="notes"></ul></section>
 <section><h2>By activity</h2><p class="soft">Time includes the agent's thinking and its tools. Tokens are what the AI wrote.</p><div id="activity"></div></section>
@@ -56,7 +57,7 @@ function notes(r){const out=[],a=r.activity,time0=a[0],ai=[...a].sort((x,y)=>y.t
  else{const more=[];for(const x of a)for(const [k,f,min] of [['seconds',time,120],['tokens',num,2000]]){const usual=median(others.map(o=>(o.activity.find(y=>y.name===x.name)||{})[k]||0));if(x[k]-usual>=min&&x[k]>=1.5*usual)more.push(`${x.name}: ${f(x[k])}${k==='tokens'?' output tokens':''}, usually ${f(Math.round(usual))}`)}
  out.push(...(more.length?more.map(m=>'More than usual — '+m+'.'):['No activity needed much more than usual.']))}
  return out}
-function show(i){const r=runs[i];$('run').value=i;
+function show(i){const r=runs[i];$('run').value=i;$('scope').textContent=r.scope||'';
  const f=$('figures');f.replaceChildren();for(const [v,l] of [[time(r.seconds.agent),'agent time'],[num(r.tokens.output),`output tokens, ${num(r.tokens.thinking)} of them thinking`],[num(r.tokens.new_input),`new input tokens, plus ${num(r.tokens.cached_input)} reread from cache`],[r.tool_calls,`tool calls, ${r.tool_errors} failed`],[r.prompts,`user messages, ${time(r.seconds.user)} waiting for the user`]]){const d=el('div');d.append(el('b',v),el('span',l));f.append(d)}
  $('notes').replaceChildren(...notes(r).map(n=>el('li',n)));bars('activity',r.activity);bars('area',r.area);$('stages').hidden=!r.stage.length;if(r.stage.length)bars('stage',r.stage);
  table('slow',['Step','Activity','Time'],r.slowest.map(s=>[s.name,s.activity,time(s.seconds)]));

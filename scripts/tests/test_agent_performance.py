@@ -124,8 +124,26 @@ class BuildTest(unittest.TestCase):
 
     def test_nothing_private_is_written(self):
         self.build()
-        for name in ("runs.json", "index.html"):
+        for name in ("runs.json", "rows.json", "index.html"):
             self.assertNotIn(SECRET, (self.runs.parent / name).read_text(encoding="utf-8"))
+
+    def test_each_workflow_of_a_session_is_its_own_row(self):
+        entries = [prompt(0), reply(10, "a", []), prompt(100), reply(130, "b", []), prompt(200), reply(260, "c", [])]
+        self.transcript.write_text("\n".join(map(json.dumps, entries)), encoding="utf-8")
+        self.script("start", "First", "--at", at(3))
+        self.script("start", "Second", "--at", at(105))
+        self.assertEqual(self.build("--scope", "Docs only", "--pr", "URL").returncode, 0)
+        table = json.loads((self.runs.parent / "rows.json").read_text())
+        rows = [dict(zip(table["columns"], row, strict=True)) for row in table["rows"]]
+        self.assertEqual([(r["Name"], r["Scope of change"], r["PR"], r["Agent min"], r["User wait min"]) for r in rows],
+                         [("First", "", "", 0.2, 0.0), ("Second", "Docs only", "URL", 1.5, 1.2)])
+        self.assertEqual(len({r["Run ID"] for r in rows}), 2)
+
+    def test_measuring_again_keeps_the_name_scope_and_pr(self):
+        self.build("--label", "Named", "--scope", "One module", "--pr", "URL")
+        self.build("--history", str(self.runs))
+        run, = json.loads(self.runs.read_text())
+        self.assertEqual((run["label"], run["scope"], run["pr"]), ("Named", "One module", "URL"))
 
     def test_a_damaged_history_stops_the_build(self):
         bad = self.root / "bad.json"
