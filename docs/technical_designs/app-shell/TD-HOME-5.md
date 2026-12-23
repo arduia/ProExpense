@@ -427,3 +427,10 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 - `FilterChip` is used for the main card choice; `ProChoicePill` is a drop-down.
 - `ProCard` can let a dragged row reach past its edge (`clipContent`).
 - `SpendPace`, `QuickAccessTile`, the picker sheet, the ring, the pace line and the Friends card are deleted.
+- A plan past its limit reads "X over", never a negative amount.
+- Loans and splits in Today carry no name and are not in the day's total, because they are not spending.
+- A bill whose entry is saved but whose next date is not gets its own message and stays listed.
+- Changing what the main card opens on clears the label tapped earlier, so the setting shows at once.
+- Saving from Record a loan stays on the Debt list; closing it unsaved returns to Home.
+- With several late loans the Friends line shows the oldest and counts the rest. Late days are calendar days.
+- Customize Home appears once the sections have loaded.
