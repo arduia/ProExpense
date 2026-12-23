@@ -2,12 +2,23 @@
 
 ## Summary
 
-| | |
-|---|---|
-| **Idea** | <1 sentence> |
-| **Problem statement** | <1–2 sentences: who, what goes wrong, what they need — no solution> |
-| **Final outcome** | <**a. Product solution** / **b. Technical solution** / **c. Both**> — <1 sentence> |
-| **Expected documents** | <Business requirement — what it covers><br><Technical design — what it covers><br><Screen designs — which screens> |
+### Idea
+
+<1 sentence>
+
+### Problem statement
+
+<1–2 sentences: who, what goes wrong, what is needed — no solution>
+
+### Final outcome
+
+<**a. Product solution** / **b. Technical solution** / **c. Both**> — <1 sentence>
+
+### Expected documents
+
+- **<REQ-SERVICE-n> <name>** — business requirement
+- **<TD-SERVICE-n> <name>** — technical design
+- **<name> screens** — screen designs
 
 ## Details
 
@@ -30,7 +41,6 @@
 
 | | |
 |---|---|
-| **Document IDs** | <REQ-SERVICE-n / TD-SERVICE-n — new or amended> |
 | **In scope** | <items> |
 | **Out of scope** | <items — with owner or "later"> |
 

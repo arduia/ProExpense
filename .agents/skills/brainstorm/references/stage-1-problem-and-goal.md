@@ -13,14 +13,17 @@ solves, and what this brainstorm must produce.
 ## The summary comes first
 
 The document opens with a **Summary** the requester can read in under half a minute and approve on its
-own: four rows, about 100 words in total, plain language, no IDs, file names or class names.
+own: four titled parts, each a title with a short description under it, about 100 words in total.
+**No table**, plain language, no file or class names.
 
-| Row | Length | Content |
-|-----|--------|---------|
-| **Idea** | 1 sentence | the idea restated formally |
-| **Problem statement** | 1–2 sentences | who has the problem, what goes wrong, what they need — no solution. Technical goal: what is wrong in the system and what it causes |
-| **Final outcome** | 1 sentence, starting with **a.**, **b.** or **c.** | what this session must produce: **a. Product solution** (what the user gets), **b. Technical solution** (how the system does it) or **c. Both** |
-| **Expected documents** | 1 line per document | the documents and designs the session ends with (below), each with what it will cover |
+- **Idea** — 1 sentence: the idea restated formally.
+- **Problem statement** — 1–2 sentences: who has the problem, what goes wrong, what is needed — no
+  solution. Technical outcome: what is wrong in the system and what it causes.
+- **Final outcome** — 1 sentence, starting with **a. Product solution** (what the user gets),
+  **b. Technical solution** (how the system does it) or **c. Both**.
+- **Expected documents** — a bullet list, one bullet per document: its **ID and name**, then its kind,
+  e.g. "**REQ-LOG-2 Recurring expenses** — business requirement". An existing document that will change
+  is listed with "(amended)".
 
 Documents per outcome:
 
@@ -30,8 +33,8 @@ Documents per outcome:
 | b. Technical | technical design (`TD-<SERVICE>-<n>`) with its class, data and sequence diagrams |
 | c. Both | business requirement + technical design + screen designs |
 
-IDs are the next free numbers and may change until stage 3; name a document that will be **amended**
-rather than created. Stage 3 delivers exactly this list; a later change to it is a stage 1 change.
+IDs are the next free numbers and may change until stage 3. Stage 3 delivers exactly this list; a
+later change to it is a stage 1 change.
 
 Everything else goes under **Details**, below the summary: the requester's words verbatim, the
 **goals** (G1, G2, …: checkable outcomes that must be true afterwards — stages 2 and 3 are measured
@@ -74,7 +77,7 @@ question at a time instead of a new full draft.
 
 ## Ready when
 
-- The summary has its four rows, stays near 100 words and reads without the details.
+- The summary has its four titled parts and no table, stays near 100 words and reads without the details.
 - The problem statement names who, the pain and the need — and no solution.
-- The final outcome is one of a, b, c, its documents are listed, and the goals are numbered and checkable.
+- The final outcome is one of a, b, c, its documents are listed by name, and the goals are numbered and checkable.
 - Every "exists today" point carries an ID or path; every assumption has a source.

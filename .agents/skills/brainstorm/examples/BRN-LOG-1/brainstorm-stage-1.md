@@ -2,12 +2,22 @@
 
 ## Summary
 
-| | |
-|---|---|
-| **Idea** | Record monthly repeating bills without entering them again each time. |
-| **Problem statement** | Users with fixed bills (rent, subscriptions, gym) re-enter them every month, and a forgotten bill understates the month's spending. Repeating bills need to be recorded without re-entry or omission, with each entry confirmed by the user. |
-| **Final outcome** | **a. Product solution** — a method for keeping repeating bills complete in the notebook. |
-| **Expected documents** | Business requirement — behaviour of repeating bills<br>Screen designs — Home, expense detail, Add expense |
+### Idea
+
+Record monthly repeating bills without entering them again each time.
+
+### Problem statement
+
+Users with fixed bills (rent, subscriptions, gym) re-enter them every month, and a forgotten bill understates the month's spending. Repeating bills need to be recorded without re-entry or omission, with each entry confirmed by the user.
+
+### Final outcome
+
+**a. Product solution** — a method for keeping repeating bills complete in the notebook.
+
+### Expected documents
+
+- **REQ-LOG-2 Recurring expenses** — business requirement *(illustrative ID)*
+- **Recurring expenses screens** — screen designs: Home, expense detail, Add expense
 
 ## Details
 
@@ -32,7 +42,6 @@
 
 | | |
 |---|---|
-| **Document IDs** | REQ-LOG-2 (new; illustrative) |
 | **In scope** | Fixed-amount expenses that repeat on a calendar rule |
 | **Out of scope** | Income, variable bills (electricity), bank-detected subscriptions, budgets |
 
