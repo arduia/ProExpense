@@ -120,9 +120,8 @@ Full process, output rules and Definition of ready: the `pipeline` skill,
 ### Starting from a brainstorm (optional)
 
 An idea that is not yet a decided requirement can first go through the **brainstorm** workflow
-(`/brainstorm`, `.agents/skills/brainstorm/SKILL.md`): initial idea → 1 requirement understanding →
-2 available options → 3 selected option details → 4 final approval, for a product idea, a technical
-solution or both. It ends at an approved final solution — a complete document and its designs,
+(`/brainstorm`, `.agents/skills/brainstorm/SKILL.md`): 1 problem & goal → 2 available options →
+3 option details & final approval, for a product solution, a technical solution or both. It ends at an approved final solution — a complete document and its designs,
 kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>` — and builds
 nothing by itself.
 

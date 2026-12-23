@@ -1,69 +1,80 @@
 # Stage 2 — Available options
 
-**Goal:** lay out the genuinely different ways to solve the stage 1 problem, each described the
-same way, so the requester can choose on equal terms.
+**Goal:** show the genuinely different ways to solve the stage 1 problem **briefly**, compared by
+weight, so the requester can find the most suitable one quickly. Detail belongs to stage 3.
 
 | | |
 |---|---|
-| **IN** | The stage 1 requirement description (passed) |
-| **Process** | Find 2–4 genuinely different options and work out each under the same six headings, then compare them and recommend |
-| **OUT** | `brainstorm-stage-2.md` — an **options document**, from [`../templates/stage-2-available-options.md`](../templates/stage-2-available-options.md); tab "Available Options" |
+| **IN** | The approved stage 1 problem and goal |
+| **Process** | Find 2–4 different options, summarise each, score them against weighted criteria, recommend; discuss until a suitable option is found |
+| **OUT** | `brainstorm-stage-2.md`, from [`../templates/stage-2-available-options.md`](../templates/stage-2-available-options.md); tab "Available Options" |
 | **Gate** | **Manual** — the requester names **one or more** options with `approve`/`approved` ("Option C - approved", "Option A & B - approved") |
 
-## Every option has the same six headings
+## Every option is a short summary
 
-| # | Heading | Product idea | Technical solution |
-|---|---------|--------------|--------------------|
-| 1 | **Pros** | for the user and the product | for correctness, simplicity, performance, maintainability |
-| 2 | **Cons** | for the user and the product, incl. what it fails to solve from stage 1 | risks, complexity, what it fails to solve |
-| 3 | **Scope** | in / out — features, screens, rules | in / out — modules, contracts, data, platforms |
-| 4 | **Sample designs** | main state of each screen it changes: canvas artboards exported to `design/<option>-<screen>.png` (`node scripts/canvas-render/export-artboards.js`), a text wireframe when no canvas exists yet | a diagram per option: a ```mermaid component, sequence or class diagram (the review page draws it) |
-| 5 | **Project compatibility** | philosophy beliefs and "never violate" constraints, MVP/phase, existing requirements and screens, design system | module and dependency rules (no `feature:*` → `feature:*`), KMP `commonMain` + iOS targets, offline-first, privacy, existing contracts and data |
-| 6 | **Long-term plan** | *Engineering:* where it lives, upkeep, migration · *Extensibility:* the enhancements it makes possible later | same two parts |
+| Part | Length | Content |
+|------|--------|---------|
+| **How it works** | 1–3 sentences | the approach; for goal c, the product direction and its technical approach |
+| **Pros** | 2–4 short points | what it does well against the goals |
+| **Cons** | 2–4 short points | what it costs, risks or **fails to solve** from stage 1 |
+| **Sketch** | optional | only when the options are hard to tell apart in words: a text wireframe or a small ```mermaid diagram |
 
-Combined type: each option pairs a product direction with its technical approach and fills both
-columns.
+An option fits on about half a screen. No state lists, class designs, full scope tables or finished
+mockups here; note a detail that matters for the choice as a pro or a con.
+
+## Weighted comparison
+
+One table compares every option:
+
+1. **Criteria** — 4 to 7: each stage 1 goal (G1, G2, …), then project fit, effort and, where they
+   matter, room to grow, risk or security. Effort is scored so that **less effort scores higher**.
+2. **Weight** — how much each criterion matters for *this* problem, in percent, **100 in total**. The
+   stage 1 goals together normally carry at least half. Say in one line why the heaviest ones are heavy.
+3. **Score** — 1 (poor) to 5 (excellent) per option. A score that is not obvious from the pros and
+   cons gets a reason there.
+4. **Total** — the sum of weight × score, out of 5. Compute it with a command, never by eye, again
+   after every change.
+
+The total supports the decision; it does not make it. An option that breaks a "never violate"
+constraint is marked ❌ and cannot be recommended whatever its total. When the recommendation is not
+the highest total, or two totals are within 0.3, say so and explain.
 
 ## Process
 
 1. **Diverge**: list candidates, drop near-duplicates — options differ in approach (flow, model,
    architecture), not in colour or naming. Keep 2–4.
-2. **Describe** each under the six headings. Sample designs are deliberately cheap: main state,
-   light theme, Blue Banking tokens and existing components, real copy.
-3. **Compare** in one table (the criteria that matter for this problem: solves each part of the
-   stage 1 problem, user control, compatibility, effort, room to grow, security surface).
-4. **Recommend** one option (or a combination) with the reason in two or three sentences.
-5. **Present**: document, rebuild and republish the review artifact, its URL, and end with "Reply
-   with the option(s) and `approved` to start stage 3."
+2. **Summarise** each, **weigh and score**, then **recommend** one (or a combination) in two or three
+   sentences.
+3. **Present**: publish the review artifact, give its URL, name the options with their totals in the
+   message, and end with "Reply with the option(s) and `approved` to start stage 3."
 
 ## Discussion rounds
 
-Stage 2 is expected to go back and forth several times before an approval. Every reply without the
-approval keyword opens or continues a **discussion round**:
+Every reply without the approval keyword is a **discussion round**:
 
-- **Question** ("why not a widget?", "how would B handle travel?") → answer in the message **and**
-  add the answer to the document where it belongs (usually Cons, Project compatibility or a note
-  under the option), so the document stays complete without the chat.
+- **Question** ("why not a widget?") → answer in the message **and** in the document, usually as a
+  pro or a con, so it stays complete without the chat.
 - **New or changed option** ("what about a calendar view?", "merge A and C", "drop E") → add,
-  change, merge or drop the option with all six headings and its sample design; update the
-  comparison and the recommendation. Options are re-lettered only if the requester agrees; a
+  change, merge or drop it, then rescore. Options are re-lettered only if the requester agrees; a
   dropped option stays in the log, not in the document body.
-- **Challenge** to a score, a pro or a con → re-check against the sources; change it or explain why
-  it stands.
+- **Changed weight** ("effort matters more") → change the weights, keep 100 in total, recompute, and
+  say whether the ranking changed.
+- **Challenge** to a score → re-check against the sources; change it or explain why it stands. Never
+  adjust a score only to make the recommendation win.
+- **None fits** → look for new options; when the problem itself turns out different, offer to reopen
+  stage 1 (`🔁 reopened`).
 
-Each round: record it in the **Discussion log** at the end of the document (round, requester's
-words verbatim, what changed), republish the review artifact, and end with the stage 2 line
-("Reply with the option(s) and `approved` to start stage 3"). There is no limit on rounds; never
-treat a discussion reply as approval.
+Each round: add it to the **Discussion log**, republish, end with the stage 2 line. No limit on
+rounds; never treat a discussion reply as approval.
 
 ## On the reply
 
-- Options + keyword: record the reply verbatim under **Requester decision**; every named option
-  goes to stage 3. Comments sent with it are applied in stage 3.
-- Anything else: a discussion round (above); stage 3 does not start.
+- Options + keyword: record the reply verbatim under **Requester decision**; every named option goes
+  to stage 3 with any comments sent. Options not chosen stay in the decision history.
+- Anything else: a discussion round; stage 3 does not start.
 
 ## Ready when
 
-- Every option has all six headings filled; none says "n/a" without a reason.
-- Every option has at least one sample design (image, wireframe or diagram).
-- The comparison covers every option and the recommendation names its reason.
+- Every option has how it works, pros and cons, and names what it fails to solve (or "nothing").
+- The weights add up to 100, every stage 1 goal is a criterion, and the totals were computed.
+- The recommendation names its reason.

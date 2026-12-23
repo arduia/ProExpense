@@ -55,7 +55,7 @@ different folder. Templates for every document are in [`templates/`](templates/)
 ## Start from a brainstorm
 
 A run may start from a finished `/brainstorm` (`.agents/skills/brainstorm/SKILL.md`) — **only when
-the requester asks**: the brainstorm's stage 4 approval names the pipeline ("approved —
+the requester asks**: the brainstorm's final approval names the pipeline ("approved —
 /pipeline"), or the requester sends `/pipeline from: <BRN-ID>`. The run then starts **after the
 requirement audit**:
 
@@ -64,7 +64,7 @@ requirement audit**:
    `📝 Proposed`). Read the final package from the kept artifact `Brainstorm — Pro Expense · <branch>
    — <BRN-ID> <topic>` when the session folder no longer has it.
 2. **Stage 1 is `✅ from <BRN-ID>`** — no `audit-stage-1.md`, no stage 1 gate: the brainstorm's final
-   approval is its approval reference, and the finalized option's stage 4 designs are the approved
+   approval is its approval reference, and the finalized option's complete designs are the approved
    design sample. Record this in the stage table.
 3. The run begins at **stage 2 — mockup refinement**, then **stage 3 — technical solution & mockup
    review** (gated as configured). A technical design from the brainstorm is the starting draft of

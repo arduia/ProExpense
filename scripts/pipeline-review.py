@@ -19,8 +19,8 @@ outside the session folder, or a document carries a claude.ai link (the reposito
 are given in the Claude session only).
 
 Brainstorm mode (`--kind brainstorm`, brainstorm skill): the same page for a /brainstorm run, built
-from the session folder's brainstorm-stage-1.md … brainstorm-stage-4.md, one tab per stage
-(Requirement Understanding, Available Options, Option Details, Final Approval), into
+from the session folder's brainstorm-stage-1.md … brainstorm-stage-3.md, one tab per stage
+(Problem & Goal, Available Options, Details & Final Approval), into
 build/brainstorm-reviews/<branch-slug>/. While the stages run it is the working review page,
 "Brainstorm review — <Project> · <branch> — <BRN-ID> <topic>"; after the final approval `--final`
 titles it "Brainstorm — <Project> · <branch> — <BRN-ID> <topic>", the artifact kept for later. The
@@ -52,10 +52,9 @@ AUDITS = [
     ("audit-final.md", "PR Report"),
 ]
 BRAINSTORM_STAGES = [
-    ("brainstorm-stage-1.md", "Requirement Understanding"),
+    ("brainstorm-stage-1.md", "Problem & Goal"),
     ("brainstorm-stage-2.md", "Available Options"),
-    ("brainstorm-stage-3.md", "Option Details"),
-    ("brainstorm-stage-4.md", "Final Approval"),
+    ("brainstorm-stage-3.md", "Details & Final Approval"),
 ]
 MARKED = "https://cdnjs.cloudflare.com/ajax/libs/marked/18.3.0/lib/marked.umd.min.js"
 PURIFY = "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.18/purify.min.js"
@@ -335,7 +334,7 @@ def main():
     if brainstorm:
         brn, topic = brainstorm_id(docs, args.brn, args.topic)
         title = brainstorm_title(branch, brn, topic, args.final)
-        facts = f"{PROJECT_NAME} · branch {branch} · {len(docs)} of 4 stage(s) · generated {generated}"
+        facts = f"{PROJECT_NAME} · branch {branch} · {len(docs)} of {len(BRAINSTORM_STAGES)} stage(s) · generated {generated}"
     else:
         title = artifact_title(branch, requirement_id(docs, args.req))
         facts = f"Branch {branch} · {len(docs)} gate document(s) · generated {generated}"
