@@ -1,0 +1,96 @@
+{
+  "title": "Brainstorm in three discussed stages",
+  "summary": "The brainstorm workflow now runs in three stages instead of four. Stage 1 agrees on the idea, the problem statement and whether the session is for a product solution, a technical solution or both. Stage 2 shows short options with pros, cons and a weighted comparison. Stage 3 works out the approved option in full, checks it against stage 1 and ends with the final approval. Every stage is a back-and-forth discussion until the requester writes approved.",
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "scenarios": [
+      {
+        "id": "brainstorm / Review page tabs",
+        "scenario": "One tab per stage, in stage order, only for the stages reached",
+        "verifies": "The page shows Problem & Goal, Available Options and Details & Final Approval in order, and only the stages written so far.",
+        "tests": [
+          "BrainstormTest.test_stage_documents_are_collected_in_stage_order_with_their_tabs",
+          "BrainstormTest.test_a_run_in_progress_shows_only_the_stages_reached",
+          "BrainstormTest.test_no_stage_document_fails"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "brainstorm / Review page title",
+        "scenario": "The new stage titles still give the brainstorm ID and topic",
+        "verifies": "The ID and topic are read from the stage document's title, for the working and the kept page.",
+        "tests": [
+          "BrainstormTest.test_brainstorm_id_and_topic_are_read_from_the_documents",
+          "BrainstormTest.test_titles_pair_project_and_branch_working_then_final"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/README.md": {},
+    ".agents/skills/brainstorm/SKILL.md": {
+      "critical": true,
+      "review": "Check the Gates table: every stage waits for approved, and at stage 3 it counts only after the complete document and designs were shown.",
+      "concerns": [
+        "The new three-stage flow has not been used on a real brainstorm yet; only the worked example was rendered."
+      ]
+    },
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/README.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-1.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-2.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-3.md": {},
+    ".agents/skills/brainstorm/examples/BRN-LOG-1/brainstorm-stage-4.md": {},
+    ".agents/skills/brainstorm/references/stage-1-problem-and-goal.md": {},
+    ".agents/skills/brainstorm/references/stage-1-requirement-understanding.md": {},
+    ".agents/skills/brainstorm/references/stage-2-available-options.md": {},
+    ".agents/skills/brainstorm/references/stage-3-details-and-approval.md": {},
+    ".agents/skills/brainstorm/references/stage-3-option-details.md": {},
+    ".agents/skills/brainstorm/references/stage-4-final-approval.md": {},
+    ".agents/skills/brainstorm/templates/stage-1-problem-and-goal.md": {},
+    ".agents/skills/brainstorm/templates/stage-1-requirement-understanding.md": {},
+    ".agents/skills/brainstorm/templates/stage-2-available-options.md": {},
+    ".agents/skills/brainstorm/templates/stage-3-details-and-approval.md": {},
+    ".agents/skills/brainstorm/templates/stage-3-option-details.md": {},
+    ".agents/skills/brainstorm/templates/stage-4-final-approval.md": {},
+    ".agents/skills/brainstorm/templates/stage-table.md": {},
+    ".agents/skills/pipeline/SKILL.md": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check that removing the light gate for brainstorm stage 1 is what you want."
+    },
+    "CLAUDE.md": {},
+    "docs/feature_delivery_pipeline.md": {},
+    "scripts/pipeline-review.py": {},
+    "scripts/tests/test_pipeline_review.py": {}
+  },
+  "impact": [
+    "Stage 1 of a brainstorm no longer passes on a short go-ahead such as \"next stage\"; the approval keyword is now the same at every gate for every agent that follows AGENTS.md.",
+    "Brainstorms already finished in four stages stay valid; the pipeline hand-off reads their package from the old fourth tab."
+  ]
+}
