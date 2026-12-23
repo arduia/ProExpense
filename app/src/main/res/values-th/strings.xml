@@ -18,7 +18,6 @@
     <string name="home_empty_title">ยังไม่มีรายจ่าย</string>
     <string name="home_empty_subtitle">เริ่มต้นด้วยการบันทึกรายจ่ายแรกของคุณ ใช้เวลาเพียงประมาณ 5 วินาที</string>
     <string name="home_log_first_expense">บันทึกรายจ่ายแรกของคุณ</string>
-    <string name="more_profile_name_fallback">โปรไฟล์ของคุณ</string>
     <string name="more_language">ภาษา</string>
     <string name="more_theme_title">ธีม</string>
     <string name="theme_light">สว่าง</string>
@@ -259,4 +258,13 @@
     <string name="money_none">ไม่มี</string>
     <string name="money_none_loans">เงินที่คุณให้ยืมหรือยืมมาจะแสดงที่นี่</string>
     <string name="money_none_shares">บิลที่คุณหารกันจะแสดงที่นี่</string>
+    <string name="more_profile_title">โปรไฟล์ของคุณ</string>
+    <string name="more_profile_open">เปิดโปรไฟล์ของคุณ</string>
+    <string name="more_profile_open_named">เปิดโปรไฟล์ของคุณ %1$s</string>
+    <string name="more_profile_name_helper">ใช้ทักทายคุณในหน้าแรก และเก็บไว้ในเครื่องนี้เท่านั้น</string>
+    <string name="more_profile_save">บันทึก</string>
+    <string name="more_profile_saved">บันทึกโปรไฟล์แล้ว</string>
+    <string name="more_profile_save_failed">บันทึกโปรไฟล์ไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <string name="more_profile_picture_title">รูปของคุณ</string>
+    <string name="more_profile_picture_change">เปลี่ยนรูปของคุณ</string>
 </resources>

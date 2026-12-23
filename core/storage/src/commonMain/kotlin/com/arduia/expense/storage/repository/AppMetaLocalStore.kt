@@ -88,6 +88,21 @@ class AppMetaLocalStore(
             }
         }
 
+    /** [update] and [alongside] commit together, or neither does. */
+    suspend fun updateWith(
+        alongside: () -> Unit,
+        transform: (AppMetaSnapshot) -> AppMetaSnapshot,
+    ) {
+        withContext(dispatcher) {
+            mutex.withLock {
+                queries.transaction {
+                    persist(transform(currentSnapshot()))
+                    alongside()
+                }
+            }
+        }
+    }
+
     private fun currentSnapshot(): AppMetaSnapshot {
         val row = queries.selectMeta().executeAsOneOrNull() ?: return AppMetaSnapshot.DEFAULT
         return AppMetaSnapshot(

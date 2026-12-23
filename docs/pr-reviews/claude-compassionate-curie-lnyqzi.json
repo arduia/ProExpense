@@ -1,0 +1,413 @@
+{
+  "title": "Your profile: change your name and picture from the corner of More",
+  "summary": "The circle in the top corner of More now opens Your profile, where people change the name and picture set for them. The picture is an avatar or a photo, kept only in the encrypted database on this phone. No account, no network, no new permission.",
+  "impact": [
+    "The database moves from version 2 to 3 with one new table; an older app version cannot open it afterwards.",
+    "The camera badge on Edit friend and New friend is no longer cut off, because the picture button is shared.",
+    "The whole app now opts out of Android 12+ phone-to-phone transfer. A transferred database could not be opened anyway: its key stays in the old phone."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The draft is held above the lock but only drawn inside the unlocked shell; a test locks and unlocks with the page open."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "The picture is not added to export, import or sync."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Picture and name are written in one transaction in the encrypted database. The name also stays in preferences, as before."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "Uses the system photo picker, which needs no permission."
+    },
+    "secrets-config": {
+      "status": "ok",
+      "note": "A manifest rule file excludes all app data from backup and device transfer."
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-MORE-3",
+        "title": "Your profile, opened from the corner of More",
+        "source": "docs/product_requirements/app-shell/REQ-MORE-3.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-MORE-3 / C1",
+        "scenario": "Tap the corner of More",
+        "verifies": "The page opens with the saved name; the corner speaks its label.",
+        "tests": [
+          "MoreProfileFlowTest.c1_c2_changedName_showsInTheCorner_andIsHandedToHome"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C2",
+        "scenario": "Change the name and save",
+        "verifies": "More and Home get the new name at once and never show the old one after the save.",
+        "tests": [
+          "MoreProfileFlowTest.c1_c2_changedName_showsInTheCorner_andIsHandedToHome",
+          "MoreProfileFlowTest.save_neverShowsTheOldProfileOnMore",
+          "ProfileEditorTest.c2_saveTrims_closesOnlyOnSuccess_andNeverShowsTheOldProfileAgain"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C3",
+        "scenario": "Change nothing",
+        "verifies": "Save stays off until something differs.",
+        "tests": [
+          "ProfileEditorTest.c3_saveIsOff_untilSomethingChanges"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C4",
+        "scenario": "Clear the name",
+        "verifies": "An empty name is saved and greeted without a name.",
+        "tests": [
+          "ProfileEditorTest.c4_anEmptyNameCanBeSaved",
+          "MoreProfileFlowTest.c4_withoutAName_theCornerStillOpens_andTheGreetingIsNeutral"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C5",
+        "scenario": "Type a 31st character",
+        "verifies": "It is refused; the 30 stay.",
+        "tests": [
+          "ProfileEditorTest.c5_charactersPastTheLimitAreRefused"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C6",
+        "scenario": "Saving fails",
+        "verifies": "The page and edits stay, and neither name nor picture changes in storage.",
+        "tests": [
+          "ProfileEditorTest.c6_failedSave_keepsTheDraft_andAnEditClearsTheError",
+          "ProfilePictureStorageTest.failedSave_changesNeitherNameNorPicture"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C7",
+        "scenario": "Edit, then go back",
+        "verifies": "Both ways back reach More at the same place with nothing saved; so does a notification that opens another tab.",
+        "tests": [
+          "MoreProfileFlowTest.c7_backReturnsToMore_atTheSamePlace_withoutSaving",
+          "ProfileEditorTest.c7_backDropsTheEdits",
+          "ProfileInTheWholeAppTest.aTappedNotification_leavesTheProfile_andDropsTheEdits"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C8",
+        "scenario": "Pick an avatar or photo and save",
+        "verifies": "It is still there for a new repository on the same database.",
+        "tests": [
+          "ProfilePictureStorageTest.c8_savedNameAndPhoto_areReadByANewRepository"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C9",
+        "scenario": "Pick an unreadable photo",
+        "verifies": "It is refused with a message and the picture stays.",
+        "tests": [
+          "ProfileEditorTest.c9_aRefusedPhoto_keepsThePicture"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C10",
+        "scenario": "Stored photo cannot be read",
+        "verifies": "The initial shows.",
+        "tests": [
+          "MoreProfileFlowTest.c10_anUnreadableStoredPhoto_showsTheInitial"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C11",
+        "scenario": "Remove the picture",
+        "verifies": "The stored photo is deleted.",
+        "tests": [
+          "ProfileEditorTest.c11_removingThePicture_isSaved",
+          "ProfilePictureStorageTest.c11_replacingOrRemovingAPhoto_deletesIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C12",
+        "scenario": "Back with the picture sheet open",
+        "verifies": "Only the sheet closes.",
+        "tests": [
+          "MoreProfileFlowTest.c12_backClosesTheSheetFirst_andKeepsTheEdits"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C13",
+        "scenario": "The app locks while a photo is chosen",
+        "verifies": "After unlocking, the name and the photo are still there and can be saved.",
+        "tests": [
+          "MoreProfileFlowTest.c13_theLockKeepsTheDraft_andAPhotoFinishedBehindIt",
+          "ProfileInTheWholeAppTest.c13_leavingTheApp_locksIt_andTheEditsAreThereAfterThePin"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / C14",
+        "scenario": "Delete all data",
+        "verifies": "The picture is deleted.",
+        "tests": [
+          "SqlDelightClearDataRepositoryTest.clearAll_removesTheProfilePicture"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / Migration",
+        "scenario": "Upgrade an existing install",
+        "verifies": "Versions 1 and 2 upgrade to 3 and keep their data.",
+        "tests": [
+          "ProfilePictureStorageTest.upgradingFromVersion2_keepsTheName_andAddsThePicture",
+          "JournalQueriesTest.upgradingFromVersion1_keepsEntries_andAddsRecentSearches"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / Shared parts",
+        "scenario": "Same parts as Edit friend",
+        "verifies": "Back, picture and Save have the same size and place on both screens.",
+        "tests": [
+          "ProfileSharedPartsTest.back_picture_andSave_matchEditFriend"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / Wording",
+        "scenario": "Six languages, never an account",
+        "verifies": "Every string exists in English, Thai, Burmese, German, Russian and Chinese and none sounds like an account.",
+        "tests": [
+          "MoreProfileWordingTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-MORE-3 / Device check",
+        "scenario": "The system photo picker with a real photo, with and without a PIN",
+        "verifies": "The real picker returns a photo and the page survives the lock.",
+        "tests": [
+          "Manual check on a phone"
+        ],
+        "status": "not-run"
+      }
+    ]
+  },
+  "files": {
+    "app/lint-baseline.xml": {},
+    "app/src/main/AndroidManifest.xml": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "The editor is created above the lock gate, and is closed when another tab opens.",
+      "resolved": [
+        "The wiring was only tested through a stand-in. Two tests now run the real app: lock and unlock with a PIN, and a tapped notification."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreHubScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreProfileScreen.kt": {
+      "resolved": [
+        "On a small phone \"Remove picture\" sat out of sight below the avatars. The sheet may now grow taller.",
+        "The longest name was cut at 200% font. It now wraps."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileAvatar.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileEditor.kt": {
+      "critical": true,
+      "review": "The rules of the draft: what survives a lock, and which photo result is accepted.",
+      "concerns": [
+        "If Android ends the app while a photo is being chosen, the photo must be chosen again; the name and an avatar are kept."
+      ]
+    },
+    "app/src/main/res/values-my/strings.xml": {
+      "concerns": [
+        "The Burmese wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-th/strings.xml": {
+      "concerns": [
+        "The Thai wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/main/res/xml/data_extraction_rules.xml": {
+      "critical": true,
+      "review": "Excludes all app data from device transfer, not only the picture.",
+      "impact": [
+        "Applies to every existing user on Android 12 and later."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/more/FakeProfileRepository.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileEditorTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileSharedPartsTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/ProfileRepository.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/ProfilePicture.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/AppMetaRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ProfilePictureStorageTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaLocalStore.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaProfileRepository.kt": {
+      "critical": true,
+      "review": "Name and picture commit together; the preference copy is written only after the commit."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+    "core/storage/src/commonMain/sqldelight/2.sqm": {
+      "critical": true,
+      "review": "The migration runs on every existing encrypted database."
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/ProfilePicture.sq": {},
+    "design-system-spec/screens/13-more.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-3.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-MORE-3.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/photo/PickedPhoto.kt": {},
+    "feature/onboarding/src/commonTest/kotlin/com/arduia/expense/feature/onboarding/OnboardingUseCasesTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {
+      "critical": true,
+      "review": "The shared picture button: the label, the tap and the round press area are now one layer above the picture.",
+      "resolved": [
+        "The camera badge was cut off at the edge of the picture. The press area no longer clips it."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    "app/src/main/res/values-de/strings.xml": {
+      "concerns": [
+        "The German wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {
+      "concerns": [
+        "The Russian wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-cn/strings.xml": {
+      "concerns": [
+        "The Chinese wording has not been read by a native speaker."
+      ]
+    },
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Accepted findings only for functions this change added or whose parameters changed: Compose names, previews, long signatures."
+    },
+    "core/storage/detekt-baseline-Metadata*.xml": {},
+    "feature/debt/detekt-baseline-Android*.xml": {},
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileInTheWholeAppTest.kt": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_initial*.png": {
+      "description": "No picture: the initial, now a button that opens Your profile.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_noname*.png": {
+      "description": "No name and no picture: a person icon instead of a question mark.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_avatar*.png": {
+      "description": "The chosen avatar in the corner of More.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_photo*.png": {
+      "description": "The chosen photo in the corner of More.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_saved*.png": {
+      "description": "After saving: \"Profile saved\" above the bottom bar.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_default*.png": {
+      "description": "Your profile as opened; Save is off until something changes.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_editing*.png": {
+      "description": "A changed name; Save is on.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_empty*.png": {
+      "description": "No name yet: a neutral greeting and a hint.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_long*.png": {
+      "description": "The longest name wraps in the greeting.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_processing*.png": {
+      "description": "A photo is being prepared: a ring on the picture, Save off.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_saving*.png": {
+      "description": "Saving: a spinner in the button.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_failed*.png": {
+      "description": "Saving failed: the message sits above Save and the edits stay.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_avatar*.png": {
+      "description": "Picture sheet with the current avatar ringed.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_none*.png": {
+      "description": "Picture sheet with nothing chosen yet.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_photo*.png": {
+      "description": "Picture sheet with a photo chosen.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_refused*.png": {
+      "description": "Picture sheet after a photo could not be used.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.stress_*.png": {
+      "description": "The same screens at large text, on a small phone and in a short window.",
+      "screen": "Your profile"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.friend_*.png": {
+      "description": "The camera badge on the picture is no longer cut off.",
+      "screen": "Friends"
+    }
+  }
+}

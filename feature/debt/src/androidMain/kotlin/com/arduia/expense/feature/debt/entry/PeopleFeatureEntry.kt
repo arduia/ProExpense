@@ -34,7 +34,6 @@ import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PersonBalance
 import com.arduia.expense.domain.PhotoProcessor
 import com.arduia.expense.domain.PhotoResult
-import com.arduia.expense.domain.PhotoSizing
 import com.arduia.expense.feature.debt.AnswerSamePersonUseCase
 import com.arduia.expense.feature.debt.FriendFormController
 import com.arduia.expense.feature.debt.FriendFormOutcome
@@ -49,6 +48,7 @@ import com.arduia.expense.feature.debt.R
 import com.arduia.expense.feature.debt.RecordSettlementUseCase
 import com.arduia.expense.feature.debt.SettleOutcome
 import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.debt.photo.readPickedPhoto
 import com.arduia.expense.feature.debt.ui.people.ContactInfoSheet
 import com.arduia.expense.feature.debt.ui.people.FriendEditScreen
 import com.arduia.expense.feature.debt.ui.people.FriendFormActions
@@ -77,9 +77,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastAction
 import com.arduia.expense.ui.design.ProToastHost
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.koin.compose.koinInject
 
 private const val SEARCH_THRESHOLD = 10
@@ -174,8 +172,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 if (uri != null && target != null) {
                     target.beginPhoto()
                     scope.launch {
-                        val bytes = withContext(Dispatchers.IO) { readCapped(context, uri) }
-                        when (val r = bytes?.let { processor.squareJpeg(it) } ?: PhotoResult.Refused) {
+                        when (val r = processor.readPickedPhoto(context, uri)) {
                             is PhotoResult.Ready -> target.photoReady(r.jpeg)
                             PhotoResult.Refused -> target.photoRefused()
                         }
@@ -789,28 +786,6 @@ private const val PICKER_EDIT = 2
 private const val HIGHLIGHT_MILLIS = 2_500L
 
 private fun ByteArray.toBitmap(): ImageBitmap? = BitmapFactory.decodeByteArray(this, 0, size)?.asImageBitmap()
-
-private fun readCapped(
-    context: Context,
-    uri: Uri,
-): ByteArray? =
-    runCatching {
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            val out = java.io.ByteArrayOutputStream()
-            val buffer = ByteArray(BUFFER_BYTES)
-            var total = 0L
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                total += n
-                if (total > PhotoSizing.MAX_INPUT_BYTES) return@use null
-                out.write(buffer, 0, n)
-            }
-            out.toByteArray()
-        }
-    }.getOrNull()
-
-private const val BUFFER_BYTES = 64 * 1024
 
 private fun startSafely(
     context: Context,

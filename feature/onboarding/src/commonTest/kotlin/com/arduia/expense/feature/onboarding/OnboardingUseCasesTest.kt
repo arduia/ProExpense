@@ -4,6 +4,9 @@ import com.arduia.expense.data.CurrencySettingsRepository
 import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.domain.ProfilePicture
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +25,13 @@ private class FakeProfileRepository(
     }
 
     override suspend fun getDisplayName(): Result<String> = Result.Success(displayName)
+
+    override fun observePicture(): Flow<ProfilePicture> = flowOf(ProfilePicture.None)
+
+    override suspend fun saveProfile(
+        name: String,
+        picture: ProfilePicture?,
+    ): Result<Unit> = setDisplayName(name)
 
     override suspend fun isOnboardingComplete(): Result<Boolean> = Result.Success(onboardingComplete)
 

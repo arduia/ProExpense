@@ -283,6 +283,7 @@ class JournalQueriesTest {
             val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
             ProExpenseDatabase.Schema.create(driver).value
             driver.execute(null, "DROP TABLE recent_search", 0)
+            driver.execute(null, "DROP TABLE profile_picture", 0)
             val old = ProExpenseDatabase(driver)
             val oldRepo =
                 SqlDelightFinanceRecordRepository(
@@ -292,8 +293,7 @@ class JournalQueriesTest {
                 )
             oldRepo.upsert(record("kept", note = "before the update"))
 
-            assertEquals(2, ProExpenseDatabase.Schema.version)
-            ProExpenseDatabase.Schema.migrate(driver, 1, 2).value
+            ProExpenseDatabase.Schema.migrate(driver, 1, ProExpenseDatabase.Schema.version).value
 
             assertEquals("before the update", (oldRepo.getById(RecordId("kept")) as Result.Success).data?.note)
             old.recentSearchQueries.upsertSearch("coffee", 1)

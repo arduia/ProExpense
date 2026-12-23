@@ -120,19 +120,9 @@ fun ProAvatarEditSlot(
 ) {
     val colors = ProExpenseTheme.colors
     val diameter = avatarDiameter(size)
-    Box(
-        modifier =
-            modifier
-                .size(diameter)
-                .semantics(mergeDescendants = true) {
-                    this.contentDescription = contentDescription
-                    role = Role.Button
-                }.testTag("friend-picture-slot")
-                .clip(CircleShape)
-                .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        avatar()
+    Box(modifier = modifier.size(diameter), contentAlignment = Alignment.Center) {
+        // The label below speaks for the picture.
+        Box(Modifier.clearAndSetSemantics {}) { avatar() }
         if (busy) {
             CircularProgressIndicator(
                 modifier = Modifier.size(diameter),
@@ -140,6 +130,16 @@ fun ProAvatarEditSlot(
                 strokeWidth = 3.dp,
             )
         }
+        // On top, so the round press area does not cut the badge at the picture's edge.
+        Box(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .semantics { this.contentDescription = contentDescription }
+                    .testTag("friend-picture-slot")
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onClick),
+        )
     }
 }
 
