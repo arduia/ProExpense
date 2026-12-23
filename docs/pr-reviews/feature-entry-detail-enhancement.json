@@ -1,16 +1,17 @@
 {
-  "title": "Expense detail: what was recorded, with Edit and Log again on the page",
-  "summary": "The page of one expense or income now shows exactly what was recorded, in a fixed order, and offers the two likely next steps in one tap: Edit and Log again. A foreign expense shows what it was worth at home and at which rate. The note can be changed on the page itself. Deleting says what else changes, and a save or delete that does not work says so instead of looking done.",
+  "title": "Expense detail: what was recorded, with Edit and Close at the bottom",
+  "summary": "The page of one expense or income now shows exactly what was recorded, in a fixed order, with Edit and Close at the bottom and Log again in the menu. A foreign expense shows what it was worth at home and at which rate. The note can be changed on the page itself. Deleting says what else changes, and a save or delete that does not work says so instead of looking done.",
   "overview": {
     "not_included": "Split and loan pages, the Add/edit form's design, the Journal list and its swipe actions. The Journal's swipe Quick note can still change the note of an expense that pays for a plan item.",
     "key_points": [
       "An expense without a note no longer shows its category as if it were one.",
-      "Log again is on the page and starts a new entry dated now; nothing is saved until Save.",
+      "Log again is the first row of the ⋯ menu and starts a new entry dated now; nothing is saved until Save.",
       "The rate of a weak currency is no longer rounded to four decimals in the Add/edit form, which used to save a wrong home value.",
       "Tapping a linked loan now opens it; before, nothing happened.",
       "After a delete the reader returns to where the page was opened: Journal, Home or a plan."
     ],
     "risks": [
+      "The approved mockups still show Log again in the bottom bar; the screen spec says in words what changed.",
       "The new Thai and Burmese texts have not been read by a native speaker.",
       "A foreign entry with no recorded home value now asks for a rate instead of assuming 1."
     ],
@@ -123,11 +124,14 @@
       },
       {
         "id": "US-HIS-6 / Scenario 4",
-        "scenario": "Edit and Log again on the page",
-        "verifies": "Both open the form for this entry, from the Journal and from a plan",
+        "scenario": "Edit, Log again and Close",
+        "verifies": "Edit and Log again open the form for this entry; Close returns to the Journal, Home or the plan and writes nothing",
         "tests": [
           "RecordDetailNavigationTest.editAndLogAgain_openTheFormForThisEntry",
-          "RecordDetailNavigationTest.editAndLogAgain_workFromAPlanToo"
+          "RecordDetailNavigationTest.editAndLogAgain_workFromAPlanToo",
+          "RecordDetailNavigationTest.close_returnsToTheJournalList",
+          "RecordDetailNavigationTest.close_returnsToHome_forAnEntryOpenedThere",
+          "RecordDetailNavigationTest.close_leavesAnEntryOpenedFromAPlan"
         ],
         "status": "pass"
       },
@@ -337,7 +341,7 @@
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_main*.png": {
       "screen": "Expense detail",
-      "description": "An ordinary expense: amount, category, date and note, with Edit and Log again below."
+      "description": "An ordinary expense: amount, category, date and note, with Edit and Close below."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_foreign*.png": {
       "screen": "Expense detail",
@@ -401,11 +405,11 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.menu_expense*.png": {
       "screen": "Expense detail",
-      "description": "The ⋯ menu of an expense: Repeats, Delete, Cancel."
+      "description": "The ⋯ menu of an expense: Log again, Repeats, Delete, Cancel."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.menu_income*.png": {
       "screen": "Expense detail",
-      "description": "The ⋯ menu of an income: Delete and Cancel."
+      "description": "The ⋯ menu of an income: Log again, Delete and Cancel."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.delete_confirm*.png": {
       "screen": "Expense detail",
@@ -425,7 +429,7 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_*.png": {
       "screen": "Repeats",
-      "description": "Edit moved from the menu to the page; Repeats and Delete stay."
+      "description": "Edit moved from the menu to the page; Log again was added."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_*.png": {
       "screen": "Repeats",

@@ -82,7 +82,6 @@ internal fun RecordDetailFlow(
                     onBack = actions.onBack,
                     onMenu = { showActions = true },
                     onEdit = actions.onEdit,
-                    onLogAgain = actions.onLogAgain,
                     onEditNote = if (noteEditable) ({ showNote = true }) else null,
                     onLinkedTag = actions.onLinkedTag,
                     onMessageShown = { deleteFailed = false },
@@ -108,6 +107,10 @@ internal fun RecordDetailFlow(
         )
         ProBottomSheetHost(visible = showActions, title = null, onClose = { showActions = false }) {
             JournalActionsSheetContent(
+                onLogAgain = {
+                    showActions = false
+                    actions.onLogAgain()
+                },
                 onDelete = {
                     showActions = false
                     confirmDelete = true

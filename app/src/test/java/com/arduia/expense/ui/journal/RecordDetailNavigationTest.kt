@@ -23,8 +23,11 @@ import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -57,18 +60,21 @@ class RecordDetailNavigationTest {
         rule.waitForIdle()
     }
 
-    // R5: both actions are on the page, for the entry shown.
+    // R5: Edit is on the page and Log again in its menu, for the entry shown.
     @Test
     fun editAndLogAgain_openTheFormForThisEntry() {
         val journal = harness()
         journal.open("r1")
         rule.onNodeWithText("Edit").performClick()
+        openMenu()
         rule.onNodeWithText("Log again").performClick()
+        rule.waitForIdle()
+        isGone("Delete expense")
         assertEquals(listOf("r1"), journal.edited)
         assertEquals(listOf("r1"), journal.loggedAgain)
 
         // C8: the page is still there when the form closes without saving.
-        isShown("Log again")
+        isShown("Close")
         assertEquals(1, journal.records.stored.size)
     }
 
@@ -77,9 +83,46 @@ class RecordDetailNavigationTest {
         val journal = harness()
         journal.openFromPlan("r1")
         rule.onNodeWithText("Edit").performClick()
+        openMenu()
         rule.onNodeWithText("Log again").performClick()
+        rule.waitForIdle()
+        isGone("Delete expense")
         assertEquals(listOf("r1"), journal.edited)
         assertEquals(listOf("r1"), journal.loggedAgain)
+    }
+
+    // C20: Close leads where back does, and writes nothing.
+    @Test
+    fun close_returnsToTheJournalList() {
+        val journal = harness()
+        journal.open()
+        rule.onNodeWithText("Lunch for Sam").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Close").performClick()
+        rule.waitForIdle()
+        isGone("Close")
+        isShown("Lunch for Sam")
+        assertNull(journal.tab)
+        assertEquals(0, journal.records.writes)
+    }
+
+    @Test
+    fun close_returnsToHome_forAnEntryOpenedThere() {
+        val journal = harness()
+        journal.open("r1")
+        rule.onNodeWithText("Close").performClick()
+        rule.waitForIdle()
+        isGone("Close")
+        assertEquals(HomeNavTab.Home, journal.tab)
+    }
+
+    @Test
+    fun close_leavesAnEntryOpenedFromAPlan() {
+        val journal = harness()
+        journal.openFromPlan("r1")
+        rule.onNodeWithText("Close").performClick()
+        assertEquals(1, journal.left)
+        assertEquals(0, journal.records.writes)
     }
 
     // C5: the category is never repeated as if it were a note.
@@ -129,7 +172,7 @@ class RecordDetailNavigationTest {
         rule.onNodeWithText("Loan · ", substring = true).assertExists()
         rule.onNodeWithText("Sam").performClick()
         assertEquals(listOf("d1"), journal.openedDebts)
-        isShown("Log again")
+        isShown("Close")
     }
 
     // C13: Cancel changes nothing.
@@ -145,7 +188,7 @@ class RecordDetailNavigationTest {
         rule.waitForIdle()
 
         isGone("Delete this expense?")
-        isShown("Log again")
+        isShown("Close")
         assertEquals(0, journal.records.writes)
     }
 
@@ -160,21 +203,21 @@ class RecordDetailNavigationTest {
         rule.waitForIdle()
         journal.back()
         isGone("Delete this expense?")
-        isShown("Log again")
+        isShown("Close")
 
         openMenu()
         journal.back()
         isGone("Delete expense")
-        isShown("Log again")
+        isShown("Close")
 
         rule.onNodeWithText("Lunch for Sam").performClick()
         rule.waitForIdle()
         journal.back()
         isGone("Save note")
-        isShown("Log again")
+        isShown("Close")
 
         journal.back()
-        isGone("Log again")
+        isGone("Close")
         isShown("Lunch for Sam")
     }
 
@@ -208,14 +251,15 @@ class RecordDetailNavigationTest {
         isShown("300/200")
     }
 
-    // The two actions and the facts share one width and height each.
+    // The two buttons and the facts share one width and height each.
     @Test
     fun siblingsShareOneSize() {
         harness().open("r1")
         val edit = rule.onNodeWithText("Edit").getUnclippedBoundsInRoot()
-        val logAgain = rule.onNodeWithText("Log again").getUnclippedBoundsInRoot()
-        assertEquals(edit.bottom - edit.top, logAgain.bottom - logAgain.top)
-        assertEquals((edit.right - edit.left).value, (logAgain.right - logAgain.left).value, 1f)
+        val close = rule.onNodeWithText("Close").getUnclippedBoundsInRoot()
+        assertEquals(edit.bottom - edit.top, close.bottom - close.top)
+        assertEquals((edit.right - edit.left).value, (close.right - close.left).value, 1f)
+        assertTrue("Edit comes first, Close at the end", edit.right < close.left)
         val rows = listOf("Category", "Date", "Note").map { rule.onNodeWithText(it).getUnclippedBoundsInRoot() }
         assertEquals(1, rows.map { (it.bottom - it.top).value.toInt() }.distinct().size)
     }

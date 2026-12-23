@@ -380,7 +380,7 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                         Box(Modifier.fillMaxSize()) {
                             JournalDetailScreen(state = previewJournalDetail, actions = JournalDetailActions())
                             ProBottomSheetHost(visible = true, title = null, onClose = {}) {
-                                JournalActionsSheetContent(onDelete = {}, onCancel = {})
+                                JournalActionsSheetContent(onLogAgain = {}, onDelete = {}, onCancel = {})
                             }
                         }
                     },

@@ -138,7 +138,7 @@ class JournalRepeatsTest {
         rule.waitForIdle()
 
         rule.onAllNodesWithTag("journal_repeats_option_MONTHLY").assertCountEquals(0)
-        rule.onNodeWithText("Log again").assertIsDisplayed()
+        rule.onNodeWithText("Close").assertIsDisplayed()
     }
 
     // US-HIS-9 Scenario 3: only expenses repeat, so an income's menu has no Repeats.

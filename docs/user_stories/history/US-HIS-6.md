@@ -29,7 +29,7 @@ rather than creating a duplicate.
 
 **In Scope**
 
-* **Edit** and **Log again** on Journal Detail; action sheet (Repeats · Delete · Cancel) from its **⋯**.
+* **Edit** and **Close** on Journal Detail; action sheet (Log again · Repeats · Delete · Cancel) from its **⋯**.
 * Edit opens Details pre-filled with the record's values.
 * Save updates the same record (no duplicate) and regroups it if the date changed.
 
@@ -53,7 +53,7 @@ rather than creating a duplicate.
 
 **Then**
 
-* It offers Repeats (expenses only) · Delete · Cancel. Edit is on the page itself.
+* It offers Log again · Repeats (expenses only) · Delete · Cancel. Edit is on the page itself.
 
 ### Scenario 2 — Edit pre-fills existing values
 
@@ -83,7 +83,7 @@ rather than creating a duplicate.
 
 * The same record is updated (no duplicate created), I return to Journal, and a changed date regroups it under the new day.
 
-### Scenario 4 — Edit and Log again on the page (REQ-HIS-3 R5)
+### Scenario 4 — Edit, Log again and Close (REQ-HIS-3 R5)
 
 **Given**
 
@@ -91,11 +91,11 @@ rather than creating a duplicate.
 
 **When**
 
-* I tap **Edit** or **Log again**.
+* I tap **Edit**, or **Log again** in the menu, or **Close**.
 
 **Then**
 
-* The form opens with this entry, or as a new entry dated now without its plan, loan or split. Closing it without saving returns to the entry and records nothing.
+* The form opens with this entry, or as a new entry dated now without its plan, loan or split. Closing the form without saving returns to the entry and records nothing. **Close** returns to where I opened the entry from.
 
 ### Scenario 5 — Change only the note (REQ-HIS-3 R6, R7)
 

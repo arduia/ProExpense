@@ -191,7 +191,7 @@ class RecordDetailScreenshotTest {
 
     private fun barFits() {
         rule.onNodeWithText("Edit").assertIsDisplayed()
-        rule.onNodeWithText("Log again").assertIsDisplayed()
+        rule.onNodeWithText("Close").assertIsDisplayed()
     }
 
     @Test

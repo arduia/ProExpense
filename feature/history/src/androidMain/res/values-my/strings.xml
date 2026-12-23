@@ -92,6 +92,7 @@
     <string name="journal_try_category">အမျိုးအစားဖြင့် စမ်းကြည့်ပါ</string>
     <string name="journal_search_dates_clear">%1$s သာမက ရက်အားလုံး ရှာရန်</string>
     <string name="journal_row_log_again">ထပ်မှတ်ရန်</string>
+    <string name="journal_action_log_again_subtitle">ယခုရက်စွဲဖြင့် စာရင်းအသစ်အဖြစ်</string>
     <string name="journal_detail_expense_title">အသုံးစရိတ်</string>
     <string name="journal_date_label">ရက်စွဲ</string>
     <string name="journal_add_note">မှတ်ချက် ထည့်ရန်</string>

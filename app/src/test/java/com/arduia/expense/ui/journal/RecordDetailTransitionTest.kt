@@ -151,7 +151,7 @@ class RecordDetailTransitionTest {
         askToDelete()
 
         everyFrame({ rule.onNodeWithText("Delete").performClick() }) { frame ->
-            assertEquals("Frame $frame lost the page", 1, count("Log again"))
+            assertEquals("Frame $frame lost the page", 1, count("Close"))
         }
         assertEquals(1, journal.left)
         assertEquals(listOf("r2"), records.stored.map { it.id.value })
@@ -165,7 +165,7 @@ class RecordDetailTransitionTest {
         askToDelete()
         journal.acting { rule.onNodeWithText("Delete").performClick() }
 
-        isGone("Log again")
+        isGone("Close")
         isGone("Sushi dinner")
         isShown("Train ticket")
         assertNull(journal.tab)
@@ -178,7 +178,7 @@ class RecordDetailTransitionTest {
         askToDelete()
         journal.acting { rule.onNodeWithText("Delete").performClick() }
 
-        isGone("Log again")
+        isGone("Close")
         assertEquals(HomeNavTab.Home, journal.tab)
         assertEquals(listOf("r2"), records.stored.map { it.id.value })
     }
@@ -195,13 +195,13 @@ class RecordDetailTransitionTest {
         rule.mainClock.advanceTimeBy(1_000)
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.mainClock.advanceTimeBy(1_000)
-        isShown("Log again")
+        isShown("Close")
         isShown("Delete this expense?")
 
         held.complete(Unit)
         rule.mainClock.autoAdvance = true
         rule.waitForIdle()
-        isGone("Log again")
+        isGone("Close")
         assertEquals(1, records.writes)
     }
 
@@ -216,7 +216,7 @@ class RecordDetailTransitionTest {
         rule.mainClock.advanceTimeBy(1_000)
 
         isShown("Couldn’t delete the expense. Try again.")
-        isShown("Log again")
+        isShown("Close")
         assertEquals(2, records.stored.size)
         rule.mainClock.autoAdvance = true
     }
@@ -229,7 +229,7 @@ class RecordDetailTransitionTest {
             { records.replaceWith(journalRecord("r1", "Ramen dinner", cents = 1500), journalRecord("r2", "Train")) },
         ) { frame ->
             assertEquals("Frame $frame offers to add a note", 0, count("Add a note"))
-            assertEquals("Frame $frame lost the page", 1, count("Log again"))
+            assertEquals("Frame $frame lost the page", 1, count("Close"))
         }
         isShown("Ramen dinner")
         isShown("$15")

@@ -16,9 +16,10 @@ REQ-HIS-3 R1 to R17. Not covered: split and loan pages, the Add/edit form's desi
 | R5 | `onLogAgain` on `HistoryFeatureEntry.RecordDetail`; Journal host uses its existing action | `feature:history`, `app` |
 | R6, R7 | `RecordNoteSheet` with the note field it shares with Quick note; focus on open; limit rule in `NoteInput.kt` | `shared`, `feature:history` |
 | R8 | `isNoteLocked(recordId)` from `app`, backed by `itemLinkedRecordIds` | `app`, `feature:history` |
-| R10, R11 | Action sheet without Edit; dialog text built from name, amount, repeat and plan | `feature:history` |
+| R5 | Bottom bar: Edit, then Close (primary), which calls the page's back action | `feature:history` |
+| R10, R11 | Action sheet with Log again and without Edit; dialog text built from name, amount, repeat and plan | `feature:history` |
 | R12, R14 | Use cases return `Result<Unit>`; the page closes after success only | `feature:history` |
-| R13 | `TextAutoSize.StepBased` on one line, 58dp down to 28dp whatever the text size; scrolling facts, pinned bar, stacked at large text | `feature:history` |
+| R13 | `TextAutoSize.StepBased` on one line, 58dp down to 28dp whatever the text size; scrolling facts, pinned bar, stacked when the labels no longer fit | `feature:history` |
 | R16 | `linkedDebtId` on the row model, opened through the existing `onOpenDebt` | `shared`, `feature:history` |
 
 ## New dependencies

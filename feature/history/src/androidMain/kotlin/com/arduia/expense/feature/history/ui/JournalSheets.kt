@@ -71,6 +71,7 @@ fun JournalQuickNoteSheetContent(
 
 @Composable
 fun JournalActionsSheetContent(
+    onLogAgain: () -> Unit,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,12 +82,20 @@ fun JournalActionsSheetContent(
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
 
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(dimens.space12),
     ) {
+        JournalActionRow(
+            icon = ProIconGlyph.Plus,
+            iconTint = colors.onSurfaceVariant,
+            iconBackground = colors.paperAlt,
+            title = stringResource(R.string.journal_row_log_again),
+            titleColor = colors.onSurface,
+            subtitle = stringResource(R.string.journal_action_log_again_subtitle),
+            onClick = onLogAgain,
+        )
         if (repeat != null) {
             JournalActionRow(
                 icon = ProIconGlyph.Repeat,
@@ -111,23 +120,29 @@ fun JournalActionsSheetContent(
             subtitle = stringResource(R.string.journal_action_delete_subtitle),
             onClick = onDelete,
         )
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(ProExpenseTheme.shapes.card)
-                    .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
-                    .background(colors.surface)
-                    .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
-                    .padding(vertical = dimens.space16),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.journal_action_cancel),
-                style = typography.bodySemiBold,
-                color = colors.onSurface,
-            )
-        }
+        JournalCancelRow(onCancel)
+    }
+}
+
+@Composable
+private fun JournalCancelRow(onCancel: () -> Unit) {
+    val colors = ProExpenseTheme.colors
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(ProExpenseTheme.shapes.card)
+                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
+                .background(colors.surface)
+                .proClickable(onClick = onCancel, shape = ProExpenseTheme.shapes.card)
+                .padding(vertical = ProExpenseTheme.dimensions.space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.journal_action_cancel),
+            style = ProExpenseTheme.typography.bodySemiBold,
+            color = colors.onSurface,
+        )
     }
 }
 
@@ -223,6 +238,7 @@ private fun JournalActionsSheetPreview() {
             onClose = {},
         ) {
             JournalActionsSheetContent(
+                onLogAgain = {},
                 onDelete = {},
                 onCancel = {},
                 repeat = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25"),

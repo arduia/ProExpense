@@ -137,7 +137,7 @@ Recent section, so the same record always shows the same detail regardless of en
 
 **Then**
 
-* The amount stays on one line, nothing is cut off, and **Edit** and **Log again** stay in view.
+* The amount stays on one line, nothing is cut off, and **Edit** and **Close** stay in view.
 
 ---
 

@@ -286,7 +286,9 @@ Repeating is a side option, so it is not on the entry's page. Where this section
 
 ## REQ-HIS-3 — Expense detail
 
-> Approved. What was recorded comes first, in one card; the two most likely next steps stay at the bottom. Where this section conflicts with the ones above, this section wins.
+> Approved. What was recorded comes first, in one card; the two actions stay at the bottom. Where this section conflicts with the ones above, this section wins.
+>
+> **Amended after approval:** the bottom bar is **Edit** (unchanged) and then **Close** as the primary button, without an icon; **Log again** is the first row of the ⋯ menu, with a plus icon and "As a new entry, dated now". The images below were drawn before this and still show **Log again** in the bar and no such row in the menu; for these two parts the text wins.
 
 ### States
 
@@ -319,7 +321,7 @@ Repeating is a side option, so it is not on the entry's page. Where this section
 
 | Variant | Behaviour |
 |---|---|
-| Any height | Header and the **Edit** / **Log again** bar are fixed; everything between scrolls and fades at its edges. |
+| Any height | Header and the **Edit** / **Close** bar are fixed; everything between scrolls and fades at its edges. |
 | Large text | The amount keeps its size and stays on one line; the home amount and its rate move to two lines when they no longer fit on one. |
 | Wide window | Content and buttons share one centred column of at most 560 dp. |
 | Right to left | The layout mirrors. |
@@ -339,8 +341,9 @@ Repeating is a side option, so it is not on the entry's page. Where this section
 - **Requirement:** R2, R6
 - When tapped → the note sheet opens with the cursor at the end. When there is no note → the row reads **Add a note**; the category is never shown as if it were a note.
 
-#### ③ Edit and Log again
+#### ③ Edit and Close
 - **Requirement:** R5
+- **Close** returns to where the entry was opened from, exactly as back does. When the two labels no longer fit side by side → they stack, **Close** on top.
 - **Edit** opens the form with this entry. **Log again** opens it as a new entry dated now, without its plan, loan or split. When the form closes without saving → this page is shown again and nothing was recorded.
 
 #### ④ Plan expense
@@ -353,7 +356,7 @@ Repeating is a side option, so it is not on the entry's page. Where this section
 
 #### ⑥ Menu
 - **Requirement:** R10
-- Repeats (expenses only), Delete, Cancel. Edit is on the page instead.
+- Log again, Repeats (expenses only), Delete, Cancel. Edit is on the page instead.
 
 #### ⑦ Note sheet
 - **Requirement:** R6, R7

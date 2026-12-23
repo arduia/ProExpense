@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -63,6 +62,7 @@ import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import com.arduia.expense.shared.R as SharedR
 
 /** Keeps rows readable on a tablet or in landscape. */
 private val PageMaxWidth = 560.dp
@@ -76,13 +76,12 @@ class JournalDetailActions(
     val onBack: () -> Unit = {},
     val onMenu: () -> Unit = {},
     val onEdit: () -> Unit = {},
-    val onLogAgain: () -> Unit = {},
     val onEditNote: (() -> Unit)? = {},
     val onLinkedTag: () -> Unit = {},
     val onMessageShown: () -> Unit = {},
 )
 
-/** One recorded entry: what was recorded, then Edit and Log again (REQ-HIS-3). */
+/** One recorded entry: what was recorded, then Edit and Close (REQ-HIS-3). */
 @Composable
 fun JournalDetailScreen(
     state: JournalDetailUiState,
@@ -150,7 +149,7 @@ fun JournalDetailScreen(
             }
             ProToastHost(message = message, onDismiss = actions.onMessageShown, bar = true)
         }
-        DetailBar(onEdit = actions.onEdit, onLogAgain = actions.onLogAgain)
+        DetailBar(onEdit = actions.onEdit, onClose = actions.onBack)
     }
 }
 
@@ -266,7 +265,7 @@ private fun DetailFacts(
 @Composable
 private fun DetailBar(
     onEdit: () -> Unit,
-    onLogAgain: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -286,29 +285,24 @@ private fun DetailBar(
                 variant = ProButtonVariant.Secondary,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                leading = { BarIcon(ProIconGlyph.Edit, colors.onSurface) },
+                leading = {
+                    ProIcon(
+                        glyph = ProIconGlyph.Edit,
+                        contentDescription = null,
+                        tint = colors.onSurface,
+                        size = dimens.space18,
+                    )
+                },
             )
             ProButton(
-                text = stringResource(R.string.journal_row_log_again),
-                onClick = onLogAgain,
+                text = stringResource(SharedR.string.close),
+                onClick = onClose,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                leading = { BarIcon(ProIconGlyph.Repeat, colors.onPrimaryWarm) },
             )
         }
     }
 }
-
-@Composable
-private fun BarIcon(
-    glyph: ProIconGlyph,
-    tint: Color,
-) = ProIcon(
-    glyph = glyph,
-    contentDescription = null,
-    tint = tint,
-    size = ProExpenseTheme.dimensions.space18,
-)
 
 @Composable
 private fun LinkedTo(

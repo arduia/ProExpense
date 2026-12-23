@@ -92,6 +92,7 @@
     <string name="journal_try_category">ลองเลือกหมวดหมู่</string>
     <string name="journal_search_dates_clear">ค้นหาทุกวันที่ ไม่ใช่แค่ %1$s</string>
     <string name="journal_row_log_again">บันทึกอีกครั้ง</string>
+    <string name="journal_action_log_again_subtitle">เป็นรายการใหม่ ลงวันที่ปัจจุบัน</string>
     <string name="journal_detail_expense_title">รายจ่าย</string>
     <string name="journal_date_label">วันที่</string>
     <string name="journal_add_note">เพิ่มบันทึกย่อ</string>

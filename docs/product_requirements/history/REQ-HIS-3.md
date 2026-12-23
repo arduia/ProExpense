@@ -9,7 +9,7 @@ The expense detail page is where an entry is checked and corrected. Today it sho
 
 ## Summary
 
-The page shows exactly what was recorded, in a fixed order, and offers the two likely next steps in one tap: correct the entry, or log it again.
+The page shows exactly what was recorded, in a fixed order, and offers two actions at the bottom: correct the entry, or close the page. Logging it again is in the menu.
 
 ## Scope
 
@@ -41,15 +41,15 @@ The page shows exactly what was recorded, in a fixed order, and offers the two l
 | R2 | The note row shows only the recorded note, in full. With no note it reads **Add a note**. The category name never stands in for a note. |
 | R3 | When the stored home currency differs from the original, a second line shows "≈ home amount · 1 EUR = 1.08 USD". Otherwise the line is absent. |
 | R4 | The rate is the stored home amount divided by the stored original amount, to four significant digits. It is never today's rate, and the home currency is the one stored with the record. |
-| R5 | **Edit** opens the existing edit form. **Log again** opens the Add form with the amount, currency, category and note filled in, dated now, with no plan or loan link. Nothing is saved until Save. |
+| R5 | The bottom bar holds **Edit** first and **Close**, the main button, at the end. **Edit** opens the existing edit form. **Close** returns to where the page was opened from, as back does. **Log again**, in the ⋯ menu, opens the Add form with the amount, currency, category and note filled in, dated now, with no plan or loan link. Nothing is saved until Save. |
 | R6 | The pencil or **Add a note** opens a sheet with the field focused and the keyboard up. Saving an emptied note removes it. **Save note** is off while nothing has changed. |
 | R7 | The note limit is 200 characters with a counter. An older or imported longer note is shown in full and can always be shortened. |
 | R8 | When the expense pays for a plan item, the note has no pencil and no **Add a note**. The existing explanation under the plan card stays. |
 | R9 | A **Repeats** row appears only for a repeating expense ("Monthly · Next: Jun 1"). Changing it stays in the ⋯ menu. |
-| R10 | The ⋯ menu holds **Repeats** (expenses only), **Delete expense** or **Delete income**, and **Cancel**. |
+| R10 | The ⋯ menu holds **Log again**, **Repeats** (expenses only), **Delete expense** or **Delete income**, and **Cancel**. |
 | R11 | Delete always asks first. The dialog names the entry and amount, says it leaves records and totals, and adds that the repeat stops or that the plan stays when that applies. |
 | R12 | If saving the note or deleting fails, the page stays, typed text is kept and a message offers another try. |
-| R13 | An amount up to 999,999,999.99 stays on one line in every currency. At 200% text the page scrolls, and the bottom buttons stack. |
+| R13 | An amount up to 999,999,999.99 stays on one line in every currency. At 200% text the page scrolls, and the bottom buttons stack when they no longer fit side by side. |
 | R14 | Deleting the entry returns to the place the page was opened from. |
 | R15 | The date shows the year when it is not the current year. |
 | R16 | The **Linked to** card opens the linked loan. |
@@ -67,6 +67,7 @@ The page shows exactly what was recorded, in a fixed order, and offers the two l
 | C6 | Add, change, then clear the note | Page follows each save; ends at "Add a note" | R2, R6 |
 | C7 | A 350-character imported note | Shown in full; can be shortened; cannot grow while over 200 | R7 |
 | C8 | Log again, then back without saving | Returns to the page; no new record | R5 |
+| C20 | **Close**, from Journal, Home and a plan | Back at the starting place; nothing written | R5 |
 | C9 | Log again on a plan expense | Form has no plan selected | R5 |
 | C10 | Expense that pays for Catering | Note fixed, reason shown | R8 |
 | C11 | Monthly rent | Repeats row; menu shows the same value | R9, R10 |
@@ -90,6 +91,8 @@ The page shows exactly what was recorded, in a fixed order, and offers the two l
 | English | Meaning for the reader | Thai | Burmese |
 |---------|------------------------|------|---------|
 | Log again | Record the same purchase anew | บันทึกอีกครั้ง (exists) | ထပ်မှတ်ရန် (exists) |
+| As a new entry, dated now | The original stays as it is | เป็นรายการใหม่ ลงวันที่ปัจจุบัน | ယခုရက်စွဲဖြင့် စာရင်းအသစ်အဖြစ် |
+| Close | Leave the page | ปิด (exists) | ပိတ်ရန် (exists) |
 | Add a note | A note can be written here | เพิ่มบันทึกย่อ | မှတ်ချက် ထည့်ရန် |
 | Edit note | Change only the note | แก้ไขบันทึกย่อ | မှတ်ချက် ပြင်ဆင်ရန် |
 | Save note | Keep this text | บันทึกโน้ต (exists) | မှတ်ချက် သိမ်းရန် (exists) |

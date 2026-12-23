@@ -96,6 +96,7 @@
     <string name="journal_try_category">Try a category</string>
     <string name="journal_search_dates_clear">Search all dates, not only %1$s</string>
     <string name="journal_row_log_again">Log again</string>
+    <string name="journal_action_log_again_subtitle">As a new entry, dated now</string>
     <string name="journal_detail_expense_title">Expense</string>
     <string name="journal_date_label">Date</string>
     <string name="journal_add_note">Add a note</string>
