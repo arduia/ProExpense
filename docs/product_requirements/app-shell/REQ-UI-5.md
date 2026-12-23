@@ -1,7 +1,7 @@
 # REQ-UI-5 — One clear toast message
 
 > **Service:** shared design system + every screen that shows a toast · **Screens:** 03 Home, 05 Journal, 06 Entry detail, 10 Shared costs, 13 More, 18 Friends, 20 On-device AI, 22–25 Plans, 04 Add expense, sync and export pages · **Priority:** 🟡 Should
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (option A)
 
 ## Summary
 
@@ -51,7 +51,7 @@ Requester: "we will enhance the toast message UI UX".
 | R7 | Only one toast is visible in the app. A new one replaces the old in place and starts its own full time, also when the text is the same. An Undo that is replaced is no longer offered; its action stays done. |
 | R8 | It enters and leaves with the same short movement and keeps its content until it is gone. With reduced motion it only fades. |
 | R9 | A swipe down or sideways puts it away. This equals letting the time run out: nothing is undone. |
-| R10 | It sits at one fixed distance above whatever is at the bottom: tab bar, pinned button, keyboard or screen edge. It never covers the Add button, a pinned button or the keyboard. (Option C: below the status bar.) |
+| R10 | It sits at one fixed distance above whatever is at the bottom: tab bar, pinned button, keyboard or screen edge. It never covers the Add button, a pinned button or the keyboard. |
 | R11 | It is never drawn over the PIN lock, and a toast showing when the app locks is gone after unlock. |
 | R12 | Screen readers announce it once without moving focus, with its kind for a Problem. The action is a reachable button with a 48dp target. |
 | R13 | Text and action meet 4.5:1 and the icon 3:1, in light and dark. |
@@ -82,8 +82,8 @@ Requester: "we will enhance the toast message UI UX".
 | Saved expense | Expense saved · %amount · %category | It is in, and this is what went in |
 | All others | unchanged | — |
 
-The new line reuses the existing translated "Expense saved" in all six languages; only the joined
-amount and category are added.
+The new line reuses the existing "Expense saved" (English, Thai, Burmese; the other languages show
+English today); only the joined amount and category are added.
 
 ## Non-functional constraints
 
@@ -102,7 +102,7 @@ amount and category are added.
 ## Impact
 
 - **Screens:** listed above · **Modules:** `shared`, `app`, `feature:logging`, `history`, `debt`, `plan`, `sharedcost`, `sync`, `importexport` · **Other requirements:** REQ-HIS-2 R10 and REQ-SHC-2 R3 (5 s Undo) stay true; REQ-PRD-1 Q5 and US-HOME-7 say 4 s for a skipped bill while the app already uses 5 s, so they are corrected to 5 s; REQ-SHC-2 keeps its texts
-- **Design:** needed · approved option: — (canvas "Pro Expense — Toast messages (REQ-UI-5)")
+- **Design:** needed · approved option: **A · One bar** (canvas "Pro Expense — Toast messages (REQ-UI-5)")
 - **Stage 3 (technical design):** needed — a shared component with 14 callers in 8 modules
 
 ## Assumptions & sources

@@ -13,3 +13,4 @@
 | [TD-UI-4](TD-UI-4.md) | One quick date range picker | REQ-UI-4 | ✅ Implemented |
 | [TD-HOME-5](TD-HOME-5.md) | Home for each kind of user: main card, bills set aside, sheets, Customize Home | REQ-HOME-4 | ✅ Implemented |
 | [TD-MORE-3](TD-MORE-3.md) | Your profile: name and picture from the corner of More | REQ-MORE-3 | ✅ Implemented |
+| [TD-UI-5](TD-UI-5.md) | One clear toast message | REQ-UI-5 | 📝 Proposed |
