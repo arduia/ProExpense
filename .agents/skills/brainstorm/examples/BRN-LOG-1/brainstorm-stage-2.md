@@ -4,6 +4,26 @@
 
 Mark an expense "repeat monthly/yearly"; the app adds the entry by itself on the due date.
 
+**Sample design** *(text wireframe; a real run embeds an image)*
+
+```
+ Home ─ Recent
+ ┌──────────────────────────────┐
+ │ Rent        −1,200   Auto    │
+ │ Netflix        −15   Auto    │
+ └──────────────────────────────┘
+```
+
+**Flow**
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 22, "padding": 6}}}%%
+flowchart LR
+  a[Expense detail: repeat monthly] --> b[Due date reached]
+  b --> c[[System posts the entry]] --> d[Home shows it with an Auto tag]
+  d -->|unwanted| e[Undo]
+```
+
 | Pros | Cons |
 |------|------|
 | Zero taps after setup | Posts entries the user never saw — **fails G3** ("suggest first; I want to confirm") |
@@ -13,6 +33,25 @@ Mark an expense "repeat monthly/yearly"; the app adds the entry by itself on the
 ## Option B — Templates
 
 Save any expense as a template; Add expense shows template chips, and one tap fills the form.
+
+**Sample design** *(text wireframe; a real run embeds an image)*
+
+```
+ Add expense
+ [Rent] [Netflix] [Bus] →
+ ┌──────────────────────────────┐
+ │            0.00              │
+ └──────────────────────────────┘
+```
+
+**Flow**
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 22, "padding": 6}}}%%
+flowchart LR
+  a[Expense detail: save as template] --> b[Add expense]
+  b --> c[Tap a template chip] --> d[Form filled in] --> e[Save]
+```
 
 | Pros | Cons |
 |------|------|
@@ -24,6 +63,28 @@ Save any expense as a template; Add expense shows template chips, and one tap fi
 
 Mark an expense "repeat monthly/yearly"; on its date it shows in a **Due** card on Home. Tap **Log**
 to open it prefilled, or skip it. An optional reminder when notifications are on.
+
+**Sample design** *(text wireframe; a real run embeds an image)*
+
+```
+ Home
+ ┌ Due ─────────────────────────┐
+ │ Rent      1,200  Dec 1  [Log]│
+ │ Netflix      15  Dec 3  [Log]│
+ └──────────────────────────────┘
+ Recent …
+```
+
+**Flow**
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 22, "padding": 6}}}%%
+flowchart LR
+  a[Expense detail: repeat monthly] --> b[Due date reached]
+  b --> c[Due card on Home] --> d{Log or skip}
+  d -->|Log| e[Add expense, filled in] --> f[Save]
+  d -->|Skip| g[Hidden until next month]
+```
 
 | Pros | Cons |
 |------|------|

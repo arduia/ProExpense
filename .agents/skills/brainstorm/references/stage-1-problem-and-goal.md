@@ -20,7 +20,8 @@ own: four titled parts, each a title with a short description under it, about 10
 - **Problem statement** — 1–2 sentences: who has the problem, what goes wrong, what is needed — no
   solution. Technical outcome: what is wrong in the system and what it causes.
 - **Final outcome** — 1 sentence, starting with **a. Product solution** (what the user gets),
-  **b. Technical solution** (how the system does it) or **c. Both**.
+  **b. Technical solution** (how the system does it) or **c. Both**. Default: **c**, unless the requester
+  explicitly names a or b.
 - **Expected documents** — a bullet list, one bullet per document: its **ID and name**, then its kind,
   e.g. "**REQ-LOG-2 Recurring expenses** — business requirement". An existing document that will change
   is listed with "(amended)".
@@ -50,8 +51,9 @@ against them), the questions, and the context. Do not repeat the summary there.
    - *Technical:* the modules, contracts and data involved, existing technical designs, constraints
      (offline-first, KMP + iOS targets, privacy, performance), how it works today in code.
    - *Both:* both.
-3. **Write the summary and the goals.** When the requester did not say a, b or c, propose one with
-   the reason and ask them to confirm or change it.
+3. **Write the summary and the goals.** The final outcome is **c. Both by
+   default**; it is a or b only when the requester explicitly names a product or a technical solution.
+   Do not ask which one is meant.
 4. **Add the details**: questions first (only what the project cannot answer, each with a proposed
    default) · in/out of scope · what exists today (IDs and paths) · fit with the project (relevant
    beliefs and constraints ✅/⚠️/❌) · assumptions with sources. Keep to what affects the decision.

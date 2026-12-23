@@ -13,9 +13,9 @@ approval does `/pipeline` start, after its requirement audit (see "Pipeline hand
 
 ```
 Idea ► 1 Problem & goal ──────► 2 Available options ───────► 3 Option details & final approval ─┬─ "approved"             → solution final, nothing built
-       idea, problem statement,   brief options, pros/cons,    full details aligned with stage 1,  └─ "approved" + /pipeline → pipeline stage 2 → 3 …
-       a. product b. technical    weighted comparison          then complete document + designs
-       c. both
+       idea, problem statement,   options: sample design,     full details aligned with stage 1,  └─ "approved" + /pipeline → pipeline stage 2 → 3 …
+       c. both (default),         flow, pros/cons, weights    then complete document + designs
+       a. product b. technical
        ⟲ discuss → "approved"     ⟲ discuss → "B & C approved"  ⟲ discuss → "approved"
 ```
 
@@ -31,8 +31,8 @@ the app…", "how should we build…". Do not use for a change whose requirement
 
 ## Final outcome and documents
 
-Stage 1 settles what the brainstorm must produce and lists the documents to expect; stage 3 delivers that list. The requester names it, or the agent proposes it
-and the requester confirms it with the stage 1 approval.
+Stage 1 settles what the brainstorm must produce and lists the documents to expect; stage 3 delivers that list. **The default is c. Both**, a product
+and a technical solution; it is a or b only when the requester explicitly names one.
 
 | Outcome | The brainstorm produces | Documents to expect |
 |------|-------------------------|----------------|
@@ -47,7 +47,7 @@ All outcomes run the same three stages; what each stage holds per outcome is in 
 | # | Stage | Outcome | Depth | Reference |
 |---|-------|---------|-------|-----------|
 | 1 | Problem & goal | a **short summary** — the **idea**, the **problem statement**, the **final outcome** (a, b or c) and the **documents to expect** — with the numbered goals under it | short | [stage-1-problem-and-goal.md](references/stage-1-problem-and-goal.md) |
-| 2 | Available options | 2–4 options, each with how it works, pros and cons; one **weighted comparison**; a recommendation | **brief** — no detail | [stage-2-available-options.md](references/stage-2-available-options.md) |
+| 2 | Available options | 2–4 options, each with how it works, a **sample design**, a **flow**, pros and cons; one **weighted comparison**; a recommendation | **brief** — main state only | [stage-2-available-options.md](references/stage-2-available-options.md) |
 | 3 | Option details & final approval | the approved option(s) in full, aligned with stage 1; then the **complete document + complete designs** for the final approval | full | [stage-3-details-and-approval.md](references/stage-3-details-and-approval.md) |
 
 Templates for every stage document: [`templates/`](templates/). Read a stage's reference file when
@@ -184,6 +184,7 @@ claude.ai (Share). A brainstorm that changed no file has no Workflow status bloc
 - Never pass a gate without the requester's own reply as defined in "Gates"; never self-approve.
 - Never ask for the final approval without the complete document **and** the complete designs.
 - Never put stage 3 detail into stage 2; options stay brief until one is approved.
+- Never present an option without its sample design and its flow.
 - Never start the pipeline, commit a requirement or write code unless the requester named the
   pipeline in the final approval or asked for it explicitly.
 - One brainstorm = one artifact, titled with the project and the branch; republish, never duplicate.
