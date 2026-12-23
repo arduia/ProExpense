@@ -9,7 +9,7 @@
     <string name="record_description">通过记录收支轻松管理你的财务</string>
     <string name="statistics">统计数据</string>
     <string name="free">Free</string>
-    <string name="home">首页</string>
+    <string name="home">主页</string>
     <string name="expenses_in_this_week">本周开支</string>
     <string name="mmk">缅甸元</string>
     <string name="date">日期</string>
@@ -43,7 +43,7 @@
     <string name="empty_comment">空评论</string>
     <string name="invalid_email">无效的电子邮件地址</string>
     <string name="thanks_for_comment">谢谢你的评论。\n 它不久就会被送达。</string>
-    <string name="go_home">回到首页</string>
+    <string name="go_home">回到主页</string>
     <string name="language">语言</string>
     <string name="mm">缅甸语</string>
     <string name="eng">英语</string>
