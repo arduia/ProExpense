@@ -649,8 +649,8 @@
   "shared/src/androidMain/res/drawable/ic_tag.xml": {},
   "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/design/DesignSystemSpecScreenshotTest.kt": {},
   "design-system-spec/screenshots/screens/*.png": {},
-  "shared/src/test/screenshots/*.png": {},
-  "app/src/test/screenshots/*.png": {}
+  "app/src/test/screenshots/*.png": {},
+  "shared/src/test/screenshots/*.png": {}
  },
  "screens": {
   "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_ready.png": {
