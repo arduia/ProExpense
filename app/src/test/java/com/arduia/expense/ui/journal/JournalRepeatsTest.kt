@@ -6,13 +6,17 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.JournalFlowActions
+import com.arduia.expense.feature.history.ui.JournalFlowUi
 import com.arduia.expense.feature.history.ui.JournalRepeatControl
 import com.arduia.expense.feature.history.ui.JournalRepeatUi
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -61,6 +65,8 @@ class JournalRepeatsTest {
         rule.setContent {
             ProExpenseTheme {
                 JournalFlow(
+                    ui = JournalFlowUi(list = previewJournalWeek),
+                    actions = JournalFlowActions(),
                     selectedTab = HomeNavTab.Journal,
                     onTabSelected = {},
                     onAddClick = {},
@@ -71,11 +77,28 @@ class JournalRepeatsTest {
         }
     }
 
-    // ❽: an expense shows Repeats; choosing Monthly saves at once and the row shows the next date.
+    private fun openMenu() = rule.onNodeWithContentDescription("More").performClick()
+
+    private fun openRepeats() {
+        openMenu()
+        rule.onNodeWithTag("journal_repeats_row").performClick()
+    }
+
+    // US-HIS-9 Scenario 6: the page itself has no Repeats; the menu has it, with the current choice.
+    @Test
+    fun repeats_isInTheMenuOnly_withItsCurrentChoice() {
+        control.state.value = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25")
+        render()
+        rule.onAllNodesWithText("Repeats").assertCountEquals(0)
+        openMenu()
+        rule.onNodeWithText("Monthly · Next: Jun 25").assertIsDisplayed()
+    }
+
+    // US-HIS-9 Scenario 1: choosing Monthly saves at once and the row shows the next date.
     @Test
     fun choosingMonthly_savesAndShowsTheNextDate() {
         render()
-        rule.onNodeWithTag("journal_repeats_row").performClick()
+        openRepeats()
         rule.onNodeWithTag("journal_repeats_option_MONTHLY").performClick()
         rule.waitForIdle()
 
@@ -88,7 +111,7 @@ class JournalRepeatsTest {
     fun stopRepeating_stopsAndClosesTheSheet() {
         control.state.value = JournalRepeatUi(RepeatFrequency.MONTHLY, "Jun 25")
         render()
-        rule.onNodeWithTag("journal_repeats_row").performClick()
+        openRepeats()
         rule.onNodeWithText("Stop repeating").performClick()
         rule.waitForIdle()
 
@@ -100,19 +123,21 @@ class JournalRepeatsTest {
     @Test
     fun back_closesTheSheetBeforeTheDetail() {
         render()
-        rule.onNodeWithTag("journal_repeats_row").performClick()
+        openRepeats()
         rule.waitForIdle()
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
 
         rule.onAllNodesWithTag("journal_repeats_option_MONTHLY").assertCountEquals(0)
-        rule.onNodeWithTag("journal_repeats_row").assertIsDisplayed()
+        rule.onNodeWithText("NOTE").assertIsDisplayed()
     }
 
-    // ❽: only expenses repeat — a debt row's detail has no Repeats row.
+    // US-HIS-9 Scenario 3: only expenses repeat, so an income's menu has no Repeats.
     @Test
     fun nonExpenseRows_haveNoRepeats() {
-        render(rowId = "d1")
+        render(rowId = "y2")
+        openMenu()
+        rule.onNodeWithText("Cancel").assertIsDisplayed()
         rule.onAllNodesWithTag("journal_repeats_row").assertCountEquals(0)
     }
 

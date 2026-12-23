@@ -319,3 +319,82 @@ Images: `requi3-journal-pastweek-{light,dark}.png`, `requi3-journal-held-{light,
 - When a day with no entries is open and the user taps Add entry → Quick log opens dated that day (same callback as ②).
 
 **Motion / reduce motion** (R7): week change cross-fades in about 150 ms; with reduce-motion it is immediate. The step haptic fires only when the week actually changes.
+
+---
+
+## REQ-HIS-2 — Journal by week (approved)
+
+> Option A4, compact week. Approved. Images are in `design-system-spec/screenshots/screens/`, light and dark. Where this section conflicts with the states above, this section wins.
+
+## States
+
+| State | Condition | Light | Dark | Implementation |
+|---|---|---|---|---|
+| This week | opened, or **This week** tapped | ![](../screenshots/screens/journal-week-light.png) | ![](../screenshots/screens/journal-week-dark.png) | `JournalScreenshotTest.journal_week` `JournalScreenshotTest.journal_week_dark` |
+| Scrolled | list scrolled past the header | ![](../screenshots/screens/journal-scrolled-light.png) | ![](../screenshots/screens/journal-scrolled-dark.png) | `JournalScreenshotTest.journal_scrolled` `JournalScreenshotTest.journal_scrolled_dark` |
+| Past week | another week shown | ![](../screenshots/screens/journal-past-light.png) | ![](../screenshots/screens/journal-past-dark.png) | `JournalScreenshotTest.journal_past_week` `JournalScreenshotTest.journal_past_week_dark` |
+| One day | a day tapped | ![](../screenshots/screens/journal-day-light.png) | ![](../screenshots/screens/journal-day-dark.png) | `JournalScreenshotTest.journal_one_day` `JournalScreenshotTest.journal_one_day_dark` |
+| Empty day | chosen day has no entry | ![](../screenshots/screens/journal-empty-day-light.png) | ![](../screenshots/screens/journal-empty-day-dark.png) | `JournalScreenshotTest.journal_empty_day` `JournalScreenshotTest.journal_empty_day_dark` |
+| Empty week | shown week has no entry | ![](../screenshots/screens/journal-empty-week-light.png) | ![](../screenshots/screens/journal-empty-week-dark.png) | `JournalScreenshotTest.journal_empty_week` `JournalScreenshotTest.journal_empty_week_dark` |
+| First use | no entry at all | ![](../screenshots/screens/journal-first-use-light.png) | ![](../screenshots/screens/journal-first-use-dark.png) | `JournalScreenshotTest.journal_first_use` `JournalScreenshotTest.journal_first_use_dark` |
+| Filtered | a filter is on | ![](../screenshots/screens/journal-filtered-light.png) | ![](../screenshots/screens/journal-filtered-dark.png) | `JournalScreenshotTest.journal_filtered` `JournalScreenshotTest.journal_filtered_dark` |
+| Nothing in the filter | no match this week | ![](../screenshots/screens/journal-filter-empty-light.png) | ![](../screenshots/screens/journal-filter-empty-dark.png) | `JournalScreenshotTest.journal_filter_empty` `JournalScreenshotTest.journal_filter_empty_dark` |
+| Date range | dates applied | ![](../screenshots/screens/journal-range-light.png) | ![](../screenshots/screens/journal-range-dark.png) | `JournalScreenshotTest.journal_range` `JournalScreenshotTest.journal_range_dark` |
+| Could not be read | first read failed | ![](../screenshots/screens/journal-error-light.png) | ![](../screenshots/screens/journal-error-dark.png) | `JournalScreenshotTest.journal_error` `JournalScreenshotTest.journal_error_dark` |
+| Swiped left | plain expense or income row | ![](../screenshots/screens/journal-swipe-left-light.png) | ![](../screenshots/screens/journal-swipe-left-dark.png) | `JournalScreenshotTest.journal_swipe_left` `JournalScreenshotTest.journal_swipe_left_dark` |
+| Swiped right | plain expense or income row | ![](../screenshots/screens/journal-swipe-right-light.png) | ![](../screenshots/screens/journal-swipe-right-dark.png) | `JournalScreenshotTest.journal_swipe_right` `JournalScreenshotTest.journal_swipe_right_dark` |
+| Deleted | plain entry deleted | ![](../screenshots/screens/journal-undo-light.png) | ![](../screenshots/screens/journal-undo-dark.png) | `JournalScreenshotTest.journal_undo` `JournalScreenshotTest.journal_undo_dark` |
+| Asks first | entry repeats or belongs to a plan | ![](../screenshots/screens/journal-ask-light.png) | ![](../screenshots/screens/journal-ask-dark.png) | `JournalScreenshotTest.journal_ask` `JournalScreenshotTest.journal_ask_dark` |
+| Filter sheet | filter button | ![](../screenshots/screens/journal-filter-sheet-light.png) | ![](../screenshots/screens/journal-filter-sheet-dark.png) | `JournalScreenshotTest.journal_filter_sheet` `JournalScreenshotTest.journal_filter_sheet_dark` |
+| Search, just opened | empty field | ![](../screenshots/screens/journal-search-open-light.png) | ![](../screenshots/screens/journal-search-open-dark.png) | `JournalScreenshotTest.journal_search_start` `JournalScreenshotTest.journal_search_start_dark` |
+| Search results | search settled with matches | ![](../screenshots/screens/journal-search-results-light.png) | ![](../screenshots/screens/journal-search-results-dark.png) | `JournalScreenshotTest.journal_search_results` `JournalScreenshotTest.journal_search_results_dark` |
+| Search, no matches | search settled with none | ![](../screenshots/screens/journal-search-none-light.png) | ![](../screenshots/screens/journal-search-none-dark.png) | `JournalScreenshotTest.journal_search_none` `JournalScreenshotTest.journal_search_none_dark` |
+| Loading | first read not answered | — no separate mockup: the shared progress ring under the chips | — | `JournalScreenshotTest.journal_loading` `JournalScreenshotTest.journal_loading_dark` |
+| Mixed kinds | splits and loans among entries | — no separate mockup: rows as in the state list | — | `JournalScreenshotTest.journal_mixed_kinds` |
+| Search could not be read | search failed | — no separate mockup: same message as the list | — | `JournalScreenshotTest.journal_search_failed` `JournalScreenshotTest.journal_search_failed_dark` |
+| Search inside a date range | range applied, then search | — no separate mockup: a removable dates pill under the field | — | `JournalScreenshotTest.journal_search_with_dates` |
+
+### Layout rules
+
+- The whole page is one scrolling list; only the bottom menu and, when scrolled, the week card stay.
+- The week card stays at the top only while it takes at most a third of the height above the bottom menu. On a landscape phone or at very large text it scrolls away with the page.
+- The filter button stays in place; the chips beside it scroll and fade at the edge. A chosen chip that is out of sight is scrolled into view; chips never change order.
+- The week total stays the week's when one day is chosen. A date range replaces the week card.
+- At large text the **This week** pill moves to its own line, the week amount stays on one line, and the top line may take two.
+- The filter sheet scrolls; its button stays at the bottom.
+
+Stress images:
+
+- Small phone 360×640: [past week](../screenshots/screens/journal-past-compact.png)
+- Landscape 844×390: [past week](../screenshots/screens/journal-past-landscape.png)
+- Text at 200%: [past week](../screenshots/screens/journal-past-font200.png) · [filter sheet](../screenshots/screens/journal-filter-sheet-font200.png)
+- Largest amount, long notes: [past week](../screenshots/screens/journal-past-long.png)
+
+### Differences from the mockups
+
+Shared components keep the form they have on other screens: the delete dialog (left aligned, buttons side by side), **Close** beside **Clear** in the filter sheet, the day header's type, and the repeat icon on **Log again**.
+
+### Shared components
+
+`ProTintHeader`, `ProWeekStepperHeader` (with a summary line), `ProThisWeekPill`, `ProFilterButton` (new), `FilterChip`, `DayHeader` (with income), `TransactionRow`, `ProSwipeActionsRow`, `ProMessageState` (new), `ProFilterChoice` (new), `ProBottomSheetHost`, `ProToastHost` (`bar`), `SearchField`.
+
+## Annotations
+
+Markers are on [week](../screenshots/screens/journal-week-annotated.png) · [scrolled](../screenshots/screens/journal-scrolled-annotated.png) · [filtered](../screenshots/screens/journal-filtered-annotated.png) · [deleted](../screenshots/screens/journal-undo-annotated.png) · [empty week](../screenshots/screens/journal-empty-week-annotated.png) · [search](../screenshots/screens/journal-search-open-annotated.png) · [results](../screenshots/screens/journal-search-results-annotated.png).
+
+| # | Component | Requirement | What happens |
+|---|---|---|---|
+| ① | Top line | R8 | When another week is shown → the month of that week's last shown day. When a filter is on → the filtered amount and "filtered". Income is never part of it. |
+| ② | Week card | R7, R8 · C9 | When the week changes by arrow, swipe or pill → the old card and list stay until the new week is read, then change together. No week after the current one. When the read fails → the shown week stays and a short message says so. |
+| ③ | Day | R2, R8 | When tapped → only that day, at once; tapped again → the week. When held → add an entry on it. A dot means entries match the filter. Days after today do nothing. |
+| ④ | Day header | R3 · C6 | When a day has income → "+" and green beside the spending, never added to it. |
+| ⑤ | Row | R9 | When tapped → the entry. When held → quick note. When swiped → Edit and Delete, or Log again. Splits and loans do not swipe. TalkBack offers the same actions. |
+| ⑥ | Card at the top | R7 | When a day, week or filter is chosen here → the list starts at its first entry. |
+| ⑦ | Previous week | R7 | When tapped → that week from the top of the page. Hidden with one day chosen, in a range, or when no earlier entry exists. |
+| ⑧ | Filter button | R11 · C13 | When choices change in the sheet → its button counts the matches; nothing changes on the list until it is tapped. When Splits or Loans is chosen → categories are hidden. |
+| ⑨ | Chips | R11 | When tapped → that category alone; the only chosen one lets go. When another tab is opened → the filter ends. |
+| ⑩ | Undo | R10 · C11, C12 | When Undo is tapped within 5 seconds → the same entry returns with its links. When another entry is deleted → its own Undo replaces this one. An entry that repeats or belongs to a plan asks first and has no Undo. |
+| ⑪ | Go to date | R12 · C14 | When tapped → the week of the last entry before this one. When there is none → **Add entry** is the main button. |
+| ⑫ | Search field | R1 · C15 | When typing stops for a moment → the whole Journal is searched; earlier results stay until then. "No matches" appears only after that. |
+| ⑬ | Recent searches | R5 · C8 | When a result is opened or search is pressed → the words are remembered: five at most, newest first, on this phone only, never exported or synced. Clear data removes them. |
+| ⑭ | Count and total | R4, R6 | Cover every match, not only those loaded. |

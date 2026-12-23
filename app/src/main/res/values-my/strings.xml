@@ -112,7 +112,9 @@
     <string name="home_due_overdue">ရက်ကျော် · %1$s</string>
     <string name="home_due_skip">ဒီတစ်ကြိမ် ကျော်ရန်</string>
     <string name="home_due_skipped">%2$s အတွက် %1$s ကို ကျော်ပြီး</string>
-    <string name="home_undo">ပြန်ဖျက်ရန်</string>
+    <string name="home_undo">ပြန်ယူရန်</string>
+    <string name="home_entry_deleted_named">“%1$s” ကို ဖျက်ပြီးပါပြီ</string>
+    <string name="home_undo_failed">ဤမှတ်တမ်းကို ပြန်ယူ၍ မရပါ။</string>
     <string name="home_row_log_again">ထပ်မှတ်ရန်</string>
     <string name="home_delete_title">“%1$s” ကို ဖျက်မလား</string>
     <string name="home_delete_body">မှတ်တမ်းထဲမှ ဖယ်ရှားပါမည်။ ပြန်ယူ၍ မရပါ။</string>

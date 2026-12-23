@@ -359,6 +359,8 @@
     <string name="home_due_skip">Skip this time</string>
     <string name="home_due_skipped">%1$s skipped for %2$s</string>
     <string name="home_undo">Undo</string>
+    <string name="home_entry_deleted_named">“%1$s” deleted</string>
+    <string name="home_undo_failed">Couldn\'t bring this entry back.</string>
     <string name="home_row_log_again">Log again</string>
     <string name="home_delete_title">Delete “%1$s”?</string>
     <string name="home_delete_body">It is removed from your history. This can\'t be undone.</string>

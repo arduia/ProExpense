@@ -3,10 +3,11 @@ package com.arduia.expense.ui.home
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import com.arduia.expense.data.RepeatRuleRepository
+import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.BudgetAlert
 import com.arduia.expense.domain.DueItem
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RepeatRuleId
 import com.arduia.expense.feature.logging.DeleteRecordUseCase
@@ -35,8 +36,14 @@ data class HomeSkippedDue(
     val skippedEpochDay: Long,
 )
 
+/** The deleted entry that Undo can still bring back (REQ-HIS-2 R10). */
+data class HomeDeletedEntry(
+    val record: FinanceRecord,
+    val title: String,
+)
+
 /** A Home action's settled result, shown once as a toast (REQ-PRD-1 R3a, R4). */
-enum class HomeOutcome { DELETED, DELETE_FAILED, SKIP_FAILED }
+enum class HomeOutcome { DELETED, DELETE_FAILED, UNDO_FAILED, SKIP_FAILED }
 
 /**
  * Home's phase A state that changes on a user action: due items, the Skip/Undo window, the delete
@@ -49,7 +56,7 @@ class HomeCaptureController(
     private val undoSkip: UndoSkipUseCase,
     private val markDueLogged: MarkDueLoggedUseCase,
     private val deleteRecord: DeleteRecordUseCase,
-    private val repeatRules: RepeatRuleRepository,
+    private val deleteWithUndo: DeleteWithUndo,
 ) {
     private val _dueItems = MutableStateFlow<List<DueItem>?>(null)
 
@@ -61,6 +68,9 @@ class HomeCaptureController(
 
     private val _deleteTarget = MutableStateFlow<HomeDeleteTarget?>(null)
     val deleteTarget: StateFlow<HomeDeleteTarget?> = _deleteTarget.asStateFlow()
+
+    private val _lastDelete = MutableStateFlow<HomeDeletedEntry?>(null)
+    val lastDelete: StateFlow<HomeDeletedEntry?> = _lastDelete.asStateFlow()
 
     private val _outcome = MutableStateFlow<HomeOutcome?>(null)
     val outcome: StateFlow<HomeOutcome?> = _outcome.asStateFlow()
@@ -81,7 +91,10 @@ class HomeCaptureController(
             scope.launch {
                 val result = skipDue(item)
                 when (result) {
-                    is Result.Success -> _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+                    is Result.Success -> {
+                        _lastDelete.value = null
+                        _lastSkip.value = HomeSkippedDue(item.rule.id, title, result.data)
+                    }
                     is Result.Error -> _outcome.value = HomeOutcome.SKIP_FAILED
                 }
             }
@@ -113,14 +126,36 @@ class HomeCaptureController(
         }
     }
 
+    /** Swipe → Delete, on Home and in the Journal: gone at once with Undo, or asks first (REQ-HIS-2 R10). */
     fun requestDelete(
         recordId: String,
         title: String,
     ) {
         scope.launch {
-            val repeats = (repeatRules.getForRecord(RecordId(recordId)) as? Result.Success)?.data != null
-            _deleteTarget.value = HomeDeleteTarget(recordId, title, repeats)
+            when (val outcome = deleteWithUndo.request(RecordId(recordId))) {
+                is DeleteWithUndo.Outcome.Deleted -> {
+                    _lastSkip.value = null
+                    _lastDelete.value = HomeDeletedEntry(outcome.record, title)
+                }
+                is DeleteWithUndo.Outcome.NeedsConfirmation ->
+                    _deleteTarget.value = HomeDeleteTarget(recordId, title, outcome.repeats)
+                DeleteWithUndo.Outcome.Failed -> _outcome.value = HomeOutcome.DELETE_FAILED
+            }
         }
+    }
+
+    fun undoLastDelete() {
+        _lastDelete.value?.let { deleted ->
+            _lastDelete.value = null
+            scope.launch {
+                if (deleteWithUndo.undo(deleted.record) is Result.Error) _outcome.value = HomeOutcome.UNDO_FAILED
+            }
+        }
+    }
+
+    /** The Undo window of [entry] ended; a later delete keeps its own. */
+    fun clearLastDelete(entry: HomeDeletedEntry) {
+        _lastDelete.compareAndSet(entry, null)
     }
 
     fun dismissDelete() {
@@ -150,11 +185,11 @@ fun rememberHomeCaptureController(
     undoSkip: UndoSkipUseCase = koinInject(),
     markDueLogged: MarkDueLoggedUseCase = koinInject(),
     deleteRecord: DeleteRecordUseCase = koinInject(),
-    repeatRules: RepeatRuleRepository = koinInject(),
+    deleteWithUndo: DeleteWithUndo = koinInject(),
 ): HomeCaptureController {
     val scope = rememberCoroutineScope()
     return remember {
-        HomeCaptureController(scope, observeDueItems, skipDue, undoSkip, markDueLogged, deleteRecord, repeatRules)
+        HomeCaptureController(scope, observeDueItems, skipDue, undoSkip, markDueLogged, deleteRecord, deleteWithUndo)
             .also { it.start() }
     }
 }

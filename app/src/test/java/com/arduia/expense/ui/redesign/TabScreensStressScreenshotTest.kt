@@ -12,8 +12,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import com.arduia.expense.feature.history.ui.JournalListActions
 import com.arduia.expense.feature.history.ui.JournalListScreen
-import com.arduia.expense.feature.history.ui.preview.previewJournalList
+import com.arduia.expense.feature.history.ui.JournalRowActions
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
 import com.arduia.expense.feature.plan.ui.detail.PlanDetailScreen
@@ -65,15 +66,12 @@ class TabScreensStressScreenshotTest {
     @Composable
     private fun Journal() =
         JournalListScreen(
-            state = previewJournalList,
-            onQueryChange = {},
-            onFilterSelected = {},
-            onRowClick = {},
-            onRowLongPress = {},
+            state = previewJournalWeek,
+            actions = JournalListActions(),
+            rowActions = JournalRowActions(),
             selectedTab = HomeNavTab.Journal,
             onTabSelected = {},
             onAddClick = {},
-            week = previewJournalWeek,
         )
 
     @Composable

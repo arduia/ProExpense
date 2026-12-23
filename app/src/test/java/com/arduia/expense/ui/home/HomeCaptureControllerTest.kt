@@ -1,5 +1,6 @@
 package com.arduia.expense.ui.home
 
+import com.arduia.expense.data.DeleteWithUndo
 import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.Result
@@ -7,8 +8,10 @@ import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.DueItem
+import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
+import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatFrequency
 import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.RepeatRuleId
@@ -105,6 +108,17 @@ private fun rule(
     nextDueEpochDay = nextDue,
 )
 
+private fun entry(id: String) =
+    FinanceRecord(
+        id = RecordId(id),
+        money = Money(Amount(500), CurrencyCode("USD")),
+        homeCurrencyMoney = Money(Amount(500), CurrencyCode("USD")),
+        categoryId = CategoryId("food"),
+        type = RecordType.EXPENSE,
+        note = null,
+        recordedAtEpochMillis = 0L,
+    )
+
 /**
  * REQ-PRD-1 R4, R5, R3a — Home's Due/Skip/Delete transitions (TD state matrix, Testing Contract
  * rule 10): every emitted state is recorded, and no empty Due list appears before the data settles.
@@ -122,7 +136,7 @@ class HomeCaptureControllerTest {
             undoSkip = UndoSkipUseCase(repo),
             markDueLogged = MarkDueLoggedUseCase(repo),
             deleteRecord = DeleteRecordUseCase(records, repo),
-            repeatRules = repo,
+            deleteWithUndo = DeleteWithUndo(records, repo),
         )
     }
 
@@ -151,7 +165,7 @@ class HomeCaptureControllerTest {
                     UndoSkipUseCase(gatedRepo),
                     MarkDueLoggedUseCase(gatedRepo),
                     DeleteRecordUseCase(records, gatedRepo),
-                    gatedRepo,
+                    DeleteWithUndo(records, gatedRepo),
                 )
             val seen = mutableListOf<List<String>?>()
             val job =
@@ -284,12 +298,77 @@ class HomeCaptureControllerTest {
         runTest {
             val repo = GatedRepeatRuleRepository(listOf(rule("a", TODAY, record = "rec-1")))
             val controller = controller(repo)
+            coEvery { records.getById(RecordId("rec-1")) } returns Result.Success(entry("rec-1"))
 
             controller.requestDelete("rec-1", "Rent")
             advanceUntilIdle()
 
             assertEquals(HomeDeleteTarget("rec-1", "Rent", repeats = true), controller.deleteTarget.value)
+            assertNull(controller.lastDelete.value)
             coVerify(exactly = 0) { records.delete(any()) }
+        }
+
+    // US-HIS-7 (REQ-HIS-2 R10): a plain entry goes at once, with no question, and Undo puts back that very entry.
+    @Test
+    fun requestDelete_ofAPlainEntry_deletesAtOnce_andUndoBringsItBack() =
+        runTest {
+            val controller = controller(GatedRepeatRuleRepository(emptyList()))
+            val coffee = entry("rec-1")
+            coEvery { records.getById(coffee.id) } returns Result.Success(coffee)
+            coEvery { records.delete(coffee.id) } returns Result.Success(Unit)
+            coEvery { records.restore(coffee) } returns Result.Success(Unit)
+
+            controller.requestDelete("rec-1", "Coffee")
+            advanceUntilIdle()
+            assertEquals(HomeDeletedEntry(coffee, "Coffee"), controller.lastDelete.value)
+            assertNull(controller.deleteTarget.value)
+            assertNull(controller.outcome.value)
+
+            controller.undoLastDelete()
+            advanceUntilIdle()
+            assertNull(controller.lastDelete.value)
+            coVerify(exactly = 1) { records.restore(coffee) }
+        }
+
+    // The Undo of an earlier delete ending must not take away the one that replaced it.
+    @Test
+    fun aSecondDelete_keepsItsOwnUndo() =
+        runTest {
+            val controller = controller(GatedRepeatRuleRepository(emptyList()))
+            listOf("a", "b").map(::entry).forEach { entry ->
+                coEvery { records.getById(entry.id) } returns Result.Success(entry)
+                coEvery { records.delete(entry.id) } returns Result.Success(Unit)
+            }
+            controller.requestDelete("a", "Coffee")
+            advanceUntilIdle()
+            val first = controller.lastDelete.value!!
+            controller.requestDelete("b", "Bus")
+            advanceUntilIdle()
+
+            controller.clearLastDelete(first)
+
+            assertEquals("Bus", controller.lastDelete.value?.title)
+        }
+
+    @Test
+    fun aDeleteOrUndoThatFails_saysSo() =
+        runTest {
+            val controller = controller(GatedRepeatRuleRepository(emptyList()))
+            val coffee = entry("rec-1")
+            coEvery { records.getById(coffee.id) } returns Result.Success(coffee)
+            coEvery { records.delete(coffee.id) } returns Result.Error("locked")
+            controller.requestDelete("rec-1", "Coffee")
+            advanceUntilIdle()
+            assertEquals(HomeOutcome.DELETE_FAILED, controller.outcome.value)
+            assertNull(controller.lastDelete.value)
+
+            coEvery { records.delete(coffee.id) } returns Result.Success(Unit)
+            coEvery { records.restore(coffee) } returns Result.Error("locked")
+            controller.requestDelete("rec-1", "Coffee")
+            advanceUntilIdle()
+            controller.undoLastDelete()
+            advanceUntilIdle()
+            assertEquals(HomeOutcome.UNDO_FAILED, controller.outcome.value)
         }
 
     // R3a / C10a: a confirmed delete reports DELETED and stops the repeat; a failure reports FAILED and keeps it.

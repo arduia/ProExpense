@@ -1,0 +1,161 @@
+package com.arduia.expense.ui.journal
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.DATE_RANGE_USE_TAG
+import com.arduia.expense.ui.theme.ProArtboard
+import org.junit.Rule
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * TD-HIS-1 state matrix on the real screen, frame by frame: whatever is asked for, the old entries stay
+ * until the new ones are read, and an empty or error message appears only once that is true.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp")
+@Category(ComposeUiTests::class)
+class JournalTransitionTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private fun open(vararg records: FinanceRecord): JournalTabHarness {
+        val journal = JournalTabHarness(rule, FakeJournalRecords(*records))
+        journal.acting { journal.open() }
+        return journal
+    }
+
+    private fun isShown(text: String) = rule.onNodeWithText(text).assertExists()
+
+    private fun isGone(text: String) = rule.onAllNodesWithText(text).assertCountEquals(0)
+
+    @Test
+    fun openingTheJournal_saysNothingIsThereOnlyOnceRead() {
+        open()
+        isShown("No entries yet")
+    }
+
+    @Test
+    fun aFailedFirstRead_isAnError_andTryAgainRecovers() {
+        val records = FakeJournalRecords(journalRecord("r1", "Sushi dinner")).apply { fails = true }
+        val journal = JournalTabHarness(rule, records)
+        journal.acting { journal.open() }
+        isShown("Couldn’t open your entries")
+        isGone("No entries yet")
+
+        records.fails = false
+        rule.onNodeWithText("Try again").performClick()
+        rule.waitForIdle()
+        isShown("Sushi dinner")
+    }
+
+    @Test
+    fun changingWeek_keepsTheOldEntriesUntilTheNewOnesAreRead() {
+        val journal = open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Train ticket", lastWeekMonday))
+
+        journal.acting(whileWaiting = { isShown("Sushi dinner") }) {
+            rule.onNodeWithContentDescription("Previous week").performClick()
+        }
+
+        isShown("Train ticket")
+        isGone("Sushi dinner")
+    }
+
+    @Test
+    fun anEmptyWeek_saysSoOnlyOnceRead_andGoToOpensTheLastEntrysWeek() {
+        val journal = open(journalRecord("r2", "Train ticket", lastWeekMonday))
+        isShown("Nothing logged this week")
+
+        journal.acting(forbidden = journalEmptyMessages - "Nothing logged") {
+            rule.onNodeWithText("Go to ", substring = true).performClick()
+        }
+        isShown("Train ticket")
+    }
+
+    @Test
+    fun filtering_keepsTheOldEntries_thenShowsTheMatches() {
+        val journal =
+            open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Bus to office", categoryId = "transport"))
+
+        journal.acting(whileWaiting = { isShown("Sushi dinner") }) { rule.onNodeWithText("Transport").performClick() }
+        isShown("Bus to office")
+        isGone("Sushi dinner")
+
+        // The only chosen chip lets go again.
+        journal.acting { rule.onNodeWithText("Transport").performClick() }
+        isShown("Sushi dinner")
+    }
+
+    @Test
+    fun aFilterThatMatchesNothing_saysSoOnlyOnceRead_andClears() {
+        val journal = open(journalRecord("r1", "Sushi dinner"))
+
+        journal.acting(whileWaiting = { isShown("Sushi dinner") }) { rule.onNodeWithText("Transport").performClick() }
+        isShown("Nothing in this filter this week")
+
+        journal.acting(forbidden = journalEmptyMessages - "Nothing in this filter") {
+            rule.onNodeWithText("Clear filter").performClick()
+        }
+        isShown("Sushi dinner")
+    }
+
+    @Test
+    fun searching_showsMatchesOrNoMatches_onlyOnceFinished() {
+        val journal = open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Train ticket", lastWeekMonday))
+        rule.onNodeWithContentDescription("Search").performClick()
+        rule.waitForIdle()
+
+        journal.acting { rule.onNode(hasSetTextAction()).performTextInput("train") }
+        isShown("Train ticket")
+
+        journal.acting(whileWaiting = { isShown("Train ticket") }) {
+            rule.onNode(hasSetTextAction()).performTextInput("zz")
+        }
+        rule.onNodeWithText("No matches for", substring = true).assertExists()
+    }
+
+    @Test
+    fun aDateRange_keepsTheOldEntries_andClearingItReturnsToTheWeek() {
+        val journal = open(journalRecord("r1", "Sushi dinner"))
+        rule.onNodeWithContentDescription("Filter by date range").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Last month").performClick()
+        rule.waitForIdle()
+
+        journal.acting(whileWaiting = { isShown("Sushi dinner") }) {
+            rule.onNodeWithTag(DATE_RANGE_USE_TAG).performClick()
+        }
+        isShown("Nothing in these dates")
+
+        journal.acting(forbidden = journalEmptyMessages - "Nothing in these dates") {
+            rule.onNodeWithText("Clear").performClick()
+        }
+        // The range ended in an earlier month, so its last week is shown next, not today's.
+        isGone("Nothing in these dates")
+        isShown("This week")
+    }
+
+    @Test
+    fun aDeleteElsewhere_movesTheListWithoutBlankingIt() {
+        val sushi = journalRecord("r1", "Sushi dinner")
+        val journal = open(sushi, journalRecord("r2", "Bus to office"))
+
+        journal.acting(whileWaiting = { isShown("Sushi dinner") }) { journal.records.replaceWith(sushi) }
+
+        isShown("Sushi dinner")
+        isGone("Bus to office")
+    }
+}

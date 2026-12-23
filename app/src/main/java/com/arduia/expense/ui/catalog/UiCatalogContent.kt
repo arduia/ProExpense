@@ -37,12 +37,16 @@ import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
 import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
+import com.arduia.expense.feature.history.ui.JournalListActions
 import com.arduia.expense.feature.history.ui.JournalListScreen
 import com.arduia.expense.feature.history.ui.JournalQuickNoteSheetContent
+import com.arduia.expense.feature.history.ui.JournalRowActions
+import com.arduia.expense.feature.history.ui.JournalSearchActions
+import com.arduia.expense.feature.history.ui.JournalSearchScreen
 import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
-import com.arduia.expense.feature.history.ui.preview.previewJournalList
 import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
-import com.arduia.expense.feature.history.ui.preview.previewJournalSearchEmpty
+import com.arduia.expense.feature.history.ui.preview.previewJournalSearchNone
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.feature.importexport.ui.MoreClearScreen
 import com.arduia.expense.feature.importexport.ui.MoreExportScreen
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
@@ -304,26 +308,19 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                 listOf(
                     UiCatalogEntry("journal_list", "List") {
                         JournalListScreen(
-                            state = previewJournalList,
-                            onQueryChange = {},
-                            onFilterSelected = {},
-                            onRowClick = {},
-                            onRowLongPress = {},
+                            state = previewJournalWeek,
+                            actions = JournalListActions(),
+                            rowActions = JournalRowActions(),
                             selectedTab = HomeNavTab.Journal,
                             onTabSelected = {},
                             onAddClick = {},
                         )
                     },
                     UiCatalogEntry("journal_search_empty", "Search · empty", edge = true) {
-                        JournalListScreen(
-                            state = previewJournalSearchEmpty,
-                            onQueryChange = {},
-                            onFilterSelected = {},
-                            onRowClick = {},
-                            onRowLongPress = {},
-                            selectedTab = HomeNavTab.Journal,
-                            onTabSelected = {},
-                            onAddClick = {},
+                        JournalSearchScreen(
+                            state = previewJournalSearchNone,
+                            actions = JournalSearchActions(),
+                            rowActions = JournalRowActions(),
                         )
                     },
                     UiCatalogEntry("journal_detail", "Detail") {
@@ -339,11 +336,9 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     UiCatalogEntry("journal_quicknote", "Quick-note sheet", edge = true) {
                         Box(Modifier.fillMaxSize()) {
                             JournalListScreen(
-                                state = previewJournalList,
-                                onQueryChange = {},
-                                onFilterSelected = {},
-                                onRowClick = {},
-                                onRowLongPress = {},
+                                state = previewJournalWeek,
+                                actions = JournalListActions(),
+                                rowActions = JournalRowActions(),
                                 selectedTab = HomeNavTab.Journal,
                                 onTabSelected = {},
                                 onAddClick = {},

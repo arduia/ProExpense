@@ -112,6 +112,8 @@ data class ProTypography(
     val detailsAmount: TextStyle,
     val cardAmount: TextStyle,
     val listAmount: TextStyle,
+    /** The total under a week's dates — between [listAmount] and [cardAmount]. */
+    val weekAmount: TextStyle,
     val appBarTitle: TextStyle,
     val heroGreeting: TextStyle,
     val heroGreetingEmphasis: TextStyle,
@@ -127,6 +129,8 @@ data class ProTypography(
     val bodySemiBold: TextStyle,
     /** A step larger and bolder than [body] — for a form's single primary "name" input. */
     val fieldValue: TextStyle,
+    /** Title of an empty or error message inside a list. */
+    val messageTitle: TextStyle,
     /** Calendar day numbers and picked dates (date range picker). */
     val pickerDay: TextStyle,
     val pickerDaySelected: TextStyle,
@@ -187,6 +191,12 @@ val ProDefaultTypography =
             amountTextStyle(
                 fontSizeSp = 15f,
                 lineHeightSp = 15f,
+                letterSpacingEm = 0f,
+            ),
+        weekAmount =
+            amountTextStyle(
+                fontSizeSp = 17f,
+                lineHeightSp = 22f,
                 letterSpacingEm = 0f,
             ),
         appBarTitle =
@@ -300,6 +310,13 @@ val ProDefaultTypography =
                 fontSize = 15.sp,
                 lineHeight = proLineHeight(15f, 1.3f),
                 fontWeight = FontWeight.SemiBold,
+            ),
+        messageTitle =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 17.sp,
+                lineHeight = proLineHeight(17f, 1.4f),
+                fontWeight = FontWeight.Bold,
             ),
         fieldValue =
             TextStyle(

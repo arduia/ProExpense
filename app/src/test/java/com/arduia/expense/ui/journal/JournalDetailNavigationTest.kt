@@ -6,6 +6,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.feature.history.ui.JournalFlow
+import com.arduia.expense.feature.history.ui.JournalFlowActions
+import com.arduia.expense.feature.history.ui.JournalFlowUi
+import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -34,6 +37,8 @@ class JournalDetailNavigationTest {
         rule.setContent {
             ProExpenseTheme {
                 JournalFlow(
+                    ui = JournalFlowUi(list = previewJournalWeek),
+                    actions = JournalFlowActions(),
                     selectedTab = HomeNavTab.Journal,
                     onTabSelected = {},
                     onAddClick = {},

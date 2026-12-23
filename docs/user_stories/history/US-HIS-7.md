@@ -21,8 +21,8 @@
 
 ### Background
 
-Deletion is irreversible by design (no trash/undo in MVP), so it always sits behind an explicit
-confirmation dialog. If the deleted entry was linked to an Event or Debt, that linked balance must
+Deletion from the detail sits behind an explicit confirmation dialog; a swipe deletes at once and
+offers Undo (REQ-HIS-2). If the deleted entry was linked to an Event or Debt, that linked balance must
 recalculate immediately so nothing is left stale.
 
 ### Scope
@@ -68,11 +68,39 @@ recalculate immediately so nothing is left stale.
 
 * The linked Event/Debt recalculates its balance immediately.
 
+### Scenario 3 — Swipe to delete, with Undo (REQ-HIS-2 R9, R10)
+
+**Given**
+
+* A plain entry in the Journal or on Home.
+
+**When**
+
+* I swipe it and tap Delete.
+
+**Then**
+
+* It is removed at once and Undo shows for 5 seconds; Undo puts the same entry back with its note, date, amount and links, and a later sync keeps it.
+
+### Scenario 4 — Asking first when Undo could not repair it (REQ-HIS-2 R10)
+
+**Given**
+
+* An entry that repeats or belongs to a plan.
+
+**When**
+
+* I swipe it and tap Delete.
+
+**Then**
+
+* It asks before deleting.
+
 ---
 
 ## Functional Requirements
 
-* [ ] Delete always requires an explicit confirmation dialog — no one-tap delete.
+* [ ] Delete from the entry's detail asks first. Delete by swipe removes at once and offers Undo, except for repeating and plan entries, which ask.
 * [ ] Confirmed delete removes the record and returns to Journal.
 * [ ] Deleting (or editing) a linked record triggers immediate recalculation of the linked Event's/Debt's balance.
 
@@ -86,7 +114,7 @@ recalculate immediately so nothing is left stale.
 
 ## Business Rules
 
-* Deletion is permanent — there is no undo/trash in MVP.
+* Deletion is permanent once Undo has gone; there is no trash.
 * A deleted record's link (if any) is removed along with it; the linked Event/Debt itself is never deleted as a side effect.
 
 ---

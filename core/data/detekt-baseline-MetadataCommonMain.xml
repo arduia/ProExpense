@@ -2,6 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>TooManyFunctions:FinanceRecordRepository.kt$FinanceRecordRepository</ID>
     <ID>TooManyFunctions:PlanRepositories.kt$PlanRepository</ID>
   </CurrentIssues>
 </SmellBaseline>

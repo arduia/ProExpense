@@ -17,6 +17,7 @@ import com.arduia.expense.data.PlanGroupRepository
 import com.arduia.expense.data.PlanItemRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.RepeatRuleRepository
 import com.arduia.expense.data.SecurityStateReader
 import com.arduia.expense.data.SettlementRepository
@@ -51,6 +52,7 @@ import com.arduia.expense.storage.repository.SqlDelightPersonAliasRepository
 import com.arduia.expense.storage.repository.SqlDelightPlanGroupRepository
 import com.arduia.expense.storage.repository.SqlDelightPlanItemRepository
 import com.arduia.expense.storage.repository.SqlDelightPlanRepository
+import com.arduia.expense.storage.repository.SqlDelightRecentSearchRepository
 import com.arduia.expense.storage.repository.SqlDelightRepeatRuleRepository
 import com.arduia.expense.storage.repository.SqlDelightSettlementRepository
 import com.arduia.expense.storage.repository.SqlDelightSharedCostRepository
@@ -95,6 +97,7 @@ class ProExpenseStorage internal constructor(
     val syncStatusRepository: SyncStatusRepository,
     val friendRepository: FriendRepository,
     val connectivityModeRepository: ConnectivityModeRepository,
+    val recentSearchRepository: RecentSearchRepository,
 ) {
     /** Idempotently inserts the built-in categories (INSERT OR IGNORE) — safe to call every launch. */
     suspend fun seedDefaultCategories() =
@@ -216,6 +219,7 @@ class ProExpenseStorage internal constructor(
                 syncStatusRepository = KeyValueSyncStatusRepository(keyValueStore),
                 friendRepository = friendRepository,
                 connectivityModeRepository = KeyValueConnectivityModeRepository(keyValueStore),
+                recentSearchRepository = SqlDelightRecentSearchRepository(database.recentSearchQueries, dispatcher),
             )
         }
     }

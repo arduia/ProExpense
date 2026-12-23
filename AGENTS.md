@@ -1260,7 +1260,7 @@ declare verification impossible. Treat all code as **unverified**. Compensate pe
   row, button group, tab bar), **measure** their rendered heights in the recorded screenshot
   (pixel-measure bounding boxes — do not eyeball); unequal siblings are a defect. A wrong
   baseline is self-consistent, so `verifyRoborazzi` will never flag it — guard size invariants
-  with a Compose UI test on layout bounds (pattern: `JournalChipRowConsistencyTest`).
+  with a Compose UI test on layout bounds (pattern: `JournalListScreenTest.chips_shareOneHeight`).
 - **Never nest `minimumInteractiveComponentSize`-based modifiers (`proIconClickable`,
   `proSelectable`) inside compact components** (chips, pills, dense rows) — the 48dp floor
   inflates the parent's layout. For a secondary micro-target inside an already-tappable

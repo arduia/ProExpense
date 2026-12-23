@@ -1,0 +1,23 @@
+-- The Journal's last searches (US-HIS-2): personal words, so encrypted here, never exported or synced.
+CREATE TABLE recent_search (
+    term TEXT NOT NULL PRIMARY KEY COLLATE NOCASE,
+    searched_at INTEGER NOT NULL
+);
+
+upsertSearch:
+INSERT OR REPLACE INTO recent_search(term, searched_at) VALUES (?, ?);
+
+selectRecent:
+SELECT term FROM recent_search ORDER BY searched_at DESC, term LIMIT ?;
+
+latestSearchedAt:
+SELECT COALESCE(MAX(searched_at), 0) AS latest FROM recent_search;
+
+deleteBeyond:
+DELETE FROM recent_search WHERE term NOT IN (SELECT term FROM recent_search ORDER BY searched_at DESC, term LIMIT ?);
+
+deleteSearch:
+DELETE FROM recent_search WHERE term = ?;
+
+deleteAllSearches:
+DELETE FROM recent_search;

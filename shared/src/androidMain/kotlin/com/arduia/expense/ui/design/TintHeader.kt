@@ -58,6 +58,8 @@ fun ProTintHeader(
     title: String,
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
+    /** Shows [eyebrow] as written, for figures and names rather than a section label. */
+    eyebrowAsWritten: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
@@ -75,10 +77,10 @@ fun ProTintHeader(
         Column(modifier = Modifier.weight(1f).padding(top = dimens.space4)) {
             if (eyebrow != null) {
                 Text(
-                    text = eyebrow.uppercase(),
-                    style = typography.eyebrow,
+                    text = if (eyebrowAsWritten) eyebrow else eyebrow.uppercase(),
+                    style = if (eyebrowAsWritten) typography.monoFigure else typography.eyebrow,
                     color = colors.primaryText,
-                    maxLines = 1,
+                    maxLines = if (eyebrowAsWritten) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

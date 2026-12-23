@@ -57,7 +57,7 @@ class DefaultHistoryRepositoryTest {
             val query = filter.query
             val filtered =
                 sorted.filter { record ->
-                    (filter.categoryId == null || record.categoryId == filter.categoryId) &&
+                    (filter.categoryIds.isEmpty() || record.categoryId in filter.categoryIds) &&
                         (fromEpochMillis == null || record.recordedAtEpochMillis >= fromEpochMillis) &&
                         (toEpochMillis == null || record.recordedAtEpochMillis <= toEpochMillis) &&
                         (query.isNullOrBlank() || (record.note?.contains(query, ignoreCase = true) ?: false))
@@ -125,7 +125,7 @@ class DefaultHistoryRepositoryTest {
                 )
             val repo = repository(records)
 
-            val byCategory = repo.getRecords(RecordHistoryFilter(categoryId = CategoryId("food")))
+            val byCategory = repo.getRecords(RecordHistoryFilter(categoryIds = setOf(CategoryId("food"))))
             assertTrue(byCategory is Result.Success)
             assertEquals(setOf("a", "c"), byCategory.data.map { it.id.value }.toSet())
 
@@ -174,7 +174,7 @@ class DefaultHistoryRepositoryTest {
 
             // Picking the real "Shopping" category must not also pull in the Split/Debt records
             // bookkeeped under that same sentinel category id.
-            val byShoppingCategory = repo.getRecords(RecordHistoryFilter(categoryId = CategoryId("shopping")))
+            val byShoppingCategory = repo.getRecords(RecordHistoryFilter(categoryIds = setOf(CategoryId("shopping"))))
             assertTrue(byShoppingCategory is Result.Success)
             assertEquals(emptyList(), byShoppingCategory.data.map { it.id.value })
         }
@@ -244,7 +244,7 @@ class DefaultHistoryRepositoryTest {
 
             val page =
                 repo.getRecordsPage(
-                    filter = RecordHistoryFilter(categoryId = CategoryId("food")),
+                    filter = RecordHistoryFilter(categoryIds = setOf(CategoryId("food"))),
                     limit = 10,
                 )
 

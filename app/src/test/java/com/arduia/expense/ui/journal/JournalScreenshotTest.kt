@@ -10,25 +10,46 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.R
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
+import com.arduia.expense.feature.history.ui.JournalFilterSheetContent
+import com.arduia.expense.feature.history.ui.JournalListActions
 import com.arduia.expense.feature.history.ui.JournalListScreen
+import com.arduia.expense.feature.history.ui.JournalListUi
 import com.arduia.expense.feature.history.ui.JournalQuickNoteSheetContent
+import com.arduia.expense.feature.history.ui.JournalRowActions
+import com.arduia.expense.feature.history.ui.JournalSearchActions
+import com.arduia.expense.feature.history.ui.JournalSearchScreen
+import com.arduia.expense.feature.history.ui.JournalSearchUi
 import com.arduia.expense.feature.history.ui.JournalWeekStrip
+import com.arduia.expense.feature.history.ui.journalSwipeKey
+import com.arduia.expense.feature.history.ui.preview.journalFilters
 import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
-import com.arduia.expense.feature.history.ui.preview.previewJournalEmpty
-import com.arduia.expense.feature.history.ui.preview.previewJournalList
+import com.arduia.expense.feature.history.ui.preview.previewJournalEmptyDay
+import com.arduia.expense.feature.history.ui.preview.previewJournalEmptyWeek
+import com.arduia.expense.feature.history.ui.preview.previewJournalError
+import com.arduia.expense.feature.history.ui.preview.previewJournalFilterEmpty
+import com.arduia.expense.feature.history.ui.preview.previewJournalFiltered
+import com.arduia.expense.feature.history.ui.preview.previewJournalFirstUse
 import com.arduia.expense.feature.history.ui.preview.previewJournalLoading
 import com.arduia.expense.feature.history.ui.preview.previewJournalMixedKinds
+import com.arduia.expense.feature.history.ui.preview.previewJournalOneDay
+import com.arduia.expense.feature.history.ui.preview.previewJournalPastWeek
 import com.arduia.expense.feature.history.ui.preview.previewJournalQuickNote
-import com.arduia.expense.feature.history.ui.preview.previewJournalSearchEmpty
+import com.arduia.expense.feature.history.ui.preview.previewJournalRange
+import com.arduia.expense.feature.history.ui.preview.previewJournalSearchFailed
+import com.arduia.expense.feature.history.ui.preview.previewJournalSearchNone
+import com.arduia.expense.feature.history.ui.preview.previewJournalSearchResults
+import com.arduia.expense.feature.history.ui.preview.previewJournalSearchStart
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
-import com.arduia.expense.feature.history.ui.preview.previewJournalWeekEmptyDay
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.DateRangeKind
@@ -36,6 +57,13 @@ import com.arduia.expense.ui.design.DateRangePickerSheet
 import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProSwipeGroupState
+import com.arduia.expense.ui.design.ProSwipeRowValue
+import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.home.HomeDeleteRecordDialog
+import com.arduia.expense.ui.home.HomeDeleteTarget
+import com.arduia.expense.ui.home.HomeDeletedEntry
+import com.arduia.expense.ui.home.HomeDeletedToast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.datetime.LocalDate
@@ -76,166 +104,229 @@ class JournalScreenshotTest {
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
-    @Test
-    fun journal_list() =
-        capture {
-            JournalListScreen(
-                state = previewJournalList,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                week = previewJournalWeek,
+    @Composable
+    private fun Journal(
+        state: JournalListUi,
+        swipeGroup: ProSwipeGroupState = ProSwipeGroupState(),
+    ) = JournalListScreen(
+        state = state,
+        actions = JournalListActions(),
+        rowActions = JournalRowActions(),
+        selectedTab = HomeNavTab.Journal,
+        onTabSelected = {},
+        onAddClick = {},
+        swipeGroup = swipeGroup,
+    )
+
+    @Composable
+    private fun Search(state: JournalSearchUi) =
+        JournalSearchScreen(state = state, actions = JournalSearchActions(), rowActions = JournalRowActions())
+
+    private fun captureScrolled(darkTheme: Boolean = false) {
+        composeTestRule.setContent {
+            ProExpenseTheme(darkTheme = darkTheme) { Journal(previewJournalWeek) }
+        }
+        composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(LAST_ITEMS)
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    @Composable
+    private fun Swiped(value: ProSwipeRowValue) =
+        Journal(
+            previewJournalWeek,
+            ProSwipeGroupState(initialOpenKey = journalSwipeKey("t2"), initialOpenValue = value),
+        )
+
+    @Composable
+    private fun Deleted() {
+        val today = previewJournalWeek.days.first()
+        Journal(
+            previewJournalWeek.copy(
+                eyebrow = "May · $482.70 spent",
+                week = previewJournalWeek.week?.copy(total = "$124.00"),
+                days =
+                    listOf(today.copy(total = "$54.40", rows = today.rows.dropLast(1))) +
+                        previewJournalWeek.days.drop(1),
+            ),
+        )
+        HomeDeletedToast(
+            deleted = HomeDeletedEntry(journalRecord("t3", "Bus to office"), "Bus to office"),
+            onUndo = {},
+            onDismiss = {},
+        )
+    }
+
+    @Composable
+    private fun AsksFirst() {
+        Journal(previewJournalPastWeek)
+        HomeDeleteRecordDialog(
+            target = HomeDeleteTarget("p3", "Phone plan", repeats = true),
+            onConfirm = {},
+            onDismiss = {},
+        )
+    }
+
+    @Composable
+    private fun FilterSheet() {
+        Journal(previewJournalWeek)
+        ProBottomSheetHost(
+            visible = true,
+            title = "Filter",
+            onClose = {},
+            allowTall = true,
+            headerAction = {
+                ProTextAction(
+                    text = "Clear",
+                    onClick = {},
+                    style = ProExpenseTheme.typography.bodySemiBold,
+                    color = ProExpenseTheme.colors.primaryText,
+                )
+            },
+        ) {
+            JournalFilterSheetContent(
+                filter = JournalFilter(categoryIds = setOf("food", "transport")),
+                categories = journalFilters,
+                currencies = listOf("USD", "THB"),
+                matchCount = 3,
+                inWeek = true,
+                onFilterChange = {},
+                onShow = {},
             )
         }
+    }
 
     @Test
-    fun journal_empty_day() =
-        capture {
-            JournalListScreen(
-                state = previewJournalList.copy(days = emptyList()),
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                dateRangeLabel = "May 22 – May 22",
-                week = previewJournalWeekEmptyDay,
-            )
-        }
+    fun journal_week() = capture { Journal(previewJournalWeek) }
 
     @Test
-    fun journal_list_dark() =
-        capture(darkTheme = true) {
-            JournalListScreen(
-                state = previewJournalList,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                week = previewJournalWeek,
-            )
-        }
+    fun journal_week_dark() = capture(darkTheme = true) { Journal(previewJournalWeek) }
 
     @Test
-    fun journal_list_date_range_active() =
-        capture {
-            JournalListScreen(
-                state = previewJournalList,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                dateRangeLabel = "May 1 – May 15",
-            )
-        }
+    fun journal_past_week() = capture { Journal(previewJournalPastWeek) }
 
     @Test
-    fun journal_empty() =
-        capture {
-            JournalListScreen(
-                state = previewJournalEmpty,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-            )
-        }
+    fun journal_past_week_dark() = capture(darkTheme = true) { Journal(previewJournalPastWeek) }
 
     @Test
-    fun journal_mixed_kinds() =
-        capture {
-            JournalListScreen(
-                state = previewJournalMixedKinds,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-            )
-        }
+    fun journal_one_day() = capture { Journal(previewJournalOneDay) }
 
     @Test
-    fun journal_loading() =
-        capture {
-            JournalListScreen(
-                state = previewJournalLoading,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-            )
-        }
+    fun journal_one_day_dark() = capture(darkTheme = true) { Journal(previewJournalOneDay) }
 
     @Test
-    fun edge_filtered_empty() =
-        capture {
-            // Zero results from an active date-range filter must not read as "no records ever" —
-            // it needs its own copy and a way to clear the filter, not the first-run empty state.
-            JournalListScreen(
-                state = previewJournalEmpty,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                dateRangeLabel = "May 1 – May 15",
-            )
-        }
+    fun journal_empty_day() = capture { Journal(previewJournalEmptyDay) }
 
     @Test
-    fun edge_search() =
-        capture {
-            JournalListScreen(
-                state = previewJournalSearchEmpty,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-            )
-        }
+    fun journal_empty_day_dark() = capture(darkTheme = true) { Journal(previewJournalEmptyDay) }
 
     @Test
-    fun edge_search_with_date_range_active() =
-        capture {
-            // The date-range chip must stay visible during search — a "no matches" result while an
-            // unseen date filter is still narrowing results would otherwise be misleading.
-            JournalListScreen(
-                state = previewJournalSearchEmpty,
-                onQueryChange = {},
-                onFilterSelected = {},
-                onRowClick = {},
-                onRowLongPress = {},
-                selectedTab = HomeNavTab.Journal,
-                onTabSelected = {},
-                onAddClick = {},
-                dateRangeLabel = "May 1 – May 15",
-            )
-        }
+    fun journal_empty_week() = capture { Journal(previewJournalEmptyWeek) }
+
+    @Test
+    fun journal_empty_week_dark() = capture(darkTheme = true) { Journal(previewJournalEmptyWeek) }
+
+    @Test
+    fun journal_first_use() = capture { Journal(previewJournalFirstUse) }
+
+    @Test
+    fun journal_first_use_dark() = capture(darkTheme = true) { Journal(previewJournalFirstUse) }
+
+    @Test
+    fun journal_filtered() = capture { Journal(previewJournalFiltered) }
+
+    @Test
+    fun journal_filtered_dark() = capture(darkTheme = true) { Journal(previewJournalFiltered) }
+
+    @Test
+    fun journal_filter_empty() = capture { Journal(previewJournalFilterEmpty) }
+
+    @Test
+    fun journal_filter_empty_dark() = capture(darkTheme = true) { Journal(previewJournalFilterEmpty) }
+
+    @Test
+    fun journal_range() = capture { Journal(previewJournalRange) }
+
+    @Test
+    fun journal_range_dark() = capture(darkTheme = true) { Journal(previewJournalRange) }
+
+    @Test
+    fun journal_error() = capture { Journal(previewJournalError) }
+
+    @Test
+    fun journal_error_dark() = capture(darkTheme = true) { Journal(previewJournalError) }
+
+    @Test
+    fun journal_loading() = capture { Journal(previewJournalLoading) }
+
+    @Test
+    fun journal_loading_dark() = capture(darkTheme = true) { Journal(previewJournalLoading) }
+
+    @Test
+    fun journal_scrolled() = captureScrolled()
+
+    @Test
+    fun journal_scrolled_dark() = captureScrolled(darkTheme = true)
+
+    @Test
+    fun journal_swipe_left() = capture { Swiped(ProSwipeRowValue.EndRevealed) }
+
+    @Test
+    fun journal_swipe_left_dark() = capture(darkTheme = true) { Swiped(ProSwipeRowValue.EndRevealed) }
+
+    @Test
+    fun journal_swipe_right() = capture { Swiped(ProSwipeRowValue.StartRevealed) }
+
+    @Test
+    fun journal_swipe_right_dark() = capture(darkTheme = true) { Swiped(ProSwipeRowValue.StartRevealed) }
+
+    @Test
+    fun journal_undo() = capture { Deleted() }
+
+    @Test
+    fun journal_undo_dark() = capture(darkTheme = true) { Deleted() }
+
+    @Test
+    fun journal_ask() = capture { AsksFirst() }
+
+    @Test
+    fun journal_ask_dark() = capture(darkTheme = true) { AsksFirst() }
+
+    @Test
+    fun journal_filter_sheet() = capture { FilterSheet() }
+
+    @Test
+    fun journal_filter_sheet_dark() = capture(darkTheme = true) { FilterSheet() }
+
+    @Test
+    fun journal_search_start() = capture { Search(previewJournalSearchStart) }
+
+    @Test
+    fun journal_search_start_dark() = capture(darkTheme = true) { Search(previewJournalSearchStart) }
+
+    @Test
+    fun journal_search_results() = capture { Search(previewJournalSearchResults) }
+
+    @Test
+    fun journal_search_results_dark() = capture(darkTheme = true) { Search(previewJournalSearchResults) }
+
+    @Test
+    fun journal_search_none() = capture { Search(previewJournalSearchNone) }
+
+    @Test
+    fun journal_search_none_dark() = capture(darkTheme = true) { Search(previewJournalSearchNone) }
+
+    @Test
+    fun journal_search_failed() = capture { Search(previewJournalSearchFailed) }
+
+    @Test
+    fun journal_search_failed_dark() = capture(darkTheme = true) { Search(previewJournalSearchFailed) }
+
+    @Test
+    fun journal_search_with_dates() = capture { Search(previewJournalSearchResults.copy(rangeLabel = "May 04 – May 17")) }
+
+    @Test
+    fun journal_mixed_kinds() = capture { Journal(previewJournalMixedKinds) }
 
     @Test
     fun journal_detail() =
@@ -267,16 +358,7 @@ class JournalScreenshotTest {
     fun edge_quicknote() =
         capture {
             Box(Modifier.fillMaxSize()) {
-                JournalListScreen(
-                    state = previewJournalList,
-                    onQueryChange = {},
-                    onFilterSelected = {},
-                    onRowClick = {},
-                    onRowLongPress = {},
-                    selectedTab = HomeNavTab.Journal,
-                    onTabSelected = {},
-                    onAddClick = {},
-                )
+                Journal(previewJournalWeek)
                 ProBottomSheetHost(
                     visible = true,
                     title = stringResource(R.string.journal_quick_note_title),
@@ -295,16 +377,7 @@ class JournalScreenshotTest {
     fun edge_date_range_sheet() =
         capture {
             Box(Modifier.fillMaxSize()) {
-                JournalListScreen(
-                    state = previewJournalList,
-                    onQueryChange = {},
-                    onFilterSelected = {},
-                    onRowClick = {},
-                    onRowLongPress = {},
-                    selectedTab = HomeNavTab.Journal,
-                    onTabSelected = {},
-                    onAddClick = {},
-                )
+                Journal(previewJournalWeek)
                 DateRangePickerSheet(
                     visible = true,
                     title = "Filter by date",
@@ -379,4 +452,9 @@ class JournalScreenshotTest {
 
     @Test
     fun edge_journal_week_strip_font200() = capture { strip(fontScale = 2f) }
+
+    private companion object {
+        /** Any index past the last item stops at the end of the list. */
+        const val LAST_ITEMS = 10
+    }
 }

@@ -222,6 +222,8 @@
     <string name="home_due_skip">Пропустить в этот раз</string>
     <string name="home_due_skipped">«%1$s» пропущено за %2$s</string>
     <string name="home_undo">Отменить</string>
+    <string name="home_entry_deleted_named">«%1$s» удалено</string>
+    <string name="home_undo_failed">Не удалось вернуть запись.</string>
     <string name="home_row_log_again">Записать снова</string>
     <string name="home_delete_title">Удалить «%1$s»?</string>
     <string name="home_delete_body">Запись будет удалена из истории. Это нельзя отменить.</string>

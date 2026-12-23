@@ -1,60 +1,31 @@
 package com.arduia.expense.ui.journal
 
 import androidx.activity.ComponentActivity
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import com.arduia.expense.data.FinanceRecordRepository
-import com.arduia.expense.data.RecordChangeSignal
-import com.arduia.expense.data.RecordPageCursor
-import com.arduia.expense.data.Result
-import com.arduia.expense.domain.Amount
-import com.arduia.expense.domain.CategoryId
-import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.FinanceRecord
-import com.arduia.expense.domain.Money
-import com.arduia.expense.domain.RecordId
-import com.arduia.expense.domain.RecordType
-import com.arduia.expense.feature.history.DeleteRecordUseCase
-import com.arduia.expense.feature.history.HistoryRepository
 import com.arduia.expense.feature.history.JournalWeek
-import com.arduia.expense.feature.history.LoadJournalPageUseCase
-import com.arduia.expense.feature.history.RecordHistoryFilter
-import com.arduia.expense.feature.history.RecordSummary
-import com.arduia.expense.feature.history.SummaryPeriod
-import com.arduia.expense.feature.history.UpdateRecordNoteUseCase
-import com.arduia.expense.feature.history.entry.HistoryFeatureUi
-import com.arduia.expense.feature.history.entry.JournalTabState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.DateZone
-import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.PlatformDateFormatter
 import com.arduia.expense.ui.theme.ProArtboard
-import com.arduia.expense.ui.theme.ProExpenseTheme
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
-import org.koin.compose.KoinApplication
-import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Journal's tab state is hoisted above tab switching (US-HIS: instant record history) — leaving
- * the tab and coming back must show the already-loaded rows immediately, without issuing another
- * first-page load. Also pins the initial visit to exactly one page load (the change-signal
- * subscription's initial echo must not trigger a second, blinking reload).
+ * The Journal's state outlives its tab (US-HIS-1): coming back shows the loaded week at once, without
+ * reading it again, while the filter ends with the visit (US-HIS-2).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -69,218 +40,69 @@ class JournalTabRevisitTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
+    private val todayLabel
+        get() = PlatformDateFormatter.shortDateLabel(JournalWeek.utcMidnightMillis(journalToday), DateZone.Utc, false)
+
+    private fun open(vararg records: com.arduia.expense.domain.FinanceRecord) =
+        JournalTabHarness(rule, FakeJournalRecords(*records)).also {
+            it.open()
+            rule.waitForIdle()
+        }
+
     @Test
-    fun reselectingJournalTab_showsLoadedRowsWithoutReloadingFromScratch() {
-        val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
-        val testModule =
-            module {
-                single<HistoryRepository> { fakeHistory }
-                single<FinanceRecordRepository> { UnusedFinanceRecordRepository() }
-                factory { LoadJournalPageUseCase(get()) }
-                factory { DeleteRecordUseCase(get()) }
-                factory { UpdateRecordNoteUseCase(get()) }
-            }
-        val journalVisible = mutableStateOf(true)
-
-        rule.setContent {
-            KoinApplication(application = { modules(testModule) }) {
-                ProExpenseTheme {
-                    val state = HistoryFeatureUi.rememberJournalTabState()
-                    if (journalVisible.value) {
-                        HistoryFeatureUi.JournalTab(
-                            state = state,
-                            selectedTab = HomeNavTab.Journal,
-                            onTabSelected = {},
-                            onAddClick = {},
-                            initialSelectedRowId = null,
-                            onEditRecord = {},
-                            categories = emptyList(),
-                            events = emptyList(),
-                            debts = emptyList(),
-                            sharedCosts = emptyList(),
-                        )
-                    }
-                }
-            }
-        }
-
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
+    fun reselectingJournalTab_showsTheLoadedWeekWithoutReadingItAgain() {
+        val journal = open(journalRecord("r1", "Sushi dinner"))
         rule.onNodeWithText("Sushi dinner").assertIsDisplayed()
-        assert(fakeHistory.pageLoads == 1) {
-            "Expected exactly one first-page load on first open, got ${fakeHistory.pageLoads}"
-        }
+        val reads = journal.records.reads
 
-        journalVisible.value = false
+        journal.visible = false
         rule.waitForIdle()
-        journalVisible.value = true
+        journal.visible = true
 
         rule.onNodeWithText("Sushi dinner").assertIsDisplayed()
-        assert(fakeHistory.pageLoads == 1) {
-            "Reselecting Journal reloaded from scratch (${fakeHistory.pageLoads} page loads)"
-        }
+        assertEquals("The revisit read the entries again", reads, journal.records.reads)
     }
 
-    // REQ-HOME-2 R17 (C21): Home's caption opens Journal filtered to that one day.
+    // REQ-HOME-2 R17 (C21): Home's caption opens Journal on that one day, with nothing filtered out.
     @Test
-    fun showDay_reloadsJournalFilteredToThatDay() {
-        val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
-        val testModule =
-            module {
-                single<HistoryRepository> { fakeHistory }
-                single<FinanceRecordRepository> { UnusedFinanceRecordRepository() }
-                factory { LoadJournalPageUseCase(get()) }
-                factory { DeleteRecordUseCase(get()) }
-                factory { UpdateRecordNoteUseCase(get()) }
-            }
-        lateinit var state: JournalTabState
+    fun showDay_opensThatDaysWeekWithTheDayChosen() {
+        val journal = open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Train ticket", lastWeekMonday))
+        rule.onNodeWithText("Transport").performClick()
 
-        rule.setContent {
-            KoinApplication(application = { modules(testModule) }) {
-                ProExpenseTheme {
-                    state = HistoryFeatureUi.rememberJournalTabState()
-                    HistoryFeatureUi.JournalTab(
-                        state = state,
-                        selectedTab = HomeNavTab.Journal,
-                        onTabSelected = {},
-                        onAddClick = {},
-                        initialSelectedRowId = null,
-                        onEditRecord = {},
-                        categories = emptyList(),
-                        events = emptyList(),
-                        debts = emptyList(),
-                        sharedCosts = emptyList(),
-                    )
-                }
-            }
+        rule.runOnUiThread {
+            journal.state.showDay(lastWeekMonday.year, lastWeekMonday.monthNumber, lastWeekMonday.dayOfMonth)
         }
-        // Home's caption sets the day on the hoisted state; Journal reloads with that day's filter.
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
-        state.showDay(2022, 5, 24)
+        rule.waitForIdle()
 
-        // Journal's day filter is the day's UTC midnight (JournalWeek.utcMidnightMillis).
-        val day = MAY_24_2022_UTC_MIDNIGHT
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.lastFilter?.fromEpochMillis == day }
-        assert(fakeHistory.lastFilter?.toEpochMillis == day) {
-            "Expected Journal filtered to May 24 2022, got ${fakeHistory.lastFilter}"
-        }
+        rule.onNodeWithText("Train ticket").assertIsDisplayed()
+        rule.onNodeWithText("Sushi dinner").assertDoesNotExist()
+        rule.onNodeWithText("This week").assertIsDisplayed()
     }
 
-    // REQ-UI-3 R3 (C5): holding a day selects it (the list filters to it) and reports its date.
+    // REQ-UI-3 R3 (C5): holding a day chooses it and reports its date.
     @Test
-    fun holdingADay_selectsItAndReportsItsDate() {
-        val fakeHistory = FakeHistoryRepository(listOf(record("r1", "Sushi dinner")))
-        val testModule =
-            module {
-                single<HistoryRepository> { fakeHistory }
-                single<FinanceRecordRepository> { UnusedFinanceRecordRepository() }
-                factory { LoadJournalPageUseCase(get()) }
-                factory { DeleteRecordUseCase(get()) }
-                factory { UpdateRecordNoteUseCase(get()) }
-            }
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-        val reported = mutableListOf<Triple<Int, Int, Int>>()
+    fun holdingADay_choosesItAndReportsItsDate() {
+        val journal = open(journalRecord("r1", "Sushi dinner"))
 
-        rule.setContent {
-            KoinApplication(application = { modules(testModule) }) {
-                ProExpenseTheme {
-                    HistoryFeatureUi.JournalTab(
-                        state = HistoryFeatureUi.rememberJournalTabState(),
-                        selectedTab = HomeNavTab.Journal,
-                        onTabSelected = {},
-                        onAddClick = {},
-                        initialSelectedRowId = null,
-                        onEditRecord = {},
-                        categories = emptyList(),
-                        events = emptyList(),
-                        debts = emptyList(),
-                        sharedCosts = emptyList(),
-                        onAddForDay = { year, month, day -> reported += Triple(year, month, day) },
-                    )
-                }
-            }
-        }
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.pageLoads >= 1 }
-        val label = PlatformDateFormatter.shortDateLabel(JournalWeek.utcMidnightMillis(today), DateZone.Utc, false)
+        rule.onNodeWithContentDescription(todayLabel).performTouchInput { longClick() }
+        rule.waitForIdle()
 
-        rule.onNodeWithContentDescription(label).performTouchInput { longClick() }
-
-        assert(reported == listOf(Triple(today.year, today.monthNumber, today.dayOfMonth))) { "Reported $reported" }
-        val day = JournalWeek.utcMidnightMillis(today)
-        rule.waitUntil(timeoutMillis = 5_000) { fakeHistory.lastFilter?.fromEpochMillis == day }
+        assertEquals(listOf(journalToday), journal.addedFor)
+        rule.onNodeWithContentDescription(todayLabel).assertIsSelected()
     }
 
-    private fun record(
-        id: String,
-        note: String,
-    ) = FinanceRecord(
-        id = RecordId(id),
-        money = Money(Amount(1240), CurrencyCode("USD")),
-        homeCurrencyMoney = Money(Amount(1240), CurrencyCode("USD")),
-        categoryId = CategoryId("food"),
-        type = RecordType.EXPENSE,
-        note = note,
-        recordedAtEpochMillis = 1_750_000_000_000,
-    )
+    @Test
+    fun leavingTheJournal_clearsTheFilterAndKeepsTheWeek() {
+        val journal = open(journalRecord("r1", "Sushi dinner"), journalRecord("r2", "Train ticket", lastWeekMonday))
+        rule.onNodeWithContentDescription("Previous week").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Transport").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Train ticket").assertDoesNotExist()
 
-    private class FakeHistoryRepository(
-        private val page: List<FinanceRecord>,
-    ) : HistoryRepository {
-        var pageLoads = 0
-            private set
-        var lastFilter: RecordHistoryFilter? = null
-            private set
-        private val signal = MutableStateFlow(RecordChangeSignal(page.size.toLong(), 1L))
+        rule.runOnUiThread { journal.state.leave() }
+        rule.waitForIdle()
 
-        override suspend fun getRecords(filter: RecordHistoryFilter): Result<List<FinanceRecord>> {
-            lastFilter = filter
-            return Result.Success(page)
-        }
-
-        override suspend fun getSummary(
-            period: SummaryPeriod,
-            anchorEpochMillis: Long,
-        ): Result<RecordSummary> = error("unused in this test")
-
-        override suspend fun getRecordsPage(
-            filter: RecordHistoryFilter,
-            cursor: RecordPageCursor?,
-            limit: Int,
-        ): Result<List<FinanceRecord>> {
-            if (cursor == null) pageLoads++
-            lastFilter = filter
-            return Result.Success(page)
-        }
-
-        override suspend fun hasAnyRecordIn(categoryId: CategoryId): Result<Boolean> = Result.Success(false)
-
-        override fun observeChangeSignal(): Flow<RecordChangeSignal> = signal
-    }
-
-    private class UnusedFinanceRecordRepository : FinanceRecordRepository {
-        override suspend fun getAll(): Result<List<FinanceRecord>> = error("unused in this test")
-
-        override suspend fun getById(id: RecordId): Result<FinanceRecord?> = error("unused in this test")
-
-        override suspend fun upsert(record: FinanceRecord): Result<Unit> = error("unused in this test")
-
-        override suspend fun delete(id: RecordId): Result<Unit> = error("unused in this test")
-
-        override fun observeAll(): Flow<List<FinanceRecord>> = error("unused in this test")
-
-        override suspend fun verifyIntegrity(id: RecordId): Result<Boolean> = error("unused in this test")
-
-        override suspend fun getRecordsPage(
-            filter: com.arduia.expense.data.RecordPageFilter,
-            cursor: RecordPageCursor?,
-            limit: Int,
-        ): Result<List<FinanceRecord>> = error("unused in this test")
-
-        override suspend fun existsByCategory(categoryId: CategoryId): Result<Boolean> = error("unused in this test")
-
-        override fun observeChangeSignal(): Flow<RecordChangeSignal> = error("unused in this test")
-    }
-
-    private companion object {
-        const val MAY_24_2022_UTC_MIDNIGHT = 1_653_350_400_000L
+        rule.onNodeWithText("Train ticket").assertIsDisplayed()
     }
 }

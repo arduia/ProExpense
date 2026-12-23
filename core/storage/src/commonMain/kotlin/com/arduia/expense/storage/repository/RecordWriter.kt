@@ -13,6 +13,7 @@ import com.arduia.expense.storage.mapping.tagType
 internal fun FinanceRecordQueries.writeRecord(
     record: FinanceRecord,
     integrityVerifier: RecordIntegrityVerifier,
+    updatedAt: Long = currentEpochMillis(),
 ) {
     // Always (re)stamp so the persisted checksum matches the persisted content.
     val checksum = integrityVerifier.checksumFor(record)
@@ -26,7 +27,7 @@ internal fun FinanceRecordQueries.writeRecord(
         type = record.type.toCode(),
         note = record.note,
         recorded_at = record.recordedAtEpochMillis,
-        updated_at = currentEpochMillis(),
+        updated_at = updatedAt,
         tag_type = record.link.tagType(),
         tag_id = record.link.tagId(),
         integrity_algo = checksum.algorithm,

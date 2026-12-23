@@ -83,6 +83,78 @@ of the day on top and a running daily total in the header.
 
 * It shows the date plus the mono-styled daily total.
 
+### Scenario 4 — Income is not spending (REQ-HIS-2 R3)
+
+**Given**
+
+* A day has an $18.00 expense and a $2,400.00 salary.
+
+**When**
+
+* I view its header.
+
+**Then**
+
+* It shows "+$2,400.00" and "$18.00" separately; day, week and month totals count spending only, as Home and Reports do.
+
+### Scenario 5 — One week at a time (REQ-HIS-2 R4, R7, R8)
+
+**Given**
+
+* I open the Journal.
+
+**When**
+
+* It loads.
+
+**Then**
+
+* It lists the whole current week; the week card shows that week's spending, however many entries it has, and a dot under each day with entries.
+* The top line shows the spending of the month of the week's last shown day.
+
+### Scenario 6 — Previous week (REQ-HIS-2 R7)
+
+**Given**
+
+* I reach the end of the shown week and there are earlier entries.
+
+**When**
+
+* I tap Previous week, which shows its dates, entry count and spending.
+
+**Then**
+
+* That week opens from its top.
+
+### Scenario 7 — A week with nothing (REQ-HIS-2 R12)
+
+**Given**
+
+* The shown week has no entries.
+
+**When**
+
+* It has loaded.
+
+**Then**
+
+* It says so and offers Add entry, and Go to the date of the nearest earlier entry when there is one.
+* With no entry in the whole Journal, the first-use message shows instead.
+
+### Scenario 8 — Entries cannot be read (REQ-HIS-2)
+
+**Given**
+
+* Reading the entries fails.
+
+**When**
+
+* Nothing was on screen yet.
+
+**Then**
+
+* An error with Try again shows, never an empty Journal; with entries on screen they stay and a message shows.
+
 ---
 
 ## Functional Requirements
@@ -91,6 +163,8 @@ of the day on top and a running daily total in the header.
 * [ ] Within a day, records sort newest-created-first.
 * [ ] Day headers show date + summed total in a monospaced numeral style.
 * [ ] Day groups never collapse.
+* [ ] Week, day and month totals count expenses in home currency; income is shown apart.
+* [ ] A list is replaced only by a completely loaded one; no empty state shows while loading.
 
 ---
 
@@ -104,7 +178,7 @@ of the day on top and a running daily total in the header.
 ## Business Rules
 
 * Day key is the calendar day of `recordedAtEpochMillis`, not creation time.
-* Daily total is the sum of all entries grouped under that day.
+* Daily total is the spending of all entries grouped under that day; income is shown beside it, never added.
 
 ---
 

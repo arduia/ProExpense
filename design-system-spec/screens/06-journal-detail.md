@@ -18,7 +18,7 @@
 ## Behavior & interactions
 
 - Shows amount (large), category icon + label, date & time, note (tap to edit inline), and any @ tag link.
-- Action button opens a bottom sheet: Edit · Delete · Cancel.
+- Action button opens a bottom sheet: Edit · Repeats (expenses only) · Delete · Cancel.
 - Edit → opens Add Expense (Details) pre-filled; save returns to Journal.
 - Delete → confirmation dialog first, then removes and returns to Journal.
 - When the entry is tagged, the linked Event/Debt is shown and recalculates if the entry changes or is deleted.
@@ -209,6 +209,8 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 ## REQ-PRD-1 additions — Repeats (phase A final)
 
+> The **Repeats** row on the page is replaced by the menu entry in "REQ-HIS-2 — Repeats in the menu" below; the sheet is unchanged.
+
 | State | Condition | Requirement |
 |-------|-----------|-------------|
 | Repeats row | expense detail shows **Repeats: Off / Monthly / Yearly** with the next date | R4 |
@@ -259,3 +261,23 @@ Stress: at 200% font the sheet scrolls and **Stop repeating** stays reachable; l
 3. When the expense is opened from a plan and Part of names that plan → it returns there, without a second copy (R13, R14).
 4. When an amount is too long for its place → it shrinks to fit on one line; it is never cut or wrapped (R10, max 999,999,999.99).
 5. When font scale is 150 % or more, or the width is under 360 dp → the ring sits above its amount, and a row's second column moves under the name (stage 4 stress).
+
+---
+
+## REQ-HIS-2 — Repeats in the menu
+
+Repeating is a side option, so it is not on the entry's page. Where this section conflicts with the ones above, this section wins.
+
+### States
+
+| State | Condition | Mockup | Implementation |
+|---|---|---|---|
+| Menu, not repeating | expense, Repeats off | — no separate mockup: the menu's existing row form | `JournalRepeatsScreenshotTest.menu_repeats_off` |
+| Menu, repeating | expense, Monthly or Yearly | — no separate mockup: the menu's existing row form | `JournalRepeatsScreenshotTest.menu_repeats_monthly` `JournalRepeatsScreenshotTest.menu_repeats_monthly_dark` |
+| Repeats sheet | Repeats tapped in the menu | — unchanged: REQ-PRD-1 images above | `JournalRepeatsScreenshotTest.repeats_sheet_monthly` `JournalRepeatsScreenshotTest.repeats_sheet_monthly_dark` |
+
+### Annotations
+
+1. When Repeats is tapped → the menu closes and the Repeats sheet opens; back returns to the entry.
+2. When the entry is an income → the menu has no Repeats.
+3. When the menu is taller than the space (large text, sideways) → it scrolls; **Cancel** stays reachable.

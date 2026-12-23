@@ -1,12 +1,9 @@
 <resources>
-    <string name="journal_eyebrow">มุมมองไดอารี่</string>
     <string name="journal_title">บันทึก</string>
-    <string name="journal_search_placeholder">ค้นหาบันทึก จำนวนเงิน หมวดหมู่…</string>
+    <string name="journal_search_placeholder">บันทึก จำนวนเงิน หมวดหมู่ หรือชื่อคน</string>
     <string name="journal_filter_all">ทั้งหมด</string>
-    <string name="journal_filter_split">แยกจ่าย</string>
-    <string name="journal_filter_debt">หนี้</string>
-    <string name="journal_no_matches_title">ไม่พบรายการ</string>
-    <string name="journal_no_matches_body">ไม่พบผลลัพธ์สำหรับ \"%1$s\" ลองใช้คำค้นหา จำนวนเงิน หรือบันทึกอื่น</string>
+    <string name="journal_no_matches_title">ไม่พบ “%1$s”</string>
+    <string name="journal_no_matches_body">ลองใช้คำที่สั้นลง จำนวนเงิน หมวดหมู่ หรือชื่อคน</string>
     <string name="journal_detail_back">บันทึก</string>
     <string name="journal_record_loading_cd">กำลังโหลดรายจ่าย</string>
     <string name="journal_more_action">เพิ่มเติม</string>
@@ -27,11 +24,9 @@
     <string name="journal_date_range_title">กรองตามวันที่</string>
     <string name="journal_date_range_clear">ล้าง</string>
     <string name="journal_date_range_cd">กรองตามช่วงวันที่</string>
-    <string name="journal_empty_title">ยังไม่มีรายจ่าย</string>
-    <string name="journal_empty_body">บันทึกรายจ่ายสักสองสามรายการแล้วจะแสดงที่นี่</string>
+    <string name="journal_empty_title">ยังไม่มีรายการ</string>
+    <string name="journal_empty_body">บันทึกสักสองสามรายการ แล้วจะแสดงที่นี่</string>
     <string name="journal_empty_action">บันทึกรายจ่าย</string>
-    <string name="journal_filtered_empty_title">ไม่มีรายจ่ายที่ตรงกับตัวกรองนี้</string>
-    <string name="journal_filtered_empty_body">ลองเปลี่ยนช่วงวันที่หรือหมวดหมู่ หรือล้างตัวกรอง</string>
     <string name="journal_filtered_empty_action">ล้างตัวกรอง</string>
     <string name="journal_week_previous">สัปดาห์ก่อน</string>
     <string name="journal_week_next">สัปดาห์ถัดไป</string>
@@ -39,7 +34,7 @@
     <string name="journal_search_title">ค้นหา</string>
     <string name="journal_search_cancel">ยกเลิก</string>
     <string name="journal_empty_day_title">ไม่มีรายการในวันที่ %1$s</string>
-    <string name="journal_empty_day_body">ลืมอะไรไปไหม เพิ่มรายการแล้วตั้งวันที่</string>
+    <string name="journal_empty_day_body">ลืมบันทึกหรือเปล่า เพิ่มในวันนี้ได้เลย</string>
     <string name="journal_empty_day_action">เพิ่มรายการ</string>
     <string name="journal_this_week">สัปดาห์นี้</string>
     <string name="journal_week_hold_to_add">%1$s · กดค้างเพื่อเพิ่ม</string>
@@ -53,4 +48,51 @@
     <string name="journal_repeats_hint">จะแสดงในรายการถึงกำหนดตามวันที่ ไม่มีการเพิ่มรายการจนกว่าคุณจะแตะบันทึก</string>
     <string name="journal_repeats_stop">หยุดทำซ้ำ</string>
     <string name="journal_delete_body_repeat">การลบนี้จะลบรายการและอัปเดตกิจกรรมหรือหนี้สินที่เชื่อมโยงไว้ และการทำซ้ำจะหยุดด้วย</string>
+    <!-- REQ-HIS-2: week, filter, search -->
+    <string name="journal_first_use_eyebrow">สมุดบันทึกการเงินของคุณ</string>
+    <string name="journal_month_spent">%1$s · ใช้ไป %2$s</string>
+    <string name="journal_month_filtered">%1$s · %2$s · กรองอยู่</string>
+    <string name="journal_spent">ใช้ไป</string>
+    <plurals name="journal_entries">
+        <item quantity="other">%1$d รายการ</item>
+    </plurals>
+    <string name="journal_day_has_entries">มีรายการ</string>
+    <string name="journal_empty_week_title">สัปดาห์นี้ยังไม่มีรายการ</string>
+    <string name="journal_empty_week_body">รายการล่าสุดก่อนสัปดาห์นี้คือวันที่ %1$s</string>
+    <string name="journal_empty_week_first_body">ยังไม่มีรายการก่อนสัปดาห์นี้</string>
+    <string name="journal_go_to">ไปที่ %1$s</string>
+    <string name="journal_filter_empty_title">สัปดาห์นี้ไม่มีรายการในตัวกรองนี้</string>
+    <string name="journal_filter_empty_body">รายการล่าสุดที่ตรงคือวันที่ %1$s</string>
+    <string name="journal_filter_empty_none_body">ก่อนหน้านี้ก็ไม่มีรายการที่ตรง</string>
+    <string name="journal_filter_empty_day_title">ไม่มีรายการในตัวกรองนี้ในวันที่ %1$s</string>
+    <string name="journal_filter_empty_day_body">ล้างตัวกรองเพื่อดูทุกรายการของวันนี้</string>
+    <string name="journal_range_empty_title">ไม่มีรายการในช่วงวันที่นี้</string>
+    <string name="journal_range_empty_body">ลองเลือกวันที่อื่น หรือกลับไปดูทั้งสัปดาห์</string>
+    <string name="journal_error_title">เปิดรายการไม่ได้</string>
+    <string name="journal_error_body">ข้อมูลยังอยู่ในโทรศัพท์นี้ ลองอีกครั้ง</string>
+    <string name="journal_try_again">ลองอีกครั้ง</string>
+    <string name="journal_filter_open">ตัวกรอง</string>
+    <plurals name="journal_filter_open_count">
+        <item quantity="other">ตัวกรอง เปิดอยู่ %1$d</item>
+    </plurals>
+    <string name="journal_filter_kind">ประเภท</string>
+    <string name="journal_filter_category">หมวดหมู่</string>
+    <string name="journal_filter_currency">สกุลเงิน</string>
+    <string name="journal_kind_spent">ใช้ไป</string>
+    <string name="journal_kind_income">รายรับ</string>
+    <string name="journal_kind_splits">แยกจ่าย</string>
+    <string name="journal_kind_loans">ยืมและให้ยืม</string>
+    <plurals name="journal_filter_show_week">
+        <item quantity="other">ดู %1$d รายการในสัปดาห์นี้</item>
+    </plurals>
+    <plurals name="journal_filter_show">
+        <item quantity="other">ดู %1$d รายการ</item>
+    </plurals>
+    <string name="journal_filter_show_unknown">ดูรายการ</string>
+    <string name="journal_recent_searches">ค้นหาล่าสุด</string>
+    <string name="journal_recent_clear_all">ล้างทั้งหมด</string>
+    <string name="journal_recent_remove">นำ %1$s ออก</string>
+    <string name="journal_try_category">ลองเลือกหมวดหมู่</string>
+    <string name="journal_search_dates_clear">ค้นหาทุกวันที่ ไม่ใช่แค่ %1$s</string>
+    <string name="journal_row_log_again">บันทึกอีกครั้ง</string>
 </resources>

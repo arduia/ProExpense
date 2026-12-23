@@ -1,27 +1,29 @@
 package com.arduia.expense.feature.history.ui.preview
 
+import com.arduia.expense.feature.history.JournalFilter
+import com.arduia.expense.feature.history.ui.JournalListUi
+import com.arduia.expense.feature.history.ui.JournalNotice
+import com.arduia.expense.feature.history.ui.JournalPreviousWeekUi
+import com.arduia.expense.feature.history.ui.JournalRangeUi
+import com.arduia.expense.feature.history.ui.JournalSearchResultsUi
+import com.arduia.expense.feature.history.ui.JournalSearchUi
+import com.arduia.expense.feature.history.ui.JournalWeekUi
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProTransactionRowModel
+import kotlinx.datetime.LocalDate
 
 data class JournalDayUi(
     val id: String,
     val title: String,
     val total: String,
     val rows: List<ProTransactionRowModel>,
+    /** Null when the day has none; never part of [total]. */
+    val income: String? = null,
 )
 
 data class JournalFilterUi(
     val id: String,
     val label: String,
-)
-
-data class JournalListUiState(
-    val query: String = "",
-    val selectedFilterId: String = "all",
-    val days: List<JournalDayUi> = emptyList(),
-    val filters: List<JournalFilterUi> = journalFilters,
-    val searchActive: Boolean = false,
-    val isLoading: Boolean = false,
 )
 
 data class JournalLinkedTagUi(
@@ -49,161 +51,300 @@ data class JournalQuickNoteUiState(
 
 val journalFilters =
     listOf(
-        JournalFilterUi("all", "All"),
         JournalFilterUi("food", "Food"),
         JournalFilterUi("transport", "Transport"),
         JournalFilterUi("bills", "Bills"),
-        JournalFilterUi("more", "More"),
+        JournalFilterUi("coffee", "Coffee runs"),
+        JournalFilterUi("health", "Health"),
+        JournalFilterUi("shopping", "Shopping"),
+        JournalFilterUi("entertainment", "Entertainment"),
     )
 
-private val journalToday =
+private val categoryLabels = journalFilters.associate { it.id to it.label }
+
+private fun entry(
+    id: String,
+    categoryId: String,
+    note: String,
+    time: String,
+    amount: String,
+    tag: String? = null,
+) = ProTransactionRowModel(
+    id = id,
+    categoryId = categoryId,
+    note = note,
+    meta = "${categoryLabels[categoryId]} · $time",
+    amount = amount,
+    tag = tag,
+    rawNote = note,
+)
+
+private val today =
     JournalDayUi(
-        id = "2026-05-25",
-        title = "Today · May 25",
-        total = "$42",
+        id = "2026-05-21",
+        title = "Today · May 21",
+        total = "$57.90",
         rows =
             listOf(
+                entry("t1", "food", "Groceries", "5:30 PM", "$42.00"),
+                entry("t2", "food", "Lunch with M.", "12:30 PM", "$12.40"),
+                entry("t3", "transport", "Bus to office", "9:15 AM", "$3.50"),
+            ).map { it.copy(detailDateTimeLabel = "Today · ${it.meta.substringAfterLast(" · ")}") },
+    )
+
+private val yesterday =
+    JournalDayUi(
+        id = "2026-05-20",
+        title = "Yesterday · May 20",
+        total = "$18.00",
+        income = "$2,400.00",
+        rows =
+            listOf(
+                entry("y1", "entertainment", "Movie · Dune", "8:10 PM", "$18.00"),
                 ProTransactionRowModel(
-                    "t1",
-                    "food",
-                    "Lunch with M.",
-                    "Food · 12:30 PM",
-                    "$12.40",
-                    detailDateTimeLabel = "Today · 12:30 PM",
-                ),
-                ProTransactionRowModel(
-                    "t2",
-                    "transport",
-                    "Transport",
-                    "Transport · 09:15 AM",
-                    "$3.50",
-                    detailDateTimeLabel = "Today · 09:15 AM",
-                ),
-                ProTransactionRowModel(
-                    "t3",
-                    "coffee",
-                    "Oat latte",
-                    "Coffee runs · 08:40 AM",
-                    "$5",
-                    detailDateTimeLabel = "Today · 08:40 AM",
+                    id = "y2",
+                    categoryId = "salary",
+                    note = "May salary",
+                    meta = "Salary · 9:00 AM",
+                    amount = "$2,400.00",
+                    isIncome = true,
+                    rowKind = ProRowKind.INCOME,
                 ),
             ),
     )
 
-private val journalYesterday =
+private val tuesday =
     JournalDayUi(
-        id = "2026-05-24",
-        title = "Yesterday · May 24",
-        total = "$60",
+        id = "2026-05-19",
+        title = "Tue · May 19",
+        total = "$19.60",
         rows =
             listOf(
-                ProTransactionRowModel(
-                    "y1",
-                    "entertainment",
-                    "Movie · Dune",
-                    "Entertainment · 08:10 PM",
-                    "$18",
-                    tag = "Bali Trip",
-                    detailDateTimeLabel = "Yesterday · 08:10 PM",
-                ),
-                ProTransactionRowModel("y2", "food", "Groceries", "Food · 05:30 PM", "$42", detailDateTimeLabel = "Yesterday · 05:30 PM"),
+                entry("u1", "health", "Pharmacy", "6:05 PM", "$14.60"),
+                entry("u2", "coffee", "Oat latte", "8:40 AM", "$5.00"),
             ),
     )
 
-private val journalMonday =
+private val monday =
     JournalDayUi(
-        id = "2026-05-23",
-        title = "Mon · May 23",
-        total = "$8",
-        rows =
-            listOf(
-                ProTransactionRowModel(
-                    "m1",
-                    "transport",
-                    "Bus card",
-                    "Transport · 07:45 AM",
-                    "$8",
-                    detailDateTimeLabel = "Mon · May 23 · 07:45 AM",
-                ),
-            ),
+        id = "2026-05-18",
+        title = "Mon · May 18",
+        total = "$32.00",
+        rows = listOf(entry("m1", "bills", "Water bill", "7:45 PM", "$32.00")),
     )
 
-val previewJournalList =
-    JournalListUiState(
-        days = listOf(journalToday, journalYesterday, journalMonday),
+private val previousWeekDays =
+    listOf(
+        JournalDayUi(
+            id = "2026-05-16",
+            title = "Sat · May 16",
+            total = "$15.00",
+            rows = listOf(entry("p1", "health", "Haircut", "2:20 PM", "$15.00")),
+        ),
+        JournalDayUi(
+            id = "2026-05-15",
+            title = "Fri · May 15",
+            total = "$60.00",
+            rows = listOf(entry("p2", "shopping", "Running shoes", "6:40 PM", "$60.00")),
+        ),
+        JournalDayUi(
+            id = "2026-05-13",
+            title = "Wed · May 13",
+            total = "$45.00",
+            rows = listOf(entry("p3", "bills", "Phone plan", "10:00 AM", "$45.00")),
+        ),
+        JournalDayUi(
+            id = "2026-05-12",
+            title = "Tue · May 12",
+            total = "$22.30",
+            rows =
+                listOf(
+                    entry("p4", "food", "Fruit market", "7:10 PM", "$14.30"),
+                    entry("p5", "shopping", "Coffee beans", "6:15 PM", "$8.00"),
+                ),
+        ),
     )
+
+private fun mayDays(vararg days: Int) = days.map { LocalDate(2026, 5, it) }.toSet()
+
+private val thisWeek =
+    JournalWeekUi(
+        weekStart = LocalDate(2026, 5, 18),
+        today = LocalDate(2026, 5, 21),
+        total = "$127.50",
+        daysWithEntries = mayDays(18, 19, 20, 21),
+    )
+
+private val pastWeek =
+    thisWeek.copy(
+        weekStart = LocalDate(2026, 5, 11),
+        total = "$142.30",
+        daysWithEntries = mayDays(12, 13, 15, 16),
+    )
+
+/** Fixed week for previews and screenshots: May 18–24 2026, today Thu May 21. */
+val previewJournalWeek =
+    JournalListUi(
+        eyebrow = "May · $486.20 spent",
+        week = thisWeek,
+        categories = journalFilters,
+        days = listOf(today, yesterday, tuesday, monday),
+        previousWeek = JournalPreviousWeekUi(dates = "May 11 – 17", entryCount = 5, total = "$142.30"),
+    )
+
+val previewJournalPastWeek =
+    previewJournalWeek.copy(
+        week = pastWeek,
+        days = previousWeekDays,
+        previousWeek = JournalPreviousWeekUi(dates = "May 4 – 10", entryCount = 4, total = "$100.00"),
+    )
+
+val previewJournalOneDay =
+    previewJournalWeek.copy(
+        week = thisWeek.copy(selectedDay = LocalDate(2026, 5, 20)),
+        days = listOf(yesterday),
+        previousWeek = null,
+    )
+
+val previewJournalEmptyDay =
+    previewJournalWeek.copy(
+        week = pastWeek.copy(selectedDay = LocalDate(2026, 5, 14)),
+        days = emptyList(),
+        previousWeek = null,
+        notice = JournalNotice.EmptyDay(day = LocalDate(2026, 5, 14), label = "May 14", filtered = false),
+    )
+
+val previewJournalEmptyWeek =
+    previewJournalWeek.copy(
+        eyebrow = "April · $212.40 spent",
+        week = thisWeek.copy(weekStart = LocalDate(2026, 4, 20), total = "$0.00", daysWithEntries = emptySet()),
+        days = emptyList(),
+        previousWeek = null,
+        notice = JournalNotice.EmptyWeek(latest = "Apr 17", lastDay = LocalDate(2026, 4, 26), filtered = false),
+    )
+
+val previewJournalFirstUse =
+    previewJournalWeek.copy(
+        eyebrow = "Your money notebook",
+        week = thisWeek.copy(total = "$0.00", daysWithEntries = emptySet()),
+        days = emptyList(),
+        previousWeek = null,
+        notice = JournalNotice.FirstUse,
+    )
+
+val previewJournalFiltered =
+    previewJournalWeek.copy(
+        eyebrow = "May · $151.60 · filtered",
+        week = thisWeek.copy(total = "$57.90", daysWithEntries = mayDays(21)),
+        filter = JournalFilter(categoryIds = setOf("food", "transport")),
+        days = listOf(today),
+        previousWeek = JournalPreviousWeekUi(dates = "May 11 – 17", entryCount = 1, total = "$14.30"),
+    )
+
+val previewJournalFilterEmpty =
+    previewJournalWeek.copy(
+        eyebrow = "May · $75.00 · filtered",
+        week = thisWeek.copy(total = "$0.00", daysWithEntries = emptySet()),
+        filter = JournalFilter(categoryIds = setOf("shopping")),
+        days = emptyList(),
+        previousWeek = null,
+        notice = JournalNotice.EmptyWeek(latest = "May 15", lastDay = LocalDate(2026, 5, 21), filtered = true),
+    )
+
+val previewJournalRange =
+    previewJournalWeek.copy(
+        week = null,
+        range = JournalRangeUi(label = "May 04 – May 17", total = "$242.30", entryCount = 9),
+        days = previousWeekDays,
+        previousWeek = null,
+    )
+
+val previewJournalError =
+    previewJournalWeek.copy(
+        eyebrow = null,
+        week = thisWeek.copy(total = null, daysWithEntries = emptySet()),
+        days = emptyList(),
+        previousWeek = null,
+        notice = JournalNotice.Failed,
+    )
+
+val previewJournalLoading = previewJournalError.copy(notice = null, isLoading = true)
 
 /** Expense + Split + Debt-lent + Debt-owed rows side by side — distinct icon/tint per kind. */
-private val journalMixedKinds =
-    JournalDayUi(
-        id = "2026-05-25",
-        title = "Today · May 25",
-        total = "$12.40",
-        rows =
-            listOf(
-                ProTransactionRowModel(
-                    id = "t1",
-                    categoryId = "food",
-                    note = "Lunch with M.",
-                    meta = "Food · 12:30 PM",
-                    amount = "$12.40",
-                    detailDateTimeLabel = "Today · 12:30 PM",
+val previewJournalMixedDays =
+    listOf(
+        JournalDayUi(
+            id = "2026-05-21",
+            title = "Today · May 21",
+            total = "$61.40",
+            rows =
+                listOf(
+                    entry("x1", "food", "Lunch with M.", "12:30 PM", "$12.40", tag = "Bali Trip"),
+                    ProTransactionRowModel(
+                        id = "sc1",
+                        categoryId = "shopping",
+                        note = "Split · Dinner",
+                        meta = "Shared split · 07:20 PM",
+                        amount = "$49.00",
+                        rowKind = ProRowKind.SPLIT,
+                        linkedId = "sc1",
+                    ),
+                    ProTransactionRowModel(
+                        id = "d1",
+                        categoryId = "",
+                        note = "Lent to John",
+                        meta = "Lent · 03:10 PM",
+                        amount = "$50.00",
+                        rowKind = ProRowKind.DEBT_LENT,
+                        linkedId = "d1",
+                    ),
+                    ProTransactionRowModel(
+                        id = "d2",
+                        categoryId = "",
+                        note = "Owe Priya",
+                        meta = "Owe · 09:00 AM",
+                        amount = "$25.00",
+                        rowKind = ProRowKind.DEBT_OWED,
+                        linkedId = "d2",
+                    ),
                 ),
-                ProTransactionRowModel(
-                    id = "sc1",
-                    categoryId = "shopping",
-                    note = "Split · Dinner",
-                    meta = "Shared split · 07:20 PM",
-                    amount = "$49.00",
-                    detailDateTimeLabel = "Today · 07:20 PM",
-                    rowKind = ProRowKind.SPLIT,
-                    linkedId = "sc1",
-                ),
-                ProTransactionRowModel(
-                    id = "d1",
-                    categoryId = "",
-                    note = "Lent to John",
-                    meta = "Lent · 03:10 PM",
-                    amount = "$50.00",
-                    detailDateTimeLabel = "Today · 03:10 PM",
-                    rowKind = ProRowKind.DEBT_LENT,
-                    linkedId = "d1",
-                ),
-                ProTransactionRowModel(
-                    id = "d2",
-                    categoryId = "",
-                    note = "Owe Priya",
-                    meta = "Owe · 09:00 AM",
-                    amount = "$25.00",
-                    detailDateTimeLabel = "Today · 09:00 AM",
-                    rowKind = ProRowKind.DEBT_OWED,
-                    linkedId = "d2",
-                ),
+        ),
+    )
+
+val previewJournalMixedKinds = previewJournalWeek.copy(days = previewJournalMixedDays)
+
+val previewJournalSearchStart =
+    JournalSearchUi(recents = listOf("coffee", "phone plan", "Aiko"), categories = journalFilters)
+
+val previewJournalSearchResults =
+    previewJournalSearchStart.copy(
+        query = "coffee",
+        results =
+            JournalSearchResultsUi(
+                query = "coffee",
+                entryCount = 3,
+                total = "$24.50",
+                days =
+                    listOf(
+                        tuesday.copy(total = "$5.00", rows = tuesday.rows.takeLast(1)),
+                        previousWeekDays.last().copy(total = "$8.00", rows = previousWeekDays.last().rows.takeLast(1)),
+                        JournalDayUi(
+                            id = "2026-04-28",
+                            title = "Tue · Apr 28",
+                            total = "$11.50",
+                            rows = listOf(entry("a1", "food", "Coffee with Aiko", "3:30 PM", "$11.50")),
+                        ),
+                    ),
             ),
     )
 
-val previewJournalMixedKinds =
-    JournalListUiState(
-        days = listOf(journalMixedKinds),
+val previewJournalSearchNone =
+    previewJournalSearchStart.copy(
+        query = "cofee",
+        results = JournalSearchResultsUi(query = "cofee", entryCount = 0, total = "$0.00", days = emptyList()),
     )
 
-val previewJournalSearchEmpty =
-    JournalListUiState(
-        query = "concert tickets",
-        days = emptyList(),
-        searchActive = true,
-    )
-
-val previewJournalEmpty =
-    JournalListUiState(
-        days = emptyList(),
-    )
-
-val previewJournalLoading =
-    JournalListUiState(
-        days = emptyList(),
-        isLoading = true,
-    )
+val previewJournalSearchFailed = previewJournalSearchStart.copy(query = "coffee", failed = true)
 
 val previewJournalDetail =
     JournalDetailUiState(
@@ -224,22 +365,4 @@ val previewJournalQuickNote =
     JournalQuickNoteUiState(
         row = ProTransactionRowModel("t1", "food", "Lunch with M.", "Food · 12:30 PM", "$12.40"),
         note = "Split the bill — M. covered the tip",
-    )
-
-/** Fixed week for previews and screenshots: May 25–31 2026, today Mon May 25 (matches the data). */
-val previewJournalWeek =
-    com.arduia.expense.feature.history.ui.JournalWeekUi(
-        weekStart = kotlinx.datetime.LocalDate(2026, 5, 25),
-        today = kotlinx.datetime.LocalDate(2026, 5, 25),
-        selectedDay = null,
-        selectedDayLabel = null,
-        onDayClick = {},
-        onWeekShift = {},
-    )
-
-val previewJournalWeekEmptyDay =
-    previewJournalWeek.copy(
-        weekStart = kotlinx.datetime.LocalDate(2026, 5, 18),
-        selectedDay = kotlinx.datetime.LocalDate(2026, 5, 22),
-        selectedDayLabel = "May 22",
     )

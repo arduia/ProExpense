@@ -1,0 +1,963 @@
+{
+  "title": "Journal: one week at a time, search that finds everything, and Undo",
+  "summary": "The Journal now shows one whole week: its dates, its total and its entries always belong together. Search looks through every entry by note, amount, category or name. A row can be swiped to edit, delete or log again, and a deleted entry can be brought back.",
+  "impact": [
+    "Deleting from Home now works the same way as in the Journal, with Undo.",
+    "The database gets its first numbered update; later changes to it must add one too.",
+    "Swipe labels and the Undo button are easier to read in the dark theme on every screen that uses them."
+  ],
+  "overview": {
+    "not_included": "Changing several entries at once, saved filters, and a month view.",
+    "key_points": [
+      "The week card, the list and the totals change together, never one before the other.",
+      "Income is no longer counted as spending in a day total.",
+      "Late-evening entries stay on the right day in every time zone.",
+      "Repeating entries and plan entries ask before they are deleted, because Undo could not fully repair them.",
+      "An undone delete stays undone after a sync.",
+      "Repeats moved from an entry’s page into its menu.",
+      "The Journal, Home and Reports are tested to give the same totals."
+    ],
+    "risks": [
+      "Not tried on a phone: swipe feel, screen reader and speed with thousands of entries.",
+      "New texts in Thai, Burmese, Chinese, German and Russian have not been read by a native speaker.",
+      "A few shared parts, such as the delete popup, look slightly different from the mockups to match other screens."
+    ],
+    "checked": "The full automated gate passed, including every screenshot and the iOS compile. Each screen was compared with its approved mockup, light and dark. Not yet tried on a device."
+  },
+  "security": {
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No new library. The Journal module now also uses a lifecycle library the app already ships."
+    },
+    "pin-lock": {
+      "status": "ok",
+      "note": "Search, filter and delete popups are inside the Journal, behind the PIN lock."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "Recent searches are left out of export and sync. Sync now keeps the real time of a deletion."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Recent searches are kept in the encrypted database and removed by Clear data."
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "No search word, note or amount is logged."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "R1",
+        "title": "Search finds everything",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R2",
+        "title": "Whole local days",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R3",
+        "title": "Spending and income apart",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R4",
+        "title": "Totals cover every entry",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R5",
+        "title": "Recent searches",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R6",
+        "title": "Clear search results",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R7",
+        "title": "The list follows the week",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R8",
+        "title": "The filter applies everywhere",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R9",
+        "title": "Swipe actions",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R10",
+        "title": "Delete with Undo",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R11",
+        "title": "Combined filter",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R12",
+        "title": "Useful empty screens",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "R13",
+        "title": "Repeats in the menu",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-HIS-2 / Scenario 4",
+        "requirement": "R1",
+        "scenario": "Everything I remember finds it",
+        "verifies": "Note, amount, category, person, split and plan names all match.",
+        "status": "pass",
+        "tests": [
+          "JournalQueriesTest.search_findsNoteCategoryAndAmount",
+          "JournalQueriesTest.search_findsLinkedPersonSplitAndPlanNames_notTheStoredFormat",
+          "JournalLoaderTest.search_findsNoteCategoryAmountAndPerson_inAnyWeek"
+        ]
+      },
+      {
+        "id": "US-HIS-8 / Scenario 6",
+        "requirement": "R2",
+        "scenario": "Whole local days",
+        "verifies": "A day keeps all its entries in time zones either side of UTC; a range includes its last day.",
+        "status": "pass",
+        "tests": [
+          "JournalLoaderTest.aDayIsWholeAndLocal_eitherSideOfUtc",
+          "JournalLoaderTest.aRangeIncludesItsLastDay"
+        ]
+      },
+      {
+        "id": "US-HIS-1 / Scenario 4",
+        "requirement": "R3",
+        "scenario": "Income is not spending",
+        "verifies": "Income stands apart, and Journal, Home and Reports give the same month, week and day.",
+        "status": "pass",
+        "tests": [
+          "JournalLoaderTest.incomeIsShownApart_andNeverAddedToSpending",
+          "SpendingTotalsAgreeTest.monthWeekAndDayTotals_areTheSameInJournalHomeAndReports"
+        ]
+      },
+      {
+        "id": "US-HIS-1 / Scenario 5",
+        "requirement": "R4",
+        "scenario": "One week at a time",
+        "verifies": "The total covers every entry of the week, not only those loaded.",
+        "status": "pass",
+        "tests": [
+          "JournalLoaderTest.weekTotalCoversEveryEntry_andMonthFollowsTheLastShownDay",
+          "JournalQueriesTest.totals_coverEveryMatchInHomeCurrency_andKeepIncomeApart"
+        ]
+      },
+      {
+        "id": "US-HIS-2 / Scenario 6",
+        "requirement": "R5",
+        "scenario": "Recent searches",
+        "verifies": "The last five, newest first, no repeats; removed with Clear data.",
+        "status": "pass",
+        "tests": [
+          "JournalQueriesTest.recentSearches_keepTheLastFiveNewestFirst_withoutRepeats",
+          "JournalQueriesTest.clearingExpensesOrEverything_removesRecentSearches",
+          "JournalStateHolderTest.aSearchIsRememberedOnlyWhenUsed"
+        ]
+      },
+      {
+        "id": "REQ-HIS-2 R5 / Upgrade",
+        "requirement": "R5",
+        "scenario": "Updating the app",
+        "verifies": "Entries survive the database update and recent searches start working.",
+        "status": "pass",
+        "tests": [
+          "JournalQueriesTest.upgradingFromVersion1_keepsEntries_andAddsRecentSearches"
+        ]
+      },
+      {
+        "id": "US-HIS-2 / Scenario 5",
+        "requirement": "R6",
+        "scenario": "Count, total and highlight",
+        "verifies": "Count and total cover every match; each match is marked.",
+        "status": "pass",
+        "tests": [
+          "JournalStateHolderTest.moreResults_areAddedBelow_withTheSameTotals",
+          "JournalLoaderTest.highlight_marksEveryOccurrenceIgnoringCase",
+          "JournalLoaderTest.firstPage_neverCutsADay_andTotalsCoverAllMatches"
+        ]
+      },
+      {
+        "id": "US-HIS-2 / Scenarios 3 and 7",
+        "requirement": "R6",
+        "scenario": "No false \"No matches\"",
+        "verifies": "\"No matches\" shows only once the search has finished.",
+        "status": "pass",
+        "tests": [
+          "JournalStateHolderTest.typing_keepsEarlierResults_andSaysNoMatchesOnlyWhenSettled",
+          "JournalTransitionTest.searching_showsMatchesOrNoMatches_onlyOnceFinished"
+        ]
+      },
+      {
+        "id": "US-HIS-8 / Scenarios 5 and 7",
+        "requirement": "R7",
+        "scenario": "The list follows the week",
+        "verifies": "Changing week never shows an empty screen or a card that disagrees with the list.",
+        "status": "pass",
+        "tests": [
+          "JournalStateHolderTest.changingWeek_keepsThePreviousListAndCard_untilTheNewWeekIsComplete",
+          "JournalStateHolderTest.quickSteps_landOnTheLastWeekAskedFor_andNeverPassThisWeek",
+          "JournalTransitionTest.changingWeek_keepsTheOldEntriesUntilTheNewOnesAreRead"
+        ]
+      },
+      {
+        "id": "US-HIS-1 / Scenario 6",
+        "requirement": "R7",
+        "scenario": "Previous week",
+        "verifies": "The card at the end opens the week before, from its top.",
+        "status": "pass",
+        "tests": [
+          "JournalListScreenTest.previousWeekCard_opensThatWeekFromItsTop",
+          "JournalLoaderTest.earlierEntries_giveAPreviousWeekAndADateToGoTo"
+        ]
+      },
+      {
+        "id": "US-HIS-8 / Scenarios 2 and 3",
+        "requirement": "R7",
+        "scenario": "Applying and clearing a range",
+        "verifies": "The old list stays until the range is read; clearing returns to the week.",
+        "status": "pass",
+        "tests": [
+          "JournalTransitionTest.aDateRange_keepsTheOldEntries_andClearingItReturnsToTheWeek",
+          "JournalStateHolderTest.backFromARange_returnsToTheWeekItEndsIn"
+        ]
+      },
+      {
+        "id": "US-HIS-3 / Scenario 4",
+        "requirement": "R8",
+        "scenario": "Everything follows the filter",
+        "verifies": "List, totals and filter change in one step and always agree.",
+        "status": "pass",
+        "tests": [
+          "JournalStateHolderTest.filtering_changesListTotalsAndFilterInOneStep",
+          "JournalQueriesTest.totals_agreeWithTheListForEveryFilter",
+          "JournalTransitionTest.filtering_keepsTheOldEntries_thenShowsTheMatches"
+        ]
+      },
+      {
+        "id": "US-HIS-7 / Scenario 3",
+        "requirement": "R9",
+        "scenario": "Swipe to delete, with Undo",
+        "verifies": "The entry goes at once and comes back unchanged.",
+        "status": "pass",
+        "tests": [
+          "DeleteWithUndoTest.plainEntry_isDeletedAtOnce_andUndoRestoresTheSameEntry",
+          "JournalQueriesTest.restore_bringsTheEntryBackUnchanged_andWithdrawsTheDeletion",
+          "JournalStateHolderTest.deleteAndUndo_moveRowAndTotalsInOneStep",
+          "JournalListScreenTest.onlyPlainEntriesCanBeSwiped"
+        ]
+      },
+      {
+        "id": "US-HIS-7 / Scenario 4",
+        "requirement": "R10",
+        "scenario": "Asking first when Undo could not repair it",
+        "verifies": "Repeating and plan entries ask first, on Home and in the Journal.",
+        "status": "pass",
+        "tests": [
+          "DeleteWithUndoTest.repeatingEntry_asksFirst_andStaysUntilConfirmed",
+          "DeleteWithUndoTest.planEntry_asksFirst",
+          "HomeCaptureControllerTest.requestDelete_ofARepeatingEntry_asksWithTheRepeatNote"
+        ]
+      },
+      {
+        "id": "REQ-HIS-2 R10 / Sync",
+        "requirement": "R10",
+        "scenario": "Undo survives sync",
+        "verifies": "A sync that already carried the deletion does not delete the entry again.",
+        "status": "pass",
+        "tests": [
+          "SqlDelightSyncDataRepositoryTest.an undone delete survives a sync that already carried the deletion"
+        ]
+      },
+      {
+        "id": "US-HIS-9 / Scenarios 1, 3 and 6",
+        "requirement": "R13",
+        "scenario": "Repeats in the menu",
+        "verifies": "The page has no Repeats; an expense menu has it with its choice, an income menu does not.",
+        "status": "pass",
+        "tests": [
+          "JournalRepeatsTest.repeats_isInTheMenuOnly_withItsCurrentChoice",
+          "JournalRepeatsTest.choosingMonthly_savesAndShowsTheNextDate",
+          "JournalRepeatsTest.nonExpenseRows_haveNoRepeats",
+          "JournalRepeatsTest.back_closesTheSheetBeforeTheDetail"
+        ]
+      },
+      {
+        "id": "US-HIS-3 / Scenario 3",
+        "requirement": "R11",
+        "scenario": "Combining filters",
+        "verifies": "The count on the button is what the list then shows.",
+        "status": "pass",
+        "tests": [
+          "JournalLoaderTest.combinedFilter_countEqualsTheList",
+          "JournalFilterSheetTest.choices_areCounted_andAppliedOnlyByTheButton",
+          "JournalQueriesTest.filter_combinesCategoriesKindAndCurrency"
+        ]
+      },
+      {
+        "id": "US-HIS-1 / Scenario 7, US-HIS-3 / Scenario 5",
+        "requirement": "R12",
+        "scenario": "Nothing here leads somewhere",
+        "verifies": "An empty week or filter says so only once read, and opens the last entry.",
+        "status": "pass",
+        "tests": [
+          "JournalTransitionTest.anEmptyWeek_saysSoOnlyOnceRead_andGoToOpensTheLastEntrysWeek",
+          "JournalTransitionTest.aFilterThatMatchesNothing_saysSoOnlyOnceRead_andClears"
+        ]
+      },
+      {
+        "id": "US-HIS-1 / Scenario 8",
+        "requirement": "R12",
+        "scenario": "Entries cannot be read",
+        "verifies": "An error with Try again, never an empty Journal.",
+        "status": "pass",
+        "tests": [
+          "JournalStateHolderTest.firstLoadFails_showsAnError_neverAnEmptyJournal_andRetryRecovers",
+          "JournalTransitionTest.aFailedFirstRead_isAnError_andTryAgainRecovers"
+        ]
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/compose-product-auditor/SKILL.md": {},
+    "AGENTS.md": {},
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check where back leads from an entry opened from Home, and after deleting it."
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureController.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeDeleteRecordDialog.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-de/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-my/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-th/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeCaptureControllerTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalBackOrderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalChipRowConsistencyTest.kt": {
+      "critical": true,
+      "review": "Deleted: the screen it tested is gone. Check its rules live on in JournalTransitionTest and JournalListScreenTest."
+    },
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalChipRowEdgeToEdgeTest.kt": {
+      "critical": true,
+      "review": "Deleted: the screen it tested is gone. Check its rules live on in JournalTransitionTest and JournalListScreenTest."
+    },
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDateRangeTransitionTest.kt": {
+      "critical": true,
+      "review": "Deleted: the screen it tested is gone. Check its rules live on in JournalTransitionTest and JournalListScreenTest."
+    },
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalDetailNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalFilterSheetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalListScreenTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalReloadKeepsContentTest.kt": {
+      "critical": true,
+      "review": "Deleted: the screen it tested is gone. Check its rules live on in JournalTransitionTest and JournalListScreenTest."
+    },
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalRepeatsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalRepeatsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabHarness.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabRevisitTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {
+      "resolved": [
+        "Nothing proved that the Journal, Home and Reports give the same totals. This test does."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {
+      "critical": true,
+      "review": "Only lines were removed: those controls are now large enough."
+    },
+    "core/data/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "core/data/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/DeleteWithUndo.kt": {
+      "critical": true,
+      "review": "Decides which entries are deleted at once and which ask first. Check the repeat and plan cases."
+    },
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/RecentSearchRepository.kt": {},
+    "core/data/src/commonTest/kotlin/com/arduia/expense/data/DeleteWithUndoTest.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordKindFilter.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/RecordWriter.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {
+      "critical": true,
+      "review": "Check restore: the entry is saved later than its deletion, and the deletion is withdrawn in the same transaction."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightRecentSearchRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "Check that a synced deletion keeps its original time.",
+      "resolved": [
+        "A sync could delete an entry again after Undo, because the deletion was stamped with the time of the sync. It now keeps its own time; a test covers it."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/1.sqm": {
+      "critical": true,
+      "review": "The first database migration in the project. Check that it only adds the recent searches table.",
+      "impact": [
+        "From now on every change to the database needs a numbered migration file."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecord.sq": {
+      "critical": true,
+      "review": "The list query and the totals query repeat one long filter. Check they are the same.",
+      "concerns": [
+        "The two filters are kept alike by hand. A test compares list and totals for every filter, but a new filter must be added to both."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/FinanceRecordTombstone.sq": {},
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/RecentSearch.sq": {},
+    "design-system-spec/screens/05-journal.md": {},
+    "design-system-spec/screens/06-journal-detail.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-1.md": {},
+    "docs/product_requirements/history/REQ-HIS-2.md": {},
+    "docs/product_requirements/history/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-4.md": {},
+    "docs/technical_designs/history/TD-HIS-1.md": {},
+    "docs/technical_designs/history/index.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-2.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
+    "docs/user_stories/history/US-HIS-1.md": {},
+    "docs/user_stories/history/US-HIS-2.md": {},
+    "docs/user_stories/history/US-HIS-3.md": {},
+    "docs/user_stories/history/US-HIS-7.md": {},
+    "docs/user_stories/history/US-HIS-8.md": {},
+    "docs/user_stories/history/US-HIS-9.md": {},
+    "feature/history/build.gradle.kts": {
+      "critical": true,
+      "review": "One line: a lifecycle library the app already ships."
+    },
+    "feature/history/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "feature/history/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "feature/history/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "feature/history/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalLinkLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalUiMapper.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFilterSheet.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRepeats.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalRows.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSearchScreen.kt": {
+      "concerns": [
+        "Search speed on a very large journal was not measured on a phone."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalSheets.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalUi.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordDetailFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "feature/history/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Not reviewed by a native speaker."
+      ]
+    },
+    "feature/history/src/androidMain/res/values/strings.xml": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepository.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/HistoryRepository.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalLoader.kt": {
+      "critical": true,
+      "review": "Check the day limits and that loans never enter a total."
+    },
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalModels.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalSearchText.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalStateHolder.kt": {
+      "critical": true,
+      "review": "Holds what the screen shows. Check that a new week, filter or search replaces the old one only when complete."
+    },
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalUseCases.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalWeek.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/di/HistoryModule.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalFakes.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalLoaderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalStateHolderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalUseCasesTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalWeekTest.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Regenerated for changed signatures and generated database code."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FilterControls.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MessageState.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SwipeActionsRow.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it.",
+      "resolved": [
+        "Labels under a swiped row were hard to read in the dark theme."
+      ],
+      "impact": [
+        "Home and Friends rows change colour in the dark theme too."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TintHeader.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Toast.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekGestures.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it.",
+      "resolved": [
+        "The This week button was too short to tap comfortably. It now has a full-size tap area on every screen."
+      ],
+      "impact": [
+        "Home, Journal and Reports share this button."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {
+      "critical": true,
+      "review": "Shared component: check the other screens that use it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {
+      "critical": true,
+      "review": "Check that only new values were added and none was changed."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {
+      "critical": true,
+      "review": "Check that only new values were added and none was changed."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {
+      "critical": true,
+      "review": "Check that only new values were added and none was changed."
+    },
+    "shared/src/androidMain/res/drawable/ic_refresh.xml": {},
+    "shared/src/androidMain/res/drawable/ic_sliders.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete_dark.png": {
+      "screen": "Home",
+      "description": "Swipe labels are easier to read. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly.png": {
+      "screen": "Entry repeats",
+      "description": "Replaced: Repeats is no longer on the page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_monthly_dark.png": {
+      "screen": "Entry repeats",
+      "description": "Replaced: Repeats is no longer on the page. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.detail_repeats_off.png": {
+      "screen": "Entry repeats",
+      "description": "Replaced: Repeats is no longer on the page."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_landscape.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly_dark.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_monthly_font200.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.menu_repeats_off.png": {
+      "screen": "Entry repeats",
+      "description": "Repeats is now in the entry menu, with its current choice."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly.png": {
+      "screen": "Entry repeats",
+      "description": "The page behind the sheet no longer shows Repeats."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_dark.png": {
+      "screen": "Entry repeats",
+      "description": "The page behind the sheet no longer shows Repeats. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalRepeatsScreenshotTest.repeats_sheet_monthly_font200.png": {
+      "screen": "Entry repeats",
+      "description": "The page behind the sheet no longer shows Repeats."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_date_range_sheet.png": {
+      "screen": "Date range",
+      "description": "The Journal behind the sheet is the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_filtered_empty.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_strip_font200.png": {
+      "screen": "Journal",
+      "description": "The new week card with text at 200%."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_quicknote.png": {
+      "screen": "Quick note",
+      "description": "The Journal behind the sheet is the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_search.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_search_with_date_range_active.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_ask.png": {
+      "screen": "Journal",
+      "description": "Deleting a repeating entry asks first."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_ask_dark.png": {
+      "screen": "Journal",
+      "description": "Deleting a repeating entry asks first. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {
+      "screen": "Journal",
+      "description": "A day with nothing offers to add an entry for it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day_dark.png": {
+      "screen": "Journal",
+      "description": "A day with nothing offers to add an entry for it. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_week.png": {
+      "screen": "Journal",
+      "description": "An empty week offers to go to the last entry."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_week_dark.png": {
+      "screen": "Journal",
+      "description": "An empty week offers to go to the last entry. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_error.png": {
+      "screen": "Journal",
+      "description": "Entries could not be read: try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_error_dark.png": {
+      "screen": "Journal",
+      "description": "Entries could not be read: try again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_empty.png": {
+      "screen": "Journal",
+      "description": "Nothing in the filter: go to the last match or clear it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_empty_dark.png": {
+      "screen": "Journal",
+      "description": "Nothing in the filter: go to the last match or clear it. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_sheet.png": {
+      "screen": "Filter",
+      "description": "New sheet: kind, category and currency, with a live count."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_sheet_dark.png": {
+      "screen": "Filter",
+      "description": "New sheet: kind, category and currency, with a live count. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filtered.png": {
+      "screen": "Journal",
+      "description": "List, dots and totals follow the filter."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filtered_dark.png": {
+      "screen": "Journal",
+      "description": "List, dots and totals follow the filter. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_first_use.png": {
+      "screen": "Journal",
+      "description": "The Journal before the first entry."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_first_use_dark.png": {
+      "screen": "Journal",
+      "description": "The Journal before the first entry. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_dark.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_list_date_range_active.png": {
+      "screen": "Journal",
+      "description": "Replaced by the new week screens."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading.png": {
+      "screen": "Journal",
+      "description": "First opening, before anything is read."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading_dark.png": {
+      "screen": "Journal",
+      "description": "First opening, before anything is read. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_mixed_kinds.png": {
+      "screen": "Journal",
+      "description": "Splits and loans beside ordinary entries, in the week view."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_one_day.png": {
+      "screen": "Journal",
+      "description": "One chosen day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_one_day_dark.png": {
+      "screen": "Journal",
+      "description": "One chosen day. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_past_week.png": {
+      "screen": "Journal",
+      "description": "A past week, with a way back to this week."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_past_week_dark.png": {
+      "screen": "Journal",
+      "description": "A past week, with a way back to this week. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_range.png": {
+      "screen": "Journal",
+      "description": "A date range with its total and count."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_range_dark.png": {
+      "screen": "Journal",
+      "description": "A date range with its total and count. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_scrolled.png": {
+      "screen": "Journal",
+      "description": "The week stays at the top while scrolling."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_scrolled_dark.png": {
+      "screen": "Journal",
+      "description": "The week stays at the top while scrolling. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_failed.png": {
+      "screen": "Search",
+      "description": "Search could not read the entries: try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_failed_dark.png": {
+      "screen": "Search",
+      "description": "Search could not read the entries: try again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_none.png": {
+      "screen": "Search",
+      "description": "No matches, with a hint."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_none_dark.png": {
+      "screen": "Search",
+      "description": "No matches, with a hint. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_results.png": {
+      "screen": "Search",
+      "description": "Matches from the whole Journal, with count and total."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_results_dark.png": {
+      "screen": "Search",
+      "description": "Matches from the whole Journal, with count and total. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_start.png": {
+      "screen": "Search",
+      "description": "Recent searches and categories to start from."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_start_dark.png": {
+      "screen": "Search",
+      "description": "Recent searches and categories to start from. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_search_with_dates.png": {
+      "screen": "Search",
+      "description": "Search inside a date range."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_left.png": {
+      "screen": "Journal",
+      "description": "Swiping left shows Edit and Delete."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_left_dark.png": {
+      "screen": "Journal",
+      "description": "Swiping left shows Edit and Delete. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_right.png": {
+      "screen": "Journal",
+      "description": "Swiping right shows Log again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_right_dark.png": {
+      "screen": "Journal",
+      "description": "Swiping right shows Log again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo.png": {
+      "screen": "Journal",
+      "description": "A deleted entry can be brought back."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo_dark.png": {
+      "screen": "Journal",
+      "description": "A deleted entry can be brought back. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week.png": {
+      "screen": "Journal",
+      "description": "One whole week, with its dates, total and entries."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_dark.png": {
+      "screen": "Journal",
+      "description": "One whole week, with its dates, total and entries. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held.png": {
+      "screen": "Journal",
+      "description": "Holding a date, in the new week card."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held_dark.png": {
+      "screen": "Journal",
+      "description": "Holding a date, in the new week card. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past.png": {
+      "screen": "Journal",
+      "description": "A past week, in the new week card."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past_dark.png": {
+      "screen": "Journal",
+      "description": "A past week, in the new week card. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_landscape.png": {
+      "screen": "Journal",
+      "description": "The new Journal on a small or sideways screen, with larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font130.png": {
+      "screen": "Journal",
+      "description": "The new Journal on a small or sideways screen, with larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.journal_short_font200.png": {
+      "screen": "Journal",
+      "description": "The new Journal on a small or sideways screen, with larger text."
+    }
+  }
+}

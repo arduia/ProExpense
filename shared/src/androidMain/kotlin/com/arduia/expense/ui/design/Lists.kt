@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -72,6 +75,8 @@ fun TransactionRow(
     fresh: Boolean = false,
     rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE,
     emphasizeOwedAsIncome: Boolean = false,
+    /** Where a search matched in a given text; null outside search. */
+    matchesIn: ((String) -> List<IntRange>)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -134,7 +139,7 @@ fun TransactionRow(
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = note.ifBlank { meta.substringBefore(" ·") },
+                text = note.ifBlank { meta.substringBefore(" ·") }.marked(matchesIn, colors.warningTint),
                 style = typography.bodyMedium,
                 color = colors.onSurface,
                 maxLines = 1,
@@ -145,7 +150,7 @@ fun TransactionRow(
                 horizontalArrangement = Arrangement.spacedBy(dimens.space6),
             ) {
                 Text(
-                    text = meta,
+                    text = meta.marked(matchesIn, colors.warningTint),
                     style = typography.caption,
                     color = colors.onSurfaceMuted,
                     maxLines = 1,
@@ -182,12 +187,21 @@ fun TransactionRow(
                 ProRowKind.SPLIT, ProRowKind.EXPENSE, ProRowKind.DEBT_LENT -> colors.onSurface
             }
         Text(
-            text = amountSignForRowKind(rowKind) + amount,
+            text = (amountSignForRowKind(rowKind) + amount).marked(matchesIn, colors.warningTint),
             style = typography.listAmount,
             color = amountColor,
         )
     }
 }
+
+private fun String.marked(
+    matchesIn: ((String) -> List<IntRange>)?,
+    color: Color,
+): AnnotatedString =
+    buildAnnotatedString {
+        append(this@marked)
+        matchesIn?.invoke(this@marked)?.forEach { addStyle(SpanStyle(background = color), it.first, it.last + 1) }
+    }
 
 // Debt/Split rows stay unsigned — they're not a +/- expense/income distinction, and the
 // Debt Tracker tab (where Lent/Owe get their own color treatment) already shows them plain.
@@ -205,6 +219,8 @@ fun DayHeader(
     modifier: Modifier = Modifier,
     // Inset matches rows drawn inside the same column; zero aligns with a card edge instead.
     horizontalInset: Dp = ProExpenseTheme.dimensions.rowPaddingH,
+    // Shown in green beside the total, never part of it (REQ-HIS-2 R3).
+    income: String? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -221,13 +237,21 @@ fun DayHeader(
                     bottom = dimens.space6,
                 ),
         verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space10),
     ) {
         Text(
             text = title,
             style = typography.sectionHead,
             color = colors.onSurface,
+            modifier = Modifier.weight(1f),
         )
+        if (income != null) {
+            Text(
+                text = "+$income",
+                style = typography.monoFigure,
+                color = colors.success,
+            )
+        }
         Text(
             text = total,
             style = typography.monoFigure,

@@ -7,8 +7,10 @@ import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordPageFilter
+import com.arduia.expense.data.RecordTotals
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CategoryId
+import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordIntegrityVerifier
@@ -17,6 +19,7 @@ import com.arduia.expense.storage.catchingResult
 import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
 import com.arduia.expense.storage.db.RepeatRuleQueries
+import com.arduia.expense.storage.mapping.parseParticipantsJson
 import com.arduia.expense.storage.mapping.toDomain
 import com.arduia.expense.storage.sync.yearMonthOf
 import kotlinx.coroutines.CoroutineDispatcher
@@ -97,13 +100,19 @@ class SqlDelightFinanceRecordRepository(
     ): Result<List<FinanceRecord>> =
         withContext(dispatcher) {
             catchingResult {
+                val search = filter.searchArgs()
                 queries
                     .selectRecordsPage(
-                        categoryId = filter.categoryId?.value,
                         kind = filter.kind?.name,
+                        anyCategory = if (filter.categoryIds.isEmpty()) 1L else 0L,
+                        categoryIds = filter.categoryIds.map { it.value },
+                        currency = filter.currency?.code,
                         fromMillis = filter.fromEpochMillis,
                         toMillis = filter.toEpochMillis,
-                        query = filter.query?.takeIf { it.isNotBlank() },
+                        query = search.query,
+                        searchCategoryIds = search.categoryIds,
+                        searchSplitIds = search.splitIds,
+                        amountQuery = search.amount,
                         beforeRecordedAt = cursor?.recordedAtEpochMillis,
                         beforeId = cursor?.recordId?.value,
                         limit = limit.toLong(),
@@ -111,6 +120,80 @@ class SqlDelightFinanceRecordRepository(
                     .mapNotNull { runCatching { it.toDomain() }.getOrNull() }
             }
         }
+
+    override suspend fun getTotals(filter: RecordPageFilter): Result<RecordTotals> =
+        withContext(dispatcher) {
+            catchingResult {
+                val search = filter.searchArgs()
+                val row =
+                    queries
+                        .selectTotals(
+                            kind = filter.kind?.name,
+                            anyCategory = if (filter.categoryIds.isEmpty()) 1L else 0L,
+                            categoryIds = filter.categoryIds.map { it.value },
+                            currency = filter.currency?.code,
+                            fromMillis = filter.fromEpochMillis,
+                            toMillis = filter.toEpochMillis,
+                            query = search.query,
+                            searchCategoryIds = search.categoryIds,
+                            searchSplitIds = search.splitIds,
+                            amountQuery = search.amount,
+                        ).executeAsOne()
+                RecordTotals(spentCents = row.spentCents, incomeCents = row.incomeCents, count = row.entries.toInt())
+            }
+        }
+
+    override suspend fun getLatestBefore(
+        epochMillis: Long,
+        filter: RecordPageFilter,
+    ): Result<Long?> =
+        when (
+            val page = getRecordsPage(filter.copy(fromEpochMillis = null, toEpochMillis = epochMillis - 1), null, 1)
+        ) {
+            is Result.Success -> Result.Success(page.data.firstOrNull()?.recordedAtEpochMillis)
+            is Result.Error -> page
+        }
+
+    override suspend fun getCurrencies(): Result<List<CurrencyCode>> =
+        withContext(dispatcher) {
+            catchingResult { queries.selectCurrencies().executeAsList().map(::CurrencyCode) }
+        }
+
+    override suspend fun restore(record: FinanceRecord): Result<Unit> =
+        withContext(dispatcher) {
+            catchingResult {
+                queries.transaction {
+                    val deletedAt = tombstoneQueries.selectDeletedAt(record.id.value).executeAsOneOrNull() ?: 0L
+                    // Later than the deletion even within the same millisecond: sync keeps the newer one.
+                    queries.writeRecord(
+                        record = record,
+                        integrityVerifier = integrityVerifier,
+                        updatedAt = maxOf(currentEpochMillis(), deletedAt + 1),
+                    )
+                    tombstoneQueries.deleteTombstone(record.id.value)
+                }
+                Unit
+            }
+        }
+
+    private fun RecordPageFilter.searchArgs(): SearchArgs {
+        val text = query?.trim().orEmpty()
+        if (text.isEmpty()) return SearchArgs()
+        return SearchArgs(
+            query = escapeLike(text),
+            categoryIds = searchCategoryIds.map { it.value },
+            splitIds =
+                queries
+                    .selectSplitNames()
+                    .executeAsList()
+                    .filter { split ->
+                        split.title.contains(text, ignoreCase = true) ||
+                            parseParticipantsJson(split.participants_json)
+                                .any { it.name.contains(text, ignoreCase = true) }
+                    }.map { it.id },
+            amount = amountQuery?.takeIf { it.isNotEmpty() }?.let(::escapeLike),
+        )
+    }
 
     override suspend fun existsByCategory(categoryId: CategoryId): Result<Boolean> =
         withContext(dispatcher) {
@@ -124,3 +207,17 @@ class SqlDelightFinanceRecordRepository(
             .mapToOne(dispatcher)
             .map { RecordChangeSignal(count = it.total, lastUpdatedAtEpochMillis = it.lastUpdatedAt) }
 }
+
+private class SearchArgs(
+    val query: String? = null,
+    val categoryIds: List<String> = emptyList(),
+    val splitIds: List<String> = emptyList(),
+    val amount: String? = null,
+)
+
+/** Makes `%`, `_` and `\` in a search match themselves; the queries use `ESCAPE '\'`. */
+private fun escapeLike(text: String): String =
+    text
+        .replace("\\", "\\\\")
+        .replace("%", "\\%")
+        .replace("_", "\\_")

@@ -41,6 +41,7 @@ kotlin {
             implementation(project(":core:storage"))
             implementation("io.insert-koin:koin-compose:4.1.1")
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
         }
     }
 }

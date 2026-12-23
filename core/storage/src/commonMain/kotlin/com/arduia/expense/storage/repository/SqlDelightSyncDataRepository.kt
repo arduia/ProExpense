@@ -323,7 +323,11 @@ class SqlDelightSyncDataRepository(
 
     private suspend fun delete(deletion: SyncDeletion) {
         when (deletion.kind) {
-            SyncFiles.KIND_EXPENSE -> financeRecords.delete(RecordId(deletion.id))
+            SyncFiles.KIND_EXPENSE -> {
+                financeRecords.delete(RecordId(deletion.id))
+                // Keep the time it was really deleted: stamping it with now would outrank an Undo made since.
+                adopt(deletion)
+            }
             SyncFiles.KIND_DEBT -> database.debtQueries.deleteDebt(deletion.id)
             SyncFiles.KIND_SHARED_COST -> database.sharedCostQueries.deleteSharedCost(deletion.id)
             SyncFiles.KIND_FRIEND -> database.friendQueries.deleteFriend(deletion.id)

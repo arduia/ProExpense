@@ -18,3 +18,10 @@ VALUES (?, ?, ?, 1);
 applyRemoteTombstone:
 INSERT OR REPLACE INTO finance_record_tombstone(id, year_month, deleted_at, dirty)
 VALUES (?, ?, ?, 0);
+
+selectDeletedAt:
+SELECT deleted_at FROM finance_record_tombstone WHERE id = ?;
+
+-- Undo of a delete: withdraws the deletion so sync does not repeat it.
+deleteTombstone:
+DELETE FROM finance_record_tombstone WHERE id = ?;

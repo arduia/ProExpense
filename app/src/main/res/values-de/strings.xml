@@ -214,6 +214,8 @@
     <string name="home_due_skip">Diesmal überspringen</string>
     <string name="home_due_skipped">%1$s für %2$s übersprungen</string>
     <string name="home_undo">Rückgängig</string>
+    <string name="home_entry_deleted_named">„%1$s“ gelöscht</string>
+    <string name="home_undo_failed">Eintrag konnte nicht wiederhergestellt werden.</string>
     <string name="home_row_log_again">Erneut erfassen</string>
     <string name="home_delete_title">„%1$s“ löschen?</string>
     <string name="home_delete_body">Der Eintrag wird aus deinem Verlauf entfernt. Das kann nicht rückgängig gemacht werden.</string>

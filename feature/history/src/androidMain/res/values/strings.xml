@@ -1,12 +1,9 @@
 <resources>
-    <string name="journal_eyebrow">DIARY VIEW</string>
     <string name="journal_title">Journal</string>
-    <string name="journal_search_placeholder">Search notes, amount, category…</string>
+    <string name="journal_search_placeholder">Note, amount, category or person</string>
     <string name="journal_filter_all">All</string>
-    <string name="journal_filter_split">Split</string>
-    <string name="journal_filter_debt">Debt</string>
-    <string name="journal_no_matches_title">No matches</string>
-    <string name="journal_no_matches_body">Nothing found for \"%1$s.\" Try a different keyword, amount, or note.</string>
+    <string name="journal_no_matches_title">No matches for “%1$s”</string>
+    <string name="journal_no_matches_body">Try a shorter word, an amount, a category or a name.</string>
     <string name="journal_detail_back">Journal</string>
     <string name="journal_record_loading_cd">Loading the expense</string>
     <string name="journal_more_action">More</string>
@@ -25,14 +22,11 @@
     <string name="journal_delete_title">Delete this expense?</string>
     <string name="journal_delete_body">This removes the record and updates any linked event or debt.</string>
     <string name="journal_date_range_title">Filter by date</string>
-    <string name="journal_date_range_chip">Date range</string>
     <string name="journal_date_range_clear">Clear</string>
     <string name="journal_date_range_cd">Filter by date range</string>
-    <string name="journal_empty_title">No expenses yet</string>
-    <string name="journal_empty_body">Log a few expenses and they\'ll show up here.</string>
+    <string name="journal_empty_title">No entries yet</string>
+    <string name="journal_empty_body">Log a few and they’ll show up here.</string>
     <string name="journal_empty_action">Log an expense</string>
-    <string name="journal_filtered_empty_title">No expenses match this filter</string>
-    <string name="journal_filtered_empty_body">Try a different date range or category, or clear the filter.</string>
     <string name="journal_filtered_empty_action">Clear filter</string>
     <string name="journal_week_previous">Previous week</string>
     <string name="journal_week_next">Next week</string>
@@ -40,7 +34,7 @@
     <string name="journal_search_title">Search</string>
     <string name="journal_search_cancel">Cancel</string>
     <string name="journal_empty_day_title">Nothing logged on %1$s</string>
-    <string name="journal_empty_day_body">Forgot something? Add it and set its date.</string>
+    <string name="journal_empty_day_body">Forgot something? Add it for this day.</string>
     <string name="journal_empty_day_action">Add entry</string>
     <string name="journal_this_week">This week</string>
     <string name="journal_week_hold_to_add">%1$s · hold to add</string>
@@ -54,4 +48,55 @@
     <string name="journal_repeats_hint">It shows in Due on its date. Nothing is added until you tap Log.</string>
     <string name="journal_repeats_stop">Stop repeating</string>
     <string name="journal_delete_body_repeat">This removes the record and updates any linked event or debt. Its repeat stops too.</string>
+    <!-- REQ-HIS-2: week, filter, search -->
+    <string name="journal_first_use_eyebrow">Your money notebook</string>
+    <string name="journal_month_spent">%1$s · %2$s spent</string>
+    <string name="journal_month_filtered">%1$s · %2$s · filtered</string>
+    <string name="journal_spent">spent</string>
+    <plurals name="journal_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="journal_day_has_entries">Has entries</string>
+    <string name="journal_empty_week_title">Nothing logged this week</string>
+    <string name="journal_empty_week_body">Your last entry before this week is on %1$s.</string>
+    <string name="journal_empty_week_first_body">There is nothing before this week yet.</string>
+    <string name="journal_go_to">Go to %1$s</string>
+    <string name="journal_filter_empty_title">Nothing in this filter this week</string>
+    <string name="journal_filter_empty_body">Your last match is on %1$s.</string>
+    <string name="journal_filter_empty_none_body">Nothing earlier matches either.</string>
+    <string name="journal_filter_empty_day_title">Nothing in this filter on %1$s</string>
+    <string name="journal_filter_empty_day_body">Clear the filter to see everything on this day.</string>
+    <string name="journal_range_empty_title">Nothing in these dates</string>
+    <string name="journal_range_empty_body">Try other dates, or go back to the week.</string>
+    <string name="journal_error_title">Couldn’t open your entries</string>
+    <string name="journal_error_body">They are still on this phone. Try again.</string>
+    <string name="journal_try_again">Try again</string>
+    <string name="journal_filter_open">Filter</string>
+    <plurals name="journal_filter_open_count">
+        <item quantity="one">Filter, %1$d on</item>
+        <item quantity="other">Filter, %1$d on</item>
+    </plurals>
+    <string name="journal_filter_kind">Kind</string>
+    <string name="journal_filter_category">Category</string>
+    <string name="journal_filter_currency">Currency</string>
+    <string name="journal_kind_spent">Spent</string>
+    <string name="journal_kind_income">Income</string>
+    <string name="journal_kind_splits">Splits</string>
+    <string name="journal_kind_loans">Loans</string>
+    <plurals name="journal_filter_show_week">
+        <item quantity="one">Show %1$d entry this week</item>
+        <item quantity="other">Show %1$d entries this week</item>
+    </plurals>
+    <plurals name="journal_filter_show">
+        <item quantity="one">Show %1$d entry</item>
+        <item quantity="other">Show %1$d entries</item>
+    </plurals>
+    <string name="journal_filter_show_unknown">Show entries</string>
+    <string name="journal_recent_searches">Recent searches</string>
+    <string name="journal_recent_clear_all">Clear all</string>
+    <string name="journal_recent_remove">Remove %1$s</string>
+    <string name="journal_try_category">Try a category</string>
+    <string name="journal_search_dates_clear">Search all dates, not only %1$s</string>
+    <string name="journal_row_log_again">Log again</string>
 </resources>

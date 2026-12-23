@@ -65,6 +65,7 @@ import com.arduia.expense.feature.debt.PeopleModel
 import com.arduia.expense.feature.debt.PeopleRow
 import com.arduia.expense.feature.debt.PeopleTab
 import com.arduia.expense.feature.debt.ui.people.PersonPlanUi
+import com.arduia.expense.feature.history.entry.JournalEntryActions
 import com.arduia.expense.feature.logging.LogExpenseUseCase
 import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.capture.CaptureSession
@@ -106,6 +107,7 @@ import com.arduia.expense.ui.design.resolveCategoryLabel
 import com.arduia.expense.ui.home.HomeCaptureActions
 import com.arduia.expense.ui.home.HomeCaptureRowState
 import com.arduia.expense.ui.home.HomeDeleteRecordDialog
+import com.arduia.expense.ui.home.HomeDeletedToast
 import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomePrefs
 import com.arduia.expense.ui.home.HomeShell
@@ -253,6 +255,7 @@ fun ExpenseApp(
     val homeDueRaw by homeCapture.dueItems.collectAsState()
     val homeLastSkip by homeCapture.lastSkip.collectAsState()
     val homeDeleteTarget by homeCapture.deleteTarget.collectAsState()
+    val homeLastDelete by homeCapture.lastDelete.collectAsState()
     val homeOutcome by homeCapture.outcome.collectAsState()
     val homeSwipeGroup = rememberProSwipeGroupState()
     val peopleData by remember(observePeople) { observePeople() }.collectAsState(initial = null)
@@ -433,10 +436,11 @@ fun ExpenseApp(
                     },
                 ),
         )
-    // Q11: a day filter Home set in Journal does not outlive the visit.
+    // REQ-HIS-2 R7: Journal's filter and search end with the visit, and so does a day Home set there (Q11).
     LaunchedEffect(selectedTab) {
-        if (selectedTab != HomeNavTab.Journal && journalDayFromHome) {
-            journalTabState.clearDateRange()
+        if (selectedTab != HomeNavTab.Journal) {
+            journalTabState.leave()
+            if (journalDayFromHome) journalTabState.showThisWeek()
             journalDayFromHome = false
         }
     }
@@ -631,6 +635,7 @@ fun ExpenseApp(
                     val title =
                         record.note?.trim()?.takeIf { it.isNotEmpty() }
                             ?: resolveCategoryLabel(record.categoryId.value, categoryNames)
+                    actionToastMessage = null
                     homeCapture.requestDelete(recordId, title)
                 }
             },
@@ -654,14 +659,31 @@ fun ExpenseApp(
                 shellStack.open(ShellRoute.People)
             },
         )
+    // The same actions as on Home, for any entry the Journal lists.
+    val journalEntryActions =
+        JournalEntryActions(
+            onEdit = homeCaptureActions.onEditRecord,
+            onLogAgain = { recordId ->
+                allRecords.firstOrNull { it.id.value == recordId }?.let { record ->
+                    quickLogPrefill = record.toCopyEntryState(System.currentTimeMillis())
+                    shellStack.open(ShellRoute.QuickLog)
+                }
+            },
+            onDelete = { recordId, title ->
+                actionToastMessage = null
+                homeCapture.requestDelete(recordId, title)
+            },
+        )
     val homeCaptureRow = HomeCaptureRowState(captureAvailability(aiModelStatus), aiModelStatus?.modelSizeBytes() ?: 0)
     val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
     val deleteFailedMessage = stringResource(R.string.home_delete_failed)
+    val undoFailedMessage = stringResource(R.string.home_undo_failed)
     val skipFailedMessage = stringResource(R.string.home_skip_failed)
     LaunchedEffect(homeOutcome) {
         when (homeOutcome) {
             HomeOutcome.DELETED -> actionToastMessage = entryDeletedMessage
             HomeOutcome.DELETE_FAILED -> actionToastMessage = deleteFailedMessage
+            HomeOutcome.UNDO_FAILED -> actionToastMessage = undoFailedMessage
             HomeOutcome.SKIP_FAILED -> actionToastMessage = skipFailedMessage
             null -> Unit
         }
@@ -941,7 +963,7 @@ fun ExpenseApp(
                                                 onTabSelected = onTabSelected,
                                                 onAddClick = { shellStack.open(ShellRoute.QuickLog) },
                                                 initialSelectedRowId = homeSelectedRecordId,
-                                                onEditRecord = { shellStack.open(ShellRoute.EditRecord(it)) },
+                                                entryActions = journalEntryActions,
                                                 categories = categories,
                                                 events = events,
                                                 debts = debts,
@@ -1057,6 +1079,9 @@ fun ExpenseApp(
                                                             }
                                                         ProRowKind.EXPENSE, ProRowKind.INCOME -> {
                                                             homeSelectedRecordId = row.id
+                                                            allRecords
+                                                                .firstOrNull { it.id.value == row.id }
+                                                                ?.let(journalTabState::showEntry)
                                                             selectedTab = HomeNavTab.Journal
                                                         }
                                                     }
@@ -1318,7 +1343,7 @@ fun ExpenseApp(
             bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
         )
 
-        // R24: Home's delete dialog and Skip toast exist only inside the unlocked shell.
+        // R24: the delete dialog and the Undo toasts, shared by Home and Journal, exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
             val skipped = homeLastSkip
             ProToastHost(
@@ -1333,6 +1358,12 @@ fun ExpenseApp(
                 onDismiss = { homeCapture.clearLastSkip() },
                 bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
                 action = ProToastAction(stringResource(R.string.home_undo)) { homeCapture.undoLastSkip() },
+                bar = true,
+            )
+            HomeDeletedToast(
+                deleted = homeLastDelete,
+                onUndo = { homeCapture.undoLastDelete() },
+                onDismiss = { homeCapture.clearLastDelete(it) },
             )
             HomeDeleteRecordDialog(
                 target = homeDeleteTarget,

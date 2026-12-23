@@ -29,7 +29,7 @@ low-level choices that need a fresh library check are marked "confirm at phase s
 | R2 | No network client in phases A, C, D; phase B's only call is the user-started model download (Ktor, already in the project for sync) | `feature:logging` phase B |
 | R3 | Swipe right on a Home Recent row → **Log again** → QuickLog opened with a draft copied from the record, dated now | `app` Home · `ProSwipeActionsRow` · existing `pendingDraftState` |
 | R3a | Swipe left → **Edit** (existing `EditRecord` route) and **Delete** (confirm dialog → `FinanceRecordRepository.delete`); reveal-only anchored drag; TalkBack custom actions | `shared` `ui/design/ProSwipeActionsRow` (new, extracted) |
-| R4 | `RepeatRule` per expense (monthly/yearly, anchor day, next due); Repeats row + sheet on Journal detail; Log / Skip / Undo / Stop use cases | `core:domain` `RepeatRule`, `RepeatSchedule` · `core:data` `RepeatRuleRepository` · `core:storage` `repeat_rule` table · `feature:logging` use cases |
+| R4 | `RepeatRule` per expense (monthly/yearly, anchor day, next due); Repeats in the entry's ⋯ menu (moved from the page by REQ-HIS-2 R13) + sheet; Log / Skip / Undo / Stop use cases | `core:domain` `RepeatRule`, `RepeatSchedule` · `core:data` `RepeatRuleRepository` · `core:storage` `repeat_rule` table · `feature:logging` use cases |
 | R5 | Due card from `ObserveDueItemsUseCase`: rules with `next_due ≤ end of today`, oldest first, 3 rows + Show all | `feature:logging` · `app` `HomeDueCard` (on `ProSectionCard`) |
 | R6–R8 | Speech → text → `CaptureParser` (rule-based, per language) → draft; receipt image → text → total/date parser → draft | phase B: `feature:logging` commonMain parsers + androidMain engines |
 | R9, R9a, R25 | `CaptureAvailability` = model installed ∧ phone supported ∧ language supported; Home shows Voice/Scan, Turn on, or nothing | phase B |
@@ -295,7 +295,7 @@ the last-sent markers in `app_meta`.
 | Home with a row revealed | swipe | — | closes the row | `ProSwipeActionsRow` (composed inside Home, after `HomeTabBackHandler`, enabled only while open) | under `ShellGate` |
 | Recent delete dialog | Delete | Cancel → Home | dismisses dialog | dialog | under `ShellGate` |
 | QuickLog (Log again / Log due) | swipe action, Due Log | → Home | → Home | existing QuickLog route | under `ShellGate` |
-| Journal detail → Repeats sheet | Repeats row | sheet → detail | sheet first, then detail | `ProBottomSheetHost` | under `ShellGate` |
+| Journal detail → Repeats sheet | Repeats in the ⋯ menu | sheet → detail | sheet first, then detail | `ProBottomSheetHost` | under `ShellGate` |
 | Home | tab | — | exits (tab → Home → exit, unchanged) | `HomeTabBackHandler` | under `ShellGate` |
 
 ### Shared components

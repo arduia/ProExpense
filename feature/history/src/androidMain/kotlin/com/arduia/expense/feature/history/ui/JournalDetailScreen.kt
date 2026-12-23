@@ -51,7 +51,6 @@ fun JournalDetailScreen(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
-    repeatSlot: (@Composable () -> Unit)? = null,
     // The plan card of a plan expense (REQ-PLN-5 R14); it replaces the linked tag.
     partOfSlot: (@Composable () -> Unit)? = null,
     // Null is the plain "Back", for a detail opened from somewhere other than Journal.
@@ -116,8 +115,6 @@ fun JournalDetailScreen(
                     color = colors.onSurfaceMuted,
                 )
             }
-
-            repeatSlot?.invoke()
 
             if (state.note.isNotBlank()) {
                 JournalSection(label = stringResource(R.string.journal_note_label)) {

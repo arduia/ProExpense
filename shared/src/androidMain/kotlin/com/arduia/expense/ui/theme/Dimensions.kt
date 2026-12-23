@@ -116,6 +116,14 @@ data class ProDimens(
     val emptyIllustrationHeight: Dp,
     val emptyIconDiscSize: Dp,
     val emptyIconDiscGlyph: Dp,
+    /** Icon disc of an in-list message ([com.arduia.expense.ui.design.ProMessageState]). */
+    val messageIconDisc: Dp,
+    val messageIconGlyph: Dp,
+    /** Least width of a week label with its total, so the next arrow stays put when the amount changes. */
+    val weekLabelMinWidth: Dp,
+    val countBadge: Dp,
+    /** Visible height of a chip row's round button and of a choice in a filter sheet. */
+    val chipButtonHeight: Dp,
     val addHintChipSize: Dp,
     val addHintIconSize: Dp,
     val onboardingIllustrationSize: Dp,
@@ -244,6 +252,11 @@ val ProDefaultDimens =
         emptyIllustrationHeight = 140.dp,
         emptyIconDiscSize = 96.dp,
         emptyIconDiscGlyph = 40.dp,
+        messageIconDisc = 72.dp,
+        messageIconGlyph = 30.dp,
+        weekLabelMinWidth = 136.dp,
+        countBadge = 17.dp,
+        chipButtonHeight = 36.dp,
         addHintChipSize = 20.dp,
         addHintIconSize = 12.dp,
         onboardingIllustrationSize = 280.dp,

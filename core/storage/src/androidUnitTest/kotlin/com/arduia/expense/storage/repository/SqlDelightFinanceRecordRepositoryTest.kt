@@ -304,7 +304,7 @@ class SqlDelightFinanceRecordRepositoryTest {
             repo.upsert(record("rec-food", categoryId = "food", recordedAtEpochMillis = 1_000))
             repo.upsert(record("rec-transport", categoryId = "transport", recordedAtEpochMillis = 2_000))
 
-            val page = repo.getRecordsPage(filter = RecordPageFilter(categoryId = CategoryId("food")), limit = 10)
+            val page = repo.getRecordsPage(filter = RecordPageFilter(categoryIds = setOf(CategoryId("food"))), limit = 10)
 
             assertTrue(page is Result.Success)
             assertEquals(listOf("rec-food"), page.data.map { it.id.value })
@@ -374,7 +374,7 @@ class SqlDelightFinanceRecordRepositoryTest {
                 ),
             )
 
-            val page = repo.getRecordsPage(filter = RecordPageFilter(categoryId = CategoryId("shopping")), limit = 10)
+            val page = repo.getRecordsPage(filter = RecordPageFilter(categoryIds = setOf(CategoryId("shopping"))), limit = 10)
 
             assertTrue(page is Result.Success)
             assertEquals(listOf("rec-shopping"), page.data.map { it.id.value })

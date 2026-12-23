@@ -12,7 +12,7 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 | app-shell | [REQ-MORE-1](app-shell/REQ-MORE-1.md) | More + sub-screens |
 | onboarding | [REQ-ONB-1](onboarding/REQ-ONB-1.md) | Splash, intro, profile |
 | logging | [REQ-LOG-1](logging/REQ-LOG-1.md) | Add expense |
-| history | [REQ-HIS-1](history/REQ-HIS-1.md) | Journal, detail |
+| history | [REQ-HIS-1](history/REQ-HIS-1.md), [REQ-HIS-2](history/REQ-HIS-2.md) | Journal, detail |
 | plan | [REQ-PLN-1](plan/REQ-PLN-1.md), [REQ-PLN-2](plan/REQ-PLN-2.md), [REQ-PLN-3](plan/REQ-PLN-3.md) | Plans: Events, Trips, Group costs |
 | debt | [REQ-DEBT-1](debt/REQ-DEBT-1.md) | Debt |
 | sharedcost | [REQ-SHC-1](sharedcost/REQ-SHC-1.md) | Shared costs |

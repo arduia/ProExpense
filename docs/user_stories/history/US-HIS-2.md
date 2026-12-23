@@ -55,7 +55,7 @@ query is active so results aren't broken across day headers.
 
 * A search field plus category filter chips are present.
 
-### Scenario 2 — Results flatten while searching
+### Scenario 2 — Results span the whole Journal
 
 **Given**
 
@@ -67,7 +67,7 @@ query is active so results aren't broken across day headers.
 
 **Then**
 
-* The list flattens (no day grouping) and each row shows amount, category, date, and note.
+* Matches from every week are listed under their days (changed by REQ-HIS-2: the day heading carries the date).
 
 ### Scenario 3 — No matches
 
@@ -83,14 +83,73 @@ query is active so results aren't broken across day headers.
 
 * A centered "No matches" illustration echoes the query and suggests trying a different keyword, amount, or note.
 
+### Scenario 4 — Everything I remember finds it (REQ-HIS-2 R1)
+
+**Given**
+
+* Entries with a matching note, category name, amount, or linked person, split or plan name.
+
+**When**
+
+* I search for it.
+
+**Then**
+
+* Each is found whatever week it is in, ignoring letter case; "42" finds 42.00 and 142.50; `%` and `_` match themselves.
+* With a date range applied, only that range is searched.
+
+### Scenario 5 — Count, total and highlight (REQ-HIS-2 R6)
+
+**Given**
+
+* A search has more matches than fit on one page.
+
+**When**
+
+* Results show.
+
+**Then**
+
+* The number of entries and the spending cover every match, and the matched text is highlighted.
+
+### Scenario 6 — Recent searches (REQ-HIS-2 R5)
+
+**Given**
+
+* I have searched before.
+
+**When**
+
+* I open search with an empty field.
+
+**Then**
+
+* My last 5 searches show, newest first and without repeats, each removable, with Clear all, above category suggestions.
+* A search is remembered when I open a result or press search. Recents are never exported or synced, and Clear data removes them.
+
+### Scenario 7 — No false "No matches" (REQ-HIS-2)
+
+**Given**
+
+* I am typing.
+
+**When**
+
+* The new search has not finished.
+
+**Then**
+
+* The previous results stay; "No matches" shows only for a finished search.
+
 ---
 
 ## Functional Requirements
 
 * [ ] Search matches against category name, note text, and amount.
-* [ ] An active query flattens the list — day headers are not shown.
+* [ ] An active query lists matches from every week, under day headings.
 * [ ] Each flattened result row shows amount, category, date, note.
 * [ ] Zero results renders a "No matches" empty state referencing the query.
+* [ ] Search totals and count cover every match, not only loaded rows.
 
 ---
 

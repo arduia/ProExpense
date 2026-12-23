@@ -4,6 +4,7 @@ import com.arduia.expense.data.FinanceRecordRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordPageFilter
+import com.arduia.expense.data.RecordTotals
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
@@ -78,19 +79,17 @@ class DefaultHistoryRepository(
         filter: RecordHistoryFilter,
         cursor: RecordPageCursor?,
         limit: Int,
-    ): Result<List<FinanceRecord>> =
-        financeRecordRepository.getRecordsPage(
-            filter =
-                RecordPageFilter(
-                    categoryId = filter.categoryId,
-                    kind = filter.kind,
-                    fromEpochMillis = filter.fromEpochMillis,
-                    toEpochMillis = filter.toEpochMillis,
-                    query = filter.query,
-                ),
-            cursor = cursor,
-            limit = limit,
-        )
+    ): Result<List<FinanceRecord>> = financeRecordRepository.getRecordsPage(filter = filter.toPageFilter(), cursor = cursor, limit = limit)
+
+    override suspend fun getTotals(filter: RecordHistoryFilter): Result<RecordTotals> =
+        financeRecordRepository.getTotals(filter.toPageFilter())
+
+    override suspend fun getLatestBefore(
+        epochMillis: Long,
+        filter: RecordHistoryFilter,
+    ): Result<Long?> = financeRecordRepository.getLatestBefore(epochMillis, filter.toPageFilter())
+
+    override suspend fun getCurrencies(): Result<List<CurrencyCode>> = financeRecordRepository.getCurrencies()
 
     override suspend fun hasAnyRecordIn(categoryId: CategoryId): Result<Boolean> = financeRecordRepository.existsByCategory(categoryId)
 
@@ -134,11 +133,30 @@ private fun matchesKindOrCategory(
     return when (filter.kind) {
         RecordKindFilter.SPLIT -> recordKind == RecordKind.SPLIT
         RecordKindFilter.DEBT -> recordKind == RecordKind.DEBT_LENT || recordKind == RecordKind.DEBT_OWED
-        null ->
-            (filter.categoryId == null || record.categoryId == filter.categoryId) &&
-                (
-                    filter.categoryId == null ||
-                        recordKind !in setOf(RecordKind.SPLIT, RecordKind.DEBT_LENT, RecordKind.DEBT_OWED)
-                )
+        RecordKindFilter.SPENT -> record.type == RecordType.EXPENSE && matchesCategory(record, filter)
+        RecordKindFilter.INCOME -> record.type == RecordType.INCOME && matchesCategory(record, filter)
+        null -> matchesCategory(record, filter)
     }
 }
+
+private fun matchesCategory(
+    record: FinanceRecord,
+    filter: RecordHistoryFilter,
+): Boolean =
+    filter.categoryIds.isEmpty() ||
+        (
+            record.categoryId in filter.categoryIds &&
+                record.kind() !in setOf(RecordKind.SPLIT, RecordKind.DEBT_LENT, RecordKind.DEBT_OWED)
+        )
+
+private fun RecordHistoryFilter.toPageFilter() =
+    RecordPageFilter(
+        categoryIds = categoryIds,
+        kind = kind,
+        fromEpochMillis = fromEpochMillis,
+        toEpochMillis = toEpochMillis,
+        currency = currency,
+        query = query,
+        searchCategoryIds = searchCategoryIds,
+        amountQuery = amountQuery,
+    )
