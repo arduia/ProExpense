@@ -1,0 +1,111 @@
+# REQ-MORE-3 — Your profile: open it from the corner of More
+
+> **Service:** `app` (More) · **Screens:** 13 More (hub corner, new Profile) · **Priority:** 🟡 Should
+> **Status:** 📝 Proposed
+> **Builds on:** REQ-MORE-1 (More hub), REQ-ONB-1 (profile setup), REQ-PRD-3 (picture picker)
+
+## Summary
+
+The circle in the top corner of More shows the user's initial but does nothing, and the profile name
+can only be set during first launch. Tapping the corner shall open **Your profile**, where the user
+changes their name and, in the recommended option, their picture. The profile is local: no account,
+no sign-in, no network.
+
+## Scope
+
+**In scope**
+- The corner of More as a button that opens the profile.
+- Changing or clearing the profile name.
+- **(Option B)** A profile picture: initial, built-in avatar or photo, shown in the corner of More.
+
+**Out of scope**
+- Home currency — already changed in More → Currency (REQ-MORE-1 R8); the profile only shows it.
+- An account, sign-in, email or phone; several profiles.
+- Profile name or picture in export, import or Drive sync (the name is in none of them today).
+- Changes to first-launch Profile Setup.
+
+## Current behaviour
+
+- `MoreHubScreen.kt` draws the corner circle with the first letter of the name; it has no action.
+- The name is set only in Profile Setup (REQ-ONB-1 R5) and stored on the device through
+  `ProfileRepository`. It is used in the Home greeting and the corner initial.
+- The picture picker (photo or 24 avatars) exists for friends only (REQ-PRD-3 R10).
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| R1 | The corner of More shall be a button of at least 48 dp that opens Your profile and announces "Open your profile" with the name when there is one. |
+| R2 | Your profile shall show the saved name in an editable field and the home currency as read-only text; the greeting on the screen updates as the user types. |
+| R3 | A name shall be 0–30 characters after trimming; the input refuses more, as in REQ-ONB-1 R8. An empty name is allowed: the greeting becomes "Hi" and Home greets without a name. |
+| R4 | **Save** shall be enabled only when something differs from what is saved. Saving stores the change, returns to More and confirms with "Profile saved"; More and the Home greeting show it at once, without a restart. |
+| R5 | If saving fails, the screen shall stay open with the typed text kept and say "Couldn't save your profile. Try again."; nothing shown elsewhere changes. |
+| R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. An open picture sheet closes first. |
+| R7 | **(Option B)** The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A photo is cropped, scaled and refused by the rules of REQ-PRD-3 R10. |
+| R8 | **(Option B)** The picture shall appear in the corner of More and on Your profile. While a photo loads or if its file is missing, the initial shows — never a blank or broken image. |
+| R9 | **(Option B)** The photo shall be kept in app-private storage, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. |
+| R10 | The profile shall make no network call and shall not be visible while the app is locked. |
+
+## Cases
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C1 | Tap the corner of More | Your profile opens with the saved name | R1, R2 |
+| C2 | Change the name, Save | Back on More with the confirmation; the corner and Home use the new name | R4 |
+| C3 | Change nothing | Save is disabled | R4 |
+| C4 | Clear the name, Save | Saved; the greeting has no name | R3 |
+| C5 | Type a 31st character | It is not accepted; the 30 stay | R3 |
+| C6 | Saving fails | The screen stays with the typed text and the error message | R5 |
+| C7 | Edit, then on-screen back or system back | Both return to More; the name is unchanged | R6 |
+| C8 | **(B)** Pick an avatar, Save | The corner of More shows it, also after a restart | R7, R8 |
+| C9 | **(B)** Pick an unreadable photo | It is refused with a message; the picture is unchanged | R7 |
+| C10 | **(B)** Photo file missing | The initial shows | R8 |
+| C11 | **(B)** Remove the picture, Save | The initial shows and the photo file is gone | R7, R9 |
+| C12 | **(B)** Back while the picture sheet is open | Only the sheet closes | R6 |
+
+## Wording
+
+| Text | What it should mean to the user |
+|------|---------------------------------|
+| Your profile | This is about me, on this phone — not an account |
+| Used to greet you on Home. It stays on this device. | Why the app asks, and that nobody else sees it |
+| Profile saved | It worked |
+| Couldn't save your profile. Try again. | Nothing is lost; I can repeat it |
+
+Thai and Burmese versions are written with the mockups and need a native-speaker review.
+
+## Non-functional constraints
+
+- Offline; no new permission; no personal data in logs.
+- Usable at 200 % font scale and in light and dark theme.
+
+## Required verification
+
+- Unit/Compose tests for C1–C12 that apply to the approved option.
+- State matrix: every transition tested with its in-between states; the old name never flashes after a save.
+- Roborazzi per designed state, light and dark, long name and 200 % font; UI audit; touch targets.
+- Back stack test: on-screen and system back, and nothing above the PIN lock.
+- iOS compile when shared modules change.
+- **(B)** Device check: the system photo picker with a real photo.
+
+## Impact
+
+- **Screens:** 13 More, new Profile; Home greeting affected · **Modules:** `app`, `shared`; option B also `core:data` and `core:storage`
+- **Design:** needed · approved option: pending
+- **Stage 3 (technical design):** needed — UI impact; option B also changes a repository contract and stored data
+
+## Assumptions & sources
+
+| Assumption | Source |
+|------------|--------|
+| "Profile corner" is the circle with the initial at the top right of More | `MoreHubScreen.kt` |
+| The name may be empty | REQ-ONB-1 R5 |
+| The profile stays out of export and sync | Current behaviour; belief 4, "Personal and private by default" |
+| Currency is not edited here | REQ-MORE-1 R8 |
+
+## Open questions
+
+| Question | Proposed default |
+|----------|------------------|
+| Should Home also show the picture? | No — More only, so Home stays as it is |
+| Should export or Drive sync carry the profile? | No, not in this change |
