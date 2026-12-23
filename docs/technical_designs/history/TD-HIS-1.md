@@ -282,8 +282,6 @@ Root rule: tab → Home → exit. The PIN lock covers the Journal, its sheets an
 | **Add entry** on an empty past week: which date? | The last day of that week; it can be changed |
 | Chips **Split** and **Debt** | Move into the filter sheet under **Kind** |
 
-## As-built notes *(filled at stage 7)*
-
 ## As built
 
 - **Undo** lives in `core:data` (`DeleteWithUndo`), so Home and the Journal share it.
