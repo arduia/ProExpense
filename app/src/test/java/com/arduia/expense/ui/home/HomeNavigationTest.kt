@@ -62,7 +62,10 @@ class HomeNavigationTest {
     private val page =
         object : HomePageActions {
             override fun onShortcut(shortcut: HomeShortcut) {
-                home.moneySheet = LedgerSource.LOAN
+                when (shortcut) {
+                    HomeShortcut.Friends -> stack.open(ShellRoute.People)
+                    else -> home.moneySheet = LedgerSource.LOAN
+                }
             }
 
             override fun onCustomize() = stack.open(ShellRoute.CustomizeHome)
@@ -181,6 +184,16 @@ class HomeNavigationTest {
         rule.onNodeWithTag("money_sheet").assertExists()
         systemBack()
         rule.onNodeWithTag("money_sheet").assertDoesNotExist()
+        assertEquals(ShellRoute.Tabs, stack.top)
+    }
+
+    @Test
+    fun friendsShortcut_opensFriends_andBackReturnsToHome() {
+        render()
+        rule.onNodeWithTag(shortcutPillTag("Friends")).performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(ShellRoute.Tabs, ShellRoute.People), stack.entries.toList())
+        systemBack()
         assertEquals(ShellRoute.Tabs, stack.top)
     }
 

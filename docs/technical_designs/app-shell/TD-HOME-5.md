@@ -129,7 +129,7 @@ No new dependency. Compose, Koin, kotlinx-datetime and the project's reorder hel
 - **Loading:** `HomeInputs` fields are nullable; null means not loaded. The card is `Loading` until records, budget, rules, plans and rates are all there. Bills, Today and the week each wait only for their own data.
 - **Errors:** record and rule flows are caught with `catch`; a budget `Result.Error` is kept instead of dropped. Any of them gives `HomeCard.Error`; **Try again** raises a retry key that collects and reads again. While retrying, the error card stays with its button disabled.
 - **Selection:** the tapped label is a plan ID or "month" in `rememberSaveable`, cleared by a new app start. If that plan is no longer running, the setting decides.
-- **Layout data:** `HomeLayoutCodec` drops unknown names, removes duplicates and puts a missing section at its standard place. Unknown main card setting → Automatic. Empty shortcuts → the standard four.
+- **Layout data:** `HomeLayoutCodec` drops unknown names, removes duplicates and puts a missing section at its standard place. `Events`, the saved name of the former Plans shortcut, is read as `Friends` in the same place (R23). Unknown main card setting → Automatic. Empty shortcuts → the standard four.
 - **UI:** `HomeScreen.kt` becomes one lazy list: greeting, PIN reminder, card, sections, link. Stateless composables take the model; previews use fakes.
 - **Platform and iOS:** only `HomeLayoutStore` is Android code. No `expect`/`actual` needed.
 - **Security and privacy:** no network, permission, log or notification. Sheets and Customize Home compose only inside `ShellGate.Shell`. Seen-loan IDs hold no name or amount.
@@ -305,7 +305,7 @@ classDiagram
 | Reset question | Reset | stays on Customize Home | same | `ProAlertDialog` |
 | Monthly budget | card, Set a budget | Home | Home | shell stack |
 | Add with a plan | plan card | Home | Home | shell stack; the draft rule as today |
-| Categories | shortcut | Home | Home | shell stack |
+| Categories, Friends | shortcut | Home | Home | shell stack |
 | Journal search | shortcut | closes search, then Home | same | Journal, then `HomeTabBackHandler` |
 
 New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → exit. PIN lock: covers everything; sheets move inside the unlocked block and close on lock, routes come back after unlock.

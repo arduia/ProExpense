@@ -137,7 +137,7 @@ class HomeScreenNavigationWiringTest {
         render(previewHomeBudget)
         HomeLayout.standardShortcuts.forEach { rule.onNodeWithTag(shortcutPillTag(it.name)).performClick() }
         rule.onNodeWithTag(shortcutPillTag("Split")).performTouchInput { longClick() }
-        assertEquals(listOf("Reports", "Debt", "Split", "Events", "customize"), calls)
+        assertEquals(listOf("Reports", "Debt", "Split", "Friends", "customize"), calls)
     }
 
     @Test

@@ -90,6 +90,14 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun `R23 a saved Plans shortcut becomes Friends in the same place and only once`() {
+        assertEquals(
+            listOf(HomeShortcut.Friends, HomeShortcut.Reports),
+            saved(shortcuts = listOf("Events", "Reports", "Friends")).shortcuts,
+        )
+    }
+
+    @Test
     fun `moving outside the list changes nothing`() {
         assertEquals(standard, standard.moveSection(0, 9))
         assertEquals(standard, standard.moveShortcut(-1, 2))

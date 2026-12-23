@@ -600,7 +600,10 @@ fun ExpenseApp(
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
                     HomeShortcut.Debt -> homeHost.moneySheet = LedgerSource.LOAN
                     HomeShortcut.Split -> homeHost.moneySheet = LedgerSource.SPLIT
-                    HomeShortcut.Events -> selectedTab = HomeNavTab.Budget
+                    HomeShortcut.Friends -> {
+                        peopleInitialKey = null
+                        shellStack.open(ShellRoute.People)
+                    }
                     HomeShortcut.RecordLoan -> recordLoan()
                     HomeShortcut.Categories -> shellStack.open(ShellRoute.Categories)
                     HomeShortcut.SearchJournal -> {

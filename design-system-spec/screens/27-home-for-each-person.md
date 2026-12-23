@@ -1,6 +1,7 @@
 # 27 · Home for each kind of user (REQ-HOME-4)
 
 > Technical design: TD-HOME-5. The approved mockups are the images below.
+> **Amendment (REQ-HOME-4 R23):** the fourth shortcut is **Friends** with the people icon, in place of Plans, which is in the bottom bar. The images below still show Plans there; the Roborazzi baselines show the current shortcut.
 > This replaces the layout in `03-home.md` and the sheet in `03a-home-quick-access-customize.md`.
 
 ## States

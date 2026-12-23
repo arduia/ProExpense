@@ -215,7 +215,7 @@ fun ProDesignSystemChromeContent() {
                     ProShortcut("reports", "Reports", ProIconGlyph.FeatReports),
                     ProShortcut("debt", "Debt", ProIconGlyph.FeatDebt, attention = "Debt, a loan is late"),
                     ProShortcut("split", "Split", ProIconGlyph.FeatSplit),
-                    ProShortcut("plans", "Plans", ProIconGlyph.FeatEvents),
+                    ProShortcut("friends", "Friends", ProIconGlyph.People),
                 ),
             onClick = {},
             onLongClick = {},

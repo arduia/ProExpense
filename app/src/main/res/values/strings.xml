@@ -156,7 +156,6 @@
     <string name="quick_access_reports">Reports</string>
     <string name="quick_access_debt">Debt</string>
     <string name="quick_access_split">Split</string>
-    <string name="quick_access_events">Plans</string>
     <string name="quick_access_on_home">ON HOME</string>
     <string name="quick_access_available">AVAILABLE</string>
     <string name="quick_access_count">%1$d of %2$d</string>
@@ -475,7 +474,8 @@
     <string name="shortcut_reports_line">Where the month went</string>
     <string name="shortcut_debt_line">Open loans, or record one</string>
     <string name="shortcut_split_line">Open shares, or start one</string>
-    <string name="shortcut_plans_line">Events, trips, group costs</string>
+    <string name="shortcut_friends">Friends</string>
+    <string name="shortcut_friends_line">One balance for each friend</string>
     <string name="shortcut_record_loan_line">Add money lent or borrowed</string>
     <string name="shortcut_categories_line">Add or edit categories</string>
     <string name="shortcut_search_line">Find an entry</string>

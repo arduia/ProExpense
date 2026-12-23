@@ -31,7 +31,7 @@ internal enum class ShortcutLook(
     ),
     Debt(HomeShortcut.Debt, ProIconGlyph.FeatDebt, R.string.quick_access_debt, R.string.shortcut_debt_line),
     Split(HomeShortcut.Split, ProIconGlyph.FeatSplit, R.string.quick_access_split, R.string.shortcut_split_line),
-    Plans(HomeShortcut.Events, ProIconGlyph.FeatEvents, R.string.quick_access_events, R.string.shortcut_plans_line),
+    Friends(HomeShortcut.Friends, ProIconGlyph.People, R.string.shortcut_friends, R.string.shortcut_friends_line),
     RecordLoan(
         HomeShortcut.RecordLoan,
         ProIconGlyph.ArrowOut,
