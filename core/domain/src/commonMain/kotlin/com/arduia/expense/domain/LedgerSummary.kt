@@ -7,6 +7,8 @@ data class LedgerPersonLine(
     val currency: CurrencyCode,
     val openCents: Long,
     val oldestAtEpochMillis: Long,
+    /** Title of the oldest open item: a loan's note or a split's name. */
+    val oldestTitle: String,
 )
 
 /** A sum may be larger than one entry can hold, so it is plain cents. */
@@ -23,6 +25,8 @@ data class LedgerSummary(
     val owedToYou: List<LedgerTotal>,
     val youOwe: List<LedgerTotal>,
     val lines: List<LedgerPersonLine>,
+    /** Loans or shared bills behind [lines]; a bill several people owe on counts once. */
+    val openEntries: Int,
 ) {
     val isEmpty: Boolean get() = lines.isEmpty()
 
@@ -43,7 +47,8 @@ data class LedgerSummary(
                                 direction = way,
                                 currency = person.currency,
                                 openCents = items.sumOf { it.openAmount.amount.valueInCents },
-                                oldestAtEpochMillis = items.minOf { it.atEpochMillis },
+                                oldestAtEpochMillis = items.first().atEpochMillis,
+                                oldestTitle = items.first().title,
                             )
                         }
                     }.sortedBy { it.oldestAtEpochMillis }
@@ -51,6 +56,13 @@ data class LedgerSummary(
                 owedToYou = lines.totals(DebtDirection.OWED_TO_ME, homeCurrency),
                 youOwe = lines.totals(DebtDirection.I_OWE, homeCurrency),
                 lines = lines,
+                openEntries =
+                    ledger
+                        .people()
+                        .flatMap { it.openItems }
+                        .filter { it.source == source }
+                        .distinctBy { it.sourceId }
+                        .size,
             )
         }
 

@@ -48,6 +48,7 @@ class LedgerSummaryTest {
         assertEquals(listOf(LedgerTotal(eur, 12_000), LedgerTotal(usd, 4_000)), summary.owedToYou)
         assertEquals(listOf(LedgerTotal(eur, 3_500)), summary.youOwe)
         assertEquals(listOf("Lucia", "Tom", "Marc", "Ana"), summary.lines.map { it.personName })
+        assertEquals(4, summary.openEntries)
     }
 
     @Test
