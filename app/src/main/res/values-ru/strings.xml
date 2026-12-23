@@ -206,22 +206,6 @@
     <string name="reminder_budget_close">Вы близки к бюджету месяца — нажмите, чтобы посмотреть</string>
     <string name="reminder_budget_used_up">Бюджет месяца исчерпан — нажмите, чтобы посмотреть</string>
     <string name="reminders_permission_denied">Разрешите уведомления в настройках системы, чтобы включить напоминания.</string>
-    <plurals name="home_people_nudge_days">
-        <item quantity="one">%1$s не вернул(а) %2$s за %3$d день</item>
-        <item quantity="few">%1$s не вернул(а) %2$s за %3$d дня</item>
-        <item quantity="many">%1$s не вернул(а) %2$s за %3$d дней</item>
-        <item quantity="other">%1$s не вернул(а) %2$s за %3$d дня</item>
-    </plurals>
-    <string name="home_people_nudge_due_today">%1$s не вернул(а) %2$s — срок сегодня</string>
-    <string name="home_people_nudge_overdue">%1$s не вернул(а) %2$s — просрочено</string>
-    <plurals name="home_people_nudge_more">
-        <item quantity="one">+%d долг ещё</item>
-        <item quantity="few">+%d долга ещё</item>
-        <item quantity="many">+%d долгов ещё</item>
-        <item quantity="other">+%d долга ещё</item>
-    </plurals>
-    <string name="home_people_nudge_remind">Напомнить</string>
-    <string name="home_people_nudge_remind_description">Напомнить %1$s о %2$s</string>
     <string name="reminders_blocked_label">Уведомления для Pro Expense отключены</string>
     <string name="reminders_blocked_action">Открыть настройки</string>
     <string name="more_data_security_row">Безопасность данных</string>

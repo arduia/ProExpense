@@ -1,0 +1,1313 @@
+{
+ "title": "Home answers the question each person opens it with",
+ "summary": "Home now starts with one main card: what you can safely spend today with your unpaid bills already set aside, or the trip, event or shared cost that is running. Below it, shortcuts, bills, voice and photo entry, today's entries and the week each have their own place, and you can reorder or hide them. Debt and Split open as a short sheet, so Home itself never shows a friend's name.",
+ "overview": {
+  "not_included": "No change to the database, to export or to anything sent over a network. Reports, the week chart and the plan screens work as before.",
+  "key_points": [
+   "Safe to spend now subtracts bills still due this month, so the figure is lower than before for people with repeating bills.",
+   "A running trip, event or shared cost opens Home, with one button that adds an expense to it.",
+   "Bills, voice and photo entry, and shortcuts are in separate places.",
+   "Customize Home, a link at the end of Home, changes the order, hides sections and picks what the main card opens on.",
+   "The Friends card is gone from Home. Its reminder is a small dot on Debt and a line on the Friends screen."
+  ],
+  "risks": [
+   "New wording was translated by the agent; no native speaker has read it yet."
+  ],
+  "checked": "Every designed state was compared with the approved mockups in light and dark. Not yet tried on a phone: dragging by hand and TalkBack need a person."
+ },
+ "impact": [
+  "Shortcut order saved by the current version is read and kept after the update.",
+  "Older documents that describe the ring, the pace line and the Friends card on Home are marked as replaced.",
+  "The shared card can now let a dragged row reach past its edge; every other card is drawn as before."
+ ],
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "The new sheets are drawn only inside the unlocked app and close when it locks; tested. The new screens use the same stack that the lock already covers."
+  },
+  "data-export": {
+   "status": "untouched"
+  },
+  "storage": {
+   "status": "ok",
+   "note": "No database change. The Home layout and the ids of late loans already seen are kept in the app's private settings; no name or amount."
+  },
+  "network": {
+   "status": "untouched"
+  },
+  "permissions": {
+   "status": "untouched"
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "ok",
+   "note": "Nothing new is logged. Home shows loans and splits without a name; names appear only after opening Debt or Split."
+  },
+  "dependencies": {
+   "status": "untouched"
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "REQ-HOME-4",
+    "title": "Home for each kind of user",
+    "change": "added",
+    "source": "docs/product_requirements/app-shell/REQ-HOME-4.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "REQ-HOME-4 / C1",
+    "scenario": "Budget with bills still due",
+    "verifies": "$23 a day after the bills are set aside",
+    "tests": [
+     "SafeToSpendTest.C1 bills are set aside before the daily figure",
+     "HomeModelTest.c1_billsAreSetAside"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C2",
+    "scenario": "A bill is logged",
+    "verifies": "The money moves from bills to spent and the daily figure stays; no in-between state counts it twice",
+    "tests": [
+     "HomeModelTest.c2_loggingABill_movesItFromBillsToSpent",
+     "HomeModelTransitionTest.logBill"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C3",
+    "scenario": "A bill is skipped",
+    "verifies": "Its money is free again",
+    "tests": [
+     "HomeModelTest.c3_skippingABill_givesItsMoneyBack",
+     "HomeModelTransitionTest.skipBill"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C4",
+    "scenario": "Bills are more than what is left",
+    "verifies": "$0 a day and the missing amount",
+    "tests": [
+     "SafeToSpendTest.C4 bills larger than what is left are reported as short",
+     "HomeModelTest.c4_billsLargerThanWhatIsLeft"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C5",
+    "scenario": "More spent than the budget",
+    "verifies": "Over budget wins, with no second warning",
+    "tests": [
+     "HomeModelTest.c5_overBudget_hasNoSecondWarning"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C6",
+    "scenario": "Last day of the month",
+    "verifies": "The exact amount left, for today",
+    "tests": [
+     "HomeModelTest.c6_lastDay_showsWhatIsLeftToday"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C7",
+    "scenario": "Bill of the 31st in a short month",
+    "verifies": "Counted on the last day",
+    "tests": [
+     "SafeToSpendTest.C7 a bill of the 31st counts on the last day of a shorter month"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C8",
+    "scenario": "Bill late since last month and due again",
+    "verifies": "Counted twice until logged or skipped",
+    "tests": [
+     "SafeToSpendTest.C8 a bill late since last month and due again counts twice"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C9",
+    "scenario": "Bill in another currency",
+    "verifies": "Listed, not added to the sum, and the card says so",
+    "tests": [
+     "SafeToSpendTest.C9 a bill in another currency is counted by number only",
+     "HomeModelTest.c9_c21_otherCurrencyBill_isListedButNotSummed_andHidingBillsChangesNothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C10",
+    "scenario": "Usual day",
+    "verifies": "Needs seven days with spending",
+    "tests": [
+     "HomeModelTest.c10_usualDay_needsSevenDaysWithSpending"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C11",
+    "scenario": "Trip without a limit",
+    "verifies": "The card opens on the trip and Add uses it and its currency",
+    "tests": [
+     "HomeModelTest.c11_c15_aRunningTripOpensTheCard_andLeavesWhenItEnds",
+     "HomeModelTest.r7_addToATrip_opensInItsLatestCurrency",
+     "HomeScreenNavigationWiringTest.planCard_labelsOpenAndAdd"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C12",
+    "scenario": "Trip with a limit",
+    "verifies": "What is left and what can be spent a day",
+    "tests": [
+     "HomePlansTest.C12 a trip with a limit shows what is left and what can be spent a day"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C13",
+    "scenario": "Event and shared cost",
+    "verifies": "What is left or spent, without names",
+    "tests": [
+     "HomePlansTest.C13 a group cost shows what is left of its budget and a limit can be passed"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C14",
+    "scenario": "Three running plans",
+    "verifies": "The two ending soonest are offered",
+    "tests": [
+     "HomeModelTest.c14_threePlans_showTheTwoEndingSoonest"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C15",
+    "scenario": "Plan ended yesterday",
+    "verifies": "The card goes back to the month without an empty moment",
+    "tests": [
+     "HomeModelTransitionTest.planEnds"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C16",
+    "scenario": "Month at 85% behind a trip",
+    "verifies": "My month gets a dot",
+    "tests": [
+     "HomeModelTest.c16_myMonthNeedsALook_onlyWhileAPlanHidesIt"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C17",
+    "scenario": "First day",
+    "verifies": "One main action, no Customize Home link",
+    "tests": [
+     "HomeScreenNavigationWiringTest.c17_firstDay_hasOneMainActionAndNoCustomizeLink",
+     "HomeModelTest.c17_firstDay_isOnlyKnownOnceEverythingIsRead"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C18",
+    "scenario": "No bill and no voice or photo",
+    "verifies": "Hidden sections leave no gap",
+    "tests": [
+     "HomeScreenNavigationWiringTest.c18_hiddenSections_leaveNoGap"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C19",
+    "scenario": "A loan logged today",
+    "verifies": "Listed as Loan, without a name",
+    "tests": [
+     "HomeModelTest.c19_loansAndSplitsAreListedWithoutANameOrTheirMoneyInTheTotal",
+     "HomeWordingTest.c19_loanAndSplitRowsHaveNoRoomForAName"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C20",
+    "scenario": "A section is moved",
+    "verifies": "The order is saved once and kept",
+    "tests": [
+     "CustomizeHomeTest.c20_draggingToday_savesTheOrderOnceWhenLetGo",
+     "HomeLayoutStoreTest.c20_savedLayout_isReadBack"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C21",
+    "scenario": "Bills hidden",
+    "verifies": "Safe to spend does not change",
+    "tests": [
+     "HomeModelTest.c9_c21_otherCurrencyBill_isListedButNotSummed_andHidingBillsChangesNothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C22",
+    "scenario": "A fifth shortcut",
+    "verifies": "Not added, and the reason is shown",
+    "tests": [
+     "QuickAccessScreenTest.c22_aFifthShortcut_isExplainedAndChangesNothing"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C23",
+    "scenario": "The last shortcut",
+    "verifies": "Stays, and says why",
+    "tests": [
+     "QuickAccessScreenTest.c23_theLastShortcutStays_andSaysWhy"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C24",
+    "scenario": "Reset",
+    "verifies": "Asks first, then restores the standard Home",
+    "tests": [
+     "CustomizeHomeTest.c24_reset_asksFirst"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C25",
+    "scenario": "Order saved by the current version",
+    "verifies": "Kept after the update",
+    "tests": [
+     "HomeLayoutStoreTest.c25_orderFromTheLastVersion_isKept"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C26",
+    "scenario": "Owed and owing in two currencies",
+    "verifies": "One total per currency, never added together",
+    "tests": [
+     "LedgerSummaryTest.C26 totals stay apart per currency with the home currency first"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C27",
+    "scenario": "A loan turns late",
+    "verifies": "The dot shows, clears when opened, and returns only for another loan",
+    "tests": [
+     "DebtDotTest.c27_loanTurnsLateAtThirtyDays_orWhenItIsDue",
+     "DebtDotTest.c27_openingTheSheetClearsTheDot_untilAnotherLoanIsLate"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C28",
+    "scenario": "The app locks with a sheet open",
+    "verifies": "The sheet closes and stays closed",
+    "tests": [
+     "HomeSheetLockTest.c28_lockClosesTheSheet_andItStaysClosed"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C29",
+    "scenario": "Slow data",
+    "verifies": "A placeholder or the previous content, never a false $0 or empty message",
+    "tests": [
+     "HomeModelTransitionTest.open_anyOrder",
+     "HomeModelTransitionTest.switchLabel",
+     "MoneySheetTransitionTest.open"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C30",
+    "scenario": "The month cannot be read",
+    "verifies": "An error with Try again; bills and today still work",
+    "tests": [
+     "HomeScreenNavigationWiringTest.c30_error_keepsBillsAndToday_andTriesAgainOnce",
+     "HomeModelTransitionTest.retry"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C31",
+    "scenario": "Text at 200%",
+    "verifies": "Amounts stack, two shortcuts a row, nothing cut off",
+    "tests": [
+     "HomeForEachPersonScreenshotTest.budget_font200",
+     "HomeSharedRolesTest.shortcuts_shareOneSize_evenWhenTwoPerRow"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C32",
+    "scenario": "What the main card opens on",
+    "verifies": "The chosen setting decides, and falls back to the month",
+    "tests": [
+     "HomeModelTest.c32_theSettingDecidesWhatTheCardOpensOn",
+     "CustomizeHomeTest.c32_mainCardChoice_andEditOpensQuickAccess"
+    ],
+    "status": "pass"
+   },
+   {
+    "id": "REQ-HOME-4 / C33",
+    "scenario": "Holding a shortcut",
+    "verifies": "Opens Customize Home; back returns to the same place with the new order",
+    "tests": [
+     "HomeNavigationTest.c33_holdAShortcut_changeTheOrder_backToTheSamePlace"
+    ],
+    "status": "pass"
+   }
+  ]
+ },
+ "files": {
+  "app/detekt-baseline-DevDebug.xml": {},
+  "app/detekt-baseline-DevRelease.xml": {},
+  "app/detekt-baseline-ProductionDebug.xml": {},
+  "app/detekt-baseline-ProductionRelease.xml": {},
+  "app/detekt-baseline.xml": {},
+  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+   "critical": true,
+   "review": "How Home is fed and where each tap leads; a sheet must close when the app locks.",
+   "concerns": [
+    "The back-navigation test copies this wiring onto the real screen stack; it does not start the whole app, so a wrong connection here would only show on a phone."
+   ],
+   "resolved": [
+    "Amounts could appear before the home currency was known, with the wrong symbol: Home now waits for it."
+   ]
+  },
+  "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/CustomizeHomeScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeActions.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeBillsSection.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeBudgetInvite.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureController.kt": {
+   "critical": true,
+   "review": "Logging a bill saves an entry and then moves the bill; check what is said when only the first works."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureCore.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeCaptureRow.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeCardText.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeDashboardCards.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeLayoutStore.kt": {
+   "critical": true,
+   "review": "Reads the shortcut order saved by the current version; damaged values fall back to the standard Home."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeMainCard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeModel.kt": {
+   "critical": true,
+   "review": "Unread data must stay a placeholder, never $0; while a bill is being logged the old figures stay."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeMonthCard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomePeopleCard.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomePlanCard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomePrefs.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomePreviews.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeQuickAccess.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeReads.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeRow.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeSelectGroups.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeShell.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeTodayModel.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeTodaySection.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeTop.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/MoneySheet.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/MoneySheetDates.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/QuickAccessOrder.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPickerSheet.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/QuickAccessPrefs.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/QuickAccessScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {},
+  "app/src/main/res/values-cn/strings.xml": {
+   "resolved": [
+    "Fourteen Home texts had never been translated to Chinese, German and Russian, so Home would mix languages: added in all three."
+   ]
+  },
+  "app/src/main/res/values-de/strings.xml": {},
+  "app/src/main/res/values-my/strings.xml": {
+   "concerns": [
+    "New wording needs a read by a native speaker."
+   ]
+  },
+  "app/src/main/res/values-ru/strings.xml": {},
+  "app/src/main/res/values-th/strings.xml": {
+   "concerns": [
+    "New wording needs a read by a native speaker."
+   ]
+  },
+  "app/src/main/res/values/strings.xml": {},
+  "app/src/test/java/com/arduia/expense/ui/ComputeBudgetSummaryTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/HomeDashboardTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/capture/CaptureScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/capture/HomeCaptureRowTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/design/WeekRolesConsistencyTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/design/WeekStepperHeaderBoundsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/followup/FollowUpInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/followup/FollowUpScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/followup/FollowUpStressScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/friends/FriendsWordingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/DebtDotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeCaptureControllerTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeCaptureScreenshotTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/HomeEmptyShortScreenTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeLayoutStoreTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeModelTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeModelTransitionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomePrefsTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/HomeRowsScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeScreenScreenshotTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/HomeSharedRolesTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeSwipeActionsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeTestData.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeWeekCardInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeWeekCardScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeWordingTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessOrderTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessPickerSheetTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessPrefsTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessScreenTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessScreenshotTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/home/QuickAccessSheetBackTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "app/src/test/java/com/arduia/expense/ui/notifications/NotificationsNavigationTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/shell/ShellBackStackTest.kt": {},
+  "app/src/test/resources/touch-target-baseline.txt": {
+   "concerns": [
+    "One old line remains: the settle-up amount field on Friends is 39dp high. That form is not changed here."
+   ]
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/HomeLayout.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LedgerSummary.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LoanNudge.kt": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SafeToSpend.kt": {
+   "critical": true,
+   "review": "The money rule: which bills are set aside, rounding, and the last day of the month."
+  },
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SpendPace.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/HomeLayoutTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LedgerSummaryTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SafeToSpendTest.kt": {},
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/SpendPaceTest.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "design-system-spec/components/quick-access.md": {},
+  "design-system-spec/screens/03-home.md": {},
+  "design-system-spec/screens/03a-home-quick-access-customize.md": {},
+  "design-system-spec/screens/18-people.md": {},
+  "design-system-spec/screens/27-home-for-each-person.md": {},
+  "design-system-spec/screens/README.md": {},
+  "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
+  "docs/product_requirements/app-shell/index.md": {},
+  "docs/technical_designs/app-shell/TD-HOME-5.md": {},
+  "docs/technical_designs/app-shell/index.md": {},
+  "docs/user_stories/app-shell/US-HOME-1.md": {},
+  "docs/user_stories/app-shell/US-HOME-10.md": {},
+  "docs/user_stories/app-shell/US-HOME-11.md": {},
+  "docs/user_stories/app-shell/US-HOME-12.md": {},
+  "docs/user_stories/app-shell/US-HOME-2.md": {},
+  "docs/user_stories/app-shell/US-HOME-3.md": {},
+  "docs/user_stories/app-shell/US-HOME-4.md": {},
+  "docs/user_stories/app-shell/US-HOME-5.md": {},
+  "docs/user_stories/app-shell/US-HOME-7.md": {},
+  "docs/user_stories/app-shell/US-HOME-8.md": {},
+  "docs/user_stories/app-shell/US-HOME-9.md": {},
+  "docs/user_stories/app-shell/user-stories.md": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/DebtFeatureEntry.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/LateLoanReminder.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeoplePreviewData.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleScreen.kt": {},
+  "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PeopleUiModels.kt": {},
+  "feature/debt/src/androidMain/res/values-my/strings.xml": {},
+  "feature/debt/src/androidMain/res/values-th/strings.xml": {},
+  "feature/debt/src/androidMain/res/values/strings.xml": {},
+  "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+  "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/HomePlans.kt": {},
+  "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/HomePlansTest.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CardLabels.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CardSurfaces.kt": {
+   "critical": true,
+   "review": "Used by most screens: cards are drawn as before unless a caller lets a row reach past the edge.",
+   "resolved": [
+    "A row being dragged was cut at the card edge, because the shadow also clips: the card can now switch that off."
+   ]
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemPreview.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemSpecCaptures.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Interaction.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProBar.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/QuickAccessTile.kt": {
+   "critical": true,
+   "review": "Deleted: replaced by the new Home; check that nothing else needed it."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectRow.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ShortcutPill.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
+  "shared/src/androidMain/res/drawable/ic_arrow_out.xml": {},
+  "shared/src/androidMain/res/drawable/ic_tag.xml": {},
+  "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/design/DesignSystemSpecScreenshotTest.kt": {},
+  "design-system-spec/screenshots/screens/*.png": {},
+  "shared/src/test/screenshots/*.png": {},
+  "app/src/test/screenshots/*.png": {}
+ },
+ "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_ready.png": {
+   "description": "Voice and photo as two full rows, or one row to turn them on"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_ready_font200.png": {
+   "description": "Voice and photo as two full rows, or one row to turn them on"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_turn_on_dark.png": {
+   "description": "Voice and photo as two full rows, or one row to turn them on"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_capture_row_turn_on_font200.png": {
+   "description": "Voice and photo as two full rows, or one row to turn them on"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.capture.CaptureScreenshotTest.home_with_capture_row.png": {
+   "description": "Old voice and photo row, replaced"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
+   "description": "Component list rows are tall enough to tap"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_default.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_default_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_more_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpScreenshotTest.people_nudge_none.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_compact.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_font130.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUpStressScreenshotTest.nudge_landscape.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize.png": {
+   "description": "Customize Home: main card choice, order and hidden sections",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_changed.png": {
+   "description": "Customize Home with a row being dragged",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_changed_dark.png": {
+   "description": "Customize Home with a row being dragged · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_compact.png": {
+   "description": "Customize Home: main card choice, order and hidden sections · small phone",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_dark.png": {
+   "description": "Customize Home: main card choice, order and hidden sections · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_font200.png": {
+   "description": "Customize Home: main card choice, order and hidden sections · text at 200%",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_landscape.png": {
+   "description": "Customize Home: main card choice, order and hidden sections · landscape",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_only_card.png": {
+   "description": "Customize Home with every section hidden",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_only_card_dark.png": {
+   "description": "Customize Home with every section hidden · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_reset.png": {
+   "description": "The question before resetting Home",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_reset_compact.png": {
+   "description": "The question before resetting Home · small phone",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_reset_dark.png": {
+   "description": "The question before resetting Home · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_reset_font200.png": {
+   "description": "The question before resetting Home · text at 200%",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_reset_landscape.png": {
+   "description": "The question before resetting Home · landscape",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.customize_rtl.png": {
+   "description": "Customize Home: main card choice, order and hidden sections · right to left",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access.png": {
+   "description": "Quick access: choose and order shortcuts",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_compact.png": {
+   "description": "Quick access: choose and order shortcuts · small phone",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_dark.png": {
+   "description": "Quick access: choose and order shortcuts · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_font200.png": {
+   "description": "Quick access: choose and order shortcuts · text at 200%",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_full.png": {
+   "description": "A fifth shortcut is explained, not added",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_full_dark.png": {
+   "description": "A fifth shortcut is explained, not added · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_landscape.png": {
+   "description": "Quick access: choose and order shortcuts · landscape",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_one_left.png": {
+   "description": "The last shortcut stays",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_one_left_dark.png": {
+   "description": "The last shortcut stays · dark",
+   "screen": "Customize Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.banner_warning_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_plain_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.delete_confirm_repeating.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_collapsed_overdue.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_collapsed_overdue_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_skip_revealed.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.due_skip_revealed_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_due_warning_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.home_used_up_collapsed_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_left_edit_delete_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_right_log_again.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeCaptureScreenshotTest.recent_swipe_right_log_again_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget.png": {
+   "description": "Month with a budget: safe to spend with bills set aside",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_compact.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · small phone",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_dark.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_end.png": {
+   "description": "End of the page: week chart and the Customize Home link",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_end_dark.png": {
+   "description": "End of the page: week chart and the Customize Home link · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_font130.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · text at 130%",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_font200.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · text at 200%",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_font200_dark.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · text at 200%, dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_landscape.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · landscape",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_rtl.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · right to left",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_tablet.png": {
+   "description": "Month with a budget: safe to spend with bills set aside · tablet",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_bills_short.png": {
+   "description": "Bills are more than what is left",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_bills_short_dark.png": {
+   "description": "Bills are more than what is left · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_error.png": {
+   "description": "The month could not be read",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_error_dark.png": {
+   "description": "The month could not be read · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_last_day.png": {
+   "description": "Last day of the month",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_last_day_dark.png": {
+   "description": "Last day of the month · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_over.png": {
+   "description": "Over budget",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_over_dark.png": {
+   "description": "Over budget · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_warning.png": {
+   "description": "85% of the budget used",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_warning_dark.png": {
+   "description": "85% of the budget used · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.event.png": {
+   "description": "A running event",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.event_dark.png": {
+   "description": "A running event · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.first_day.png": {
+   "description": "First day: one main action",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.first_day_dark.png": {
+   "description": "First day: one main action · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.first_day_font200.png": {
+   "description": "First day: one main action · text at 200%",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.first_day_landscape.png": {
+   "description": "First day: one main action · landscape",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.first_day_short.png": {
+   "description": "First day: one main action · short screen",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group.png": {
+   "description": "A shared cost with a budget",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_dark.png": {
+   "description": "A shared cost with a budget · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_open.png": {
+   "description": "A shared cost without a budget",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_open_dark.png": {
+   "description": "A shared cost without a budget · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.loading.png": {
+   "description": "Placeholders while data is read",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.loading_dark.png": {
+   "description": "Placeholders while data is read · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.long_shortcuts.png": {
+   "description": "Long shortcut names, two per row",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.long_shortcuts_compact.png": {
+   "description": "Long shortcut names, two per row · small phone",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.long_shortcuts_dark.png": {
+   "description": "Long shortcut names, two per row · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.many_bills.png": {
+   "description": "More than three bills, one in another currency",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.many_bills_dark.png": {
+   "description": "More than three bills, one in another currency · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.no_budget.png": {
+   "description": "Month without a budget: today, the usual day and Set a budget",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.no_budget_dark.png": {
+   "description": "Month without a budget: today, the usual day and Set a budget · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.pin_banner.png": {
+   "description": "PIN reminder above the main card",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.quiet.png": {
+   "description": "Nothing logged today",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.quiet_dark.png": {
+   "description": "Nothing logged today · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip.png": {
+   "description": "A running trip without a limit",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_compact.png": {
+   "description": "A running trip without a limit · small phone",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_dark.png": {
+   "description": "A running trip without a limit · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_font200.png": {
+   "description": "A running trip without a limit · text at 200%",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_limit.png": {
+   "description": "A running trip with a limit",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_limit_dark.png": {
+   "description": "A running trip with a limit · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.two_plans.png": {
+   "description": "Two running plans to switch between",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.two_plans_dark.png": {
+   "description": "Two running plans to switch between · dark",
+   "screen": "Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.bills_font200.png": {
+   "description": "Bills · text at 200%",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.bills_skip_revealed.png": {
+   "description": "Skip shown after swiping a bill",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.bills_skip_revealed_dark.png": {
+   "description": "Skip shown after swiping a bill · dark",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.delete_confirm_plain_dark.png": {
+   "description": "Question before deleting an entry · dark",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.delete_confirm_repeating.png": {
+   "description": "Question before deleting a repeating entry",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_all_kinds.png": {
+   "description": "Today with an expense, income, loan and split",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_all_kinds_dark.png": {
+   "description": "Today with an expense, income, loan and split · dark",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_edit_delete.png": {
+   "description": "Edit and Delete shown after swiping an entry",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_edit_delete_dark.png": {
+   "description": "Edit and Delete shown after swiping an entry · dark",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_edit_delete_font200.png": {
+   "description": "Edit and Delete shown after swiping an entry · text at 200%",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.today_log_again.png": {
+   "description": "Log again shown after swiping an entry",
+   "screen": "Home rows"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font130.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_landscape.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_budget_pastWeek.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_compactPhone.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_dismissed_rtl.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_rtl.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_tablet.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_casual_with_pin_banner.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_content_only_casual.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font130.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_landscape.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_empty_short_font130.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_event_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_loading.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_mixed_kinds.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_held.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_held_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_maxAmount.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_oldestEmpty.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_pastWeek_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeScreenScreenshotTest.home_weekCard_pastWeek_rtl.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {
+   "description": "Week card while a day is held",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held_dark.png": {
+   "description": "Week card while a day is held · dark",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_maxAmount.png": {
+   "description": "Week card with the largest amount",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oldestEmpty.png": {
+   "description": "Week card on an old empty week",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_font200.png": {
+   "description": "Week card on a past week · text at 200%",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_rtl.png": {
+   "description": "Week card on a past week · right to left",
+   "screen": "Home week card"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt.png": {
+   "description": "Debt sheet: who owes you",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_both_ways.png": {
+   "description": "Debt sheet: owed and owing, two currencies",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_both_ways_compact.png": {
+   "description": "Debt sheet: owed and owing, two currencies · small phone",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_both_ways_dark.png": {
+   "description": "Debt sheet: owed and owing, two currencies · dark",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_dark.png": {
+   "description": "Debt sheet: who owes you · dark",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_empty.png": {
+   "description": "Debt sheet with no open loans",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_empty_dark.png": {
+   "description": "Debt sheet with no open loans · dark",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_font200.png": {
+   "description": "Debt sheet: who owes you · text at 200%",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_landscape.png": {
+   "description": "Debt sheet: who owes you · landscape",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_loading.png": {
+   "description": "Debt sheet while loading",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split.png": {
+   "description": "Split sheet: open shares",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split_dark.png": {
+   "description": "Split sheet: open shares · dark",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split_empty.png": {
+   "description": "Split sheet with nothing open",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split_empty_dark.png": {
+   "description": "Split sheet with nothing open · dark",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split_rtl.png": {
+   "description": "Split sheet: open shares · right to left",
+   "screen": "Debt and Split sheets"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_all_on_home.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_dragging.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_font200.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_one_left.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.QuickAccessScreenshotTest.sheet_resting_dark.png": {
+   "description": "Old Home design, replaced by the new Home"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan.png": {
+   "description": "Friends list with the late loan reminder",
+   "screen": "Friends"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_dark.png": {
+   "description": "Friends list with the late loan reminder, dark",
+   "screen": "Friends"
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan_font200.png": {
+   "description": "Friends list with the late loan reminder",
+   "screen": "Friends"
+  },
+  "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.card_labels.png": {
+   "description": "Shared component sample: card labels"
+  },
+  "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.select_row.png": {
+   "description": "Shared component sample: select row"
+  },
+  "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.shortcut_pills.png": {
+   "description": "Shared component sample: shortcut pills"
+  },
+  "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.two_part_bar.png": {
+   "description": "Shared component sample: two part bar"
+  }
+ }
+}

@@ -202,18 +202,6 @@
     <string name="reminder_budget_close">Du näherst dich deinem Monatsbudget – zum Ansehen tippen</string>
     <string name="reminder_budget_used_up">Das Monatsbudget ist aufgebraucht – zum Ansehen tippen</string>
     <string name="reminders_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um Erinnerungen einzuschalten.</string>
-    <plurals name="home_people_nudge_days">
-        <item quantity="one">%1$s hat %2$s seit %3$d Tag nicht zurückgezahlt</item>
-        <item quantity="other">%1$s hat %2$s seit %3$d Tagen nicht zurückgezahlt</item>
-    </plurals>
-    <string name="home_people_nudge_due_today">%1$s hat %2$s nicht zurückgezahlt — heute fällig</string>
-    <string name="home_people_nudge_overdue">%1$s hat %2$s nicht zurückgezahlt — überfällig</string>
-    <plurals name="home_people_nudge_more">
-        <item quantity="one">+%d weiteres Darlehen offen</item>
-        <item quantity="other">+%d weitere Darlehen offen</item>
-    </plurals>
-    <string name="home_people_nudge_remind">Erinnern</string>
-    <string name="home_people_nudge_remind_description">%1$s an %2$s erinnern</string>
     <string name="reminders_blocked_label">Benachrichtigungen sind für Pro Expense aus</string>
     <string name="reminders_blocked_action">Einstellungen öffnen</string>
     <string name="more_data_security_row">Datensicherheit</string>

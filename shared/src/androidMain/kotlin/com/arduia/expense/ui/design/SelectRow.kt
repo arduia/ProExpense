@@ -130,7 +130,7 @@ fun ProSelectRow(
             overrideGlyph = model.glyph,
             overrideColors = CategoryColorPair(accent = colors.primaryText, tint = colors.primaryTint),
         )
-        Column(modifier = Modifier.weight(1f).padding(start = dimens.space12, top = dimens.space4, bottom = dimens.space4)) {
+        Column(modifier = Modifier.weight(1f).padding(start = dimens.space12).padding(vertical = dimens.space4)) {
             Text(text = model.title, style = typography.bodyMedium, color = colors.onSurface)
             Text(text = model.line, style = typography.caption, color = colors.onSurfaceMuted)
         }

@@ -75,7 +75,7 @@
 
 ## Tokens
 
-Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderHandleWidth`. New: `homeBarHeight` 8dp, `shortcutPillHeight` 44dp, `attentionDot` 9dp.
+Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderHandleWidth`. New: `attentionDot` 9dp. Shortcut pills use `space44`.
 
 ## Scrolling and stress
 

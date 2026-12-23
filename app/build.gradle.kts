@@ -137,6 +137,8 @@ dependencies {
     testImplementation(libs.kotlinx.datetime)
     testImplementation(libs.mockk)
     testImplementation(libs.robolectric)
+    testImplementation(libs.sqldelight.android.driver)
+    testImplementation(libs.androidx.work.testing)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.test.core)

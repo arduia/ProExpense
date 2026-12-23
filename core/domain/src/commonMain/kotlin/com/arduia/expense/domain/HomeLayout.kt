@@ -19,7 +19,7 @@ data class HomeLayout(
     val availableShortcuts: List<HomeShortcut> get() = HomeShortcut.entries.filter { it !in shortcuts }
     val canAddShortcut: Boolean get() = shortcuts.size < MAX_SHORTCUTS
 
-    fun toggle(section: HomeSection): HomeLayout = copy(sections = if (section in sections) sections - section else sections + section)
+    fun toggle(section: HomeSection): HomeLayout = copy(sections = sections.toggled(section))
 
     fun moveSection(
         from: Int,
@@ -97,3 +97,5 @@ data class HomeLayout(
             }
     }
 }
+
+private fun <T> List<T>.toggled(item: T): List<T> = if (item in this) this - item else this + item

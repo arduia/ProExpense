@@ -263,9 +263,6 @@
     <ID>MatchingDeclarationName:HomeReads.kt$ReadState&lt;out T&gt;</ID>
     <ID>MatchingDeclarationName:HomeTestData.kt$GatedRepeatRuleRepository : RepeatRuleRepository</ID>
     <ID>MatchingDeclarationName:HomeTodaySection.kt$HomeDeleteTarget</ID>
-    <ID>MaxLineLength:HomeLayoutStore.kt$HomeLayoutStore$private fun names(key: String): List&lt;String&gt;?</ID>
-    <ID>MaxLineLength:HomeModel.kt$internal fun Calendar.toLocalDate(): LocalDate</ID>
-    <ID>MaxLineLength:HomeModelTransitionTest.kt$HomeModelTransitionTest$private</ID>
     <ID>MaxLineLength:JournalScreenshotTest.kt$JournalScreenshotTest$fun</ID>
     <ID>MaxLineLength:MoreDataSecurityComponents.kt$if (state.offline) R.string.data_security_status_offline else R.string.data_security_status_online</ID>
     <ID>MaxLineLength:MoreDataSecurityScreen.kt$private</ID>
