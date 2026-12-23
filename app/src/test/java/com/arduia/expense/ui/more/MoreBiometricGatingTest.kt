@@ -156,16 +156,6 @@ class MoreBiometricGatingTest {
     }
 }
 
-internal class FakeProfileRepository : ProfileRepository {
-    override suspend fun setDisplayName(name: String): Result<Unit> = Result.Success(Unit)
-
-    override suspend fun getDisplayName(): Result<String> = Result.Success("Maya")
-
-    override suspend fun isOnboardingComplete(): Result<Boolean> = Result.Success(true)
-
-    override suspend fun setOnboardingComplete(): Result<Unit> = Result.Success(Unit)
-}
-
 internal class FakeCurrencyRepository : CurrencyRepository {
     override suspend fun getSettings(): Result<CurrencySettings> = Result.Success(CurrencySettings(CurrencyCode("USD")))
 

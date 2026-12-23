@@ -1,0 +1,109 @@
+package com.arduia.expense.ui.more
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.lifecycle.Lifecycle
+import com.arduia.expense.data.Result
+import com.arduia.expense.feature.auth.PinAuthRepository
+import com.arduia.expense.feature.notifications.NotificationDestination
+import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.WAIT_MILLIS
+import com.arduia.expense.testing.WholeAppTest
+import com.arduia.expense.ui.theme.ProArtboard
+import io.mockk.coEvery
+import io.mockk.mockk
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.koin.dsl.module
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** REQ-MORE-3 in the real shell: what ExpenseApp itself wires around Your profile. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(
+    sdk = [33],
+    qualifiers = "w${ProArtboard.PIXEL_9_PRO_WIDTH_DP}dp-h${ProArtboard.PIXEL_9_PRO_HEIGHT_DP}dp",
+)
+@Category(ComposeUiTests::class)
+class ProfileInTheWholeAppTest : WholeAppTest() {
+    private fun openProfileAndType(name: String) {
+        waitFor("More")
+        tap(hasText("More"))
+        waitForLabel("Open your profile, Maya")
+        tap(hasContentDescription("Open your profile, Maya"))
+        waitFor("Hi, Maya")
+        rule.onNode(hasSetTextAction()).performTextReplacement(name)
+        waitFor("Hi, $name")
+    }
+
+    private fun tap(matcher: SemanticsMatcher) =
+        rule.onAllNodes(matcher and hasClickAction())[0].performSemanticsAction(SemanticsActions.OnClick)
+
+    private fun waitForLabel(label: String) = rule.waitUntilAtLeastOneExists(hasContentDescription(label), WAIT_MILLIS)
+
+    private fun unlock() {
+        waitFor("5")
+        rule.onNodeWithTag("home_list").assertDoesNotExist()
+        rule.onNodeWithTag("profile-save").assertDoesNotExist()
+        repeat(PIN_DIGITS) { tap(hasText("5")) }
+    }
+
+    // C13 (R7, R10): leaving the app locks it; after the PIN the page and the typed name are back.
+    @Test
+    fun c13_leavingTheApp_locksIt_andTheEditsAreThereAfterThePin() {
+        val pin =
+            mockk<PinAuthRepository>(relaxed = true) {
+                coEvery { isPinConfigured() } returns Result.Success(true)
+                coEvery { verifyPin(any()) } returns Result.Success(true)
+                coEvery { isStayUnlockedInBackgroundEnabled() } returns Result.Success(false)
+                coEvery { isBiometricEnrolled() } returns Result.Success(false)
+                coEvery { getLockoutUntilMs() } returns Result.Success(null)
+                coEvery { getFailedAttemptCount() } returns Result.Success(0L)
+                coEvery { resetFailedAttempts() } returns Result.Success(Unit)
+            }
+        open(overrides = module { single { pin } }) { profileRepository.saveProfile("Maya", null) }
+        unlock()
+        openProfileAndType("Lin")
+
+        rule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        unlock()
+
+        waitFor("Hi, Lin")
+        tap(hasText("Save"))
+        waitForLabel("Open your profile, Lin")
+        tap(hasText("Home"))
+        waitForHome()
+        waitFor("Hi, Lin")
+    }
+
+    // R6: a tapped notification moves to another tab; the edits are dropped, as back does.
+    @Test
+    fun aTappedNotification_leavesTheProfile_andDropsTheEdits() {
+        open { profileRepository.saveProfile("Maya", null) }
+        openProfileAndType("Lin")
+
+        pendingDestination = NotificationDestination.Home
+        waitForHome()
+
+        tap(hasText("More"))
+        waitForLabel("Open your profile, Maya")
+        rule.onNodeWithTag("profile-save").assertDoesNotExist()
+    }
+
+    private companion object {
+        const val PIN_DIGITS = 6
+    }
+}

@@ -53,20 +53,21 @@ fun ProfileNameField(
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .clip(ProExpenseTheme.shapes.searchField)
-                .border(BorderStroke(1.dp, colors.primary), ProExpenseTheme.shapes.searchField)
-                .background(colors.surface)
-                .padding(horizontal = dimens.space14, vertical = dimens.space12),
+        modifier = modifier.fillMaxWidth(),
         textStyle = typography.bodyMedium.copy(color = colors.onSurface),
         cursorBrush = SolidColor(colors.primary),
         singleLine = true,
         decorationBox = { inner ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
+                // Drawn inside the field, so a tap anywhere in the box starts typing.
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(ProExpenseTheme.shapes.searchField)
+                        .border(BorderStroke(1.dp, colors.primary), ProExpenseTheme.shapes.searchField)
+                        .background(colors.surface)
+                        .padding(horizontal = dimens.space14, vertical = dimens.space12),
             ) {
                 ProIcon(
                     glyph = ProIconGlyph.User,

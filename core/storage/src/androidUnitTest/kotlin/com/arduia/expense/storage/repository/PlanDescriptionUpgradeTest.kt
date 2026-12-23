@@ -22,8 +22,8 @@ class PlanDescriptionUpgradeTest {
         driver.execute(null, sql, 0)
     }
 
-    /** The plan table and its trigger as version 2 shipped them, with one plan and its item. */
-    private fun versionTwo() {
+    /** The plan table and its trigger as versions 2 and 3 shipped them, with one plan and its item. */
+    private fun oldPlanTable() {
         ProExpenseDatabase.Schema.create(driver).value
         exec("DROP TABLE plan")
         exec(
@@ -67,11 +67,20 @@ class PlanDescriptionUpgradeTest {
             ).value
 
     @Test
-    fun anUpdatedDatabaseKeepsItsPlansAndCanTakeADescription() =
-        runTest {
-            versionTwo()
+    fun updatingFromTheVersionBeforeKeepsPlansAndCanTakeADescription() = keepsItsPlans(from = 3)
 
-            ProExpenseDatabase.Schema.migrate(driver, 2, 3).value
+    @Test
+    fun updatingAcrossTwoVersionsKeepsPlansAndCanTakeADescription() {
+        assertEquals(4, ProExpenseDatabase.Schema.version)
+        keepsItsPlans(from = 2)
+    }
+
+    private fun keepsItsPlans(from: Long) =
+        runTest {
+            oldPlanTable()
+            if (from < 3) exec("DROP TABLE profile_picture")
+
+            ProExpenseDatabase.Schema.migrate(driver, from, ProExpenseDatabase.Schema.version).value
 
             val db = ProExpenseDatabase(driver)
             val plans = SqlDelightPlanRepository(db.planQueries, Dispatchers.Unconfined)

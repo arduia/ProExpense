@@ -88,6 +88,27 @@ class SqlDelightClearDataRepositoryTest {
             assertEquals("debt-1", row.tag_id)
         }
 
+    // REQ-MORE-3 C14
+    @Test
+    fun clearAll_removesTheProfilePicture() =
+        runTest {
+            val database = inMemoryDatabase()
+            database.profilePictureQueries.upsertPicture(avatar_index = 3, jpeg = null)
+            val repo = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
+
+            repo.clearDebts()
+            assertEquals(
+                3,
+                database.profilePictureQueries
+                    .selectPicture()
+                    .executeAsOne()
+                    .avatar_index,
+            )
+            assertTrue(repo.clearAll() is Result.Success)
+
+            assertEquals(null, database.profilePictureQueries.selectPicture().executeAsOneOrNull())
+        }
+
     @Test
     fun clearAll_removesEveryTable() =
         runTest {

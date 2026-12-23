@@ -117,6 +117,7 @@ import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
+import com.arduia.expense.ui.more.rememberProfileEditor
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
@@ -239,6 +240,10 @@ fun ExpenseApp(
     }
     // REQ-PRD-1 phase A: bills due, Skip/Undo, today's swipe (Log again, Edit, Delete).
     val homeCapture = rememberHomeCaptureController()
+    // Above the lock gate: choosing a photo backgrounds the app, which locks it (REQ-MORE-3 C13).
+    val profileEditor = rememberProfileEditor()
+    // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
+    LaunchedEffect(selectedTab) { if (selectedTab != HomeNavTab.More) profileEditor.close() }
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
     val homeNow = rememberHomeNow()
@@ -1015,6 +1020,8 @@ fun ExpenseApp(
                                                 onLockNowClick = { unlocked = false },
                                                 onStayUnlockedInBackgroundChanged = { stayUnlockedInBackground = it },
                                                 aiModelStatus = aiModelStatus,
+                                                onDisplayNameChanged = { userName = it },
+                                                profileEditor = profileEditor,
                                             )
                                         else ->
                                             HomeShell(

@@ -1,0 +1,15 @@
+-- The user's own picture (REQ-MORE-3): an avatar or a photo in one row, no row for none. Never exported or synced.
+CREATE TABLE profile_picture (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    avatar_index INTEGER,
+    jpeg BLOB
+);
+
+upsertPicture:
+INSERT OR REPLACE INTO profile_picture(id, avatar_index, jpeg) VALUES (1, ?, ?);
+
+selectPicture:
+SELECT avatar_index, jpeg FROM profile_picture WHERE id = 1;
+
+deletePicture:
+DELETE FROM profile_picture;

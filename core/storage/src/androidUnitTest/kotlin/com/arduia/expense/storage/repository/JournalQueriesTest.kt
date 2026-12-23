@@ -283,6 +283,7 @@ class JournalQueriesTest {
             val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
             ProExpenseDatabase.Schema.create(driver).value
             driver.execute(null, "DROP TABLE recent_search", 0)
+            driver.execute(null, "DROP TABLE profile_picture", 0)
             val old = ProExpenseDatabase(driver)
             val oldRepo =
                 SqlDelightFinanceRecordRepository(
@@ -292,7 +293,8 @@ class JournalQueriesTest {
                 )
             oldRepo.upsert(record("kept", note = "before the update"))
 
-            ProExpenseDatabase.Schema.migrate(driver, 1, 2).value
+            // 3 to 4 adds a column to a table this database already has in full; PlanDescriptionUpgradeTest covers it.
+            ProExpenseDatabase.Schema.migrate(driver, 1, 3).value
 
             assertEquals("before the update", (oldRepo.getById(RecordId("kept")) as Result.Success).data?.note)
             old.recentSearchQueries.upsertSearch("coffee", 1)

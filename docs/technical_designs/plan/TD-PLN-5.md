@@ -19,7 +19,7 @@ formatting, links, search, the Plans hub.
 | R6, R7 | `PlanPageUi.about: String?`; `PlanAboutSection` composed only when not null; four lines, then Show more | `PlanDetailScreen.kt`, `PlanSections.kt` |
 | R8 | `edit()` already refuses a closed plan; the link is not composed when closed | `PlanUseCases.kt`, `PlanSections.kt` |
 | R9 | `description` is CSV column 13; a file without the column keeps the phone's value | `PlanCsv.kt`, `PlanSyncCsv.kt`, import and sync repositories |
-| R10 | Additive migration `2.sqm`, nullable column, no backfill | `core:storage` |
+| R10 | Additive migration `3.sqm`, nullable column, no backfill | `core:storage` |
 
 ## New dependencies
 
@@ -151,7 +151,7 @@ erDiagram
 |-------|--------|--------|-----------------------|-------------|
 | `plan` | `description` | added, last column | TEXT · null · none | none |
 
-**Migration:** 2 → 3 in `2.sqm`: `ALTER TABLE plan ADD COLUMN description TEXT`, then drop and recreate `plan_stamp_update`
+**Migration:** 3 → 4 in `3.sqm`: `ALTER TABLE plan ADD COLUMN description TEXT`, then drop and recreate `plan_stamp_update`
 with `description` in its column list. No backfill, and existing stamps do not change. Test: a version 2 database with plans, items and
 links is upgraded and read back, and a description edit moves the stamp.
 
@@ -227,7 +227,7 @@ to `ProMultilineField` is a follow-up, because it would change a screen outside 
 
 | Area | The design | When this changes later |
 |------|------------|-------------------------|
-| Database schema | one nullable column, version 3 | next field: next `.sqm`, and add it to the stamp trigger |
+| Database schema | one nullable column, version 4 | next field: next `.sqm`, and add it to the stamp trigger |
 | Code relationships | domain → storage → feature, unchanged | the normaliser is the one place for length rules |
 | Data storage | encrypted database; in export, import and sync | columns are appended; readers use the header to tell absent from empty |
 | APIs and contracts | optional last parameters | repository contract untouched |
@@ -258,7 +258,7 @@ to `ProMultilineField` is a follow-up, because it would change a screen outside 
 | # | Step | Files | Verified by |
 |---|------|-------|-------------|
 | 1 | Domain field, limit, normaliser | `Plan.kt` | common unit tests |
-| 2 | Column, migration, queries, mapping | `Plan.sq`, `2.sqm`, `SqlDelightPlanRepositories.kt` | upgrade and round-trip tests |
+| 2 | Column, migration, queries, mapping | `Plan.sq`, `3.sqm`, `SqlDelightPlanRepositories.kt` | upgrade and round-trip tests |
 | 3 | CSV, import and sync rules | `PlanCsv.kt`, `PlanSyncCsv.kt`, sync and import repositories | file tests |
 | 4 | Use cases | `PlanUseCases.kt`, `GroupUseCases` | common unit tests |
 | 5 | `ProMultilineField`; form state, saver, field | `ui/design`, `PlanSetupScreen.kt`, `EventsFlow.kt`, `PlansFeatureEntry.kt` | interaction, keyboard and screenshot tests |
@@ -283,10 +283,10 @@ to `ProMultilineField` is a follow-up, because it would change a screen outside 
 
 ## Risks and mitigations
 
-- An open change also adds a `2.sqm` — whichever merges second renumbers its migration to `3.sqm`.
+- The profile picture took version 3 first, so this change is version 4; the upgrade is tested from versions 2 and 3.
 - Three phones syncing, one on an older app that then edits the plan: an updated phone that never had the text can pass on an
   empty one with the newer time, and it would replace the text elsewhere. Rare; ends once all phones are updated.
-- Rollback: an older app cannot open a version 3 database, as with every schema change; export first.
+- Rollback: an older app cannot open a version 4 database, as with every schema change; export first.
 
 ## Assumptions & sources
 

@@ -1,6 +1,7 @@
 package com.arduia.expense.ui.more
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -41,9 +42,9 @@ import com.arduia.expense.ui.design.ProTintHeader
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proHeaderTint
+import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.preview.MoreFeatureRowUi
 import com.arduia.expense.ui.preview.MoreHubUiState
-import com.arduia.expense.ui.preview.MoreProfileUi
 import com.arduia.expense.ui.preview.MoreSettingKind
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
@@ -61,6 +62,9 @@ fun MoreHubScreen(
     modifier: Modifier = Modifier,
     dataSecurity: DataSecurityUiState? = null,
     onDataSecurityClick: () -> Unit = {},
+    profilePicture: ProfilePictureUi = ProfilePictureUi(),
+    onProfileClick: () -> Unit = {},
+    scrollState: ScrollState = rememberScrollState(),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -78,7 +82,7 @@ fun MoreHubScreen(
                 title = stringResource(R.string.more_title),
                 eyebrow = stringResource(R.string.more_eyebrow),
             ) {
-                MoreAvatar(profile = state.profile)
+                MoreAvatar(name = state.profile.name, picture = profilePicture, onClick = onProfileClick)
             }
 
             val switches = state.settings.filter { it.kind == MoreSettingKind.Toggle }
@@ -88,7 +92,7 @@ fun MoreHubScreen(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(scrollState)
                         .padding(horizontal = dimens.screenPadding)
                         .padding(top = dimens.space8, bottom = dimens.navShellBottomInset),
                 verticalArrangement = Arrangement.spacedBy(dimens.space16),
@@ -132,26 +136,24 @@ fun MoreHubScreen(
     }
 }
 
-/** Initial in a white circle (canvas More-C1); the name is read out for TalkBack. */
+/** Opens Your profile (REQ-MORE-3 R1); the name is read out for TalkBack. */
 @Composable
-private fun MoreAvatar(profile: MoreProfileUi) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
+private fun MoreAvatar(
+    name: String,
+    picture: ProfilePictureUi,
+    onClick: () -> Unit,
+) {
+    val label =
+        if (name.isBlank()) {
+            stringResource(R.string.more_profile_open)
+        } else {
+            stringResource(R.string.more_profile_open_named, name)
+        }
     Box(
-        modifier =
-            Modifier
-                .padding(dimens.space2)
-                .size(dimens.space44)
-                .border(BorderStroke(1.dp, colors.line), CircleShape)
-                .background(colors.surface, CircleShape)
-                .semantics { contentDescription = profile.name },
+        modifier = Modifier.semantics { contentDescription = label }.proIconClickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = profile.initial,
-            style = ProExpenseTheme.typography.bodySemiBold,
-            color = colors.primaryText,
-        )
+        ProfileCornerAvatar(name = name, picture = picture, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -334,6 +336,28 @@ private fun MoreHubOfflineBannerDarkPreview() {
             onTabSelected = {},
             onAddClick = {},
             dataSecurity = DataSecurityUiState(true, DriveDestinationUi.NotConnected),
+        )
+    }
+}
+
+@Preview(
+    name = "More — hub (avatar in the corner)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun MoreHubAvatarPreview() {
+    ProExpenseTheme {
+        MoreHubScreen(
+            state = previewMoreHub,
+            onFeatureClick = {},
+            onSettingClick = {},
+            onSettingToggle = { _, _ -> },
+            selectedTab = HomeNavTab.More,
+            onTabSelected = {},
+            onAddClick = {},
+            profilePicture = ProfilePictureUi(avatarIndex = 2),
         )
     }
 }

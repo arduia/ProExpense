@@ -112,6 +112,9 @@ import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.home.previewHomeTrip
 import com.arduia.expense.ui.home.previewSplitSheet
 import com.arduia.expense.ui.more.MoreHubScreen
+import com.arduia.expense.ui.more.MoreProfileScreen
+import com.arduia.expense.ui.more.ProfileActions
+import com.arduia.expense.ui.more.previewProfileOpened
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -707,6 +710,13 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                             selectedTab = HomeNavTab.More,
                             onTabSelected = {},
                             onAddClick = {},
+                        )
+                    },
+                    UiCatalogEntry("more_profile", "Your profile") {
+                        MoreProfileScreen(
+                            state = previewProfileOpened,
+                            currencyCode = "USD",
+                            actions = ProfileActions.None,
                         )
                     },
                     UiCatalogEntry("more_currency", "Currency") {

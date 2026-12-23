@@ -14,6 +14,7 @@
     <ID>ClassNaming:Plan_item.kt$Plan_item</ID>
     <ID>ClassNaming:Plan_person.kt$Plan_person</ID>
     <ID>ClassNaming:Plan_rate.kt$Plan_rate</ID>
+    <ID>ClassNaming:Profile_picture.kt$Profile_picture</ID>
     <ID>ClassNaming:Recent_search.kt$Recent_search</ID>
     <ID>ClassNaming:Repeat_rule.kt$Repeat_rule</ID>
     <ID>ClassNaming:Shared_cost.kt$Shared_cost</ID>
@@ -110,6 +111,7 @@
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val currency_code: String</ID>
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val plan_id: String</ID>
     <ID>ConstructorParameterNaming:Plan_rate.kt$Plan_rate$public val rate_micros: Long</ID>
+    <ID>ConstructorParameterNaming:Profile_picture.kt$Profile_picture$public val avatar_index: Long?</ID>
     <ID>ConstructorParameterNaming:Recent_search.kt$Recent_search$public val searched_at: Long</ID>
     <ID>ConstructorParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries.SelectActiveForRecordQuery$public val source_record_id: String?</ID>
     <ID>ConstructorParameterNaming:Repeat_rule.kt$Repeat_rule$public val amount_cents: Long</ID>
@@ -131,6 +133,7 @@
     <ID>ConstructorParameterNaming:SelectExpenseStamps.kt$SelectExpenseStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectExpenseTombstones.kt$SelectExpenseTombstones$public val deleted_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectFriendStamps.kt$SelectFriendStamps$public val updated_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectPicture.kt$SelectPicture$public val avatar_index: Long?</ID>
     <ID>ConstructorParameterNaming:SelectPlanStamps.kt$SelectPlanStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectSettlementStamps.kt$SelectSettlementStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectSharedCostStamps.kt$SelectSharedCostStamps$public val updated_at: Long</ID>
@@ -240,6 +243,7 @@
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$start_date: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$tag_id: String?</ID>
     <ID>FunctionParameterNaming:PlanQueries.kt$PlanQueries$trip_currency_code: String?</ID>
+    <ID>FunctionParameterNaming:ProfilePictureQueries.kt$ProfilePictureQueries$avatar_index: Long?</ID>
     <ID>FunctionParameterNaming:RecentSearchQueries.kt$RecentSearchQueries$`value`: Long</ID>
     <ID>FunctionParameterNaming:RecentSearchQueries.kt$RecentSearchQueries$searched_at: Long</ID>
     <ID>FunctionParameterNaming:RepeatRuleQueries.kt$RepeatRuleQueries$amount_cents: Long</ID>
@@ -523,6 +527,10 @@
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$5</ID>
     <ID>MagicNumber:PlanSyncCsv.kt$PlanSyncCsv$6</ID>
     <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$3</ID>
+    <ID>MagicNumber:ProExpenseDatabaseImpl.kt$ProExpenseDatabaseImpl.Schema$4</ID>
+    <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_482_623_524</ID>
+    <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$1_884_115_533</ID>
+    <ID>MagicNumber:ProfilePictureQueries.kt$ProfilePictureQueries$2_086_782_432</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$1_196_908_432</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$1_819_338_654</ID>
     <ID>MagicNumber:RecentSearchQueries.kt$RecentSearchQueries$666_124_308</ID>

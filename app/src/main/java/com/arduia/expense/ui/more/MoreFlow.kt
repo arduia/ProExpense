@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -102,6 +104,7 @@ private enum class MoreStep {
     Theme,
     Language,
     OnDeviceAi,
+    Profile,
 }
 
 @Composable
@@ -125,6 +128,8 @@ fun MoreFlow(
     onLockNowClick: () -> Unit = {},
     onStayUnlockedInBackgroundChanged: (Boolean) -> Unit = {},
     aiModelStatus: AiModelStatus? = null,
+    onDisplayNameChanged: (String) -> Unit = {},
+    profileEditor: ProfileEditor = rememberProfileEditor(),
 ) {
     val colors = ProExpenseTheme.colors
     val motion = ProExpenseTheme.motion
@@ -148,14 +153,18 @@ fun MoreFlow(
     val offline by connectivity.offline.collectAsState()
     val notificationsController: NotificationsController = koinInject()
     val remindersController: RemindersController = koinInject()
-    val profileNameFallback = stringResource(R.string.more_profile_name_fallback)
     val themeLightLabel = stringResource(R.string.theme_light)
     val themeDarkLabel = stringResource(R.string.theme_dark)
     val themeSystemLabel = stringResource(R.string.theme_system)
 
     // Saveable: the More tab leaves composition while a pushed screen covers it (TD-UI-2 D2).
     var step by rememberSaveable { mutableStateOf(MoreStep.Hub) }
-    BackHandler(enabled = step != MoreStep.Hub) { step = MoreStep.Hub }
+    val profile by profileEditor.state.collectAsState()
+    // The editor alone says whether Your profile is open: it outlives the PIN lock, this step does not.
+    val shownStep = if (profile.isOpen) MoreStep.Profile else step
+    BackHandler(enabled = shownStep != MoreStep.Hub) { step = MoreStep.Hub }
+    // R6: back from Your profile finds More where it was left.
+    val hubScroll = rememberScrollState()
     var selectedCurrency by remember { mutableStateOf("USD") }
     var displayName by remember { mutableStateOf(initialDisplayName.orEmpty()) }
     // Seeded from pinConfigured (never null on a real composition — ExpenseApp only renders
@@ -347,19 +356,13 @@ fun MoreFlow(
             notificationsOn,
             remindersOn,
             aiRowValue,
-            profileNameFallback,
             themeLightLabel,
             themeDarkLabel,
             themeSystemLabel,
         ) {
-            // No fictional-persona fallback (US-ONB-3: no name set -> generic, not "Maya").
-            val profileInitial = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
             previewMoreHub.copy(
-                profile =
-                    previewMoreHub.profile.copy(
-                        initial = profileInitial,
-                        name = displayName.ifBlank { profileNameFallback },
-                    ),
+                // No fictional-persona fallback (US-ONB-3: no name set -> a person icon, not "Maya").
+                profile = previewMoreHub.profile.copy(initial = profileInitial(displayName), name = displayName),
                 settings =
                     previewMoreHub.settings
                         .map { setting ->
@@ -449,6 +452,29 @@ fun MoreFlow(
             )
         }
 
+    val profileActions =
+        ProfileActions(
+            onName = profileEditor::setName,
+            onPicture = profileEditor::openPicker,
+            onPickPhoto = { profileEditor.launchPhotoPicker() },
+            onPickAvatar = profileEditor::pickAvatar,
+            onRemovePicture = profileEditor::removePicture,
+            onClosePicker = profileEditor::closePicker,
+            onSave = {
+                profileEditor.save { name ->
+                    displayName = name
+                    onDisplayNameChanged(name)
+                }
+            },
+            onBack = profileEditor::close,
+        )
+    LaunchedEffect(profile.justSaved) {
+        if (profile.justSaved) {
+            toastMessage = context.getString(R.string.more_profile_saved)
+            profileEditor.savedShown()
+        }
+    }
+
     Box(
         modifier =
             modifier
@@ -456,7 +482,7 @@ fun MoreFlow(
                 .background(colors.paper),
     ) {
         AnimatedContent(
-            targetState = step,
+            targetState = shownStep,
             transitionSpec = {
                 motion.stepTransition(
                     fromIndex = initialState.ordinal,
@@ -473,6 +499,9 @@ fun MoreFlow(
                         state = hubState,
                         dataSecurity = dataSecurity,
                         onDataSecurityClick = { step = MoreStep.DataSecurity },
+                        profilePicture = profile.savedPicture,
+                        onProfileClick = { profileEditor.open(displayName) },
+                        scrollState = hubScroll,
                         onFeatureClick = { id ->
                             when (id) {
                                 "debt" -> onDebtClick()
@@ -552,6 +581,12 @@ fun MoreFlow(
                         selectedTab = selectedTab,
                         onTabSelected = onTabSelected,
                         onAddClick = onAddClick,
+                    )
+                MoreStep.Profile ->
+                    MoreProfileScreen(
+                        state = profile,
+                        currencyCode = selectedCurrency,
+                        actions = profileActions,
                     )
                 MoreStep.Currency ->
                     features.currency.SettingsFlow(
@@ -731,6 +766,8 @@ fun MoreFlow(
         ProToastHost(
             message = toastMessage,
             onDismiss = { toastMessage = null },
+            // More has a bottom bar; its sub-screens do not.
+            bottomBarInset = if (shownStep == MoreStep.Hub) ProExpenseTheme.dimensions.navBarHeight else 0.dp,
         )
     }
 }
