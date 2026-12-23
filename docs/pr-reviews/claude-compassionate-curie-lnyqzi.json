@@ -184,7 +184,7 @@
         "verifies": "Versions 1 and 2 upgrade to 3 and keep their data.",
         "tests": [
           "ProfilePictureStorageTest.upgradingFromVersion2_keepsTheName_andAddsThePicture",
-          "JournalQueriesTest.upgradingFromVersion1"
+          "JournalQueriesTest.upgradingFromVersion1_keepsEntries_andAddsRecentSearches"
         ],
         "status": "pass"
       },
@@ -199,8 +199,8 @@
       },
       {
         "id": "REQ-MORE-3 / Wording",
-        "scenario": "Three languages, never an account",
-        "verifies": "Every string exists in English, Thai and Burmese and none sounds like an account.",
+        "scenario": "Six languages, never an account",
+        "verifies": "Every string exists in English, Thai, Burmese, German, Russian and Chinese and none sounds like an account.",
         "tests": [
           "MoreProfileWordingTest"
         ],
@@ -308,7 +308,28 @@
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Fields.kt": {},
     "app/src/test/screenshots/*.png": {},
     "design-system-spec/screenshots/screens/*.png": {},
-    "docs/pr-reviews/claude-compassionate-curie-lnyqzi.json": {}
+    "app/src/main/res/values-de/strings.xml": {
+      "concerns": [
+        "The German wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {
+      "concerns": [
+        "The Russian wording has not been read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-cn/strings.xml": {
+      "concerns": [
+        "The Chinese wording has not been read by a native speaker."
+      ]
+    },
+    "app/detekt-baseline*.xml": {
+      "critical": true,
+      "review": "Accepted findings only for functions this change added or whose parameters changed: Compose names, previews, long signatures."
+    },
+    "core/storage/detekt-baseline-Metadata*.xml": {},
+    "feature/debt/detekt-baseline-Android*.xml": {},
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_initial*.png": {

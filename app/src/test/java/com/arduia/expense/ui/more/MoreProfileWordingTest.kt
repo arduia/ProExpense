@@ -23,6 +23,9 @@ class MoreProfileWordingTest {
             "" to Regex("account|sign in|log ?in|user ?name", RegexOption.IGNORE_CASE),
             "-th" to Regex("บัญชี|เข้าสู่ระบบ"),
             "-my" to Regex("အကောင့်|လော့ဂ်"),
+            "-de" to Regex("konto|anmeld|benutzername", RegexOption.IGNORE_CASE),
+            "-ru" to Regex("аккаунт|уч[её]тн|войти", RegexOption.IGNORE_CASE),
+            "-cn" to Regex("账号|账户|登录"),
         ).forEach { (locale, banned) ->
             val offenders = profileStrings(locale).filterValues { banned.containsMatchIn(it) }
             assertTrue("values$locale: $offenders", offenders.isEmpty())
@@ -33,6 +36,6 @@ class MoreProfileWordingTest {
     fun everyLanguageHasEveryString() {
         val english = profileStrings("").keys
         assertTrue(english.size >= 9)
-        listOf("-th", "-my").forEach { assertEquals(it, english, profileStrings(it).keys) }
+        listOf("-th", "-my", "-de", "-ru", "-cn").forEach { assertEquals(it, english, profileStrings(it).keys) }
     }
 }

@@ -11,7 +11,7 @@ import java.io.ByteArrayOutputStream
 
 private const val BUFFER_BYTES = 64 * 1024
 
-/** The picked photo as a small square JPEG, under the one set of limits every picture follows (REQ-PRD-3 R10, REQ-MORE-3 R7). */
+/** The picked photo as a small square JPEG, under the limits every picture follows (REQ-PRD-3 R10, REQ-MORE-3 R7). */
 suspend fun PhotoProcessor.readPickedPhoto(
     context: Context,
     uri: Uri,

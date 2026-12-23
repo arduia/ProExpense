@@ -148,7 +148,12 @@ class MoreProfileScreenshotTest {
     fun corner_saved() = hub(picture = ProfilePictureUi(photo = photo()), toast = "Profile saved")
 
     @Test
-    fun corner_saved_dark() = hub(picture = ProfilePictureUi(photo = photo()), toast = "Profile saved", darkTheme = true)
+    fun corner_saved_dark() =
+        hub(
+            picture = ProfilePictureUi(photo = photo()),
+            toast = "Profile saved",
+            darkTheme = true,
+        )
 
     @Test
     fun profile_default() = profile(opened)

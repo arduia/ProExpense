@@ -214,7 +214,8 @@ class ProfileEditor(
     private suspend fun ProfilePicture.toUi(): ProfilePictureUi =
         when (this) {
             ProfilePicture.None -> ProfilePictureUi()
-            is ProfilePicture.Avatar -> ProfilePictureUi(avatarIndex = index.takeIf { it in 0 until FRIEND_AVATAR_TILES })
+            is ProfilePicture.Avatar ->
+                ProfilePictureUi(avatarIndex = index.takeIf { it in 0 until FRIEND_AVATAR_TILES })
             is ProfilePicture.Photo -> ProfilePictureUi(photo = decode(jpeg))
         }
 

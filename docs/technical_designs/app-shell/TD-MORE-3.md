@@ -307,7 +307,7 @@ Early option A code kept outside the branch is reused where it fits, after revie
 | C13, nothing above the lock | Compose | `MoreProfileFlowTest.c13_…` |
 | States, light and dark, long name, 200 % font, 360×640 | screenshot | `MoreProfileScreenshotTest` |
 | Same role, same size | bounds | `ProfileSharedPartsTest` |
-| Wording in three languages | unit | `MoreProfileWordingTest` |
+| Wording in six languages | unit | `MoreProfileWordingTest` |
 | iOS | build | `verifyIosCompat` |
 
 **Cannot test in-session:** the real system photo picker with a real photo, with and without a PIN — manual check on a phone.

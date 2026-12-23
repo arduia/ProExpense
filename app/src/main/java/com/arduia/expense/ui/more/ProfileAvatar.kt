@@ -28,7 +28,7 @@ internal fun profileInitial(name: String): String {
     return String(Character.toChars(trimmed.codePointAt(0))).uppercase()
 }
 
-/** The user's picture, else their initial, else a person icon (REQ-MORE-3 R8). Decorative: the control around it speaks. */
+/** Picture, else initial, else a person icon (REQ-MORE-3 R8). Decorative: the control around it speaks. */
 @Composable
 internal fun ProfileAvatar(
     name: String,
@@ -42,7 +42,12 @@ internal fun ProfileAvatar(
             modifier = modifier.size(dimens.avatarHero).background(colors.primaryTint, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            ProIcon(ProIconGlyph.User, contentDescription = null, tint = colors.onPrimaryTint, size = dimens.emptyIconDiscGlyph)
+            ProIcon(
+                ProIconGlyph.User,
+                contentDescription = null,
+                tint = colors.onPrimaryTint,
+                size = dimens.emptyIconDiscGlyph,
+            )
         }
     } else {
         ProAvatar(

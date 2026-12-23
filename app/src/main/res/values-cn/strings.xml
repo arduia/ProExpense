@@ -376,4 +376,13 @@
     <string name="home_empty_subtitle">从记下第一笔开始，大约只需五秒。</string>
     <string name="home_log_first_expense">记下第一笔支出</string>
     <string name="home_today_section">今天</string>
+    <string name="more_profile_title">你的资料</string>
+    <string name="more_profile_open">打开你的资料</string>
+    <string name="more_profile_open_named">打开你的资料，%1$s</string>
+    <string name="more_profile_name_helper">用于在首页问候你，只保存在这台设备上。</string>
+    <string name="more_profile_save">保存</string>
+    <string name="more_profile_saved">资料已保存</string>
+    <string name="more_profile_save_failed">无法保存你的资料，请重试。</string>
+    <string name="more_profile_picture_title">你的头像</string>
+    <string name="more_profile_picture_change">更换你的头像</string>
 </resources>

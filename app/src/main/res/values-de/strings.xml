@@ -386,4 +386,13 @@
     <string name="home_empty_subtitle">Trag deine erste ein. Es dauert etwa fünf Sekunden.</string>
     <string name="home_log_first_expense">Erste Ausgabe eintragen</string>
     <string name="home_today_section">Heute</string>
+    <string name="more_profile_title">Dein Profil</string>
+    <string name="more_profile_open">Dein Profil öffnen</string>
+    <string name="more_profile_open_named">Dein Profil öffnen, %1$s</string>
+    <string name="more_profile_name_helper">Damit begrüßt dich die Startseite. Er bleibt auf diesem Gerät.</string>
+    <string name="more_profile_save">Speichern</string>
+    <string name="more_profile_saved">Profil gespeichert</string>
+    <string name="more_profile_save_failed">Dein Profil konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="more_profile_picture_title">Dein Bild</string>
+    <string name="more_profile_picture_change">Dein Bild ändern</string>
 </resources>

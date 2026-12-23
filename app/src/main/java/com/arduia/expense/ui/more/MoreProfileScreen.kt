@@ -179,7 +179,10 @@ private fun ProfileSaveBar(
 ) {
     val dimens = ProExpenseTheme.dimensions
     Column(
-        modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(top = dimens.space8, bottom = dimens.space16),
+        modifier =
+            Modifier
+                .padding(horizontal = dimens.screenPadding)
+                .padding(top = dimens.space8, bottom = dimens.space16),
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
     ) {
         if (state.saveFailed) {
@@ -247,34 +250,73 @@ internal val previewProfileOpened =
         savedPicture = ProfilePictureUi(avatarIndex = 2),
     )
 
-@Preview(name = "Profile — opened", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — opened",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfileOpenedPreview() = ProfilePreviewHost(previewProfileOpened)
 
-@Preview(name = "Profile — editing", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — editing",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfileEditingPreview() = ProfilePreviewHost(previewProfileOpened.copy(name = "Maya T"))
 
-@Preview(name = "Profile — no name", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — no name",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfileNoNamePreview() = ProfilePreviewHost(ProfileEditorState(isOpen = true))
 
-@Preview(name = "Profile — preparing photo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — preparing photo",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfileProcessingPreview() = ProfilePreviewHost(previewProfileOpened.copy(processing = true))
 
-@Preview(name = "Profile — saving", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — saving",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfileSavingPreview() = ProfilePreviewHost(previewProfileOpened.copy(name = "Maya T", saving = true))
 
-@Preview(name = "Profile — save failed (dark)", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — save failed (dark)",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
-private fun ProfileFailedPreview() = ProfilePreviewHost(previewProfileOpened.copy(name = "Maya T", saveFailed = true), darkTheme = true)
+private fun ProfileFailedPreview() =
+    ProfilePreviewHost(
+        state = previewProfileOpened.copy(name = "Maya T", saveFailed = true),
+        darkTheme = true,
+    )
 
-@Preview(name = "Profile — picture sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — picture sheet",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
 private fun ProfilePicturePreview() = ProfilePreviewHost(previewProfileOpened.copy(pickerOpen = true))
 
-@Preview(name = "Profile — photo refused", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP)
+@Preview(
+    name = "Profile — photo refused",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
 @Composable
-private fun ProfileRefusedPreview() = ProfilePreviewHost(previewProfileOpened.copy(pickerOpen = true, photoRefused = true))
+private fun ProfileRefusedPreview() =
+    ProfilePreviewHost(
+        state = previewProfileOpened.copy(pickerOpen = true, photoRefused = true),
+    )

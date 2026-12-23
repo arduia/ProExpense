@@ -75,7 +75,7 @@ no sign-in, no network.
 | Couldn't save your profile. Try again. | Nothing is lost; I can repeat it |
 | Your picture · Change your picture | The picture is mine to choose |
 
-Thai and Burmese versions are written with the mockups and need a native-speaker review.
+Thai, Burmese, German, Russian and Chinese versions ship too and need a native-speaker review.
 
 ## Non-functional constraints
 

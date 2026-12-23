@@ -406,4 +406,13 @@
     <string name="home_empty_subtitle">Начните с первой записи. Это займёт около пяти секунд.</string>
     <string name="home_log_first_expense">Записать первый расход</string>
     <string name="home_today_section">Сегодня</string>
+    <string name="more_profile_title">Ваш профиль</string>
+    <string name="more_profile_open">Открыть ваш профиль</string>
+    <string name="more_profile_open_named">Открыть ваш профиль, %1$s</string>
+    <string name="more_profile_name_helper">Так приложение приветствует вас на главном экране. Имя хранится только на этом устройстве.</string>
+    <string name="more_profile_save">Сохранить</string>
+    <string name="more_profile_saved">Профиль сохранён</string>
+    <string name="more_profile_save_failed">Не удалось сохранить профиль. Попробуйте ещё раз.</string>
+    <string name="more_profile_picture_title">Ваше изображение</string>
+    <string name="more_profile_picture_change">Изменить изображение</string>
 </resources>
