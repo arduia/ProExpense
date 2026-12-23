@@ -1,8 +1,9 @@
 {
-  "title": "Avoid Maven Central's download limit",
-  "summary": "Maven Central refuses downloads from shared addresses (HTTP 429), which breaks cloud sessions and CI. The build now asks Google's public mirror of Maven Central first, sends Robolectric's own downloads there too, and adds a script that fills the caches once so cloud sessions can start with them.",
+  "title": "Avoid Maven Central's download limit; log agent performance",
+  "summary": "Maven Central refuses downloads from shared addresses (HTTP 429), which breaks cloud sessions and CI. The build now asks Google's public mirror of Maven Central first, sends Robolectric's own downloads there too, and adds a script that fills the caches once so cloud sessions can start with them. It also adds a performance log: each agent session measures its own time and token use and keeps the history on one private page.",
   "impact": [
-    "Every build, local and CI, now downloads from the mirror first; cached dependencies are looked up once more from the new source."
+    "Every build, local and CI, now downloads from the mirror first; cached dependencies are looked up once more from the new source.",
+    "Every agent session now has one more close-out step (AGENTS.md Step 7.4); it never blocks a push or PR."
   ],
   "security": {
     "pin-lock": {
@@ -21,7 +22,8 @@
       "status": "untouched"
     },
     "personal-data-logs": {
-      "status": "untouched"
+      "status": "ok",
+      "note": "The log keeps counts, tool, branch and stage names only; a test checks that prompt, command and result text never reaches the output. Nothing measured is committed."
     },
     "network": {
       "status": "ok",
@@ -33,10 +35,42 @@
     }
   },
   "tests": {
-    "none": "Build configuration, a shell script and docs only; checked by running verifyAll from a nearly empty cache."
+    "scenarios": [
+      {
+        "id": "performance-log / Measuring",
+        "scenario": "Time and tokens go to the right activity, area and stage",
+        "verifies": "Model, tool, waiting and user time are kept apart, tokens are counted once, and subagents are included.",
+        "tests": [
+          "MeasureTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "performance-log / Privacy",
+        "scenario": "Nothing private is stored",
+        "verifies": "Prompt, command and result text is absent from the page and its data.",
+        "tests": [
+          "BuildTest.test_nothing_private_is_written"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "performance-log / History",
+        "scenario": "Earlier runs are kept",
+        "verifies": "A new run is added, the same run is replaced, and a damaged history stops the build.",
+        "tests": [
+          "BuildTest.test_history_is_kept_and_the_same_run_is_replaced",
+          "BuildTest.test_a_damaged_history_stops_the_build"
+        ],
+        "status": "pass"
+      }
+    ]
   },
   "files": {
-    "AGENTS.md": {},
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check that the new Step 7.4 is wanted for every session, including small ones."
+    },
     "docs/dependency_downloads.md": {},
     "scripts/warm-gradle-cache.sh": {},
     "build.gradle.kts": {
@@ -49,6 +83,17 @@
     "settings.gradle.kts": {
       "critical": true,
       "review": "Check the repository order: Google, mirror, Maven Central, then the plugin portal last for plugins."
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/SKILL.md": {},
+    ".github/workflows/build-test.yml": {},
+    "docs/agent_performance.md": {},
+    "scripts/agent-performance.html": {},
+    "scripts/tests/test_agent_performance.py": {},
+    "scripts/agent-performance.py": {
+      "concerns": [
+        "Activities are sorted by simple text rules, so mixed commands can land in the wrong group; the page says so."
+      ]
     }
   }
 }

@@ -777,6 +777,17 @@ Requires `openpyxl` (`python3 -m pip install openpyxl` if missing). When changin
 `scripts/pr-review-sheet.py`, run its tests: `python3 -m unittest discover -s scripts/tests` (CI runs
 them in the `review-tooling` job of `build-test.yml`).
 
+### Step 7.4 — Agent performance log (every session that completes a change)
+
+**Gate:** This session's run is in the private artifact `Agent performance — Pro Expense`, measured after
+the last push, with the earlier runs kept.
+
+**Else:** follow [`docs/agent_performance.md`](docs/agent_performance.md): download the artifact's
+`runs.json`, run `python3 scripts/agent-performance.py build --history <file> --label "<work>"` and
+republish. During the work, mark each step or pipeline stage as it starts
+(`python3 scripts/agent-performance.py mark "6 Verify"`). The numbers and the link are never committed.
+A failure here is reported, but never blocks the push or the PR.
+
 ### Step 7.5 — Session close-out (mandatory before ending)
 
 **Gate:** Agent has explicitly reported Step 6 status and push status in the final response.
@@ -804,6 +815,7 @@ multi-step request) **do not** show it. Show it once, after the last requested c
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`#<n> PR Report: <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <state: open / draft / merged / closed> against `<target branch>` from `<branch>`
+- Agent performance: ✅ [`Agent performance — Pro Expense`](<artifact URL>) — `<agent time>`, `<output tokens>`; most time in `<activity>` | ⚠️ not recorded (reason)
 - Documents: [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts; one line each) | — none
 ```
 
@@ -1413,6 +1425,7 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/check-brainstorm-private.sh` | Fails if a brainstorm document or ID is staged or tracked, or named in a commit message or the PR text; tests in `scripts/tests/`, CI job `review-tooling` |
+| `scripts/agent-performance.py` | Step 7.4 — `mark` a workflow stage, `build` the private performance page from the session transcript; guide `docs/agent_performance.md`, tests in `scripts/tests/` |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `scripts/design-compare.py` | Step 2.1 / Step 6 item 3a — checks that every design image a spec in `design-system-spec/screens/` references is committed and that each state's `Implementation` cell names an existing Roborazzi baseline (`--check`, `--base REF` requires the column on changed specs); `--html DIR` writes the mockup ⇄ baseline side-by-side page; tests in `scripts/tests/`, CI job `review-tooling` |
