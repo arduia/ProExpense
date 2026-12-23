@@ -460,3 +460,25 @@ Numbers match the markers on the annotated images. Only product concerns the des
 | Google Drive Sync · Offline | Sync screen | Online off while connected: "Sync now" disabled, text "Paused · offline mode is on" |
 
 Rules: the status is always icon + word + colour (never colour alone); the switch is a `ProSwitch` row (48dp target) and its status card is a live region; flat header with the shared back control; the banner is a new shared `ui/design` component (also the row). Third-party cloud has no provider and is not drawn.
+
+## REQ-MORE-3 additions (draft — stage 2)
+
+> Your profile, opened from the corner of More. Mockups: canvas "Pro Expense — Profile (REQ-MORE-3)", every state in light and dark. Images, stress variants, annotations and the implementation column are added at stage 4, after the stage 3 approval.
+
+| State | Where | Shows when | Requirement |
+|---|---|---|---|
+| Corner · initial / person icon | More hub | no picture, with a name / without a name; also while a photo is read | R1, R8 |
+| Corner · avatar / photo | More hub | that picture is saved | R8 |
+| Saved | More hub | after a successful Save: toast "Profile saved" above the bottom bar | R4 |
+| Opened | Your profile | nothing differs from what is saved; Save disabled | R2, R4 |
+| Editing | Your profile | name or picture differs; Save enabled, pinned above the keyboard | R4 |
+| No name | Your profile | empty name: "Hi there", person icon, hint "Your name" | R3 |
+| Longest name | Your profile | 30 characters: greeting wraps to two lines | R3 |
+| Preparing photo | Your profile | a chosen photo is being processed: ring on the picture, Save disabled | R7 |
+| Saving / Save failed | Your profile | spinner in Save, inputs locked / message above Save, edits kept | R4, R5 |
+| Picture sheet · avatar / photo / none / refused | sheet over Your profile | current choice ringed; "Remove picture" only when there is one; refusal text under "Choose a photo" | R7 |
+
+- Composition: `ProFlatHeader`; `ProAvatarEditSlot` (Hero 96) with `ProAvatarBadge`; greeting `sheetTitle`, currency line `caption`, both centred; eyebrow label with an `n/30` counter as in the friend form; `ProfileNameField`; helper `caption`; `ProButton` Primary Lg pinned at the bottom; `ProPicturePicker` in `ProBottomSheetHost`. No new token.
+- The picture and form scroll together; Save and its error line stay pinned. The picture sheet scrolls.
+- The keyboard does not open by itself: the page has two things to edit.
+- Navigation: on-screen back and system back → More, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
