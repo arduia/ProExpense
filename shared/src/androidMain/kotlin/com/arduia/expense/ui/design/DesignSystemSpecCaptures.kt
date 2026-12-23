@@ -416,6 +416,26 @@ fun SpecNoticeBannerCapture() {
     )
 }
 
+@Composable
+fun SpecCardLabelsCapture() {
+    Box(Modifier.width(360.dp)) { CardLabelsSample() }
+}
+
+@Composable
+fun SpecShortcutPillsCapture() {
+    Box(Modifier.width(383.dp)) { ShortcutPillsSample() }
+}
+
+@Composable
+fun SpecSelectRowCapture() {
+    Box(Modifier.width(383.dp)) { SelectRowSample() }
+}
+
+@Composable
+fun SpecTwoPartBarCapture() {
+    ProBar(fraction = 0.43f, second = 0.47f, modifier = Modifier.width(360.dp))
+}
+
 private fun categoryLabel(id: String): String =
     when (id) {
         "food" -> "Food"

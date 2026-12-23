@@ -138,6 +138,10 @@ data class ProDimens(
     val swipeActionWidth: Dp,
     /** Width of a side's only revealed swipe action (Log again, Skip this time). */
     val swipeActionSingleWidth: Dp,
+    /** Orange dot that marks a label or shortcut needing attention (REQ-HOME-4 R3, R26). */
+    val attentionDot: Dp,
+    /** A card label never grows past this, so the next one stays reachable. */
+    val cardLabelMaxWidth: Dp,
 )
 
 val LocalProDimens = staticCompositionLocalOf { ProDefaultDimens }
@@ -269,4 +273,6 @@ val ProDefaultDimens =
         identityCardEmblem = 52.dp,
         swipeActionWidth = 88.dp,
         swipeActionSingleWidth = 112.dp,
+        attentionDot = 9.dp,
+        cardLabelMaxWidth = 200.dp,
     )

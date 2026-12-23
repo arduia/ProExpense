@@ -80,4 +80,12 @@ class DesignSystemSpecScreenshotTest {
     @Test fun empty_state_add_hint() = captureSpec { SpecEmptyStateAddHintCapture() }
 
     @Test fun notice_banner() = captureSpec { SpecNoticeBannerCapture() }
+
+    @Test fun card_labels() = captureSpec { SpecCardLabelsCapture() }
+
+    @Test fun shortcut_pills() = captureSpec { SpecShortcutPillsCapture() }
+
+    @Test fun select_row() = captureSpec { SpecSelectRowCapture() }
+
+    @Test fun two_part_bar() = captureSpec { SpecTwoPartBarCapture() }
 }
