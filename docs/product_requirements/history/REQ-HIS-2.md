@@ -64,6 +64,7 @@ screen.
 | R10 | Deleting by swipe shall remove the entry at once and offer **Undo** for 5 seconds; Undo restores the entry with its links. An entry that repeats, or belongs to a plan, still asks first. Delete from detail still asks first. |
 | R11 | A filter sheet shall combine kind (one), categories (any number) and currency (one; shown only when entries use more than one). Its button states how many entries will show. The category chips stay for one-tap filtering. |
 | R12 | A week with no entries shall say so and offer **Add entry** and **Go to {date}** of the nearest earlier entry; the second is hidden when there is none. |
+| R13 | **Repeats** shall be in an expense's **⋯** menu, between Edit and Delete, with its current choice and next date; the entry's page does not show it. |
 
 ## Cases
 

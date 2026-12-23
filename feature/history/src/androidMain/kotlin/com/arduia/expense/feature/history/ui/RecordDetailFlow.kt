@@ -69,7 +69,6 @@ internal fun RecordDetailFlow(
             onLinkedTagClick = onLinkedTagClick,
             onEdit = onEdit,
             onDelete = { confirmDelete = true },
-            repeatSlot = repeat?.let { r -> { JournalRepeatsCard(repeat = r, onClick = { showRepeats = true }) } },
             partOfSlot = partOfSlot,
             backContentDescription = backContentDescription,
         )
@@ -101,6 +100,11 @@ internal fun RecordDetailFlow(
                     confirmDelete = true
                 },
                 onCancel = { showActions = false },
+                repeat = repeat,
+                onRepeats = {
+                    showActions = false
+                    showRepeats = true
+                },
             )
         }
         ProAlertDialog(

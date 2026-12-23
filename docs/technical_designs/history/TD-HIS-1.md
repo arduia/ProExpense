@@ -293,3 +293,4 @@ Root rule: tab → Home → exit. The PIN lock covers the Journal, its sheets an
 - **Add entry** on an empty week uses that week's last day, never a day after today.
 - **Clearing a range** returns to the week it ended in.
 - **Same totals:** `SpendingTotalsAgreeTest` compares month, week and day with Home and Reports.
+- **Repeats** moved from the entry's page into its **⋯** menu (R13); back from its sheet returns to the entry.

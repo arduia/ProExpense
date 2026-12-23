@@ -18,7 +18,7 @@
 
 ### Background
 
-REQ-PRD-1 R4 (spec 06 ❽ ❾). Journal detail gains a **Repeats** row for expenses; choosing an
+REQ-PRD-1 R4 (spec 06 ❽ ❾). An expense's **⋯** menu has **Repeats** (REQ-HIS-2 R13: a side option, so not on the page itself); choosing an
 option saves at once. Due items appear on Home (US-HOME-7).
 
 ### Scope
@@ -40,9 +40,9 @@ option saves at once. Due items appear on Home (US-HOME-7).
 
 ### Scenario 1 — Set monthly
 
-**Given** an expense's detail
+**Given** an expense's **⋯** menu
 **When** I open **Repeats** and choose **Monthly**
-**Then** it saves at once and the row shows the next due date
+**Then** it saves at once and the next due date shows
 
 ### Scenario 2 — Stop
 
@@ -52,9 +52,9 @@ option saves at once. Due items appear on Home (US-HOME-7).
 
 ### Scenario 3 — Income has no Repeats
 
-**Given** an income entry's detail
-**When** it shows
-**Then** there is no Repeats row
+**Given** an income entry's **⋯** menu
+**When** it opens
+**Then** there is no Repeats in it
 
 ### Scenario 4 — Deleting stops the repeat
 
@@ -67,6 +67,12 @@ option saves at once. Due items appear on Home (US-HOME-7).
 **Given** repeat rules exist
 **When** I export my data
 **Then** the export includes `repeat_rules.csv`
+
+### Scenario 6 — A side option (REQ-HIS-2 R13)
+
+**Given** an expense's detail
+**When** it shows
+**Then** the page has no Repeats; the **⋯** menu has it, with the current choice and next date
 
 ---
 
