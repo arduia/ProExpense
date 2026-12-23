@@ -38,7 +38,6 @@
   "files": {
     "AGENTS.md": {},
     "docs/dependency_downloads.md": {},
-    "docs/pr-reviews/claude-jolly-ride-dua2np.json": {},
     "scripts/warm-gradle-cache.sh": {},
     "build.gradle.kts": {
       "concerns": [
