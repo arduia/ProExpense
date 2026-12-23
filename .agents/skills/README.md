@@ -34,7 +34,7 @@ Feature workflows — opt-in, only when the user names them:
 
 | Skill | When | Path |
 |-------|------|------|
-| `brainstorm` | Raw idea → approved final solution (4 stages); optional hand-off to `pipeline` | `.agents/skills/brainstorm/SKILL.md` |
+| `brainstorm` | Raw idea → approved final solution (3 stages); optional hand-off to `pipeline` | `.agents/skills/brainstorm/SKILL.md` |
 | `pipeline` | Approved requirement → working feature (7 stages) | `.agents/skills/pipeline/SKILL.md` |
 
 Cross-cutting — applies to any `.kt` file, not just Compose UI:
