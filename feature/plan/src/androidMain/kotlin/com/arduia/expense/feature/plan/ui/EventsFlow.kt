@@ -77,9 +77,10 @@ fun EventsFlow(
         endEpochMillis: Long?,
         isTrip: Boolean,
         currencyCode: String,
+        description: String,
         // Null when nothing could be saved; the form stays.
         onCreated: (eventId: String?) -> Unit,
-    ) -> Unit = { _, _, _, _, _, _, _ -> },
+    ) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onCreateItems: (planId: String, items: List<DraftPlanItem>) -> Unit = { _, _ -> },
     recentCurrencies: List<String> = listOf("USD"),
     friendOptions: List<FriendOption>? = emptyList(),
@@ -101,8 +102,9 @@ fun EventsFlow(
         startEpochMillis: Long?,
         endEpochMillis: Long?,
         currencyCode: String,
+        description: String,
         onSaved: (Boolean) -> Unit,
-    ) -> Unit = { _, _, _, _, _, _, _ -> },
+    ) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onCloseEvent: (id: String) -> Unit = {},
     onSaveItem: (planId: String, itemId: String?, form: EventItemFormState) -> Unit = { _, _, _ -> },
     onDeleteItem: (planId: String, itemId: String) -> Unit = { _, _ -> },
@@ -298,6 +300,7 @@ fun EventsFlow(
                             },
                             onFundHistory = { showHistory = true },
                             onEditFriends = { openEdit(targetId) },
+                            onEditPlan = { openEdit(targetId) },
                             onFriend = onOpenFriend,
                             onShareBalances = { onShareBalances(targetId) },
                         ),
@@ -533,6 +536,7 @@ fun EventsFlow(
                 onBudgetChange = { raw -> form = form.copy(budgetRaw = raw, showBudgetError = false) },
                 onFundChange = { key, raw -> form = form.copy(fundRaws = form.fundRaws + (key to raw)) },
                 onItemsChange = { items -> form = form.copy(items = items) },
+                onDescriptionChange = { text -> form = form.copy(description = text) },
                 itemCategories = itemCategories,
                 onPickDates = { showDatePicker = true },
                 onPickCurrency = { picker = PICKER_CURRENCY },
@@ -573,6 +577,7 @@ fun EventsFlow(
                                     start,
                                     end,
                                     f.currencyCode,
+                                    f.description,
                                 ) { saved ->
                                     if (saved && f.isGroup) groupActions.onSetFriends(editingId, f.friends)
                                     done(editingId.takeIf { saved })
@@ -587,6 +592,7 @@ fun EventsFlow(
                                         start,
                                         end,
                                         f.currencyCode,
+                                        f.description,
                                     ),
                                     ::done,
                                 )
@@ -598,6 +604,7 @@ fun EventsFlow(
                                     end,
                                     f.isTrip,
                                     f.currencyCode,
+                                    f.description,
                                 ) { newId ->
                                     if (newId != null && f.items.isNotEmpty()) onCreateItems(newId, f.items)
                                     done(newId)

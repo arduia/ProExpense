@@ -342,4 +342,9 @@
     <string name="plan_item_confirm_change_it">หากต้องการเปลี่ยน ให้แก้ไขรายการ</string>
     <string name="plan_item_confirm_failed">บันทึกไม่สำเร็จ รายการยังไม่ถูกทำเครื่องหมาย ลองอีกครั้ง</string>
     <string name="plan_item_confirm_action">ยืนยัน</string>
+    <string name="plan_description_label">รายละเอียด (ไม่บังคับ)</string>
+    <string name="plan_description_placeholder">สถานที่ เวลา เลขที่จอง…</string>
+    <string name="plan_section_about">เกี่ยวกับแผนนี้</string>
+    <string name="plan_about_more">แสดงเพิ่มเติม</string>
+    <string name="plan_about_less">แสดงน้อยลง</string>
 </resources>

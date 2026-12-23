@@ -1,0 +1,10 @@
+-- Version 2 to 3 (REQ-PLN-6): a plan's description. Additive; no existing row is rewritten.
+ALTER TABLE plan ADD COLUMN description TEXT;
+
+-- A changed description has to reach Drive sync, so the stamp trigger watches it too.
+DROP TRIGGER plan_stamp_update;
+
+CREATE TRIGGER plan_stamp_update AFTER UPDATE OF name, name_key, plan_type, start_date, end_date, currency_code, limit_cents, trip_currency_code, status, is_archived, closed_at, description ON plan
+BEGIN
+    UPDATE plan SET updated_at = CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) WHERE id = new.id;
+END;

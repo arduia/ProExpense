@@ -1,7 +1,7 @@
 # TD-PLN-5 — Plan description
 
 > **Service:** `feature:plan` · **Requirements:** [REQ-PLN-6](../../product_requirements/plan/REQ-PLN-6.md) · **Screens:** 23 Event, 24 Trip, 25 Group cost (setup and page)
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved
 
 ## Scope
 

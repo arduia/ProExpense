@@ -47,6 +47,7 @@ data class EventCreateFormState(
     // PC9 — the currency stays as it is once an expense is linked.
     val currencyLocked: Boolean = false,
     val items: List<DraftPlanItem> = emptyList(),
+    val description: String = "",
 ) {
     val budgetIsEmpty: Boolean get() = budgetRaw.isEmpty()
 
@@ -77,6 +78,7 @@ data class EventCreateFormState(
             currencyCode != initial.currencyCode ||
             friends != initial.friends ||
             items != initial.items ||
+            description != initial.description ||
             fundRaws.filterValues { it.isNotEmpty() } != initial.fundRaws.filterValues { it.isNotEmpty() }
 }
 

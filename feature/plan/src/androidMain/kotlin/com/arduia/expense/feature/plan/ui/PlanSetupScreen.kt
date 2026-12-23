@@ -45,8 +45,10 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.arduia.expense.domain.Plan
 import com.arduia.expense.feature.plan.FriendOption
 import com.arduia.expense.feature.plan.R
+import com.arduia.expense.feature.plan.ui.detail.PREVIEW_ABOUT
 import com.arduia.expense.feature.plan.ui.events.EventItemFormState
 import com.arduia.expense.feature.plan.ui.events.EventItemSheetContent
 import com.arduia.expense.feature.plan.ui.events.ItemCategories
@@ -67,6 +69,7 @@ import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProMultilineField
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
@@ -156,6 +159,7 @@ fun PlanSetupScreen(
     focusBudget: Boolean = false,
     onClearDates: () -> Unit = {},
     onShowArchived: () -> Unit = {},
+    onDescriptionChange: (String) -> Unit = {},
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -217,6 +221,7 @@ fun PlanSetupScreen(
                     onPickCurrency = onPickCurrency,
                     onFriendsChange = onFriendsChange,
                     onFundChange = onFundChange,
+                    onDescriptionChange = onDescriptionChange,
                     friends = sheetFriends,
                     youLabel = youLabel,
                     onAddItem = { mustHave ->
@@ -366,6 +371,7 @@ private fun PlanSetupFields(
     onPickCurrency: () -> Unit,
     onFriendsChange: (List<GroupFriendOption>) -> Unit,
     onFundChange: (key: String, raw: String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
     friends: SetupFriends,
     youLabel: String,
     onAddItem: (mustHave: Boolean) -> Unit,
@@ -498,6 +504,15 @@ private fun PlanSetupFields(
                 )
             }
         }
+    }
+    EventFieldGroup(label = stringResource(R.string.plan_description_label)) {
+        ProMultilineField(
+            value = form.description,
+            onValueChange = onDescriptionChange,
+            placeholder = stringResource(R.string.plan_description_placeholder),
+            counter = stringResource(R.string.event_name_counter, form.description.length, Plan.MAX_DESCRIPTION_LENGTH),
+            maxLength = Plan.MAX_DESCRIPTION_LENGTH,
+        )
     }
 }
 
@@ -847,7 +862,13 @@ private val previewSetupDates = EventCreateFormState(startLabel = "Jun 06", endL
 private fun PlanSetupEventPreview() {
     ProExpenseTheme {
         PlanSetupScreen(
-            form = previewSetupDates.copy(name = "Su & Min wedding", budgetRaw = "8000", canChooseType = true),
+            form =
+                previewSetupDates.copy(
+                    name = "Su & Min wedding",
+                    budgetRaw = "8000",
+                    canChooseType = true,
+                    description = PREVIEW_ABOUT,
+                ),
             dirty = true,
             onBack = {},
             onNameChange = {},
@@ -1016,6 +1037,7 @@ val EventCreateFormSaver =
                             .joinToString(SEP)
                     },
                 ),
+                f.description,
             )
         },
         restore = { v ->
@@ -1059,6 +1081,7 @@ val EventCreateFormSaver =
                             )
                         }
                     },
+                description = v[18] as String,
             )
         },
     )

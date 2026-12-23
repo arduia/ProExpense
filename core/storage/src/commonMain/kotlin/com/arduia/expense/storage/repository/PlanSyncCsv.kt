@@ -17,6 +17,8 @@ internal class PlanBundle(
     val categories: Map<String, Long>,
     /** Null when the file predates rates; the phone's own rates are then kept. */
     val rates: List<PlanRate>? = emptyList(),
+    /** False when the file predates descriptions; the phone's own text is then kept. */
+    val hasDescription: Boolean = true,
 )
 
 /** `plan_bundles.csv`: one row per plan, each part kept as the grouped-export CSV of that part. */
@@ -61,6 +63,7 @@ internal object PlanSyncCsv {
                 payments = PlanCsv.parseFundPayments(f[5]).items,
                 categories = PlanCsv.parseCategories(f[6]).items.associate { it.second to it.third },
                 rates = f.getOrNull(RATES_COLUMN)?.let { PlanCsv.parseRates(it).items },
+                hasDescription = PlanCsv.hasDescription(f[1]),
             )
         }
 }

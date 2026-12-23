@@ -115,6 +115,7 @@ private fun PlanBody(
         )
     }
     state.notCounted?.let { NotCounted(it, canAdd = !state.closed, onAddRate = actions.onAddRate) }
+    state.about?.let { PlanAboutSection(it, readOnly = state.closed, onEdit = actions.onEditPlan) }
     state.items?.let {
         EventItemsSection(
             items = it,
@@ -359,6 +360,36 @@ private fun PlanGroupPreview() {
 @Composable
 private fun PlanClosedPreview() {
     ProExpenseTheme { PlanDetailScreen(previewClosedPage, PlanPageActions()) }
+}
+
+@Preview(
+    name = "Plan — description",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun PlanAboutPreview() {
+    ProExpenseTheme { PlanDetailScreen(previewEventPage.copy(about = PREVIEW_ABOUT), PlanPageActions()) }
+}
+
+@Preview(
+    name = "Plan — long description",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun PlanAboutLongPreview() {
+    ProExpenseTheme { PlanDetailScreen(previewTripPage.copy(about = PREVIEW_ABOUT_LONG), PlanPageActions()) }
+}
+
+@Preview(
+    name = "Plan — closed, description",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+)
+@Composable
+private fun PlanAboutClosedPreview() {
+    ProExpenseTheme { PlanDetailScreen(previewClosedPage.copy(about = PREVIEW_ABOUT), PlanPageActions()) }
 }
 
 @Preview(

@@ -379,4 +379,9 @@
     <string name="plan_item_confirm_change_it">To change it, edit the item</string>
     <string name="plan_item_confirm_failed">Couldn’t save. The item is not ticked yet. Try again.</string>
     <string name="plan_item_confirm_action">Confirm</string>
+    <string name="plan_description_label">Description (optional)</string>
+    <string name="plan_description_placeholder">Place, times, booking number…</string>
+    <string name="plan_section_about">About</string>
+    <string name="plan_about_more">Show more</string>
+    <string name="plan_about_less">Show less</string>
 </resources>

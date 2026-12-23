@@ -292,7 +292,6 @@ class JournalQueriesTest {
                 )
             oldRepo.upsert(record("kept", note = "before the update"))
 
-            assertEquals(2, ProExpenseDatabase.Schema.version)
             ProExpenseDatabase.Schema.migrate(driver, 1, 2).value
 
             assertEquals("before the update", (oldRepo.getById(RecordId("kept")) as Result.Success).data?.note)
