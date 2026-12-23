@@ -46,7 +46,8 @@
    "note": "Nothing new is logged. Home shows loans and splits without a name; names appear only after opening Debt or Split."
   },
   "dependencies": {
-   "status": "untouched"
+   "status": "ok",
+   "note": "Two test-only libraries, at versions the project already lists. Nothing new ships in the app."
   }
  },
  "tests": {
@@ -75,7 +76,8 @@
     "verifies": "The money moves from bills to spent and the daily figure stays; no in-between state counts it twice",
     "tests": [
      "HomeModelTest.c2_loggingABill_movesItFromBillsToSpent",
-     "HomeModelTransitionTest.logBill"
+     "HomeModelTransitionTest.logBill",
+     "HomeInTheWholeAppTest.home_readsRealEntriesBillsAndBudget_andLoggingABillMovesIt"
     ],
     "status": "pass"
    },
@@ -235,7 +237,8 @@
     "verifies": "Listed as Loan, without a name",
     "tests": [
      "HomeModelTest.c19_loansAndSplitsAreListedWithoutANameOrTheirMoneyInTheTotal",
-     "HomeWordingTest.c19_loanAndSplitRowsHaveNoRoomForAName"
+     "HomeWordingTest.c19_loanAndSplitRowsHaveNoRoomForAName",
+     "HomeInTheWholeAppTest.debt_opensTheSheet_thenTheFriend_andBackIsHomeWithoutANameOnIt"
     ],
     "status": "pass"
    },
@@ -368,13 +371,19 @@
     "scenario": "Holding a shortcut",
     "verifies": "Opens Customize Home; back returns to the same place with the new order",
     "tests": [
-     "HomeNavigationTest.c33_holdAShortcut_changeTheOrder_backToTheSamePlace"
+     "HomeNavigationTest.c33_holdAShortcut_changeTheOrder_backToTheSamePlace",
+     "HomeInTheWholeAppTest.customizeLink_opensCustomizeHome_andBackReturns"
     ],
     "status": "pass"
    }
   ]
  },
  "files": {
+  ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+  "app/build.gradle.kts": {
+   "critical": true,
+   "review": "Two test-only libraries, already used or listed in the project; nothing is added to the app itself."
+  },
   "app/detekt-baseline-DevDebug.xml": {},
   "app/detekt-baseline-DevRelease.xml": {},
   "app/detekt-baseline-ProductionDebug.xml": {},
@@ -383,10 +392,8 @@
   "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
    "critical": true,
    "review": "How Home is fed and where each tap leads; a sheet must close when the app locks.",
-   "concerns": [
-    "The back-navigation test copies this wiring onto the real screen stack; it does not start the whole app, so a wrong connection here would only show on a phone."
-   ],
    "resolved": [
+    "No test had ever started the whole app, so a wrong connection would only show on a phone: three tests now start it with its real parts and real storage (only encryption is swapped), log a bill, open Debt and a friend, and open Customize Home.",
     "Amounts could appear before the home currency was known, with the wrong symbol: Home now waits for it."
    ]
   },
@@ -503,6 +510,7 @@
   },
   "app/src/test/java/com/arduia/expense/ui/home/HomeEmptyShortScreenTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeLayoutStoreTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeModelTest.kt": {},
   "app/src/test/java/com/arduia/expense/ui/home/HomeModelTransitionTest.kt": {},
@@ -596,6 +604,8 @@
   "docs/user_stories/app-shell/US-HOME-8.md": {},
   "docs/user_stories/app-shell/US-HOME-9.md": {},
   "docs/user_stories/app-shell/user-stories.md": {},
+  "feature/debt/detekt-baseline-AndroidDebug.xml": {},
+  "feature/debt/detekt-baseline-AndroidRelease.xml": {},
   "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/DebtFeatureEntry.kt": {},
   "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
   "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/DebtFlow.kt": {},
@@ -609,6 +619,8 @@
   "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
   "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/HomePlans.kt": {},
   "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/HomePlansTest.kt": {},
+  "shared/detekt-baseline-AndroidDebug.xml": {},
+  "shared/detekt-baseline-AndroidRelease.xml": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CardLabels.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CardSurfaces.kt": {
    "critical": true,
@@ -631,6 +643,7 @@
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectRow.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ShortcutPill.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {},
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
   "shared/src/androidMain/res/drawable/ic_arrow_out.xml": {},
   "shared/src/androidMain/res/drawable/ic_tag.xml": {},
