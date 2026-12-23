@@ -1,0 +1,135 @@
+package com.arduia.expense.testing
+
+import android.content.Context
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.testing.WorkManagerTestInitHelper
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import com.arduia.expense.domain.CurrencyCode
+import com.arduia.expense.feature.auth.di.authModule
+import com.arduia.expense.feature.categories.di.categoriesModule
+import com.arduia.expense.feature.currency.di.currencyModule
+import com.arduia.expense.feature.debt.di.debtModule
+import com.arduia.expense.feature.history.di.historyModule
+import com.arduia.expense.feature.importexport.di.importExportModule
+import com.arduia.expense.feature.logging.di.loggingModule
+import com.arduia.expense.feature.logging.di.loggingPlatformModule
+import com.arduia.expense.feature.notifications.NotificationDestination
+import com.arduia.expense.feature.notifications.ReminderScheduler
+import com.arduia.expense.feature.notifications.di.notificationsModule
+import com.arduia.expense.feature.notifications.di.notificationsPlatformModule
+import com.arduia.expense.feature.onboarding.di.onboardingModule
+import com.arduia.expense.feature.plan.di.planModule
+import com.arduia.expense.feature.reports.di.reportsModule
+import com.arduia.expense.feature.sharedcost.di.sharedCostModule
+import com.arduia.expense.feature.sync.di.syncModule
+import com.arduia.expense.feature.sync.di.syncPlatformModule
+import com.arduia.expense.storage.AndroidPlatformKeyValueStore
+import com.arduia.expense.storage.DatabaseDriverFactory
+import com.arduia.expense.storage.ProExpenseStorage
+import com.arduia.expense.storage.db.ProExpenseDatabase
+import com.arduia.expense.storage.di.storageBindings
+import com.arduia.expense.ui.ExpenseApp
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.koin.android.ext.koin.androidContext
+import org.koin.compose.KoinApplication
+import org.koin.core.module.Module
+import org.koin.dsl.module
+
+internal const val WAIT_MILLIS = 20_000L
+
+/** The whole app with its real modules; only the encrypted database is swapped for a plain one. */
+@OptIn(ExperimentalTestApi::class)
+abstract class WholeAppTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    protected val context: Context = ApplicationProvider.getApplicationContext()
+    protected val storage =
+        ProExpenseStorage.create(
+            driverFactory =
+                mockk<DatabaseDriverFactory> {
+                    every { createDriver(any()) } answers {
+                        AndroidSqliteDriver(ProExpenseDatabase.Schema, context, name = null)
+                    }
+                },
+            keyManager = mockk { every { getOrCreateDatabaseKey() } returns ByteArray(1) },
+            keyValueStore = AndroidPlatformKeyValueStore(context.getSharedPreferences("app", Context.MODE_PRIVATE)),
+        )
+
+    private val testModule =
+        module {
+            single { storage }
+            single<ReminderScheduler> { mockk(relaxed = true) }
+        }
+
+    protected var pendingDestination by mutableStateOf<NotificationDestination?>(null)
+
+    protected fun open(
+        overrides: Module = module { },
+        seed: suspend ProExpenseStorage.() -> Unit = {},
+    ) {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context)
+        runBlocking {
+            storage.seedDefaultCategories()
+            storage.profileRepository.setOnboardingComplete()
+            storage.currencySettingsRepository.setHomeCurrency(CurrencyCode("USD"))
+            storage.seed()
+        }
+        rule.setContent {
+            KoinApplication(application = {
+                androidContext(context)
+                modules(features + storageBindings + testModule + overrides)
+            }) {
+                ProExpenseTheme {
+                    ExpenseApp(
+                        pendingDestination = pendingDestination,
+                        onDestinationHandled = { pendingDestination = null },
+                    )
+                }
+            }
+        }
+    }
+
+    protected fun waitForHome() = rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
+
+    protected fun waitFor(text: String) = rule.waitUntilAtLeastOneExists(hasText(text), WAIT_MILLIS)
+
+    protected fun back() {
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+    }
+
+    private companion object {
+        val features =
+            listOf(
+                loggingModule,
+                loggingPlatformModule,
+                historyModule,
+                currencyModule,
+                authModule,
+                planModule,
+                reportsModule,
+                debtModule,
+                sharedCostModule,
+                categoriesModule,
+                importExportModule,
+                syncModule,
+                syncPlatformModule,
+                onboardingModule,
+                notificationsModule,
+                notificationsPlatformModule,
+            )
+    }
+}

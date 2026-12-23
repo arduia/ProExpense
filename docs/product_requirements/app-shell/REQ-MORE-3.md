@@ -40,7 +40,7 @@ no sign-in, no network.
 | R3 | A name shall be 0–30 characters after trimming; the input refuses more, as in REQ-ONB-1 R8. An empty name is allowed: the greeting becomes "Hi there" and Home greets without a name. |
 | R4 | **Save** shall be enabled only when something differs from what is saved. Saving stores the change, returns to More and confirms with "Profile saved"; More and the Home greeting show it at once, without a restart. |
 | R5 | If saving fails, the screen shall stay open with the typed text kept and say "Couldn't save your profile. Try again."; nothing shown elsewhere changes. |
-| R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. An open picture sheet closes first. |
+| R6 | The on-screen back and system back shall both return to More without saving, at the same scroll position. An open picture sheet closes first. A notification that opens another tab also drops the edits. |
 | R7 | The picture shall be none (the initial), one of the 24 avatars, or a photo from the system photo picker, chosen in the same sheet as a friend's picture. No storage or camera permission is requested. A photo is cropped, scaled and refused by the rules of REQ-PRD-3 R10. |
 | R8 | The picture shall appear in the corner of More and on Your profile. While a photo loads or if it cannot be read, the initial shows, or a person icon when there is no name — never a blank or broken image. |
 | R9 | The photo shall be kept only in the app's encrypted database, excluded from Android cloud backup and device transfer, and deleted when removed or replaced and with **Delete all data**. |

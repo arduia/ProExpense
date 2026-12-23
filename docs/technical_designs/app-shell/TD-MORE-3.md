@@ -343,5 +343,5 @@ Early option A code kept outside the branch is reused where it fits, after revie
 - `data_extraction_rules.xml` opts the whole app out of Android 12+ device-to-device transfer, which ignores `allowBackup="false"` (R9). A transferred database could not be opened: its key stays in the old phone's Keystore.
 - The picture sheet may grow to full height, so "Remove picture" is in sight on a small phone.
 - The greeting has no two-line cap: at 200% font the longest name needs three lines, and the page scrolls.
-- Leaving the More tab with the page open (a tapped notification) drops the edits, as back does.
+- Leaving the More tab with the page open (a tapped notification) drops the edits, as back does (`ProfileInTheWholeAppTest`, on the real app shell).
 - The state tests sit in `ProfileEditorTest` and `MoreProfileFlowTest`; storage in `ProfilePictureStorageTest`. The lock and unreadable-photo cases are part of `MoreProfileFlowTest`, not separate files.

@@ -107,10 +107,11 @@
       {
         "id": "REQ-MORE-3 / C7",
         "scenario": "Edit, then go back",
-        "verifies": "Both ways back reach More at the same place with nothing saved.",
+        "verifies": "Both ways back reach More at the same place with nothing saved; so does a notification that opens another tab.",
         "tests": [
           "MoreProfileFlowTest.c7_backReturnsToMore_atTheSamePlace_withoutSaving",
-          "ProfileEditorTest.c7_backDropsTheEdits"
+          "ProfileEditorTest.c7_backDropsTheEdits",
+          "ProfileInTheWholeAppTest.aTappedNotification_leavesTheProfile_andDropsTheEdits"
         ],
         "status": "pass"
       },
@@ -165,7 +166,8 @@
         "scenario": "The app locks while a photo is chosen",
         "verifies": "After unlocking, the name and the photo are still there and can be saved.",
         "tests": [
-          "MoreProfileFlowTest.c13_theLockKeepsTheDraft_andAPhotoFinishedBehindIt"
+          "MoreProfileFlowTest.c13_theLockKeepsTheDraft_andAPhotoFinishedBehindIt",
+          "ProfileInTheWholeAppTest.c13_leavingTheApp_locksIt_andTheEditsAreThereAfterThePin"
         ],
         "status": "pass"
       },
@@ -223,8 +225,8 @@
     "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
       "critical": true,
       "review": "The editor is created above the lock gate, and is closed when another tab opens.",
-      "concerns": [
-        "The two wiring lines are tested only through a host with the same shape, not in ExpenseApp itself."
+      "resolved": [
+        "The wiring was only tested through a stand-in. Two tests now run the real app: lock and unlock with a PIN, and a tapped notification."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
@@ -329,7 +331,10 @@
     },
     "core/storage/detekt-baseline-Metadata*.xml": {},
     "feature/debt/detekt-baseline-Android*.xml": {},
-    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {}
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileInTheWholeAppTest.kt": {}
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_initial*.png": {
