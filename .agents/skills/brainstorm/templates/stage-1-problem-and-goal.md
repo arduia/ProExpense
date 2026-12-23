@@ -6,8 +6,8 @@
 |---|---|
 | **Idea** | <1 sentence> |
 | **Problem statement** | <1–2 sentences: who, what goes wrong, what they need — no solution> |
-| **Final outcome** | <**a. 💡 Product solution** / **b. ⚙️ Technical solution** / **c. 🔗 Both**> — <1 sentence> |
-| **Documents you will get** | <📄 Business requirement — what it covers><br><🛠️ Technical design — what it covers><br><🎨 Screen designs — which screens> |
+| **Final outcome** | <**a. Product solution** / **b. Technical solution** / **c. Both**> — <1 sentence> |
+| **Expected documents** | <Business requirement — what it covers><br><Technical design — what it covers><br><Screen designs — which screens> |
 
 ## Details
 

@@ -17,10 +17,10 @@ own: four rows, about 100 words in total, plain language, no IDs, file names or 
 
 | Row | Length | Content |
 |-----|--------|---------|
-| **Idea** | 1 sentence | the idea in our words |
+| **Idea** | 1 sentence | the idea restated formally |
 | **Problem statement** | 1–2 sentences | who has the problem, what goes wrong, what they need — no solution. Technical goal: what is wrong in the system and what it causes |
-| **Final outcome** | 1 sentence, starting with **a.**, **b.** or **c.** | what this session must produce: **a. 💡 Product solution** (what the user gets), **b. ⚙️ Technical solution** (how the system does it) or **c. 🔗 Both** |
-| **Documents you will get** | 1 line per document | the documents and designs the session ends with (below), each with what it will cover |
+| **Final outcome** | 1 sentence, starting with **a.**, **b.** or **c.** | what this session must produce: **a. Product solution** (what the user gets), **b. Technical solution** (how the system does it) or **c. Both** |
+| **Expected documents** | 1 line per document | the documents and designs the session ends with (below), each with what it will cover |
 
 Documents per outcome:
 
@@ -55,7 +55,7 @@ against them), the questions, and the context. Do not repeat the summary there.
 5. A ❌ against a "never violate" constraint stops here: present it and wait for the requester.
 6. **Present**: publish the review artifact, give its URL, repeat the summary in the message
    as it stands in the document, list the questions, and end with "Reply `approved` to
-   start stage 2, or tell me what is off."
+   start stage 2, or state the correction needed."
 
 ## Discussion rounds
 

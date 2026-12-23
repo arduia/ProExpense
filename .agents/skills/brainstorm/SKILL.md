@@ -36,9 +36,9 @@ and the requester confirms it with the stage 1 approval.
 
 | Outcome | The brainstorm produces | Documents to expect |
 |------|-------------------------|----------------|
-| **a. 💡 Product solution** | what the user gets: a capability, a flow, a screen | business requirement `REQ-<SERVICE>-<n>` (pipeline requirement template) + screen designs |
-| **b. ⚙️ Technical solution** | how the system does it: architecture, data, sync, performance, a library | technical design `TD-<SERVICE>-<n>` (pipeline technical-design template) with its diagrams |
-| **c. 🔗 Both** | both, decided together | a requirement **and** a technical design that reference each other + screen designs |
+| **a. Product solution** | what the user gets: a capability, a flow, a screen | business requirement `REQ-<SERVICE>-<n>` (pipeline requirement template) + screen designs |
+| **b. Technical solution** | how the system does it: architecture, data, sync, performance, a library | technical design `TD-<SERVICE>-<n>` (pipeline technical-design template) with its diagrams |
+| **c. Both** | both, decided together | a requirement **and** a technical design that reference each other + screen designs |
 
 All outcomes run the same three stages; what each stage holds per outcome is in its reference file.
 
@@ -54,6 +54,11 @@ Templates for every stage document: [`templates/`](templates/). Read a stage's r
 the stage starts, not before. The IN / Process / OUT tables in the references describe each stage for the
 agent; the stage documents the requester reviews do not repeat them — they start with their
 title and go straight to the content.
+
+**Wording.** Stage documents are formal and impersonal: no "you", "we", "our" or "I", no
+conversational phrasing, no decorative emoji (the ✅ / ⚠️ / ❌ marks stay). Name the party instead — "the
+user", "the requester", "the system". Only the requester's quoted words and interface text keep their own
+wording. The gate messages in the session follow the same tone.
 
 ## Gates
 

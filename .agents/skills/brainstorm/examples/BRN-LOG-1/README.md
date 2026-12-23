@@ -1,6 +1,6 @@
 # Worked example — BRN-LOG-1 Recurring expenses
 
-One 💡 product idea taken through all three brainstorm stages, as the session folder holds it
+One product idea taken through all three brainstorm stages, as the session folder holds it
 (`brainstorm-stage-1.md` … `brainstorm-stage-3.md`). Illustrative only: REQ-LOG-2 is not a real
 requirement of the project, and the `design/…` image names stand for canvas exports that a real run
 embeds as images.

@@ -60,7 +60,7 @@ Completed for the **one** solution to finalize:
    one (or which combination) to finalize; complete Part 2 once the requester has chosen.
 3. Run the final check; fix any ❌ before presenting the package.
 4. **Present**: publish the review artifact, give its URL, and end with
-   - while the option is still open: "Tell me which option to finalize, or what to change.";
+   - while the option is still open: "Reply with the option to finalize, or the change needed.";
    - with the package: "Reply `approved` to make the solution final, or `approved` with `/pipeline`
      to also start building it."
 
