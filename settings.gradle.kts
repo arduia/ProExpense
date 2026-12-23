@@ -1,8 +1,10 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google()
+        // Maven Central rate-limits shared IPs (HTTP 429); see docs/dependency_downloads.md.
+        maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "MavenCentralMirror" }
         mavenCentral()
+        gradlePluginPortal()
     }
 }
 
@@ -10,6 +12,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "MavenCentralMirror" }
         mavenCentral()
         // Only the Tesseract OCR binding comes from JitPack (TD-PRD-1 D18); no other group may resolve there.
         exclusiveContent {

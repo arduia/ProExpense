@@ -77,6 +77,10 @@ The sections below summarize what AGENTS.md covers; follow AGENTS.md for the ful
 - **Links inside the status** — the completion reply ends with the Workflow status block, and the
   block carries the PR review report link, the PR link and any other published documents
   (AGENTS.md Step 7.5); no separate links section, no PR summary.
+- **Agent performance log** — name each workflow as it starts, mark its stages and, at close-out, add one
+  row (short name, scope of change, time, tokens) to the private sheet `Agent workflow log — Pro Expense`
+  and the detail to the private page `Agent performance — Pro Expense` (AGENTS.md Step 7.4,
+  `docs/agent_performance.md`). Never commit the numbers or the links.
 - **Branches** — When the user names a branch, check it out; don't create a new one. One working
   branch per session. Open a pull request only when explicitly asked or after `approved` at the final manual audit.
 - **Session work tracker** — every session keeps `status.md` (gate results, progress) and

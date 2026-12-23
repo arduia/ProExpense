@@ -117,6 +117,9 @@ How the default workflow's gates attach to each stage, and the substitutions tha
 [default-workflow-fit.md](references/default-workflow-fit.md). Read it before stage 1 and again
 before stage 5.
 
+**Performance log:** when a stage starts, run `python3 scripts/agent-performance.py mark "Stage <n> <name>"`,
+so the run shows which stages needed the most time and AI (AGENTS.md Step 7.4).
+
 ## Skipping the design and stage 3
 
 Decide per request; the requester can override either way.
