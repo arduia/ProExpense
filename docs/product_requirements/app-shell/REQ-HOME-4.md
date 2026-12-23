@@ -184,21 +184,13 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 
 | Assumption | Source |
 |---|---|
-| Maya, Siti, Carlos and Aiko lead; all 12 of their use cases are covered, 9 in view and 3 in a sheet | Product document, Use Case Mapping; stage 3 |
-| People expect "left to spend" to subtract bills | Light web research, stage 1; no interviews with our users |
+| Maya, Siti, Carlos and Aiko lead; all 12 of their use cases are covered, 9 in view and 3 in a sheet | Product document, Use Case Mapping |
+| People expect "left to spend" to subtract bills | Light web research; no interviews with our users |
 | Nobody is asked to pick a persona | US-HOME-1 |
 
 ## Open questions
 
-None. The three stage 1 questions were settled with their defaults.
-
-## Decision history
-
-| Stage | Options | Outcome |
-|---|---|---|
-| 2 | A · One clear answer, B · Switch focus, C · Today's page, D · Your Home | D approved, without friends or debts on Home. D uses A's main card, B's switch and C's closeness to today |
-| 3 | D, over 8 refinement rounds | D approved: separate sections, two-row voice and photo, Customize Home from the end of Home, sheets for Debt and Split |
-| Not chosen, kept on record | Log again row; three other looks for voice and photo; a More entry for Customize Home; Friends on Home | Possible later without a redesign |
+None.
 
 ## Amendments
 
