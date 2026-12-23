@@ -7,12 +7,12 @@
 
 ## States
 
-| State | Description | Req |
-|-------|-------------|-----|
-| Resting | Sheet title + close; hint; "ON HOME  n of 4" with ordered rows; "AVAILABLE" with hidden rows | R4–R6 |
-| Dragging | Picked-up row lifted (shadow, scale 1.02, primary border); other rows move aside live; Home tiles behind update | R1–R3 |
-| One left | Last visible row dimmed with "At least one shortcut stays on Home"; its check is inert | R7 |
-| All on Home | AVAILABLE shows "All shortcuts are on Home" | R6 |
+| State | Description | Req | Implementation |
+|-------|-------------|-----|----------------|
+| Resting | Sheet title + close; hint; "ON HOME  n of 4" with ordered rows; "AVAILABLE" with hidden rows | R4–R6 | — replaced by screen 27, no longer built |
+| Dragging | Picked-up row lifted (shadow, scale 1.02, primary border); other rows move aside live; Home tiles behind update | R1–R3 | — replaced by screen 27, no longer built |
+| One left | Last visible row dimmed with "At least one shortcut stays on Home"; its check is inert | R7 | — replaced by screen 27, no longer built |
+| All on Home | AVAILABLE shows "All shortcuts are on Home" | R6 | — replaced by screen 27, no longer built |
 
 Light and dark for each; dark uses the palette tokens only.
 

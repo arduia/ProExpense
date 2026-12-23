@@ -9,6 +9,13 @@
 
 ## States
 
+| State | Implementation |
+|-------|----------------|
+| Fresh user (empty) | — replaced by screen 27, no longer built |
+| Casual spender | — replaced by screen 27, no longer built |
+| Budget Planner | — replaced by screen 27, no longer built |
+| Event Organizer | — replaced by screen 27, no longer built |
+
 ### Fresh user (empty)
 
 ![Fresh user (empty)](../screenshots/screens/home-empty.png)
