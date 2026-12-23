@@ -415,4 +415,6 @@
     <string name="more_profile_save_failed">Не удалось сохранить профиль. Попробуйте ещё раз.</string>
     <string name="more_profile_picture_title">Ваше изображение</string>
     <string name="more_profile_picture_change">Изменить изображение</string>
+    <string name="toast_expense_saved_home">Расход сохранён</string>
+    <string name="toast_income_saved_home">Доход сохранён</string>
 </resources>

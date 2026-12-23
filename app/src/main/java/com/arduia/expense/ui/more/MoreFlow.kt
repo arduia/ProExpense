@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -60,7 +59,9 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import com.arduia.expense.ui.preview.MoreSettingKind
@@ -185,7 +186,11 @@ fun MoreFlow(
     var defaultCategoryId by remember { mutableStateOf("food") }
     var themeMode by remember { mutableStateOf(ThemeMode.SYSTEM) }
     var languageTag by remember { mutableStateOf(AppLanguage.DEFAULT.tag) }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
+
+    fun showNote(textRes: Int) {
+        toast = ProToastData(ProToastKind.Note, context.getString(textRes))
+    }
     val driveDestination =
         when (val sync = syncState) {
             com.arduia.expense.feature.sync.SyncUiState.Loading -> DriveDestinationUi.Loading
@@ -218,7 +223,7 @@ fun MoreFlow(
             if (granted) {
                 applyNotifications(true)
             } else {
-                toastMessage = context.getString(R.string.notifications_permission_denied)
+                showNote(R.string.notifications_permission_denied)
             }
         }
 
@@ -232,7 +237,7 @@ fun MoreFlow(
             applyNotifications(true)
         } else {
             notificationsOn = shownNotifications()
-            if (notificationsPendingEnable) toastMessage = context.getString(R.string.notifications_permission_denied)
+            if (notificationsPendingEnable) showNote(R.string.notifications_permission_denied)
         }
         notificationsPendingEnable = false
         if (remindersBlocked && permitted) remindersBlocked = false
@@ -254,7 +259,7 @@ fun MoreFlow(
             } else {
                 remindersOn = false
                 remindersBlocked = true
-                toastMessage = context.getString(R.string.reminders_permission_denied)
+                showNote(R.string.reminders_permission_denied)
             }
         }
 
@@ -470,7 +475,7 @@ fun MoreFlow(
         )
     LaunchedEffect(profile.justSaved) {
         if (profile.justSaved) {
-            toastMessage = context.getString(R.string.more_profile_saved)
+            toast = ProToastData(ProToastKind.Done, context.getString(R.string.more_profile_saved))
             profileEditor.savedShown()
         }
     }
@@ -527,7 +532,7 @@ fun MoreFlow(
                                 MORE_AI_ROW_ID -> step = MoreStep.OnDeviceAi
                                 REMINDERS_BLOCKED_ROW_ID -> {
                                     if (!NotificationPermission.openSystemSettings(context)) {
-                                        toastMessage = context.getString(R.string.notifications_permission_denied)
+                                        showNote(R.string.notifications_permission_denied)
                                     }
                                 }
                                 "lockNow" -> onLockNowClick()
@@ -552,7 +557,7 @@ fun MoreFlow(
                                     NotificationToggleAction.OpenSystemSettings -> {
                                         notificationsPendingEnable = NotificationPermission.openSystemSettings(context)
                                         if (!notificationsPendingEnable) {
-                                            toastMessage = context.getString(R.string.notifications_permission_denied)
+                                            showNote(R.string.notifications_permission_denied)
                                         }
                                     }
                                     NotificationToggleAction.Enable -> applyNotifications(true)
@@ -567,7 +572,7 @@ fun MoreFlow(
                                     else -> {
                                         remindersOn = false
                                         remindersBlocked = true
-                                        toastMessage = context.getString(R.string.reminders_permission_denied)
+                                        showNote(R.string.reminders_permission_denied)
                                     }
                                 }
                             } else if (id == "stayUnlocked") {
@@ -756,19 +761,14 @@ fun MoreFlow(
             features.auth.PinChangeFlow(
                 onDone = {
                     showPinChangeFlow = false
-                    toastMessage = context.getString(AuthR.string.pin_change_success)
+                    toast = ProToastData(ProToastKind.Done, context.getString(AuthR.string.pin_change_success))
                 },
                 onCancel = { showPinChangeFlow = false },
                 modifier = Modifier,
             )
         }
 
-        ProToastHost(
-            message = toastMessage,
-            onDismiss = { toastMessage = null },
-            // More has a bottom bar; its sub-screens do not.
-            bottomBarInset = if (shownStep == MoreStep.Hub) ProExpenseTheme.dimensions.navBarHeight else 0.dp,
-        )
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
 

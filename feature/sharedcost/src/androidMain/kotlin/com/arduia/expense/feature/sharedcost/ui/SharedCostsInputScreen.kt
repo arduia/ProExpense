@@ -41,6 +41,7 @@ import com.arduia.expense.ui.design.ProButton
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.SegmentedToggle
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -250,6 +251,7 @@ fun SharedCostsInputScreen(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .proToastFloor()
                         .padding(top = dimens.space16),
             )
         } else {
@@ -259,7 +261,7 @@ fun SharedCostsInputScreen(
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
                 enabled = canProceed,
-                modifier = Modifier.padding(top = dimens.space16),
+                modifier = Modifier.padding(top = dimens.space16).proToastFloor(),
             )
         }
     }

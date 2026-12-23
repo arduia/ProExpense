@@ -61,7 +61,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 25 | [Plan · Group cost](25-plan-group.md) | Plans | 9 |
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
 | 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 32 |
-| 28 | [Toast messages](28-toast-messages.md) | Cross-screen · draft | 0 |
+| 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 10 |
 
 _17 screens · 60 states & edge cases total._
 

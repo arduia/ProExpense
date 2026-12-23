@@ -221,7 +221,7 @@ fun ProDesignSystemChromeContent() {
             onLongClick = {},
             onLongClickLabel = "Customize Home",
         )
-        ProToast(message = "Expense saved")
+        ProToast(ProToastData(ProToastKind.Done, "Expense saved", amount = "$12.40", detail = "Food"))
     }
 }
 

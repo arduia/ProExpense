@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.arduia.expense.feature.logging.LoggedExpenseHandoff
 import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.SaveExpenseInput
 import com.arduia.expense.feature.logging.SaveExpenseOutcome
@@ -60,7 +61,7 @@ enum class CaptureMode { Voice, Scan }
 /** Where a capture leaves the user. */
 class CaptureCallbacks(
     val onClose: () -> Unit = {},
-    val onSaved: () -> Unit = {},
+    val onSaved: (LoggedExpenseHandoff) -> Unit = {},
     val onEdit: (ExpenseEntryState) -> Unit = {},
     val onSplit: (SplitPrefill) -> Unit = {},
     val onModelMissing: () -> Unit = {},
@@ -167,12 +168,13 @@ fun CaptureHost(
                             val draft = current as? CaptureStep.Draft ?: return@CaptureSheetActions
                             step = draft.copy(saving = true, failed = false)
                             scope.launch {
-                                val outcome = deps.save(saveInput(draft, deps))
+                                val input = saveInput(draft, deps)
+                                val outcome = deps.save(input)
                                 if (outcome is SaveExpenseOutcome.Saved) {
                                     if (draft.keepPhoto == true) keepPhoto(context, photo)
                                     photo.delete()
                                     step = null
-                                    callbacks.onSaved()
+                                    callbacks.onSaved(input.toHandoff())
                                 } else {
                                     step = draft.copy(saving = false, failed = true)
                                 }
@@ -325,6 +327,16 @@ private fun saveInput(
         categoryId = draft.draft.categoryId ?: deps.defaultCategoryId,
         note = draft.draft.note,
         recordedAtEpochMillis = recordedAt(draft.date),
+    )
+
+private fun SaveExpenseInput.toHandoff(): LoggedExpenseHandoff =
+    LoggedExpenseHandoff(
+        categoryId = categoryId,
+        note = note,
+        rawAmount = rawAmount,
+        timeLabel = "",
+        currencyCode = currencyCode,
+        type = type,
     )
 
 private fun entryOf(input: SaveExpenseInput): ExpenseEntryState =

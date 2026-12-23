@@ -1,7 +1,7 @@
 # REQ-UI-5 — One clear toast message
 
 > **Service:** shared design system + every screen that shows a toast · **Screens:** 03 Home, 05 Journal, 06 Entry detail, 10 Shared costs, 13 More, 18 Friends, 20 On-device AI, 22–25 Plans, 04 Add expense, sync and export pages · **Priority:** 🟡 Should
-> **Status:** ✅ Approved (option A)
+> **Status:** ✅ Implemented (option A)
 
 ## Summary
 
@@ -47,7 +47,7 @@ Requester: "we will enhance the toast message UI UX".
 | R3 | A failure is always a Problem and never shows a check. "Couldn't …" messages and blocked notifications are not Done: a failure is a Problem, blocked notifications and "Up to 4 shortcuts fit on Home" are a Note. |
 | R4 | After an expense is saved the toast reads "Expense saved · $12.40 · Food": the amount as the person entered it, in its currency, and the category name. The amount is never cut; a long category name is. |
 | R5 | Text wraps to two lines, or as many as it needs at large text sizes. The action is never cut; when it does not fit beside the text it moves below it. |
-| R6 | Time shown: Done without an action 3 s; Problem, Note and any toast with an action 5 s. A longer time set in the phone's accessibility settings wins. Touching and holding the toast pauses the time. |
+| R6 | Time shown: Done, Removed and Archived without an action 3 s; Problem, Note and any toast with an action 5 s. A longer time set in the phone's accessibility settings wins. Touching and holding the toast pauses the time. |
 | R7 | Only one toast is visible in the app. A new one replaces the old in place and starts its own full time, also when the text is the same. An Undo that is replaced is no longer offered; its action stays done. |
 | R8 | It enters and leaves with the same short movement and keeps its content until it is gone. With reduced motion it only fades. |
 | R9 | A swipe down or sideways puts it away. This equals letting the time run out: nothing is undone. |
@@ -80,10 +80,12 @@ Requester: "we will enhance the toast message UI UX".
 | Key | English | Meaning to the person |
 |---|---|---|
 | Saved expense | Expense saved · %amount · %category | It is in, and this is what went in |
+| Saved income | Income saved · %amount · %category | It is in, as income |
+| Failed save | Couldn't save. Try again. | Nothing was lost; the form is still open |
 | All others | unchanged | — |
 
-The new line reuses the existing "Expense saved" (English, Thai, Burmese; the other languages show
-English today); only the joined amount and category are added.
+"Income saved" is new in English, Thai (บันทึกรายรับแล้ว) and Burmese (ဝင်ငွေ သိမ်းဆည်းပြီးပါပြီ), and so is the
+word "Problem" that a screen reader says first; no native speaker has checked them. German, Russian and Chinese get both saved lines too. The other lines exist.
 
 ## Non-functional constraints
 

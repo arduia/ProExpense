@@ -1,7 +1,7 @@
 # TD-UI-5 — One clear toast message
 
 > **Service:** shared design system + 14 callers in 8 modules · **Requirements:** REQ-UI-5 · **Screens:** 03, 04, 05, 06, 10, 13, 18, 19, 22–25, sync, export
-> **Status:** 📝 Proposed · **Review:** full (shared component)
+> **Status:** ✅ Implemented · **Review:** full (shared component)
 
 ## Scope
 
@@ -14,14 +14,14 @@ All of REQ-UI-5, option A. Not covered: new toasts, new actions on existing toas
 | R1 one form | `ProToast` draws one bar; the `bar` parameter is deleted, so a caller cannot choose | `shared` androidMain |
 | R2, R3 kinds | `ProToastKind { Done, Removed, Archived, Problem, Note }`; required when a toast is created, no default | `shared` commonMain |
 | R4 saved text | hand-off carries currency and type; app builds text and detail | `feature:logging`, `app` |
-| R5 wrapping | text takes the free width and wraps; the action moves below when text would get under half the width | `ProToast` layout |
+| R5 wrapping | text takes the free width and wraps; the action moves below when the text beside it would need more than two lines | `ProToast` layout |
 | R6 time | `toastMillis(kind, hasAction)`; then the phone's recommended time; a press stops the clock and keeps what is left | commonMain rule, androidMain timer |
 | R7 one at a time | `ProToastCoordinator`, one per app: a host that gets a toast takes the turn, the previous host is dismissed at once | `shared` androidMain |
-| R7 same text twice | `ProToastData` compares by identity, so a new event is always new | commonMain |
+| R7 same text twice | `ProToastData` compares by identity, so a new event is always new | androidMain |
 | R8 movement | the last toast stays drawn until its leave movement ends; reduced motion fades | `ProToastHost` |
 | R9 swipe | drag down or sideways past a third, or a fling; also a screen-reader dismiss action | `ProToastHost` |
 | R10 position | bottom bars mark themselves; the host sits 16dp above the bar, keyboard or edge | `Modifier.proToastFloor()` |
-| R11 lock | the general host moves inside the lock gate; locking clears the current toast | `ExpenseApp.kt` |
+| R11 lock | the general host moves inside the lock gate; a host that leaves the screen ends its toast, so locking clears it | `ExpenseApp.kt` |
 | R12 speech | polite live region, assertive with "Problem" for a Problem; the action stays its own button | `ProToast` |
 | R13 contrast | six toast colours per theme | `Color.kt` |
 
@@ -71,13 +71,13 @@ None. `AccessibilityManager.calculateRecommendedTimeoutMillis` is in Compose UI,
 - **Contracts:**
   - `class ProToastData(kind, text, amount: String? = null, detail: String? = null, action: ProToastAction? = null)` — identity equality; the action lives in the toast, so an old action can never sit under a new text.
   - `ProToastHost(toast: ProToastData?, onDismiss: () -> Unit, modifier)` — `bottomBarInset`, `action`, `bar` removed.
-  - `LocalProToastCoordinator` — provided once in `ExpenseApp`; its default is a private one per host.
-  - `Modifier.proToastFloor()` — on `HomeBottomNav`, `PinnedBar`, `DetailBar` and the pinned buttons of friend detail, export and Drive connect. The last bar shown counts; it is removed when it leaves.
+  - `LocalProToastCoordinator` — provided by `ProExpenseTheme`, so previews and tests get one too; a nested theme keeps the outer one.
+  - `Modifier.proToastFloor()` — on `HomeBottomNav`, `PinnedBar`, `DetailBar`, the pinned buttons of friend detail, friend form, plan form, export and Drive connect, and the keypads of Add expense and Shared costs. Read while placing, so it never lags the keyboard. The last bar shown counts; it is removed when it leaves.
   - `LoggedExpenseHandoff` gains `currencyCode` and `type`; `CaptureCallbacks.onSaved` passes the same hand-off.
 - **Data:** no change. The amount text comes from `AmountInput` and `currencySymbol`, as typed; ×100 storage is untouched.
 - **Logic:** kinds, times and the swipe threshold are pure functions in `commonMain`.
 - **UI:** `ProToastHost` holds shown toast, remaining time and offset. A toast from another host swaps in place, without a second bar.
-- **Colours:** `toastDone`, `toastRemoved`, `toastProblem`, `toastNote`, `toastAction`, `toastDetail` in light and dark; bar and text keep `onSurface` / `paper`.
+- **Colours:** `toastDisc`, `toastDetail`, `toastAction`, `toastDone`, `toastInfo` (Removed, Archived, Note), `toastProblem` in light and dark; bar and text keep `onSurface` / `paper`.
 - **iOS:** kinds and times compile for both targets; no `expect`/`actual`.
 - **Security and privacy:** nothing stored, logged or sent. The amount is on screen for 3 s, on Home, which already shows it; it is never over the lock.
 
@@ -86,9 +86,9 @@ None. `AccessibilityManager.calculateRecommendedTimeoutMillis` is in Compose UI,
 ```mermaid
 classDiagram
   class ProToastKind { <<new, commonMain>> Done Removed Archived Problem Note }
-  class ProToastTiming { <<new, commonMain>> +toastMillis(kind, hasAction) }
+  class ToastRules { <<new, commonMain>> +toastMillis(kind, hasAction) }
   class ProToastData { <<new>> +kind +text +amount +detail +action }
-  class ProToastCoordinator { <<new>> +take(host) +release(host) +clear() +floor }
+  class ProToastCoordinator { <<new>> +take(host) +release(host) +hasTurn(host) +floorTop }
   class ProToastHost { <<changed composable>> +toast +onDismiss }
   class ProToast { <<changed composable>> }
   class ExpenseApp { <<changed>> }
@@ -97,7 +97,7 @@ classDiagram
   class LoggedExpenseHandoff { <<changed, commonMain>> +currencyCode +type }
   ProToastData --> ProToastKind
   ProToastHost --> ProToastData
-  ProToastHost --> ProToastTiming
+  ProToastHost --> ToastRules
   ProToastHost --> ProToastCoordinator
   ProToastHost --> ProToast
   HomeBottomNav --> ProToastCoordinator
@@ -151,7 +151,7 @@ classDiagram
 | Shown | time ends | Leaving with the same text and icon | Hidden | an empty bar, another icon | same |
 | Shown A | B in the same host | — | Shown B, full time | A's action under B, two bars | same |
 | Shown A | same text again | — | Shown, full time | leaving at A's time | same |
-| Shown in host 1 | toast in host 2 | — | Shown in host 2; host 1 dismissed | two bars | `ProToastCoordinatorTest` |
+| Shown in host 1 | toast in host 2 | — | Shown in host 2; host 1 dismissed | two bars | `ProToastHostTest` |
 | Shown | hold 10 s, release | Held | Shown for what was left | leaving while held | `ProToastHostTest` |
 | Shown | swipe past a third | Dragged, Leaving | Hidden, dismissed once | action run | same |
 | Shown | app locks | — | Hidden, also after unlock | a bar over the lock | `ToastLockTest` |
@@ -167,7 +167,7 @@ No screen, route or back handler changes. Toasts register no back handler. A toa
 |---------|-----------------------|-----------|---------|
 | Toast | changed, one form | `ProToast`, `ProToastHost` | all 14 |
 | Action | reuse | `ProTextAction` | 5 |
-| Icon | reuse | `ProIcon` (Check, Trash, Archive, Warning, Info) | all |
+| Icon | reuse | `ProIcon` (Check, Trash, Archive, Warning, InfoOutline — `Info` draws filled) | all |
 | Bottom clearance | new | `Modifier.proToastFloor()` | tab screens, 5 pinned bars |
 
 ## Engineering report
@@ -213,11 +213,11 @@ No screen, route or back handler changes. Toasts register no back handler. A toa
 
 | Requirement | Test |
 |-------------|------|
-| R2, R3, R6 | `ProToastTimingTest` (commonTest); message → kind table test per caller |
+| R2, R3, R6 | `ToastRulesTest` (commonTest); message → kind table test per caller |
 | R4 | saved text: expense, income, foreign currency, maximum amount, custom category |
 | R5, R13 | screenshots at 200% text; contrast test over the colour pairs |
 | R6–R9 | `ProToastHostTest` with a stepped clock, every frame recorded |
-| R1, R7 | a test that no other toast exists in the source; `ProToastCoordinatorTest` |
+| R1, R7 | a test that no other toast exists in the source; `OneToastTest`, `ProToastHostTest` |
 | R10 | bounds test on tab screen, each pinned bar, keyboard |
 | R11 | `ToastLockTest` |
 | R12 | semantics: live region, "Problem", 48dp action |

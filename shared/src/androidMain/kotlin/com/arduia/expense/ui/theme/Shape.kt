@@ -49,7 +49,7 @@ val ProDefaultShapes =
         searchField = RoundedCornerShape(14.dp),
         keypadKey = RoundedCornerShape(12.dp),
         navBar = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
-        toast = RoundedCornerShape(999.dp),
+        toast = RoundedCornerShape(16.dp),
         phone = RoundedCornerShape(54.dp),
         addHintChip = RoundedCornerShape(6.dp),
         checkbox = RoundedCornerShape(6.dp),

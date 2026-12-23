@@ -680,7 +680,7 @@ private val members =
         PlanFriendUi("su", "Su", false, "Friend", "$100"),
     )
 
-private val groupActive =
+internal val groupActive =
     PlanPageUi(
         id = "g",
         title = "Penang weekend",

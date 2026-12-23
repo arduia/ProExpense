@@ -1,20 +1,16 @@
 # Toast
 
-Transient confirmation — a dark rounded pill that rises, holds, and auto-dismisses.
+One short message after an action. States, behaviour and annotations: [screen spec 28](../screens/28-toast-messages.md) (REQ-UI-5).
 
 ![Toast](../screenshots/toast.png)
 
-- Container `ink` `#212121`, text `paper`, radius **99 (full)**, padding `10 × 16` dp.
-- Font Manrope 13sp; gap 8dp; leading status icon (e.g. `check` 16dp, **`green300`** stroke 2.2 for success).
-- Shadow `0 8px 18px rgba(0,0,0,.18)`. Positioned ~100dp from the bottom, centered.
+- One bar on every screen: `onSurface` background, `paper` text, radius `shapes.toast` (16dp), at least 52dp tall, 20dp side margins, at most 560dp wide.
+- Icon in a 28dp disc says the kind: Done (check), Removed (bin), Archived (box), Problem (warning), Note (info). A failure is always a Problem.
+- Text `bodySemiBold`; amount and detail regular in `toastDetail`. The amount never breaks.
+- Action: `ProTextAction`, bold, 48dp target; it moves below the text when the text beside it would need more than two lines.
 
-## Motion
-- `toast-up`: fade + rise in (15%), hold, fade out — total **2400ms**, then auto-removes.
+## Use
 
-## Behavior
-- Fired after a successful commit (e.g. *"Saved $12.40 to Food"*). **Non-interactive** and **auto-dismisses after ~2500ms**.
-- A new toast **replaces** any currently-showing toast (single toast at a time); the dismiss timer resets on replace and is cleared if the host unmounts.
-- Informational only in the default success case — no action button.
-
-## Compose notes
-M3 `Snackbar` host with a **custom `Snackbar`** composable: `containerColor = ink`, `contentColor = paper`, `shape = CircleShape`, leading icon coloured per status (success = green300, error = danger). Show via `SnackbarHostState.showSnackbar(duration = Short)`. It is informational only — no action button in the default success case.
+- `ProToastHost(toast, onDismiss)` over the whole screen; create a `ProToastData` where the event happens, or `remember` it by the event.
+- Mark a bar, keypad or button pinned to the bottom with `Modifier.proToastFloor()`; the toast then sits 16dp above it.
+- Never add another message bar; `OneToastTest` lists the hosts.

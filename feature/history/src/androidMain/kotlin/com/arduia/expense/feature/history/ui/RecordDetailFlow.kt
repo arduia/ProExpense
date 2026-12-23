@@ -32,6 +32,8 @@ import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.flow.flowOf
@@ -66,7 +68,8 @@ internal fun RecordDetailFlow(
     var showRepeats by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var showNote by rememberSaveable { mutableStateOf(false) }
-    var deleteFailed by remember { mutableStateOf(false) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
+    val deleteFailedMessage = deleteFailedMessage(state)
     // Shown from the moment a note is saved until the entry itself is read again.
     val savedNote = remember(state.note) { mutableStateOf<String?>(null) }
     val shown = savedNote.value?.let { state.copy(note = it) } ?: state
@@ -84,10 +87,10 @@ internal fun RecordDetailFlow(
                     onEdit = actions.onEdit,
                     onEditNote = if (noteEditable) ({ showNote = true }) else null,
                     onLinkedTag = actions.onLinkedTag,
-                    onMessageShown = { deleteFailed = false },
+                    onMessageShown = { toast = null },
                 ),
             repeatLabel = repeat?.takeIf { it.frequency != null }?.let { repeatSummary(it) },
-            message = if (deleteFailed) deleteFailedMessage(state) else null,
+            toast = toast,
             partOfSlot = partOfSlot,
             backContentDescription = backContentDescription,
         )
@@ -135,7 +138,11 @@ internal fun RecordDetailFlow(
             onDelete = actions.onDelete,
             onResult = { deleted ->
                 confirmDelete = false
-                if (deleted) actions.onBack() else deleteFailed = true
+                if (deleted) {
+                    actions.onBack()
+                } else {
+                    toast = ProToastData(ProToastKind.Problem, deleteFailedMessage)
+                }
             },
             onDismiss = { confirmDelete = false },
         )

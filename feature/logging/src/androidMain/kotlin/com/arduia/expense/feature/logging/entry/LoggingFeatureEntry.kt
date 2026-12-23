@@ -8,6 +8,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -121,7 +122,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 uiState.tagOptions.toTagLinkOptions(TagOptionKind.DEBT, homeCurrencySymbol)
             }
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
-        var saveErrorMessage by remember { mutableStateOf<String?>(null) }
+        var failedSaves by remember { mutableIntStateOf(0) }
 
         // A pre-tagged "Add tagged expense" (US-PLN-1) needs the tag catalog resolved before the
         // category picker ever composes — see PendingEventLinkPlaceholder for why.
@@ -150,7 +151,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                         SaveExpenseOutcome.InvalidAmount -> {} // UI already has inline validation
                         SaveExpenseOutcome.InvalidExchangeRate -> {} // UI blocks Save until the rate is valid
                         is SaveExpenseOutcome.Failed -> {
-                            saveErrorMessage = outcome.message
+                            failedSaves++
                             onSaveFailed(outcome.message)
                         }
                     }
@@ -162,7 +163,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             customCategories = customCategories,
             categoryTypes = categoryTypes,
             modifier = modifier,
-            saveErrorMessage = saveErrorMessage,
+            failedSaves = failedSaves,
             initialLinkedTag = linkedEvent,
             onAddCategory = onAddCategory,
         )
@@ -208,7 +209,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             startState = record.toEntryState(eventNames, debtNames)
         }
 
-        var saveErrorMessage by remember(recordId) { mutableStateOf<String?>(null) }
+        var failedSaves by remember(recordId) { mutableIntStateOf(0) }
 
         val loaded = startState
         if (loaded != null && record != null) {
@@ -222,7 +223,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                             SaveExpenseOutcome.InvalidAmount -> {}
                             SaveExpenseOutcome.InvalidExchangeRate -> {}
                             is SaveExpenseOutcome.Failed -> {
-                                saveErrorMessage = outcome.message
+                                failedSaves++
                                 onSaveFailed(outcome.message)
                             }
                         }
@@ -238,7 +239,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 // draft slot — persisting it there would surface as a duplicate-creating "Continue"
                 // prompt after simply backing out of an edit.
                 persistDraft = false,
-                saveErrorMessage = saveErrorMessage,
+                failedSaves = failedSaves,
                 onAddCategory = onAddCategory,
                 amountAndNoteLocked = amountAndNoteLocked,
             )
@@ -346,6 +347,8 @@ private fun ExpenseEntryState.toHandoff(): LoggedExpenseHandoff =
         rawAmount = rawAmount,
         timeLabel = timeLabel,
         linkedTagLabel = linkedTagLabel,
+        currencyCode = currencyCode,
+        type = type,
     )
 
 private fun FinanceRecord.toEntryState(

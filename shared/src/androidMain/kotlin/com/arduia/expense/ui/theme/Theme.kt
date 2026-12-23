@@ -7,6 +7,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import com.arduia.expense.ui.design.LocalProToastCoordinator
+import com.arduia.expense.ui.design.ProToastCoordinator
 
 @Composable
 fun ProExpenseTheme(
@@ -20,6 +23,7 @@ fun ProExpenseTheme(
     content: @Composable () -> Unit,
 ) {
     val materialColors = colors.toMaterialColorScheme(darkTheme)
+    val toastCoordinator = LocalProToastCoordinator.current ?: remember { ProToastCoordinator() }
     CompositionLocalProvider(
         LocalProColors provides colors,
         LocalProTypography provides typography,
@@ -27,6 +31,7 @@ fun ProExpenseTheme(
         LocalProShapes provides shapes,
         LocalProMotion provides motion,
         LocalProElevation provides elevation,
+        LocalProToastCoordinator provides toastCoordinator,
     ) {
         MaterialTheme(
             colorScheme = materialColors,

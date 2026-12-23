@@ -61,6 +61,7 @@ import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.customExpenseCategories
 import com.arduia.expense.ui.design.defaultExpenseCategories
 import com.arduia.expense.ui.design.proSwitchRow
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -190,7 +191,7 @@ fun AddExpenseDetailsScreen(
                 enabled = state.selectedCategoryId.isNotBlank() && state.hasValidExchangeRate(),
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                modifier = Modifier.padding(top = dimens.space8),
+                modifier = Modifier.padding(top = dimens.space8).proToastFloor(),
             )
         }
 

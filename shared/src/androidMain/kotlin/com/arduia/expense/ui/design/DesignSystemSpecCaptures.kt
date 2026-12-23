@@ -361,7 +361,7 @@ fun SpecBottomSheetCapture() {
 
 @Composable
 fun SpecToastCapture() {
-    ProToast(message = "Saved $12.40 to Food")
+    ProToast(ProToastData(ProToastKind.Done, "Expense saved", amount = "$12.40", detail = "Food"))
 }
 
 @Composable

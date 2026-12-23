@@ -165,7 +165,7 @@ card, Journal detail.
 | Tap Delete | revealed action | confirm dialog | dialog | Cancel; after confirm, no undo (as Shared costs) |
 | Tap row | Home Recent row | opens detail (unchanged) | ripple | back |
 | Log | Due row | QuickLog prefilled with the due date | sheet | Cancel adds nothing |
-| Swipe left → **Skip this time** | Due row (same `ProSwipeActionsRow`) | row removed | snackbar "… skipped for <date>" + **Undo** (4 s) | Undo |
+| Swipe left → **Skip this time** | Due row (same `ProSwipeActionsRow`) | row removed | snackbar "… skipped for <date>" + **Undo** (5 s) | Undo |
 | Repeats | Journal detail | sheet Off / Monthly / Yearly, next date, **Stop repeating** | check mark | choose Off |
 
 Inert areas: the Due card body and the banner do not react to drags; only the named controls change
@@ -344,7 +344,7 @@ Recent removal waits for the delete result.
 | Due on missed months | one item per rule (oldest date) / one item per missed date | per rule is simpler, advances one step per Log/Skip | one item per rule; next missed date appears after |
 | Home state owner | keep `ExpenseApp` assembly / introduce `HomeViewModel` now | VM is a large refactor of an 1,126-line file | keep the pattern for phase A; flag the refactor separately |
 | Swipe implementation | `SwipeToDismissBox` / `AnchoredDraggableState` | dismiss-only vs reveal-and-hold | `AnchoredDraggableState` in a shared component |
-| Skip undo storage | remember previous `nextDue` in UI / skip log table | table adds data for a 4 s window | UI-held previous value |
+| Skip undo storage | remember previous `nextDue` in UI / skip log table | table adds data for a 5 s window | UI-held previous value |
 | Schema change | edit in place (pre-launch) / migration file | migration needs a version bump | edit in place; migration only if v2 has shipped |
 | Delivery | one PR / four PRs | one PR is unreviewable | four PRs |
 | Phase B OCR | Tesseract (open) / ML Kit (Play services) | ML Kit better accuracy, not open, Play-dependent | Tesseract, confirm at phase B |
@@ -458,6 +458,6 @@ gained `ProAlertTone.Info` and a null action; new glyphs Mic, Camera, Download, 
 | Q2 Missed months: one Due item per rule or per missed date? | One per rule; the next missed date appears after Log or Skip |
 | Q3 Home ViewModel refactor now? | No — keep the current assembly; suggest a separate task |
 | Q4 Where does **Skip this time** sit on a Due row? | Swipe left reveals it, like the Recent rows (the requester chose swipe over menus); **Log** stays the one visible action; TalkBack action "Skip this time" |
-| Q5 Undo window | 4 seconds, the existing toast duration |
+| Q5 Undo window | 5 seconds, the existing toast duration |
 | Q6 Model hosting (phase B) | The project's public GitHub release assets, SHA-256 pinned in the app |
 | Q7 OCR engine (phase B) | Tesseract from Maven Central; confirm at phase B start |

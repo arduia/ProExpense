@@ -67,7 +67,7 @@ repeat rules set on an expense (US-HIS-9). The card holds only items whose date 
 
 **Given** a due bill
 **When** I swipe it left and tap **Skip this time**
-**Then** that date's item leaves the card and a toast offers **Undo** for 4 seconds; Undo puts it back
+**Then** that date's item leaves the card and a toast offers **Undo** for 5 seconds; Undo puts it back
 
 ### Scenario 6 — Month end (C7)
 

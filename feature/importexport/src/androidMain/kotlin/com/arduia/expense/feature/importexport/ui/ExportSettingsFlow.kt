@@ -22,7 +22,9 @@ import com.arduia.expense.feature.importexport.ExportFileWriter
 import com.arduia.expense.feature.importexport.ExportGroupedDataUseCase
 import com.arduia.expense.feature.importexport.R
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.launch
@@ -41,7 +43,7 @@ fun ExportSettingsFlow(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
     var password by remember { mutableStateOf("") }
     var formatIndex by remember { mutableIntStateOf(0) }
     val exportFailedMessage = stringResource(R.string.more_export_failed)
@@ -84,17 +86,14 @@ fun ExportSettingsFlow(
                                 }
                             context.startActivity(Intent.createChooser(shareIntent, null))
                         }
-                        is Result.Error -> errorMessage = exportFailedMessage
+                        is Result.Error -> toast = ProToastData(ProToastKind.Problem, exportFailedMessage)
                     }
                 }
             },
             onBack = onBack,
         )
 
-        ProToastHost(
-            message = errorMessage,
-            onDismiss = { errorMessage = null },
-        )
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
 

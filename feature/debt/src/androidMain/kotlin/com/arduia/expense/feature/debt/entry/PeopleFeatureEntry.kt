@@ -75,7 +75,9 @@ import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -129,7 +131,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
         var pickerFor by rememberSaveable { mutableStateOf(PICKER_NONE) }
         var deleteAsk by rememberSaveable { mutableStateOf(false) }
         var highlightKey by rememberSaveable { mutableStateOf<String?>(null) }
-        var toast by remember { mutableStateOf<Pair<String, ProToastAction?>?>(null) }
+        var toast by remember { mutableStateOf<ProToastData?>(null) }
         val addController = remember(addSession) { FriendFormController(friendRepo) }
 
         var openTab by rememberSaveable { mutableStateOf(true) }
@@ -217,7 +219,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
             }
             val onCopy: (String) -> Unit = { text ->
                 copyToClipboard(context, text)
-                toast = context.getString(R.string.friends_copied) to null
+                toast = ProToastData(ProToastKind.Done, context.getString(R.string.friends_copied))
             }
             PersonDetailScreen(
                 detail = detailUi,
@@ -391,12 +393,16 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                                 highlightKey = friend.key
                                 addOpen = false
                                 toast =
-                                    context.getString(R.string.friends_added_toast, friend.name) to
-                                    ProToastAction(context.getString(R.string.friends_added_view)) {
-                                        selected = friend.key
-                                        selectedCurrency = null
-                                        toast = null
-                                    }
+                                    ProToastData(
+                                        kind = ProToastKind.Done,
+                                        text = context.getString(R.string.friends_added_toast, friend.name),
+                                        action =
+                                            ProToastAction(context.getString(R.string.friends_added_view)) {
+                                                selected = friend.key
+                                                selectedCurrency = null
+                                                toast = null
+                                            },
+                                    )
                             }
                         }
                     },
@@ -460,7 +466,7 @@ internal class PeopleFeatureEntryImpl : PeopleFeatureEntry {
                 highlightKey = null
             }
         }
-        ProToastHost(message = toast?.first, onDismiss = { toast = null }, action = toast?.second)
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
 

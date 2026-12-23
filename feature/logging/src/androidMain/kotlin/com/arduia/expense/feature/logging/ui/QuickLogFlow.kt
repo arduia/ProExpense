@@ -29,7 +29,9 @@ import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.CurrencyPickerContent
 import com.arduia.expense.ui.design.DateTimePickerScreen
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.TagLinkKind
 import com.arduia.expense.ui.design.TagLinkOption
 import com.arduia.expense.ui.design.customExpenseCategories
@@ -74,10 +76,10 @@ fun QuickLogFlow(
     // backing out of an edit leaves the record's values behind as a "draft" that a later
     // Continue re-creates as a duplicate (US-HIS-6 "no duplicate rows").
     persistDraft: Boolean = true,
-    // Set by the caller when an async save fails. The flow stays mounted on failure (unlike
-    // success, which dismisses immediately), so this is the one outcome this composable can
-    // reliably surface itself.
-    saveErrorMessage: String? = null,
+    // How many async saves have failed, counted by the caller. The flow stays mounted on failure
+    // (unlike success, which dismisses immediately), so this is the one outcome this composable can
+    // reliably surface itself; a count, so a second failure shows again.
+    failedSaves: Int = 0,
     // A pre-selected event/debt link (e.g. "Add expense" from an Event card) resolved from a
     // live, asynchronously-loaded tag catalog. It is often still null on first composition —
     // baking it only into `startState` would silently drop it, since `state` below is captured
@@ -102,7 +104,7 @@ fun QuickLogFlow(
     }
     // Saveable: Add expense stays on the back stack under Categories and across rotation (REQ-UI-2 C11).
     var state by rememberSaveable(stateSaver = ExpenseEntryStateSaver) { mutableStateOf(startState) }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
     var showDateTimePicker by remember { mutableStateOf(false) }
     var showCurrencySheet by remember { mutableStateOf(false) }
 
@@ -119,8 +121,10 @@ fun QuickLogFlow(
     // The success toast is shown by the destination screen after this flow dismisses (see
     // ExpenseApp) — this composable unmounts too quickly on save for its own toast to ever
     // render. A failed save keeps the flow open, so the error toast is shown here instead.
-    LaunchedEffect(saveErrorMessage) {
-        if (saveErrorMessage != null) toastMessage = saveErrorMessage
+    LaunchedEffect(failedSaves) {
+        if (failedSaves > 0) {
+            toast = ProToastData(ProToastKind.Problem, context.getString(R.string.capture_save_failed))
+        }
     }
 
     // Re-applies a pre-selected event/debt link once its async lookup resolves, since it is
@@ -304,10 +308,7 @@ fun QuickLogFlow(
             }
         }
 
-        ProToastHost(
-            message = toastMessage,
-            onDismiss = { toastMessage = null },
-        )
+        ProToastHost(toast = toast, onDismiss = { toast = null })
 
         DateTimePickerScreen(
             visible = showDateTimePicker,

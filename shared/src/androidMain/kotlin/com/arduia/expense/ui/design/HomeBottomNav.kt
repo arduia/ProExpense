@@ -96,6 +96,7 @@ fun HomeBottomNav(
                         .fillMaxWidth()
                         .height(dimens.navBarHeight)
                         .align(Alignment.BottomCenter)
+                        .proToastFloor()
                         .then(
                             if (navElevation != null) {
                                 Modifier.shadow(

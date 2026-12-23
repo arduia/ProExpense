@@ -42,6 +42,7 @@ import com.arduia.expense.ui.design.ProSwitch
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProTopBar
 import com.arduia.expense.ui.design.proSwitchRow
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -139,7 +140,11 @@ private fun ColumnScope.NotConnectedBody(
         enabled = !isConnecting,
         loading = isConnecting,
         fillMaxWidth = true,
-        modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space18),
+        modifier =
+            Modifier
+                .proToastFloor()
+                .padding(horizontal = dimens.screenPadding)
+                .padding(bottom = dimens.space18),
     )
 }
 
@@ -224,7 +229,11 @@ private fun ColumnScope.ConnectedBody(
         Box(modifier = Modifier.padding(bottom = dimens.space8))
     }
     Column(
-        modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space18),
+        modifier =
+            Modifier
+                .proToastFloor()
+                .padding(horizontal = dimens.screenPadding)
+                .padding(bottom = dimens.space18),
         verticalArrangement = Arrangement.spacedBy(dimens.space8),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

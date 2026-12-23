@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -22,7 +23,9 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.preview.previewMoreHub
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -117,7 +120,7 @@ class MoreProfileScreenshotTest {
             onAddClick = {},
             profilePicture = picture,
         )
-        ProToastHost(message = toast, onDismiss = {}, bottomBarInset = ProExpenseTheme.dimensions.navBarHeight)
+        ProToastHost(toast = toast?.let { remember(it) { ProToastData(ProToastKind.Done, it) } }, onDismiss = {})
     }
 
     @Test
