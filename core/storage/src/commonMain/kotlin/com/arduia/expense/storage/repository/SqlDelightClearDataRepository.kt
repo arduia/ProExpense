@@ -68,6 +68,7 @@ class SqlDelightClearDataRepository(
                 database.peopleTombstoneQueries.deleteAllPeopleTombstones()
                 database.repeatRuleQueries.deleteAllRules()
                 database.recentSearchQueries.deleteAllSearches()
+                database.profilePictureQueries.deletePicture()
                 Unit
             }
         }

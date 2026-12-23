@@ -18,7 +18,6 @@
     <string name="home_empty_title">အသုံးစရိတ်များ မရှိသေးပါ</string>
     <string name="home_empty_subtitle">ပထမဆုံးအသုံးစရိတ်ကို မှတ်တမ်းတင်ခြင်းဖြင့် စတင်ပါ။ စက္ကန့် ၅ ခန့်သာကြာပါမည်။</string>
     <string name="home_log_first_expense">ပထမဆုံးအသုံးစရိတ် မှတ်တမ်းတင်ပါ</string>
-    <string name="more_profile_name_fallback">သင့်ပရိုဖိုင်</string>
     <string name="more_language">ဘာသာစကား</string>
     <string name="more_theme_title">အသွင်အပြင်</string>
     <string name="theme_light">အလင်း</string>
@@ -259,4 +258,13 @@
     <string name="money_none">မရှိပါ</string>
     <string name="money_none_loans">သင် ချေးပေး သို့မဟုတ် ချေးယူသောငွေ ဤနေရာတွင် ပြမည်</string>
     <string name="money_none_shares">သင် မျှဝေသောဘောက်ချာများ ဤနေရာတွင် ပြမည်</string>
+    <string name="more_profile_title">သင့်ပရိုဖိုင်</string>
+    <string name="more_profile_open">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်</string>
+    <string name="more_profile_open_named">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်၊ %1$s</string>
+    <string name="more_profile_name_helper">ပင်မစာမျက်နှာတွင် သင့်ကို နှုတ်ဆက်ရန် သုံးပါသည်။ ဤစက်ထဲတွင်သာ ရှိပါသည်။</string>
+    <string name="more_profile_save">သိမ်းရန်</string>
+    <string name="more_profile_saved">ပရိုဖိုင်ကို သိမ်းပြီးပါပြီ</string>
+    <string name="more_profile_save_failed">ပရိုဖိုင်ကို မသိမ်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။</string>
+    <string name="more_profile_picture_title">သင့်ပုံ</string>
+    <string name="more_profile_picture_change">သင့်ပုံကို ပြောင်းရန်</string>
 </resources>

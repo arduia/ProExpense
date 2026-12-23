@@ -1,7 +1,7 @@
 # TD-MORE-3 — Your profile: name and picture from the corner of More
 
 > **Service:** `app`, `core:data`, `core:storage`, `core:domain`, `feature:debt` (photo helper only) · **Requirements:** REQ-MORE-3 · **Screens:** 13 More (hub corner, Your profile, picture sheet)
-> **Status:** 📝 Proposed
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -213,14 +213,14 @@ No row means no picture. A row holds an avatar or a photo, never both; choosing 
 
 | Before | Trigger | Allowed while settling | After | Forbidden | Test |
 |--------|---------|------------------------|-------|-----------|------|
-| editing | Save succeeds | saving, then hub | hub with new name and picture, toast | old name or old picture on the hub; toast before success | `MoreProfileFlowTest.save_never_shows_old_profile` |
-| editing | Save fails | saving | failed, draft kept | hub; new name anywhere else | `ProfileEditorTest.failed_save_keeps_draft` |
-| failed | edit or Save | — | editing or saving, message gone | message beside a success | `ProfileEditorTest.edit_clears_error` |
-| any picture | photo accepted | previous picture with ring | photo | blank circle | `ProfileEditorTest.photo_keeps_previous_until_ready` |
-| any picture | photo refused | previous picture with ring | sheet with message, same picture | picture cleared | `ProfileEditorTest.refused_photo_keeps_picture` |
-| preparing | another pick, avatar or remove | — | the last choice | a late photo replacing a newer choice | `ProfileEditorTest.late_photo_is_ignored` |
-| profile open | lock, then unlock | lock screen only | profile with draft | profile under or over the lock; empty hub | `ProfileLockTest` |
-| app start | photo read | initial or person icon | photo | blank circle | `ProfilePictureTest` |
+| editing | Save succeeds | saving, then hub | hub with new name and picture, toast | old name or old picture on the hub; toast before success | `MoreProfileFlowTest.save_neverShowsTheOldProfileOnMore`, `ProfileEditorTest.c2_…` |
+| editing | Save fails | saving | failed, draft kept | hub; new name anywhere else | `ProfileEditorTest.c6_failedSave_…` |
+| failed | edit or Save | — | editing or saving, message gone | message beside a success | `ProfileEditorTest.c6_failedSave_…` |
+| any picture | photo accepted | previous picture with ring | photo | blank circle | `ProfileEditorTest.theOldPictureStays_…` |
+| any picture | photo refused | previous picture with ring | sheet with message, same picture | picture cleared | `ProfileEditorTest.c9_aRefusedPhoto_…` |
+| preparing | another pick, avatar or remove | — | the last choice | a late photo replacing a newer choice | `ProfileEditorTest.aLatePhoto_…` |
+| profile open | lock, then unlock | lock screen only | profile with draft | profile under or over the lock; empty hub | `MoreProfileFlowTest.c13_…` |
+| app start | photo read | initial or person icon | photo | blank circle | `MoreProfileFlowTest.c10_…` |
 
 The state model rules these out: the editor closes only on success, the root sets the new name and picture in the same step, the shown picture changes only when a new one is ready, and each photo job carries a number so an old result is ignored.
 
@@ -301,13 +301,13 @@ Early option A code kept outside the branch is reused where it fits, after revie
 |------|-----------|----------|
 | C1, C2, C4, C7, C12; back stack | Compose | `MoreProfileFlowTest`, `MoreFlowBackTest` |
 | C3, C5, C6, C9, state transitions | unit | `ProfileEditorTest` |
-| C8, C10, C11, restart, atomic save | storage | `AppMetaRepositoriesTest` |
+| C8, C11, restart, atomic save | storage | `ProfilePictureStorageTest` |
 | C14 | storage | `SqlDelightClearDataRepositoryTest` |
-| Migration | storage | new cases beside the existing migration test |
-| C13, nothing above the lock | Compose | `ProfileLockTest` |
+| Migration | storage | `ProfilePictureStorageTest`, `JournalQueriesTest` |
+| C13, nothing above the lock | Compose | `MoreProfileFlowTest.c13_…` |
 | States, light and dark, long name, 200 % font, 360×640 | screenshot | `MoreProfileScreenshotTest` |
-| Same role, same size | bounds | picture slot and header against Edit friend |
-| Wording in three languages | unit | strings present, no "account" or "sign in" |
+| Same role, same size | bounds | `ProfileSharedPartsTest` |
+| Wording in three languages | unit | `MoreProfileWordingTest` |
 | iOS | build | `verifyIosCompat` |
 
 **Cannot test in-session:** the real system photo picker with a real photo, with and without a PIN — manual check on a phone.
@@ -336,6 +336,12 @@ Early option A code kept outside the branch is reused where it fits, after revie
 | Delete all data: also clear the name? | No — the name stays as today; only the picture goes |
 | Ask before dropping unsaved edits on back? | No — same as the other More pages |
 
-## As-built notes *(filled at stage 7)*
+## As-built notes
 
-- —
+- Built as option recommended above; no change to the data model or the contract.
+- `ProAvatarEditSlot` (shared): the round press area now lies on top of the picture instead of clipping it, because it cut the camera badge at the edge — also fixed on Edit friend and New friend.
+- `data_extraction_rules.xml` opts the whole app out of Android 12+ device-to-device transfer, which ignores `allowBackup="false"` (R9). A transferred database could not be opened: its key stays in the old phone's Keystore.
+- The picture sheet may grow to full height, so "Remove picture" is in sight on a small phone.
+- The greeting has no two-line cap: at 200% font the longest name needs three lines, and the page scrolls.
+- Leaving the More tab with the page open (a tapped notification) drops the edits, as back does.
+- The state tests sit in `ProfileEditorTest` and `MoreProfileFlowTest`; storage in `ProfilePictureStorageTest`. The lock and unreadable-photo cases are part of `MoreProfileFlowTest`, not separate files.

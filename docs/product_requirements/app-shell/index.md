@@ -10,7 +10,7 @@
 | [REQ-HOME-4](REQ-HOME-4.md) | Home answers each person's question first | 🔴 Must | ✅ Approved |
 | [REQ-MORE-1](REQ-MORE-1.md) | More: switches first, tool grid, preferences, sub-screens | 🔴 Must | 📝 Draft |
 | [REQ-MORE-2](REQ-MORE-2.md) | Data security: see where my data lives and switch every cloud feature online or offline | 🔴 Must | ✅ Approved (option B with row) |
-| [REQ-MORE-3](REQ-MORE-3.md) | Your profile: open it from the corner of More | 🟡 Should | ✅ Approved |
+| [REQ-MORE-3](REQ-MORE-3.md) | Your profile: open it from the corner of More | 🟡 Should | ✅ Implemented |
 | [REQ-NAV-1](REQ-NAV-1.md) | Consistent back control and back navigation | 🔴 Must | ✅ Approved |
 | [REQ-UI-1](REQ-UI-1.md) | Common components share one alignment | 🔴 Must | ✅ Approved |
 | [REQ-UI-2](REQ-UI-2.md) | Accessible tap targets, press feedback and meaningful screen transitions | 🔴 Must | ✅ Implemented · A1 ✅ Implemented |

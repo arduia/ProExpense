@@ -7,6 +7,27 @@
 
 ## States
 
+### Your profile and the corner of More (REQ-MORE-3)
+
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Corner · initial | More hub: a name, no picture; also while a photo is read | R1, R8 | ![Corner · initial · light](../screenshots/screens/more-profile-corner-initial-light.png) | ![Corner · initial · dark](../screenshots/screens/more-profile-corner-initial-dark.png) | `MoreProfileScreenshotTest.corner_initial` |
+| Corner · person icon | More hub: no name, no picture | R1, R8 | ![Corner · person icon · light](../screenshots/screens/more-profile-corner-noname-light.png) | ![Corner · person icon · dark](../screenshots/screens/more-profile-corner-noname-dark.png) | `MoreProfileScreenshotTest.corner_noname` |
+| Corner · avatar | More hub: an avatar is saved | R8 | ![Corner · avatar · light](../screenshots/screens/more-profile-corner-avatar-light.png) | ![Corner · avatar · dark](../screenshots/screens/more-profile-corner-avatar-dark.png) | `MoreProfileScreenshotTest.corner_avatar` |
+| Corner · photo | More hub: a photo is saved | R8 | ![Corner · photo · light](../screenshots/screens/more-profile-corner-photo-light.png) | ![Corner · photo · dark](../screenshots/screens/more-profile-corner-photo-dark.png) | `MoreProfileScreenshotTest.corner_photo` |
+| Saved | More hub, after a successful Save: toast "Profile saved" above the bottom bar | R4 | ![Saved · light](../screenshots/screens/more-profile-corner-saved-light.png) | ![Saved · dark](../screenshots/screens/more-profile-corner-saved-dark.png) | `MoreProfileScreenshotTest.corner_saved` |
+| Opened | nothing differs from what is saved; Save disabled | R2, R4 | ![Opened · light](../screenshots/screens/more-profile-default-light.png) | ![Opened · dark](../screenshots/screens/more-profile-default-dark.png) | `MoreProfileScreenshotTest.profile_default` |
+| Editing | name or picture differs; Save enabled, pinned above the keyboard | R4 | ![Editing · light](../screenshots/screens/more-profile-editing-light.png) | ![Editing · dark](../screenshots/screens/more-profile-editing-dark.png) | `MoreProfileScreenshotTest.profile_editing` |
+| No name | empty name: "Hi there", person icon, hint "Your name" | R3 | ![No name · light](../screenshots/screens/more-profile-empty-light.png) | ![No name · dark](../screenshots/screens/more-profile-empty-dark.png) | `MoreProfileScreenshotTest.profile_empty` |
+| Longest name | 30 characters: the greeting wraps | R3 | ![Longest name · light](../screenshots/screens/more-profile-long-light.png) | ![Longest name · dark](../screenshots/screens/more-profile-long-dark.png) | `MoreProfileScreenshotTest.profile_long` |
+| Preparing photo | a chosen photo is being processed: ring on the picture, Save disabled | R7 | ![Preparing photo · light](../screenshots/screens/more-profile-processing-light.png) | ![Preparing photo · dark](../screenshots/screens/more-profile-processing-dark.png) | `MoreProfileScreenshotTest.profile_processing` |
+| Saving | spinner in Save, inputs locked | R4 | ![Saving · light](../screenshots/screens/more-profile-saving-light.png) | ![Saving · dark](../screenshots/screens/more-profile-saving-dark.png) | `MoreProfileScreenshotTest.profile_saving` |
+| Save failed | message above Save, edits kept | R5 | ![Save failed · light](../screenshots/screens/more-profile-failed-light.png) | ![Save failed · dark](../screenshots/screens/more-profile-failed-dark.png) | `MoreProfileScreenshotTest.profile_failed` |
+| Picture sheet · avatar | the current avatar is ringed; "Remove picture" shown | R7 | ![Picture sheet · avatar · light](../screenshots/screens/more-profile-picture-avatar-light.png) | ![Picture sheet · avatar · dark](../screenshots/screens/more-profile-picture-avatar-dark.png) | `MoreProfileScreenshotTest.picture_avatar` |
+| Picture sheet · none | no picture: no "Remove picture" | R7 | ![Picture sheet · none · light](../screenshots/screens/more-profile-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/more-profile-picture-none-dark.png) | `MoreProfileScreenshotTest.picture_none` |
+| Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
+| Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
+
 ### More hub
 
 ![More hub](../screenshots/screens/more-hub.png)
@@ -461,24 +482,67 @@ Numbers match the markers on the annotated images. Only product concerns the des
 
 Rules: the status is always icon + word + colour (never colour alone); the switch is a `ProSwitch` row (48dp target) and its status card is a live region; flat header with the shared back control; the banner is a new shared `ui/design` component (also the row). Third-party cloud has no provider and is not drawn.
 
-## REQ-MORE-3 additions (draft — stage 2)
+## Your profile (REQ-MORE-3)
 
-> Your profile, opened from the corner of More. Mockups: canvas "Pro Expense — Profile (REQ-MORE-3)", every state in light and dark. Images, stress variants, annotations and the implementation column are added at stage 4, after the stage 3 approval.
+> Opened from the corner of More. Mockups: canvas "Pro Expense — Profile (REQ-MORE-3)".
 
-| State | Where | Shows when | Requirement |
-|---|---|---|---|
-| Corner · initial / person icon | More hub | no picture, with a name / without a name; also while a photo is read | R1, R8 |
-| Corner · avatar / photo | More hub | that picture is saved | R8 |
-| Saved | More hub | after a successful Save: toast "Profile saved" above the bottom bar | R4 |
-| Opened | Your profile | nothing differs from what is saved; Save disabled | R2, R4 |
-| Editing | Your profile | name or picture differs; Save enabled, pinned above the keyboard | R4 |
-| No name | Your profile | empty name: "Hi there", person icon, hint "Your name" | R3 |
-| Longest name | Your profile | 30 characters: greeting wraps to two lines | R3 |
-| Preparing photo | Your profile | a chosen photo is being processed: ring on the picture, Save disabled | R7 |
-| Saving / Save failed | Your profile | spinner in Save, inputs locked / message above Save, edits kept | R4, R5 |
-| Picture sheet · avatar / photo / none / refused | sheet over Your profile | current choice ringed; "Remove picture" only when there is one; refusal text under "Choose a photo" | R7 |
+States, mockups and their tests: the first table under [States](#states).
 
-- Composition: `ProFlatHeader`; `ProAvatarEditSlot` (Hero 96) with `ProAvatarBadge`; greeting `sheetTitle`, currency line `caption`, both centred; eyebrow label with an `n/30` counter as in the friend form; `ProfileNameField`; helper `caption`; `ProButton` Primary Lg pinned at the bottom; `ProPicturePicker` in `ProBottomSheetHost`. No new token.
-- The picture and form scroll together; Save and its error line stay pinned. The picture sheet scrolls.
-- The keyboard does not open by itself: the page has two things to edit.
-- Navigation: on-screen back and system back → More, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
+- **Composition:** `ProFlatHeader`; `ProAvatarEditSlot` (Hero 96) with `ProAvatarBadge`; greeting `sheetTitle`, currency line `caption`, both centred; eyebrow label with an `n/30` counter as in the friend form; `ProfileNameField`; helper `caption`; `ProButton` Primary Lg pinned at the bottom; `ProPicturePicker` in `ProBottomSheetHost`. No new token.
+- **Overflow:** picture and form scroll together; Save and its error line stay pinned. The picture sheet scrolls. The greeting wraps and is never cut: two lines at normal size, three at 200% font.
+- **Keyboard:** does not open by itself, because the page has two things to edit.
+- **Navigation:** on-screen back and system back → More at the same scroll position, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
+
+## Annotations — Your profile
+
+| Corner | Your profile | Picture sheet |
+|---|---|---|
+| ![Corner · annotated](../screenshots/screens/more-profile-corner-annotated.png) | ![Your profile · annotated](../screenshots/screens/more-profile-annotated.png) | ![Picture sheet · annotated](../screenshots/screens/more-profile-picture-annotated.png) |
+
+### ① Corner picture — opens Your profile
+
+- **Concern:** behaviour · state · **Requirement:** R1, R8 (C1, C10)
+- **What happens:** When tapped → Your profile opens; TalkBack reads "Open your profile, <name>". When a saved photo is still being read → the initial or the last picture stays, never a blank circle. When a stored photo cannot be read → the initial.
+- **Not shown in the design because:** happens after the tap and while loading.
+
+### ② Back — what is dropped
+
+- **Concern:** behaviour · **Requirement:** R6 (C7, C12)
+- **What happens:** When back is pressed with the sheet open → only the sheet closes. When pressed with unsaved edits → More, edits dropped, no question asked. When pressed while saving → nothing until the save has finished.
+- **Not shown in the design because:** depends on what is open.
+
+### ③ Picture — a photo being prepared, and the lock
+
+- **Concern:** state · edge case · **Requirement:** R7, R10 (C13)
+- **What happens:** When a photo is being prepared → the old picture stays under the ring and Save is off. When another choice is made meanwhile → the late photo is ignored. When the app locks while a photo is chosen → name, picture and the page are still there after unlocking. When Android ends the app meanwhile → the name and a chosen avatar are kept; a chosen photo must be chosen again.
+- **Not shown in the design because:** happens across the photo picker and app lifecycle.
+
+### ④ Name counter — the limit
+
+- **Concern:** rule · **Requirement:** R3, R4 (C3, C4, C5)
+- **What happens:** When a 31st character is typed or pasted → it is refused, never cut from the text. When only spaces at the ends differ → not a change. When emptied → allowed; Home and this page greet without a name. When a longer name was saved before → it can be shortened, or kept while changing only the picture.
+- **Not shown in the design because:** data-dependent.
+
+### ⑤ Error line — a failed save
+
+- **Concern:** failure · **Requirement:** R5 (C6)
+- **What happens:** When saving fails → page and edits stay, neither name nor picture is changed anywhere, TalkBack reads the message; the next edit clears it.
+- **Not shown in the design because:** says nothing about what was stored.
+
+### ⑥ Save — name and picture together
+
+- **Concern:** behaviour · state · **Requirement:** R4 (C2)
+- **What happens:** When saved → More and Home show the new name and picture at once, never the old ones first. When tapped twice → one save.
+- **Not shown in the design because:** happens between two screens.
+
+### ⑦ Choose a photo — what is kept of it
+
+- **Concern:** privacy · rule · **Requirement:** R7, R9 (C14)
+- **What happens:** When a photo is chosen → a small square copy is kept in the encrypted database; the original is not touched and no photo permission is asked. The picture is not exported or synced. "Delete all data" removes it.
+- **Not shown in the design because:** storage.
+
+### ⑧ Refused photo
+
+- **Concern:** failure · **Requirement:** R7 (C9)
+- **What happens:** When the file is not an image, is damaged or is over 25 MB → the message shows here and the picture stays as it was.
+- **Not shown in the design because:** the picture shows the message, not the causes.

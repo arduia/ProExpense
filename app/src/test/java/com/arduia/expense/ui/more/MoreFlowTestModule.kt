@@ -1,0 +1,68 @@
+package com.arduia.expense.ui.more
+
+import com.arduia.expense.data.BudgetRepository
+import com.arduia.expense.data.DefaultCategoryRepository
+import com.arduia.expense.data.LocaleRepository
+import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.ThemeRepository
+import com.arduia.expense.feature.auth.DisablePinUseCase
+import com.arduia.expense.feature.auth.PinAuthRepository
+import com.arduia.expense.feature.currency.CurrencyRepository
+import com.arduia.expense.feature.currency.SaveHomeCurrencyUseCase
+import com.arduia.expense.feature.notifications.NotificationSettingsStore
+import com.arduia.expense.feature.notifications.NotificationsController
+import com.arduia.expense.feature.notifications.PushRegistration
+import com.arduia.expense.feature.notifications.ReminderScheduler
+import com.arduia.expense.feature.notifications.ReminderStore
+import com.arduia.expense.feature.notifications.RemindersController
+import org.koin.dsl.module
+
+/** Everything [MoreFlow] asks Koin for, as fakes. */
+internal fun moreFlowTestModule(profile: ProfileRepository = FakeProfileRepository()) =
+    module {
+        single<ProfileRepository> { profile }
+        single<CurrencyRepository> { FakeCurrencyRepository() }
+        single { SaveHomeCurrencyUseCase(get()) }
+        single<ThemeRepository> { FakeThemeRepository() }
+        single<LocaleRepository> { FakeLocaleRepository() }
+        single<PinAuthRepository> { FakeGatingPinAuthRepository(pinConfigured = false) }
+        single { DisablePinUseCase(get()) }
+        single<BudgetRepository> { FakeBudgetRepository() }
+        single<DefaultCategoryRepository> { FakeDefaultCategoryRepository() }
+        single { fakeSyncController() }
+        single<com.arduia.expense.data.ConnectivityModeRepository> { fakeConnectivity }
+        single {
+            NotificationsController(
+                store =
+                    object : NotificationSettingsStore {
+                        override fun isEnabled() = false
+
+                        override fun setEnabled(enabled: Boolean) = Unit
+                    },
+                registration =
+                    object : PushRegistration {
+                        override suspend fun setActive(active: Boolean) = Unit
+                    },
+            )
+        }
+        single {
+            RemindersController(
+                store =
+                    object : ReminderStore {
+                        override fun isEnabled() = false
+
+                        override fun setEnabled(enabled: Boolean) = Unit
+
+                        override fun sentMarkers(): Set<String> = emptySet()
+
+                        override fun markSent(markers: Set<String>) = Unit
+
+                        override fun clearSent() = Unit
+                    },
+                scheduler =
+                    object : ReminderScheduler {
+                        override fun setScheduled(scheduled: Boolean) = Unit
+                    },
+            )
+        }
+    }

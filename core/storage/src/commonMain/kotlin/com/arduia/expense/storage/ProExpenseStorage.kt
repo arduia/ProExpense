@@ -198,7 +198,13 @@ class ProExpenseStorage internal constructor(
                         dispatcher = dispatcher,
                     ),
                 clearDataRepository = SqlDelightClearDataRepository(database, dispatcher),
-                profileRepository = AppMetaProfileRepository(appMetaStore, keyValueStore),
+                profileRepository =
+                    AppMetaProfileRepository(
+                        store = appMetaStore,
+                        keyValueStore = keyValueStore,
+                        pictures = database.profilePictureQueries,
+                        dispatcher = dispatcher,
+                    ),
                 localeRepository = AppMetaLocaleRepository(appMetaStore, keyValueStore),
                 defaultCategoryRepository = AppMetaDefaultCategoryRepository(appMetaStore),
                 themeRepository = AppMetaThemeRepository(appMetaStore),

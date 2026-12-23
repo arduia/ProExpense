@@ -2313,17 +2313,6 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;more_profile_name_fallback&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;cn&quot;"
-        errorLine1="    &lt;string name=&quot;more_profile_name_fallback&quot;>Your profile&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="192"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
         message="&quot;more_reports&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
         errorLine1="    &lt;string name=&quot;more_reports&quot;>Reports&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~">
@@ -3376,17 +3365,6 @@
             file="src/main/res/values/strings.xml"
             line="259"
             column="5"/>
-    </issue>
-
-    <issue
-        id="DataExtractionRules"
-        message="The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher."
-        errorLine1="        android:allowBackup=&quot;false&quot;"
-        errorLine2="                             ~~~~~">
-        <location
-            file="src/main/AndroidManifest.xml"
-            line="6"
-            column="30"/>
     </issue>
 
     <issue

@@ -45,6 +45,11 @@ private class FakeKeyValueStore(
 }
 
 class AppMetaRepositoriesTest {
+    private fun profileRepo(
+        store: AppMetaLocalStore,
+        prefs: PlatformKeyValueStore,
+    ) = AppMetaProfileRepository(store, prefs, inMemoryDatabase().profilePictureQueries, Dispatchers.Unconfined)
+
     private fun store() = AppMetaLocalStore(inMemoryDatabase().appMetaQueries, Dispatchers.Unconfined)
 
     @Test
@@ -53,12 +58,12 @@ class AppMetaRepositoriesTest {
             // Same on-disk backing map, but a brand new AppMetaLocalStore each time — this mirrors a
             // cold app restart where Koin rebuilds the DI graph but the key-value store persists on disk.
             val diskBacking = mutableMapOf<String, Any?>()
-            val firstLaunchRepo = AppMetaProfileRepository(store(), FakeKeyValueStore(diskBacking))
+            val firstLaunchRepo = profileRepo(store(), FakeKeyValueStore(diskBacking))
 
             assertEquals(Result.Success(false), firstLaunchRepo.isOnboardingComplete())
             firstLaunchRepo.setOnboardingComplete()
 
-            val secondLaunchRepo = AppMetaProfileRepository(store(), FakeKeyValueStore(diskBacking))
+            val secondLaunchRepo = profileRepo(store(), FakeKeyValueStore(diskBacking))
 
             assertEquals(Result.Success(true), secondLaunchRepo.isOnboardingComplete())
         }
@@ -68,9 +73,9 @@ class AppMetaRepositoriesTest {
         runTest {
             // Simulates an existing install that wrote the flag to the DB before this fix shipped.
             val dbStore = store()
-            AppMetaProfileRepository(dbStore, FakeKeyValueStore()).setOnboardingComplete()
+            profileRepo(dbStore, FakeKeyValueStore()).setOnboardingComplete()
 
-            val repoWithFreshStore = AppMetaProfileRepository(dbStore, FakeKeyValueStore())
+            val repoWithFreshStore = profileRepo(dbStore, FakeKeyValueStore())
 
             assertEquals(Result.Success(true), repoWithFreshStore.isOnboardingComplete())
         }
@@ -79,11 +84,11 @@ class AppMetaRepositoriesTest {
     fun profile_displayName_survivesSimulatedProcessRestart() =
         runTest {
             val diskBacking = mutableMapOf<String, Any?>()
-            val firstLaunchRepo = AppMetaProfileRepository(store(), FakeKeyValueStore(diskBacking))
+            val firstLaunchRepo = profileRepo(store(), FakeKeyValueStore(diskBacking))
 
             firstLaunchRepo.setDisplayName("Ada")
 
-            val secondLaunchRepo = AppMetaProfileRepository(store(), FakeKeyValueStore(diskBacking))
+            val secondLaunchRepo = profileRepo(store(), FakeKeyValueStore(diskBacking))
 
             assertEquals(Result.Success("Ada"), secondLaunchRepo.getDisplayName())
         }
@@ -93,9 +98,9 @@ class AppMetaRepositoriesTest {
         runTest {
             // Simulates an existing install that wrote the name to the DB before this fix shipped.
             val dbStore = store()
-            AppMetaProfileRepository(dbStore, FakeKeyValueStore()).setDisplayName("Ada")
+            profileRepo(dbStore, FakeKeyValueStore()).setDisplayName("Ada")
 
-            val repoWithFreshStore = AppMetaProfileRepository(dbStore, FakeKeyValueStore())
+            val repoWithFreshStore = profileRepo(dbStore, FakeKeyValueStore())
 
             assertEquals(Result.Success("Ada"), repoWithFreshStore.getDisplayName())
         }

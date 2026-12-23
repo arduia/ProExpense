@@ -1,7 +1,7 @@
 # REQ-MORE-3 — Your profile: open it from the corner of More
 
 > **Service:** `app` (More) · **Screens:** 13 More (hub corner, new Profile) · **Priority:** 🟡 Should
-> **Status:** ✅ Approved (option B: picture and name) · design: [TD-MORE-3](../../technical_designs/app-shell/TD-MORE-3.md)
+> **Status:** ✅ Implemented (option B: picture and name) · design: [TD-MORE-3](../../technical_designs/app-shell/TD-MORE-3.md)
 > **Builds on:** REQ-MORE-1 (More hub), REQ-ONB-1 (profile setup), REQ-PRD-3 (picture picker)
 
 ## Summary

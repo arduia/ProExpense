@@ -1,0 +1,6 @@
+-- Version 2 to 3 (REQ-MORE-3): the user's own picture. Additive; no existing row is touched.
+CREATE TABLE profile_picture (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    avatar_index INTEGER,
+    jpeg BLOB
+);

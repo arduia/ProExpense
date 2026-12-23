@@ -188,7 +188,6 @@
     <string name="more_features_section">FEATURES</string>
     <string name="more_settings_section">SETTINGS</string>
     <string name="more_profile_subtitle">All data local · no account</string>
-    <string name="more_profile_name_fallback">Your profile</string>
     <string name="more_reports">Reports</string>
     <string name="more_debt">Debt Tracker</string>
     <string name="more_shared_costs">Shared Costs</string>
@@ -511,4 +510,13 @@
     <string name="money_none">None</string>
     <string name="money_none_loans">Money you lend or borrow will show here</string>
     <string name="money_none_shares">Bills you share will show here</string>
+    <string name="more_profile_title">Your profile</string>
+    <string name="more_profile_open">Open your profile</string>
+    <string name="more_profile_open_named">Open your profile, %1$s</string>
+    <string name="more_profile_name_helper">Used to greet you on Home. It stays on this device.</string>
+    <string name="more_profile_save">Save</string>
+    <string name="more_profile_saved">Profile saved</string>
+    <string name="more_profile_save_failed">Couldn’t save your profile. Try again.</string>
+    <string name="more_profile_picture_title">Your picture</string>
+    <string name="more_profile_picture_change">Change your picture</string>
 </resources>

@@ -1,0 +1,283 @@
+package com.arduia.expense.ui.more
+
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import com.arduia.expense.data.ProfileRepository
+import com.arduia.expense.data.Result
+import com.arduia.expense.domain.PhotoResult
+import com.arduia.expense.domain.ProfilePicture
+import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.debt.photo.readPickedPhoto
+import com.arduia.expense.ui.design.FRIEND_AVATAR_TILES
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
+
+const val PROFILE_NAME_MAX = 30
+
+/** The user's picture ready to draw: an avatar, a photo, or neither. */
+@Immutable
+data class ProfilePictureUi(
+    val avatarIndex: Int? = null,
+    val photo: ImageBitmap? = null,
+) {
+    val isEmpty: Boolean get() = avatarIndex == null && photo == null
+}
+
+/** What More and Your profile draw. A null [draftPicture] means the saved picture is unchanged. */
+@Immutable
+data class ProfileEditorState(
+    val isOpen: Boolean = false,
+    val pickerOpen: Boolean = false,
+    val savedName: String = "",
+    val savedPicture: ProfilePictureUi = ProfilePictureUi(),
+    val name: String = "",
+    val draftPicture: ProfilePictureUi? = null,
+    val processing: Boolean = false,
+    val photoRefused: Boolean = false,
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
+    val justSaved: Boolean = false,
+) {
+    val picture: ProfilePictureUi get() = draftPicture ?: savedPicture
+
+    private val nameChanged: Boolean get() = name.trim() != savedName.trim()
+
+    val canSave: Boolean get() =
+        !processing &&
+            !saving &&
+            (nameChanged || draftPicture != null) &&
+            (!nameChanged || name.trim().length <= PROFILE_NAME_MAX)
+}
+
+/**
+ * Your profile's draft and save (REQ-MORE-3). It lives above the PIN lock: the system photo picker sends
+ * the app to the background, the lock replaces the shell, and the edits must still be there after (C13).
+ */
+@Stable
+class ProfileEditor(
+    private val scope: CoroutineScope,
+    private val repository: ProfileRepository,
+    private val decode: suspend (ByteArray) -> ImageBitmap?,
+    initial: ProfileEditorState = ProfileEditorState(),
+) {
+    private val _state = MutableStateFlow(initial)
+    val state: StateFlow<ProfileEditorState> = _state.asStateFlow()
+
+    /** Opens the system photo picker; its answer comes back through [photoPicked]. */
+    var launchPhotoPicker: () -> Unit = {}
+
+    private var photoJpeg: ByteArray? = null
+    private var photoJob: Job? = null
+
+    /** Keeps the last picture until the next one is decoded, so the corner is never blank (R8). */
+    suspend fun observePicture() {
+        repository.observePicture().catch { }.collectLatest { stored ->
+            val shown = stored.toUi()
+            _state.update { it.copy(savedPicture = shown) }
+        }
+    }
+
+    fun open(savedName: String) {
+        dropPhoto()
+        _state.update {
+            ProfileEditorState(isOpen = true, savedName = savedName, name = savedName, savedPicture = it.savedPicture)
+        }
+    }
+
+    /** Drops the edits (R6). The draft stays on the page while it slides away; [open] starts clean. */
+    fun close() {
+        if (_state.value.saving) return
+        dropPhoto()
+        _state.update { it.copy(isOpen = false, pickerOpen = false, processing = false) }
+    }
+
+    fun setName(name: String) {
+        edit {
+            // Refused rather than cut (REQ-ONB-1 R8); a longer name saved earlier can still be shortened.
+            if (name.length <= PROFILE_NAME_MAX || name.length < it.name.length) it.copy(name = name) else it
+        }
+    }
+
+    fun openPicker() = edit { it.copy(pickerOpen = true, photoRefused = false) }
+
+    fun closePicker() = _state.update { it.copy(pickerOpen = false, photoRefused = false) }
+
+    fun pickAvatar(index: Int) = choose(ProfilePictureUi(avatarIndex = index))
+
+    fun removePicture() = choose(ProfilePictureUi())
+
+    fun photoPicked(read: suspend () -> PhotoResult) {
+        if (!_state.value.isOpen || _state.value.saving) return
+        photoJob?.cancel()
+        _state.update { it.copy(processing = true, photoRefused = false, saveFailed = false) }
+        photoJob =
+            scope.launch {
+                val jpeg = (read() as? PhotoResult.Ready)?.jpeg
+                val image = jpeg?.let { decode(it) }
+                if (image != null) {
+                    photoJpeg = jpeg
+                    _state.update {
+                        it.copy(processing = false, pickerOpen = false, draftPicture = ProfilePictureUi(photo = image))
+                    }
+                } else {
+                    // The reason is written in the sheet, so it comes back if it was closed meanwhile.
+                    _state.update { it.copy(processing = false, pickerOpen = true, photoRefused = true) }
+                }
+            }
+    }
+
+    /** [onNameSaved] runs just before the page closes, so More and Home never show the old name (R4). */
+    fun save(onNameSaved: (String) -> Unit) {
+        val draft = _state.value
+        if (!draft.isOpen || !draft.canSave) return
+        val name = draft.name.trim()
+        val picture = draft.draftPicture
+        _state.update { it.copy(saving = true, saveFailed = false) }
+        scope.launch {
+            when (repository.saveProfile(name, picture?.toDomain())) {
+                is Result.Success -> {
+                    onNameSaved(name)
+                    dropPhoto()
+                    _state.value =
+                        ProfileEditorState(
+                            savedName = name,
+                            name = name,
+                            savedPicture = picture ?: _state.value.savedPicture,
+                            justSaved = true,
+                        )
+                }
+                is Result.Error -> _state.update { it.copy(saving = false, saveFailed = true) }
+            }
+        }
+    }
+
+    fun savedShown() = _state.update { it.copy(justSaved = false) }
+
+    private fun choose(picture: ProfilePictureUi) {
+        if (_state.value.saving) return
+        // A photo still being prepared must not replace this newer choice.
+        dropPhoto()
+        edit {
+            it.copy(
+                draftPicture = picture.takeIf { chosen -> chosen != it.savedPicture },
+                pickerOpen = false,
+                processing = false,
+                photoRefused = false,
+            )
+        }
+    }
+
+    private fun edit(change: (ProfileEditorState) -> ProfileEditorState) =
+        _state.update { if (it.saving) it else change(it).copy(saveFailed = false) }
+
+    private fun dropPhoto() {
+        photoJob?.cancel()
+        photoJob = null
+        photoJpeg = null
+    }
+
+    private fun ProfilePictureUi.toDomain(): ProfilePicture {
+        val jpeg = photoJpeg
+        return when {
+            photo != null && jpeg != null -> ProfilePicture.Photo(jpeg)
+            avatarIndex != null -> ProfilePicture.Avatar(avatarIndex)
+            else -> ProfilePicture.None
+        }
+    }
+
+    private suspend fun ProfilePicture.toUi(): ProfilePictureUi =
+        when (this) {
+            ProfilePicture.None -> ProfilePictureUi()
+            is ProfilePicture.Avatar -> ProfilePictureUi(avatarIndex = index.takeIf { it in 0 until FRIEND_AVATAR_TILES })
+            is ProfilePicture.Photo -> ProfilePictureUi(photo = decode(jpeg))
+        }
+
+    companion object {
+        private const val KEEP = -2
+        private const val REMOVE = -1
+
+        /** Everything but a chosen photo, which is too large for saved state (TD-MORE-3 D5). */
+        fun saver(create: (ProfileEditorState) -> ProfileEditor): Saver<ProfileEditor, Any> =
+            listSaver(
+                save = { editor ->
+                    val s = editor.state.value
+                    val draft = s.draftPicture
+                    val picture =
+                        when {
+                            draft == null || draft.photo != null -> KEEP
+                            else -> draft.avatarIndex ?: REMOVE
+                        }
+                    listOf(s.isOpen, s.pickerOpen, s.savedName, s.name, picture)
+                },
+                restore = { saved ->
+                    val picture = saved[4] as Int
+                    create(
+                        ProfileEditorState(
+                            isOpen = saved[0] as Boolean,
+                            pickerOpen = saved[1] as Boolean,
+                            savedName = saved[2] as String,
+                            name = saved[3] as String,
+                            draftPicture =
+                                when (picture) {
+                                    KEEP -> null
+                                    REMOVE -> ProfilePictureUi()
+                                    else -> ProfilePictureUi(avatarIndex = picture)
+                                },
+                        ),
+                    )
+                },
+            )
+    }
+}
+
+@Composable
+fun rememberProfileEditor(): ProfileEditor {
+    val repository: ProfileRepository = koinInject()
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
+    val processor = remember { AndroidPhotoProcessor() }
+    val create = { initial: ProfileEditorState -> ProfileEditor(scope, repository, ::decodePhoto, initial) }
+    val editor = rememberSaveable(saver = ProfileEditor.saver(create)) { create(ProfileEditorState()) }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+            if (uri != null) editor.photoPicked { processor.readPickedPhoto(context, uri) }
+        }
+    SideEffect {
+        editor.launchPhotoPicker = {
+            launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        }
+    }
+    LaunchedEffect(editor) { editor.observePicture() }
+    return editor
+}
+
+private suspend fun decodePhoto(jpeg: ByteArray): ImageBitmap? =
+    withContext(Dispatchers.Default) {
+        runCatching { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)?.asImageBitmap() }.getOrNull()
+    }
