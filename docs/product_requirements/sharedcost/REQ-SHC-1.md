@@ -61,14 +61,14 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 |---|---|
 | A1 | With no saved splits, Shared Costs history shows **No splits yet** with one action, **New split**. |
 
-## People count on the total step, and a clearer details step (amendment)
+## Split a bill in two steps, with people on the total step (amendment)
 
 > **Status:** 📝 Proposed
 
 The number of people is chosen together with the total bill, with the same people
 card on both steps, a little shorter than today's.
 
-**Current behaviour:** the people stepper appears only after the total is confirmed, as a 126dp card
+**Current behaviour:** a new split takes three steps: total, details, summary. The people stepper appears only after the total is confirmed, as a 126dp card
 with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 
 | ID | Requirement |
@@ -81,7 +81,11 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P6 | On a 390×844dp phone at normal text size, the details step shall show a four-person split in full, without scrolling. Today only the first person is fully visible. |
 | P7 | The total on the details step shall be smaller than on the total step, with an edit button that is visible in light and dark and is at least 48dp. Tapping the total or the button returns to the total step, as today. |
 | P8 | Tapping anywhere on a person's row shall open Edit person for that person, as today. The separate **Edit** action, which opens the first person, is removed. |
-| P9 | No function of the details step is lost: title, count, even or custom split, each share, and in a custom split the shares' sum with "Matches total" or "vs $X total". |
+| P9 | No function of today's details and summary steps is lost: title, total, count, even or custom split, each share, the shares' sum with "Matches total" or "vs $X total" in a custom split, paid by, already paid back, group cost, "Also record as an expense", and Save. |
+| P10 | A new split shall take two steps instead of three: the total step, then one details step that replaces today's details and summary steps. **Save split · $X** is on the details step and always visible; there is no Review step. |
+| P11 | Back on the details step of a new split shall return to the total step with everything entered kept. A split opened by voice, which starts on the details step, leaves on Back as today. |
+| P12 | A saved split shall open on the same details layout, view only, without the controls and Save. **Edit** in its menu makes that screen editable; Save stores the changes, Back returns to the saved view. |
+| P13 | In Edit person, **Next** on the last person shall close the sheet and stay on the details step (today it opens the summary). |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -94,19 +98,24 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC7 | Custom split $70/$50, edit total, set 3 people, Next | $40 each | P5 |
 | PC8 | Rotate or restore on the total step after choosing 5 | Still 5 people and the same digits | P1 |
 | PC9 | Voice split with its own count | Opens on the details step with that count, as today | P4 |
-| PC10 | $120, 4 people, 390×844dp | All four rows and Review visible without scrolling | P6 |
+| PC10 | $120, 4 people, 390×844dp | All four rows and Save visible without scrolling | P6, P10 |
 | PC11 | Tap the row of person 3 | Edit person opens on person 3 | P8 |
 | PC12 | Custom split with shares summing to $110 of $120 | Sum $110 and "vs $120 total" shown | P9 |
 | PC13 | Total 999,999,999.99, 2 people | Total and shares stay on one line, not cut off | P7, P9 |
+| PC14 | New split: total, Next, Save | Saved after two steps; payer "You", nobody paid back, no expense recorded | P9, P10 |
+| PC15 | Choose payer Ben, Back, Next | Title, names, payer and the other choices are kept | P11 |
+| PC16 | Lower the count so the chosen payer is removed | The payer becomes You; no removed person stays marked as paid back | P9 |
+| PC17 | Open a saved split, Edit, change a share, Save | Same screen turns editable; the change is stored | P12 |
+| PC18 | Edit person on the last person, Next | Sheet closes; details step stays | P13 |
 
 **Required verification**
 
-- Tests for P2, P3, P5, P8 and P9, and PC1–PC13 through the flow, each recording the states in between.
+- Tests for P2, P3, P5 and P8–P13, and PC1–PC18 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.
 
-**Impact:** screen 10 (total step, details step) · `feature:sharedcost` · reuses `SharedCostPeopleCard`
+**Impact:** screen 10 (total step, details step; the summary step is merged into it) · `feature:sharedcost` · reuses `SharedCostPeopleCard`
 on both steps, at one shorter size · no stored data change. Technical design:
 light (UI impact, one module).
 

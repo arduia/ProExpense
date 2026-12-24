@@ -4,5 +4,5 @@
 
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
-| [REQ-SHC-1](REQ-SHC-1.md) | Shared costs: split, review, edit people, actions, history | 🔴 Must | 📝 Draft · people on the total step 📝 Proposed |
+| [REQ-SHC-1](REQ-SHC-1.md) | Shared costs: split, review, edit people, actions, history | 🔴 Must | 📝 Draft · two-step split with people on the total step 📝 Proposed |
 | [REQ-SHC-2](REQ-SHC-2.md) | Shared costs: archive and restore splits | 🟡 Should | ✅ Approved |
