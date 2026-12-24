@@ -218,7 +218,8 @@ fun ProBottomSheet(
                         // overflowing past it (a Box/Column doesn't clip by default, so an
                         // unbounded budget let tall content render off-screen under the keyboard).
                         .weight(1f, fill = fullHeight)
-                        .padding(horizontal = contentPadding, vertical = dimens.space8),
+                        .padding(horizontal = contentPadding)
+                        .padding(top = dimens.space8, bottom = minOf(dimens.space8, bottomPadding)),
             ) {
                 content()
             }

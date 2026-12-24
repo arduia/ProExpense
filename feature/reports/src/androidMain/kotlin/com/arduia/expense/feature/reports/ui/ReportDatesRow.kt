@@ -65,7 +65,7 @@ internal fun ReportDatesRow(
     }
 }
 
-private val ReportChip.label: Int
+internal val ReportChip.label: Int
     get() =
         when (this) {
             ReportChip.ThisWeek -> R.string.reports_chip_this_week

@@ -1,0 +1,254 @@
+package com.arduia.expense.ui.reports
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import com.arduia.expense.data.Result
+import com.arduia.expense.feature.reports.ReportBuilder
+import com.arduia.expense.feature.reports.ReportChoicesStore
+import com.arduia.expense.feature.reports.ReportFormat
+import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportOptions
+import com.arduia.expense.feature.reports.ReportTab
+import com.arduia.expense.feature.reports.ReportsSource
+import com.arduia.expense.feature.reports.entry.ReportsLinks
+import com.arduia.expense.feature.reports.entry.ReportsSession
+import com.arduia.expense.feature.reports.ui.ReportsFlow
+import com.arduia.expense.feature.reports.ui.ReportsPageSetup
+import com.arduia.expense.feature.reports.ui.preview.ReportSample
+import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** The report builder as it is used: taps, what follows them and the way back (REQ-REP-2 R15–R22). */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33], qualifiers = "w400dp-h1600dp")
+@Category(ComposeUiTests::class)
+class ReportDownloadFlowTest {
+    @get:Rule
+    val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val choices =
+        object : ReportChoicesStore {
+            override var lastTab = ReportTab.Spending
+            override var download = ReportOptions()
+        }
+    private var isShown by mutableStateOf(true)
+    private var isBack = false
+    private lateinit var session: ReportsSession
+
+    private fun open() {
+        val inputs = ReportInputs(ReportSample.sources, ReportSample.Today, TimeZone.UTC)
+        val source =
+            ReportsSource(
+                inputs = { flowOf(Result.Success(inputs)) },
+                refresh = {},
+                build = { inputs, period -> ReportBuilder.build(inputs, period) },
+            )
+        rule.setContent {
+            val scope = rememberCoroutineScope()
+            if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices)
+            ProExpenseTheme {
+                if (isShown) {
+                    val holder = session.holder(ReportSample.SUNDAY)
+                    val state by holder.state.collectAsState()
+                    ReportsFlow(
+                        state = state,
+                        setup = ReportsPageSetup(),
+                        holder = holder,
+                        download = session.download(ReportSample.SUNDAY),
+                        links = ReportsLinks(onBack = { isBack = true }),
+                    )
+                }
+            }
+        }
+        rule.waitUntil(WAIT) {
+            session
+                .holder(ReportSample.SUNDAY)
+                .state.value.page != null
+        }
+        openBuilder()
+    }
+
+    private fun openBuilder() {
+        tapButton("Download")
+        rule.waitUntil(WAIT) { builder() != null }
+        rule.waitForIdle()
+    }
+
+    private fun builder() = session.download(ReportSample.SUNDAY).state.value
+
+    /** The page under the sheet has some of the same words; the sheet is drawn after it. */
+    private fun tap(text: String) {
+        rule
+            .onAllNodes(hasText(text) and hasClickAction())
+            .onLast()
+            .performScrollTo()
+            .performClick()
+        rule.waitForIdle()
+    }
+
+    private fun tapButton(text: String) {
+        rule.onNode(hasText(text) and hasClickAction()).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun systemBack() {
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+    }
+
+    // Back order: dialog, sheet, page.
+    @Test
+    fun back_closesTheDialog_thenTheBuilder_thenReports() {
+        open()
+        tap("Name")
+        rule.onNodeWithText("Name of the file").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithText("Name of the file").assertDoesNotExist()
+        rule.onNodeWithText("Download report").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithText("Download report").assertDoesNotExist()
+        assertFalse(isBack)
+        systemBack()
+        assertTrue(isBack)
+    }
+
+    // Annotation 2: the name follows the dates and the language until it is edited.
+    @Test
+    fun name_followsTheDates_untilItIsMine() {
+        open()
+        tap("Dates")
+        tap("Last month")
+        rule.onNodeWithText("April 2026 report").assertExists()
+        tap("Name")
+        rule.onNodeWithContentDescription("Name").performTextClearance()
+        rule.onNodeWithContentDescription("Name").performTextInput("Home: spring/")
+        tapButton("Use")
+        rule.onNodeWithText("Home spring").assertExists()
+        tap("This month")
+        rule.onNodeWithText("Home spring").assertExists()
+        tap("Name")
+        rule.onNodeWithContentDescription("Name").performTextClearance()
+        tapButton("Use")
+        rule.onNodeWithText("May 2026 report").assertExists()
+    }
+
+    @Test
+    fun language_changesTheSuggestedName_andFoldsAgain() {
+        open()
+        tap("Language")
+        tap("ไทย")
+        assertEquals("th", choices.download.language)
+        rule.onNodeWithText("English").assertDoesNotExist()
+        rule.onNodeWithText("May 2026 report").assertDoesNotExist()
+    }
+
+    // C19
+    @Test
+    fun password_isSetOnlyWhenBothMatch_andCanBeTakenAway() {
+        open()
+        tap("Password")
+        rule.onNodeWithContentDescription("Password").performTextInput("abcd")
+        rule.onNodeWithContentDescription("Type it again").performTextInput("abce")
+        rule.onNodeWithText("The two passwords are different").assertIsDisplayed()
+        rule.onNode(hasText("Set") and hasClickAction()).assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Type it again").performTextClearance()
+        rule.onNodeWithContentDescription("Type it again").performTextInput("abcd")
+        tapButton("Set")
+        rule.onNodeWithText("protected by your password", substring = true).assertExists()
+        tap("Password")
+        rule.onNodeWithContentDescription("Password").performTextClearance()
+        rule.onNodeWithContentDescription("Type it again").performTextClearance()
+        tapButton("Remove")
+        rule.onNodeWithText("not protected by your PIN", substring = true).assertExists()
+    }
+
+    // R22: the app locking takes the page away.
+    @Test
+    fun leavingThePage_closesTheBuilder_andForgetsThePassword() {
+        open()
+        rule.runOnIdle { session.download(ReportSample.SUNDAY).password("secret") }
+        isShown = false
+        rule.waitForIdle()
+        assertNull(builder())
+        isShown = true
+        rule.waitForIdle()
+        openBuilder()
+        assertNull(builder()?.form?.password)
+    }
+
+    // C21
+    @Test
+    fun nothingTicked_turnsBothButtonsOff() {
+        open()
+        listOf("Spending", "Money", "Plans and year").forEach(::clear)
+        rule.onNodeWithText("Tick at least one part").assertIsDisplayed()
+        rule.onNode(hasText("Save to phone") and hasClickAction()).assertIsNotEnabled()
+        rule.onNode(hasText("Send") and hasClickAction()).assertIsNotEnabled()
+        clear("Spending")
+        rule.onNode(hasText("Save to phone") and hasClickAction()).assertIsEnabled()
+    }
+
+    /** Taps the group's own tick; "Plans and year" is partly ticked, so it fills up first. */
+    private fun clear(group: String) {
+        val row = hasText(group) and isToggleable()
+        if (group == "Plans and year") rule.onNode(row).performScrollTo().performClick()
+        rule.onNode(row).performScrollTo().performClick()
+        rule.waitForIdle()
+    }
+
+    // C20
+    @Test
+    fun bahtAlone_givesTotalsInBaht() {
+        open()
+        tap("Currencies")
+        rule.onNode(hasText("USD") and isToggleable()).performScrollTo().performClick()
+        rule.waitUntil(WAIT) { builder()?.content?.report?.homeCurrency == "THB" }
+        rule.onNodeWithText("THB totals need THB ticked on its own.").assertDoesNotExist()
+        tap("USD (home)")
+        rule.waitUntil(WAIT) { builder()?.content?.report?.homeCurrency == "USD" }
+    }
+
+    @Test
+    fun applyDefaults_bringsBackTheFirstSetup() {
+        open()
+        tap("CSV")
+        assertEquals(ReportFormat.Csv, choices.download.format)
+        tapButton("Apply defaults")
+        assertEquals(ReportOptions(), choices.download)
+    }
+
+    private companion object {
+        const val WAIT = 5_000L
+    }
+}

@@ -73,5 +73,8 @@ class ReportInputs(
     /** The newest entry that is not in the future, where "nothing here" can lead (C28). */
     val latestEntryDay: LocalDate? = personal.firstOrNull { it.day <= today }?.day
 
+    /** The same day and place with other sources. */
+    internal fun with(sources: ReportSources): ReportInputs = ReportInputs(sources, today, zone)
+
     fun dayOf(epochMillis: Long): LocalDate = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone).date
 }

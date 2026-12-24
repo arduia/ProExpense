@@ -19,6 +19,7 @@ import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
 import com.arduia.expense.ui.design.regionFirstDayOfWeek
+import kotlinx.coroutines.flow.collect
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.core.Koin
@@ -93,6 +94,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
             state = if (look == null) state.copy(page = null) else state,
             setup = ReportsPageSetup(look ?: ReportCategoryLook(), firstDayOfWeek),
             holder = holder,
+            download = remember(session) { session.download(firstDayOfWeek) },
             links = links,
             modifier = modifier,
         )

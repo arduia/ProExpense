@@ -3,6 +3,8 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongParameterList:ReportsStateHolder.kt$ReportsStateHolder$( private val scope: CoroutineScope, private val source: ReportsSource, private val firstDayOfWeek: Int, place: ReportsPlace? = null, firstTab: ReportTab = ReportTab.Spending, private val onTabChosen: (ReportTab) -&gt; Unit = {}, private val worker: CoroutineDispatcher = Dispatchers.Default, )</ID>
+    <ID>MaxLineLength:ReportDownloadHolder.kt$ReportDownloadHolder$shown?.copy(form = now, content = content, dates = offered) ?: DownloadUiState(now, content, offered)</ID>
+    <ID>TooManyFunctions:ReportDownload.kt$com.arduia.expense.feature.reports.ReportDownload.kt</ID>
     <ID>TooManyFunctions:ReportsStateHolder.kt$ReportsStateHolder</ID>
   </CurrentIssues>
 </SmellBaseline>

@@ -20,6 +20,7 @@ import com.arduia.expense.feature.reports.ReportBuilder
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportOptions
 import com.arduia.expense.feature.reports.ReportSources
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPlace
@@ -56,6 +57,7 @@ class ReportsFlowTest {
     private val choices =
         object : ReportChoicesStore {
             override var lastTab = ReportTab.Spending
+            override var download = ReportOptions()
         }
     private val sources = MutableStateFlow(ReportSample.sources)
     private val opened = mutableListOf<String>()
@@ -84,7 +86,7 @@ class ReportsFlowTest {
                 if (isOpen) {
                     val holder = session.holder(ReportSample.SUNDAY)
                     val state by holder.state.collectAsState()
-                    ReportsFlow(state, ReportsPageSetup(), holder, links)
+                    ReportsFlow(state, ReportsPageSetup(), holder, session.download(ReportSample.SUNDAY), links)
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.arduia.expense.feature.reports.entry
 
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportChoicesStore
+import com.arduia.expense.feature.reports.ReportDownloadHolder
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportPeriodKind
@@ -32,9 +33,16 @@ class ReportsSession(
     private class Visit(
         val scope: CoroutineScope,
         val holder: ReportsStateHolder,
+        val download: ReportDownloadHolder,
     )
 
     fun holder(firstDayOfWeek: Int): ReportsStateHolder = (visit ?: begin(firstDayOfWeek).also { visit = it }).holder
+
+    /** The builder over the page of [holder]. */
+    fun download(firstDayOfWeek: Int): ReportDownloadHolder {
+        holder(firstDayOfWeek)
+        return checkNotNull(visit).download
+    }
 
     private fun begin(firstDayOfWeek: Int): Visit {
         val visitScope = scope + SupervisorJob(scope.coroutineContext[Job])
@@ -48,7 +56,7 @@ class ReportsSession(
                 onTabChosen = { choices.lastTab = it },
             )
         holder.start()
-        return Visit(visitScope, holder)
+        return Visit(visitScope, holder, ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek))
     }
 
     /** The page is closed: the next visit starts with this month again (R1). */

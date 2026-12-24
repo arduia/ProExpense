@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -161,6 +162,8 @@ private fun ReportCalendar(
     if (!isBars && tiles.hasMarks) ReportLegend(tiles, isMonths = report.period.showsMonths, tab = state.tab)
 }
 
+private const val DARK_PAPER = 0.5f
+
 @Composable
 private fun ReportLegend(
     tiles: ReportTiles,
@@ -168,8 +171,17 @@ private fun ReportLegend(
     tab: ReportTab,
 ) {
     if (isLargeText() && tab == ReportTab.Spending) {
+        // The strongest shade is the darkest one by day and the lightest one at night.
+        val isDark = ProExpenseTheme.colors.paper.luminance() < DARK_PAPER
+        val sentence =
+            when {
+                isMonths && isDark -> R.string.reports_legend_large_months_dark
+                isMonths -> R.string.reports_legend_large_months
+                isDark -> R.string.reports_legend_large_dark
+                else -> R.string.reports_legend_large
+            }
         Text(
-            text = stringResource(if (isMonths) R.string.reports_legend_large_months else R.string.reports_legend_large),
+            text = stringResource(sentence),
             style = ProExpenseTheme.typography.captionMedium,
             color = ProExpenseTheme.colors.onSurfaceMuted,
         )

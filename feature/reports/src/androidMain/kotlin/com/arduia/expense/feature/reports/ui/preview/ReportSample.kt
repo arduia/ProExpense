@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports.ui.preview
 
+import androidx.compose.runtime.getValue
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
@@ -22,9 +23,12 @@ import com.arduia.expense.domain.RepeatRuleId
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SharedCostId
 import com.arduia.expense.domain.SplitStrategy
+import com.arduia.expense.feature.reports.DownloadForm
+import com.arduia.expense.feature.reports.DownloadUiState
 import com.arduia.expense.feature.reports.ReportBuilder
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportOptions
 import com.arduia.expense.feature.reports.ReportPeopleSources
 import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportSources
@@ -32,6 +36,10 @@ import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsPage
 import com.arduia.expense.feature.reports.ReportsUiState
 import com.arduia.expense.feature.reports.dates
+import com.arduia.expense.feature.reports.downloadContent
+import com.arduia.expense.feature.reports.words.CENTS
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -151,6 +159,7 @@ object ReportSample {
     private const val INCOME = 2400L
     val Today = LocalDate(2026, 5, 31)
     val May = ReportPeriod.month(Today)
+    val April = ReportPeriod.month(LocalDate(2026, 4, 1))
     val Week = ReportPeriod.week(LocalDate(2026, 5, 10), SUNDAY)
     val Year = ReportPeriod.year(2026)
     val Custom = ReportPeriod.custom(LocalDate(2026, 4, 20), LocalDate(2026, 5, 12))
@@ -201,6 +210,20 @@ object ReportSample {
         sources: ReportSources = this.sources,
     ) = ReportsUiState(tab = tab, page = page(period, sources), selectedDay = day)
 
+    fun download(
+        options: ReportOptions = ReportOptions(),
+        period: ReportPeriod = May,
+        sources: ReportSources = this.sources,
+        password: String? = null,
+    ): DownloadUiState {
+        val inputs = ReportInputs(sources, Today, TimeZone.UTC)
+        return DownloadUiState(
+            form = DownloadForm(period, options, password = password),
+            content = inputs.downloadContent(period, options),
+            dates = inputs.dates(SUNDAY),
+        )
+    }
+
     fun firstUse() = ReportsUiState(page = page(May, ReportSources()), isFirstUse = true)
 
     /** Less came in, and the month went past its budget. */
@@ -210,6 +233,8 @@ object ReportSample {
             budget = usd(1_000 * CENTS),
         )
     }
+
+    val withoutPeople: ReportSources by lazy { sources.copy(people = ReportPeopleSources()) }
 
     /** Amounts as long as the app allows, in a currency without small notes. */
     val large: ReportSources by lazy {

@@ -247,6 +247,8 @@ fun ProDateRangeCalendar(
     firstDayOfWeek: Int = remember { regionFirstDayOfWeek() },
     /** Zero inside a container that already keeps the margin, so days stay wide enough to tap. */
     inset: Dp = ProExpenseTheme.dimensions.space20,
+    /** Smaller than [inset] where the days would otherwise be too narrow to tap. */
+    dayInset: Dp = inset,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val text = rememberDateRangeText(currentYear = today.year)
@@ -276,7 +278,7 @@ fun ProDateRangeCalendar(
             onStep = { showMonth(pagerState.targetPage + it) },
             inset = inset,
         )
-        WeekdayRow(firstDayOfWeek, text, Modifier.padding(horizontal = inset))
+        WeekdayRow(firstDayOfWeek, text, Modifier.padding(horizontal = dayInset))
         HorizontalPager(state = pagerState, modifier = Modifier.heightIn(min = MonthGridHeight)) { page ->
             MonthGrid(
                 page = first + page,
@@ -288,7 +290,7 @@ fun ProDateRangeCalendar(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     onSelect(selection.tap(day))
                 },
-                modifier = Modifier.padding(horizontal = inset),
+                modifier = Modifier.padding(horizontal = dayInset),
                 allowed = allowed,
             )
         }
@@ -308,12 +310,29 @@ private fun rememberMonthMover(pagerState: PagerState): (Int) -> Unit {
     }
 }
 
+/** The two fields alone, resting, before a tap opens the calendar under them. */
+@Composable
+fun ProRangeFields(
+    span: DateSpan,
+    today: LocalDate,
+    onOpen: (DateRangeField) -> Unit,
+) {
+    RangeFields(
+        selection = DateRangeSelection.of(span),
+        text = rememberDateRangeText(currentYear = today.year),
+        inset = 0.dp,
+        onHighlight = onOpen,
+        isResting = true,
+    )
+}
+
 @Composable
 private fun RangeFields(
     selection: DateRangeSelection,
     text: DateRangeText,
     inset: Dp,
     onHighlight: (DateRangeField) -> Unit,
+    isResting: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val end = selection.end
@@ -325,7 +344,7 @@ private fun RangeFields(
             label = stringResource(R.string.date_range_picker_start_label),
             value = text.field(selection.start),
             isPlaceholder = false,
-            highlighted = selection.active == DateRangeField.Start,
+            highlighted = !isResting && selection.active == DateRangeField.Start,
             onClick = { onHighlight(DateRangeField.Start) },
             modifier = Modifier.weight(1f).testTag(DATE_RANGE_START_TAG),
         )
@@ -333,7 +352,7 @@ private fun RangeFields(
             label = stringResource(R.string.date_range_picker_end_label),
             value = if (end == null) stringResource(R.string.date_range_same_day) else text.field(end),
             isPlaceholder = end == null,
-            highlighted = selection.active == DateRangeField.End,
+            highlighted = !isResting && selection.active == DateRangeField.End,
             onClick = { onHighlight(DateRangeField.End) },
             modifier = Modifier.weight(1f).testTag(DATE_RANGE_END_TAG),
         )

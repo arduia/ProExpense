@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,7 +90,10 @@ class ReportsStateHolder(
     /** A quick choice moves on with today; dates chosen by hand stay what they are. */
     private var wantedChip: ReportChip? = if (place == null) ReportChip.ThisMonth else place.chip
     private var wanted: ReportPeriod? = place?.period
-    private var inputs: ReportInputs? = null
+    private val _inputs = MutableStateFlow<ReportInputs?>(null)
+
+    /** What the page is made of, for the builder that opens over it. */
+    val inputs: Flow<ReportInputs> = _inputs.filterNotNull()
     private var readJob: Job? = null
     private var buildJob: Job? = null
     private var hasReadStopped = false
@@ -191,14 +195,14 @@ class ReportsStateHolder(
                 _state.update { if (it.page == null) it.copy(hasFailed = true, isLoading = false) else it }
             }
             is Result.Success -> {
-                inputs = result.data
+                _inputs.value = result.data
                 settle(_state.value.selectedDay)
             }
         }
     }
 
     private fun settle(day: LocalDate?) {
-        val from = inputs ?: return
+        val from = _inputs.value ?: return
         val next = wantedChip?.periodFor(from.today, firstDayOfWeek) ?: wanted ?: ReportPeriod.month(from.today)
         wantedChip = ReportChip.entries.firstOrNull { it.periodFor(from.today, firstDayOfWeek) == next }
         wanted = next

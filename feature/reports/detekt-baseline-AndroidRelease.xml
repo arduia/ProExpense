@@ -6,6 +6,10 @@
     <ID>CyclomaticComplexMethod:ReportStates.kt$internal fun ReportWords.emptyMessage( page: ReportsPage, tab: ReportTab, ): ReportMessage?</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ReportSample.kt$ReportSample$val (month, day, category, dollars, plan) = line.trim().split(" ", limit = FIELDS)</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ReportsSession.kt$ReportsPlaceWords$val (kind, start, end, tab, day) = words</ID>
+    <ID>FunctionNaming:CardRows.kt$@Composable internal fun CardScope.ChoiceRow( row: DownloadRow, label: String, options: List&lt;String&gt;, selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CardRows.kt$@Composable internal fun CardScope.CountedTicks( everything: String, choices: List&lt;CountedChoice&gt;, on: Set&lt;String&gt;, label: (String) -&gt; String, onAll: () -&gt; Unit, onOne: (String) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CardRows.kt$@Preview(name = "Builder card — rows that open in place", widthDp = 332) @Composable private fun CardRowsPreview()</ID>
+    <ID>FunctionNaming:CardScope.kt$@Composable internal fun CardPreview(content: @Composable CardScope.() -&gt; Unit)</ID>
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Composable internal fun ChooseDatesContent( shown: ReportPeriod, dates: ReportDates, words: ReportWords, firstDayOfWeek: Int, onShow: (ReportPeriod) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Composable private fun ChoiceTiles( tiles: List&lt;ChoiceTile&gt;, columns: Int, onClick: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Composable private fun ChooseDatesPreviewHost(shown: ReportPeriod)</ID>
@@ -19,6 +23,51 @@
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Preview(name = "Choose dates — month", widthDp = 360, heightDp = 520) @Composable private fun ChooseMonthPreview()</ID>
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Preview(name = "Choose dates — week", widthDp = 360, heightDp = 520) @Composable private fun ChooseWeekPreview()</ID>
     <ID>FunctionNaming:ChooseDatesSheet.kt$@Preview(name = "Choose dates — year", widthDp = 360, heightDp = 520) @Composable private fun ChooseYearPreview()</ID>
+    <ID>FunctionNaming:CurrenciesCard.kt$@Composable internal fun CardScope.CurrenciesCard()</ID>
+    <ID>FunctionNaming:CurrenciesCard.kt$@Composable private fun CardScope.TotalsIn( foreign: String, isPossible: Boolean, )</ID>
+    <ID>FunctionNaming:CurrenciesCard.kt$@Preview(name = "Builder card — currencies", widthDp = 332) @Composable private fun CurrenciesCardPreview()</ID>
+    <ID>FunctionNaming:DatesCard.kt$@Composable internal fun CardScope.DatesCard()</ID>
+    <ID>FunctionNaming:DatesCard.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun CardScope.DateChips( period: ReportPeriod, today: LocalDate, onCustom: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DatesCard.kt$@Preview(name = "Builder card — dates", widthDp = 332) @Composable private fun DatesCardPreview()</ID>
+    <ID>FunctionNaming:DownloadDialogs.kt$@Composable internal fun NameDialog( visible: Boolean, name: String, ending: String, onUse: (String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadDialogs.kt$@Composable internal fun PasswordDialog( visible: Boolean, password: String?, onSet: (String) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadDialogs.kt$@Composable private fun PasswordFields( first: String, again: String, onFirst: (String) -&gt; Unit, onAgain: (String) -&gt; Unit, onDone: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadDialogs.kt$@Preview(name = "Builder dialog — name", widthDp = 360, heightDp = 640) @Composable private fun NameDialogPreview()</ID>
+    <ID>FunctionNaming:DownloadDialogs.kt$@Preview(name = "Builder dialog — password", widthDp = 360, heightDp = 640) @Composable private fun PasswordDialogPreview()</ID>
+    <ID>FunctionNaming:DownloadFooter.kt$@Composable internal fun DownloadFooter( state: DownloadUiState, words: ReportWords, onEvent: (DownloadEvent) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadFooter.kt$@Composable private fun FooterButtons( enabled: Boolean, onMake: (DownloadTarget) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadFooter.kt$@Preview(name = "Builder footer — ready, nothing ticked", widthDp = 360) @Composable private fun DownloadFooterPreview()</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable internal fun ColumnScope.OptionsInPlace( isOpen: Boolean, labels: List&lt;String&gt;, selected: Int, onSelect: (Int) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable internal fun GroupRow( label: String, count: String, state: ToggleableState, isOpen: Boolean, onTick: () -&gt; Unit, onOpen: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable internal fun RowLine()</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable internal fun TickRow( label: String, state: ToggleableState, onClick: () -&gt; Unit, modifier: Modifier = Modifier, end: String? = null, note: String? = null, isIndented: Boolean = false, isBold: Boolean = false, enabled: Boolean = true, )</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable internal fun ValueRow( label: String, value: String, onClick: (() -&gt; Unit)?, )</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Composable private fun RowWords( label: String, note: String?, isBold: Boolean, enabled: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:DownloadRows.kt$@Preview(name = "Builder rows", widthDp = 328, showBackground = true) @Composable private fun DownloadRowsPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Composable fun DownloadHost( state: DownloadUiState?, setup: DownloadSetup, onEvent: (DownloadEvent) -&gt; Unit, modifier: Modifier = Modifier, firstFolds: () -&gt; DownloadFolds = ::DownloadFolds, )</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Composable private fun ApplyDefaults(onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Composable private fun Builder(cards: CardScope)</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Composable private fun FailureToast( failed: DownloadTarget?, onEvent: (DownloadEvent) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Composable private fun HostPreview( state: DownloadUiState, folds: () -&gt; DownloadFolds = ::DownloadFolds, )</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — CSV", widthDp = 360, heightDp = 860) @Composable private fun BuilderCsvPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — could not be made", widthDp = 360, heightDp = 860) @Composable private fun BuilderFailedPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — dates and currencies", widthDp = 360, heightDp = 860) @Composable private fun BuilderDatesPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — groups", widthDp = 360, heightDp = 860) @Composable private fun BuilderGroupsPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — making the file", widthDp = 360, heightDp = 860) @Composable private fun BuilderMakingPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — nothing ticked", widthDp = 360, heightDp = 860) @Composable private fun BuilderNothingPreview()</ID>
+    <ID>FunctionNaming:DownloadSheet.kt$@Preview(name = "Builder — opens on File", widthDp = 360, heightDp = 860) @Composable private fun BuilderPreview()</ID>
+    <ID>FunctionNaming:EntriesCard.kt$@Composable internal fun CardScope.EntriesCard()</ID>
+    <ID>FunctionNaming:EntriesCard.kt$@Composable internal fun CardScope.PrivacyCard()</ID>
+    <ID>FunctionNaming:EntriesCard.kt$@Preview(name = "Builder card — entries", widthDp = 332) @Composable private fun EntriesCardPreview()</ID>
+    <ID>FunctionNaming:EntriesCard.kt$@Preview(name = "Builder card — privacy", widthDp = 332) @Composable private fun PrivacyCardPreview()</ID>
+    <ID>FunctionNaming:FileCard.kt$@Composable internal fun CardScope.FileCard()</ID>
+    <ID>FunctionNaming:FileCard.kt$@Composable private fun CardScope.FormatToggle()</ID>
+    <ID>FunctionNaming:FileCard.kt$@Composable private fun CardScope.LanguageRow()</ID>
+    <ID>FunctionNaming:FileCard.kt$@Composable private fun CardScope.PaperRow()</ID>
+    <ID>FunctionNaming:FileCard.kt$@Preview(name = "Builder card — file", widthDp = 332) @Composable private fun FileCardPreview()</ID>
+    <ID>FunctionNaming:IncludeCard.kt$@Composable internal fun CardScope.IncludeCard()</ID>
+    <ID>FunctionNaming:IncludeCard.kt$@Composable private fun CardScope.PartGroup( group: ReportPartGroup, parts: Set&lt;ReportFilePart&gt;, missing: Map&lt;ReportFilePart, MissingPart&gt;, )</ID>
+    <ID>FunctionNaming:IncludeCard.kt$@Preview(name = "Builder card — what to include", widthDp = 332) @Composable private fun IncludeCardPreview()</ID>
     <ID>FunctionNaming:ReportCard.kt$@Composable internal fun ReportCard( state: ReportCardState, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportCard.kt$@Composable internal fun ReportCardFrame( tab: ReportTab, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, contentModifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportCard.kt$@Composable private fun ReportCalendar( state: ReportCardState, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, )</ID>
@@ -64,7 +113,7 @@
     <ID>FunctionNaming:ReportStates.kt$@Preview(name = "Report loading", widthDp = 328, showBackground = true) @Composable private fun ReportLoadingPreview()</ID>
     <ID>FunctionNaming:ReportStates.kt$@Preview(name = "Report message", widthDp = 360, showBackground = true) @Composable private fun ReportMessagePreview()</ID>
     <ID>FunctionNaming:ReportsFeatureEntry.kt$ReportsFeatureEntry$@Composable fun ReportsFlow( session: ReportsSession, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlow( state: ReportsUiState, setup: ReportsPageSetup, holder: ReportsStateHolder, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlow( state: ReportsUiState, setup: ReportsPageSetup, holder: ReportsStateHolder, download: ReportDownloadHolder, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlowContent( state: ReportsUiState, setup: ReportsPageSetup, isChoosing: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun ChooseDatesHost( page: ReportsPage, setup: ReportsPageSetup, isOpen: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun FlowPreview( state: ReportsUiState, isChoosing: Boolean = false, )</ID>
@@ -82,21 +131,25 @@
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — people", widthDp = 360, heightDp = 1040) @Composable private fun ReportsPeoplePreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — plans", widthDp = 360, heightDp = 1040) @Composable private fun ReportsPlansPreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — spending", widthDp = 360, heightDp = 1040) @Composable private fun ReportsSpendingPreview()</ID>
+    <ID>LongParameterList:CardRows.kt$( everything: String, choices: List&lt;CountedChoice&gt;, on: Set&lt;String&gt;, label: (String) -&gt; String, onAll: () -&gt; Unit, onOne: (String) -&gt; Unit, )</ID>
+    <ID>LongParameterList:DownloadRows.kt$( label: String, count: String, state: ToggleableState, isOpen: Boolean, onTick: () -&gt; Unit, onOpen: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:DownloadRows.kt$( label: String, state: ToggleableState, onClick: () -&gt; Unit, modifier: Modifier = Modifier, end: String? = null, note: String? = null, isIndented: Boolean = false, isBold: Boolean = false, enabled: Boolean = true, )</ID>
     <ID>LongParameterList:ReportEntryRows.kt$( day: LocalDate, tab: ReportTab, report: Report, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ReportEntryRows.kt$( day: ReportLineDay, title: String, report: Report, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, withOriginal: Boolean = false, )</ID>
     <ID>LongParameterList:ReportsFeatureEntry.kt$ReportsLinks$( val onBack: () -&gt; Unit = {}, val onOpenEntry: (recordId: String) -&gt; Unit = {}, val onOpenPerson: (personKey: String) -&gt; Unit = {}, val onOpenPeople: () -&gt; Unit = {}, val onOpenSharedBills: () -&gt; Unit = {}, val onOpenPlan: (planId: String) -&gt; Unit = {}, val onOpenBudget: () -&gt; Unit = {}, val onLogFirst: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:ReportsFlow.kt$( state: ReportsUiState, setup: ReportsPageSetup, holder: ReportsStateHolder, download: ReportDownloadHolder, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ReportsFlow.kt$( state: ReportsUiState, setup: ReportsPageSetup, isChoosing: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>MagicNumber:ReportEntryRows.kt$11</ID>
     <ID>MagicNumber:ReportEntryRows.kt$13</ID>
     <ID>MagicNumber:ReportEntryRows.kt$2026</ID>
     <ID>MagicNumber:ReportEntryRows.kt$5</ID>
+    <ID>MatchingDeclarationName:DownloadSheet.kt$DownloadSetup</ID>
     <ID>MatchingDeclarationName:ReportFigureWords.kt$FigureWords</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$ChooseDatesContent(shown, ReportSample.page(shown).dates, rememberReportWords(ReportSample.Today), ReportSample.SUNDAY, {})</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$total = if (index == 0) stringResource(R.string.reports_chip_this_week) else words.money(week.spentCents)</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$var week by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.week(near, firstDayOfWeek)) }</ID>
     <ID>MaxLineLength:PrefsReportChoicesStore.kt$PrefsReportChoicesStore$get() = prefs.getString(LAST_TAB).let { saved -&gt; ReportTab.entries.firstOrNull { it.name == saved } ?: ReportTab.Spending }</ID>
     <ID>MaxLineLength:ReportCard.kt$report.period.kind == ReportPeriodKind.Week &amp;&amp; state.tab == ReportTab.Spending -&gt; ReportWeekBars(state, words, onEvent)</ID>
-    <ID>MaxLineLength:ReportCard.kt$text = stringResource(if (isMonths) R.string.reports_legend_large_months else R.string.reports_legend_large)</ID>
     <ID>MaxLineLength:ReportCard.kt$tiles = remember(tiles, days, state.selectedDay) { days.map { it?.let { day -&gt; tiles.day(day, state.selectedDay) } } }</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun day(day: LocalDate): String</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun dayLong(day: LocalDate): String</ID>
@@ -140,14 +193,35 @@
     <ID>MaxLineLength:ReportsSession.kt$ReportsPlaceWords$ArrayList(period + listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key))</ID>
     <ID>MaxLineLength:ReportsSession.kt$ReportsPlaceWords$period = ReportPeriod(ReportPeriodKind.valueOf(kind), DateSpan(LocalDate.parse(start), LocalDate.parse(end)))</ID>
     <ID>TooManyFunctions:ChooseDatesSheet.kt$com.arduia.expense.feature.reports.ui.ChooseDatesSheet.kt</ID>
+    <ID>TooManyFunctions:DownloadSheet.kt$com.arduia.expense.feature.reports.ui.download.DownloadSheet.kt</ID>
     <ID>TooManyFunctions:ReportDateWords.kt$ReportDateWords</ID>
     <ID>TooManyFunctions:ReportFigureWords.kt$com.arduia.expense.feature.reports.words.ReportFigureWords.kt</ID>
+    <ID>TooManyFunctions:ReportSample.kt$ReportSample</ID>
     <ID>TooManyFunctions:ReportTiles.kt$ReportTiles</ID>
+    <ID>TooManyFunctions:ReportsFlow.kt$com.arduia.expense.feature.reports.ui.ReportsFlow.kt</ID>
     <ID>TooManyFunctions:ReportsPageContent.kt$com.arduia.expense.feature.reports.ui.ReportsPageContent.kt</ID>
+    <ID>UnusedPrivateMember:CardRows.kt$@Preview(name = "Builder card — rows that open in place", widthDp = 332) @Composable private fun CardRowsPreview()</ID>
     <ID>UnusedPrivateMember:ChooseDatesSheet.kt$@Preview(name = "Choose dates — custom", widthDp = 360, heightDp = 720) @Composable private fun ChooseCustomPreview()</ID>
     <ID>UnusedPrivateMember:ChooseDatesSheet.kt$@Preview(name = "Choose dates — month", widthDp = 360, heightDp = 520) @Composable private fun ChooseMonthPreview()</ID>
     <ID>UnusedPrivateMember:ChooseDatesSheet.kt$@Preview(name = "Choose dates — week", widthDp = 360, heightDp = 520) @Composable private fun ChooseWeekPreview()</ID>
     <ID>UnusedPrivateMember:ChooseDatesSheet.kt$@Preview(name = "Choose dates — year", widthDp = 360, heightDp = 520) @Composable private fun ChooseYearPreview()</ID>
+    <ID>UnusedPrivateMember:CurrenciesCard.kt$@Preview(name = "Builder card — currencies", widthDp = 332) @Composable private fun CurrenciesCardPreview()</ID>
+    <ID>UnusedPrivateMember:DatesCard.kt$@Preview(name = "Builder card — dates", widthDp = 332) @Composable private fun DatesCardPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadDialogs.kt$@Preview(name = "Builder dialog — name", widthDp = 360, heightDp = 640) @Composable private fun NameDialogPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadDialogs.kt$@Preview(name = "Builder dialog — password", widthDp = 360, heightDp = 640) @Composable private fun PasswordDialogPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadFooter.kt$@Preview(name = "Builder footer — ready, nothing ticked", widthDp = 360) @Composable private fun DownloadFooterPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadRows.kt$@Preview(name = "Builder rows", widthDp = 328, showBackground = true) @Composable private fun DownloadRowsPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — CSV", widthDp = 360, heightDp = 860) @Composable private fun BuilderCsvPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — could not be made", widthDp = 360, heightDp = 860) @Composable private fun BuilderFailedPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — dates and currencies", widthDp = 360, heightDp = 860) @Composable private fun BuilderDatesPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — groups", widthDp = 360, heightDp = 860) @Composable private fun BuilderGroupsPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — making the file", widthDp = 360, heightDp = 860) @Composable private fun BuilderMakingPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — nothing ticked", widthDp = 360, heightDp = 860) @Composable private fun BuilderNothingPreview()</ID>
+    <ID>UnusedPrivateMember:DownloadSheet.kt$@Preview(name = "Builder — opens on File", widthDp = 360, heightDp = 860) @Composable private fun BuilderPreview()</ID>
+    <ID>UnusedPrivateMember:EntriesCard.kt$@Preview(name = "Builder card — entries", widthDp = 332) @Composable private fun EntriesCardPreview()</ID>
+    <ID>UnusedPrivateMember:EntriesCard.kt$@Preview(name = "Builder card — privacy", widthDp = 332) @Composable private fun PrivacyCardPreview()</ID>
+    <ID>UnusedPrivateMember:FileCard.kt$@Preview(name = "Builder card — file", widthDp = 332) @Composable private fun FileCardPreview()</ID>
+    <ID>UnusedPrivateMember:IncludeCard.kt$@Preview(name = "Builder card — what to include", widthDp = 332) @Composable private fun IncludeCardPreview()</ID>
     <ID>UnusedPrivateMember:ReportCard.kt$@Preview(name = "Report card — month", widthDp = 328, showBackground = true) @Composable private fun ReportCardPreview()</ID>
     <ID>UnusedPrivateMember:ReportCard.kt$@Preview(name = "Report card — plans", widthDp = 328, showBackground = true) @Composable private fun ReportCardPlansPreview()</ID>
     <ID>UnusedPrivateMember:ReportDatesRow.kt$@Preview(name = "Dates row — chosen dates", widthDp = 328, showBackground = true) @Composable private fun ReportDatesRowChosenPreview()</ID>
