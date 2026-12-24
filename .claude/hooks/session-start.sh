@@ -21,14 +21,11 @@ ensure_android_sdk
 # Bootstrap Android agent skills when missing — mirrors the Cursor session-start hook
 # so the same skill set (.agents/skills/) is available in Claude Code web sessions.
 skills_status="present"
-if [ ! -f "${PROJECT_ROOT}/.agents/skills/android-cli/SKILL.md" ]; then
-  skills_status="missing"
-  if [ -x "${PROJECT_ROOT}/scripts/install-android-skills.sh" ]; then
-    if "${PROJECT_ROOT}/scripts/install-android-skills.sh" >/dev/null 2>&1; then
-      skills_status="installed"
-    else
-      skills_status="install-failed"
-    fi
+if ! "${PROJECT_ROOT}/scripts/install-android-skills.sh" --check >/dev/null 2>&1; then
+  if "${PROJECT_ROOT}/scripts/install-android-skills.sh" >/dev/null 2>&1; then
+    skills_status="installed"
+  else
+    skills_status="install-failed"
   fi
 fi
 

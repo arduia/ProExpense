@@ -1,0 +1,120 @@
+{
+  "title": "Refresh Google's Android skills and make them work in Claude Code",
+  "summary": "Coding agents working on this project get Google's current Android guidance for the topics the app really has. 13 of Google's 44 skills are kept: 6 updated and 7 added. 12 that were retired by Google or do not fit the app are removed. Claude Code could not find any of them before; now it can. The app itself does not change. The project's own compose-motion-polish skill, deleted by accident but still required by the workflow, is restored and brought up to date.",
+  "impact": [
+    "Every agent session now sees 13 Google skills plus the project's own design-spec-to-compose, compose-motion-polish and kotlin-lint-style.",
+    "The session-start hooks reinstall the skills when any one is missing, not only android-cli."
+  ],
+  "overview": {
+    "not_included": "No app code, build or dependency change.",
+    "key_points": [
+      "13 Google skills kept, all at the version of 17 December 2026",
+      "New topics: Compose performance, freezes, profiling, back gestures, permission and intent security, Play policy",
+      "Claude Code can load them; before, it saw none",
+      "The README says which skills to add later and when",
+      "The project's motion and touch-target skill is back, updated for Navigation 3"
+    ],
+    "risks": [
+      "The install script always takes Google's latest version, so an update should be read before it is committed."
+    ],
+    "checked": "Script tests pass and a real install ran in the session. The Android build was not run, because no app or build file changes."
+  },
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No app dependency changes. The agent skills are copied from Google's public repository (Apache 2.0)."
+    }
+  },
+  "tests": {
+    "none": "No app requirement changes. The install script has its own 4 tests in scripts/tests, which pass."
+  },
+  "files": {
+    ".agents/skills/adaptive/*": {},
+    ".agents/skills/agp-9-upgrade/*": {},
+    ".agents/skills/android-cli/*": {},
+    ".agents/skills/android-intent-security/*": {},
+    ".agents/skills/android-permissions-security/*": {},
+    ".agents/skills/android-profiler/*": {},
+    ".agents/skills/anr-audit-and-fix/*": {},
+    ".agents/skills/appfunctions/*": {},
+    ".agents/skills/camera1-to-camerax/*": {},
+    ".agents/skills/display-glasses-with-jetpack-compose-glimmer/*": {},
+    ".agents/skills/edge-to-edge/*": {},
+    ".agents/skills/engage-sdk-integration/*": {},
+    ".agents/skills/jetpack-compose-m3/*": {},
+    ".agents/skills/jetpack-compose-performance/*": {},
+    ".agents/skills/migrate-xml-views-to-jetpack-compose/*": {},
+    ".agents/skills/navigation-3/*": {},
+    ".agents/skills/navigation-event/*": {},
+    ".agents/skills/perfetto-sql/*": {},
+    ".agents/skills/perfetto-trace-analysis/*": {},
+    ".agents/skills/play-billing-library-version-upgrade/*": {},
+    ".agents/skills/play-policy-insights/*": {},
+    ".agents/skills/r8-analyzer/*": {},
+    ".agents/skills/styles/*": {},
+    ".agents/skills/testing-setup/*": {},
+    ".agents/skills/verified-email/*": {},
+    ".claude/skills/*": {},
+    ".agents/skills/README.md": {},
+    "AGENTS.md": {
+      "resolved": [
+        "AGENTS.md required compose-motion-polish, a skill deleted by an unrelated cleanup (2b16ae69). The skill is back, and a pointer to a file that no longer exists (ProNavTransitions.kt) now names ShellNavDisplay.kt."
+      ]
+    },
+    "scripts/install-android-skills.sh": {
+      "critical": true,
+      "review": "Check the skill list, and that taking Google's latest version on each run (no pinned commit) is acceptable.",
+      "resolved": [
+        "The script installed every Google skill; it now installs a chosen list and stops before changing anything if one of them is gone from Google's repository."
+      ]
+    },
+    "scripts/tests/test_install_android_skills.py": {},
+    ".claude/hooks/session-start.sh": {
+      "resolved": [
+        "The hook reported skills as present when only android-cli was there; it now checks every skill and its Claude Code link."
+      ]
+    },
+    ".cursor/hooks/session-start.sh": {},
+    ".agents/skills/play-policy-insights/scripts/play_store_scraper.py": {
+      "security": [
+        {
+          "severity": "low",
+          "point": "Its optional scraper opens the app's public Google Play page from the developer's machine. Nothing here runs by itself or ships in the app."
+        }
+      ]
+    },
+    ".agents/skills/android-profiler/references/perfetto/bin/trace_processor": {
+      "security": [
+        {
+          "severity": "low",
+          "point": "Its trace_processor script downloads Google's Perfetto program when an agent runs it. Nothing here runs by itself or ships in the app."
+        }
+      ]
+    },
+    ".agents/skills/compose-motion-polish/*": {
+      "critical": true,
+      "review": "Check the rewritten Pro Expense section: the original described navigation and touch-target rules the app no longer uses."
+    }
+  }
+}
