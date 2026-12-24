@@ -29,11 +29,12 @@ def session(files):
 
 
 STAGE1 = "# Audit\n\n> Run: b · Requirement: REQ-LOG-3 · Size: small\n\n![after](design/a-home.png)\n"
+STAGE3 = (SCRIPT.parents[1] / ".agents/skills/pipeline/examples/audit-stage-3.sample.md").read_text(encoding="utf-8")
 
 
 class CollectTest(unittest.TestCase):
     def test_audit_documents_are_collected_in_gate_order(self):
-        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": "x",
+        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": STAGE3,
                      "audit-stage-1.md": "y", "audit-stage-2.md": "old", "status.md": "z"})
         docs, problems = pr.collect(s)
         self.assertEqual(problems, [])
@@ -43,7 +44,7 @@ class CollectTest(unittest.TestCase):
         )
 
     def test_tabs_are_named_after_their_gate(self):
-        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": "x", "audit-stage-1.md": "y"})
+        s = session({"audit-final.md": "w", "audit-stage-3-design.md": "d", "audit-stage-3.md": STAGE3, "audit-stage-1.md": "y"})
         docs, _ = pr.collect(s)
         self.assertEqual(
             [d["label"] for d in docs],
@@ -53,6 +54,16 @@ class CollectTest(unittest.TestCase):
     def test_no_audit_document_fails(self):
         _, problems = pr.collect(session({"status.md": "z"}))
         self.assertTrue(any("no audit document" in p for p in problems))
+
+    def test_technical_audit_needs_its_external_interaction_diagram(self):
+        _, problems = pr.collect(session({"audit-stage-3.md": "# Solution"}))
+        self.assertTrue(any("no <!-- interaction-graph" in p for p in problems))
+
+    def test_technical_audit_diagram_must_match_its_spec(self):
+        edited = STAGE3.replace('"text": "profile_name"', '"text": "profile_title"')
+        self.assertNotEqual(edited, STAGE3)
+        _, problems = pr.collect(session({"audit-stage-3.md": edited}))
+        self.assertTrue(any("not drawn from its current spec" in p for p in problems))
 
     def test_embedded_images_must_exist_in_the_session_folder(self):
         docs, problems = pr.collect(session({"audit-stage-1.md": STAGE1, "design/a-home.png": b"png"}))

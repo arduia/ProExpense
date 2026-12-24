@@ -1,0 +1,117 @@
+{
+  "title": "Technical Solution Audit opens with an external interaction diagram",
+  "summary": "The technical page of a pipeline review now opens with a diagram of what the change does outside the app itself: database, preferences, files, backup format, network requests and responses, push messages and the Android system. Each one is shown as safe, needing a migration or breaking for people who already use the app, so the reviewer sees the impact at a glance. No app code changes.",
+  "impact": [
+    "Every later pipeline run must fill the diagram: the review page does not build without it. A run already waiting at the technical review needs it added before its next build.",
+    "The other sections of the technical audit move down by one number."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "Stage 3 audit",
+        "title": "External interactions are visible at a glance",
+        "source": ".agents/skills/pipeline/references/stage-3-technical-design.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "Stage 3 audit / Declared",
+        "scenario": "Every outside surface is declared",
+        "verifies": "A surface left out, listed twice, unknown or without its effect on existing users stops the build.",
+        "tests": [
+          "ValidationTest.test_every_surface_must_be_declared",
+          "ValidationTest.test_a_surface_cannot_be_changed_and_unchanged",
+          "ValidationTest.test_unknown_surface_fails",
+          "ValidationTest.test_a_change_says_what_happens_to_existing_users",
+          "ValidationTest.test_a_change_names_what_changes"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "Stage 3 audit / Network",
+        "scenario": "Network changes say request or response",
+        "verifies": "A network item without its part is refused; the drawing labels both.",
+        "tests": [
+          "ValidationTest.test_a_network_item_says_request_or_response",
+          "RenderTest.test_diagram_shows_each_change_its_direction_and_compatibility"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "Stage 3 audit / Glance",
+        "scenario": "The headline and cards show the impact",
+        "verifies": "Counts, direction, untouched surfaces, the nothing-changes case and long text are drawn correctly.",
+        "tests": [
+          "RenderTest.test_headline_counts_surfaces_and_the_risky_ones",
+          "RenderTest.test_two_endpoints_count_as_one_surface",
+          "RenderTest.test_one_way_change_draws_one_arrow",
+          "RenderTest.test_untouched_surfaces_are_listed",
+          "RenderTest.test_no_external_change_says_so",
+          "RenderTest.test_long_text_wraps_and_the_card_grows",
+          "RenderTest.test_markup_is_escaped"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "Stage 3 audit / In the page",
+        "scenario": "The diagram lives in the audit and cannot be skipped",
+        "verifies": "Drawing is repeatable, the sample and template stay valid, and the review page refuses an audit without it.",
+        "tests": [
+          "EmbedTest.test_embed_draws_right_after_the_spec_comment",
+          "EmbedTest.test_embed_is_idempotent_and_replaces_the_old_drawing",
+          "EmbedTest.test_embed_needs_a_valid_spec_comment",
+          "CommittedDocumentsTest.test_sample_drawing_matches_its_spec",
+          "CommittedDocumentsTest.test_template_comment_is_a_valid_spec",
+          "CollectTest.test_technical_audit_needs_its_external_interaction_diagram",
+          "CollectTest.test_technical_audit_diagram_must_match_its_spec"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/pipeline/examples/audit-stage-3.sample.md": {},
+    ".agents/skills/pipeline/references/stage-3-technical-design.md": {},
+    ".agents/skills/pipeline/references/stage-5-implementation.md": {},
+    ".agents/skills/pipeline/templates/audit-stage-3.md": {},
+    ".agents/skills/pipeline/templates/technical-design.md": {},
+    "AGENTS.md": {},
+    "docs/feature_delivery_pipeline.md": {},
+    "scripts/interaction-graph.py": {},
+    "scripts/pipeline-review.py": {
+      "critical": true,
+      "review": "Check that you want a missing or outdated diagram to stop the review page from building, light reviews included.",
+      "resolved": [
+        "It only checked that a diagram was present → it now redraws it and refuses one that no longer matches its comment."
+      ]
+    },
+    "scripts/tests/test_interaction_graph.py": {},
+    "scripts/tests/test_pipeline_review.py": {}
+  }
+}
