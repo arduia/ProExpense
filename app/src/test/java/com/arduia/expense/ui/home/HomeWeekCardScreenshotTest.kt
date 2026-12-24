@@ -74,7 +74,6 @@ class HomeWeekCardScreenshotTest {
         selectedIndex: Int = FRIDAY,
         category: String? = null,
         activeIndex: Int? = null,
-        held: Boolean = false,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
@@ -86,7 +85,6 @@ class HomeWeekCardScreenshotTest {
                 onSelectDay = {},
                 selectedCategory = category,
                 previewActiveIndex = activeIndex,
-                previewHeld = held,
                 modifier = Modifier.padding(16.dp),
             )
         }
@@ -127,14 +125,6 @@ class HomeWeekCardScreenshotTest {
 
     @Test
     fun home_weekCard_slide_dark() = captureWeekCard(WeekFixtures.past, activeIndex = SATURDAY, darkTheme = true)
-
-    @Test
-    fun home_weekCard_hold() = captureWeekCard(WeekFixtures.past, activeIndex = WEDNESDAY, held = true)
-
-    @Test
-    fun home_weekCard_hold_dark() {
-        captureWeekCard(WeekFixtures.past, activeIndex = WEDNESDAY, held = true, darkTheme = true)
-    }
 
     @Test
     fun home_weekCard_category() = captureWeekCard(WeekFixtures.past, category = FUN)

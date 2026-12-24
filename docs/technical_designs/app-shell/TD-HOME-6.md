@@ -43,7 +43,7 @@ No new dependency — Compose covers it.
 
 Each option table below ends with the recommendation.
 
-**1 — One gesture area for slide, tap, hold and page scroll**
+**1 — One gesture area for slide, tap, rest and page scroll**
 
 | Criterion | A — one handler over the whole chart | B — separate handlers per bar, as today |
 |---|---|---|
@@ -157,7 +157,6 @@ sequenceDiagram
 | Category | week chosen | Category or Week | the old week's bars under the new name; an empty week | model states recorded |
 | Category | its last entry deleted | Week | "$0 on Fun" | model states recorded |
 | Menu open | app locks | Closed | any total over the PIN screen | lock test |
-| Day | hold completes | Add | the week jumping to another day | gesture test |
 
 ## Navigation stack
 
@@ -166,7 +165,6 @@ sequenceDiagram
 | Week menu | the week's name | Home, menu closed; the next back exits Home as today |
 | Journal, day | last row | Home, same week, day and category |
 | Expense detail | "Biggest: …" | Home, same week and category |
-| Add | hold | Home, same week and day |
 
 ## Impact analysis
 
@@ -186,7 +184,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | Slide sideways | bars | the day under the finger is selected and described | one light tick per day | slide back |
 | Tap | a day | selects it; shown in the last row | light tick | tap another |
-| Hold still | a day | Add opens for that day | hint, then long-press vibration | back |
+| Hold still | a day | the day's values show | tick | lift |
 | Tap | category name or strip | bars show only that category | light tick | tap again or ✕ |
 | Tap | week name (Home) | week menu opens | ripple | back or tap outside |
 | Choose | menu row | that week is shown | light tick | choose again |
@@ -194,8 +192,8 @@ sequenceDiagram
 
 - **Inert areas:** headline, comparison line, card background, days after today, vertical drags.
 - **Touch targets:** week name 48dp high; each day column at least 44dp; category names at least 44dp; the thin strip reacts over a 44dp-high area across its width.
-- **Non-gesture alternatives:** each day is a button with Add entry, Previous day and Next day actions; each category is a switch.
-- **Accidental-action check:** a stray tap or slide only changes what is shown; Add needs a hold and saves nothing by itself; nothing can be deleted from the card.
+- **Non-gesture alternatives:** each day is a button with Previous day and Next day actions; each category is a switch.
+- **Accidental-action check:** a stray tap or slide only changes what is shown; nothing on the card adds or deletes.
 
 ## Shared components
 
@@ -239,7 +237,7 @@ sequenceDiagram
 | R22, R23, C21, C23 | screenshot and gesture tests | `app` |
 | C22 | Home and Reports totals and average agree | `SpendingTotalsAgreeTest` |
 | Every state matrix transition | intermediate states recorded | `app` |
-| Back from menu, Journal, detail, Add | one navigation test each | `app` |
+| Back from menu, Journal, detail | one navigation test each | `app` |
 | Shared bars measure the same on Home and Reports | bounds test | `app` |
 
 ## Build plan

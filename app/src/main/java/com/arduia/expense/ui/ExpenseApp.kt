@@ -385,12 +385,6 @@ fun ExpenseApp(
                             }
                     },
                     onOpenEntry = { id -> homeWeekEntryId = id },
-                    onAddForDay = { index ->
-                        val now = Calendar.getInstance()
-                        val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now)
-                        quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(day, now)
-                        shellStack.open(ShellRoute.QuickLog)
-                    },
                     onOpenDay = { index ->
                         val now = Calendar.getInstance()
                         val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now) ?: now.timeInMillis

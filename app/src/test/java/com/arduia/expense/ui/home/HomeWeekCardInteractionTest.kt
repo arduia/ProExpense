@@ -66,7 +66,6 @@ class HomeWeekCardInteractionTest {
     private var menuOpen by mutableStateOf(false)
     private var week by mutableStateOf<HomeWeekState>(WeekFixtures.past)
 
-    private val added = mutableListOf<Int>()
     private val openedDays = mutableListOf<Int>()
     private val openedEntries = mutableListOf<String>()
     private val shownWeeks = mutableListOf<Int>()
@@ -78,7 +77,6 @@ class HomeWeekCardInteractionTest {
                 shownWeeks += offset
                 week = WeekFixtures.week(offset = offset)
             },
-            onAddForDay = { added += it },
             onOpenDay = { openedDays += it },
             onOpenEntry = { openedEntries += it },
         )
@@ -206,22 +204,20 @@ class HomeWeekCardInteractionTest {
         assertText("$25.35")
     }
 
+    // REQ-HOME-5 R11: holding only reads the day; the card adds nothing.
     @Test
-    fun holdingADay_showsItsValueAndHint_thenAdds_C11() {
+    fun holdingADay_onlyShowsIt_andLiftingSelectsIt_C8() {
         render()
         rule.mainClock.autoAdvance = false
 
         chart().performTouchInput { down(cell(2)) }
-        rule.mainClock.advanceTimeBy(BEFORE_REST_MILLIS)
-        assertTrue(added.isEmpty())
-        rule.mainClock.advanceTimeBy(PAST_REST_MILLIS)
-        assertText("$4.65 above the average · hold to add")
+        rule.mainClock.advanceTimeBy(PAST_REST_MILLIS * 2)
         rule.mainClock.advanceTimeBy(PAST_LONG_PRESS_MILLIS)
-
-        assertEquals(listOf(WEDNESDAY), added)
+        assertText("$4.65 above the average")
         chart().performTouchInput { up() }
         rule.mainClock.advanceTimeBy(PAST_REST_MILLIS)
-        assertEquals("lifting after Add selects nothing", FRIDAY, selected)
+
+        assertEquals(WEDNESDAY, selected)
     }
 
     @Test
@@ -236,8 +232,20 @@ class HomeWeekCardInteractionTest {
             up()
         }
 
-        assertTrue(added.isEmpty())
         assertEquals(3, selected)
+    }
+
+    // REQ-HOME-5 R5: one category has nothing to compare or filter, so no strip, and no filter stays on it.
+    @Test
+    fun aWeekWithOneCategory_showsNoStrip_andKeepsNoFilter_C3() {
+        week = WeekFixtures.oneCategory
+        category = "food"
+        render()
+        rule.waitForIdle()
+
+        assertEquals(null, category)
+        rule.onNodeWithContentDescription("of the week", substring = true).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Show all categories").assertDoesNotExist()
     }
 
     @Test
@@ -341,7 +349,7 @@ class HomeWeekCardInteractionTest {
     }
 
     @Test
-    fun screenReader_getsAddAndStepActions_C21() {
+    fun screenReader_getsStepActionsOnly_C21() {
         render()
 
         val friday =
@@ -352,7 +360,7 @@ class HomeWeekCardInteractionTest {
                 .orEmpty()
                 .map { it.label }
 
-        assertEquals(listOf("Add entry on Fri · May 20", "Previous day", "Next day"), labels)
+        assertEquals(listOf("Previous day", "Next day"), labels)
     }
 
     // A paused test clock draws no frame, so the growth rule is checked where it is decided.

@@ -45,7 +45,6 @@ internal fun HomeWeekHeadline(
     week: HomeWeekState,
     activeIndex: Int?,
     category: HomeWeekCategory?,
-    isHeld: Boolean,
     onClear: () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -60,9 +59,6 @@ internal fun HomeWeekHeadline(
             category != null -> categoryHeadline(week, category, name.orEmpty())
             else -> weekHeadline(week)
         }
-    val line =
-        if (dayIndex != null && isHeld) stringResource(R.string.home_week_hold_to_add, shown.line) else shown.line
-
     // The chip sits beside both lines, so choosing a category does not move the bars.
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.space2)) {
         Column(modifier = Modifier.weight(1f)) {
@@ -83,7 +79,7 @@ internal fun HomeWeekHeadline(
                     modifier = Modifier.alignByBaseline(),
                 )
             }
-            Text(text = line, style = typography.caption, color = colors.onSurfaceMuted)
+            Text(text = shown.line, style = typography.caption, color = colors.onSurfaceMuted)
         }
         if (name != null) {
             ClearCategory(name, onClear)

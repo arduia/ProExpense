@@ -126,7 +126,7 @@ private fun ReportsWeekBars(
             },
         selectedIndex = selection.first,
         activeIndex = selection.second,
-        onActive = { index, _ -> onActive(index) },
+        onActive = onActive,
         onSelect = onSelect,
         growthKey = growthKey,
         maxBleed = ProExpenseTheme.dimensions.cardPadding,

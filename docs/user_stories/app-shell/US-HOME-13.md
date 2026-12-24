@@ -37,13 +37,15 @@ Defined by `docs/product_requirements/app-shell/REQ-HOME-5.md`, which has the fu
 
 **Given** a week with spending
 **When** I slide across the bars, rest on one, or scroll the page from them
-**Then** sliding shows each day, holding opens Add for it, and scrolling selects nothing
+**Then** sliding shows each day, resting on a bar only shows that day, and scrolling selects nothing
 
 ### Scenario 3 — One category (C9 to C11)
 
 **Given** a week with several categories
 **When** I tap one
 **Then** the bars show only its amounts, with its share, its average and its biggest expense, until I tap it again
+
+A week with only one category shows no category strip.
 
 ### Scenario 4 — Another week (C18, C11)
 

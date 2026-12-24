@@ -146,8 +146,6 @@
     </plurals>
     <string name="home_this_week">Diese Woche</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
-    <string name="home_week_hold_to_add">%1$s · halten zum Hinzufügen</string>
-    <string name="home_week_add_on_day">Eintrag am %1$s hinzufügen</string>
     <string name="home_week_open_in_journal">%1$s im Journal öffnen</string>
     <string name="home_week_last">Letzte Woche</string>
     <string name="home_week_a_day">pro Tag</string>

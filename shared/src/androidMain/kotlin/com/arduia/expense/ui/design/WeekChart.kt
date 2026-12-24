@@ -82,22 +82,19 @@ fun HapticFeedback.proSelectionTick() {
 
 /**
  * REQ-HOME-5 R3, R4, R8–R11, R19–R21: seven thin bars with their amounts. One gesture area: a sideways
- * slide reports the day under the finger through [onActive], lifting or tapping selects through [onSelect],
- * a vertical movement is left to the page, and holding still calls [onHold] where given.
+ * slide or a resting finger reports the day through [onActive], lifting or tapping selects through [onSelect],
+ * and a vertical movement is left to the page.
  */
 @Composable
 fun ProWeekChart(
     bars: List<ProWeekBar>,
     selectedIndex: Int,
     activeIndex: Int?,
-    /** [isHeld] is true while the finger rests where it landed, so a hold would add. */
-    onActive: (index: Int?, isHeld: Boolean) -> Unit,
+    onActive: (index: Int?) -> Unit,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     growthKey: Any? = null,
-    onHold: ((Int) -> Unit)? = null,
     stepActions: List<CustomAccessibilityAction> = emptyList(),
-    holdActionLabel: ((Int) -> String)? = null,
     /** The card padding the chart may use on each side, only as far as 44dp days need. */
     maxBleed: Dp = 0.dp,
 ) {
@@ -112,7 +109,6 @@ fun ProWeekChart(
     val latestShown by rememberUpdatedState(shown)
     val active by rememberUpdatedState(onActive)
     val select by rememberUpdatedState(onSelect)
-    val hold by rememberUpdatedState(onHold)
     // R20: bars grow from the baseline when a week appears.
     val growth = remember(growthKey) { Animatable(initialBarGrowth(reduceMotion)) }
     LaunchedEffect(growth) {
@@ -136,10 +132,8 @@ fun ProWeekChart(
                             WeekSlideDays({ latestBars.getOrNull(it)?.isFuture == false }, isRtl, latestShown),
                             WeekSlideCallbacks(
                                 onTick = { haptics.proSelectionTick() },
-                                onLongPress = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
-                                onActive = { index, held -> active(index, held) },
+                                onActive = { active(it) },
                                 onSelect = { select(it) },
-                                onHold = hold,
                             ),
                         )
                     }
@@ -151,8 +145,7 @@ fun ProWeekChart(
                 bars.forEachIndexed { index, bar ->
                     val state =
                         WeekDayState(index == selectedIndex, index == shown, activeIndex != null, growth.value)
-                    val custom = dayActions(index, holdActionLabel, onHold) + stepActions
-                    val actions = WeekDayActions(onClick = { pick(index) }, custom = custom)
+                    val actions = WeekDayActions(onClick = { pick(index) }, custom = stepActions)
                     WeekDay(bar, state, actions, reduceMotion, Modifier.weight(1f))
                 }
             }
@@ -172,20 +165,6 @@ private class WeekDayActions(
     val onClick: () -> Unit,
     val custom: List<CustomAccessibilityAction>,
 )
-
-private fun dayActions(
-    index: Int,
-    holdActionLabel: ((Int) -> String)?,
-    onHold: ((Int) -> Unit)?,
-): List<CustomAccessibilityAction> {
-    val label = holdActionLabel?.invoke(index) ?: return emptyList()
-    return listOf(
-        CustomAccessibilityAction(label) {
-            onHold?.invoke(index)
-            true
-        },
-    )
-}
 
 /** One day: a button for the screen reader, its amount and its bar. */
 @Composable
@@ -342,8 +321,8 @@ private fun ProWeekChartPreview() {
                 ProWeekBar("MTWTFSS".substring(index, index + 1), listOf("$22"), fraction, index == 6, "")
             }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ProWeekChart(bars, selectedIndex = 4, activeIndex = null, onActive = { _, _ -> }, onSelect = {})
-            ProWeekChart(bars, selectedIndex = 4, activeIndex = 2, onActive = { _, _ -> }, onSelect = {})
+            ProWeekChart(bars, selectedIndex = 4, activeIndex = null, onActive = {}, onSelect = {})
+            ProWeekChart(bars, selectedIndex = 4, activeIndex = 2, onActive = {}, onSelect = {})
         }
     }
 }

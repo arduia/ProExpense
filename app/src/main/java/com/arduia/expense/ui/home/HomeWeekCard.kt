@@ -56,7 +56,6 @@ data class HomeWeekActions(
     val onStepDay: (direction: Int) -> Unit = {},
     /** 0 = this week, -1 = last week, … */
     val onShowWeek: (offset: Int) -> Unit = {},
-    val onAddForDay: (index: Int) -> Unit = {},
     val onOpenDay: (index: Int) -> Unit = {},
     val onOpenEntry: (recordId: String) -> Unit = {},
 )
@@ -89,17 +88,15 @@ internal fun HomeWeekCard(
     isMenuOpen: Boolean = false,
     onMenuOpenChange: (Boolean) -> Unit = {},
     previewActiveIndex: Int? = null,
-    previewHeld: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val haptics = LocalHapticFeedback.current
     if (week.days.getOrNull(selectedIndex) == null) return
-    // Keyed by week: a finger or a hint never carries over to another week's bars.
+    // Keyed by week: a finger never carries over to another week's bars.
     var activeIndex by remember(week.weekOffset) { mutableStateOf(previewActiveIndex) }
-    var isHeld by remember(week.weekOffset) { mutableStateOf(previewHeld) }
-    // A category the shown week does not have counts as not chosen, so no stale filter can show.
-    val category = week.categories.firstOrNull { it.id == selectedCategory }
-    // REQ-HOME-5 R17: a week without the chosen category forgets it, so it cannot come back on its own.
+    // A category the shown week does not have, or its only one, counts as not chosen: no stale filter can show.
+    val category = week.categories.takeIf { it.size > 1 }?.firstOrNull { it.id == selectedCategory }
+    // REQ-HOME-5 R5, R17: such a week forgets the chosen category, so it cannot come back on its own.
     val isStale = selectedCategory != null && category == null
     LaunchedEffect(isStale) { if (isStale) onSelectCategory(null) }
     val toggle: (Int) -> Unit = { index ->
@@ -115,20 +112,17 @@ internal fun HomeWeekCard(
                 week = week,
                 activeIndex = activeIndex,
                 category = category,
-                isHeld = isHeld,
                 onClear = { onSelectCategory(null) },
             )
             HomeWeekBars(
                 week = week,
                 selection = WeekSelection(selectedIndex, activeIndex, category),
-                onActive = { index, held ->
-                    activeIndex = index
-                    isHeld = held
-                },
+                onActive = { activeIndex = it },
                 onSelectDay = onSelectDay,
                 actions = actions,
             )
-            HomeWeekCategories(week, activeIndex, category, toggle)
+            // R5: one category has nothing to compare or filter.
+            if (week.categories.size != 1) HomeWeekCategories(week, activeIndex, category, toggle)
             HorizontalDivider(
                 color = ProExpenseTheme.colors.lineSoft,
                 modifier = Modifier.padding(top = dimens.space8),
@@ -153,7 +147,7 @@ private class WeekSelection(
 private fun HomeWeekBars(
     week: HomeWeekState,
     selection: WeekSelection,
-    onActive: (Int?, Boolean) -> Unit,
+    onActive: (Int?) -> Unit,
     onSelectDay: (Int) -> Unit,
     actions: HomeWeekActions,
 ) {
@@ -161,7 +155,6 @@ private fun HomeWeekBars(
     val bars = weekBars(week, selection.category)
     val previous = stringResource(R.string.home_week_previous_day)
     val next = stringResource(R.string.home_week_next_day)
-    val addLabels = week.days.map { stringResource(R.string.home_week_add_on_day, it.caption) }
     val stepActions =
         listOfNotNull(
             CustomAccessibilityAction(previous) { actions.onStepDay(-1).let { true } }
@@ -176,9 +169,7 @@ private fun HomeWeekBars(
         onActive = onActive,
         onSelect = onSelectDay,
         growthKey = week.weekOffset,
-        onHold = actions.onAddForDay,
         stepActions = stepActions,
-        holdActionLabel = { addLabels[it] },
         maxBleed = dimens.space12,
         modifier = Modifier.padding(top = dimens.space8),
     )

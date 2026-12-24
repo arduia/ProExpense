@@ -292,8 +292,6 @@
     </plurals>
     <string name="home_this_week">This week</string>
     <string name="home_day_total_entries">%1$s · %2$s</string>
-    <string name="home_week_hold_to_add">%1$s · hold to add</string>
-    <string name="home_week_add_on_day">Add entry on %1$s</string>
     <string name="home_week_open_in_journal">Open %1$s in Journal</string>
     <string name="home_week_last">Last week</string>
     <string name="home_week_a_day">a day</string>

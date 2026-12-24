@@ -11,7 +11,6 @@
 | This week | the current week | R1, R2 | ![](../screenshots/screens/29-week-chart-home-week-now-light.png) | ![](../screenshots/screens/29-week-chart-home-week-now-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_now` |
 | Past week | an earlier week is shown | R1, R2 | ![](../screenshots/screens/29-week-chart-home-week-past-light.png) | ![](../screenshots/screens/29-week-chart-home-week-past-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_past` |
 | Sliding | a finger slides over the bars | R8 | ![](../screenshots/screens/29-week-chart-home-week-slide-light.png) | ![](../screenshots/screens/29-week-chart-home-week-slide-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_slide` |
-| Held | a finger rests on a bar | R11 | ![](../screenshots/screens/29-week-chart-home-week-hold-light.png) | ![](../screenshots/screens/29-week-chart-home-week-hold-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_hold` |
 | Category | a category is chosen | R12 | ![](../screenshots/screens/29-week-chart-home-week-category-light.png) | ![](../screenshots/screens/29-week-chart-home-week-category-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_category` |
 | Category and day | a slide with a category chosen | R14 | ![](../screenshots/screens/29-week-chart-home-week-category-day-light.png) | ![](../screenshots/screens/29-week-chart-home-week-category-day-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_categoryDay` |
 | Week menu | the week name is tapped | R16–R18 | ![](../screenshots/screens/29-week-chart-home-week-menu-light.png) | ![](../screenshots/screens/29-week-chart-home-week-menu-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_menu` |
@@ -31,9 +30,9 @@
 
 ## Layout
 
-- Home, top to bottom: the week's name (opens the menu), headline figure with one line under it, seven bars with amounts and weekday letters, the category strip with named cells, the day link or the biggest expense.
+- Home, top to bottom: the week's name (opens the menu), headline figure with one line under it, seven bars with amounts and weekday letters, the category strip with named cells (only with two or more categories), the day link or the biggest expense.
 - Bars 10dp wide, up to 88dp, rounded; the strip 10dp tall; up to four named cells.
-- Reports keeps its period label and This week pill; the headline is the total with the daily average under it; no strip, menu or hold.
+- Reports keeps its period label and This week pill; the headline is the total with the daily average under it; no strip or menu.
 - The menu is a 300dp card, at most 280dp tall.
 
 ## Colours
@@ -47,11 +46,11 @@
 ## Annotations
 
 1. **Slide or scroll.** A drag that goes more sideways than up or down reads days; any other drag scrolls the page and selects nothing.
-2. **Rest, then hold.** A short rest shows the day with "hold to add"; holding on opens Add for that day; lifting first only selects. A future day does neither.
+2. **Resting finger.** A short rest shows the day; lifting selects it. Holding longer does nothing more, and a future day does neither.
 3. **Never empty by mistake.** A chosen category that the newly shown week does not have counts as not chosen.
 4. **Menu and lock.** The menu closes on a choice, an outside tap, system back and when the app locks.
 5. **Long menu.** More than about five weeks scrolls, fading at the edge it continues past.
 6. **Narrow screens.** Below seven 44dp days the bars use the card's side padding.
-7. **Strip and names.** The strip is a shortcut; the named cells are the controls screen readers get.
+7. **Strip and names.** The strip is a shortcut; the named cells are the controls screen readers get. One category shows neither.
 8. **Short screens and landscape.** The card scrolls with Home; nothing inside it scrolls except the menu.
 9. **Rotation and process death** keep the day and category; a finger's preview is dropped.

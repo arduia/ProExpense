@@ -18,13 +18,11 @@ internal class WeekSlideDays(
 
 internal class WeekSlideCallbacks(
     val onTick: () -> Unit,
-    val onLongPress: () -> Unit,
-    val onActive: (index: Int?, isHeld: Boolean) -> Unit,
+    val onActive: (index: Int?) -> Unit,
     val onSelect: (Int) -> Unit,
-    val onHold: ((Int) -> Unit)?,
 )
 
-/** One touch on the chart, from the finger landing to the gesture being lifted, held or given to the page. */
+/** One touch on the chart, from the finger landing to the gesture being lifted or given to the page. */
 internal suspend fun AwaitPointerEventScope.readWeekSlide(
     days: WeekSlideDays,
     callbacks: WeekSlideCallbacks,
@@ -33,28 +31,19 @@ internal suspend fun AwaitPointerEventScope.readWeekSlide(
     val slide = WeekSlide(down, days, callbacks, TouchArea(size.width, viewConfiguration.touchSlop))
     var finished = false
     while (!finished) {
-        val deadline = slide.deadline(viewConfiguration.longPressTimeoutMillis)
+        val deadline = slide.deadline()
         val event: PointerEvent? =
             if (deadline == null) {
                 awaitPointerEvent()
             } else {
                 withTimeoutOrNull((deadline - slide.now).coerceAtLeast(1L)) { awaitPointerEvent() }
             }
-        finished =
-            if (event != null) {
-                slide.onChange(event.changes.firstOrNull { it.id == down.id })
-            } else {
-                slide.onWaited(deadline ?: slide.now)
-            }
+        if (event != null) {
+            finished = slide.onChange(event.changes.firstOrNull { it.id == down.id })
+        } else {
+            slide.onRested(deadline ?: slide.now)
+        }
     }
-    if (slide.held) swallowUntilLifted()
-}
-
-private suspend fun AwaitPointerEventScope.swallowUntilLifted() {
-    do {
-        val rest = awaitPointerEvent()
-        rest.changes.forEach { it.consume() }
-    } while (rest.changes.any { it.pressed })
 }
 
 private class TouchArea(
@@ -70,40 +59,21 @@ private class WeekSlide(
 ) {
     var now = down.uptimeMillis
         private set
-    var held = false
-        private set
     private var day = dayAt(down.position.x)
     private var announced = days.shown
     private var sliding = false
     private var resting = false
 
-    /** When the finger has stayed long enough for the next step; null while only movement matters. */
-    fun deadline(holdMillis: Long): Long? =
-        when {
-            sliding || day == null -> null
-            !resting -> down.uptimeMillis + REST_MILLIS
-            callbacks.onHold != null -> down.uptimeMillis + holdMillis
-            else -> null
-        }
+    /** When a still finger has rested long enough to show its day; null once that or a slide has happened. */
+    fun deadline(): Long? = if (sliding || resting || day == null) null else down.uptimeMillis + REST_MILLIS
 
-    /** The finger stayed still until [time]: first the day is shown, then it is held. True when done. */
-    fun onWaited(time: Long): Boolean {
+    fun onRested(time: Long) {
         now = time
-        day?.let { if (resting) hold(it) else rest(it) }
-        return held
-    }
-
-    private fun rest(rested: Int) {
         resting = true
-        moveTo(rested)
-        callbacks.onActive(rested, true)
-    }
-
-    private fun hold(rested: Int) {
-        held = true
-        callbacks.onLongPress()
-        callbacks.onActive(null, false)
-        callbacks.onHold?.invoke(rested)
+        day?.let {
+            moveTo(it)
+            callbacks.onActive(it)
+        }
     }
 
     /** True when the gesture is over: lifted, taken by the page or gone. */
@@ -131,14 +101,14 @@ private class WeekSlide(
             change.consume()
             dayAt(change.position.x)?.let {
                 moveTo(it)
-                callbacks.onActive(it, false)
+                callbacks.onActive(it)
             }
         }
         return isScroll && end()
     }
 
     private fun end(): Boolean {
-        callbacks.onActive(null, false)
+        callbacks.onActive(null)
         return true
     }
 
