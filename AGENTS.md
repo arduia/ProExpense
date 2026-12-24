@@ -198,6 +198,19 @@ turn. A gate is read from the command's **own** exit code (`RC=$?` captured befo
 `tail`) — never from a chained command's last status — and push happens only after that `RC=0`.
 Only a hard blocker, or the requester's own gate (waiting for `approved`), ends a turn early.
 
+**Keep the loop lean (mandatory).** Gradle waits and long sessions cost more than the changes themselves:
+
+- **Batch small follow-ups.** Follow-ups that are already known (several points in one message, or
+  messages that arrived while working) are done together: one Step 6 run, one push, one review-report
+  rebuild. Never hold back finished work to wait for a follow-up nobody has asked for.
+- **Narrow checks while iterating, the full gate once.** Between edits run only the affected task or
+  `verifyAll` group (Step 6 table), with `--tests` for a single class; run `./gradlew verifyAll` once,
+  when the change is complete and before the push. After a failure, re-run the failed group until it is
+  green, then `verifyAll` once more if the fix changed code.
+- **Fresh session after a large feature.** Every request re-sends the whole conversation. When a large
+  feature is delivered and pushed, the close-out suggests, in one line, a new session on the **same
+  branch** for later follow-ups. It is a suggestion: if the user carries on here, so does the agent.
+
 **Every plan is recorded in the session tracker.** The approved plan (and any plan-mode output) is
 written to the session's local `implementation.md` before implementation starts — see
 [Session work tracker](#session-work-tracker-mandatory) below. What must outlive the session goes
@@ -477,7 +490,8 @@ for changes with no logic/unit-test surface (pure UI, docs, config, build files)
 
 | Change type | Command |
 |-------------|---------|
-| Any agent change (preferred) | `./gradlew verifyAll` |
+| Any agent change (preferred), once before push | `./gradlew verifyAll` |
+| Between edits | the narrowest row below that covers the change, not `verifyAll` |
 | Re-running one failed part of `verifyAll` | its group: `verifyStyle` (ktlint + detekt), `verifyAndroidLint`, `verifyAppTests` (incl. Roborazzi), `verifyAppRelease` (APK + release unit tests), `verifyModuleTests`, `verifyIosCompat` — the same groups CI runs as parallel jobs |
 | Logic change | `./gradlew :app:testDevDebugUnitTest` |
 | Multi-module | `./gradlew test` |
@@ -777,19 +791,6 @@ Requires `openpyxl` (`python3 -m pip install openpyxl` if missing). When changin
 `scripts/pr-review-sheet.py`, run its tests: `python3 -m unittest discover -s scripts/tests` (CI runs
 them in the `review-tooling` job of `build-test.yml`).
 
-### Step 7.4 — Agent performance log (every completed workflow)
-
-**Gate:** The workflow has its row (short name, scope of change, time, tokens) in the private sheet
-`Agent workflow log — Pro Expense` and its run in the private page `Agent performance — Pro Expense`,
-measured after the last push, with the earlier rows and runs kept.
-
-**Else:** follow [`docs/agent_performance.md`](docs/agent_performance.md): download the artifact's
-`runs.json`, run `python3 scripts/agent-performance.py build --history <file> --scope "<scope of change>"`,
-republish, and add the row to the sheet. Run `python3 scripts/agent-performance.py start "<short name>"` when
-a new request begins, and mark each step or pipeline stage as it starts
-(`python3 scripts/agent-performance.py mark "6 Verify"`). The numbers and the links are never committed.
-A failure here is reported, but never blocks the push or the PR.
-
 ### Step 7.5 — Session close-out (mandatory before ending)
 
 **Gate:** Agent has explicitly reported Step 6 status and push status in the final response.
@@ -817,7 +818,6 @@ multi-step request) **do not** show it. Show it once, after the last requested c
 - Step 7 — Push: ✅ `origin/<branch>` @ `<short-sha>` | ❌ not pushed
 - PR review report: ✅ [`#<n> PR Report: <branch>`](<artifact URL>) — tests `<p>`/`<t>` scenarios pass, `<g>` gap(s); `<n>` files, `<s>` security highlight(s), `<k>` critical, `<c>` open concern(s), `<r>` auto-resolved | ⚠️ built, not published (no artifact tools) | ❌ not built (reason)
 - PR: manual (not opened by agent) | [`<owner>/<repo>#<n>`](<PR URL>) — <state: open / draft / merged / closed> against `<target branch>` from `<branch>`
-- Agent performance: ✅ row added to [`Agent workflow log — Pro Expense`](<sheet URL>), detail in [`Agent performance — Pro Expense`](<page URL>) — `<agent time>`, `<output tokens>`; most time in `<activity>` | ⚠️ not recorded (reason)
 - Documents: [<title>](<URL>) — <what it is> (pipeline review, design canvas, other published artifacts; one line each) | — none
 ```
 
@@ -1208,7 +1208,7 @@ diff for the subject itself; CI repeats the script in `review-tooling`. Rules: `
 ### Rules
 
 - **One branch per session:** at most one new branch unless the user explicitly requests another — see [One branch per session](#one-branch-per-session-mandatory)
-- Run Step 6 verify once before pushing, not after every commit
+- Run Step 6 verify once before pushing, not after every commit; batch known follow-ups into one verify and push ("Keep the loop lean")
 - **Compose UI:** `@Preview` on every touched UI composable file (`app/src/main`, `feature/*/androidMain`);
   screenshot verify green before push — see Step 6 UI change gate
 - When the requested changes are complete, end that reply with the **Workflow status** block (Step 7.5; not on intermediate replies) — flag Step 6 and push explicitly
@@ -1438,7 +1438,6 @@ AGENTS.md  >  docs/project_philosophy.md  >  docs/finance_tracker_product.md  > 
 | `.cursor/context/retrospectives.md` | Append-only post-mortem guard log |
 | `docs/work/` | Session work tracker standard (committed) + one local, gitignored `<branch-slug>--<session-id>/` folder per session (`status.md` gate results and progress, `implementation.md` plan and decisions) — see [Session work tracker](#session-work-tracker-mandatory) |
 | `scripts/check-brainstorm-private.sh` | Fails if a brainstorm document or ID is staged or tracked, or named in a commit message or the PR text; tests in `scripts/tests/`, CI job `review-tooling` |
-| `scripts/agent-performance.py` | Step 7.4 — `start` a workflow, `mark` its stages, `build` the private performance page and sheet rows from the session transcript; guide `docs/agent_performance.md`, tests in `scripts/tests/` |
 | `scripts/work-tracker.sh` | `new` / `show` / `check` for the session work tracker |
 | `scripts/pr-review-sheet.py` | Builds the per-PR review workbook and its artifact page (Step 7.2) into `build/pr-reviews/` from `git diff <base>...HEAD` + the notes JSON; fails if the notes miss a changed file, a security check or the test scenarios; tests in `scripts/tests/` (CI job `review-tooling`) |
 | `scripts/design-compare.py` | Step 2.1 / Step 6 item 3a — checks that every design image a spec in `design-system-spec/screens/` references is committed and that each state's `Implementation` cell names an existing Roborazzi baseline (`--check`, `--base REF` requires the column on changed specs); `--html DIR` writes the mockup ⇄ baseline side-by-side page; tests in `scripts/tests/`, CI job `review-tooling` |
