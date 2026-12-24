@@ -38,6 +38,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(project(":core:storage"))
+            implementation(libs.androidx.activity.compose)
             implementation("io.insert-koin:koin-compose:4.1.1")
         }
     }

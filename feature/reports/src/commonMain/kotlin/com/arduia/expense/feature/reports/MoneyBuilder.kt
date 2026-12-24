@@ -20,7 +20,7 @@ internal fun moneyPart(
         outCents = spent.sumOf { it.homeCents },
         incomes = incomes,
         budget = budgetUse(inputs, period, spent.sumOf { it.homeCents }),
-        bills = dueBills(inputs, period.span),
+        bills = dueBills(inputs, billSpan(inputs, period)),
         foreign =
             spent
                 .groupBy { it.record.money.currency.code }
@@ -55,6 +55,16 @@ private fun budgetUse(
     return if (isThisMonth && limit > 0) BudgetUse(limit, spentCents) else null
 }
 
+/** A month shows its bills still to come; a year counts to the end of the running month, like its other figures. */
+private fun billSpan(
+    inputs: ReportInputs,
+    period: ReportPeriod,
+): DateSpan {
+    val lastDay = ReportPeriod.month(inputs.today).end
+    val isRunning = period.showsMonths && lastDay in period.start..period.end
+    return if (isRunning) DateSpan(period.start, lastDay) else period.span
+}
+
 /** Every due date of the active repeating bills inside [span], from the entry each was set on (R11). */
 private fun dueBills(
     inputs: ReportInputs,
@@ -83,7 +93,7 @@ private fun dueDays(
         .toList()
 }
 
-private fun RepeatRule.nextAfter(epochDay: Long): Long = RepeatSchedule.nextAfter(frequency, anchorDay, anchorMonth, epochDay)
+private fun RepeatRule.nextAfter(day: Long) = RepeatSchedule.nextAfter(frequency, anchorDay, anchorMonth, day)
 
 private fun RepeatRule.homeCents(
     inputs: ReportInputs,

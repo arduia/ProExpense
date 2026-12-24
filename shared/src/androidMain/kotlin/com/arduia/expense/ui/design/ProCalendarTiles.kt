@@ -135,7 +135,8 @@ private fun DayTile(
             modifier
                 .then(ring)
                 .clip(shape)
-                .proSelectableClickable(tile.selected, onClick, enabled = tile.enabled, role = Role.Button)
+                // A day of a week is a tab here as in the Journal: seven never reach 44dp on a small phone.
+                .proSelectableClickable(tile.selected, onClick, enabled = tile.enabled)
                 .semantics { contentDescription = tile.description }
                 .padding(gap),
         contentAlignment = Alignment.Center,

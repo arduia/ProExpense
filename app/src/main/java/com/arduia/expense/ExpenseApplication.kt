@@ -15,6 +15,7 @@ import com.arduia.expense.feature.notifications.di.notificationsPlatformModule
 import com.arduia.expense.feature.onboarding.di.onboardingModule
 import com.arduia.expense.feature.plan.di.planModule
 import com.arduia.expense.feature.reports.di.reportsModule
+import com.arduia.expense.feature.reports.di.reportsPlatformModule
 import com.arduia.expense.feature.sharedcost.di.sharedCostModule
 import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
@@ -54,6 +55,7 @@ class ExpenseApplication :
                 authModule,
                 planModule,
                 reportsModule,
+                reportsPlatformModule,
                 debtModule,
                 sharedCostModule,
                 categoriesModule,

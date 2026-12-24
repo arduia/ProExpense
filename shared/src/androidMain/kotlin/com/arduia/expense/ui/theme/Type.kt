@@ -131,6 +131,8 @@ data class ProTypography(
     val bodySemiBold: TextStyle,
     /** Row names and values on the dense report and file cards. */
     val rowLabel: TextStyle,
+    /** The amount at the end of a report row, one step below [listAmount]. */
+    val rowAmount: TextStyle,
     /** The day number on a calendar tile. */
     val calendarDay: TextStyle,
     /** The word or amount under a calendar tile's day; shrinks to fit, never below 8sp. */
@@ -205,6 +207,12 @@ val ProDefaultTypography =
             amountTextStyle(
                 fontSizeSp = 15f,
                 lineHeightSp = 15f,
+                letterSpacingEm = 0f,
+            ),
+        rowAmount =
+            amountTextStyle(
+                fontSizeSp = 13.5f,
+                lineHeightSp = 19f,
                 letterSpacingEm = 0f,
             ),
         weekAmount =

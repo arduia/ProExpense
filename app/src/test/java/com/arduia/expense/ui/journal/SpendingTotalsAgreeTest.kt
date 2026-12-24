@@ -6,19 +6,19 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.JournalLoader
 import com.arduia.expense.feature.history.JournalWeek
-import com.arduia.expense.feature.reports.GenerateReportPeriodUseCase
-import com.arduia.expense.feature.reports.expenseTotalsPerDay
+import com.arduia.expense.feature.reports.ReportBuilder
+import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportPeriod
+import com.arduia.expense.feature.reports.ReportSources
 import com.arduia.expense.ui.buildHomeWeek
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.monthExpenseCents
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
@@ -49,26 +49,20 @@ class SpendingTotalsAgreeTest {
             coEvery { debts.getAll() } returns Result.Success(emptyList())
             val loader = JournalLoader(FakeJournalRecords(*records.toTypedArray()), debts, zone)
             val journal = loader.week(monday, JournalFilter(), today = days.last())
-            val reports = GenerateReportPeriodUseCase()
+            val inputs = ReportInputs(ReportSources(records = records), days.last(), zone)
 
-            val month = LocalDate(2026, 5, 1)
-            val nextMonth = month.plus(1, DateTimeUnit.MONTH)
+            val month = ReportBuilder.build(inputs, ReportPeriod.month(monday)).spending
             val now = Calendar.getInstance().apply { timeInMillis = days.last().start() }
             assertEquals(monthExpenseCents(records, now), journal.monthSpentCents)
-            assertEquals(reports(records, month.start(), nextMonth.start(), 31).totalCents, journal.monthSpentCents)
+            assertEquals(month.totalCents, journal.monthSpentCents)
 
-            val nextMonday = monday.plus(7, DateTimeUnit.DAY).start()
-            assertEquals(reports(records, monday.start(), nextMonday, 7).totalCents, journal.totals.spentCents)
             // REQ-HOME-5 R7, C22: the week card says what Reports says.
+            val week = ReportBuilder.build(inputs, ReportPeriod.week(monday, 1)).spending
             now.firstDayOfWeek = Calendar.MONDAY
-            val week = buildHomeWeek(records, "$", now)
-            val reportWeek = reports(records, monday.start(), nextMonday, 7)
-            assertEquals(AmountInput.formatMoney(reportWeek.totalCents, "$"), week.weekTotalLabel)
-            assertEquals(reportWeek.dailyAvgCents, week.averageCents)
-
-            assertEquals(
-                expenseTotalsPerDay(records, days.map { it.start() }, nextMonday),
-                journal.days.map { it.spentCents }.reversed(),
-            )
+            val homeWeek = buildHomeWeek(records, "$", now)
+            assertEquals(week.totalCents, journal.totals.spentCents)
+            assertEquals(AmountInput.formatMoney(week.totalCents, "$"), homeWeek.weekTotalLabel)
+            assertEquals(week.averageCents, homeWeek.averageCents)
+            assertEquals(days.map { week.perTile[it] ?: 0L }, journal.days.map { it.spentCents }.reversed())
         }
 }

@@ -73,10 +73,11 @@ import com.arduia.expense.feature.plan.ui.detail.previewGroupPage
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateErrors
 import com.arduia.expense.feature.plan.ui.preview.previewEventCreateValid
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
-import com.arduia.expense.feature.reports.ui.ReportsScreen
-import com.arduia.expense.feature.reports.ui.preview.previewReports
-import com.arduia.expense.feature.reports.ui.preview.previewReportsEmpty
-import com.arduia.expense.feature.reports.ui.preview.previewReportsUncategorized
+import com.arduia.expense.feature.reports.ReportTab
+import com.arduia.expense.feature.reports.ReportsUiState
+import com.arduia.expense.feature.reports.ui.ReportsPageContent
+import com.arduia.expense.feature.reports.ui.ReportsPageSetup
+import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsEditPersonSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsHistoryScreen
@@ -686,12 +687,18 @@ fun uiCatalogSections(): List<UiCatalogSection> =
             specRef = "12",
             entries =
                 listOf(
-                    UiCatalogEntry("reports", "Reports") { ReportsScreen(previewReports, {}, {}, {}) },
-                    UiCatalogEntry("reports_unc", "Uncategorized", edge = true) {
-                        ReportsScreen(previewReportsUncategorized, {}, {}, {})
+                    UiCatalogEntry("reports", "Spending") { ReportsCatalogPage(ReportSample.state()) },
+                    UiCatalogEntry("reports_money", "Money") {
+                        ReportsCatalogPage(ReportSample.state(tab = ReportTab.Money))
+                    },
+                    UiCatalogEntry("reports_people", "People") {
+                        ReportsCatalogPage(ReportSample.state(tab = ReportTab.People))
+                    },
+                    UiCatalogEntry("reports_plans", "Plans") {
+                        ReportsCatalogPage(ReportSample.state(tab = ReportTab.Plans))
                     },
                     UiCatalogEntry("reports_empty", "Empty", edge = true) {
-                        ReportsScreen(previewReportsEmpty, {}, {}, {})
+                        ReportsCatalogPage(ReportSample.firstUse())
                     },
                 ),
         ),
@@ -858,3 +865,6 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                 ),
         ),
     )
+
+@Composable
+private fun ReportsCatalogPage(state: ReportsUiState) = ReportsPageContent(state, ReportsPageSetup(), {})

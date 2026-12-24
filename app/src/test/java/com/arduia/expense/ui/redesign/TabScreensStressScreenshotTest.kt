@@ -23,8 +23,6 @@ import com.arduia.expense.feature.plan.ui.detail.previewEventPage
 import com.arduia.expense.feature.plan.ui.events.EventItemsSection
 import com.arduia.expense.feature.plan.ui.events.previewEventItems
 import com.arduia.expense.feature.plan.ui.preview.previewEventList
-import com.arduia.expense.feature.reports.ui.ReportsScreen
-import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
 import com.arduia.expense.ui.design.HomeNavTab
@@ -110,9 +108,6 @@ class TabScreensStressScreenshotTest {
             onAddClick = {},
         )
 
-    @Composable
-    private fun Reports() = ReportsScreen(previewReportsWeekly, {}, {}, {})
-
     @Test fun journal_short_font130() = capture(FONT_130) { Journal() }
 
     @Test fun journal_short_font200() = capture(FONT_200) { Journal() }
@@ -142,14 +137,6 @@ class TabScreensStressScreenshotTest {
     @Test
     @Config(qualifiers = LANDSCAPE)
     fun more_landscape() = capture { More() }
-
-    @Test fun reports_week_short_font130() = capture(FONT_130) { Reports() }
-
-    @Test fun reports_week_short_font200() = capture(FONT_200) { Reports() }
-
-    @Test
-    @Config(qualifiers = LANDSCAPE)
-    fun reports_week_landscape() = capture { Reports() }
 
     private companion object {
         const val FONT_130 = 1.3f

@@ -205,4 +205,8 @@ data class YearPart(
     val isFinished: Boolean,
 )
 
-internal fun DebtDirection.mark(): PersonMarkKind = if (this == DebtDirection.OWED_TO_ME) PersonMarkKind.Lent else PersonMarkKind.Borrowed
+internal fun DebtDirection.mark(): PersonMarkKind =
+    when (this) {
+        DebtDirection.OWED_TO_ME -> PersonMarkKind.Lent
+        else -> PersonMarkKind.Borrowed
+    }

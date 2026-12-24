@@ -24,8 +24,11 @@ internal fun plansPart(
         plans.mapNotNull { plan ->
             val rows = linked[plan.id].orEmpty()
             planCost(plan, rows, period) {
-                sumSpent(plan.currency.code, rows.map { it.record.toSpentLine() }, rates[plan.id].orEmpty().byCurrency())
-                    .cents
+                sumSpent(
+                    plan.currency.code,
+                    rows.map { it.record.toSpentLine() },
+                    rates[plan.id].orEmpty().byCurrency(),
+                ).cents
             }
         }
     val shown = costs.map { it.planId }.toSet()

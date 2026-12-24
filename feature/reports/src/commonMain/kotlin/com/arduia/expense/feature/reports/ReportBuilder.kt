@@ -43,7 +43,7 @@ internal fun ReportInputs.expenses(span: DateSpan): List<DayedRecord> =
     personal.within(span).filter { it.record.type == RecordType.EXPENSE }
 
 /** The tile a day belongs to: itself, or the first of its month when the calendar shows months. */
-internal fun ReportPeriod.tileOf(day: LocalDate): LocalDate = if (showsMonths) LocalDate(day.year, day.monthNumber, 1) else day
+internal fun ReportPeriod.tileOf(day: LocalDate) = if (showsMonths) LocalDate(day.year, day.monthNumber, 1) else day
 
 /** Rounded half up, for amounts that are never negative. */
 internal fun Long.dividedBy(parts: Int): Long = if (parts <= 0) 0L else (this + parts / 2) / parts

@@ -35,7 +35,7 @@ fun regionFirstDayOfWeek(): Int {
 
 /** Writes calendar days in the app language, always Gregorian with Latin digits like the rest of the app. */
 @Immutable
-internal class DateRangeText(
+class DateRangeText(
     private val resources: Resources,
     private val locale: Locale,
     private val currentYear: Int,
@@ -44,7 +44,8 @@ internal class DateRangeText(
     private val narrowWeekdays: Array<String> =
         DateFormatSymbols(locale).getWeekdays(DateFormatSymbols.STANDALONE, DateFormatSymbols.NARROW)
 
-    private fun format(
+    /** [day] written with a date pattern of the calling module's own resources. */
+    fun format(
         day: LocalDate,
         @StringRes pattern: Int,
     ): String =
@@ -88,7 +89,7 @@ internal class DateRangeText(
 }
 
 @Composable
-internal fun rememberDateRangeText(currentYear: Int): DateRangeText {
+fun rememberDateRangeText(currentYear: Int): DateRangeText {
     val resources = LocalContext.current.resources
     val locale = LocalConfiguration.current.locales[0]
     return remember(resources, locale, currentYear) { DateRangeText(resources, locale, currentYear) }

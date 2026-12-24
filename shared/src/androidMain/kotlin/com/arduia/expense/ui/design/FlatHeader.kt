@@ -76,6 +76,8 @@ fun ProFlatHeader(
     // Horizontal padding of a parent that still wraps the header: the header bleeds back out
     // through it so its edge lands on the header inset, not inset twice. 0 when edge to edge.
     outerInset: Dp = 0.dp,
+    // The margin of the page below, for a page that needs its width (Reports' calendar).
+    inset: Dp = ProExpenseTheme.dimensions.headerPadding,
     // Picture or mark between the back tile and the title (Friend detail's avatar).
     titleLeading: (@Composable () -> Unit)? = null,
     // Centred between two tiles, for a page whose own hero is centred too.
@@ -94,12 +96,8 @@ fun ProFlatHeader(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(
-                        start = dimens.headerPadding,
-                        end = dimens.headerPadding,
-                        top = dimens.headerPaddingTop,
-                        bottom = dimens.headerPaddingBottom,
-                    ),
+                    .padding(horizontal = inset)
+                    .padding(top = dimens.headerPaddingTop, bottom = dimens.headerPaddingBottom),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

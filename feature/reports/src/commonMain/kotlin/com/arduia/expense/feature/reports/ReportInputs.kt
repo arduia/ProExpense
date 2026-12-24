@@ -42,7 +42,9 @@ class ReportInputs(
 ) {
     /** Newest first. */
     val all: List<DayedRecord> =
-        sources.records.sortedByDescending { it.recordedAtEpochMillis }.map { DayedRecord(dayOf(it.recordedAtEpochMillis), it) }
+        sources.records
+            .sortedByDescending { it.recordedAtEpochMillis }
+            .map { DayedRecord(dayOf(it.recordedAtEpochMillis), it) }
 
     /** The entries every total on Home, Journal and Reports is made of. */
     val personal: List<DayedRecord> =
@@ -63,6 +65,10 @@ class ReportInputs(
                 ?.let(::dayOf),
             sources.plans.mapNotNull { it.startDate?.let(LocalDate::parse) }.minOrNull(),
         ).minOrNull()?.let { minOf(it, today) }
+
+    /** Nothing was ever saved that a report could be made of. */
+    val isBlank: Boolean =
+        with(sources) { records.isEmpty() && plans.isEmpty() && people.debts.isEmpty() && people.sharedCosts.isEmpty() }
 
     /** The newest entry that is not in the future, where "nothing here" can lead (C28). */
     val latestEntryDay: LocalDate? = personal.firstOrNull { it.day <= today }?.day

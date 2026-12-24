@@ -36,14 +36,17 @@ data class ReportPeriod(
     fun canGoBack(firstDay: LocalDate): Boolean = previous().end >= firstDay
 
     /** A whole week, month or year may still be running; a chosen range never passes today. */
-    fun canGoForward(today: LocalDate): Boolean = next().let { if (kind == ReportPeriodKind.Custom) it.end <= today else it.start <= today }
+    fun canGoForward(today: LocalDate): Boolean {
+        val next = next()
+        return (if (kind == ReportPeriodKind.Custom) next.end else next.start) <= today
+    }
 
     fun isUnfinished(today: LocalDate): Boolean = today in span.start..span.end && today != span.end
 
     /** The days that have happened: an average divides by these (R10). */
     fun soFar(today: LocalDate): DateSpan = DateSpan(start, today.coerceIn(start, end))
 
-    /** The days this period is measured against (R9): the whole one before, or as many of its days as have passed here. */
+    /** What this period is measured against (R9): the one before, or as many of its days as have passed here. */
     fun comparedWith(today: LocalDate): DateSpan {
         val before = previous().span
         if (kind == ReportPeriodKind.Custom || !isUnfinished(today)) return before

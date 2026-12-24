@@ -76,6 +76,7 @@ import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
+import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
@@ -265,6 +266,9 @@ fun ExpenseApp(
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
+    val reportsSession = features.reports.rememberReportsSession()
+    val isReportsOpen = ShellRoute.Reports in shellStack
+    LaunchedEffect(isReportsOpen) { if (!isReportsOpen) reportsSession.leave() }
 
     // null (not emptyList()) until the first Flow emission arrives, so the empty-state
     // illustration doesn't flash on cold start before real data has had a chance to load.
@@ -1030,6 +1034,7 @@ fun ExpenseApp(
                                                     peopleInitialKey = null
                                                     shellStack.open(ShellRoute.People)
                                                 },
+                                                onReportsClick = { shellStack.open(ShellRoute.Reports) },
                                                 onPinClick = { shellStack.open(ShellRoute.PinSetup) },
                                                 pinConfigured = pinConfigured,
                                                 initialDisplayName = userName.ifBlank { null },
@@ -1211,20 +1216,27 @@ fun ExpenseApp(
                             )
                         ShellRoute.Reports ->
                             features.reports.ReportsFlow(
-                                onBack = { shellStack.close(ShellRoute.Reports) },
-                                empty = records.isEmpty(),
-                                onLogFirstExpense = {
-                                    shellStack.close(ShellRoute.Reports)
-                                    shellStack.open(ShellRoute.QuickLog)
-                                },
-                                homeCurrencySymbol = homeSymbol,
-                                onOpenDay = { year, month, dayOfMonth ->
-                                    journalTabState.showDay(year, month, dayOfMonth)
-                                    journalDayFromHome = true
-                                    homeSelectedRecordId = null
-                                    shellStack.close(ShellRoute.Reports)
-                                    selectedTab = HomeNavTab.Journal
-                                },
+                                session = reportsSession,
+                                links =
+                                    ReportsLinks(
+                                        onBack = { shellStack.close(ShellRoute.Reports) },
+                                        onOpenEntry = { shellStack.open(ShellRoute.Record(it)) },
+                                        onOpenPerson = {
+                                            peopleInitialKey = it
+                                            shellStack.open(ShellRoute.People)
+                                        },
+                                        onOpenPeople = {
+                                            peopleInitialKey = null
+                                            shellStack.open(ShellRoute.People)
+                                        },
+                                        onOpenSharedBills = { shellStack.open(ShellRoute.SharedCosts) },
+                                        onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                        onOpenBudget = { shellStack.open(ShellRoute.HomeBudget) },
+                                        onLogFirst = {
+                                            shellStack.close(ShellRoute.Reports)
+                                            shellStack.open(ShellRoute.QuickLog)
+                                        },
+                                    ),
                             )
                         ShellRoute.HomeBudget ->
                             MoreBudgetScreen(

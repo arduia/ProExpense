@@ -85,6 +85,8 @@ fun TransactionRow(
     planLinked: Boolean = false,
     /** Where a search matched in a given text; null outside search. */
     matchesIn: ((String) -> List<IntRange>)? = null,
+    /** An arrow at the end, where tapping leaves for another screen. */
+    leadsOn: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = ProExpenseTheme.colors
@@ -200,7 +202,19 @@ fun TransactionRow(
             style = typography.listAmount,
             color = amountColor,
         )
+        if (leadsOn) ProRowArrow()
     }
+}
+
+/** The arrow at the end of a row that opens something. */
+@Composable
+fun ProRowArrow() {
+    ProIcon(
+        glyph = ProIconGlyph.ChevronRight,
+        contentDescription = null,
+        tint = ProExpenseTheme.colors.onSurfaceMuted,
+        size = ProExpenseTheme.dimensions.iconInline,
+    )
 }
 
 private fun String.marked(
