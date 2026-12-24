@@ -244,6 +244,19 @@
         "status": "pass"
       },
       {
+        "id": "US-REP-2 / Scenario 7",
+        "scenario": "Dates that take a moment",
+        "verifies": "The overlay names the dates, blocks taps, never flickers, and Cancel keeps the old dates.",
+        "tests": [
+          "ReportsTransitionsTest.changePeriod_whenQuick_neverShowsLoading",
+          "ReportsTransitionsTest.stopPreparing_keepsTheDatesBefore_andTheOnesLeftNeverArrive",
+          "ReportsTransitionsTest.changePeriod_thatCannotFinish_endsTheLoading_andKeepsThePage",
+          "ReportsTransitionsTest.liveChange_isPreparedWithoutLoading",
+          "ReportsFlowTest.whileDatesArePrepared_nothingBehindReacts_andCancelOrBackStops"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "US-REP-3 / Scenario 1",
         "scenario": "Nothing logged yet",
         "verifies": "The first-use page shows only after everything has loaded.",
@@ -277,6 +290,19 @@
         "verifies": "Try again leads through loading to the page.",
         "tests": [
           "ReportsTransitionsTest.retry_goesFromTheErrorThroughLoadingToThePage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 5",
+        "scenario": "Opening takes a moment",
+        "verifies": "The page is never blank; the overlay shows only when needed and Cancel leaves Reports.",
+        "tests": [
+          "ReportsTransitionsTest.open_showsLoadingFromTheStart_thenTheMonth_andNeverAnEmptyState",
+          "ReportsTransitionsTest.open_whenQuick_neverShowsTheOverlay",
+          "ReportsTransitionsTest.overlay_onceShown_staysLongEnoughNotToFlicker",
+          "ReportsTransitionsTest.chip_afterAFailure_marksTheChip_withoutAnOverlayThatNeverEnds",
+          "ReportsTransitionsTest.stopPreparing_beforeTheFirstPage_leavesReports"
         ],
         "status": "pass"
       },
@@ -1453,6 +1479,26 @@
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_sliding_dark.png": {
       "screen": "Reports (old)",
       "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.opening.png": {
+      "screen": "Reports",
+      "description": "Opening Reports: the loading overlay names the dates, with Cancel."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.opening_dark.png": {
+      "screen": "Reports",
+      "description": "Opening Reports: the loading overlay names the dates, with Cancel. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing.png": {
+      "screen": "Reports",
+      "description": "Other dates take a moment: the loading overlay over the old figures."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing_dark.png": {
+      "screen": "Reports",
+      "description": "Other dates take a moment: the loading overlay over the old figures. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing_font200.png": {
+      "screen": "Reports",
+      "description": "The loading overlay in very large text."
     }
   }
 }
