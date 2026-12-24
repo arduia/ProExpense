@@ -1,0 +1,207 @@
+# TD-SHC-2 — Split a bill in two steps
+
+> **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P17, PC1–PC22) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
+> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+
+## Scope
+
+The two-step split: people on the total step, and one details step that replaces today's details and
+summary steps, for new, voice-started and saved splits. Not covered: History, Archived, the actions
+sheet and dialogs, friend picking, stored data.
+
+## External interactions
+
+| Surface | Change | Existing installs |
+|---------|--------|-------------------|
+| Database, preferences, files, export/import, network, push, Android system | none | safe — `SaveSharedCostInput` and the repository contract are unchanged |
+
+## New dependencies
+
+No new dependency.
+
+## Current state
+
+- `SharedCostsFlow.kt` owns all state (`SharedCostDraft`, step enum `Loading, History, Archived, Input, Summary`) and one `BackHandler`.
+- `SharedCostsInputScreen.kt` is one composable for the total and details, switched by `amountConfirmed`. The keypad edits `draft.rawTotal` directly; `preEditTotal` detects a changed total.
+- `SharedCostsSummaryScreen.kt` shows the review and, with `readOnly`, a saved split.
+- `viewingId` and `isSummaryReadOnly` are plain `remember`: after process death an edited saved split would be saved as a new one.
+- Nothing clamps `payerIndex` / `settledIndices` when the count drops. The save use case falls back to "You" for an out-of-range payer, but the screen shows no payer.
+- The code starts a new split on Custom; US-SHC-1 says Equal is the default.
+
+## Technical challenges
+
+| # | Challenge | Why it is hard here | Requirement |
+|---|-----------|---------------------|-------------|
+| C1 | One details screen for new, edited and view-only splits | two composables with overlapping content; deep links and archive flows depend on the summary step | P9, P10, P12 |
+| C2 | Never show shares from a half-typed total | the keypad writes into the same draft the shares come from, and the outgoing screen keeps drawing during the slide | P3, P5, P11 |
+
+## Options
+
+| Criterion | C1-A Two screens: total and details | C1-B Keep the input screen, add the summary's sections | C1-C Keep both screens, skip the summary for new splits |
+|---|---|---|---|
+| Architecture fit | one composable per step | one composable with four modes | two copies of the same role |
+| Blast radius | flow, two screens, catalog, tests | flow, one large screen, tests | smallest |
+| Risk | medium, covered by flow tests | medium; flags interact | low now, drift later |
+| Testability | best | many flag combinations | saved and new differ |
+| Size | M | M | S |
+
+**Recommended: C1-A.** One screen per step, and saved and new splits cannot drift apart.
+**Rejected:** B — mode flags multiply; C — a saved split would not open on the same screen (P12).
+
+| Criterion | C2-A Entry values separate from the split | C2-B Keep writing into the split, snapshot before edit |
+|---|---|---|
+| Half-typed total | cannot reach the shares by construction | guarded case by case |
+| Cancel an edit | drop the entry values | restore the snapshot |
+| State | two extra saveable values | `amountConfirmed` + `preEditTotal` + a count snapshot |
+
+**Recommended: C2-A.** iOS, privacy and offline are equal for every option (Android UI only).
+
+## Chosen design
+
+- **Module impact:** `feature:sharedcost` (UI + `SharedCostSplitLogic`), `app` catalog and tests, strings en/th/my.
+- **Steps:** enum becomes `Loading, History, Archived, Total, Details`.
+- **State:** `entryTotal`, `entryCount`, `changingTotal` are `rememberSaveable` in the flow. Next commits them: a changed total or count → `withEvenParticipants`, otherwise `withParticipants`. `amountConfirmed` and `preEditTotal` go away. `viewingId` and `detailsReadOnly` become `rememberSaveable`.
+- **Logic (`commonMain`):** `SharedCostSplitLogic.clampPayer(index, count)` → 0 when out of range; `clampSettled(set, payer, count)`. Applied on every count change.
+- **Default mode:** `SharedSplitMode.Equal` for new and voice splits. Saved splits keep their own mode.
+- **Errors:** Next disabled at total 0. Save guards on `canSave`.
+- **Security and privacy:** unchanged; behind the PIN lock as today.
+
+### Class relationships
+
+```mermaid
+classDiagram
+  class SharedCostsFlow { <<changed>> steps, draft, entry values, BackHandler }
+  class SharedCostsTotalScreen { <<new, from SharedCostsInputScreen>> }
+  class SharedCostsDetailsScreen { <<new, replaces SharedCostsSummaryScreen>> readOnly }
+  class SharedCostPeopleCard { <<changed>> 96dp }
+  class SharedCostSharesCard { <<changed, was SharedCostPerPersonCard>> }
+  class SharedCostPeopleSection { <<existing>> }
+  class SharedCostSplitLogic { <<changed>> clampPayer clampSettled }
+  SharedCostsFlow --> SharedCostsTotalScreen
+  SharedCostsFlow --> SharedCostsDetailsScreen
+  SharedCostsTotalScreen --> SharedCostPeopleCard
+  SharedCostsDetailsScreen --> SharedCostPeopleCard
+  SharedCostsDetailsScreen --> SharedCostSharesCard
+  SharedCostsDetailsScreen --> SharedCostPeopleSection
+  SharedCostsFlow --> SharedCostSplitLogic
+```
+
+### Database schema
+
+**No schema change:** every value on the details step is already stored.
+
+## UX description
+
+| Action | Where | What happens | Feedback | Reversible |
+|--------|-------|--------------|----------|------------|
+| Type total, set people | total step | only the figures change | key and button ripple; count announced | yes |
+| Next | total step | shares worked out, details opens | step slide | Back |
+| Tap total or pencil | details | total step with current values | step slide | Back returns unchanged |
+| Tap title | details | keyboard opens; its Done closes it | caret | yes |
+| − / + | details | count changes, split evenly again | count announced | yes, but hand-set shares are replaced |
+| Even / Custom | details | mode changes, shares kept | pill moves | yes |
+| Tap a person | details | Edit person for that person | row ripple, sheet | yes |
+| Paid by, paid back, group cost, record | details | value changes | chip, row or switch | yes |
+| Save split | details | stored; History (or origin) with toast | toast | edit or delete later |
+
+- **Inert areas:** card backgrounds, headings, the shares header; the whole view-only screen except Back and More.
+- **Touch targets:** 48dp buttons, 56dp rows, 36dp chips.
+- **Accidental action:** a stray − or + can replace hand-set shares, as today; Save can be corrected with Edit.
+
+## State matrix
+
+| Screen | State | Condition |
+|--------|-------|-----------|
+| Total | zero / typed / 2 people / 20 people | `canSave(entryTotal)` false / true / `entryCount` = 2 / = 20 |
+| Details | even / custom matches / custom differs | `mode`; share sum = or ≠ total |
+| Details | 2 people / 20 people | `peopleCount` |
+| Details | view only / editing | `detailsReadOnly` |
+
+| # | Before | Trigger | While settling | After | Never | Test |
+|---|--------|---------|----------------|-------|-------|------|
+| T1 | total $120, 4 | Next | total slides out | $30 each | share of $1 or $12, old count | `SplitTwoStepFlowTest.next_neverShowsPartialShares` |
+| T2 | details | Back (new split) | details unchanged | total with the same values | $0, 2 people | `back_keepsEverything` |
+| T3 | details | pencil, type, Back | old total on details | unchanged details | half-typed total | `cancelTotalChange_restoresDetails` |
+| T4 | custom $70/$50 | pencil, Next, no change | – | $70/$50 | even shares | `unchangedTotal_keepsShares` |
+| T5 | view only | Edit | same screen | editable, Save shown | History, empty split | `edit_unlocksInPlace` |
+| T6 | editing | Back | same screen | stored values, view only | unsaved values, Save | `backFromEdit_showsStored` |
+| T7 | details | Save | details unchanged | History with the split | empty split | `save_neverFlashesEmpty` |
+| T8 | payer is person 4 | − | – | payer You | no payer selected | `removingPayer_fallsBackToYou` |
+
+## Navigation stack
+
+| Screen | Entered from | On-screen back = system back |
+|--------|--------------|------------------------------|
+| Total (new) | History, Home tile | where it was opened |
+| Total (changing) | pencil on details | details, unchanged |
+| Details (new) | Next | total, everything kept |
+| Details (voice) | voice capture | leaves, as today |
+| Details (view only) | History, Archived, Journal, Home | that origin |
+| Details (editing) | Edit | view only |
+| Edit person, group cost | details | closes the sheet |
+
+One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. The PIN lock covers everything, as today.
+
+## Shared components
+
+| Role | Reuse / extract / new | Component |
+|------|-----------------------|-----------|
+| Header, back, More | reuse | `ProFlatHeader`, `ProHeaderMenuButton` |
+| Total | reuse; 40sp size option | `AmountDisplay` |
+| Keypad | reuse, `fitHeight` on short screens | `NumericKeypad` |
+| People card | reuse, one size | `SharedCostPeopleCard` (total, details) |
+| Title | reuse | `SharedCostNoteField` |
+| Switch, mode, save | reuse | `ProSwitch`, `SegmentedToggle`, `ProButton` |
+
+## Engineering trade-offs
+
+| # | Decision | Options and cost | Recommended | Why |
+|---|----------|------------------|-------------|-----|
+| 1 | Where flow state lives | A: stays in the flow · B: new ViewModel (larger change) | A | matches today; no stored-data logic moves |
+| 2 | Edit a saved split | A: unlock in place · B: a second step | A | no extra step, no slide between twins |
+
+## Impact analysis
+
+| Changed | Callers found (grep) | Must not regress | Protected by |
+|---------|----------------------|------------------|--------------|
+| `SharedCostsInputScreen`, `SharedCostsSummaryScreen` | flow, `UiCatalogContent`, 3 test classes | catalog, currency symbol | updated tests, screenshots |
+| `SharedCostsFlow` | `SharedCostFeatureEntry` → `ExpenseApp` | Journal/Home deep links, voice, Home tile | signature unchanged; `SharedCostsDeepLinkAndNewSplitTest`, `SharedCostArchiveFlowTest` |
+| Strings `shared_review`, `shared_summary_*`, `shared_split_sum`, `shared_uneven_split_prompt`, `shared_switch_to_custom` | sheet, summary, lint baseline | no unused or untranslated strings | Android lint |
+
+## Build plan
+
+| # | Step | Verified by |
+|---|------|-------------|
+| 1 | Story updates: US-SHC-1, 2, 3, 5 | Step 4.5 audit |
+| 2 | `clampPayer` / `clampSettled` with tests | module tests |
+| 3 | Compact people card, shares card, title field | screenshots |
+| 4 | Total and details screens, Edit person last button | previews, screenshots |
+| 5 | Flow: steps, entry values, back, edit in place | flow tests T1–T8 |
+| 6 | Strings en/th/my, catalog, remove the summary screen | lint |
+| 7 | Spec, touch-target baseline lines cleared | `design-compare.py`, `verifyAll` |
+
+## Test plan
+
+| Item | Type | Location |
+|------|------|----------|
+| P2, P3, P5, P9–P17 and their cases | Compose flow test | `app/.../sharedcost/SplitTwoStepFlowTest` |
+| Payer and paid-back clamping | KMP unit | `feature/sharedcost/src/commonTest` |
+| P1, P4, P6, P7, states | Roborazzi, light and dark; card height and 360×640 / 200% bounds | `SharedCostsScreenshotTest` |
+| P8, P13, P15 | Compose test | `SharedCostNameEditingTest` |
+| Every row of the navigation table | Compose test | `SplitTwoStepFlowTest`, `SharedCostsDeepLinkAndNewSplitTest` |
+
+**Cannot test in-session:** the feel of the slide and keyboard on a real phone — manual check.
+
+## Risks and mitigations
+
+- Deep-link and archive flows depend on the summary step — their existing tests are kept, only names change.
+- Short phones — keypad keys shrink with `fitHeight`; checked at 360×640dp and 200% text.
+
+## Open questions
+
+| Question | Proposed default |
+|----------|------------------|
+| Start a new split on Even instead of Custom? | Yes: the story and the approved design say so |
+| Open the keyboard for the title on arrival, as today? | No: it would hide the shares and choices |
+| Last person in Edit person | One **Done** button instead of Done and Review |
+| Payer removed by lowering the count | Payer becomes You |

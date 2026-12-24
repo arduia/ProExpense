@@ -63,7 +63,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 ## Split a bill in two steps, with people on the total step (amendment)
 
-> **Status:** 📝 Proposed
+> **Status:** ✅ Approved (requirement and design direction; P13–P17 as worded here are confirmed with the technical design)
 
 The number of people is chosen together with the total bill, with the same people
 card on both steps, a little shorter than today's.
@@ -85,7 +85,11 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P10 | A new split shall take two steps instead of three: the total step, then one details step that replaces today's details and summary steps. **Save split · $X** is on the details step and always visible; there is no Review step. |
 | P11 | Back on the details step of a new split shall return to the total step with everything entered kept. A split opened by voice, which starts on the details step, leaves on Back as today. |
 | P12 | A saved split shall open on the same details layout, view only, without the controls and Save. **Edit** in its menu makes that screen editable; Save stores the changes, Back returns to the saved view. |
-| P13 | In Edit person, **Next** on the last person shall close the sheet and stay on the details step (today it opens the summary). |
+| P13 | In Edit person, the last person has one button, **Done**, which closes the sheet and stays on the details step (today **Review** opens the summary). |
+| P14 | A new split, typed or by voice, starts on **Even split**, as US-SHC-1 says (today the app starts on Custom). A saved split keeps its own mode. |
+| P15 | The details step opens without the keyboard, so the shares are visible; tapping the title opens it. |
+| P16 | Lowering the count below the payer makes "You" the payer; people who are no longer in the split are not marked as paid back. |
+| P17 | Back on the total step opened from the details step's pencil returns to the details step with nothing changed. |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -104,20 +108,24 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC13 | Total 999,999,999.99, 2 people | Total and shares stay on one line, not cut off | P7, P9 |
 | PC14 | New split: total, Next, Save | Saved after two steps; payer "You", nobody paid back, no expense recorded | P9, P10 |
 | PC15 | Choose payer Ben, Back, Next | Title, names, payer and the other choices are kept | P11 |
-| PC16 | Lower the count so the chosen payer is removed | The payer becomes You; no removed person stays marked as paid back | P9 |
+| PC16 | Lower the count so the chosen payer is removed | The payer becomes You; no removed person stays marked as paid back | P16 |
 | PC17 | Open a saved split, Edit, change a share, Save | Same screen turns editable; the change is stored | P12 |
-| PC18 | Edit person on the last person, Next | Sheet closes; details step stays | P13 |
+| PC18 | Edit person on the last person | One Done button; the sheet closes; details step stays | P13 |
+| PC19 | New split, Next | Even split selected | P14 |
+| PC20 | Next with no title | Keyboard closed; all shares visible | P15 |
+| PC21 | Pencil, type another total, Back | Old total and shares | P17 |
+| PC22 | Edit a saved split, app restarted by the system, Save | The same split is updated, not copied | P12 |
 
 **Required verification**
 
-- Tests for P2, P3, P5 and P8–P13, and PC1–PC18 through the flow, each recording the states in between.
+- Tests for P2, P3, P5 and P8–P17, and PC1–PC22 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.
 
 **Impact:** screen 10 (total step, details step; the summary step is merged into it) · `feature:sharedcost` · reuses `SharedCostPeopleCard`
 on both steps, at one shorter size · no stored data change. Technical design:
-light (UI impact, one module).
+[TD-SHC-2](../../technical_designs/sharedcost/TD-SHC-2.md).
 
 ## Open questions
 
