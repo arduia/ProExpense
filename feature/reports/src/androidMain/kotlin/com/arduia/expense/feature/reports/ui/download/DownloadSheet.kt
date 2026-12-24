@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -127,7 +130,8 @@ private fun Builder(cards: CardScope) {
     val dimens = ProExpenseTheme.dimensions
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
+        // The footer below already keeps the room of the navigation bar.
+        Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
             Column(
                 modifier =
                     Modifier

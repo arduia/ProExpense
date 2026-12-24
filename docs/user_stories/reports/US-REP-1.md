@@ -67,6 +67,13 @@
 **When** an entry is added, edited or deleted
 
 **Then** the figures follow, and no empty message shows in between
+### Scenario 7 — Under the bars of the phone
+
+**Given** a phone with a status bar and a navigation bar
+
+**When** I open Reports, a list of entries, Choose dates or Download report
+
+**Then** titles start below the status bar, buttons end above the navigation bar, and no room is kept twice
 
 ---
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -55,7 +56,7 @@ internal fun ReportEntriesScreen(
         } else {
             words.count(R.plurals.reports_entry_count, lines)
         }
-    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).statusBarsPadding()) {
         ProFlatHeader(
             title = words.lineTitle(figure),
             eyebrow = words.dates.range(report.period.span, withYear = true),

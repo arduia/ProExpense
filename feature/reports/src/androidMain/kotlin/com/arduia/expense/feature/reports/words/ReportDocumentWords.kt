@@ -38,6 +38,12 @@ class ReportDocumentWords(
 
     fun document(): ReportDocument {
         val parts = content.parts(options)
+
+        // Words are made only for parts that are in: one without data may have none.
+        fun <T> part(
+            part: ReportFilePart,
+            words: () -> T,
+        ): T? = if (part in parts) words() else null
         return ReportDocument(
             title = words.fileName(period),
             dates = dates.range(period.span, withYear = true),
@@ -45,16 +51,16 @@ class ReportDocumentWords(
             totalsIn = report.homeCurrency,
             sections =
                 listOfNotNull(
-                    summary().takeIf { ReportFilePart.Summary in parts },
-                    categories().takeIf { ReportFilePart.Categories in parts },
-                    biggest().takeIf { ReportFilePart.Biggest in parts },
+                    part(ReportFilePart.Summary) { summary() },
+                    part(ReportFilePart.Categories) { categories() },
+                    part(ReportFilePart.Biggest) { biggest() },
                     money(parts),
-                    debts().takeIf { ReportFilePart.Debts in parts },
-                    sharedBills().takeIf { ReportFilePart.SharedBills in parts },
-                    plans().takeIf { ReportFilePart.Plans in parts },
-                    year().takeIf { ReportFilePart.Year in parts },
+                    part(ReportFilePart.Debts) { debts() },
+                    part(ReportFilePart.SharedBills) { sharedBills() },
+                    part(ReportFilePart.Plans) { plans() },
+                    part(ReportFilePart.Year) { year() },
                 ),
-            entries = entries().takeIf { ReportFilePart.Entries in parts },
+            entries = part(ReportFilePart.Entries) { entries() },
             maker = text(R.string.reports_made_with),
             madeOn = text(R.string.reports_made_with_on, today()),
         )
@@ -149,12 +155,13 @@ class ReportDocumentWords(
                 val left = text(state, amount(abs(it.leftCents)))
                 ReportTextLine(text(R.string.reports_budget_of, amount(it.limitCents)), left)
             }
-        val due = words.dueWords(money.bills.map { it.day }.distinct(), period).asInside()
         val bills =
-            ReportTextLine(
-                text(R.string.reports_bills_due, due),
-                money.billTotals(report.homeCurrency).joinToString(" + ") { amount(it.cents, it.currency) },
-            )
+            words.dueWords(money.bills.map { it.day }.distinct(), period)?.let { due ->
+                ReportTextLine(
+                    text(R.string.reports_bills_due, due.asInside()),
+                    money.billTotals(report.homeCurrency).joinToString(" + ") { amount(it.cents, it.currency) },
+                )
+            }
         val foreign =
             money.foreign.map {
                 ReportTextLine("${it.currency} ${words.cents(it.cents)}", amount(it.homeCents))

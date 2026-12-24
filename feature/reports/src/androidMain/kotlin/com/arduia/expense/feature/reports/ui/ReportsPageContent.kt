@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -74,7 +75,7 @@ fun ReportsPageContent(
 ) {
     val dimens = ProExpenseTheme.dimensions
     val page = state.page
-    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).statusBarsPadding()) {
         ReportsHeader(canDownload = page != null, isOffered = !state.isFirstUse, onEvent = onEvent)
         BoxWithConstraints {
             val viewport = maxHeight

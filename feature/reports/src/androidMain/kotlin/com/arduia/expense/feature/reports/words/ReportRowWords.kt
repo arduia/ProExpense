@@ -130,12 +130,14 @@ private fun ReportWords.moneyRows(report: Report): List<ReportRow> {
             detail = if (incomes.size == 1) dates.day(incomes[0].day) else count(R.plurals.reports_entry_count, incomes.size),
         ).takeIf { incomes.isNotEmpty() }
     val bills =
-        ReportRow(
-            title = text(R.string.reports_repeating_bills),
-            target = ReportTarget.Figure(ReportFigure.Bills),
-            amount = part.billTotals(homeCurrency).joinToString(" + ") { money(it) },
-            detail = dueWords(part.bills.map { it.day }.distinct(), report.period),
-        ).takeIf { part.bills.isNotEmpty() }
+        dueWords(part.bills.map { it.day }.distinct(), report.period)?.let { due ->
+            ReportRow(
+                title = text(R.string.reports_repeating_bills),
+                target = ReportTarget.Figure(ReportFigure.Bills),
+                amount = part.billTotals(homeCurrency).joinToString(" + ") { money(it) },
+                detail = due,
+            )
+        }
     val foreign =
         ReportRow(
             title = text(R.string.reports_other_currencies),
@@ -159,12 +161,13 @@ private fun ReportWords.budgetRow(budget: BudgetUse): ReportRow {
     )
 }
 
-/** "Due May 5 and 15"; many days become a count, a whole year its months. */
+/** "Due May 5 and 15"; many days become a count, a whole year its months. Null without a bill. */
 internal fun ReportWords.dueWords(
     days: List<LocalDate>,
     period: ReportPeriod,
-): String =
+): String? =
     when {
+        days.isEmpty() -> null
         period.kind == ReportPeriodKind.Year -> monthsSpan(DateSpan(days.first(), days.last()))
         days.size > LISTED_BILL_DAYS -> count(R.plurals.reports_due_times, days.size)
         days.size == 1 -> text(R.string.reports_due_on, dates.day(days[0]))

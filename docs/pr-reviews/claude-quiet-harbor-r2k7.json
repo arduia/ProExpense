@@ -173,6 +173,20 @@
         "status": "pass"
       },
       {
+        "id": "US-REP-1 / Scenario 7",
+        "scenario": "Under the bars of the phone",
+        "verifies": "Titles start below the status bar, buttons end above the navigation bar, no room is kept twice.",
+        "tests": [
+          "ReportInsetsTest.page_startsBelowTheStatusBar",
+          "ReportInsetsTest.firstUse_startsBelowTheStatusBar",
+          "ReportInsetsTest.entriesList_startsBelowTheStatusBar",
+          "ReportInsetsTest.chooseDates_keepsItsButtonAboveTheNavigationBar",
+          "ReportInsetsTest.builder_keepsItsButtonsAboveTheNavigationBar",
+          "ReportInsetsTest.failureMessage_isAsFarFromTheButtons_withAndWithoutBars"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "US-REP-2 / Scenario 1",
         "scenario": "A quick choice",
         "verifies": "Old figures stay until the new ones are complete.",
@@ -328,6 +342,16 @@
         "verifies": "Original amounts are kept.",
         "tests": [
           "ReportBuilderTest.otherCurrenciesKeepTheirOwnAmounts"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 5",
+        "scenario": "No bills",
+        "verifies": "The page opens without repeating bills, and with any other kind of data missing.",
+        "tests": [
+          "ReportSparseDataTest.withoutRepeatingBills_moneyShowsNoBillsRow",
+          "ReportSparseDataTest.everyTab_hasWords_whateverIsThere"
         ],
         "status": "pass"
       },
@@ -498,6 +522,15 @@
         "tests": [
           "ReportDownloadFlowTest.send_comesFirst_andSaveIsAtTheEnd",
           "ReportDownloadFlowTest.largeText_stacksSendAboveSave"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 13",
+        "scenario": "Only some kinds of data",
+        "verifies": "Every format is made from eleven kinds of partial data over four kinds of dates.",
+        "tests": [
+          "ReportSparseDataTest.everyFile_isDrawn_whateverIsThere"
         ],
         "status": "pass"
       },

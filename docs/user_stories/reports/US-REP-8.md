@@ -115,6 +115,13 @@
 **When** I look at the footer
 
 **Then** Send comes first and Save to phone comes last
+### Scenario 13 — Only some kinds of data
+
+**Given** I use only a part of the app, for example without bills, spending or loans
+
+**When** I make a report with every part ticked
+
+**Then** the file is made from what is there
 
 ---
 

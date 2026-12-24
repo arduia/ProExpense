@@ -51,6 +51,13 @@
 **When** I open Money
 
 **Then** I see the amount in baht and in my home currency
+### Scenario 5 — No bills
+
+**Given** no repeating bill is due in the dates
+
+**When** I open Reports
+
+**Then** the page opens and Money has no bills row
 
 ---
 
