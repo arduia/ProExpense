@@ -385,4 +385,6 @@
     <string name="more_profile_save_failed">无法保存你的资料，请重试。</string>
     <string name="more_profile_picture_title">你的头像</string>
     <string name="more_profile_picture_change">更换你的头像</string>
+    <string name="toast_expense_saved_home">支出已保存</string>
+    <string name="toast_income_saved_home">收入已保存</string>
 </resources>

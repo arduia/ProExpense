@@ -50,6 +50,7 @@ import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProSectionHeader
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -176,7 +177,11 @@ fun PersonDetailScreen(
                 onClick = onSettleUp,
                 size = ProButtonSize.Lg,
                 fillMaxWidth = true,
-                modifier = Modifier.padding(horizontal = dimens.screenPadding).padding(bottom = dimens.space16),
+                modifier =
+                    Modifier
+                        .proToastFloor()
+                        .padding(horizontal = dimens.screenPadding)
+                        .padding(bottom = dimens.space16),
             )
         }
     }

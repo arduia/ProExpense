@@ -80,8 +80,9 @@ import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProRowKind
-import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.rememberLast
 import com.arduia.expense.ui.design.rememberProSwipeGroupState
@@ -96,18 +97,17 @@ import com.arduia.expense.ui.home.HomeDeletedToast
 import com.arduia.expense.ui.home.HomeInputs
 import com.arduia.expense.ui.home.HomeModelBuilder
 import com.arduia.expense.ui.home.HomeMoneySheetHost
-import com.arduia.expense.ui.home.HomeOutcome
 import com.arduia.expense.ui.home.HomePageActions
 import com.arduia.expense.ui.home.HomeRowActions
 import com.arduia.expense.ui.home.HomeSheetClosesOnLock
 import com.arduia.expense.ui.home.HomeShell
+import com.arduia.expense.ui.home.HomeSkippedToast
 import com.arduia.expense.ui.home.HomeView
 import com.arduia.expense.ui.home.HomeWeekActions
 import com.arduia.expense.ui.home.HomeWeekControl
 import com.arduia.expense.ui.home.MoneySheetActions
 import com.arduia.expense.ui.home.QuickAccessScreen
 import com.arduia.expense.ui.home.ReadState
-import com.arduia.expense.ui.home.dueDayLabel
 import com.arduia.expense.ui.home.isRetrying
 import com.arduia.expense.ui.home.lateLoanIds
 import com.arduia.expense.ui.home.rememberHomeCaptureController
@@ -115,6 +115,8 @@ import com.arduia.expense.ui.home.rememberHomeHost
 import com.arduia.expense.ui.home.rememberHomeNow
 import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
+import com.arduia.expense.ui.home.savedToast
+import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.rememberProfileEditor
@@ -431,11 +433,10 @@ fun ExpenseApp(
     val homeModels = remember { HomeModelBuilder() }
     val homeModel = remember(homeInputs, homeView) { homeModels.build(homeInputs, homeView) }
 
-    val expenseSavedMessage = stringResource(R.string.toast_expense_saved_home)
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
-    var actionToastMessage by remember { mutableStateOf<String?>(null) }
+    var actionToast by remember { mutableStateOf<ProToastData?>(null) }
 
-    val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { _ ->
+    val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
         shellStack.close(ShellRoute.QuickLog)
         quickLogLinkedEventId = null
         quickLogCurrencyCode = null
@@ -445,7 +446,7 @@ fun ExpenseApp(
         homeCapture.finishDueLog(saved = true)
         // Shown here (post-dismiss) rather than inside QuickLogFlow itself — that composable
         // unmounts as soon as the save completes, before its own toast could ever render.
-        actionToastMessage = expenseSavedMessage
+        actionToast = savedToast(context, saved, categoryNames)
     }
 
     val splitEventOptions =
@@ -551,7 +552,7 @@ fun ExpenseApp(
                         ?.firstOrNull { it.ruleId == ruleId }
                         ?.title
                         .orEmpty()
-                actionToastMessage = null
+                actionToast = null
                 homeCapture.skip(ruleId, title)
             }
 
@@ -589,7 +590,7 @@ fun ExpenseApp(
                     val title =
                         record.note?.trim()?.takeIf { it.isNotEmpty() }
                             ?: resolveCategoryLabel(record.categoryId.value, categoryNames)
-                    actionToastMessage = null
+                    actionToast = null
                     homeCapture.requestDelete(recordId, title)
                 }
             }
@@ -657,26 +658,16 @@ fun ExpenseApp(
             onEdit = homeRowActions::onEditRecord,
             onLogAgain = homeRowActions::onLogAgain,
             onDelete = { recordId, title ->
-                actionToastMessage = null
+                actionToast = null
                 homeCapture.requestDelete(recordId, title)
             },
         )
     val homeCaptureRow = HomeCaptureRowState(captureAvailability(aiModelStatus), aiModelStatus?.modelSizeBytes() ?: 0)
-    val entryDeletedMessage = stringResource(R.string.home_entry_deleted)
-    val deleteFailedMessage = stringResource(R.string.home_delete_failed)
-    val undoFailedMessage = stringResource(R.string.home_undo_failed)
-    val skipFailedMessage = stringResource(R.string.home_skip_failed)
-    val dueLogFailedMessage = stringResource(R.string.home_due_log_failed)
     LaunchedEffect(homeOutcome) {
-        when (homeOutcome) {
-            HomeOutcome.DELETED -> actionToastMessage = entryDeletedMessage
-            HomeOutcome.DELETE_FAILED -> actionToastMessage = deleteFailedMessage
-            HomeOutcome.UNDO_FAILED -> actionToastMessage = undoFailedMessage
-            HomeOutcome.SKIP_FAILED -> actionToastMessage = skipFailedMessage
-            HomeOutcome.LOG_FAILED -> actionToastMessage = dueLogFailedMessage
-            null -> Unit
+        homeOutcome?.let {
+            actionToast = it.toToast(context)
+            homeCapture.clearOutcome()
         }
-        if (homeOutcome != null) homeCapture.clearOutcome()
     }
 
     val onTabSelected: (HomeNavTab) -> Unit = { tab ->
@@ -1185,7 +1176,7 @@ fun ExpenseApp(
                                     shellStack.close(ShellRoute.PinSetup)
                                     unlocked = true
                                 },
-                                onSaved = { actionToastMessage = pinSetupSuccessMessage },
+                                onSaved = { actionToast = ProToastData(ProToastKind.Done, pinSetupSuccessMessage) },
                                 modifier = Modifier,
                             )
                         ShellRoute.Reports ->
@@ -1281,28 +1272,13 @@ fun ExpenseApp(
             }
         }
 
-        ProToastHost(
-            message = actionToastMessage,
-            onDismiss = { actionToastMessage = null },
-            bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
-        )
-
-        // R24: the delete dialog and the Undo toasts, shared by Home and Journal, exist only inside the unlocked shell.
+        // R24, REQ-UI-5 R11: the delete dialog and every toast exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
-            val skipped = homeLastSkip
-            ProToastHost(
-                message =
-                    skipped?.let {
-                        stringResource(
-                            R.string.home_due_skipped,
-                            it.title,
-                            dueDayLabel(it.skippedEpochDay),
-                        )
-                    },
+            ProToastHost(toast = actionToast, onDismiss = { actionToast = null })
+            HomeSkippedToast(
+                skipped = homeLastSkip,
+                onUndo = { homeCapture.undoLastSkip() },
                 onDismiss = { homeCapture.clearLastSkip() },
-                bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
-                action = ProToastAction(stringResource(R.string.home_undo)) { homeCapture.undoLastSkip() },
-                bar = true,
             )
             HomeDeletedToast(
                 deleted = homeLastDelete,
@@ -1334,9 +1310,9 @@ fun ExpenseApp(
                 callbacks =
                     CaptureCallbacks(
                         onClose = { captureMode = null },
-                        onSaved = {
+                        onSaved = { saved ->
                             captureMode = null
-                            actionToastMessage = expenseSavedMessage
+                            actionToast = savedToast(context, saved, categoryNames)
                         },
                         onEdit = { entry ->
                             captureMode = null

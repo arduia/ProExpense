@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -48,6 +49,10 @@ import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastData
+import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -499,17 +504,13 @@ fun EventsFlow(
             )
         }
 
-        val toast = fundMarkToast
-        com.arduia.expense.ui.design.ProToastHost(
-            message = toast?.let { stringResource(R.string.group_fund_paid_toast) },
+        FundPaidToast(
+            mark = fundMarkToast,
+            onChange = { planId, recordId ->
+                groupActions.onSetPaidFromFund(planId, recordId, false)
+                onFundToastDismiss()
+            },
             onDismiss = onFundToastDismiss,
-            action =
-                toast?.let { (planId, recordId) ->
-                    com.arduia.expense.ui.design.ProToastAction(stringResource(R.string.group_fund_change)) {
-                        groupActions.onSetPaidFromFund(planId, recordId, false)
-                        onFundToastDismiss()
-                    }
-                },
         )
 
         if (showCreate) {
@@ -754,6 +755,28 @@ data class PlanPageState(
     val page: PlanPageUi? = null,
     val missing: Boolean = false,
 )
+
+/** An expense was marked as paid from the group's fund: (plan id, record id). */
+@Composable
+private fun FundPaidToast(
+    mark: Pair<String, String>?,
+    onChange: (planId: String, recordId: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val currentOnChange by rememberUpdatedState(onChange)
+    val text = stringResource(R.string.group_fund_paid_toast)
+    val change = stringResource(R.string.group_fund_change)
+    val toast =
+        if (mark == null) {
+            null
+        } else {
+            remember(mark) {
+                val action = ProToastAction(change) { currentOnChange(mark.first, mark.second) }
+                ProToastData(ProToastKind.Done, text, action = action)
+            }
+        }
+    ProToastHost(toast = toast, onDismiss = onDismiss)
+}
 
 @Preview(
     name = "Events flow — list",

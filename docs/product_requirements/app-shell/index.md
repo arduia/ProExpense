@@ -16,3 +16,4 @@
 | [REQ-UI-2](REQ-UI-2.md) | Accessible tap targets, press feedback and meaningful screen transitions | 🔴 Must | ✅ Implemented · A1 ✅ Implemented |
 | [REQ-UI-3](REQ-UI-3.md) | Weekly widgets: the same fast gestures on Home, Journal and Reports | 🟡 Should | ✅ Approved (option A) |
 | [REQ-UI-4](REQ-UI-4.md) | One quick date range picker | 🟡 Should | ✅ Implemented (option A) |
+| [REQ-UI-5](REQ-UI-5.md) | One clear toast message | 🟡 Should | ✅ Implemented |

@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,7 +33,9 @@ import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import com.arduia.expense.ui.design.expenseCategoryLabel
 import com.arduia.expense.ui.design.rememberLast
@@ -234,19 +237,33 @@ fun JournalFlow(
             showFilter = showFilter,
             onFilterClose = { showFilter = false },
         )
-        val onRetry =
-            ProToastAction(stringResource(R.string.journal_try_again)) {
+        ReloadFailedToast(
+            failed = ui.reloadFailed,
+            onRetry = {
                 actions.onMessageShown()
                 actions.onRetry()
-            }
-        ProToastHost(
-            message = if (ui.reloadFailed) stringResource(R.string.journal_error_title) else null,
+            },
             onDismiss = actions.onMessageShown,
-            bottomBarInset = ProExpenseTheme.dimensions.navBarHeight,
-            action = onRetry,
-            bar = true,
         )
     }
+}
+
+/** The list stays; a failed second read is told by a toast with Try again. */
+@Composable
+private fun ReloadFailedToast(
+    failed: Boolean,
+    onRetry: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val currentOnRetry by rememberUpdatedState(onRetry)
+    val text = stringResource(R.string.journal_error_title)
+    val tryAgain = stringResource(R.string.journal_try_again)
+    val toast =
+        remember(failed) {
+            val action = ProToastAction(tryAgain) { currentOnRetry() }
+            if (failed) ProToastData(ProToastKind.Problem, text, action = action) else null
+        }
+    ProToastHost(toast = toast, onDismiss = onDismiss)
 }
 
 private fun listActions(

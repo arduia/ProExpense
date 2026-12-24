@@ -210,7 +210,7 @@ See [`amount-entry.md`](components/amount-entry.md) for input/format/validation 
 | Screen forward | slide-in-right (24dp) | 280ms | `cubic-bezier(.22,.61,.36,1)` |
 | Screen back | slide-in-left | 280ms | same |
 | Sheet | sheet-up (100%) | 340ms | same |
-| Toast | rise + auto-dismiss | 2400ms | ease |
+| Toast | rise + fade, 3 s or 5 s, same way out | 200ms | standard |
 | New row | tint→transparent pulse | 1800ms | ease |
 | Validation | shake (±4dp) | 280ms | ease |
 | Tap | scale 0.97 | 80ms | ease |

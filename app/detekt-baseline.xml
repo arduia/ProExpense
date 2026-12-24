@@ -28,9 +28,7 @@
     <ID>FunctionNaming:HomeCardText.kt$@Composable internal fun HomeCardPlaceholder(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:HomeCardText.kt$@Composable internal fun PlaceholderBar( widthFraction: Float, height: Dp, )</ID>
     <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Composable fun HomeDeleteRecordDialog( target: HomeDeleteTarget?, onConfirm: (HomeDeleteTarget) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Composable fun HomeDeletedToast( deleted: HomeDeletedEntry?, onUndo: () -&gt; Unit, onDismiss: (HomeDeletedEntry) -&gt; Unit, )</ID>
     <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Preview( name = "Delete dialog — repeating entry", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeleteRecordDialogPreview()</ID>
-    <ID>FunctionNaming:HomeDeleteRecordDialog.kt$@Preview( name = "Entry deleted — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeletedToastPreview()</ID>
     <ID>FunctionNaming:HomeHost.kt$@Composable internal fun HomeMoneySheetHost( host: HomeHost, ledger: PersonLedger?, homeCurrency: CurrencyCode, now: Calendar, actions: (LedgerSource) -&gt; MoneySheetActions, )</ID>
     <ID>FunctionNaming:HomeHost.kt$@Composable internal fun HomeSheetClosesOnLock( host: HomeHost, gate: ShellGate, )</ID>
     <ID>FunctionNaming:HomeMainCard.kt$@Composable internal fun HomeMainCard( card: HomeCard, labels: List&lt;HomeCardLabel&gt;, selectedLabel: String, actions: HomeCardActions, modifier: Modifier = Modifier, )</ID>
@@ -66,6 +64,10 @@
     <ID>FunctionNaming:HomeShell.kt$@Preview( name = "Home shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun HomeShellPreview()</ID>
     <ID>FunctionNaming:HomeShell.kt$@Preview( name = "Home shell, a row of today swiped left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun HomeShellRowRevealedPreview()</ID>
     <ID>FunctionNaming:HomeTabBackHandler.kt$@Composable fun HomeTabBackHandler( selectedTab: HomeNavTab, onHome: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HomeToasts.kt$@Composable fun HomeDeletedToast( deleted: HomeDeletedEntry?, onUndo: () -&gt; Unit, onDismiss: (HomeDeletedEntry) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HomeToasts.kt$@Composable internal fun HomeSkippedToast( skipped: HomeSkippedDue?, onUndo: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:HomeToasts.kt$@Preview( name = "Bill skipped — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeSkippedToastPreview()</ID>
+    <ID>FunctionNaming:HomeToasts.kt$@Preview( name = "Entry deleted — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeletedToastPreview()</ID>
     <ID>FunctionNaming:HomeTodaySection.kt$@Composable internal fun HomeTodaySection( today: HomeToday, group: ProSwipeGroupState, actions: HomeRowActions, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:HomeTodaySection.kt$@Composable private fun TodayEmpty()</ID>
     <ID>FunctionNaming:HomeTodaySection.kt$@Composable private fun TodayRow( item: HomeTransactionItem, showDivider: Boolean, actions: HomeRowActions, )</ID>
@@ -306,7 +308,6 @@
     <ID>UnusedPrivateMember:HomeBillsSection.kt$@Preview(name = "Bills, two due and four due", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun HomeBillsSectionPreview()</ID>
     <ID>UnusedPrivateMember:HomeCaptureRow.kt$@Preview(name = "Voice and photo, ready and turn on", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeCaptureSectionPreview()</ID>
     <ID>UnusedPrivateMember:HomeDeleteRecordDialog.kt$@Preview( name = "Delete dialog — repeating entry", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeleteRecordDialogPreview()</ID>
-    <ID>UnusedPrivateMember:HomeDeleteRecordDialog.kt$@Preview( name = "Entry deleted — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeletedToastPreview()</ID>
     <ID>UnusedPrivateMember:HomeMainCard.kt$@Preview(name = "Main card, loading and cannot read", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMainCardPreview()</ID>
     <ID>UnusedPrivateMember:HomeMonthCard.kt$@Preview(name = "Main card, every month state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeMonthCardPreview()</ID>
     <ID>UnusedPrivateMember:HomePlanCard.kt$@Preview(name = "Main card, every plan state", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomePlanCardPreview()</ID>
@@ -315,6 +316,8 @@
     <ID>UnusedPrivateMember:HomeSelectGroups.kt$@Preview(name = "Select groups", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeSelectGroupsPreview()</ID>
     <ID>UnusedPrivateMember:HomeShell.kt$@Preview( name = "Home shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun HomeShellPreview()</ID>
     <ID>UnusedPrivateMember:HomeShell.kt$@Preview( name = "Home shell, a row of today swiped left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun HomeShellRowRevealedPreview()</ID>
+    <ID>UnusedPrivateMember:HomeToasts.kt$@Preview( name = "Bill skipped — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeSkippedToastPreview()</ID>
+    <ID>UnusedPrivateMember:HomeToasts.kt$@Preview( name = "Entry deleted — Undo", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun HomeDeletedToastPreview()</ID>
     <ID>UnusedPrivateMember:HomeTodaySection.kt$@Preview(name = "Today, all kinds and empty", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeTodaySectionPreview()</ID>
     <ID>UnusedPrivateMember:HomeTop.kt$@Preview(name = "Home top, with the PIN reminder", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun HomeTopPreview()</ID>
     <ID>UnusedPrivateMember:HomeWeekCard.kt$@Preview( name = "Week card — past week, 200% font", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, fontScale = 2f, ) @Composable private fun HomeWeekCardLargeFontPreview()</ID>

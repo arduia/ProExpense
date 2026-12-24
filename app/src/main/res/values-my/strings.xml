@@ -24,6 +24,7 @@
     <string name="theme_dark">အမှောင်</string>
     <string name="theme_system">စနစ်အလိုက်</string>
     <string name="toast_expense_saved_home">အသုံးစရိတ် သိမ်းဆည်းပြီးပါပြီ</string>
+    <string name="toast_income_saved_home">ဝင်ငွေ သိမ်းဆည်းပြီးပါပြီ</string>
     <string name="more_eyebrow">ဆက်တင်များနှင့် အပိုဆောင်းများ</string>
     <string name="more_title">နောက်ထပ်</string>
     <string name="more_features">အင်္ဂါရပ်များ</string>

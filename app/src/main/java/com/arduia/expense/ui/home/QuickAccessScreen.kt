@@ -14,7 +14,9 @@ import com.arduia.expense.R
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.ui.design.ProSelectRowModel
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.rememberReorderState
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -31,12 +33,12 @@ internal fun QuickAccessScreen(
     val draft = rememberHomeLayoutDraft(layout, onChange)
     val reorderState = rememberReorderState()
     val full = stringResource(R.string.shortcut_full)
-    var message by remember { mutableStateOf(initialMessage) }
+    var toast by remember { mutableStateOf(initialMessage?.let(::note)) }
     val shown = draft.layout.shortcuts
     val toggle: (String) -> Unit = { id ->
         val shortcut = HomeShortcut.valueOf(id)
         val isFull = shortcut !in layout.shortcuts && !layout.canAddShortcut
-        if (isFull) message = full else onChange(layout.toggle(shortcut))
+        if (isFull) toast = note(full) else onChange(layout.toggle(shortcut))
     }
     Box(modifier = modifier.fillMaxSize()) {
         HomeSettingsPage(stringResource(R.string.customize_quick_title), onBack, reorderState) {
@@ -59,9 +61,11 @@ internal fun QuickAccessScreen(
                 )
             }
         }
-        ProToastHost(message = message, onDismiss = { message = null }, bar = true)
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
+
+private fun note(text: String) = ProToastData(ProToastKind.Note, text)
 
 /** The last shortcut stays: its check is pale and does nothing, and the line says why. */
 @Composable

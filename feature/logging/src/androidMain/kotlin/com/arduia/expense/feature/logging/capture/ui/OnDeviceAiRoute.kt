@@ -9,13 +9,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.logging.R
 import com.arduia.expense.feature.logging.capture.AiModelStatus
 import com.arduia.expense.feature.logging.capture.android.AiModelManager
 import com.arduia.expense.feature.logging.capture.android.UpdateCheck
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.launch
@@ -32,7 +34,8 @@ fun OnDeviceAiRoute(
     val status by manager.status.collectAsState(initial = null)
     val wifiOnly by manager.wifiOnly.collectAsState()
     var checking by remember { mutableStateOf(false) }
-    var checkMessage by remember { mutableStateOf<Int?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
+    val context = LocalContext.current
     val current = status ?: return
     Box(modifier = modifier) {
         OnDeviceAiScreen(
@@ -49,18 +52,20 @@ fun OnDeviceAiRoute(
                     onCheckUpdate = {
                         checking = true
                         scope.launch {
-                            checkMessage =
+                            toast =
                                 when (manager.checkForUpdate()) {
                                     UpdateCheck.Found -> null
-                                    UpdateCheck.UpToDate -> R.string.ai_up_to_date
-                                    UpdateCheck.Failed -> R.string.ai_update_failed
+                                    UpdateCheck.UpToDate ->
+                                        ProToastData(ProToastKind.Note, context.getString(R.string.ai_up_to_date))
+                                    UpdateCheck.Failed ->
+                                        ProToastData(ProToastKind.Problem, context.getString(R.string.ai_update_failed))
                                 }
                             checking = false
                         }
                     },
                 ),
         )
-        ProToastHost(message = checkMessage?.let { stringResource(it) }, onDismiss = { checkMessage = null })
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
 

@@ -55,10 +55,13 @@ import com.arduia.expense.ui.design.ProFlatHeader
 import com.arduia.expense.ui.design.ProHeaderMenuButton
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.design.categoryIcon
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proListRowPadding
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.design.verticalFadingEdge
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -89,7 +92,7 @@ fun JournalDetailScreen(
     modifier: Modifier = Modifier,
     // Null when the entry does not repeat.
     repeatLabel: String? = null,
-    message: String? = null,
+    toast: ProToastData? = null,
     // The plan card of a plan expense (REQ-PLN-5 R14); it replaces the linked tag.
     partOfSlot: (@Composable () -> Unit)? = null,
     // Null is the plain "Back", for a detail opened from somewhere other than Journal.
@@ -98,58 +101,59 @@ fun JournalDetailScreen(
     val dimens = ProExpenseTheme.dimensions
     val scroll = rememberScrollState()
 
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(ProExpenseTheme.colors.paper)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-    ) {
-        ProFlatHeader(
-            title =
-                stringResource(
-                    if (state.isIncome) R.string.journal_kind_income else R.string.journal_detail_expense_title,
-                ),
-            onBack = actions.onBack,
-            backContentDescription = backContentDescription,
-            centerTitle = true,
-            trailing = {
-                ProHeaderMenuButton(
-                    onClick = actions.onMenu,
-                    contentDescription = stringResource(R.string.journal_more_action),
-                )
-            },
-        )
-        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalFadingEdge(scroll)
-                        .verticalScroll(scroll),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+    Box(modifier = modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+        ) {
+            ProFlatHeader(
+                title =
+                    stringResource(
+                        if (state.isIncome) R.string.journal_kind_income else R.string.journal_detail_expense_title,
+                    ),
+                onBack = actions.onBack,
+                backContentDescription = backContentDescription,
+                centerTitle = true,
+                trailing = {
+                    ProHeaderMenuButton(
+                        onClick = actions.onMenu,
+                        contentDescription = stringResource(R.string.journal_more_action),
+                    )
+                },
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 Column(
                     modifier =
                         Modifier
-                            .widthIn(max = PageMaxWidth)
-                            .fillMaxWidth()
-                            .padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
-                    verticalArrangement = Arrangement.spacedBy(dimens.space18),
+                            .fillMaxSize()
+                            .verticalFadingEdge(scroll)
+                            .verticalScroll(scroll),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    AmountHero(state)
-                    DetailFacts(state, repeatLabel, actions.onEditNote)
-                    if (partOfSlot != null) {
-                        partOfSlot()
-                    } else if (state.linkedTag != null) {
-                        LinkedTo(tag = state.linkedTag, onClick = actions.onLinkedTag)
+                    Column(
+                        modifier =
+                            Modifier
+                                .widthIn(max = PageMaxWidth)
+                                .fillMaxWidth()
+                                .padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
+                        verticalArrangement = Arrangement.spacedBy(dimens.space18),
+                    ) {
+                        AmountHero(state)
+                        DetailFacts(state, repeatLabel, actions.onEditNote)
+                        if (partOfSlot != null) {
+                            partOfSlot()
+                        } else if (state.linkedTag != null) {
+                            LinkedTo(tag = state.linkedTag, onClick = actions.onLinkedTag)
+                        }
                     }
                 }
             }
-            ProToastHost(message = message, onDismiss = actions.onMessageShown, bar = true)
+            DetailBar(onEdit = actions.onEdit, onClose = actions.onBack)
         }
-        DetailBar(onEdit = actions.onEdit, onClose = actions.onBack)
+        ProToastHost(toast = toast, onDismiss = actions.onMessageShown)
     }
 }
 
@@ -275,7 +279,8 @@ private fun DetailBar(
                 Modifier
                     .widthIn(max = PageMaxWidth)
                     .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding, vertical = dimens.space16),
+                    .padding(horizontal = dimens.screenPadding, vertical = dimens.space16)
+                    .proToastFloor(),
             spacing = dimens.space10,
         ) {
             ProButton(
@@ -383,7 +388,12 @@ private fun PreviewPage(
     message: String? = null,
 ) {
     ProExpenseTheme(darkTheme = darkTheme) {
-        JournalDetailScreen(state, JournalDetailActions(), repeatLabel = repeatLabel, message = message)
+        JournalDetailScreen(
+            state = state,
+            actions = JournalDetailActions(),
+            repeatLabel = repeatLabel,
+            toast = if (message == null) null else remember(message) { ProToastData(ProToastKind.Problem, message) },
+        )
     }
 }
 

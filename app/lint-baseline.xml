@@ -2742,17 +2742,6 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;toast_expense_saved_home&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;cn&quot;"
-        errorLine1="    &lt;string name=&quot;toast_expense_saved_home&quot;>Expense saved&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="235"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="MissingTranslation"
         message="&quot;delete_confirm&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
         errorLine1="    &lt;string name=&quot;delete_confirm&quot;>Delete permanently&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">

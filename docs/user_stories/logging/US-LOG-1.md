@@ -74,7 +74,7 @@ through the Details step.
 
 * The entry is stored with the default category and today's date/time.
 * I slide back to Home.
-* A success toast confirms the save.
+* A toast on Home confirms it and names what was saved: "Expense saved · $12.40 · Food" (income: "Income saved"), REQ-UI-5 R4.
 
 ---
 
@@ -83,7 +83,8 @@ through the Details step.
 * [ ] Tapping `+` on Home opens Add Expense → Amount with the keypad open.
 * [ ] "Food" (default category) is pre-selected on entry.
 * [ ] `Save` is enabled only when amount > $0 and quick-commits with the default category.
-* [ ] On save, persist the record locally and return to Home with a success toast.
+* [ ] On save, persist the record locally and return to Home with a toast naming the amount and category.
+* [ ] When saving fails, stay on the form and show "Couldn't save. Try again." as a problem, again for every failed try (REQ-UI-5 R3, R7).
 
 ---
 

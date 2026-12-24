@@ -32,6 +32,7 @@ import com.arduia.expense.ui.design.ProTopBarAction
 import com.arduia.expense.ui.design.currencySymbol
 import com.arduia.expense.ui.design.customExpenseCategories
 import com.arduia.expense.ui.design.defaultExpenseCategories
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -138,6 +139,7 @@ fun AddExpenseAmountScreen(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
+                    .proToastFloor()
                     .padding(horizontal = dimens.screenPadding)
                     .padding(bottom = dimens.space18),
             digitsEnabled = !amountLocked,

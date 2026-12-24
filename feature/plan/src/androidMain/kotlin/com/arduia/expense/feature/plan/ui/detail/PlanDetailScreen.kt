@@ -42,6 +42,7 @@ import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proHeaderTint
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -245,7 +246,7 @@ private fun PinnedAction(
 internal fun PinnedBar(content: @Composable () -> Unit) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    Column(modifier = Modifier.fillMaxWidth().background(colors.surface)) {
+    Column(modifier = Modifier.fillMaxWidth().proToastFloor().background(colors.surface)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.line))
         Box(Modifier.padding(horizontal = dimens.screenPadding, vertical = dimens.space12)) { content() }
     }

@@ -40,7 +40,9 @@ import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
 import com.arduia.expense.ui.design.ProToastAction
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -327,8 +329,7 @@ fun SharedCostsFlow(
     // (Actions sheet → Edit → Input → Continue) still needs `viewingId` set for onSave/back
     // navigation but must land back on an editable Summary (Save button), not the read-only one.
     var isSummaryReadOnly by remember { mutableStateOf(initialDetail != null) }
-    var toastMessage by remember { mutableStateOf<String?>(null) }
-    var undoArchiveId by remember { mutableStateOf<String?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
     var deleteTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var archiveTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var showActionsSheet by remember { mutableStateOf(false) }
@@ -704,7 +705,7 @@ fun SharedCostsFlow(
                                     SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId),
                                 )
                             }
-                            toastMessage = savedToastMessage
+                            toast = savedToastMessage?.let { ProToastData(ProToastKind.Done, it) }
                             onSaved()
                             // Not resetting `draft` here: the outgoing Summary content still reads
                             // it while AnimatedContent's exit transition plays, so clearing it now
@@ -807,8 +808,11 @@ fun SharedCostsFlow(
                         viewingId?.let { id ->
                             val title = archivedHistory.find { it.id == id }?.title.orEmpty()
                             onUnarchiveSplit(id)
-                            undoArchiveId = null
-                            toastMessage = context.getString(R.string.shared_restored_toast, title)
+                            toast =
+                                ProToastData(
+                                    ProToastKind.Done,
+                                    context.getString(R.string.shared_restored_toast, title),
+                                )
                             if (!isDeepLinkOrigin) leaveArchivedSummary()
                         }
                     },
@@ -838,27 +842,7 @@ fun SharedCostsFlow(
             }
         }
 
-        val undoId = undoArchiveId
-        ProToastHost(
-            message = toastMessage,
-            onDismiss = {
-                toastMessage = null
-                undoArchiveId = null
-            },
-            action =
-                if (undoId != null) {
-                    ProToastAction(
-                        label = stringResource(R.string.shared_undo),
-                        onClick = {
-                            onUnarchiveSplit(undoId)
-                            toastMessage = null
-                            undoArchiveId = null
-                        },
-                    )
-                } else {
-                    null
-                },
-        )
+        ProToastHost(toast = toast, onDismiss = { toast = null })
 
         val deleteIsArchived = archivedHistory.any { it.id == deleteTarget?.id }
         ProAlertDialog(
@@ -912,8 +896,16 @@ fun SharedCostsFlow(
             onConfirm = {
                 archiveTarget?.let { target ->
                     onArchiveSplit(target.id)
-                    undoArchiveId = target.id
-                    toastMessage = context.getString(R.string.shared_archived_toast, target.title)
+                    toast =
+                        ProToastData(
+                            kind = ProToastKind.Archived,
+                            text = context.getString(R.string.shared_archived_toast, target.title),
+                            action =
+                                ProToastAction(context.getString(R.string.shared_undo)) {
+                                    onUnarchiveSplit(target.id)
+                                    toast = null
+                                },
+                        )
                     if (viewingId == target.id) {
                         if (isDeepLinkOrigin) {
                             onDeepLinkBack?.invoke()

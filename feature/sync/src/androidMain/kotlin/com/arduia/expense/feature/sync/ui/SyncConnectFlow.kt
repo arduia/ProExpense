@@ -25,7 +25,9 @@ import com.arduia.expense.feature.sync.SyncUiState
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProButtonVariant
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProToastData
 import com.arduia.expense.ui.design.ProToastHost
+import com.arduia.expense.ui.design.ProToastKind
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.koin.compose.koinInject
@@ -45,7 +47,7 @@ fun SyncConnectFlow(
 ) {
     val context = LocalContext.current
     val state by controller.state.collectAsState()
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var toast by remember { mutableStateOf<ProToastData?>(null) }
     var showDisconnectConfirm by remember { mutableStateOf(false) }
     var isConnecting by remember { mutableStateOf(false) }
     val connectErrorMessage = stringResource(R.string.sync_connect_error)
@@ -65,7 +67,7 @@ fun SyncConnectFlow(
                         isConnecting = false
                         if (result is Result.Error && result.message != DriveAuthManager.SIGN_IN_CANCELLED_MESSAGE) {
                             Log.w(TAG, "connect failed: ${result.message}")
-                            errorMessage = connectErrorMessage
+                            toast = ProToastData(ProToastKind.Problem, connectErrorMessage)
                         }
                     }
                 }
@@ -95,7 +97,7 @@ fun SyncConnectFlow(
             confirmVariant = ProButtonVariant.Danger,
         )
 
-        ProToastHost(message = errorMessage, onDismiss = { errorMessage = null })
+        ProToastHost(toast = toast, onDismiss = { toast = null })
     }
 }
 

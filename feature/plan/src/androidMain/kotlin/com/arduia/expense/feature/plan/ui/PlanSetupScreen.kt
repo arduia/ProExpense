@@ -73,6 +73,7 @@ import com.arduia.expense.ui.design.ProMultilineField
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proClickable
 import com.arduia.expense.ui.design.proOptionRowPadding
+import com.arduia.expense.ui.design.proToastFloor
 import com.arduia.expense.ui.design.rememberAutoFocusRequester
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -251,6 +252,7 @@ fun PlanSetupScreen(
                 enabled = form.canSave,
                 modifier =
                     Modifier
+                        .proToastFloor()
                         .padding(horizontal = dimens.screenPadding)
                         .padding(bottom = dimens.space18),
             )

@@ -74,6 +74,8 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         waitFor("Save")
         rule.onNodeWithText("Save").performClick()
 
+        // REQ-UI-5 C1: the toast names what was saved, on Home.
+        rule.waitUntilAtLeastOneExists(hasText("Expense saved · $650", substring = true), WAIT_MILLIS)
         rule.waitUntil(WAIT_MILLIS) { 65_000L in savedAmounts() }
         assertEquals(2, savedAmounts().size)
         rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)

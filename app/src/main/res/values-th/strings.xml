@@ -24,6 +24,7 @@
     <string name="theme_dark">มืด</string>
     <string name="theme_system">ตามระบบ</string>
     <string name="toast_expense_saved_home">บันทึกรายจ่ายแล้ว</string>
+    <string name="toast_income_saved_home">บันทึกรายรับแล้ว</string>
     <string name="more_eyebrow">การตั้งค่าและเพิ่มเติม</string>
     <string name="more_title">เพิ่มเติม</string>
     <string name="more_features">ฟีเจอร์</string>

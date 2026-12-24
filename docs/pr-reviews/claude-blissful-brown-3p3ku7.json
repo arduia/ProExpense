@@ -1,0 +1,561 @@
+{
+  "title": "One clear message bar across the app",
+  "summary": "The short message after an action now looks and behaves the same on every screen: one bar with an icon that says what kind it is, placed just above whatever is at the bottom. Saving says what was saved (\"Expense saved · $12.40 · Food\"), failures show a warning instead of a check, and Undo stays long enough to use.",
+  "overview": {
+    "not_included": "No new \"Try again\" buttons, no vibration, and no change to what is stored.",
+    "key_points": [
+      "A failure can no longer look like a success.",
+      "Saving names the amount and category; income says \"Income saved\".",
+      "Only one message shows at a time, so an old Undo never sits under a new message.",
+      "Messages stay 3 seconds, or 5 with an action or a problem; hold to keep, swipe to put away.",
+      "A failed save says \"Couldn't save. Try again.\" instead of a technical text."
+    ],
+    "risks": [
+      "The new lines in Thai, Burmese, German, Russian and Chinese were not checked by a native speaker."
+    ],
+    "checked": "All automated checks pass and each state was compared with its approved design. Swipe, hold and TalkBack were not tried on a real phone."
+  },
+  "impact": [
+    "The shared message component has a new interface, so all its users in eight modules changed with it.",
+    "A screen with a button pinned to the bottom must mark it, or a message can cover the button."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The app's own messages moved inside the lock gate, so none is drawn over the PIN screen; a message showing at lock time is gone after unlock (tested)."
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "The saved message shows an amount and category on screen only; nothing is logged."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-UI-5",
+        "title": "One clear toast message",
+        "change": "added",
+        "source": "docs/product_requirements/app-shell/REQ-UI-5.md"
+      },
+      {
+        "id": "US-LOG-1",
+        "title": "Quick-log an expense",
+        "change": "updated",
+        "source": "docs/user_stories/logging/US-LOG-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-UI-5 / C1",
+        "scenario": "Save $12.40 in Food",
+        "verifies": "The message names the amount and category on Home and stays 3 seconds.",
+        "tests": [
+          "HomeToastsTest.c1_namesTheAmountAndTheCategory",
+          "HomeInTheWholeAppTest",
+          "ProToastHostTest.c1_c8_staysItsTime_andKeepsItsTextUntilItHasLeft"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C2",
+        "scenario": "Largest amount, long category, large text",
+        "verifies": "The full amount shows; the text wraps without overlap.",
+        "tests": [
+          "HomeToastsTest.c2_theLargestAmount_isWhole",
+          "ToastScreenshotTest.saved_long",
+          "ToastScreenshotTest.saved_long_font200",
+          "ToastScreenshotTest.saved_long_compact"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C3",
+        "scenario": "Delete, then Undo",
+        "verifies": "Undo runs once and the message leaves.",
+        "tests": [
+          "ProToastHostTest.c3_theAction_runsOnce",
+          "ToastScreenshotTest.undo"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C4",
+        "scenario": "A failure looks the same everywhere",
+        "verifies": "Every failure is a problem with a warning icon, never a check.",
+        "tests": [
+          "HomeToastsTest.c4_everyFailureIsAProblem_andADeletedEntryIsRemoved",
+          "OneToastTest.r3_failuresAreProblems_andBlockedPermissionsAreNotes",
+          "ToastScreenshotTest.problem"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C5",
+        "scenario": "The same message twice",
+        "verifies": "The second one gets its own full time.",
+        "tests": [
+          "ProToastHostTest.c5_theSameTextAgain_startsItsOwnFullTime"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C6",
+        "scenario": "A new message while Undo shows",
+        "verifies": "The new one takes the place; never two bars, never the old action.",
+        "tests": [
+          "ProToastHostTest.c6_aToastInAnotherHost_takesTheTurn_andThereIsNeverASecondBar",
+          "ProToastHostTest.r7_aNewToast_neverSitsOverTheOldAction"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C7",
+        "scenario": "Swipe the Undo message away",
+        "verifies": "It leaves and the entry stays deleted; a short drag springs back.",
+        "tests": [
+          "ProToastHostTest.c7_swipingItAway_leavesTheEntryDeleted",
+          "ProToastHostTest.r9_aShortDragOrAnUpwardOne_springsBack",
+          "ToastRulesTest.r9_aThirdOfTheWay_putsItAway"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C8",
+        "scenario": "Time runs out",
+        "verifies": "The text stays until the bar has left; no empty bar.",
+        "tests": [
+          "ProToastHostTest.c1_c8_staysItsTime_andKeepsItsTextUntilItHasLeft",
+          "ProToastHostTest.r8_risesIn_andLeavesTheSameWay"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C9",
+        "scenario": "Above the keyboard and pinned bars",
+        "verifies": "It sits 16dp above the tab bar, pinned buttons, keyboard or screen edge.",
+        "tests": [
+          "ToastPositionTest.c9_aboveTheKeyboard",
+          "ToastPositionTest.c9_theKeyboardOverThePinnedBar_decides",
+          "ToastPositionTest.aboveTheTabBar_andDownAgainWhenItIsGone",
+          "ToastPositionTest.aboveEditAndClose_onEntryDetail",
+          "ToastPositionTest.aboveSettleUp_onAFriend"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C10",
+        "scenario": "The app locks while a message shows",
+        "verifies": "Nothing over the lock and nothing left after unlock.",
+        "tests": [
+          "ToastLockTest.c10_lockEndsTheToast_andItStaysGone",
+          "ToastLockTest.r11_theAppsOwnHosts_areInsideTheLockGate"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C11",
+        "scenario": "The phone gives more time for actions",
+        "verifies": "The longer time set in the phone wins.",
+        "tests": [
+          "ProToastHostTest.c11_aLongerActionTimeSetInThePhone_wins"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C12",
+        "scenario": "Screen reader on",
+        "verifies": "A problem is spoken as one; dismiss works.",
+        "tests": [
+          "ProToastHostTest.c12_aProblemIsSpokenAsOne_andTheOthersPolitely",
+          "ProToastHostTest.r9_screenReaderDismiss_putsItAway"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C13",
+        "scenario": "Reduced motion",
+        "verifies": "It only fades.",
+        "tests": [
+          "ProToastHostTest.c13_reducedMotion_onlyFades"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / C14",
+        "scenario": "Notifications are blocked",
+        "verifies": "Info icon, 5 seconds, same words.",
+        "tests": [
+          "ToastRulesTest.r6_problemAndNote_stay5Seconds",
+          "ToastScreenshotTest.note"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / R1",
+        "scenario": "One message bar in the whole app",
+        "verifies": "No other message bar exists and each known screen uses the shared one.",
+        "tests": [
+          "OneToastTest.r1_noOtherToastExists",
+          "OneToastTest.r1_theseHostsShowIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / R6",
+        "scenario": "Hold to keep it",
+        "verifies": "Holding stops the time.",
+        "tests": [
+          "ProToastHostTest.r6_holding_stopsTheTime"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-UI-5 / R13",
+        "scenario": "Contrast",
+        "verifies": "Text and action reach 4.5:1 and icons 3:1, light and dark.",
+        "tests": [
+          "ToastContrastTest.light",
+          "ToastContrastTest.dark"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-1 / Scenario 2",
+        "scenario": "Quick-commit a valid amount",
+        "verifies": "Home confirms the save and names the amount.",
+        "tests": [
+          "HomeInTheWholeAppTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-LOG-1 / Failed save",
+        "scenario": "Saving fails on the Add expense form",
+        "verifies": "The form and amount stay, and the message shows again on every failed try.",
+        "tests": [
+          "FailedSaveTest.everyFailedTry_saysSo_andKeepsTheForm"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only entries of functions changed here may differ; no new kind of exception."
+    },
+    "app/lint-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Check that every message host is inside the lock gate and that the saved message still shows on Home."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/HomeDeleteRecordDialog.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeToasts.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/QuickAccessScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {
+      "concerns": [
+        "The new German, Russian and Chinese lines need a native check too."
+      ]
+    },
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {
+      "concerns": [
+        "\"Income saved\" in Burmese needs a native check."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {
+      "concerns": [
+        "\"Income saved\" in Thai needs a native check."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/ProToastHostTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/ToastLockTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/ToastPositionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/ToastScreenshotTest.kt": {
+      "concerns": [
+        "Two screens under the message have small controls that were already on the touch-target list (Edit, Add and Clear on Details; New split); they are not changed here, so those pictures check only the message."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/events/PlanPageScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeToastsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/FailedSaveTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileScreenshotTest.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/components/toast.md": {},
+    "design-system-spec/screens/28-toast-messages.md": {},
+    "design-system-spec/screens/README.md": {},
+    "design-system-spec/screenshots/screens/*.png": {},
+    "design-system-spec/screenshots/toast.png": {},
+    "design-system-spec/tokens.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-5.md": {},
+    "docs/product_requirements/app-shell/index.md": {},
+    "docs/technical_designs/app-shell/TD-UI-5.md": {},
+    "docs/technical_designs/app-shell/index.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
+    "docs/user_stories/app-shell/US-HOME-7.md": {},
+    "docs/user_stories/logging/US-LOG-1.md": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/entry/PeopleFeatureEntry.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/FriendForm.kt": {},
+    "feature/debt/src/androidMain/kotlin/com/arduia/expense/feature/debt/ui/people/PersonDetailScreen.kt": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {
+      "resolved": [
+        "The message sat 32dp above Edit and Close instead of 16dp; it is now placed over the whole screen."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/RecordDetailFlow.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/ExportSettingsFlow.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/MoreExportScreen.kt": {},
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {},
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/CaptureHost.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/capture/ui/OnDeviceAiRoute.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseAmountScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {
+      "critical": true,
+      "review": "A failed save must keep the form and what was typed, and show the message again on each failed try.",
+      "resolved": [
+        "A repeated failed save had no test; one now fails twice and checks the message and the kept amount."
+      ]
+    },
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/LoggedExpenseHandoff.kt": {},
+    "feature/plan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/plan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanDetailScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsInputScreen.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/MoreSyncScreen.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only entries of functions changed here may differ; no new kind of exception."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemPreview.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemSpecCaptures.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/HomeBottomNav.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Toast.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ToastCoordinator.kt": {
+      "critical": true,
+      "review": "Check that a screen that closes gives up its turn and its bottom-bar mark."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ToastHost.kt": {
+      "critical": true,
+      "review": "Check the timer, the swipe and that a replaced message cannot leave its action behind.",
+      "concerns": [
+        "Swipe and hold were tested with simulated touch only; try them once on a phone."
+      ],
+      "resolved": [
+        "The bar followed the keyboard one frame late and sat too high above a pinned button; its place is now worked out while drawing."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {
+      "critical": true,
+      "review": "Six new message colours in both themes; check the light bar in dark theme."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Motion.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Theme.kt": {
+      "critical": true,
+      "review": "The theme now also provides the shared turn-taking; a nested theme must keep the outer one."
+    },
+    "shared/src/androidMain/res/drawable/ic_info_outline.xml": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The new Burmese word needs a native check."
+      ]
+    },
+    "shared/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The new Thai word needs a native check."
+      ]
+    },
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "shared/src/androidUnitTest/kotlin/com/arduia/expense/ui/theme/ToastContrastTest.kt": {},
+    "shared/src/commonMain/kotlin/com/arduia/expense/ui/design/ToastRules.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/ui/design/ToastRulesTest.kt": {},
+    "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.toast.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived.png": {
+      "screen": "Messages",
+      "description": "An archived split with Undo."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived_dark.png": {
+      "screen": "Messages",
+      "description": "An archived split with Undo. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.change.png": {
+      "screen": "Messages",
+      "description": "Paid from the fund, with Change, above the pinned button."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.change_dark.png": {
+      "screen": "Messages",
+      "description": "Paid from the fund, with Change, above the pinned button. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.keyboard.png": {
+      "screen": "Messages",
+      "description": "A failed save shown above the keyboard."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.keyboard_dark.png": {
+      "screen": "Messages",
+      "description": "A failed save shown above the keyboard. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.kinds.png": {
+      "screen": "Messages",
+      "description": "The five kinds of message on their own."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.kinds_dark.png": {
+      "screen": "Messages",
+      "description": "The five kinds of message on their own. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.kinds_font200.png": {
+      "screen": "Messages",
+      "description": "The five kinds of message on their own. At 200% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.note.png": {
+      "screen": "Messages",
+      "description": "Blocked notifications as a note with an info icon."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.note_dark.png": {
+      "screen": "Messages",
+      "description": "Blocked notifications as a note with an info icon. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.problem.png": {
+      "screen": "Messages",
+      "description": "A failed delete with a warning icon, above Edit and Close."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.problem_dark.png": {
+      "screen": "Messages",
+      "description": "A failed delete with a warning icon, above Edit and Close. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.retry.png": {
+      "screen": "Messages",
+      "description": "Entries could not be opened, with Try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.retry_dark.png": {
+      "screen": "Messages",
+      "description": "Entries could not be opened, with Try again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved.png": {
+      "screen": "Messages",
+      "description": "Expense saved names the amount and category, above the tab bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_dark.png": {
+      "screen": "Messages",
+      "description": "Expense saved names the amount and category, above the tab bar. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long.png": {
+      "screen": "Messages",
+      "description": "Largest amount and a long category wrap; the amount stays whole."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long_compact.png": {
+      "screen": "Messages",
+      "description": "Largest amount and a long category wrap; the amount stays whole. On a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long_dark.png": {
+      "screen": "Messages",
+      "description": "Largest amount and a long category wrap; the amount stays whole. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long_font200.png": {
+      "screen": "Messages",
+      "description": "Largest amount and a long category wrap; the amount stays whole. At 200% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_compact.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. On a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_dark.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_expanded.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. On a tablet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_font130.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. At 130% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_font200.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. At 200% text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_landscape.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. In landscape."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.undo_rtl.png": {
+      "screen": "Messages",
+      "description": "A deleted entry with Undo, above the tab bar. Right to left."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_full.png": {
+      "description": "The 4-shortcut limit is a note with an info icon, at the bottom edge."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access_full_dark.png": {
+      "description": "The 4-shortcut limit is a note with an info icon, at the bottom edge. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo_dark.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_delete_failed.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.RecordDetailScreenshotTest.detail_delete_failed_dark.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_saved.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_saved_dark.png": {
+      "description": "The message is the new bar with an icon, placed 16dp above the bottom bar. Dark theme."
+    },
+    "shared/src/test/screenshots/com.arduia.expense.ui.design.DesignSystemSpecScreenshotTest.toast.png": {
+      "description": "Component sheet: the new bar replaces the pill."
+    }
+  }
+}

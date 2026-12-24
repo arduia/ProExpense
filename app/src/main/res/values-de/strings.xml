@@ -395,4 +395,6 @@
     <string name="more_profile_save_failed">Dein Profil konnte nicht gespeichert werden. Versuche es erneut.</string>
     <string name="more_profile_picture_title">Dein Bild</string>
     <string name="more_profile_picture_change">Dein Bild ändern</string>
+    <string name="toast_expense_saved_home">Ausgabe gespeichert</string>
+    <string name="toast_income_saved_home">Einnahme gespeichert</string>
 </resources>
