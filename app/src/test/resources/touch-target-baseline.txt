@@ -51,7 +51,6 @@ PickerScreenshotTest|Change to next month
 PickerScreenshotTest|Change to previous month
 PickerScreenshotTest|May # Switch to selecting a year
 PinScreenshotTest|[field] 
-ReportsScreenshotTest|This week
 SharedCostsScreenshotTest|# Aiko, $#
 SharedCostsScreenshotTest|# Ben, $#
 SharedCostsScreenshotTest|# Carlos, $#

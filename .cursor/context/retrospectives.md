@@ -338,3 +338,15 @@ judged settled screenshots, where a keyboard does not exist.
 - **Guard:** `captureRoboImageWithTolerance()` now fails on small controls (`TouchTargets.kt`);
   `AGENTS.md` "Touch targets" and gate 4a; the auditor measures and reads the baseline.
 
+
+## 2026-12-24 — Reports crashed without repeating bills and sat under the status bar (REQ-REP-2)
+
+- **Slipped:** the page crashed for anyone without a repeating bill in the dates, a file with the same data
+  would have too, and the page and its entries list drew their titles under the status bar.
+- **Root cause:** a row was built first and dropped with `takeIf` afterwards, so its words ran on an empty
+  list; every test and picture used one rich sample month. Robolectric has no system bars, so a screen
+  without `statusBarsPadding()` looks right in every baseline.
+- **Guard:** a feature that sums several kinds of data gets a test with each kind missing or alone
+  (`ReportSparseDataTest`); a new full screen or sheet gets a test with fake bars
+  (`showFakeSystemBars()`, pattern `ReportInsetsTest`). Build optional rows inside the condition, not
+  before `takeIf`.

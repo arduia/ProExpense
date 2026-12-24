@@ -15,6 +15,7 @@ import com.arduia.expense.feature.notifications.PushRegistration
 import com.arduia.expense.feature.notifications.ReminderScheduler
 import com.arduia.expense.feature.notifications.ReminderStore
 import com.arduia.expense.feature.notifications.RemindersController
+import io.mockk.mockk
 import org.koin.dsl.module
 
 /** Everything [MoreFlow] asks Koin for, as fakes. */
@@ -63,6 +64,7 @@ internal fun moreFlowTestModule(profile: ProfileRepository = FakeProfileReposito
                     object : ReminderScheduler {
                         override fun setScheduled(scheduled: Boolean) = Unit
                     },
+                months = mockk(relaxed = true),
             )
         }
     }

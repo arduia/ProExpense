@@ -51,7 +51,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
 | [reminders](reminders/user-stories.md) | REM-1…3 | 13 More · 03 Home | Reminders |
 | [categories](categories/user-stories.md) | CAT-1…3 | 11 Category List | Category Management |
-| [reports](reports/user-stories.md) | REP-1…4 | 12 Reports | Record History → Summary |
+| [reports](reports/user-stories.md) | REP-1…9 | 12 Reports · 30 Choose dates · 31 Download report · 32 Entries | Record History → Summary |
 | [auth](auth/user-stories.md) | AUTH-1…8 | 14 PIN Setup · 15 PIN Entry | Auth Setup (PIN) |
 | [importexport](importexport/user-stories.md) | IE-1…2 | 13 More → Data export | Secure Import & Export |
 | [sync](sync/user-stories.md) | SYNC-1…7 | 13 More → Google Drive Sync | Google Drive Cloud Sync (opt-in) |
@@ -73,7 +73,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | people | PPL-1…4 | 4 | — |
 | reminders | REM-1…3 | 3 | — |
 | categories | CAT-1…3 | 3 | — |
-| reports | REP-1…4 | 4 | — |
+| reports | REP-1…9 | 9 | — |
 | auth | AUTH-1…8 | 7 | 1 |
 | importexport | IE-1…2 | 2 | (encryption planned) |
 | sync | SYNC-1…7 | 6 | (SYNC-7 🟡 Should) |

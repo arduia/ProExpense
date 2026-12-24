@@ -8,5 +8,5 @@ import org.koin.dsl.module
 val notificationsModule =
     module {
         factory { NotificationsController(get(), get()) }
-        factory { RemindersController(get(), get()) }
+        factory { RemindersController(get(), get(), get()) }
     }

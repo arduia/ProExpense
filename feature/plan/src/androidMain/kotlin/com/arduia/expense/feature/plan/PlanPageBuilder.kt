@@ -5,6 +5,9 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.ItemPriority
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.byCurrency
+import com.arduia.expense.domain.formatRate
+import com.arduia.expense.domain.toSpentLine
 import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.detail.FundHistoryUi
 import com.arduia.expense.feature.plan.ui.detail.FundRowUi

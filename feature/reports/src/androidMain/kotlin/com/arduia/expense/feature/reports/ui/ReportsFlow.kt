@@ -1,268 +1,289 @@
 package com.arduia.expense.feature.reports.ui
 
-import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.feature.reports.PreparingDates
 import com.arduia.expense.feature.reports.R
-import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
-import com.arduia.expense.feature.reports.ui.preview.previewReports
-import com.arduia.expense.feature.reports.ui.preview.previewReportsPeriodEmpty
-import com.arduia.expense.feature.reports.ui.preview.previewReportsUncategorized
-import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
-import com.arduia.expense.ui.design.EmptyStateContent
-import com.arduia.expense.ui.design.ProFlatHeader
-import com.arduia.expense.ui.design.SegmentedToggle
-import com.arduia.expense.ui.theme.ProArtboard
+import com.arduia.expense.feature.reports.ReportChip
+import com.arduia.expense.feature.reports.ReportDownloadHolder
+import com.arduia.expense.feature.reports.ReportFigure
+import com.arduia.expense.feature.reports.ReportPeriod
+import com.arduia.expense.feature.reports.ReportsPage
+import com.arduia.expense.feature.reports.ReportsStateHolder
+import com.arduia.expense.feature.reports.ReportsUiState
+import com.arduia.expense.feature.reports.entry.ReportsLinks
+import com.arduia.expense.feature.reports.ui.download.DownloadEvent
+import com.arduia.expense.feature.reports.ui.download.DownloadHost
+import com.arduia.expense.feature.reports.ui.download.DownloadSetup
+import com.arduia.expense.feature.reports.ui.preview.ReportSample
+import com.arduia.expense.feature.reports.words.ReportTarget
+import com.arduia.expense.ui.design.AppLanguage
+import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProLoadingOverlay
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import kotlinx.coroutines.launch
+import com.arduia.expense.ui.theme.rememberProReduceMotion
+import com.arduia.expense.ui.theme.rememberProRtl
+import com.arduia.expense.ui.theme.stepTransition
 
-/**
- * Reports UI flow. [periods] cycles via period chevrons or a swipe on the body below the pill.
- * The top bar and month pill are fixed chrome, hoisted above the pager — only the content
- * underneath (total, donut, categories) pages between periods, so switching months never reads
- * like navigating to a new screen.
- */
+/** The page, the lists behind its figures and the Choose dates sheet, as one place with one way back. */
 @Composable
 fun ReportsFlow(
-    onBack: () -> Unit,
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    holder: ReportsStateHolder,
+    download: ReportDownloadHolder,
+    links: ReportsLinks,
     modifier: Modifier = Modifier,
-    periods: List<ReportsUiState> = listOf(previewReports, previewReportsUncategorized),
-    initialPage: Int = 0,
-    empty: Boolean = false,
-    isLoading: Boolean = false,
-    onLogFirstExpense: () -> Unit = {},
-    granularityIndex: Int = 0,
-    onGranularityChange: (index: Int, anchor: Pair<Long, Long>?) -> Unit = { _, _ -> },
-    onOpenDay: (startEpochMillis: Long) -> Unit = {},
 ) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val pagerState =
-        rememberPagerState(
-            initialPage = initialPage.coerceIn(0, (periods.size - 1).coerceAtLeast(0)),
-            pageCount = { periods.size.coerceAtLeast(1) },
-        )
-    val scope = rememberCoroutineScope()
-
-    // `periods` loads asynchronously after first composition, so `initialPage` above is frozen at
-    // its stale (usually 0) value from before data arrived — re-sync once the real period list
-    // (and its computed target page) shows up, so the auto-fallback to the latest month with data
-    // (US-REP-3 Scenario 2) actually takes effect instead of leaving the pager stuck on page 0.
-    LaunchedEffect(periods, initialPage) {
-        val targetPage = initialPage.coerceIn(0, (periods.size - 1).coerceAtLeast(0))
-        if (pagerState.currentPage != targetPage) {
-            pagerState.scrollToPage(targetPage)
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    val onEvent: (ReportEvent) -> Unit = { event ->
+        when (event) {
+            ReportEvent.Back -> if (!holder.stepBack()) links.onBack()
+            ReportEvent.ChooseDates -> isChoosing = state.page != null
+            ReportEvent.Download -> state.page?.let { download.open(it.report.period) }
+            ReportEvent.StopPreparing -> holder.stopPreparingOr(links.onBack)
+            ReportEvent.LogFirst -> links.onLogFirst()
+            is ReportEvent.MonthReady -> links.onMonthReady(event.on)
+            is ReportEvent.Open -> holder.open(event.target, links)
+            else -> holder.on(event)
         }
     }
-
-    // `periods` starts empty before the first load completes — without `isLoading`, a user
-    // with data would flash the "No data yet" empty state on every visit to Reports.
-    val globalEmpty = !isLoading && (empty || periods.isEmpty())
-    // Weekly windows cover far less history than monthly ones (~12 weeks vs 12 months); when
-    // every period in the current granularity is empty, "swipe to view another period" is
-    // useless advice — steer toward the granularity toggle instead.
-    val allPeriodsEmpty = periods.isNotEmpty() && periods.all { it.empty }
-
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(colors.paper)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
-    ) {
-        ProFlatHeader(
-            title = stringResource(R.string.reports_title),
-            eyebrow = stringResource(R.string.reports_eyebrow),
-            onBack = onBack,
-            backContentDescription = stringResource(R.string.reports_back),
-        )
-
-        if (isLoading) {
-            return@Column
-        }
-
-        if (globalEmpty) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = dimens.screenPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                EmptyStateContent(
-                    title = stringResource(R.string.reports_empty_title),
-                    subtitle = stringResource(R.string.reports_empty_subtitle),
-                    actionLabel = stringResource(R.string.reports_empty_action),
-                    onActionClick = onLogFirstExpense,
-                )
+    BackHandler { onEvent(ReportEvent.Back) }
+    ReportsFlowContent(
+        state = state,
+        setup = setup,
+        isChoosing = isChoosing,
+        onChosen = { period ->
+            isChoosing = false
+            if (period != null) holder.show(period)
+        },
+        onEvent = onEvent,
+        modifier = modifier,
+    )
+    val builder by download.state.collectAsState()
+    val appLanguage = currentAppLanguage()
+    DownloadHost(
+        state = builder,
+        setup = DownloadSetup(appLanguage, setup.firstDayOfWeek, setup.categories),
+        onEvent = { event ->
+            if (event is DownloadEvent.Make) {
+                download.make(event.target, appLanguage.tag)
+            } else {
+                download.on(event, pagePeriod = state.page?.report?.period)
             }
-            return@Column
+        },
+    )
+    LaunchedEffect(builder?.made) {
+        builder?.made?.let {
+            download.taken()
+            links.onReportMade(it)
+        }
+    }
+    // Also when the app locks: the password must not wait behind the lock screen (R22).
+    DisposableEffect(download) { onDispose { download.close() } }
+}
+
+@Composable
+private fun currentAppLanguage(): AppLanguage = AppLanguage.fromTag(LocalConfiguration.current.locales[0].language)
+
+private fun ReportDownloadHolder.on(
+    event: DownloadEvent,
+    pagePeriod: ReportPeriod?,
+) {
+    when (event) {
+        DownloadEvent.Close -> close()
+        DownloadEvent.ApplyDefaults -> pagePeriod?.let(::applyDefaults)
+        is DownloadEvent.Options -> change(event.options)
+        is DownloadEvent.Dates -> show(event.period)
+        is DownloadEvent.Name -> name(event.name)
+        is DownloadEvent.Password -> password(event.password)
+        DownloadEvent.StopMaking -> stopMaking()
+        DownloadEvent.FailureSeen -> failureSeen()
+        is DownloadEvent.Make -> Unit
+    }
+}
+
+/** Cancel on the loading overlay: back to the dates before, or out of Reports when there are none yet. */
+private fun ReportsStateHolder.stopPreparingOr(leave: () -> Unit) {
+    if (!stopPreparing()) leave()
+}
+
+/** What only changes the page itself. */
+private fun ReportsStateHolder.on(event: ReportEvent) {
+    when (event) {
+        ReportEvent.Retry -> retry()
+        is ReportEvent.Chip -> show(event.chip)
+        is ReportEvent.Step -> step(event.direction)
+        is ReportEvent.Tab -> chooseTab(event.tab)
+        is ReportEvent.Day -> chooseDay(event.day)
+        else -> Unit
+    }
+}
+
+private fun ReportsStateHolder.open(
+    target: ReportTarget,
+    links: ReportsLinks,
+) {
+    when (target) {
+        is ReportTarget.Figure -> {
+            val category = target.figure as? ReportFigure.Category
+            if (category != null && state.value.figure == ReportFigure.Categories) {
+                openCategoryFromList(category.key)
+            } else {
+                open(target.figure)
+            }
+        }
+        is ReportTarget.Day -> chooseDay(target.day)
+        is ReportTarget.Dates -> show(target.period)
+        is ReportTarget.Entry -> links.onOpenEntry(target.recordId)
+        is ReportTarget.Person -> links.onOpenPerson(target.key)
+        is ReportTarget.Plan -> links.onOpenPlan(target.id)
+        ReportTarget.SharedBills -> links.onOpenSharedBills()
+        ReportTarget.People -> links.onOpenPeople()
+        ReportTarget.Budget -> links.onOpenBudget()
+    }
+}
+
+private val ReportFigure?.depth: Int
+    get() =
+        when (this) {
+            null -> 0
+            is ReportFigure.Category -> 2
+            else -> 1
         }
 
-        SegmentedToggle(
-            options =
-                listOf(
-                    stringResource(R.string.reports_granularity_month),
-                    stringResource(R.string.reports_granularity_week),
-                ),
-            selectedIndex = granularityIndex,
-            usePrimarySelection = true,
-            onSelected = { newIndex ->
-                // Anchor the switch to whatever period is currently on screen, so the caller can
-                // land the new granularity on the period that overlaps it.
-                val current = periods.getOrNull(pagerState.currentPage % periods.size.coerceAtLeast(1))
-                val anchor = current?.let { it.periodStartEpochMillis to it.periodEndEpochMillis }
-                onGranularityChange(newIndex, anchor)
+/** [onChosen] with null closes the sheet and keeps the dates. */
+@Composable
+fun ReportsFlowContent(
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    isChoosing: Boolean,
+    onChosen: (ReportPeriod?) -> Unit,
+    onEvent: (ReportEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motion = ProExpenseTheme.motion
+    val reduceMotion = rememberProReduceMotion()
+    val rtl = rememberProRtl()
+    val scroll = rememberScrollState()
+    val page = state.page
+    val shown = if (page == null) null else state.figure
+    Box(modifier.fillMaxSize()) {
+        AnimatedContent(
+            targetState = shown,
+            transitionSpec = { motion.stepTransition(initialState.depth, targetState.depth, reduceMotion, rtl) },
+            label = "reportsStep",
+        ) { figure ->
+            if (figure == null || page == null) {
+                ReportsPageContent(state, setup, onEvent, scroll = scroll)
+            } else {
+                val words = rememberReportWords(page.report.today, page.report.homeCurrency, setup.categories)
+                ReportEntriesScreen(figure, page.report, words, onEvent)
+            }
+        }
+        if (page != null) ChooseDatesHost(page, setup, isChoosing, onChosen)
+        PreparingOverlay(state, setup) { onEvent(ReportEvent.StopPreparing) }
+    }
+}
+
+/** While the calendar takes a moment: which dates are on their way, and Cancel (R26). */
+@Composable
+private fun PreparingOverlay(
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    onCancel: () -> Unit,
+) {
+    // Its words stay while it fades away.
+    var last by remember { mutableStateOf(state.preparing) }
+    if (state.preparing != null) last = state.preparing
+    val chip = last?.chip
+    val period = last?.period
+    val report = state.page?.report
+    ProLoadingOverlay(
+        visible = state.preparing != null,
+        title = stringResource(R.string.reports_loading),
+        detail =
+            when {
+                chip != null -> stringResource(chip.label)
+                period != null && report != null ->
+                    rememberReportWords(report.today, report.homeCurrency, setup.categories).period(period)
+                else -> null
             },
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(top = dimens.space8),
-        )
-
-        val currentPeriod = periods[pagerState.currentPage % periods.size]
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimens.screenPadding)
-                    .padding(top = dimens.space8),
-            contentAlignment = Alignment.Center,
-        ) {
-            // periods[0] is the current/most recent period and index grows into the past, so
-            // "Previous" (earlier) moves the page index up and "Next" (later, toward the
-            // present) moves it down — the reverse of a naive index +1/-1 mapping. Clamped, not
-            // wrapped, to match HorizontalPager's own swipe behavior at the list's ends.
-            ReportsPeriodPill(
-                label = currentPeriod.periodLabel,
-                onPrev = {
-                    if (pagerState.currentPage < periods.size - 1) {
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
-                    }
-                },
-                onNext = {
-                    if (pagerState.currentPage > 0) {
-                        scope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
-                    }
-                },
-                prevEnabled = pagerState.currentPage < periods.size - 1,
-                nextEnabled = pagerState.currentPage > 0,
-            )
-        }
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-        ) { page ->
-            ReportsPeriodContent(
-                state = periods[page % periods.size],
-                onLogFirstExpense = onLogFirstExpense,
-                allPeriodsEmpty = allPeriodsEmpty,
-                onThisWeek = if (page > 0) ({ scope.launch { pagerState.animateScrollToPage(0) } }) else null,
-                onOpenDay = onOpenDay,
-            )
-        }
-    }
+        cancelLabel = stringResource(R.string.reports_cancel),
+        onCancel = onCancel,
+    )
 }
 
-@Preview(
-    name = "Reports flow — data",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
 @Composable
-private fun ReportsFlowPreview() {
-    ProExpenseTheme {
-        ReportsFlow(onBack = {})
-    }
-}
-
-@Preview(
-    name = "Reports flow — data (dark)",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun ReportsFlowDarkPreview() {
-    ProExpenseTheme(darkTheme = true) {
-        ReportsFlow(onBack = {})
-    }
-}
-
-@Preview(
-    name = "Reports flow — empty",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun ReportsFlowEmptyPreview() {
-    ProExpenseTheme {
-        ReportsFlow(onBack = {}, empty = true)
-    }
-}
-
-@Preview(
-    name = "Reports flow — loading",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun ReportsFlowLoadingPreview() {
-    ProExpenseTheme {
-        ReportsFlow(onBack = {}, periods = emptyList(), isLoading = true)
-    }
-}
-
-@Preview(
-    name = "Reports flow — all periods empty",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
-@Composable
-private fun ReportsFlowAllPeriodsEmptyPreview() {
-    ProExpenseTheme {
-        ReportsFlow(
-            onBack = {},
-            periods = List(3) { previewReportsPeriodEmpty },
-            granularityIndex = 1,
+private fun ChooseDatesHost(
+    page: ReportsPage,
+    setup: ReportsPageSetup,
+    isOpen: Boolean,
+    onChosen: (ReportPeriod?) -> Unit,
+) {
+    ProBottomSheetHost(
+        visible = isOpen,
+        title = stringResource(R.string.reports_choose_dates),
+        onClose = { onChosen(null) },
+        allowTall = true,
+    ) {
+        val report = page.report
+        ChooseDatesContent(
+            shown = report.period,
+            dates = page.dates,
+            words = rememberReportWords(report.today, report.homeCurrency, setup.categories),
+            firstDayOfWeek = setup.firstDayOfWeek,
+            onShow = onChosen,
         )
     }
 }
 
-@Preview(
-    name = "Reports flow — weekly",
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-    showBackground = true,
-)
+@Preview(name = "Reports flow — page", widthDp = 360, heightDp = 1040)
 @Composable
-private fun ReportsFlowWeeklyPreview() {
-    ProExpenseTheme {
-        ReportsFlow(
-            onBack = {},
-            periods = listOf(previewReportsWeekly),
-            granularityIndex = 1,
-        )
-    }
+private fun ReportsFlowPagePreview() = FlowPreview(ReportSample.state())
+
+@Preview(name = "Reports flow — list behind a figure", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowFigurePreview() = FlowPreview(ReportSample.state().copy(figure = ReportFigure.MoneyIn))
+
+@Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoosing = true)
+
+@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowOpeningPreview() {
+    val dates = PreparingDates(ReportChip.ThisMonth)
+    FlowPreview(ReportsUiState(isLoading = true, preparing = dates))
+}
+
+@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsFlowPreparingPreview() {
+    val dates = PreparingDates(ReportChip.LastMonth)
+    FlowPreview(ReportSample.state().copy(preparing = dates))
+}
+
+@Composable
+private fun FlowPreview(
+    state: ReportsUiState,
+    isChoosing: Boolean = false,
+) {
+    ProExpenseTheme { ReportsFlowContent(state, ReportsPageSetup(), isChoosing, {}, {}) }
 }

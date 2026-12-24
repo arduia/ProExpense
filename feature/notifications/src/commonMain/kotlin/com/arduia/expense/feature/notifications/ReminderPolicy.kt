@@ -15,7 +15,13 @@ data class BudgetFact(
     val monthKey: String,
 )
 
-enum class ReminderKind { LOAN_30_DAYS, LOAN_DUE_TODAY, BUDGET_CLOSE, BUDGET_USED_UP }
+/** The month before this one, as "2026-05". */
+data class MonthFact(
+    val monthKey: String,
+    val hasEntries: Boolean,
+)
+
+enum class ReminderKind { LOAN_30_DAYS, LOAN_DUE_TODAY, BUDGET_CLOSE, BUDGET_USED_UP, MONTH_READY }
 
 /** [marks] are the markers recorded once it is sent, so the same trigger never repeats. */
 data class Reminder(
@@ -41,6 +47,17 @@ object ReminderPolicy {
     ): List<Reminder> =
         loans.flatMap { loanReminders(it, nowMillis, dayStartMillis, dayEndMillis, alreadySent) } +
             listOfNotNull(budget?.let { budgetReminder(it, alreadySent) })
+
+    /** REQ-REP-2 R14: once for a month that has entries. It keeps its own memory, so it carries no marks. */
+    fun monthReady(
+        month: MonthFact,
+        checkedMonth: String?,
+    ): Reminder? =
+        if (month.hasEntries && month.monthKey != checkedMonth) {
+            Reminder(ReminderKind.MONTH_READY, month.monthKey, marks = emptySet())
+        } else {
+            null
+        }
 
     private fun loanReminders(
         loan: LoanFact,

@@ -13,6 +13,19 @@ interface ReminderStore {
     fun clearSent()
 }
 
+/** The "month is ready" switch of Reports: its own choice and its own memory (REQ-REP-2 R14). */
+interface MonthReadyStore {
+    fun isMonthReadyOn(): Boolean
+
+    /** The last month that was looked at, as "2026-05". */
+    fun checkedMonth(): String?
+
+    fun setMonthReady(
+        on: Boolean,
+        checkedMonth: String?,
+    )
+}
+
 /** Schedules or cancels the daily local check (WorkManager on Android). No network is involved. */
 interface ReminderScheduler {
     fun setScheduled(scheduled: Boolean)
@@ -24,27 +37,51 @@ data class ReminderFacts(
     val dayEndMillis: Long,
     val loans: List<LoanFact>,
     val budget: BudgetFact?,
+    val endedMonth: MonthFact? = null,
 )
 
-/** Applies the Reminders switch and decides what a daily check sends — REQ-PRD-1 R18, R21, R22. */
+/** Applies both reminder switches and decides what a daily check sends — REQ-PRD-1 R18, R21, R22. */
 class RemindersController(
     private val store: ReminderStore,
     private val scheduler: ReminderScheduler,
+    private val months: MonthReadyStore,
 ) {
     fun isEnabled(): Boolean = store.isEnabled()
 
     fun setEnabled(enabled: Boolean) {
         store.setEnabled(enabled)
         if (!enabled) store.clearSent()
-        scheduler.setScheduled(enabled)
+        schedule()
     }
+
+    fun isMonthReadyOn(): Boolean = months.isMonthReadyOn()
+
+    /** [endedMonth] is over already when the switch goes on, so the first word comes with the next one. */
+    fun setMonthReady(
+        on: Boolean,
+        endedMonth: String,
+    ) {
+        months.setMonthReady(on, endedMonth.takeIf { on })
+        schedule()
+    }
+
+    /** Whether the daily check has anything to look for. */
+    val isNeeded: Boolean get() = isEnabled() || isMonthReadyOn()
+
+    /** Both switches share one daily check, so it stops only when neither needs it. */
+    private fun schedule() = scheduler.setScheduled(isNeeded)
 
     /** Nothing is due while the switch is off or the system will not show notifications. */
     fun pending(
         facts: ReminderFacts,
         permitted: Boolean,
-    ): List<Reminder> =
-        if (!store.isEnabled() || !permitted) {
+    ): List<Reminder> = if (permitted) listOfNotNull(monthReady(facts)) + loansAndBudget(facts) else emptyList()
+
+    private fun monthReady(facts: ReminderFacts): Reminder? =
+        facts.endedMonth?.takeIf { isMonthReadyOn() }?.let { ReminderPolicy.monthReady(it, months.checkedMonth()) }
+
+    private fun loansAndBudget(facts: ReminderFacts): List<Reminder> =
+        if (!store.isEnabled()) {
             emptyList()
         } else {
             ReminderPolicy.due(
@@ -59,5 +96,10 @@ class RemindersController(
 
     fun recordSent(reminders: List<Reminder>) {
         store.markSent(reminders.flatMap { it.marks }.toSet())
+    }
+
+    /** A month is looked at once, with entries or without: later ones added to it never announce it. */
+    fun recordChecked(facts: ReminderFacts) {
+        if (isMonthReadyOn()) facts.endedMonth?.let { months.setMonthReady(true, it.monthKey) }
     }
 }

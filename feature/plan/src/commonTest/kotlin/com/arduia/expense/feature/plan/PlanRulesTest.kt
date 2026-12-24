@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.plan
 
+import com.arduia.expense.domain.SpentLine
+import com.arduia.expense.domain.sumSpent
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

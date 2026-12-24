@@ -59,6 +59,8 @@ internal fun MonthGrid(
     text: DateRangeText,
     onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    /** Days outside it are pale and cannot be chosen; null allows every day. */
+    allowed: DateSpan? = null,
 ) {
     val weeks = remember(page, firstDayOfWeek) { MonthLayout.weeksOf(page, firstDayOfWeek) }
     Column(modifier.fillMaxWidth()) {
@@ -73,6 +75,7 @@ internal fun MonthGrid(
                             column = column,
                             span = span,
                             isToday = day == today,
+                            enabled = allowed == null || day in allowed.start..allowed.end,
                             text = text,
                             onClick = { onDayClick(day) },
                         )
@@ -89,6 +92,7 @@ private fun RowScope.DayCell(
     column: Int,
     span: DateSpan,
     isToday: Boolean,
+    enabled: Boolean,
     text: DateRangeText,
     onClick: () -> Unit,
 ) {
@@ -106,7 +110,7 @@ private fun RowScope.DayCell(
                 .weight(1f)
                 .height(DayRowHeight)
                 .drawBehind { if (inRange && !span.isOneDay) drawBand(day, column, span, band) }
-                .proCircularRippleClickable(onClick = onClick, role = Role.Button)
+                .proCircularRippleClickable(onClick = onClick, enabled = enabled, role = Role.Button)
                 .semantics {
                     contentDescription = description
                     selected = inRange
@@ -124,7 +128,12 @@ private fun RowScope.DayCell(
             Text(
                 text = day.dayOfMonth.toString(),
                 style = if (isEnd) typography.pickerDaySelected else typography.pickerDay,
-                color = if (isEnd) colors.onPrimary else colors.onSurface,
+                color =
+                    when {
+                        isEnd -> colors.onPrimary
+                        enabled -> colors.onSurface
+                        else -> colors.inactive
+                    },
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier.clearAndSetSemantics {},

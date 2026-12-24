@@ -1,131 +1,86 @@
 # User Story
 
-> **ID:** US-REP-2 · **Service:** `feature:reports` · **Screen:** 12 Reports
+> **ID:** US-REP-2 · **Service:** `feature:reports` · **Screen:** [12 Reports](../../../design-system-spec/screens/12-reports.md) · [30 Choose dates](../../../design-system-spec/screens/30-choose-dates.md)
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** any user
+> **Requirement:** [REQ-REP-2](../../product_requirements/reports/REQ-REP-2.md) R1–R4, R24
 
 ## Title
 
-> Move between months
+> Look at any dates
 
 ---
 
 ## User Story
 
 **As** any user
-**I want to** switch between reporting periods easily
-**So that** I can compare how this month stacks up against earlier ones
-
----
-
-## Description
-
-### Background
-
-A single month's snapshot is useful, but comparison is where the insight is — "did I spend more
-this month than last?" Both a tappable selector and a swipe gesture are supported so the
-interaction feels as fast as the rest of the app.
-
-### Scope
-
-**In Scope**
-
-* Monthly period selector.
-* Swipe left/right to move between periods.
-
-**Out of Scope**
-
-* Weekly granularity — covered by [US-REP-4](US-REP-4.md). Yearly granularity is still out of scope.
+**I want to** choose a week, a month, a year or my own dates
+**So that** I can answer questions about any time since my first entry
 
 ---
 
 ## Acceptance Criteria
 
-### Scenario 1 — Period selector present
+### Scenario 1 — A quick choice
 
-**Given**
+**Given** I am on Reports
 
-* I am on Reports.
+**When** I tap This week, This month, Last month or This year
 
-**When**
+**Then** the page shows those dates; the old figures stay until the new ones are ready
 
-* I view the top of the screen.
+### Scenario 2 — Dates from the sheet (C5)
 
-**Then**
+**Given** I open Choose dates
 
-* A period selector is present; in MVP it operates at monthly granularity only.
+**When** I choose March 2024
 
-### Scenario 2 — Two ways to change period
+**Then** "Mar 2024" becomes the first, selected chip; tapping another chip removes it
 
-**Given**
+### Scenario 3 — My own dates (C6)
 
-* I want to view another month.
+**Given** I choose April 20 to May 12
 
-**When**
+**When** the page shows them
 
-* I swipe left/right on the report, or use the selector's controls.
+**Then** I see 23 day tiles, compared with the 23 days before
 
-**Then**
+### Scenario 4 — A long range (C7)
 
-* Both methods change the displayed period to the equivalent result.
+**Given** I choose 50 days
+
+**When** the page shows them
+
+**Then** I see months instead of days
+
+### Scenario 5 — Swipe
+
+**Given** the calendar card is shown
+
+**When** I swipe it
+
+**Then** the period before or after opens, never after today or before the first entry
+
+### Scenario 6 — Closing without choosing
+
+**Given** Choose dates is open
+
+**When** I close it
+
+**Then** nothing changes
+
+### Scenario 7 — Dates that take a moment (C34)
+
+**Given** the calendar for the dates I chose is not ready at once
+
+**When** I wait
+
+**Then** the loading overlay names the dates; the old figures stay behind it, and Cancel or Back keeps the old dates
 
 ---
 
 ## Functional Requirements
 
-* [ ] Period selector exposes previous/next controls for monthly navigation.
-* [ ] Swiping left/right on the report content also navigates to the adjacent month.
-* [ ] Both navigation methods stay in sync with the same underlying selected period.
-
----
-
-## Non-Functional Requirements
-
-* [ ] **Usability** — swipe and selector-button navigation produce identical results, so users can
-  use whichever is more convenient.
-
----
-
-## Business Rules
-
-* MVP supports monthly periods only — no weekly or yearly rollups.
-
----
-
-## UI / UX Notes
-
-* **Design / Mockup:** [`12-reports.md`](../../../design-system-spec/screens/12-reports.md).
-
----
-
-## Dependencies
-
-* **Story/Task:** [US-REP-1](US-REP-1.md).
-
----
-
-## Definition of Done
-
-* [ ] Acceptance criteria met
-* [ ] Code reviewed
-* [ ] Unit tests completed
-* [ ] Screenshot (Roborazzi) test for the period-swipe interaction passes
-* [ ] Documentation updated
-* [ ] Product Owner accepted
-
----
-
-## Notes
-
-* **Gap fix (2026-07):** "Out of Scope" previously said weekly/yearly granularity was not in MVP
-  scope at all; weekly granularity is now implemented (see [US-REP-4](US-REP-4.md)) so the language
-  here was updated to reflect that the period selector is no longer month-only — swipe/chevron
-  navigation works identically regardless of which granularity is active. Yearly granularity
-  remains out of scope.
-* **Gap fix (2026-07, follow-up audit):** the period pill's chevrons were reversed —
-  "Previous period" (left, pointing left) moved to a *newer* period and "Next period" (right)
-  moved to an *older* one, since the underlying period list is newest-first while the chevron
-  labels assumed calendar-forward semantics. TalkBack announced the opposite of what the tap did.
-  Swapped the chevron actions so "Previous" always moves further into the past and "Next" always
-  moves back toward the present, and replaced the chevrons' modulo wrap-around with clamping
-  (disabling + dimming at the oldest/newest period) to match `HorizontalPager`'s own swipe
-  behavior, which never wrapped. Covered by `ReportsPeriodNavigationTest`.
+* [x] Every period can be reached without a swipe.
+* [x] A To date before the From date swaps the two.
+* [x] The week starts on the day set by the phone's region.
+* [x] Days, months and amounts follow the app's language (C29).

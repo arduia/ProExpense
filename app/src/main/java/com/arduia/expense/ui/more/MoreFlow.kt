@@ -98,7 +98,6 @@ private enum class MoreStep {
     Clear,
     Sync,
     DataSecurity,
-    Reports,
     Categories,
     Budget,
     DefaultCategory,
@@ -118,6 +117,7 @@ fun MoreFlow(
     onSharedClick: () -> Unit,
     modifier: Modifier = Modifier,
     onPeopleClick: () -> Unit = {},
+    onReportsClick: () -> Unit = {},
     onPinClick: () -> Unit = {},
     pinConfigured: Boolean? = null,
     initialDisplayName: String? = null,
@@ -512,7 +512,7 @@ fun MoreFlow(
                                 "debt" -> onDebtClick()
                                 "shared" -> onSharedClick()
                                 "people" -> onPeopleClick()
-                                "reports" -> step = MoreStep.Reports
+                                "reports" -> onReportsClick()
                                 "categories" -> step = MoreStep.Categories
                             }
                         },
@@ -629,14 +629,6 @@ fun MoreFlow(
                         state = dataSecurity,
                         onOfflineChange = connectivity::setOffline,
                         onBack = { step = MoreStep.Hub },
-                    )
-                MoreStep.Reports ->
-                    features.reports.ReportsFlow(
-                        onBack = { step = MoreStep.Hub },
-                        onLogFirstExpense = {
-                            step = MoreStep.Hub
-                            onAddClick()
-                        },
                     )
                 MoreStep.Categories ->
                     features.categories.CategoryListFlow(

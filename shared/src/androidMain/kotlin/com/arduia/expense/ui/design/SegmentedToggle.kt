@@ -33,6 +33,8 @@ fun SegmentedToggle(
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     usePrimarySelection: Boolean = false,
+    /** A choice that is there but not possible now stays in place, pale and inert. */
+    isEnabled: (Int) -> Boolean = { true },
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -66,14 +68,23 @@ fun SegmentedToggle(
                         .defaultMinSize(minHeight = dimens.touchTargetMin)
                         .clip(containerShape)
                         .background(if (selected) selectedBackground else colors.surface)
-                        .proSelectableClip(selected = selected, onClick = { onSelected(index) }, shape = containerShape)
-                        .padding(vertical = dimens.space8),
+                        .proSelectableClip(
+                            selected = selected,
+                            onClick = { onSelected(index) },
+                            shape = containerShape,
+                            enabled = isEnabled(index),
+                        ).padding(vertical = dimens.space8),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = label,
                     style = if (selected) typography.bodySemiBold else typography.bodyMedium,
-                    color = if (selected) selectedInk else colors.onSurfaceVariant,
+                    color =
+                        when {
+                            selected -> selectedInk
+                            isEnabled(index) -> colors.onSurfaceVariant
+                            else -> colors.inactive
+                        },
                     textAlign = TextAlign.Center,
                 )
             }

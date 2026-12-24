@@ -29,6 +29,7 @@ import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import io.mockk.mockk
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -96,6 +97,7 @@ class MoreDataSecurityFlowTest {
                         object : ReminderScheduler {
                             override fun setScheduled(scheduled: Boolean) = Unit
                         },
+                    months = mockk(relaxed = true),
                 )
             }
         }

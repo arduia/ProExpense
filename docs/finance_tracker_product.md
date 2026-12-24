@@ -292,7 +292,7 @@ Since the product targets a global audience, multi-currency support is a core re
 |---|---|---|---|
 | 7 | Record List View | Chronological list of all logged entries | 🔴 Must Have |
 | 8 | Filter & Search | Filter records by date, category, currency | 🔴 Must Have |
-| 9 | Summary View | Daily, weekly, monthly spending summary | 🟡 Should Have |
+| 9 | Summary View | Spending, money, people and plans by day, week, month, year or custom dates, with a downloadable report | 🟡 Should Have |
 
 ### 4. Shared Costs
 

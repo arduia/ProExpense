@@ -1,0 +1,243 @@
+package com.arduia.expense.feature.reports.ui
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.arduia.expense.feature.reports.R
+import com.arduia.expense.feature.reports.ReportTab
+import com.arduia.expense.feature.reports.ReportsPage
+import com.arduia.expense.feature.reports.ReportsUiState
+import com.arduia.expense.feature.reports.ui.preview.ReportSample
+import com.arduia.expense.feature.reports.words.ReportCategoryLook
+import com.arduia.expense.feature.reports.words.ReportWords
+import com.arduia.expense.feature.reports.words.rows
+import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProFlatHeader
+import com.arduia.expense.ui.design.ProSwitch
+import com.arduia.expense.ui.design.ProTextAction
+import com.arduia.expense.ui.design.proSwitchRow
+import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.datetime.LocalDate
+
+/** The vocabulary of the page in the app's language. */
+@Composable
+internal fun rememberReportWords(
+    today: LocalDate,
+    homeCurrency: String = "USD",
+    categories: ReportCategoryLook = ReportCategoryLook(),
+): ReportWords {
+    val resources = LocalContext.current.resources
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(resources, locale, today, homeCurrency, categories) {
+        ReportWords(resources, locale, today, homeCurrency, categories)
+    }
+}
+
+/** Settings around the page that are not part of its data. */
+data class ReportsPageSetup(
+    val categories: ReportCategoryLook = ReportCategoryLook(),
+    /** ISO: 1 Monday … 7 Sunday. */
+    val firstDayOfWeek: Int = 7,
+    /** Null hides the switch. */
+    val isMonthReadyOn: Boolean? = null,
+)
+
+/** The Reports page (REQ-REP-2) in every state, without its data sources. */
+@Composable
+fun ReportsPageContent(
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    onEvent: (ReportEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    scroll: ScrollState = rememberScrollState(),
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val page = state.page
+    Column(modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).statusBarsPadding()) {
+        ReportsHeader(canDownload = page != null, isOffered = !state.isFirstUse, onEvent = onEvent)
+        BoxWithConstraints {
+            val viewport = maxHeight
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(scroll)
+                        .navigationBarsPadding()
+                        .padding(horizontal = dimens.space16, vertical = dimens.space10),
+                verticalArrangement = Arrangement.spacedBy(dimens.space10),
+            ) {
+                when {
+                    state.isFirstUse -> CenteredMessage(firstUseMessage(), viewport, onEvent)
+                    page != null -> SettledPage(state, page, setup, onEvent)
+                    else -> {
+                        ReportDatesRow(state.chip, null, onEvent)
+                        when {
+                            state.hasFailed -> ReportMessageBlock(errorMessage(), onEvent)
+                            state.isLoading -> ReportLoading(state.tab, onEvent)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CenteredMessage(
+    message: ReportMessage,
+    viewport: Dp,
+    onEvent: (ReportEvent) -> Unit,
+) {
+    Column(Modifier.heightIn(min = viewport * MESSAGE_HEIGHT), verticalArrangement = Arrangement.Center) {
+        ReportMessageBlock(message, onEvent)
+    }
+}
+
+private const val MESSAGE_HEIGHT = 0.8f
+
+@Composable
+private fun ReportsHeader(
+    canDownload: Boolean,
+    isOffered: Boolean,
+    onEvent: (ReportEvent) -> Unit,
+) {
+    val download: @Composable () -> Unit = {
+        ProTextAction(
+            text = stringResource(R.string.reports_download),
+            onClick = { onEvent(ReportEvent.Download) },
+            style = ProExpenseTheme.typography.rowLabel,
+            color = with(ProExpenseTheme.colors) { if (canDownload) primaryText else inactive },
+            enabled = canDownload,
+        )
+    }
+    val isBelow = isLargeText()
+    ProFlatHeader(
+        title = stringResource(R.string.reports_title),
+        eyebrow = stringResource(R.string.reports_eyebrow),
+        onBack = { onEvent(ReportEvent.Back) },
+        systemBack = false,
+        inset = ProExpenseTheme.dimensions.space16,
+        trailing = download.takeIf { isOffered && !isBelow },
+        content = download.takeIf { isOffered && isBelow },
+    )
+}
+
+@Composable
+private fun SettledPage(
+    state: ReportsUiState,
+    page: ReportsPage,
+    setup: ReportsPageSetup,
+    onEvent: (ReportEvent) -> Unit,
+) {
+    val report = page.report
+    val words = rememberReportWords(report.today, report.homeCurrency, setup.categories)
+    val day = state.selectedDay
+    ReportDatesRow(
+        selected = page.chip,
+        chosen = if (page.chip == null) words.dates.chip(report.period) else null,
+        onEvent = onEvent,
+    )
+    ReportCard(ReportCardState(page, state.tab, day, setup.firstDayOfWeek), words, onEvent)
+    if (day != null) {
+        ReportDayView(day, state.tab, report, words, onEvent)
+        return
+    }
+    val message = words.emptyMessage(page, state.tab)
+    if (message != null) {
+        ProCard(Modifier.fillMaxWidth(), padding = 0.dp) { ReportMessageBlock(message, onEvent) }
+    } else {
+        val rows = remember(words, report, state.tab) { words.rows(report, state.tab) }
+        if (rows.isNotEmpty()) ReportDetails(rows, setup.categories, onEvent)
+    }
+    if (state.tab == ReportTab.Plans && setup.isMonthReadyOn != null) MonthReadyCard(setup.isMonthReadyOn, onEvent)
+}
+
+/** The one reminder this page has (R14); off until the user wants it. */
+@Composable
+private fun MonthReadyCard(
+    isOn: Boolean,
+    onEvent: (ReportEvent) -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    ProCard(Modifier.fillMaxWidth(), padding = 0.dp) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .proSwitchRow(isOn, { onEvent(ReportEvent.MonthReady(it)) })
+                    .padding(horizontal = dimens.space14, vertical = dimens.space12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimens.space10),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.space2)) {
+                Text(
+                    text = stringResource(R.string.reports_month_ready_title),
+                    style = ProExpenseTheme.typography.rowLabel,
+                    color = colors.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.reports_month_ready_body),
+                    style = ProExpenseTheme.typography.captionMedium,
+                    color = colors.onSurfaceMuted,
+                )
+            }
+            ProSwitch(checked = isOn)
+        }
+    }
+}
+
+@Preview(name = "Reports — spending", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsSpendingPreview() = PagePreview(ReportSample.state())
+
+@Preview(name = "Reports — money", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsMoneyPreview() = PagePreview(ReportSample.state(tab = ReportTab.Money))
+
+@Preview(name = "Reports — people", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsPeoplePreview() = PagePreview(ReportSample.state(tab = ReportTab.People))
+
+@Preview(name = "Reports — plans", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsPlansPreview() = PagePreview(ReportSample.state(tab = ReportTab.Plans))
+
+@Preview(name = "Reports — loading, error, first use", widthDp = 360, heightDp = 2700)
+@Composable
+private fun ReportsOtherStatesPreview() {
+    ProExpenseTheme {
+        Column {
+            listOf(ReportsUiState(isLoading = true), ReportsUiState(hasFailed = true), ReportSample.firstUse()).forEach {
+                ReportsPageContent(it, ReportsPageSetup(), {}, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PagePreview(state: ReportsUiState) {
+    ProExpenseTheme { ReportsPageContent(state, ReportsPageSetup(isMonthReadyOn = false), {}) }
+}

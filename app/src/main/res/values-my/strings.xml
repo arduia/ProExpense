@@ -119,6 +119,9 @@
     <string name="reminders_permission_denied">သတိပေးချက်များဖွင့်ရန် စနစ်ဆက်တင်တွင် အကြောင်းကြားချက်များကို ခွင့်ပြုပါ။</string>
     <string name="reminders_blocked_label">Pro Expense အတွက် အကြောင်းကြားချက်များ ပိတ်ထားသည်</string>
     <string name="reminders_blocked_action">ဆက်တင်ဖွင့်မည်</string>
+    <string name="reminder_month_ready">သင်၏ %1$s အစီရင်ခံစာ အသင့်ဖြစ်ပါပြီ</string>
+    <string name="reminder_month_ready_body">လော့ခ်ဖွင့်ပြီးနောက် ကြည့်ရန် နှိပ်ပါ</string>
+    <string name="month_ready_permission_denied">လစဉ်အစီရင်ခံစာ အသင့်ဖြစ်ချိန် သိရန် စနစ်ဆက်တင်တွင် အကြောင်းကြားချက်များကို ခွင့်ပြုပါ။</string>
     <string name="more_data_security_row">ဒေတာ လုံခြုံရေး</string>
     <string name="more_data_security_value_offline">အော့ဖ်လိုင်း · %1$s</string>
     <string name="data_security_title">ဒေတာ လုံခြုံရေး</string>

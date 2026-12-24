@@ -229,6 +229,9 @@
     <string name="reminders_permission_denied">Разрешите уведомления в настройках системы, чтобы включить напоминания.</string>
     <string name="reminders_blocked_label">Уведомления для Pro Expense отключены</string>
     <string name="reminders_blocked_action">Открыть настройки</string>
+    <string name="reminder_month_ready">Отчёт за %1$s готов</string>
+    <string name="reminder_month_ready_body">Нажмите, чтобы открыть после разблокировки</string>
+    <string name="month_ready_permission_denied">Разрешите уведомления в настройках системы, чтобы узнавать о готовности отчёта за месяц.</string>
     <string name="more_data_security_row">Безопасность данных</string>
     <string name="more_data_security_value_offline">Офлайн · %1$s</string>
     <string name="data_security_title">Безопасность данных</string>

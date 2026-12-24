@@ -36,4 +36,31 @@ class RecordLinkTest {
         assertEquals("PLAN:p1", RecordLink.ToPlan(PlanId("p1")).canonical())
         assertEquals("PLAN_ONLY:p1", RecordLink.ToPlan(PlanId("p1"), personal = false).canonical())
     }
+
+    // REQ-REP-2 R8
+    @Test
+    fun `personal spending leaves out only the entries kept inside a plan`() {
+        fun record(
+            id: String,
+            link: RecordLink,
+        ) = FinanceRecord(
+            id = RecordId(id),
+            money = Money(Amount(100), CurrencyCode("USD")),
+            homeCurrencyMoney = Money(Amount(100), CurrencyCode("USD")),
+            categoryId = CategoryId("food"),
+            type = RecordType.EXPENSE,
+            note = null,
+            recordedAtEpochMillis = 0L,
+            link = link,
+        )
+        val records =
+            listOf(
+                record("plain", RecordLink.None),
+                record("trip", RecordLink.ToPlan(PlanId("p1"))),
+                record("trip-only", RecordLink.ToPlan(PlanId("p1"), personal = false)),
+                record("loan", RecordLink.ToDebt(DebtId("d1"))),
+            )
+
+        assertEquals(listOf("plain", "trip", "loan"), records.personalSpending().map { it.id.value })
+    }
 }

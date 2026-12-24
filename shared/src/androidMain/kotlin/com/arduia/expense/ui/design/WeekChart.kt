@@ -242,15 +242,18 @@ private fun WeekLetters(
     }
 }
 
-private fun Modifier.bleedForTouch(maxBleed: Dp) =
-    layout { measurable, constraints ->
-        val width = constraints.maxWidth
-        val missing = (ChartMinDayWidth * CHART_DAYS).roundToPx() - width
-        val side = ((missing + 1) / 2).coerceIn(0, maxBleed.roundToPx())
-        val wide = width + side * 2
-        val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
-        layout(width, placeable.height) { placeable.place(-side, 0) }
-    }
+/** Widens seven days past their parent's padding on each side, only as far as 44dp days need. */
+internal fun Modifier.bleedForTouch(
+    maxBleed: Dp,
+    minBleed: Dp = 0.dp,
+) = layout { measurable, constraints ->
+    val width = constraints.maxWidth
+    val missing = (ChartMinDayWidth * CHART_DAYS).roundToPx() - width
+    val side = ((missing + 1) / 2).coerceIn(minBleed.roundToPx(), maxBleed.roundToPx())
+    val wide = width + side * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+    layout(width, placeable.height) { placeable.place(-side, 0) }
+}
 
 /** The amount above its bar, in a 88dp track with the baseline under it. */
 @Composable

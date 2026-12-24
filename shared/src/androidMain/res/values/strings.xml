@@ -81,4 +81,6 @@
     <string name="friend_field_add_new">Add “%1$s” as a friend</string>
     <string name="friend_field_new_hint">Will be added to your friends when you save.</string>
     <string name="friend_field_clear_cd">Clear friend</string>
+    <string name="fold_card_open">Open</string>
+    <string name="fold_card_folded">Folded</string>
 </resources>

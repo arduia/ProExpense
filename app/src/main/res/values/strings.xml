@@ -361,6 +361,9 @@
     <string name="reminders_permission_denied">Allow notifications in system settings to turn Reminders on.</string>
     <string name="reminders_blocked_label">Notifications are off for Pro Expense</string>
     <string name="reminders_blocked_action">Open settings</string>
+    <string name="reminder_month_ready">Your %1$s report is ready</string>
+    <string name="reminder_month_ready_body">Tap to open it after unlocking</string>
+    <string name="month_ready_permission_denied">Allow notifications in system settings to hear when a month is ready.</string>
 
     <!-- More → Data security (US-MORE-5) -->
     <string name="more_data_security_row">Data security</string>

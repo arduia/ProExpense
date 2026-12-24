@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -33,8 +34,8 @@ fun ProBar(
     track: Color = ProExpenseTheme.colors.primaryTint,
     second: Float = 0f,
     secondFill: Color = ProExpenseTheme.colors.highlight,
+    height: Dp = ProExpenseTheme.dimensions.space8,
 ) {
-    val height = ProExpenseTheme.dimensions.space8
     val first = fraction.coerceIn(0f, 1f)
     val both = (first + second.coerceAtLeast(0f)).coerceAtMost(1f)
     Box(

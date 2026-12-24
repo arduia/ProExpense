@@ -1,7 +1,7 @@
 # REQ-REP-1 — Reports: month total, category breakdown and empty state
 
 > **Service:** `feature:reports` (`feature:history`) · **Screens:** 12 Reports (data, empty) · **Priority:** 🟡 Should
-> **Status:** 📝 Draft — derived from the canvas designs; awaiting review
+> **Status:** 🔁 Replaced by [REQ-REP-2](REQ-REP-2.md)
 > **Builds on:** US-REP-1…4
 
 ## Summary

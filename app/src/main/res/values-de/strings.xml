@@ -225,6 +225,9 @@
     <string name="reminders_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um Erinnerungen einzuschalten.</string>
     <string name="reminders_blocked_label">Benachrichtigungen sind für Pro Expense aus</string>
     <string name="reminders_blocked_action">Einstellungen öffnen</string>
+    <string name="reminder_month_ready">Dein Bericht für %1$s ist fertig</string>
+    <string name="reminder_month_ready_body">Zum Öffnen tippen und entsperren</string>
+    <string name="month_ready_permission_denied">Erlaube Benachrichtigungen in den Systemeinstellungen, um zu erfahren, wann ein Monat fertig ist.</string>
     <string name="more_data_security_row">Datensicherheit</string>
     <string name="more_data_security_value_offline">Offline · %1$s</string>
     <string name="data_security_title">Datensicherheit</string>

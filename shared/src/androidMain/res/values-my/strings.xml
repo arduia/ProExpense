@@ -78,4 +78,6 @@
     <string name="friend_field_add_new">“%1$s” ကို သူငယ်ချင်းအဖြစ် ထည့်ပါ</string>
     <string name="friend_field_new_hint">သိမ်းသည့်အခါ သူငယ်ချင်းစာရင်းသို့ ထည့်မည်။</string>
     <string name="friend_field_clear_cd">သူငယ်ချင်းကို ဖယ်ပါ</string>
+    <string name="fold_card_open">ဖွင့်ထားသည်</string>
+    <string name="fold_card_folded">ခေါက်ထားသည်</string>
 </resources>

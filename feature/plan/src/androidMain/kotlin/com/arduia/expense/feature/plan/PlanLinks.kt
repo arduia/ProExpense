@@ -5,6 +5,8 @@ import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.byCurrency
+import com.arduia.expense.domain.toSpentLine
 import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.links.PartOfFundUi
 import com.arduia.expense.feature.plan.ui.links.PartOfUi

@@ -41,6 +41,10 @@ class NotificationRouteTest {
         override fun setNotificationsVisible(visible: Boolean) {
             calls += "notifications:$visible"
         }
+
+        override fun openMonthReport() {
+            calls += "month"
+        }
     }
 
     @Test
@@ -55,5 +59,13 @@ class NotificationRouteTest {
         val host = RecordingHost()
         applyNotificationRoute(NotificationDestination.Journal, host)
         assertEquals(listOf("close", "tab:Journal", "notifications:false"), host.calls)
+    }
+
+    // REQ-REP-2 R14: Reports opens over Home, so back leads there.
+    @Test
+    fun `month-ready tap closes overlays, selects Home and opens the month`() {
+        val host = RecordingHost()
+        applyNotificationRoute(NotificationDestination.Reports, host)
+        assertEquals(listOf("close", "tab:Home", "notifications:false", "month"), host.calls)
     }
 }

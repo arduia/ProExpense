@@ -45,9 +45,9 @@ import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
-import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.kind
 import com.arduia.expense.domain.linkedRowId
+import com.arduia.expense.domain.personalSpending
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
@@ -76,6 +76,7 @@ import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
 import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
+import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.sharedcost.ui.SplitPrefill
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.ui.design.AmountInput
@@ -129,6 +130,9 @@ import com.arduia.expense.ui.onboarding.saveIntroLanguage
 import com.arduia.expense.ui.onboarding.saveIntroTheme
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
+import com.arduia.expense.ui.reports.ReportHandoverToast
+import com.arduia.expense.ui.reports.rememberMonthReadySwitch
+import com.arduia.expense.ui.reports.rememberReportHandover
 import com.arduia.expense.ui.shell.RecordRouteView
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.ShellNavDisplay
@@ -265,6 +269,10 @@ fun ExpenseApp(
     // Hoisted above tab switching (same reason as spentByEvent below) — Journal's loaded pages
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
+    val reportsSession = features.reports.rememberReportsSession()
+    val reportHandover = rememberReportHandover(onSaveEnded = reportsSession::closeDownload)
+    val isReportsOpen = ShellRoute.Reports in shellStack
+    LaunchedEffect(isReportsOpen) { if (!isReportsOpen) reportsSession.leave() }
 
     // null (not emptyList()) until the first Flow emission arrives, so the empty-state
     // illustration doesn't flash on cold start before real data has had a chance to load.
@@ -273,7 +281,7 @@ fun ExpenseApp(
     val recordsLoading = recordsOrNull == null
     val allRecords = recordsOrNull.orEmpty()
     // Event-only expenses (REQ-PLN-1 E12) stay out of every personal list and total; Plans still sees them.
-    val records = remember(allRecords) { allRecords.filter { it.countsAsPersonal() } }
+    val records = remember(allRecords) { allRecords.personalSpending() }
     // Collected once here (not re-subscribed every time Add Expense opens) so the category
     // chips are already resolved by the time the user taps Add — collectAsState(emptyList())
     // in the logging flow itself re-queried on every visit and flashed empty chips each time.
@@ -442,6 +450,7 @@ fun ExpenseApp(
 
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
     var actionToast by remember { mutableStateOf<ProToastData?>(null) }
+    val monthReady = rememberMonthReadySwitch(onBlocked = { actionToast = it })
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
         shellStack.close(ShellRoute.QuickLog)
@@ -741,6 +750,11 @@ fun ExpenseApp(
                         shellStack.close(ShellRoute.Notifications)
                     }
                 }
+
+                override fun openMonthReport() {
+                    reportsSession.openLastMonth()
+                    shellStack.open(ShellRoute.Reports)
+                }
             },
         )
         onDestinationHandled()
@@ -1030,6 +1044,7 @@ fun ExpenseApp(
                                                     peopleInitialKey = null
                                                     shellStack.open(ShellRoute.People)
                                                 },
+                                                onReportsClick = { shellStack.open(ShellRoute.Reports) },
                                                 onPinClick = { shellStack.open(ShellRoute.PinSetup) },
                                                 pinConfigured = pinConfigured,
                                                 initialDisplayName = userName.ifBlank { null },
@@ -1211,20 +1226,30 @@ fun ExpenseApp(
                             )
                         ShellRoute.Reports ->
                             features.reports.ReportsFlow(
-                                onBack = { shellStack.close(ShellRoute.Reports) },
-                                empty = records.isEmpty(),
-                                onLogFirstExpense = {
-                                    shellStack.close(ShellRoute.Reports)
-                                    shellStack.open(ShellRoute.QuickLog)
-                                },
-                                homeCurrencySymbol = homeSymbol,
-                                onOpenDay = { year, month, dayOfMonth ->
-                                    journalTabState.showDay(year, month, dayOfMonth)
-                                    journalDayFromHome = true
-                                    homeSelectedRecordId = null
-                                    shellStack.close(ShellRoute.Reports)
-                                    selectedTab = HomeNavTab.Journal
-                                },
+                                session = reportsSession,
+                                links =
+                                    ReportsLinks(
+                                        onBack = { shellStack.close(ShellRoute.Reports) },
+                                        onOpenEntry = { shellStack.open(ShellRoute.Record(it)) },
+                                        onOpenPerson = {
+                                            peopleInitialKey = it
+                                            shellStack.open(ShellRoute.People)
+                                        },
+                                        onOpenPeople = {
+                                            peopleInitialKey = null
+                                            shellStack.open(ShellRoute.People)
+                                        },
+                                        onOpenSharedBills = { shellStack.open(ShellRoute.SharedCosts) },
+                                        onOpenPlan = { shellStack.openOrReturn(ShellRoute.Plan(it)) },
+                                        onOpenBudget = { shellStack.open(ShellRoute.HomeBudget) },
+                                        onLogFirst = {
+                                            shellStack.close(ShellRoute.Reports)
+                                            shellStack.open(ShellRoute.QuickLog)
+                                        },
+                                        onReportMade = reportHandover::take,
+                                        isMonthReadyOn = monthReady.isOn,
+                                        onMonthReady = monthReady::set,
+                                    ),
                             )
                         ShellRoute.HomeBudget ->
                             MoreBudgetScreen(
@@ -1305,6 +1330,7 @@ fun ExpenseApp(
         // R24, REQ-UI-5 R11: the delete dialog and every toast exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
             ProToastHost(toast = actionToast, onDismiss = { actionToast = null })
+            ReportHandoverToast(reportHandover)
             HomeSkippedToast(
                 skipped = homeLastSkip,
                 onUndo = { homeCapture.undoLastSkip() },

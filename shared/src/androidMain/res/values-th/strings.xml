@@ -78,4 +78,6 @@
     <string name="friend_field_add_new">เพิ่ม “%1$s” เป็นเพื่อน</string>
     <string name="friend_field_new_hint">จะเพิ่มเป็นเพื่อนเมื่อคุณบันทึก</string>
     <string name="friend_field_clear_cd">ล้างเพื่อน</string>
+    <string name="fold_card_open">เปิดอยู่</string>
+    <string name="fold_card_folded">พับอยู่</string>
 </resources>

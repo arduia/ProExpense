@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.shared.R
 import com.arduia.expense.ui.theme.ProArtboard
@@ -65,7 +66,7 @@ const val DATE_RANGE_USE_TAG = "date_range_use"
 const val DATE_RANGE_START_TAG = "date_range_start"
 const val DATE_RANGE_END_TAG = "date_range_end"
 
-private val SelectionSaver =
+val DateRangeSelectionSaver =
     listSaver<DateRangeSelection, String>(
         save = { listOf(it.start.toString(), it.end?.toString().orEmpty(), it.active.name) },
         restore = { (start, end, active) ->
@@ -145,7 +146,7 @@ private fun DateRangePickerContent(
     val dimens = ProExpenseTheme.dimensions
     val text = rememberDateRangeText(currentYear = today.year)
     val haptics = LocalHapticFeedback.current
-    var selection by rememberSaveable(stateSaver = SelectionSaver) {
+    var selection by rememberSaveable(stateSaver = DateRangeSelectionSaver) {
         mutableStateOf(DateRangeSelection.opening(initial, today))
     }
     val pagerState =
@@ -158,6 +159,7 @@ private fun DateRangePickerContent(
         RangeFields(
             selection = selection,
             text = text,
+            inset = dimens.space20,
             onHighlight = { field ->
                 selection = selection.highlight(field)
                 val shown = if (field == DateRangeField.Start) selection.span.start else selection.span.end
@@ -197,7 +199,7 @@ private fun DateRangePickerContent(
                         showMonth(MonthLayout.pageOf(kind.focusDay(span, today)))
                     },
                 )
-                MonthHeader(
+                ProMonthHeader(
                     label = text.month(MonthLayout.firstDayOf(pagerState.currentPage)),
                     canGoBack = pagerState.currentPage > 0,
                     canGoForward = pagerState.currentPage < MonthLayout.PAGE_COUNT - 1,
@@ -231,36 +233,118 @@ private fun DateRangePickerContent(
     }
 }
 
+/**
+ * The same range calendar inside another sheet (REQ-REP-2 R2): the two fields, then the months from the first
+ * to the last day of [allowed]. The caller keeps the selection and gives the button.
+ */
+@Composable
+fun ProDateRangeCalendar(
+    selection: DateRangeSelection,
+    onSelect: (DateRangeSelection) -> Unit,
+    allowed: DateSpan,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+    firstDayOfWeek: Int = remember { regionFirstDayOfWeek() },
+    /** Zero inside a container that already keeps the margin, so days stay wide enough to tap. */
+    inset: Dp = ProExpenseTheme.dimensions.space20,
+    /** Smaller than [inset] where the days would otherwise be too narrow to tap. */
+    dayInset: Dp = inset,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val text = rememberDateRangeText(currentYear = today.year)
+    val haptics = LocalHapticFeedback.current
+    val first = MonthLayout.pageOf(allowed.start)
+    val last = MonthLayout.pageOf(allowed.end)
+    val pagerState =
+        rememberPagerState(
+            initialPage = (MonthLayout.pageOf(selection.span.end) - first).coerceIn(0, last - first),
+        ) { last - first + 1 }
+    val showMonth = rememberMonthMover(pagerState)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
+        RangeFields(
+            selection = selection,
+            text = text,
+            inset = inset,
+            onHighlight = { field ->
+                onSelect(selection.highlight(field))
+                val shown = if (field == DateRangeField.Start) selection.span.start else selection.span.end
+                showMonth(MonthLayout.pageOf(shown) - first)
+            },
+        )
+        ProMonthHeader(
+            label = text.month(MonthLayout.firstDayOf(first + pagerState.currentPage)),
+            canGoBack = pagerState.currentPage > 0,
+            canGoForward = pagerState.currentPage < last - first,
+            onStep = { showMonth(pagerState.targetPage + it) },
+            inset = inset,
+        )
+        WeekdayRow(firstDayOfWeek, text, Modifier.padding(horizontal = dayInset))
+        HorizontalPager(state = pagerState, modifier = Modifier.heightIn(min = MonthGridHeight)) { page ->
+            MonthGrid(
+                page = first + page,
+                span = selection.span,
+                today = today,
+                firstDayOfWeek = firstDayOfWeek,
+                text = text,
+                onDayClick = { day ->
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelect(selection.tap(day))
+                },
+                modifier = Modifier.padding(horizontal = dayInset),
+                allowed = allowed,
+            )
+        }
+    }
+}
+
 /** Slides to a month, or jumps when the phone asks for reduced motion. */
 @Composable
 private fun rememberMonthMover(pagerState: PagerState): (Int) -> Unit {
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberProReduceMotion()
     return { page ->
-        val target = page.coerceIn(0, MonthLayout.PAGE_COUNT - 1)
+        val target = page.coerceIn(0, pagerState.pageCount - 1)
         scope.launch {
             if (reduceMotion) pagerState.scrollToPage(target) else pagerState.animateScrollToPage(target)
         }
     }
 }
 
+/** The two fields alone, resting, before a tap opens the calendar under them. */
+@Composable
+fun ProRangeFields(
+    span: DateSpan,
+    today: LocalDate,
+    onOpen: (DateRangeField) -> Unit,
+) {
+    RangeFields(
+        selection = DateRangeSelection.of(span),
+        text = rememberDateRangeText(currentYear = today.year),
+        inset = 0.dp,
+        onHighlight = onOpen,
+        isResting = true,
+    )
+}
+
 @Composable
 private fun RangeFields(
     selection: DateRangeSelection,
     text: DateRangeText,
+    inset: Dp,
     onHighlight: (DateRangeField) -> Unit,
+    isResting: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
     val end = selection.end
     Row(
         horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-        modifier = Modifier.padding(horizontal = dimens.space20),
+        modifier = Modifier.padding(horizontal = inset),
     ) {
         RangeField(
             label = stringResource(R.string.date_range_picker_start_label),
             value = text.field(selection.start),
             isPlaceholder = false,
-            highlighted = selection.active == DateRangeField.Start,
+            highlighted = !isResting && selection.active == DateRangeField.Start,
             onClick = { onHighlight(DateRangeField.Start) },
             modifier = Modifier.weight(1f).testTag(DATE_RANGE_START_TAG),
         )
@@ -268,7 +352,7 @@ private fun RangeFields(
             label = stringResource(R.string.date_range_picker_end_label),
             value = if (end == null) stringResource(R.string.date_range_same_day) else text.field(end),
             isPlaceholder = end == null,
-            highlighted = selection.active == DateRangeField.End,
+            highlighted = !isResting && selection.active == DateRangeField.End,
             onClick = { onHighlight(DateRangeField.End) },
             modifier = Modifier.weight(1f).testTag(DATE_RANGE_END_TAG),
         )
@@ -359,21 +443,25 @@ private val DateRangePreset.label: Int
             DateRangePreset.ThisYear -> R.string.date_range_this_year
         }
 
+/** A name between two arrows: the month of a range calendar, or the year of month tiles. */
 @Composable
-private fun MonthHeader(
+fun ProMonthHeader(
     label: String,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onStep: (Int) -> Unit,
+    previousLabel: String = stringResource(R.string.date_range_previous_month),
+    nextLabel: String = stringResource(R.string.date_range_next_month),
+    inset: Dp = ProExpenseTheme.dimensions.space20,
 ) {
     val dimens = ProExpenseTheme.dimensions
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.space20),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = inset),
     ) {
         ProStepperControl(
             glyph = ProIconGlyph.Back,
-            contentDescription = stringResource(R.string.date_range_previous_month),
+            contentDescription = previousLabel,
             enabled = canGoBack,
             onClick = { onStep(-1) },
         )
@@ -386,7 +474,7 @@ private fun MonthHeader(
         )
         ProStepperControl(
             glyph = ProIconGlyph.ChevronRight,
-            contentDescription = stringResource(R.string.date_range_next_month),
+            contentDescription = nextLabel,
             enabled = canGoForward,
             onClick = { onStep(1) },
         )
@@ -445,3 +533,16 @@ private fun DateRangePickerJournalPreview() =
         initial = DateSpan(LocalDate(2024, 5, 19), LocalDate(2024, 5, 25)),
         kind = DateRangeKind.History,
     )
+
+@Preview(name = "Range calendar in another sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun ProDateRangeCalendarPreview() {
+    ProExpenseTheme {
+        ProDateRangeCalendar(
+            selection = DateRangeSelection.of(DateSpan(LocalDate(2026, 5, 1), LocalDate(2026, 5, 21))),
+            onSelect = {},
+            allowed = DateSpan(LocalDate(2024, 2, 1), LocalDate(2026, 5, 31)),
+            today = LocalDate(2026, 5, 31),
+        )
+    }
+}

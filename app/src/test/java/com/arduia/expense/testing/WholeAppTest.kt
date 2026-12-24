@@ -27,7 +27,9 @@ import com.arduia.expense.feature.notifications.di.notificationsModule
 import com.arduia.expense.feature.notifications.di.notificationsPlatformModule
 import com.arduia.expense.feature.onboarding.di.onboardingModule
 import com.arduia.expense.feature.plan.di.planModule
+import com.arduia.expense.feature.reports.ReportFileProtector
 import com.arduia.expense.feature.reports.di.reportsModule
+import com.arduia.expense.feature.reports.di.reportsPlatformModule
 import com.arduia.expense.feature.sharedcost.di.sharedCostModule
 import com.arduia.expense.feature.sync.di.syncModule
 import com.arduia.expense.feature.sync.di.syncPlatformModule
@@ -37,6 +39,7 @@ import com.arduia.expense.storage.ProExpenseStorage
 import com.arduia.expense.storage.db.ProExpenseDatabase
 import com.arduia.expense.storage.di.storageBindings
 import com.arduia.expense.ui.ExpenseApp
+import com.arduia.expense.ui.reports.ZipReportProtector
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.every
 import io.mockk.mockk
@@ -72,6 +75,7 @@ abstract class WholeAppTest {
         module {
             single { storage }
             single<ReminderScheduler> { mockk(relaxed = true) }
+            single<ReportFileProtector> { ZipReportProtector() }
         }
 
     protected var pendingDestination by mutableStateOf<NotificationDestination?>(null)
@@ -121,6 +125,7 @@ abstract class WholeAppTest {
                 authModule,
                 planModule,
                 reportsModule,
+                reportsPlatformModule,
                 debtModule,
                 sharedCostModule,
                 categoriesModule,

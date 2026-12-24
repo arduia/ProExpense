@@ -32,3 +32,20 @@ private fun composeViewIn(view: View): View? =
         is ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { composeViewIn(view.getChildAt(it)) }
         else -> null
     }
+
+const val FAKE_STATUS_BAR_DP = 48
+const val FAKE_NAVIGATION_BAR_DP = 40
+
+/** Tells the Compose content of this activity how tall the bars of the phone are. */
+fun ComponentActivity.showFakeSystemBars() {
+    val density = resources.displayMetrics.density
+    val top = (FAKE_STATUS_BAR_DP * density).toInt()
+    val bottom = (FAKE_NAVIGATION_BAR_DP * density).toInt()
+    val insets =
+        WindowInsetsCompat
+            .Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, top, 0, 0))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bottom))
+            .build()
+    composeViewIn(window.decorView)?.let { ViewCompat.dispatchApplyWindowInsets(it, insets) }
+}

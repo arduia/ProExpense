@@ -1,0 +1,52 @@
+package com.arduia.expense.reminders
+
+import android.content.Context
+import android.content.res.Configuration
+import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.feature.notifications.NotificationDestination
+import com.arduia.expense.feature.notifications.Reminder
+import com.arduia.expense.feature.notifications.ReminderKind
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.Locale
+
+/** What the lock screen may show (REQ-REP-2 R14, C16): the month, never an amount. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
+class MonthReadyNotificationTest {
+    private val may = Reminder(ReminderKind.MONTH_READY, "2026-05", emptySet())
+
+    private fun wordsIn(tag: String): Context {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val language = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
+        return context.createConfigurationContext(language)
+    }
+
+    @Test
+    fun namesTheMonth_andOpensReports() {
+        val shown = may.toNotification(wordsIn("en"))
+        assertEquals("Your May report is ready", shown.title)
+        assertEquals("Tap to open it after unlocking", shown.body)
+        assertEquals(NotificationDestination.Reports, shown.destination)
+    }
+
+    @Test
+    fun everyLanguage_namesTheMonth_withoutAmounts() {
+        listOf("cn", "de", "my", "ru", "th").forEach { tag ->
+            val shown = may.toNotification(wordsIn(tag))
+            assertFalse(tag, "%" in shown.title)
+            assertFalse(tag, shown.title.any { it.isDigit() } && tag != "cn")
+        }
+    }
+
+    @Test
+    fun aNewerMonth_takesThePlaceOfTheLast() {
+        val june = Reminder(ReminderKind.MONTH_READY, "2026-06", emptySet())
+        val english = wordsIn("en")
+        assertEquals(may.toNotification(english).displayId, june.toNotification(english).displayId)
+    }
+}

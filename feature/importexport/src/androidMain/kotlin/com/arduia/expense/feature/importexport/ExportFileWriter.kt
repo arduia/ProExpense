@@ -37,17 +37,26 @@ object ExportFileWriter {
             }
 
         val zipFile = File(exportDir, zipFileName)
+        zip(csvFiles, zipFile, password)
+        return zipFile
+    }
+
+    /** Puts [files] into one [zipFile], AES-encrypted when there is a password; the files themselves stay. */
+    fun zip(
+        files: List<File>,
+        zipFile: File,
+        password: String?,
+    ) {
         if (zipFile.exists()) zipFile.delete()
         if (password.isNullOrBlank()) {
-            ZipFile(zipFile).addFiles(csvFiles)
+            ZipFile(zipFile).addFiles(files)
         } else {
             val parameters =
                 ZipParameters().apply {
                     isEncryptFiles = true
                     encryptionMethod = EncryptionMethod.AES
                 }
-            ZipFile(zipFile, password.toCharArray()).addFiles(csvFiles, parameters)
+            ZipFile(zipFile, password.toCharArray()).addFiles(files, parameters)
         }
-        return zipFile
     }
 }

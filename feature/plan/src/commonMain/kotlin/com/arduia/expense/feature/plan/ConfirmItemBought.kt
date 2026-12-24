@@ -14,6 +14,7 @@ import com.arduia.expense.domain.PlanItem
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.domain.byCurrency
 import com.arduia.expense.shared.CurrencyCatalog
 import kotlinx.coroutines.flow.first
 

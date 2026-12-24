@@ -1,0 +1,1514 @@
+{
+  "title": "Reports: a calendar page with tabs, report files and a month-ready reminder",
+  "summary": "Reports becomes one page that answers four questions: what was spent, how money moved, who owes what, and what trips cost. The month is a calendar; any week, month, year or own dates can be chosen, and every figure opens the entries behind it. A report can be saved or sent as PDF, CSV, picture or text, with a choice of what goes in it and an optional password. A reminder, off at first, says when a month is ready.",
+  "impact": [
+    "Money conversion for trips moved to the shared money rules, so Plans, Home and Reports use one copy.",
+    "New shared parts (calendar tiles, tabs, folding card, loading overlay, labelled field) can be used by other screens.",
+    "The daily reminder check now runs for loans or for the month reminder, whichever is on.",
+    "No change to stored data or to the backup format."
+  ],
+  "overview": {
+    "not_included": "iOS files, a report on a schedule, and past budgets, which the app does not store.",
+    "key_points": [
+      "A calendar shows which days cost the most; a tap opens the day.",
+      "Four tabs: Spending, Money, People and Plans.",
+      "Totals are the same on Home, in Journal and in Reports.",
+      "Report files are made on the phone and leave it only when saved or sent.",
+      "The month reminder is off until it is switched on and never shows an amount."
+    ],
+    "risks": [
+      "Save window, share sheet, notification, a real PDF and opening the CSV in a spreadsheet still need a try on a phone.",
+      "Translations need a native reader."
+    ],
+    "checked": "The whole test run is green on this code. Not yet tried on a phone."
+  },
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "Reports and its messages stay under the lock. A save finished while locked is told only after unlocking."
+    },
+    "data-export": {
+      "status": "risk",
+      "severity": "low",
+      "note": "A report leaves the app when saved or sent and is then outside the PIN. The builder says so, names are left out at first, and a password can be set."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Files are made in the private cache and removed after saving or at the next start. The password is never stored."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "No new permission. Notifications are asked for only when the switch is turned on."
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Nothing is logged. The notification holds a month name, no amount and no person."
+    },
+    "dependencies": {
+      "status": "ok",
+      "note": "No new library: Reports now also uses the activity library the app already ships."
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-REP-1",
+        "title": "See what a month cost",
+        "change": "updated",
+        "source": "docs/user_stories/reports/US-REP-1.md"
+      },
+      {
+        "id": "US-REP-2",
+        "title": "Choose the dates",
+        "change": "updated",
+        "source": "docs/user_stories/reports/US-REP-2.md"
+      },
+      {
+        "id": "US-REP-3",
+        "title": "Say what is missing",
+        "change": "updated",
+        "source": "docs/user_stories/reports/US-REP-3.md"
+      },
+      {
+        "id": "US-REP-4",
+        "title": "Read a week",
+        "change": "updated",
+        "source": "docs/user_stories/reports/US-REP-4.md"
+      },
+      {
+        "id": "US-REP-5",
+        "title": "Follow the money",
+        "change": "added",
+        "source": "docs/user_stories/reports/US-REP-5.md"
+      },
+      {
+        "id": "US-REP-6",
+        "title": "People",
+        "change": "added",
+        "source": "docs/user_stories/reports/US-REP-6.md"
+      },
+      {
+        "id": "US-REP-7",
+        "title": "Trips, events and the year",
+        "change": "added",
+        "source": "docs/user_stories/reports/US-REP-7.md"
+      },
+      {
+        "id": "US-REP-8",
+        "title": "Download a report",
+        "change": "added",
+        "source": "docs/user_stories/reports/US-REP-8.md"
+      },
+      {
+        "id": "US-REP-9",
+        "title": "Month-ready reminder",
+        "change": "added",
+        "source": "docs/user_stories/reports/US-REP-9.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-REP-1 / Scenario 1",
+        "scenario": "Total and comparison",
+        "verifies": "Totals, average per day and the comparison with the month before.",
+        "tests": [
+          "ReportBuilderTest.spendingIsTotalledAveragedAndCompared",
+          "ReportWordsTest.finishedMonth_isComparedWithTheMonthBefore"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 2",
+        "scenario": "A month still running",
+        "verifies": "Average and comparison use only the days so far.",
+        "tests": [
+          "ReportBuilderTest.anUnfinishedMonthIsAveragedAndComparedOverTheDaysSoFar",
+          "ReportWordsTest.runningMonth_isComparedWithTheSameDays"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 3",
+        "scenario": "Same totals everywhere",
+        "verifies": "Home, Journal and Reports show the same totals.",
+        "tests": [
+          "SpendingTotalsAgreeTest.monthWeekAndDayTotals_areTheSameInJournalHomeAndReports"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 4",
+        "scenario": "A day",
+        "verifies": "A tapped day lists its entries; tapping again returns.",
+        "tests": [
+          "ReportsFlowTest.day_tappedAgain_returnsToTheDetails",
+          "ReportsTransitionsTest.selectDay_showsAndLeavesTheDay_aComingDayDoesNothing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 5",
+        "scenario": "What is behind a figure",
+        "verifies": "Each list adds up to the figure that opened it.",
+        "tests": [
+          "ReportLinesTest.everyList_addsUpToItsFigure",
+          "ReportsFlowTest.categoryFromTheFullList_goesBackToTheListAndThenThePage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 6",
+        "scenario": "A change while the page is open",
+        "verifies": "Figures change without an empty flash.",
+        "tests": [
+          "ReportsTransitionsTest.liveChange_replacesFigures_withoutAnEmptyFlash_andKeepsTheDay",
+          "ReportsFlowTest.deletedEntries_leaveTheOpenList"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-1 / Scenario 7",
+        "scenario": "Under the bars of the phone",
+        "verifies": "Titles start below the status bar, buttons end above the navigation bar, no room is kept twice.",
+        "tests": [
+          "ReportInsetsTest.page_startsBelowTheStatusBar",
+          "ReportInsetsTest.firstUse_startsBelowTheStatusBar",
+          "ReportInsetsTest.entriesList_startsBelowTheStatusBar",
+          "ReportInsetsTest.chooseDates_keepsItsButtonAboveTheNavigationBar",
+          "ReportInsetsTest.builder_keepsItsButtonsAboveTheNavigationBar",
+          "ReportInsetsTest.failureMessage_isAsFarFromTheButtons_withAndWithoutBars"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 1",
+        "scenario": "A quick choice",
+        "verifies": "Old figures stay until the new ones are complete.",
+        "tests": [
+          "ReportsTransitionsTest.changePeriod_keepsOldDatesWithOldFigures_untilTheNewOnesAreComplete",
+          "ReportPeriodTest.chipsNameTheirPeriods"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 2",
+        "scenario": "Dates from the sheet",
+        "verifies": "A chosen month is shown and named first in the row.",
+        "tests": [
+          "ReportsFlowTest.chooseDates_aMonth_isShownAfterTheButton"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 3",
+        "scenario": "My own dates",
+        "verifies": "A chosen range is compared with as many days before it.",
+        "tests": [
+          "ReportPeriodTest.aCustomRangeIsComparedWithTheDaysBeforeIt",
+          "ReportsScreenshotTest.custom"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 4",
+        "scenario": "A long range",
+        "verifies": "More than six weeks show months.",
+        "tests": [
+          "ReportPeriodTest.rangesLongerThanSixWeeksShowMonths"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 5",
+        "scenario": "Swipe",
+        "verifies": "Dragging the card moves the dates and stops at today.",
+        "tests": [
+          "ReportsFlowTest.swipingTheCard_movesTheDates_butNotPastToday",
+          "ReportsTransitionsTest.step_stopsAtTheFirstEntryAndAtToday"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 6",
+        "scenario": "Closing without choosing",
+        "verifies": "Nothing changes.",
+        "tests": [
+          "ReportsFlowTest.chooseDates_closed_changesNothing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-2 / Scenario 7",
+        "scenario": "Dates that take a moment",
+        "verifies": "The overlay names the dates, blocks taps, never flickers, and Cancel keeps the old dates.",
+        "tests": [
+          "ReportsTransitionsTest.changePeriod_whenQuick_neverShowsLoading",
+          "ReportsTransitionsTest.stopPreparing_keepsTheDatesBefore_andTheOnesLeftNeverArrive",
+          "ReportsTransitionsTest.changePeriod_thatCannotFinish_endsTheLoading_andKeepsThePage",
+          "ReportsTransitionsTest.liveChange_isPreparedWithoutLoading",
+          "ReportsFlowTest.whileDatesArePrepared_nothingBehindReacts_andCancelOrBackStops"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 1",
+        "scenario": "Nothing logged yet",
+        "verifies": "The first-use page shows only after everything has loaded.",
+        "tests": [
+          "ReportsFlowTest.firstUse_offersTheFirstEntry_andNoDownload",
+          "ReportsTransitionsTest.open_withNothingSaved_saysSoOnlyOnceEverythingHasLoaded"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 2",
+        "scenario": "No entries in the dates",
+        "verifies": "The empty month is named, with a way back to this month.",
+        "tests": [
+          "ReportsScreenshotTest.empty_period"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 3",
+        "scenario": "A tab without data",
+        "verifies": "The tab explains what would appear there.",
+        "tests": [
+          "ReportsScreenshotTest.empty_tab"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 4",
+        "scenario": "Reading fails",
+        "verifies": "Try again leads through loading to the page.",
+        "tests": [
+          "ReportsTransitionsTest.retry_goesFromTheErrorThroughLoadingToThePage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-3 / Scenario 5",
+        "scenario": "Opening takes a moment",
+        "verifies": "The page is never blank; the overlay shows only when needed and Cancel leaves Reports.",
+        "tests": [
+          "ReportsTransitionsTest.open_showsLoadingFromTheStart_thenTheMonth_andNeverAnEmptyState",
+          "ReportsTransitionsTest.open_whenQuick_neverShowsTheOverlay",
+          "ReportsTransitionsTest.overlay_onceShown_staysLongEnoughNotToFlicker",
+          "ReportsTransitionsTest.chip_afterAFailure_marksTheChip_withoutAnOverlayThatNeverEnds",
+          "ReportsTransitionsTest.stopPreparing_beforeTheFirstPage_leavesReports"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-4 / Scenario 1",
+        "scenario": "A week of spending",
+        "verifies": "The week chart is the same height on Home and in Reports.",
+        "tests": [
+          "WeekRolesConsistencyTest.weekChart_hasTheSameHeightOnHomeAndReports"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-4 / Scenario 2",
+        "scenario": "A bar",
+        "verifies": "Choosing a day in a week opens it.",
+        "tests": [
+          "ReportsTransitionsTest.selectDay_showsAndLeavesTheDay_aComingDayDoesNothing"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-4 / Scenario 3",
+        "scenario": "Another tab",
+        "verifies": "The dates stay when the tab changes.",
+        "tests": [
+          "ReportsTransitionsTest.changeTab_isInstant_keepsTheDates_andIsRemembered"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 1",
+        "scenario": "More out than in",
+        "verifies": "The difference is said in words, with a minus.",
+        "tests": [
+          "ReportBuilderTest.moneyInLessMoneyOutMayBeNegative",
+          "ReportWordsTest.moreOutThanIn_isSaidInWords_withAMinus"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 2",
+        "scenario": "Budget",
+        "verifies": "Only the current month has a budget.",
+        "tests": [
+          "ReportBuilderTest.onlyTheCurrentMonthHasABudget"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 3",
+        "scenario": "Bills",
+        "verifies": "Repeating bills are counted by due date.",
+        "tests": [
+          "ReportBuilderTest.repeatingBillsAreTheirDueDatesFromTheirFirstEntryOn",
+          "ReportBuilderTest.aBillOnTheLastDayStaysInShorterMonths"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 4",
+        "scenario": "Other currencies",
+        "verifies": "Original amounts are kept.",
+        "tests": [
+          "ReportBuilderTest.otherCurrenciesKeepTheirOwnAmounts"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-5 / Scenario 5",
+        "scenario": "No bills",
+        "verifies": "The page opens without repeating bills, and with any other kind of data missing.",
+        "tests": [
+          "ReportSparseDataTest.withoutRepeatingBills_moneyShowsNoBillsRow",
+          "ReportSparseDataTest.everyTab_hasWords_whateverIsThere"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-6 / Scenario 1",
+        "scenario": "Open today",
+        "verifies": "Open loans are today's, whatever the dates.",
+        "tests": [
+          "ReportBuilderTest.openLoansAreTodaysWhateverTheDates",
+          "ReportBuilderTest.aRepaidLoanIsNoLongerOpen"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-6 / Scenario 2",
+        "scenario": "My part",
+        "verifies": "Only the user's own share of a shared bill counts.",
+        "tests": [
+          "ReportBuilderTest.theUsersPartOfASharedBillIsTheirShareOnly"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-6 / Scenario 3",
+        "scenario": "A person",
+        "verifies": "People are shown with what is open.",
+        "tests": [
+          "ReportsScreenshotTest.people"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-7 / Scenario 1",
+        "scenario": "Part of a trip in the dates",
+        "verifies": "Each month counts only its own days.",
+        "tests": [
+          "ReportBuilderTest.aTripAcrossTwoMonthsCostsEachMonthItsOwnDays"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-7 / Scenario 2",
+        "scenario": "Kept only inside a plan",
+        "verifies": "Such an entry is not in Spending.",
+        "tests": [
+          "ReportBuilderTest.anEntryKeptInsideAPlanCountsOnlyThere",
+          "ReportLinesTest.entriesKeptOnlyInAPlan_areNotInTheSpendingList"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-7 / Scenario 3",
+        "scenario": "The year",
+        "verifies": "A year shows twelve months and a monthly average.",
+        "tests": [
+          "ReportBuilderTest.aYearHasMonthTilesAndAMonthlyAverage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 1",
+        "scenario": "CSV",
+        "verifies": "One row per entry and nothing else; formulas are harmless.",
+        "tests": [
+          "ReportDownloadTest.csv_holdsEveryEntryAndNothingElse",
+          "ReportFilesTest.csv_makesFormulasHarmless_andQuotesQuotes"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 2",
+        "scenario": "Password",
+        "verifies": "Both passwords must match; only an encrypted file is left.",
+        "tests": [
+          "ReportDownloadFlowTest.password_isSetOnlyWhenBothMatch_andCanBeTakenAway",
+          "ZipReportProtectorTest.protect_leavesOnlyAnEncryptedZip"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 3",
+        "scenario": "Currencies",
+        "verifies": "One foreign currency alone gives totals in it.",
+        "tests": [
+          "ReportDownloadFlowTest.bahtAlone_givesTotalsInBaht"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 4",
+        "scenario": "Nothing ticked",
+        "verifies": "Both buttons are off.",
+        "tests": [
+          "ReportDownloadFlowTest.nothingTicked_turnsBothButtonsOff"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 5",
+        "scenario": "Hide names",
+        "verifies": "Notes that may name someone are left out.",
+        "tests": [
+          "ReportFilesTest.notes_areLeftOut_whenHidden_orWhenTheyMayNameSomeone"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 6",
+        "scenario": "Not saved",
+        "verifies": "The failure is told and can be tried again.",
+        "tests": [
+          "ReportHandoverTest.failedCopy_isTold_andCanBeTriedAgain"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 7",
+        "scenario": "Saved behind the lock",
+        "verifies": "The copy finishes; the message waits for unlocking.",
+        "tests": [
+          "ReportHandoverTest.lockedResult_isStillCopied_andToldAfterUnlocking"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 8",
+        "scenario": "Same figures",
+        "verifies": "A file with everything ticked is the report on the page.",
+        "tests": [
+          "ReportDownloadTest.everythingTicked_isTheReportOfThePage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 9",
+        "scenario": "Kept choices",
+        "verifies": "Choices stay; name, password and dates are forgotten.",
+        "tests": [
+          "ReportDownloadHolderTest.closing_forgetsNamePasswordAndDates_andKeepsTheChoices"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 10",
+        "scenario": "Making the report",
+        "verifies": "One file is made; leaving early removes it.",
+        "tests": [
+          "ReportMakerTest.secondTap_whileMaking_makesNothingMore",
+          "ReportMakerTest.stop_afterTheFileIsWritten_leavesNoFileBehind",
+          "ReportDownloadFlowTest.back_whileMaking_returnsToTheBuilder"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 11",
+        "scenario": "Could not be made",
+        "verifies": "The failure is told and trying again works.",
+        "tests": [
+          "ReportMakerTest.failure_isTold_andTryingAgainWorks",
+          "ReportDownloadFlowTest.failure_offersToTryAgain"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 12",
+        "scenario": "Order of the buttons",
+        "verifies": "Send comes first and Save to phone last, side by side and stacked.",
+        "tests": [
+          "ReportDownloadFlowTest.send_comesFirst_andSaveIsAtTheEnd",
+          "ReportDownloadFlowTest.largeText_stacksSendAboveSave"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 13",
+        "scenario": "Only some kinds of data",
+        "verifies": "Every format is made from eleven kinds of partial data over four kinds of dates.",
+        "tests": [
+          "ReportSparseDataTest.everyFile_isDrawn_whateverIsThere"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-8 / Scenario 14",
+        "scenario": "The signature of the app",
+        "verifies": "The first PDF page and the picture have a faint logo in their corner; later pages have none.",
+        "tests": [
+          "ReportFileScreenshotTest.firstPageAndPicture_areSignedInTheirCorner_andFaintly"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-9 / Scenario 1",
+        "scenario": "A month with entries",
+        "verifies": "One message, on the first check of the new month, without amounts.",
+        "tests": [
+          "RunRemindersUseCaseTest.a month that ended with entries posts once, on the first check of the new one",
+          "MonthReadyNotificationTest.everyLanguage_namesTheMonth_withoutAmounts"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-9 / Scenario 2",
+        "scenario": "An empty month",
+        "verifies": "No message, also when entries are added later.",
+        "tests": [
+          "RunRemindersUseCaseTest.an empty month stays silent, even when entries are added to it later"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-9 / Scenario 3",
+        "scenario": "Opening it",
+        "verifies": "Reports opens on that month, also over an open report.",
+        "tests": [
+          "WholeAppReportTest.theMonthReadyReminder_opensLastMonth_evenOverAnOpenReport"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "US-REP-9 / Scenario 4",
+        "scenario": "Permission refused",
+        "verifies": "The switch stays off and says where to allow it.",
+        "tests": [
+          "MonthReadySwitchTest.refused_staysOff_andSaysWhereToAllowIt"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    ".cursor/context/retrospectives.md": {},
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/di/AppModule.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {
+      "critical": true,
+      "review": "The month reminder names a month and never an amount; it uses the language of the app."
+    },
+    "app/src/main/java/com/arduia/expense/reminders/RunRemindersUseCase.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "Reports is one route in the shell; the file hand-over sits above the lock and draws nothing."
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeModel.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/notifications/NotificationRoute.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/reports/MonthReadySwitch.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/reports/ReportHandover.kt": {
+      "critical": true,
+      "review": "Check that the report is copied only to the chosen place, that a failed copy is told, and that nothing shows above the lock.",
+      "concerns": [
+        "The save window, share sheet and lock are proven with simulated Android answers. Try them on a phone with the PIN on."
+      ],
+      "resolved": [
+        "Opening a saved report after Android restarted the app could crash, because the right to the file had ended. It now shows the \"no app can open it\" message."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/reports/ZipReportProtector.kt": {
+      "critical": true,
+      "review": "Check that the readable file is removed once the protected one exists."
+    },
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {
+      "concerns": [
+        "Thai, Myanmar, Chinese, German and Russian texts were not read by a native speaker."
+      ]
+    },
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/main/res/xml/file_paths.xml": {
+      "security": [
+        {
+          "severity": "low",
+          "point": "One more private folder can be shared, one file at a time, with read access for the receiver only."
+        }
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/notifications/NotificationRouteTest.kt": {},
+    "app/src/test/java/com/arduia/expense/reminders/MonthReadyNotificationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/reminders/ReminderFactsBuilderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/reminders/RunRemindersUseCaseTest.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeKeyboard.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/ScreenshotVerification.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/CalendarAndCardsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/WeekRolesConsistencyTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/redesign/TabScreensStressScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/MonthReadySwitchTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportFileScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportHandoverScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportHandoverTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportInsetsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportSparseDataTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportWordsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsDaysInPluralsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {
+      "resolved": [
+        "Swiping the card was only tested as a rule. A test now drags the card itself."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsGranularitySwitchTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsPeriodNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsWeekSelectionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/WholeAppReportTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ZipReportProtectorTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PlanConverter.kt": {
+      "impact": [
+        "Moved from the plans module so that Reports and Plans convert money in the same way."
+      ]
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PlanSpent.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordLink.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PlanConverterTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordLinkTest.kt": {},
+    "design-system-spec/screens/12-reports.md": {},
+    "design-system-spec/screens/29-week-chart.md": {},
+    "design-system-spec/screens/30-choose-dates.md": {},
+    "design-system-spec/screens/31-download-report.md": {},
+    "design-system-spec/screens/32-report-entries.md": {},
+    "design-system-spec/screens/README.md": {},
+    "design-system-spec/tokens.md": {},
+    "docs/finance_tracker_product.md": {},
+    "docs/module_structure.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/product_requirements/reports/REQ-REP-1.md": {},
+    "docs/product_requirements/reports/REQ-REP-2.md": {},
+    "docs/product_requirements/reports/index.md": {},
+    "docs/technical_designs/reports/TD-REP-1.md": {},
+    "docs/technical_designs/reports/index.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/reports/US-REP-1.md": {},
+    "docs/user_stories/reports/US-REP-2.md": {},
+    "docs/user_stories/reports/US-REP-3.md": {},
+    "docs/user_stories/reports/US-REP-4.md": {},
+    "docs/user_stories/reports/US-REP-5.md": {},
+    "docs/user_stories/reports/US-REP-6.md": {},
+    "docs/user_stories/reports/US-REP-7.md": {},
+    "docs/user_stories/reports/US-REP-8.md": {},
+    "docs/user_stories/reports/US-REP-9.md": {},
+    "docs/user_stories/reports/user-stories.md": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ExportFileWriter.kt": {},
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/SharedPrefsReminderStore.kt": {},
+    "feature/notifications/src/androidMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsPlatformModule.kt": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/PushNotification.kt": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/ReminderPolicy.kt": {},
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/RemindersController.kt": {
+      "review": "The daily check now runs while either switch is on.",
+      "critical": true
+    },
+    "feature/notifications/src/commonMain/kotlin/com/arduia/expense/feature/notifications/di/NotificationsModule.kt": {},
+    "feature/notifications/src/commonTest/kotlin/com/arduia/expense/feature/notifications/RemindersControllerTest.kt": {},
+    "feature/plan/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/plan/detekt-baseline-MetadataMain.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ItemConfirmBinding.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanLinks.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanPageBuilder.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/RateSheet.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/ConfirmItemBought.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupData.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanDetail.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanHub.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanRulesTest.kt": {},
+    "feature/reports/build.gradle.kts": {},
+    "feature/reports/detekt-baseline-AndroidDebug.xml": {},
+    "feature/reports/detekt-baseline-AndroidRelease.xml": {},
+    "feature/reports/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/reports/detekt-baseline-MetadataMain.xml": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/PrefsReportChoicesStore.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/di/ReportsPlatformModule.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsSession.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/AndroidReportFileWriter.kt": {
+      "critical": true,
+      "review": "Check memory use for long pictures and that a cancelled file is removed.",
+      "concerns": [
+        "The test machine cannot write a real PDF. Pages are compared as pictures; open one real PDF on a phone."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/PngFile.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportFolder.kt": {
+      "security": [
+        {
+          "severity": "low",
+          "point": "A sent, unprotected copy stays in the private cache until the next start of the app, because the receiving app may still read it."
+        }
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportMark.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportPages.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportPieces.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportType.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ChooseDatesSheet.kt": {
+      "resolved": [
+        "In a short window the chosen week was outside the list. The list now opens on it."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportDatesRow.kt": {
+      "resolved": [
+        "At the largest text size the selected dates sat under the soft edge. They now stop clear of it."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportDetails.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportEntriesScreen.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportEntryRows.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportEvent.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportFigureHeader.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportStates.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsFlow.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsPageContent.kt": {
+      "resolved": [
+        "The page and its lists of entries drew their titles under the status bar. Both now start below it."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsScreen.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsWeekCard.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/CardRows.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/CardScope.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/CurrenciesCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DatesCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadDialogs.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadEvent.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadFolds.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadFooter.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadRows.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadSheet.kt": {
+      "resolved": [
+        "The \"could not be made\" message kept room for the navigation bar twice. It now sits just above the buttons."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/EntriesCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/FileCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/IncludeCard.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportSample.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportsPreviewData.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/DownloadWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDateWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDocumentWords.kt": {
+      "resolved": [
+        "A file made from only some kinds of data crashed in the same way. Parts without data are no longer worded at all."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportFigureWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportLineWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportRowWords.kt": {
+      "resolved": [
+        "The page crashed when no repeating bill was due in the dates. The bills row is now made only when there is a bill."
+      ]
+    },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportTiles.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportWeekWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportWords.kt": {},
+    "feature/reports/src/androidMain/res/values-my/strings.xml": {},
+    "feature/reports/src/androidMain/res/values-th/strings.xml": {},
+    "feature/reports/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/DaysElapsedInPeriod.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/DaysElapsedInWeek.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/FindGranularitySwitchTargetIndex.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCase.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/MoneyBuilder.kt": {
+      "critical": true,
+      "review": "Bills by due date, the budget only for the current month, other currencies."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ObserveReportInputs.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/PeopleBuilder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/PlansBuilder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/Report.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportBuilder.kt": {
+      "critical": true,
+      "review": "Money rules: what counts, comparisons and averages."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportChoicesStore.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDates.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDocument.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDownload.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportDownloadHolder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportEntryList.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportInputs.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportLines.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportMaker.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportOptions.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportPeriod.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportsStateHolder.kt": {
+      "critical": true,
+      "review": "New dates must never stand over old figures, and nothing is called empty while it loads."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/SelectInitialPeriodIndex.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the new page and its period rules; no caller is left."
+    },
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/SpendingBuilder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/di/ReportsModule.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/DaysElapsedInPeriodTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/DaysElapsedInWeekTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/FindGranularitySwitchTargetIndexTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/GenerateReportPeriodUseCaseTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportBuilderTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportDownloadHolderTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportDownloadTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportFilesTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportFixtures.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportLinesTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportMakerTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportOptionsTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportPeriodTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportSpeedTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportsTransitionsTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/SelectInitialPeriodIndexTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/BottomSheet.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangePickerSheet.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DateRangeText.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/LabeledField.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MonthGrid.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProBar.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCalendarTiles.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProCheckbox.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProFoldCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingOverlay.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProTopicTabs.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SegmentedToggle.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekChart.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {
+      "critical": true,
+      "review": "New calendar and mark colours only; existing colours are unchanged."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Shape.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.spending.png": {
+      "screen": "Reports",
+      "description": "The month as a calendar; darker days cost more. Top categories below."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.spending_dark.png": {
+      "screen": "Reports",
+      "description": "The month as a calendar; darker days cost more. Top categories below. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.week.png": {
+      "screen": "Reports",
+      "description": "A week of spending as seven bars."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.week_dark.png": {
+      "screen": "Reports",
+      "description": "A week of spending as seven bars. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.week_day.png": {
+      "screen": "Reports",
+      "description": "A tapped bar lists that day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.week_day_dark.png": {
+      "screen": "Reports",
+      "description": "A tapped bar lists that day. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.year.png": {
+      "screen": "Reports",
+      "description": "A year as twelve months."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.year_dark.png": {
+      "screen": "Reports",
+      "description": "A year as twelve months. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.custom.png": {
+      "screen": "Reports",
+      "description": "A chosen range with its number of days."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.custom_dark.png": {
+      "screen": "Reports",
+      "description": "A chosen range with its number of days. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money.png": {
+      "screen": "Reports",
+      "description": "What came in and went out, budget, bills and other currencies."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money_dark.png": {
+      "screen": "Reports",
+      "description": "What came in and went out, budget, bills and other currencies. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money_week.png": {
+      "screen": "Reports",
+      "description": "The Money tab for a week."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money_week_dark.png": {
+      "screen": "Reports",
+      "description": "The Money tab for a week. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money_year.png": {
+      "screen": "Reports",
+      "description": "The Money tab for a year."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.money_year_dark.png": {
+      "screen": "Reports",
+      "description": "The Money tab for a year. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.over_budget.png": {
+      "screen": "Reports",
+      "description": "More went out than came in, and the budget is passed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.over_budget_dark.png": {
+      "screen": "Reports",
+      "description": "More went out than came in, and the budget is passed. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.people.png": {
+      "screen": "Reports",
+      "description": "Who owes what today, and shared bills in the dates."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.people_dark.png": {
+      "screen": "Reports",
+      "description": "Who owes what today, and shared bills in the dates. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.people_year.png": {
+      "screen": "Reports",
+      "description": "The People tab for a year."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.plans.png": {
+      "screen": "Reports",
+      "description": "Trips and events on their days, with their limits."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.plans_dark.png": {
+      "screen": "Reports",
+      "description": "Trips and events on their days, with their limits. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.plans_year.png": {
+      "screen": "Reports",
+      "description": "The Plans tab for a year."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.day.png": {
+      "screen": "Reports",
+      "description": "A tapped day lists its entries."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.day_dark.png": {
+      "screen": "Reports",
+      "description": "A tapped day lists its entries. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.day_nothing.png": {
+      "screen": "Reports",
+      "description": "A day without entries."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.empty_period.png": {
+      "screen": "Reports",
+      "description": "A month without entries, with a way back."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.empty_period_dark.png": {
+      "screen": "Reports",
+      "description": "A month without entries, with a way back. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.empty_plans.png": {
+      "screen": "Reports",
+      "description": "Plans before the first trip."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.empty_tab.png": {
+      "screen": "Reports",
+      "description": "A tab before it has anything to show."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.empty_tab_dark.png": {
+      "screen": "Reports",
+      "description": "A tab before it has anything to show. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.first_use.png": {
+      "screen": "Reports",
+      "description": "Before the first entry."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.first_use_dark.png": {
+      "screen": "Reports",
+      "description": "Before the first entry. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.loading.png": {
+      "screen": "Reports",
+      "description": "The loading shape, shown only after a moment."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.loading_dark.png": {
+      "screen": "Reports",
+      "description": "The loading shape, shown only after a moment. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.error.png": {
+      "screen": "Reports",
+      "description": "Reading failed, with Try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.error_dark.png": {
+      "screen": "Reports",
+      "description": "Reading failed, with Try again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries.png": {
+      "screen": "Reports",
+      "description": "The entries behind a figure."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries_dark.png": {
+      "screen": "Reports",
+      "description": "The entries behind a figure. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries_categories.png": {
+      "screen": "Reports",
+      "description": "All categories."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries_foreign.png": {
+      "screen": "Reports",
+      "description": "Entries in other currencies."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries_nothing.png": {
+      "screen": "Reports",
+      "description": "A list emptied while open."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.entries_font200.png": {
+      "screen": "Reports",
+      "description": "The entry list at the largest text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_week.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a week."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_week_dark.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a week. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_week_landscape.png": {
+      "screen": "Reports",
+      "description": "The chosen week is in view in a short window."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_month.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a month."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_month_dark.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a month. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_month_compact_font200.png": {
+      "screen": "Reports",
+      "description": "Choose dates on a small phone at the largest text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_year.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a year."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_year_dark.png": {
+      "screen": "Reports",
+      "description": "Choose dates: a year. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_custom.png": {
+      "screen": "Reports",
+      "description": "Choose dates: own first and last day."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.dates_custom_dark.png": {
+      "screen": "Reports",
+      "description": "Choose dates: own first and last day. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.compact.png": {
+      "screen": "Reports",
+      "description": "A small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.compact_font200_first_use.png": {
+      "screen": "Reports",
+      "description": "The first-use page on a small phone at the largest text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.font130.png": {
+      "screen": "Reports",
+      "description": "Larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.font200.png": {
+      "screen": "Reports",
+      "description": "The largest text; the chosen dates stay clear of the soft edge."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.font200_dark.png": {
+      "screen": "Reports",
+      "description": "The largest text; the chosen dates stay clear of the soft edge. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.font200_scrolled.png": {
+      "screen": "Reports",
+      "description": "The largest text, scrolled down."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.landscape.png": {
+      "screen": "Reports",
+      "description": "A wide, short window."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.large_amounts.png": {
+      "screen": "Reports",
+      "description": "Very large amounts and long names."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.large_amounts_dark.png": {
+      "screen": "Reports",
+      "description": "Very large amounts and long names. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.rtl.png": {
+      "screen": "Reports",
+      "description": "Right-to-left layout."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.rtl_dark.png": {
+      "screen": "Reports",
+      "description": "Right-to-left layout. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.file.png": {
+      "screen": "Download report",
+      "description": "The builder opens on File."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.file_dark.png": {
+      "screen": "Download report",
+      "description": "The builder opens on File. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.dates.png": {
+      "screen": "Download report",
+      "description": "Dates and currencies open."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.dates_dark.png": {
+      "screen": "Download report",
+      "description": "Dates and currencies open. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.calendar.png": {
+      "screen": "Download report",
+      "description": "Own dates chosen in place."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.groups.png": {
+      "screen": "Download report",
+      "description": "What to include, by group."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.groups_dark.png": {
+      "screen": "Download report",
+      "description": "What to include, by group. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.end.png": {
+      "screen": "Download report",
+      "description": "Entries and privacy."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.end_dark.png": {
+      "screen": "Download report",
+      "description": "Entries and privacy. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.csv.png": {
+      "screen": "Download report",
+      "description": "CSV: paper is greyed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.csv_dark.png": {
+      "screen": "Download report",
+      "description": "CSV: paper is greyed. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.csv_groups.png": {
+      "screen": "Download report",
+      "description": "CSV: only entries are written."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.nothing.png": {
+      "screen": "Download report",
+      "description": "Nothing ticked: both buttons are off."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.nothing_dark.png": {
+      "screen": "Download report",
+      "description": "Nothing ticked: both buttons are off. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.categories.png": {
+      "screen": "Download report",
+      "description": "Choosing categories."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.categories_dark.png": {
+      "screen": "Download report",
+      "description": "Choosing categories. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.language.png": {
+      "screen": "Download report",
+      "description": "Choosing the language of the file."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.language_dark.png": {
+      "screen": "Download report",
+      "description": "Choosing the language of the file. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.name.png": {
+      "screen": "Download report",
+      "description": "Naming the file."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.name_dark.png": {
+      "screen": "Download report",
+      "description": "Naming the file. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.password.png": {
+      "screen": "Download report",
+      "description": "Setting a password."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.password_dark.png": {
+      "screen": "Download report",
+      "description": "Setting a password. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.making.png": {
+      "screen": "Download report",
+      "description": "The overlay while the report is made."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.making_dark.png": {
+      "screen": "Download report",
+      "description": "The overlay while the report is made. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.failed.png": {
+      "screen": "Download report",
+      "description": "The report could not be made."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.failed_dark.png": {
+      "screen": "Download report",
+      "description": "The report could not be made. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.file_compact.png": {
+      "screen": "Download report",
+      "description": "A small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.groups_compact.png": {
+      "screen": "Download report",
+      "description": "The groups on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.password_compact.png": {
+      "screen": "Download report",
+      "description": "Two different passwords on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.file_font130.png": {
+      "screen": "Download report",
+      "description": "Larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.groups_font130.png": {
+      "screen": "Download report",
+      "description": "The groups with larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.password_font130.png": {
+      "screen": "Download report",
+      "description": "The password with larger text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.file_font200.png": {
+      "screen": "Download report",
+      "description": "The largest text; the buttons stack."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownloadScreenshotTest.dates_font200.png": {
+      "screen": "Download report",
+      "description": "Dates and currencies at the largest text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_firstPage.png": {
+      "screen": "Report file",
+      "description": "First PDF page. Faint quarter-circle logo signature in the corner."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_entriesPage.png": {
+      "screen": "Report file",
+      "description": "A PDF page of entries."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_lastPage_letter.png": {
+      "screen": "Report file",
+      "description": "Last PDF page on Letter paper."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_myanmar_largeAmounts.png": {
+      "screen": "Report file",
+      "description": "A PDF in Myanmar with large amounts. Faint quarter-circle logo signature in the corner."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_thai.png": {
+      "screen": "Report file",
+      "description": "A PDF in Thai. Faint quarter-circle logo signature in the corner."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_withoutNamesAndNotes.png": {
+      "screen": "Report file",
+      "description": "A PDF without names and notes. Faint quarter-circle logo signature in the corner."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.picture.png": {
+      "screen": "Report file",
+      "description": "The report as one picture. Faint quarter-circle logo signature in the corner."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportHandoverScreenshotTest.saved.png": {
+      "screen": "Report saved",
+      "description": "The message after saving, with Open."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportHandoverScreenshotTest.saved_dark.png": {
+      "screen": "Report saved",
+      "description": "The message after saving, with Open. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportHandoverScreenshotTest.not_saved.png": {
+      "screen": "Report saved",
+      "description": "The message when saving failed, with Try again."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportHandoverScreenshotTest.not_saved_dark.png": {
+      "screen": "Report saved",
+      "description": "The message when saving failed, with Try again. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.CalendarAndCardsScreenshotTest.calendar_tabs_and_cards.png": {
+      "screen": "Shared parts",
+      "description": "Calendar tiles, tabs and folding cards."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.CalendarAndCardsScreenshotTest.calendar_tabs_and_cards_dark.png": {
+      "screen": "Shared parts",
+      "description": "Calendar tiles, tabs and folding cards. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.CalendarAndCardsScreenshotTest.loading_overlay.png": {
+      "screen": "Shared parts",
+      "description": "The loading overlay."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.CalendarAndCardsScreenshotTest.loading_overlay_dark.png": {
+      "screen": "Shared parts",
+      "description": "The loading overlay. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_landscape.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font130.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_empty.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_all_periods_empty.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_loading.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_other_rollup.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_period_empty.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_unc.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_dark.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_monthly.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_monthly_dark.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past_dark.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_sliding.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_sliding_dark.png": {
+      "screen": "Reports (old)",
+      "description": "The old Reports page, replaced by the new one."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.opening.png": {
+      "screen": "Reports",
+      "description": "Opening Reports: the loading overlay names the dates, with Cancel."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.opening_dark.png": {
+      "screen": "Reports",
+      "description": "Opening Reports: the loading overlay names the dates, with Cancel. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing.png": {
+      "screen": "Reports",
+      "description": "Other dates take a moment: the loading overlay over the old figures."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing_dark.png": {
+      "screen": "Reports",
+      "description": "Other dates take a moment: the loading overlay over the old figures. Dark theme."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.preparing_font200.png": {
+      "screen": "Reports",
+      "description": "The loading overlay in very large text."
+    }
+  }
+}
