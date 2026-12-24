@@ -129,6 +129,12 @@ data class ProTypography(
     val body: TextStyle,
     val bodyMedium: TextStyle,
     val bodySemiBold: TextStyle,
+    /** Row names and values on the dense report and file cards. */
+    val rowLabel: TextStyle,
+    /** The day number on a calendar tile. */
+    val calendarDay: TextStyle,
+    /** The word or amount under a calendar tile's day; shrinks to fit, never below 8sp. */
+    val calendarMark: TextStyle,
     /** A step larger and bolder than [body] — for a form's single primary "name" input. */
     val fieldValue: TextStyle,
     /** Title of an empty or error message inside a list. */
@@ -304,6 +310,27 @@ val ProDefaultTypography =
                 fontSize = 14.sp,
                 lineHeight = proLineHeight(14f, 1.4f),
                 fontWeight = FontWeight.SemiBold,
+            ),
+        rowLabel =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 13.sp,
+                lineHeight = proLineHeight(13f, 1.4f),
+                fontWeight = FontWeight.SemiBold,
+            ),
+        calendarDay =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 12.5.sp,
+                lineHeight = proLineHeight(12.5f, 1.2f),
+                fontWeight = FontWeight.SemiBold,
+            ),
+        calendarMark =
+            TextStyle(
+                fontFamily = ManropeFamily,
+                fontSize = 9.5.sp,
+                lineHeight = proLineHeight(9.5f, 1.1f),
+                fontWeight = FontWeight.Bold,
             ),
         pickerDay =
             TextStyle(

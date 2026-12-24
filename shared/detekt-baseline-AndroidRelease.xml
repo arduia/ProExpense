@@ -28,8 +28,8 @@
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProProvideFriendPhotos( loader: FriendPhotoLoader, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AvatarIllustration.kt$@Composable internal fun AvatarIllustration( index: Int, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AvatarIllustration.kt$@Preview(widthDp = 360, heightDp = 260) @Composable private fun AvatarIllustrationGalleryPreview()</ID>
-    <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, sheetContent: @Composable () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:BottomSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, sheetContent: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:BottomSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Composable fun ProButtonRow( modifier: Modifier = Modifier, spacing: Dp = ProExpenseTheme.dimensions.space8, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Composable private fun ButtonRowSamples()</ID>
     <ID>FunctionNaming:ButtonRow.kt$@Preview(name = "ProButtonRow — 200% text, stacked", widthDp = 360) @Composable private fun ProButtonRowStackedPreview()</ID>
@@ -66,6 +66,7 @@
     <ID>FunctionNaming:DatePickerScreen.kt$@Preview( name = "Date picker — empty, clearable", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenEmptyPreview()</ID>
     <ID>FunctionNaming:DatePickerScreen.kt$@Preview( name = "Date picker — selected", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenSelectedPreview()</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Composable fun DateRangePickerSheet( visible: Boolean, title: String, initial: DateSpan?, kind: DateRangeKind, onUse: (DateSpan) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, today: LocalDate = remember(visible) { Clock.System.todayIn(TimeZone.currentSystemDefault()) }, firstDayOfWeek: Int = remember { regionFirstDayOfWeek() }, )</ID>
+    <ID>FunctionNaming:DateRangePickerSheet.kt$@Composable fun ProDateRangeCalendar( selection: DateRangeSelection, onSelect: (DateRangeSelection) -&gt; Unit, allowed: DateSpan, today: LocalDate, modifier: Modifier = Modifier, firstDayOfWeek: Int = remember { regionFirstDayOfWeek() }, )</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Composable private fun DateRangePickerContent( initial: DateSpan?, kind: DateRangeKind, today: LocalDate, firstDayOfWeek: Int, onUse: (DateSpan) -&gt; Unit, )</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Composable private fun MonthHeader( label: String, canGoBack: Boolean, canGoForward: Boolean, onStep: (Int) -&gt; Unit, )</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Composable private fun PresetChips( presets: List&lt;DateRangePreset&gt;, span: DateSpan, today: LocalDate, onPick: (DateSpan) -&gt; Unit, )</ID>
@@ -75,6 +76,7 @@
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Preview( name = "Date range — Journal", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerJournalPreview()</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Preview( name = "Date range — both dates", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerSetPreview()</ID>
     <ID>FunctionNaming:DateRangePickerSheet.kt$@Preview( name = "Date range — opened on today", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerOpenedPreview()</ID>
+    <ID>FunctionNaming:DateRangePickerSheet.kt$@Preview(name = "Range calendar in another sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProDateRangeCalendarPreview()</ID>
     <ID>FunctionNaming:DateTimePickerScreen.kt$@Composable internal fun FutureDateNotice(visible: Boolean)</ID>
     <ID>FunctionNaming:DateTimePickerScreen.kt$@Composable internal fun SectionEyebrow(text: String)</ID>
     <ID>FunctionNaming:DateTimePickerScreen.kt$@Composable internal fun TimeMeridiemToggle( isPm: Boolean, onSelected: (Boolean) -&gt; Unit, )</ID>
@@ -225,9 +227,9 @@
     <ID>FunctionNaming:MessageState.kt$@Composable fun ProMessageState( glyph: ProIconGlyph, title: String, body: String, modifier: Modifier = Modifier, primary: ProMessageAction? = null, secondary: ProMessageAction? = null, )</ID>
     <ID>FunctionNaming:MessageState.kt$@Preview(name = "Message only", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePlainPreview()</ID>
     <ID>FunctionNaming:MessageState.kt$@Preview(name = "Message with two actions", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMessageStatePreview()</ID>
-    <ID>FunctionNaming:MonthGrid.kt$@Composable internal fun MonthGrid( page: Int, span: DateSpan, today: LocalDate, firstDayOfWeek: Int, text: DateRangeText, onDayClick: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:MonthGrid.kt$@Composable internal fun MonthGrid( page: Int, span: DateSpan, today: LocalDate, firstDayOfWeek: Int, text: DateRangeText, onDayClick: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, /** Days outside it are pale and cannot be chosen; null allows every day. */ allowed: DateSpan? = null, )</ID>
     <ID>FunctionNaming:MonthGrid.kt$@Composable internal fun WeekdayRow( firstDayOfWeek: Int, text: DateRangeText, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:MonthGrid.kt$@Composable private fun RowScope.DayCell( day: LocalDate, column: Int, span: DateSpan, isToday: Boolean, text: DateRangeText, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:MonthGrid.kt$@Composable private fun RowScope.DayCell( day: LocalDate, column: Int, span: DateSpan, isToday: Boolean, enabled: Boolean, text: DateRangeText, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:MonthGrid.kt$@Preview(name = "Month grid", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun MonthGridPreview()</ID>
     <ID>FunctionNaming:MultilineField.kt$@Composable fun ProMultilineField( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, counter: String, maxLength: Int, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:MultilineField.kt$@Preview(name = "Multiline field — empty, filled", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProMultilineFieldPreview()</ID>
@@ -259,10 +261,32 @@
     <ID>FunctionNaming:ProBar.kt$@Composable fun ProBar( fraction: Float, modifier: Modifier = Modifier, fill: Color = ProExpenseTheme.colors.primary, track: Color = ProExpenseTheme.colors.primaryTint, second: Float = 0f, secondFill: Color = ProExpenseTheme.colors.highlight, )</ID>
     <ID>FunctionNaming:ProBar.kt$@Composable private fun ProBarPart( fraction: Float, color: Color, shape: Shape = CircleShape, )</ID>
     <ID>FunctionNaming:ProBar.kt$@Preview(name = "ProBar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProBarPreview()</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable fun ProCalendarDays( weekdays: List&lt;String&gt;, tiles: List&lt;ProCalendarTile?&gt;, onClick: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable fun ProCalendarMonths( tiles: List&lt;ProCalendarTile&gt;, onClick: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable fun ProCalendarTilesSample(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable private fun DayTile( tile: ProCalendarTile, onClick: () -&gt; Unit, gap: Dp, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable private fun FittingText( text: String, style: TextStyle, color: Color, maxWidth: Int, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Composable private fun MonthTile( tile: ProCalendarTile, onClick: () -&gt; Unit, modifier: Modifier, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProCalendarLegend( items: List&lt;ProLegendItem&gt;, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProCalendarTiles.kt$@Preview(name = "Calendar days, months and legend", widthDp = 360, showBackground = true) @Composable private fun ProCalendarTilesPreview()</ID>
+    <ID>FunctionNaming:ProCheckbox.kt$@Composable fun ProCheckMark( state: ToggleableState, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Composable fun ProCheckbox( checked: Boolean, onCheckedChange: ((Boolean) -&gt; Unit)?, contentDescription: String?, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProCheckbox.kt$@Preview(name = "Check mark — on, part, off, nothing to tick", widthDp = 160, showBackground = true) @Composable private fun ProCheckMarkPreview()</ID>
     <ID>FunctionNaming:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
+    <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldArrow( open: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCard( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCardSample(modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun OverlayCard( title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable fun ProLoadingOverlay( visible: Boolean, title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun TurningRing()</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Preview(name = "Loading overlay", widthDp = 360, heightDp = 640, showBackground = true) @Composable private fun ProLoadingOverlayPreview()</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Composable fun ProSwitch( checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
+    <ID>FunctionNaming:ProTopicTabs.kt$@Composable fun ProTopicTabs( labels: List&lt;String&gt;, selectedIndex: Int, onSelect: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProTopicTabs.kt$@OptIn(ExperimentalFoundationApi::class) @Composable private fun TopicTab( label: String, selected: Boolean, onClick: () -&gt; Unit, minWidth: Dp, )</ID>
+    <ID>FunctionNaming:ProTopicTabs.kt$@Preview(name = "Topic tabs — text at 200%", widthDp = 328, showBackground = true, fontScale = 2f) @Composable private fun ProTopicTabsLargePreview()</ID>
+    <ID>FunctionNaming:ProTopicTabs.kt$@Preview(name = "Topic tabs", widthDp = 328, showBackground = true) @Composable private fun ProTopicTabsPreview()</ID>
     <ID>FunctionNaming:ProfileCurrencyRow.kt$@Composable fun ProfileCurrencyRow( code: String, label: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>FunctionNaming:ProfileIdentityCard.kt$@Composable fun ProfileIdentityCard( eyebrow: String, greeting: String, trackingLabel: String, currencySymbol: String, modifier: Modifier = Modifier, )</ID>
@@ -345,8 +369,8 @@
     <ID>LongMethod:AlertDialog.kt$@Composable fun ProAlertDialog( visible: Boolean, icon: ProIconGlyph, iconTint: Color, iconBackground: Color, title: String, body: AnnotatedString, confirmLabel: String, onConfirm: () -&gt; Unit, dismissLabel: String, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, confirmVariant: ProButtonVariant = ProButtonVariant.Primary, confirmEnabled: Boolean = true, busy: Boolean = false, errorMessage: String? = null, dismissOnBack: Boolean = false, content: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:AmountDisplay.kt$@Composable fun AmountDisplay( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:AvatarIllustration.kt$private fun DrawScope.drawPerson(look: AvatarLook)</ID>
-    <ID>LongMethod:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, sheetContent: @Composable () -&gt; Unit, )</ID>
-    <ID>LongMethod:BottomSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
+    <ID>LongMethod:BottomSheet.kt$@Composable fun ProBottomSheetHost( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, sheetContent: @Composable () -&gt; Unit, )</ID>
+    <ID>LongMethod:BottomSheet.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun ProBottomSheet( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongMethod:Buttons.kt$@Composable fun ProButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, // More than one only where the label states a value that must not be cut, e.g. a date range. maxLines: Int = 1, )</ID>
     <ID>LongMethod:CategoryPicker.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CategoryPicker( defaultCategories: List&lt;Pair&lt;String, String&gt;&gt;, customCategories: List&lt;Pair&lt;String, String&gt;&gt;, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, showCustomSection: Boolean = true, onMoreClick: (() -&gt; Unit)? = null, showAddChip: Boolean = false, onAddClick: () -&gt; Unit = {}, // Non-null caps that section to a fixed row count with horizontal swipe-to-see-more instead // of wrapping onto as many lines as needed — used by screens that must keep a fixed-height // control (e.g. a keypad) pinned below the picker. Null preserves the original wrap behavior. defaultSectionRows: Int? = null, customSectionRows: Int? = null, // Horizontal inset applied to section titles and chip rows. Leave 0 (default) when the caller // already wraps this picker in its own horizontal screen padding. Set to the screen's margin // when the caller instead renders this picker full-bleed, so a swipeable carousel row (see // defaultSectionRows/customSectionRows) can scroll all the way to the true screen edge instead // of being clipped at the margin — the inset is reproduced as inner spacing so the at-rest // layout still lines up with the rest of the screen. carouselEdgeInset: Dp = 0.dp, )</ID>
     <ID>LongMethod:DateRangePickerSheet.kt$@Composable private fun DateRangePickerContent( initial: DateSpan?, kind: DateRangeKind, today: LocalDate, firstDayOfWeek: Int, onUse: (DateSpan) -&gt; Unit, )</ID>
@@ -371,8 +395,8 @@
     <ID>LongParameterList:AmountDisplay.kt$( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:Avatar.kt$( contentDescription: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.Slot, busy: Boolean = false, avatar: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:Avatar.kt$( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, )</ID>
-    <ID>LongParameterList:BottomSheet.kt$( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, content: @Composable () -&gt; Unit, )</ID>
-    <ID>LongParameterList:BottomSheet.kt$( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, sheetContent: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:BottomSheet.kt$( title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, // Sits left of the close control, e.g. a "Clear" text action. headerAction: (@Composable () -&gt; Unit)? = null, // Real available height of the window this sheet is hosted in. Defaults to the design-artboard // constant only for standalone/preview usage (ProDesignSystemSheetContent) — ProBottomSheetHost // always overrides this with a BoxWithConstraints-measured value, since the artboard constant // is a fixed reference size (Pixel 9 Pro) that doesn't match real device screens: on a shorter // device the fraction-of-artboard cap can exceed what's actually on screen, and combined with // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end // up pushed above the visible screen instead of shrinking to fit. maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, content: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:BottomSheet.kt$( visible: Boolean, title: String?, onClose: () -&gt; Unit, modifier: Modifier = Modifier, fullHeight: Boolean = false, // Wraps its content like a normal sheet, but may grow as tall as a full-height one. allowTall: Boolean = false, contentPadding: Dp = ProExpenseTheme.dimensions.space18, headerAction: (@Composable () -&gt; Unit)? = null, containerColor: Color = ProExpenseTheme.colors.surface, // Zero for a sheet whose own footer reaches the bottom edge. bottomPadding: Dp = ProExpenseTheme.dimensions.space24, sheetContent: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:Buttons.kt$( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, variant: ProButtonVariant = ProButtonVariant.Primary, size: ProButtonSize = ProButtonSize.Md, enabled: Boolean = true, fillMaxWidth: Boolean = false, // Shows a spinner in place of the label and blocks clicks — for actions with a suspend call // (PIN setup hashing, saves) where an unchanged button otherwise reads as a frozen screen. loading: Boolean = false, leading: (@Composable () -&gt; Unit)? = null, trailing: (@Composable () -&gt; Unit)? = null, // More than one only where the label states a value that must not be cut, e.g. a date range. maxLines: Int = 1, )</ID>
     <ID>LongParameterList:Buttons.kt$( text: String, textStyle: TextStyle, leading: (@Composable () -&gt; Unit)?, trailing: (@Composable () -&gt; Unit)?, loading: Boolean = false, maxLines: Int = 1, )</ID>
     <ID>LongParameterList:CardSurfaces.kt$( modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, padding: Dp = ProExpenseTheme.dimensions.cardPadding, borderColor: Color = ProExpenseTheme.colors.line, /** False lets a child reach past the edge, such as a row being dragged. */ clipContent: Boolean = true, content: @Composable () -&gt; Unit, )</ID>
@@ -382,6 +406,7 @@
     <ID>LongParameterList:ChoicePill.kt$( label: String, leadingGlyph: ProIconGlyph, trailingGlyph: ProIconGlyph, description: String, expanded: Boolean, expandedStateLabel: String, collapsedStateLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:DatePickerScreen.kt$( visible: Boolean, title: String, initialEpochMillis: Long?, allowClear: Boolean, onApply: (Long) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, initialDisplayedMonthEpochMillis: Long? = null, maxEpochMillis: Long? = null, )</ID>
     <ID>LongParameterList:DateRangePickerSheet.kt$( label: String, value: String, isPlaceholder: Boolean, highlighted: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:DateRangePickerSheet.kt$( selection: DateRangeSelection, onSelect: (DateRangeSelection) -&gt; Unit, allowed: DateSpan, today: LocalDate, modifier: Modifier = Modifier, firstDayOfWeek: Int = remember { regionFirstDayOfWeek() }, )</ID>
     <ID>LongParameterList:DateRangePickerSheet.kt$( visible: Boolean, title: String, initial: DateSpan?, kind: DateRangeKind, onUse: (DateSpan) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, today: LocalDate = remember(visible) { Clock.System.todayIn(TimeZone.currentSystemDefault()) }, firstDayOfWeek: Int = remember { regionFirstDayOfWeek() }, )</ID>
     <ID>LongParameterList:DetailFieldCard.kt$( modifier: Modifier = Modifier, leading: @Composable () -&gt; Unit, trailing: @Composable (() -&gt; Unit)? = null, onClick: (() -&gt; Unit)? = null, borderColor: Color? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:DetailFieldCard.kt$( value: String, onValueChange: (String) -&gt; Unit, maxLength: Int, modifier: Modifier = Modifier, placeholder: String = "", atLimit: Boolean = false, errorMessage: String? = null, readOnly: Boolean = false, )</ID>
@@ -402,8 +427,8 @@
     <ID>LongParameterList:Lists.kt$( categoryId: String, note: String, meta: String, amount: String, modifier: Modifier = Modifier, isIncome: Boolean = false, tag: String? = null, showDivider: Boolean = true, fresh: Boolean = false, rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE, emphasizeOwedAsIncome: Boolean = false, /** Spending that belongs to a plan: the badge takes the plans' orange. */ planLinked: Boolean = false, /** Where a search matched in a given text; null outside search. */ matchesIn: ((String) -&gt; List&lt;IntRange&gt;)? = null, onClick: (() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:Lists.kt$( title: String, total: String, transactions: List&lt;ProTransactionRowModel&gt;, modifier: Modifier = Modifier, freshRowId: String? = null, onRowClick: ((ProTransactionRowModel) -&gt; Unit)? = null, cardWrapped: Boolean = true, )</ID>
     <ID>LongParameterList:MessageState.kt$( glyph: ProIconGlyph, title: String, body: String, modifier: Modifier = Modifier, primary: ProMessageAction? = null, secondary: ProMessageAction? = null, )</ID>
-    <ID>LongParameterList:MonthGrid.kt$( day: LocalDate, column: Int, span: DateSpan, isToday: Boolean, text: DateRangeText, onClick: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:MonthGrid.kt$( page: Int, span: DateSpan, today: LocalDate, firstDayOfWeek: Int, text: DateRangeText, onDayClick: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:MonthGrid.kt$( day: LocalDate, column: Int, span: DateSpan, isToday: Boolean, enabled: Boolean, text: DateRangeText, onClick: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:MonthGrid.kt$( page: Int, span: DateSpan, today: LocalDate, firstDayOfWeek: Int, text: DateRangeText, onDayClick: (LocalDate) -&gt; Unit, modifier: Modifier = Modifier, /** Days outside it are pale and cannot be chosen; null allows every day. */ allowed: DateSpan? = null, )</ID>
     <ID>LongParameterList:MultilineField.kt$( value: String, onValueChange: (String) -&gt; Unit, placeholder: String, counter: String, maxLength: Int, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:NoticeBanner.kt$( title: String, body: String, onClick: () -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, icon: ProIconGlyph = ProIconGlyph.Fingerprint, dismissContentDescription: String = stringResource(R.string.close), )</ID>
     <ID>LongParameterList:NumericKeypad.kt$( actionsEnabled: Boolean, onKey: (String) -&gt; Unit, onBackspace: () -&gt; Unit, onSave: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, saveLabel: String = "Save", nextLabel: String = "Next", // Some flows (e.g. shared-cost split entry) have only one action — showing "Save"/"Next" // as two identical or one dead button reads as a bug, not a choice. showSaveAction: Boolean = true, showDecimalKey: Boolean = true, // Give the keypad a weight in a bounded Column: keys then shrink (48–64dp) so Save/Next always fit. fitHeight: Boolean = false, // Off when the amount is fixed (an expense recorded for a plan item): digits dim and ignore taps. digitsEnabled: Boolean = true, )</ID>
@@ -414,6 +439,8 @@
     <ID>LongParameterList:PercentRing.kt$( fraction: Float, label: String, ringColor: Color, trackColor: Color, modifier: Modifier = Modifier, size: Dp = 64.dp, stroke: Dp = 7.dp, labelColor: Color = ProExpenseTheme.colors.onSurface, labelStyle: TextStyle = ProExpenseTheme.typography.bodySemiBold, caption: String? = null, )</ID>
     <ID>LongParameterList:PinKeypad.kt$( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>LongParameterList:ProBar.kt$( fraction: Float, modifier: Modifier = Modifier, fill: Color = ProExpenseTheme.colors.primary, track: Color = ProExpenseTheme.colors.primaryTint, second: Float = 0f, secondFill: Color = ProExpenseTheme.colors.highlight, )</ID>
+    <ID>LongParameterList:ProFoldCard.kt$( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
+    <ID>LongParameterList:ProLoadingOverlay.kt$( visible: Boolean, title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ProfileStepHeader.kt$( step: Int, totalSteps: Int, eyebrow: String, title: String, subtitle: String, modifier: Modifier = Modifier, onSkip: (() -&gt; Unit)? = null, skipLabel: String = "Skip", )</ID>
     <ID>LongParameterList:Reorderable.kt$( state: ReorderState, index: Int, count: Int, onMove: (from: Int, to: Int) -&gt; Unit, onFinished: (committed: Boolean) -&gt; Unit, longPress: Boolean = false, )</ID>
     <ID>LongParameterList:SelectRow.kt$( model: ProSelectRowModel, onToggle: () -&gt; Unit, modifier: Modifier = Modifier, showDivider: Boolean = true, order: ProSelectRowOrder? = null, onAction: () -&gt; Unit = {}, )</ID>
@@ -574,6 +601,7 @@
     <ID>MagicNumber:Color.kt$0x6B2B1F17</ID>
     <ID>MagicNumber:Color.kt$0xCC000000</ID>
     <ID>MagicNumber:Color.kt$0xFF000000</ID>
+    <ID>MagicNumber:Color.kt$0xFF004D40</ID>
     <ID>MagicNumber:Color.kt$0xFF01579B</ID>
     <ID>MagicNumber:Color.kt$0xFF015D9F</ID>
     <ID>MagicNumber:Color.kt$0xFF0269A4</ID>
@@ -591,38 +619,57 @@
     <ID>MagicNumber:Color.kt$0xFF0D1622</ID>
     <ID>MagicNumber:Color.kt$0xFF0D4368</ID>
     <ID>MagicNumber:Color.kt$0xFF0D4F79</ID>
+    <ID>MagicNumber:Color.kt$0xFF17484A</ID>
     <ID>MagicNumber:Color.kt$0xFF18232F</ID>
+    <ID>MagicNumber:Color.kt$0xFF1B5E20</ID>
+    <ID>MagicNumber:Color.kt$0xFF1F2C39</ID>
     <ID>MagicNumber:Color.kt$0xFF1F4258</ID>
     <ID>MagicNumber:Color.kt$0xFF212121</ID>
+    <ID>MagicNumber:Color.kt$0xFF21472B</ID>
     <ID>MagicNumber:Color.kt$0xFF223140</ID>
     <ID>MagicNumber:Color.kt$0xFF2BA9E8</ID>
     <ID>MagicNumber:Color.kt$0xFF2E3A47</ID>
     <ID>MagicNumber:Color.kt$0xFF2E7D32</ID>
+    <ID>MagicNumber:Color.kt$0xFF311B92</ID>
+    <ID>MagicNumber:Color.kt$0xFF3A3160</ID>
     <ID>MagicNumber:Color.kt$0xFF3D341B</ID>
     <ID>MagicNumber:Color.kt$0xFF424242</ID>
     <ID>MagicNumber:Color.kt$0xFF4A5563</ID>
     <ID>MagicNumber:Color.kt$0xFF4CAF50</ID>
+    <ID>MagicNumber:Color.kt$0xFF4F3718</ID>
     <ID>MagicNumber:Color.kt$0xFF4FC3F7</ID>
+    <ID>MagicNumber:Color.kt$0xFF542D22</ID>
     <ID>MagicNumber:Color.kt$0xFF5B6B7C</ID>
     <ID>MagicNumber:Color.kt$0xFF5CC86A</ID>
+    <ID>MagicNumber:Color.kt$0xFF5D3200</ID>
     <ID>MagicNumber:Color.kt$0xFF616161</ID>
     <ID>MagicNumber:Color.kt$0xFF66BB6A</ID>
     <ID>MagicNumber:Color.kt$0xFF6B6B6B</ID>
+    <ID>MagicNumber:Color.kt$0xFF6D2300</ID>
+    <ID>MagicNumber:Color.kt$0xFF6F7D8D</ID>
     <ID>MagicNumber:Color.kt$0xFF757575</ID>
     <ID>MagicNumber:Color.kt$0xFF7FD0F5</ID>
     <ID>MagicNumber:Color.kt$0xFF81C784</ID>
+    <ID>MagicNumber:Color.kt$0xFF81D4FA</ID>
     <ID>MagicNumber:Color.kt$0xFF8493A6</ID>
     <ID>MagicNumber:Color.kt$0xFF8A5A00</ID>
+    <ID>MagicNumber:Color.kt$0xFF8A8A8A</ID>
     <ID>MagicNumber:Color.kt$0xFF8A97A7</ID>
     <ID>MagicNumber:Color.kt$0xFF9E9E9E</ID>
+    <ID>MagicNumber:Color.kt$0xFF9FE3DC</ID>
+    <ID>MagicNumber:Color.kt$0xFFA5E3AE</ID>
     <ID>MagicNumber:Color.kt$0xFFB0BEC5</ID>
+    <ID>MagicNumber:Color.kt$0xFFB2DFDB</ID>
     <ID>MagicNumber:Color.kt$0xFFB35400</ID>
     <ID>MagicNumber:Color.kt$0xFFB3E5FC</ID>
     <ID>MagicNumber:Color.kt$0xFFB97D13</ID>
     <ID>MagicNumber:Color.kt$0xFFBDBDBD</ID>
     <ID>MagicNumber:Color.kt$0xFFC2CEDB</ID>
     <ID>MagicNumber:Color.kt$0xFFC62828</ID>
+    <ID>MagicNumber:Color.kt$0xFFC8E6C9</ID>
     <ID>MagicNumber:Color.kt$0xFFCDEEFC</ID>
+    <ID>MagicNumber:Color.kt$0xFFD1C4E9</ID>
+    <ID>MagicNumber:Color.kt$0xFFD3C8FF</ID>
     <ID>MagicNumber:Color.kt$0xFFD6D6D6</ID>
     <ID>MagicNumber:Color.kt$0xFFDCEDC8</ID>
     <ID>MagicNumber:Color.kt$0xFFE0A030</ID>
@@ -646,14 +693,21 @@
     <ID>MagicNumber:Color.kt$0xFFFF9A3D</ID>
     <ID>MagicNumber:Color.kt$0xFFFFB15E</ID>
     <ID>MagicNumber:Color.kt$0xFFFFB74D</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFBFA8</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFCB8A</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFCCBC</ID>
+    <ID>MagicNumber:Color.kt$0xFFFFE0B2</ID>
     <ID>MagicNumber:Color.kt$0xFFFFF1E0</ID>
     <ID>MagicNumber:Color.kt$0xFFFFFDF6</ID>
     <ID>MagicNumber:Color.kt$0xFFFFFFFF</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$19</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$2024</ID>
+    <ID>MagicNumber:DateRangePickerSheet.kt$2026</ID>
+    <ID>MagicNumber:DateRangePickerSheet.kt$21</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$25</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$28</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$3</ID>
+    <ID>MagicNumber:DateRangePickerSheet.kt$31</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$5</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$6</ID>
     <ID>MagicNumber:DateRangePickerSheet.kt$7</ID>
@@ -806,6 +860,7 @@
     <ID>MagicNumber:ProBar.kt$0.43f</ID>
     <ID>MagicNumber:ProBar.kt$0.4f</ID>
     <ID>MagicNumber:TagPickerContent.kt$0.45f</ID>
+    <ID>MagicNumber:Type.kt$1.1f</ID>
     <ID>MagicNumber:Type.kt$1.2f</ID>
     <ID>MagicNumber:Type.kt$1.3f</ID>
     <ID>MagicNumber:Type.kt$1.45f</ID>
@@ -817,6 +872,7 @@
     <ID>MagicNumber:Type.kt$15f</ID>
     <ID>MagicNumber:Type.kt$16f</ID>
     <ID>MagicNumber:Type.kt$17f</ID>
+    <ID>MagicNumber:Type.kt$9.5f</ID>
     <ID>MagicNumber:WeekChart.kt$0.45f</ID>
     <ID>MagicNumber:WeekChart.kt$0.55f</ID>
     <ID>MagicNumber:WeekChart.kt$0.75f</ID>
@@ -885,6 +941,7 @@
     <ID>UnusedPrivateMember:DateRangePickerSheet.kt$@Preview( name = "Date range — Journal", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerJournalPreview()</ID>
     <ID>UnusedPrivateMember:DateRangePickerSheet.kt$@Preview( name = "Date range — both dates", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerSetPreview()</ID>
     <ID>UnusedPrivateMember:DateRangePickerSheet.kt$@Preview( name = "Date range — opened on today", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun DateRangePickerOpenedPreview()</ID>
+    <ID>UnusedPrivateMember:DateRangePickerSheet.kt$@Preview(name = "Range calendar in another sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProDateRangeCalendarPreview()</ID>
     <ID>UnusedPrivateMember:DateTimePickerScreen.kt$@Preview( name = "Date/time picker — open", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DateTimePickerScreenPreview()</ID>
     <ID>UnusedPrivateMember:DateTimePickerScreen.kt$@Preview( name = "Date/time picker — today, future notice", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DateTimePickerScreenTodayPreview()</ID>
     <ID>UnusedPrivateMember:DesignSystemGalleryScreen.kt$@Preview( name = "Design system gallery screen", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DesignSystemGalleryScreenPreview()</ID>
@@ -929,8 +986,14 @@
     <ID>UnusedPrivateMember:PickerScreenShell.kt$@Preview( name = "Picker screen shell", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun PickerScreenShellPreview()</ID>
     <ID>UnusedPrivateMember:PillButton.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProPillButtonPreview()</ID>
     <ID>UnusedPrivateMember:ProBar.kt$@Preview(name = "ProBar", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProBarPreview()</ID>
+    <ID>UnusedPrivateMember:ProCalendarTiles.kt$@Preview(name = "Calendar days, months and legend", widthDp = 360, showBackground = true) @Composable private fun ProCalendarTilesPreview()</ID>
+    <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Check mark — on, part, off, nothing to tick", widthDp = 160, showBackground = true) @Composable private fun ProCheckMarkPreview()</ID>
     <ID>UnusedPrivateMember:ProCheckbox.kt$@Preview(name = "Checkbox — checked and not", widthDp = 160, showBackground = true) @Composable private fun ProCheckboxPreview()</ID>
+    <ID>UnusedPrivateMember:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
+    <ID>UnusedPrivateMember:ProLoadingOverlay.kt$@Preview(name = "Loading overlay", widthDp = 360, heightDp = 640, showBackground = true) @Composable private fun ProLoadingOverlayPreview()</ID>
     <ID>UnusedPrivateMember:ProSwitch.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProSwitchRowPreview()</ID>
+    <ID>UnusedPrivateMember:ProTopicTabs.kt$@Preview(name = "Topic tabs — text at 200%", widthDp = 328, showBackground = true, fontScale = 2f) @Composable private fun ProTopicTabsLargePreview()</ID>
+    <ID>UnusedPrivateMember:ProTopicTabs.kt$@Preview(name = "Topic tabs", widthDp = 328, showBackground = true) @Composable private fun ProTopicTabsPreview()</ID>
     <ID>UnusedPrivateMember:ProfileCurrencyRow.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileCurrencyRowPreview()</ID>
     <ID>UnusedPrivateMember:ProfileIdentityCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProfileIdentityCardPreview()</ID>
     <ID>UnusedPrivateMember:ProfileStepHeader.kt$@Preview( widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProfileStepHeaderPreview()</ID>

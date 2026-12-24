@@ -65,7 +65,7 @@ const val DATE_RANGE_USE_TAG = "date_range_use"
 const val DATE_RANGE_START_TAG = "date_range_start"
 const val DATE_RANGE_END_TAG = "date_range_end"
 
-private val SelectionSaver =
+val DateRangeSelectionSaver =
     listSaver<DateRangeSelection, String>(
         save = { listOf(it.start.toString(), it.end?.toString().orEmpty(), it.active.name) },
         restore = { (start, end, active) ->
@@ -145,7 +145,7 @@ private fun DateRangePickerContent(
     val dimens = ProExpenseTheme.dimensions
     val text = rememberDateRangeText(currentYear = today.year)
     val haptics = LocalHapticFeedback.current
-    var selection by rememberSaveable(stateSaver = SelectionSaver) {
+    var selection by rememberSaveable(stateSaver = DateRangeSelectionSaver) {
         mutableStateOf(DateRangeSelection.opening(initial, today))
     }
     val pagerState =
@@ -231,13 +231,71 @@ private fun DateRangePickerContent(
     }
 }
 
+/**
+ * The same range calendar inside another sheet (REQ-REP-2 R2): the two fields, then the months from the first
+ * to the last day of [allowed]. The caller keeps the selection and gives the button.
+ */
+@Composable
+fun ProDateRangeCalendar(
+    selection: DateRangeSelection,
+    onSelect: (DateRangeSelection) -> Unit,
+    allowed: DateSpan,
+    today: LocalDate,
+    modifier: Modifier = Modifier,
+    firstDayOfWeek: Int = remember { regionFirstDayOfWeek() },
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val text = rememberDateRangeText(currentYear = today.year)
+    val haptics = LocalHapticFeedback.current
+    val first = MonthLayout.pageOf(allowed.start)
+    val last = MonthLayout.pageOf(allowed.end)
+    val pagerState =
+        rememberPagerState(
+            initialPage = (MonthLayout.pageOf(selection.span.end) - first).coerceIn(0, last - first),
+        ) { last - first + 1 }
+    val showMonth = rememberMonthMover(pagerState)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(dimens.space6)) {
+        RangeFields(
+            selection = selection,
+            text = text,
+            onHighlight = { field ->
+                onSelect(selection.highlight(field))
+                val shown = if (field == DateRangeField.Start) selection.span.start else selection.span.end
+                showMonth(MonthLayout.pageOf(shown) - first)
+            },
+        )
+        MonthHeader(
+            label = text.month(MonthLayout.firstDayOf(first + pagerState.currentPage)),
+            canGoBack = pagerState.currentPage > 0,
+            canGoForward = pagerState.currentPage < last - first,
+            onStep = { showMonth(pagerState.targetPage + it) },
+        )
+        WeekdayRow(firstDayOfWeek, text, Modifier.padding(horizontal = dimens.space20))
+        HorizontalPager(state = pagerState, modifier = Modifier.heightIn(min = MonthGridHeight)) { page ->
+            MonthGrid(
+                page = first + page,
+                span = selection.span,
+                today = today,
+                firstDayOfWeek = firstDayOfWeek,
+                text = text,
+                onDayClick = { day ->
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onSelect(selection.tap(day))
+                },
+                modifier = Modifier.padding(horizontal = dimens.space20),
+                allowed = allowed,
+            )
+        }
+    }
+}
+
 /** Slides to a month, or jumps when the phone asks for reduced motion. */
 @Composable
 private fun rememberMonthMover(pagerState: PagerState): (Int) -> Unit {
     val scope = rememberCoroutineScope()
     val reduceMotion = rememberProReduceMotion()
     return { page ->
-        val target = page.coerceIn(0, MonthLayout.PAGE_COUNT - 1)
+        val target = page.coerceIn(0, pagerState.pageCount - 1)
         scope.launch {
             if (reduceMotion) pagerState.scrollToPage(target) else pagerState.animateScrollToPage(target)
         }
@@ -445,3 +503,16 @@ private fun DateRangePickerJournalPreview() =
         initial = DateSpan(LocalDate(2024, 5, 19), LocalDate(2024, 5, 25)),
         kind = DateRangeKind.History,
     )
+
+@Preview(name = "Range calendar in another sheet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Composable
+private fun ProDateRangeCalendarPreview() {
+    ProExpenseTheme {
+        ProDateRangeCalendar(
+            selection = DateRangeSelection.of(DateSpan(LocalDate(2026, 5, 1), LocalDate(2026, 5, 21))),
+            onSelect = {},
+            allowed = DateSpan(LocalDate(2024, 2, 1), LocalDate(2026, 5, 31)),
+            today = LocalDate(2026, 5, 31),
+        )
+    }
+}

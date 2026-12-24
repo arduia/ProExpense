@@ -28,7 +28,7 @@ internal fun isoDayOf(calendarDay: Int): Int = if (calendarDay == Calendar.SUNDA
 private fun calendarDayOf(isoDay: Int): Int = isoDay % DAYS_PER_WEEK + 1
 
 /** The phone's own region, not the app language, which carries no region (REQ-UI-4 R7). */
-internal fun regionFirstDayOfWeek(): Int {
+fun regionFirstDayOfWeek(): Int {
     val phoneLocale = Resources.getSystem().configuration.locales[0]
     return isoDayOf(Calendar.getInstance(phoneLocale).firstDayOfWeek)
 }

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -102,6 +103,9 @@ fun ProBottomSheet(
     // an open keyboard's imePadding() shift, the sheet's top edge (and its header/content) can end
     // up pushed above the visible screen instead of shrinking to fit.
     maxHeight: Dp = ProExpenseTheme.dimensions.artboardHeight,
+    containerColor: Color = ProExpenseTheme.colors.surface,
+    // Zero for a sheet whose own footer reaches the bottom edge.
+    bottomPadding: Dp = ProExpenseTheme.dimensions.space24,
     content: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -147,7 +151,7 @@ fun ProBottomSheet(
                 // New Event's amount field) instead of the sheet shifting up above it.
                 .imePadding(),
         shape = ProExpenseTheme.shapes.sheet,
-        color = colors.surface,
+        color = containerColor,
     ) {
         Column(
             modifier =
@@ -159,7 +163,7 @@ fun ProBottomSheet(
                         } else {
                             Modifier.heightIn(max = sheetHeightCap)
                         },
-                    ).padding(bottom = dimens.space24),
+                    ).padding(bottom = bottomPadding),
         ) {
             Box(
                 modifier =
@@ -233,6 +237,9 @@ fun ProBottomSheetHost(
     allowTall: Boolean = false,
     contentPadding: Dp = ProExpenseTheme.dimensions.space18,
     headerAction: (@Composable () -> Unit)? = null,
+    containerColor: Color = ProExpenseTheme.colors.surface,
+    // Zero for a sheet whose own footer reaches the bottom edge.
+    bottomPadding: Dp = ProExpenseTheme.dimensions.space24,
     sheetContent: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -296,6 +303,8 @@ fun ProBottomSheetHost(
                 contentPadding = contentPadding,
                 headerAction = headerAction,
                 maxHeight = containerHeight,
+                containerColor = containerColor,
+                bottomPadding = bottomPadding,
             ) {
                 sheetContent()
             }

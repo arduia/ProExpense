@@ -10,6 +10,13 @@ data class CategoryColorPair(
     val tint: Color,
 )
 
+/** A filled tile and the text on it; every pair keeps 4.5:1. */
+@Immutable
+data class ProTileColors(
+    val fill: Color,
+    val ink: Color,
+)
+
 @Immutable
 data class ProColors(
     val navy: Color,
@@ -74,6 +81,19 @@ data class ProColors(
     val chartBarPale: Color,
     /** Week category strip, largest first; the last one is "Other". */
     val chartSegments: List<Color>,
+    /** Calendar tiles: how much was spent, from none to high. */
+    val calendarLevelNone: ProTileColors,
+    val calendarLevelLow: ProTileColors,
+    val calendarLevelMiddle: ProTileColors,
+    val calendarLevelHigh: ProTileColors,
+    /** Calendar tiles that mark something else than spending; always with a word or an amount. */
+    val markGreen: ProTileColors,
+    val markOrange: ProTileColors,
+    val markViolet: ProTileColors,
+    val markRed: ProTileColors,
+    val markTeal: ProTileColors,
+    /** Words that cannot be used now: coming days, a choice without data. */
+    val inactive: Color,
     val categoryFood: CategoryColorPair,
     val categoryTransport: CategoryColorPair,
     val categoryShopping: CategoryColorPair,
@@ -166,6 +186,16 @@ val ProLightColors =
         chartBarSelected = Color(0xFF0277BD),
         chartBarPale = Color(0xFFCDEEFC),
         chartSegments = listOf(Color(0xFF01579B), Color(0xFF0288D1), Color(0xFF4FC3F7), Color(0xFFB0BEC5)),
+        calendarLevelNone = ProTileColors(Color(0xFFF5F5F5), Color(0xFF616161)),
+        calendarLevelLow = ProTileColors(Color(0xFFE1F5FE), Color(0xFF212121)),
+        calendarLevelMiddle = ProTileColors(Color(0xFF81D4FA), Color(0xFF212121)),
+        calendarLevelHigh = ProTileColors(Color(0xFF0277BD), Color(0xFFFFFFFF)),
+        markGreen = ProTileColors(Color(0xFFC8E6C9), Color(0xFF1B5E20)),
+        markOrange = ProTileColors(Color(0xFFFFE0B2), Color(0xFF5D3200)),
+        markViolet = ProTileColors(Color(0xFFD1C4E9), Color(0xFF311B92)),
+        markRed = ProTileColors(Color(0xFFFFCCBC), Color(0xFF6D2300)),
+        markTeal = ProTileColors(Color(0xFFB2DFDB), Color(0xFF004D40)),
+        inactive = Color(0xFF8A8A8A),
         categoryFood = CategoryColorPair(Color(0xFF039BE5), Color(0xFFE1F5FE)),
         categoryTransport = CategoryColorPair(Color(0xFF0288D1), Color(0xFFE1F5FE)),
         categoryShopping = CategoryColorPair(Color(0xFFEF5350), Color(0xFFFDEAEA)),
@@ -243,6 +273,16 @@ val ProDarkColors =
         chartBarSelected = Color(0xFF7FD0F5),
         chartBarPale = Color(0xFF1F4258),
         chartSegments = listOf(Color(0xFFB3E5FC), Color(0xFF4FC3F7), Color(0xFF0288D1), Color(0xFF5B6B7C)),
+        calendarLevelNone = ProTileColors(Color(0xFF1F2C39), Color(0xFF8A97A7)),
+        calendarLevelLow = ProTileColors(Color(0xFF0D4368), Color(0xFFF2F6FB)),
+        calendarLevelMiddle = ProTileColors(Color(0xFF0277BD), Color(0xFFFFFFFF)),
+        calendarLevelHigh = ProTileColors(Color(0xFF7FD0F5), Color(0xFF081726)),
+        markGreen = ProTileColors(Color(0xFF21472B), Color(0xFFA5E3AE)),
+        markOrange = ProTileColors(Color(0xFF4F3718), Color(0xFFFFCB8A)),
+        markViolet = ProTileColors(Color(0xFF3A3160), Color(0xFFD3C8FF)),
+        markRed = ProTileColors(Color(0xFF542D22), Color(0xFFFFBFA8)),
+        markTeal = ProTileColors(Color(0xFF17484A), Color(0xFF9FE3DC)),
+        inactive = Color(0xFF6F7D8D),
         categoryFood = CategoryColorPair(Color(0xFF2BA9E8), Color(0x262BA9E8)),
         categoryTransport = CategoryColorPair(Color(0xFF4FC3F7), Color(0x262BA9E8)),
         categoryShopping = CategoryColorPair(Color(0xFFFF6F6B), Color(0x2EFF6F6B)),

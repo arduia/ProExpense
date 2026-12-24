@@ -27,6 +27,7 @@ data class ProShapes(
     val phone: Shape,
     val addHintChip: Shape,
     val checkbox: Shape,
+    val calendarTile: Shape,
 )
 
 val LocalProShapes = staticCompositionLocalOf { ProDefaultShapes }
@@ -53,4 +54,5 @@ val ProDefaultShapes =
         phone = RoundedCornerShape(54.dp),
         addHintChip = RoundedCornerShape(6.dp),
         checkbox = RoundedCornerShape(6.dp),
+        calendarTile = RoundedCornerShape(10.dp),
     )
