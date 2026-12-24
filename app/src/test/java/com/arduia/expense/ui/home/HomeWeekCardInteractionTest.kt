@@ -4,33 +4,39 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.WEEK_CHART_TAG
+import com.arduia.expense.ui.design.initialBarGrowth
 import com.arduia.expense.ui.preview.HomeWeekState
-import com.arduia.expense.ui.preview.previewHomeWeek
-import com.arduia.expense.ui.preview.previewHomeWeekOldestEmpty
-import com.arduia.expense.ui.preview.previewHomeWeekPast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -41,9 +47,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * REQ-HOME-2 R13–R21 (C12–C17, C19–C25): the week card turns gestures into the right actions —
- * swipe steps a day (mirrored in RTL), long-press adds for that day, the caption opens Journal, a
- * held day shows its value, the header steps weeks — and days after today stay inert.
+ * REQ-HOME-5 (C8–C21) and US-HOME-5: the week card turns touches into the right state and actions, and no
+ * in-between state ever shows an empty week or another week's filter.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -56,228 +61,324 @@ class HomeWeekCardInteractionTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    private val steps = mutableListOf<Int>()
-    private val weekShifts = mutableListOf<Int>()
-    private val added = mutableListOf<Int>()
-    private val opened = mutableListOf<Int>()
-    private val selected = mutableListOf<Int>()
-    private var backToThisWeek = 0
+    private var selected by mutableStateOf(FRIDAY)
+    private var category by mutableStateOf<String?>(null)
+    private var menuOpen by mutableStateOf(false)
+    private var week by mutableStateOf<HomeWeekState>(WeekFixtures.past)
+
+    private val openedDays = mutableListOf<Int>()
+    private val openedEntries = mutableListOf<String>()
+    private val shownWeeks = mutableListOf<Int>()
+    private val frames = mutableListOf<Pair<Int, String?>>()
 
     private val actions =
         HomeWeekActions(
-            onStepDay = { steps += it },
-            onShiftWeek = { weekShifts += it },
-            onBackToThisWeek = { backToThisWeek++ },
-            onAddForDay = { added += it },
-            onOpenDay = { opened += it },
+            onShowWeek = { offset ->
+                shownWeeks += offset
+                week = WeekFixtures.week(offset = offset)
+            },
+            onOpenDay = { openedDays += it },
+            onOpenEntry = { openedEntries += it },
         )
 
-    private fun render(
-        week: HomeWeekState = previewHomeWeek,
-        selectedIndex: Int = previewHomeWeek.todayIndex,
-        layoutDirection: LayoutDirection = LayoutDirection.Ltr,
-    ) {
+    private val ticks = mutableListOf<HapticFeedbackType>()
+    private val recorder =
+        object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                ticks += hapticFeedbackType
+            }
+        }
+
+    private fun render(layoutDirection: LayoutDirection = LayoutDirection.Ltr) {
         rule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides layoutDirection,
+                LocalHapticFeedback provides recorder,
+            ) {
                 ProExpenseTheme {
                     Box(Modifier.padding(16.dp)) {
                         HomeWeekCard(
                             week = week,
-                            selectedIndex = selectedIndex,
-                            onSelectDay = { selected += it },
+                            selectedIndex = selected,
+                            onSelectDay = { selected = it },
                             actions = actions,
+                            selectedCategory = category,
+                            onSelectCategory = { category = it },
+                            isMenuOpen = menuOpen,
+                            onMenuOpenChange = { menuOpen = it },
                         )
                     }
+                    SideEffect { frames += week.weekOffset to category }
                 }
             }
         }
     }
 
-    private fun bar(index: Int) =
-        previewHomeWeek.days[index].let { day ->
-            rule.onNodeWithContentDescription(if (day.isFuture) day.caption else "${day.caption}, ${day.totalLabel}")
+    private fun chart() = rule.onNodeWithTag(WEEK_CHART_TAG)
+
+    /** The centre of cell [index], counting from the left edge. */
+    private fun TouchInjectionScope.cell(index: Int) = Offset(width / 7f * (index + 0.5f), height / 2f)
+
+    private fun assertText(text: String) {
+        rule.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    @Test
+    fun atRest_averageTotalAndChangeAreShown_C1() {
+        render()
+
+        assertText("$25.35")
+        assertText("$177.50 spent · $18.20 more than the week before")
+    }
+
+    @Test
+    fun currentWeek_comparesTheSameDays_C2() {
+        week = WeekFixtures.current
+        selected = 3
+        render()
+
+        assertText("$19.20")
+        assertText("$76.80 spent · $12.20 less than by Thu last week")
+    }
+
+    @Test
+    fun sliding_readsEachDay_andLiftingKeepsTheLast_C8() {
+        render()
+
+        chart().performTouchInput {
+            down(cell(4))
+            moveTo(cell(5))
+        }
+        assertText("$35.50")
+        assertText("$10.15 above the average")
+        chart().performTouchInput { up() }
+
+        assertEquals(SATURDAY, selected)
+        assertText("$25.35")
+        assertText("$35.50 · 4 entries")
+    }
+
+    // R19: one light tick for each change of day, none for a scroll of the page.
+    @Test
+    fun sliding_ticksOncePerDay_andAScrollNotAtAll_C5() {
+        render()
+
+        chart().performTouchInput {
+            down(cell(1))
+            listOf(2, 3, 4, 5).forEach { moveTo(cell(it)) }
+            up()
+        }
+        rule.waitForIdle()
+        val afterSlide = ticks.size
+        chart().performTouchInput {
+            down(cell(0))
+            moveBy(Offset(0f, 200f))
+            up()
         }
 
+        // Four changes of day after the finger starts moving, four ticks.
+        assertEquals(4, afterSlide)
+        assertEquals(afterSlide, ticks.size)
+    }
+
     @Test
-    fun swipeTowardStart_stepsToPreviousDay_C12() {
+    fun rtl_mirrorsTheBars_C24() {
+        render(LayoutDirection.Rtl)
+
+        chart().performTouchInput { click(cell(0)) }
+
+        assertEquals("the leftmost bar is Sunday", SUNDAY, selected)
+    }
+
+    @Test
+    fun aVerticalDrag_selectsNothing_C10() {
         render()
 
-        bar(1).performTouchInput { swipeLeft() }
+        chart().performTouchInput {
+            down(cell(1))
+            moveTo(cell(1) + Offset(0f, DRAG_PX))
+            up()
+        }
 
-        assertEquals(listOf(-1), steps)
+        assertEquals(FRIDAY, selected)
+        assertText("$25.35")
     }
 
+    // REQ-HOME-5 R11: holding only reads the day; the card adds nothing.
     @Test
-    fun swipeTowardEndFromToday_doesNothing_C13() {
-        render()
-
-        bar(1).performTouchInput { swipeRight() }
-
-        assertTrue("Thu is after today, so no step: $steps", steps.isEmpty())
-    }
-
-    @Test
-    fun swipeFromMonday_stillStepsIntoThePreviousWeek_C14() {
-        render(selectedIndex = 0)
-
-        bar(1).performTouchInput { swipeLeft() }
-
-        assertEquals(listOf(-1), steps)
-    }
-
-    @Test
-    fun rtl_mirrorsTheSwipe_C25() {
-        render(layoutDirection = LayoutDirection.Rtl)
-
-        bar(1).performTouchInput { swipeRight() }
-
-        assertEquals(listOf(-1), steps)
-    }
-
-    @Test
-    fun longPressPastDay_addsForThatDay_C19() {
-        render()
-
-        bar(1).performTouchInput { longClick() }
-
-        assertEquals(listOf(1), added)
-    }
-
-    @Test
-    fun futureDay_ignoresTapAndLongPress_C20() {
-        render()
-
-        bar(4).assertIsNotEnabled()
-        bar(4).performTouchInput { longClick() }
-        bar(4).performClick()
-
-        assertTrue("future day added: $added", added.isEmpty())
-        assertTrue("future day selected: $selected", selected.isEmpty())
-    }
-
-    @Test
-    fun tapCaption_opensSelectedDayInJournal_C21() {
-        render(selectedIndex = 1)
-
-        rule.onNodeWithContentDescription("Open Tue · May 24 in Journal").performClick()
-
-        assertEquals(listOf(1), opened)
-    }
-
-    @Test
-    fun holdingADay_showsItsValueAndHint_afterTheDelay_C22() {
-        val tuesday = previewHomeWeek.days[1]
-        val hint = "${tuesday.totalLabel} · hold to add"
+    fun holdingADay_onlyShowsIt_andLiftingSelectsIt_C8() {
         render()
         rule.mainClock.autoAdvance = false
 
-        bar(1).performTouchInput { down(center) }
-        rule.mainClock.advanceTimeBy(HOLD_BEFORE_LABEL_MILLIS)
-        rule.onNodeWithText(hint).assertDoesNotExist()
-        rule.mainClock.advanceTimeBy(HOLD_PAST_LABEL_MILLIS)
-        rule.onNodeWithText(hint).assertExists()
+        chart().performTouchInput { down(cell(2)) }
+        rule.mainClock.advanceTimeBy(PAST_REST_MILLIS * 2)
+        rule.mainClock.advanceTimeBy(PAST_LONG_PRESS_MILLIS)
+        assertText("$4.65 above the average")
+        chart().performTouchInput { up() }
+        rule.mainClock.advanceTimeBy(PAST_REST_MILLIS)
 
-        bar(1).performTouchInput { up() }
-        rule.mainClock.advanceTimeBy(HOLD_PAST_LABEL_MILLIS)
-        rule.onNodeWithText(hint).assertDoesNotExist()
-        assertTrue("a hold released before the long-press time only selects: $added", added.isEmpty())
+        assertEquals(WEDNESDAY, selected)
     }
 
     @Test
-    fun accessibility_offersStepAndAddActions_C24() {
+    fun aFutureDay_ignoresTapAndHold() {
+        week = WeekFixtures.current
+        selected = 3
         render()
 
-        val today = bar(previewHomeWeek.todayIndex).fetchSemanticsNode()
-        val customActions =
-            today.config
+        chart().performTouchInput {
+            down(cell(5))
+            advanceEventTime(LONG_HOLD_MILLIS)
+            up()
+        }
+
+        assertEquals(3, selected)
+    }
+
+    // REQ-HOME-5 R5: one category has nothing to compare or filter, so no strip, and no filter stays on it.
+    @Test
+    fun aWeekWithOneCategory_showsNoStrip_andKeepsNoFilter_C3() {
+        week = WeekFixtures.oneCategory
+        category = "food"
+        render()
+        rule.waitForIdle()
+
+        assertEquals(null, category)
+        rule.onNodeWithContentDescription("of the week", substring = true).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Show all categories").assertDoesNotExist()
+    }
+
+    @Test
+    fun choosingACategory_filtersTheWeek_andTheCrossClearsIt_C9() {
+        render()
+
+        rule.onNodeWithContentDescription("Fun, $46, 26% of the week").performClick()
+        assertText("$46")
+        assertText("26% of the week · $6.57 a day")
+        rule.onNodeWithContentDescription("Biggest: Concert ticket").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Fri · May 20, $28, 3 entries").assertExists()
+
+        rule.onNodeWithContentDescription("Show all categories").performClick()
+
+        assertEquals(null, category)
+        assertText("$25.35")
+    }
+
+    @Test
+    fun categoryAndSlide_showsThatDaysShare_C14() {
+        category = "entertainment"
+        render()
+
+        chart().performTouchInput { down(cell(4)) }
+        rule.mainClock.advanceTimeBy(PAST_REST_MILLIS)
+        chart().performTouchInput { moveTo(cell(5)) }
+
+        assertText("$18")
+        assertText("of $35.50 that day")
+    }
+
+    @Test
+    fun theBiggestExpense_opensThatEntry_C15() {
+        category = "entertainment"
+        render()
+
+        rule.onNodeWithContentDescription("Biggest: Concert ticket").performClick()
+
+        assertEquals(listOf("20-entertainment-2800-Concert ticket"), openedEntries)
+    }
+
+    @Test
+    fun theDayLink_opensJournal_C15() {
+        render()
+
+        rule.onNodeWithContentDescription("Open Fri · May 20 in Journal").performClick()
+
+        assertEquals(listOf(FRIDAY), openedDays)
+    }
+
+    @Test
+    fun aWeekWithoutTheChosenCategory_forgetsIt_C11() {
+        category = "entertainment"
+        render()
+
+        week = WeekFixtures.oneCategory
+        rule.waitForIdle()
+
+        assertEquals(null, category)
+    }
+
+    @Test
+    fun back_closesTheMenu_andShowsNoOtherWeek_C17() {
+        menuOpen = true
+        render()
+
+        Espresso.pressBack()
+        rule.waitForIdle()
+
+        assertFalse(menuOpen)
+        assertEquals(emptyList<Int>(), shownWeeks)
+    }
+
+    @Test
+    fun theMenu_listsEveryWeek_andAChoiceShowsIt_C16() {
+        render()
+
+        rule.onNodeWithContentDescription("Last week, May 16–22, choose week").performClick()
+        rule.onNodeWithContentDescription("May 2–8, $171.90").assertExists()
+        rule.onNodeWithContentDescription("This week, May 23–29, $76.80").performScrollTo().performClick()
+
+        assertEquals(listOf(0), shownWeeks)
+        assertFalse(menuOpen)
+        rule.onNodeWithContentDescription("This week, May 23–29, choose week").assertIsDisplayed()
+    }
+
+    @Test
+    fun changingWeek_neverShowsAnotherWeeksFilter_C16() {
+        category = "entertainment"
+        menuOpen = true
+        render()
+        frames.clear()
+
+        rule.onNodeWithContentDescription("May 9–15, $159.30").performClick()
+        rule.waitForIdle()
+
+        // May 9–15 has no Fun: the card shows its whole week, never an empty filtered one.
+        rule.onNodeWithText("$159.30 spent · $12.60 less than the week before").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Show all categories").assertDoesNotExist()
+        assertTrue("frames: $frames", frames.all { it.first == -2 })
+    }
+
+    @Test
+    fun screenReader_getsStepActionsOnly_C21() {
+        render()
+
+        val friday =
+            rule.onNodeWithContentDescription("Fri · May 20, $41, 3 entries").fetchSemanticsNode()
+        val labels =
+            friday.config
                 .getOrNull(SemanticsActions.CustomActions)
                 .orEmpty()
                 .map { it.label }
-        // Wed is today: a previous day exists, the next one (Thu) is in the future.
-        assertEquals(listOf("Previous day"), customActions)
-        val longClick = today.config.getOrNull(SemanticsActions.OnLongClick)
-        assertNotNull(longClick)
-        assertEquals("Add entry on Wed · May 25", longClick?.label)
 
-        rule.onNodeWithContentDescription("Open Wed · May 25 in Journal").assertExists()
-    }
-
-    @Test
-    fun accessibilityPreviousDay_stepsLikeASwipe_C24() {
-        render()
-
-        val today = bar(previewHomeWeek.todayIndex).fetchSemanticsNode()
-        val previous = today.config[SemanticsActions.CustomActions].single { it.label == "Previous day" }
-        rule.runOnUiThread { previous.action() }
-
-        assertEquals(listOf(-1), steps)
-    }
-
-    @Test
-    fun currentWeek_nextIsDisabled_previousShiftsBack_noThisWeekPill_C15() {
-        render()
-
-        rule.onNodeWithContentDescription("Next week").assertIsNotEnabled()
-        rule.onNodeWithContentDescription("Previous week").assertIsEnabled().performClick()
-        rule.onNodeWithText("THIS WEEK").assertExists()
-        rule.onNodeWithText("This week").assertDoesNotExist()
-
-        assertEquals(listOf(-1), weekShifts)
-    }
-
-    @Test
-    fun pastWeek_showsRange_andThisWeekPillReturns_C16() {
-        render(week = previewHomeWeekPast, selectedIndex = 2)
-
-        rule.onNodeWithText(previewHomeWeekPast.rangeLabel.uppercase()).assertExists()
-        rule.onNodeWithContentDescription("Next week").assertIsEnabled().performClick()
-        rule.onNodeWithText("This week").performClick()
-
-        assertEquals(listOf(1), weekShifts)
-        assertEquals(1, backToThisWeek)
-    }
-
-    @Test
-    fun thisWeekPill_acceptsATapOutsideThePill_on48dpTarget_R21() {
-        render(week = previewHomeWeekPast, selectedIndex = 2)
-
-        rule.onNodeWithText("This week").performTouchInput {
-            // 20dp below the centre: outside the ~32dp pill, inside the 48dp target.
-            click(Offset(center.x, center.y + OUTSIDE_PILL_DP.dp.toPx()))
-        }
-
-        assertEquals(1, backToThisWeek)
-    }
-
-    @Test
-    fun valueLabel_isNotReadTwice_R21() {
-        render()
-
-        // The selected bar announces "Wed · May 25, $62.90"; the label over it stays silent.
-        rule.onNodeWithText(previewHomeWeek.days[previewHomeWeek.todayIndex].totalLabel).assertDoesNotExist()
-    }
-
-    @Test
-    fun oldestWeek_previousIsDisabled_C17() {
-        render(week = previewHomeWeekOldestEmpty, selectedIndex = 6)
-
-        rule.onNodeWithContentDescription("Previous week").assertIsNotEnabled()
+        assertEquals(listOf("Previous day", "Next day"), labels)
     }
 
     // A paused test clock draws no frame, so the growth rule is checked where it is decided.
     @Test
-    fun reduceMotion_barsStartAtFullHeight_C23() {
+    fun reduceMotion_barsStartAtFullHeight_C20() {
         assertEquals(1f, initialBarGrowth(reduceMotion = true))
-    }
-
-    @Test
-    fun withMotion_barsGrowFromTheBaseline_R19() {
         assertEquals(0f, initialBarGrowth(reduceMotion = false))
     }
 
     private companion object {
-        const val HOLD_BEFORE_LABEL_MILLIS = 60L
-        const val HOLD_PAST_LABEL_MILLIS = 120L
-        const val OUTSIDE_PILL_DP = 20
+        const val WEDNESDAY = 2
+        const val FRIDAY = 4
+        const val SATURDAY = 5
+        const val SUNDAY = 6
+        const val DRAG_PX = 300f
+        const val BEFORE_REST_MILLIS = 60L
+        const val PAST_REST_MILLIS = 120L
+        const val PAST_LONG_PRESS_MILLIS = 600L
+        const val LONG_HOLD_MILLIS = 800L
     }
 }

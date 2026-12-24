@@ -62,6 +62,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
 | 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 32 |
 | 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 10 |
+| 29 | [Week chart](29-week-chart.md) | Home, Reports | 20 |
 
 _17 screens · 60 states & edge cases total._
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -13,6 +14,7 @@ import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.ui.design.WEEK_CHART_TAG
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -102,11 +104,26 @@ class ReportsWeekSelectionTest {
         rule.onNodeWithText("May 25 – May 31").assertIsDisplayed()
     }
 
+    // REQ-HOME-5 R23: sliding on the bars reads days and stays on the period
     @Test
-    fun aHorizontalDragStartingOnABar_stillMovesThePeriod() {
+    fun aHorizontalDragOnTheBars_selectsADay_andKeepsThePeriod() {
         render(listOf(current, past))
 
-        rule.onNodeWithContentDescription("Wed · May 20, $23").performTouchInput {
+        rule.onNodeWithTag(WEEK_CHART_TAG).performTouchInput {
+            swipe(Offset(width * 0.95f, center.y), Offset(width * 0.35f, center.y))
+        }
+        rule.waitForIdle()
+
+        rule.onNodeWithText("May 25 – May 31").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Open Wed · May 20 in Journal").assertIsDisplayed()
+    }
+
+    // REQ-HOME-5 R23: a swipe outside the bars still moves the period
+    @Test
+    fun aHorizontalSwipeOutsideTheBars_movesThePeriod() {
+        render(listOf(current, past))
+
+        rule.onNodeWithText("$45 a day").performTouchInput {
             swipe(center, Offset(center.x - SWIPE_PX, center.y))
         }
         rule.waitForIdle()

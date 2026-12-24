@@ -48,6 +48,9 @@ data class ProDimens(
     val space32: Dp,
     val space38: Dp,
     val space44: Dp,
+    /** REQ-HOME-5: the height a full week bar reaches, and its width. */
+    val weekChartHeight: Dp,
+    val weekChartBarWidth: Dp,
     val buttonFilledHeight: Dp,
     val buttonOutlinedHeight: Dp,
     val buttonSmallHeight: Dp,
@@ -163,6 +166,8 @@ val ProDefaultDimens =
         space32 = 32.dp,
         space38 = 38.dp,
         space44 = 44.dp,
+        weekChartHeight = 88.dp,
+        weekChartBarWidth = 10.dp,
         buttonFilledHeight = 52.dp,
         buttonOutlinedHeight = 48.dp,
         buttonSmallHeight = 48.dp,

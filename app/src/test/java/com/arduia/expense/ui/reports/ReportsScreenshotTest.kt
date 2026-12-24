@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsScreen
@@ -21,6 +24,7 @@ import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWithOtherRollup
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.WEEK_CHART_TAG
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -178,4 +182,36 @@ class ReportsScreenshotTest {
                 )
             }
         }
+
+    // REQ-HOME-5 R23: a finger resting on Thursday's bar of an earlier week reads that day.
+    @Test
+    fun reports_flow_weekly_sliding() = captureSliding(darkTheme = false)
+
+    @Test
+    fun reports_flow_weekly_sliding_dark() = captureSliding(darkTheme = true)
+
+    private fun captureSliding(darkTheme: Boolean) {
+        composeTestRule.setContent {
+            ProExpenseTheme(darkTheme = darkTheme) {
+                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                    ReportsFlow(
+                        onBack = {},
+                        periods =
+                            listOf(previewReportsWeekly.copy(periodLabel = "May 25 – May 31"), previewReportsWeekly),
+                        initialPage = 1,
+                        granularityIndex = 1,
+                    )
+                }
+            }
+        }
+        composeTestRule.onNodeWithTag(WEEK_CHART_TAG).performTouchInput {
+            down(Offset(width / 7f * 3.5f, height / 2f))
+        }
+        composeTestRule.mainClock.advanceTimeBy(SLIDE_SETTLE_MILLIS)
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    private companion object {
+        const val SLIDE_SETTLE_MILLIS = 200L
+    }
 }

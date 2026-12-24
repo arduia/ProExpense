@@ -42,10 +42,12 @@ import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
+import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.kind
+import com.arduia.expense.domain.linkedRowId
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
@@ -222,6 +224,8 @@ fun ExpenseApp(
     // tab switch so the week and day survive a trip to Journal; the date a long-press adds for;
     // and whether Journal's day filter was set from Home (cleared when Journal is left, Q11).
     var homeSelectedDayMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var homeSelectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var homeWeekEntryId by remember { mutableStateOf<String?>(null) }
     var quickLogRecordedAtMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     var journalDayFromHome by rememberSaveable { mutableStateOf(false) }
     var pendingDraftState by remember { mutableStateOf<ExpenseEntryState?>(null) }
@@ -366,22 +370,21 @@ fun ExpenseApp(
                                 oldestRecordMillis,
                             )
                     },
-                    onShiftWeek = { delta ->
+                    onShowWeek = { offset ->
+                        // REQ-HOME-5 R17: This week selects today; any other week keeps the weekday.
                         homeSelectedDayMillis =
-                            HomeWeekNavigation.shiftWeek(
-                                homeSelectedDayMillis,
-                                delta,
-                                Calendar.getInstance(),
-                                oldestRecordMillis,
-                            )
+                            if (offset == 0) {
+                                null
+                            } else {
+                                HomeWeekNavigation.shiftWeek(
+                                    homeSelectedDayMillis,
+                                    offset - homeWeekOffset,
+                                    Calendar.getInstance(),
+                                    oldestRecordMillis,
+                                )
+                            }
                     },
-                    onBackToThisWeek = { homeSelectedDayMillis = null },
-                    onAddForDay = { index ->
-                        val now = Calendar.getInstance()
-                        val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now)
-                        quickLogRecordedAtMillis = HomeWeekNavigation.dateAtCurrentTime(day, now)
-                        shellStack.open(ShellRoute.QuickLog)
-                    },
+                    onOpenEntry = { id -> homeWeekEntryId = id },
                     onOpenDay = { index ->
                         val now = Calendar.getInstance()
                         val day = HomeWeekNavigation.dayAt(homeWeekOffset, index, now) ?: now.timeInMillis
@@ -392,6 +395,10 @@ fun ExpenseApp(
                         selectedTab = HomeNavTab.Journal
                     },
                 ),
+            selectedCategory = homeSelectedCategoryId,
+            onSelectCategory = { homeSelectedCategoryId = it },
+            isMenuOpen = homeHost.isWeekMenuOpen,
+            onMenuOpenChange = { homeHost.isWeekMenuOpen = it },
         )
     // REQ-HIS-2 R7: Journal's filter and search end with the visit, and so does a day Home set there (Q11).
     LaunchedEffect(selectedTab) {
@@ -502,6 +509,29 @@ fun ExpenseApp(
                 allRecords.firstOrNull { it.id.value == row.id }?.let(journalTabState::showEntry)
                 selectedTab = HomeNavTab.Journal
             }
+        }
+    }
+    LaunchedEffect(homeWeekEntryId) {
+        allRecords.firstOrNull { it.id.value == homeWeekEntryId }?.let { record ->
+            openEntry(
+                HomeTransactionItem(
+                    id = record.id.value,
+                    categoryId = record.categoryId.value,
+                    note = "",
+                    meta = "",
+                    amount = "",
+                    rowKind =
+                        when (record.kind()) {
+                            RecordKind.SPLIT -> ProRowKind.SPLIT
+                            RecordKind.DEBT_LENT -> ProRowKind.DEBT_LENT
+                            RecordKind.DEBT_OWED -> ProRowKind.DEBT_OWED
+                            RecordKind.INCOME -> ProRowKind.INCOME
+                            RecordKind.EXPENSE -> ProRowKind.EXPENSE
+                        },
+                    linkedId = record.linkedRowId(),
+                ),
+            )
+            homeWeekEntryId = null
         }
     }
     val recordLoan = {

@@ -3,6 +3,8 @@
 > **ID:** US-REP-4 · **Service:** `feature:reports` · **Screen:** 12 Reports
 > **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** 🎓 Maya (Student)
 
+> **Updated by REQ-HOME-5:** the day bars show every amount and respond to sliding (US-HOME-13 Scenario 5); a sideways swipe on the bars no longer changes the week.
+
 ## Title
 
 > See a weekly breakdown of my spending

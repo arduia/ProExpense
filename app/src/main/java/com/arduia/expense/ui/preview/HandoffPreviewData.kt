@@ -1,6 +1,8 @@
 package com.arduia.expense.ui.preview
 
+import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.ui.design.ProRowKind
+import com.arduia.expense.ui.design.weekBarLabels
 import com.arduia.expense.ui.home.HomeCaptureRowState
 import com.arduia.expense.ui.home.HomeModel
 
@@ -36,8 +38,40 @@ data class HomeWeekDay(
     val isFuture: Boolean,
     val entryCount: Int,
     // REQ-HOME-2 R18: the value label, longest first; the card shows the first that fits its cell.
-    val valueLabels: List<String> = listOf(totalLabel).filter { totalCents > 0L },
+    val valueLabels: List<String> = weekBarLabels(totalCents, "$"),
     val dayStartMillis: Long = 0L,
+    val weekday: String = caption.substringBefore(" ·"),
+)
+
+/** The last strip cell: every category that is not named. */
+const val HOME_WEEK_OTHER = "__other__"
+
+/** REQ-HOME-5 R15: the biggest expense behind a chosen category. */
+data class HomeWeekBiggest(
+    val recordId: String,
+    val title: String,
+    val kind: RecordKind,
+    val amountLabel: String,
+    val weekday: String,
+)
+
+/** One category of the shown week; [name] is null for Other. */
+data class HomeWeekCategory(
+    val id: String,
+    val name: String?,
+    val centsPerDay: List<Long>,
+    val percent: Int,
+    val averageCents: Long,
+    val biggest: HomeWeekBiggest,
+) {
+    val totalCents: Long get() = centsPerDay.sum()
+}
+
+/** One row of the week menu; [offset] 0 is this week. */
+data class HomeWeekOption(
+    val offset: Int,
+    val rangeLabel: String,
+    val totalLabel: String,
 )
 
 data class HomeWeekState(
@@ -48,6 +82,12 @@ data class HomeWeekState(
     val weekOffset: Int = 0,
     val rangeLabel: String = "",
     val canGoPrevious: Boolean = true,
+    val averageCents: Long = 0L,
+    /** Null when no entry came before the shown week. */
+    val changeCents: Long? = null,
+    val categories: List<HomeWeekCategory> = emptyList(),
+    val weeks: List<HomeWeekOption> = emptyList(),
+    val symbol: String = "$",
 )
 
 internal fun previewDay(
@@ -68,10 +108,16 @@ internal fun previewDay(
     isToday = isToday,
     isFuture = isFuture,
     entryCount = entryCount,
-    valueLabels =
-        com.arduia.expense.ui
-            .barValueLabels(cents, symbol),
+    valueLabels = weekBarLabels(cents, symbol),
 )
+
+private val previewWeekOptions =
+    listOf(
+        HomeWeekOption(0, "May 23–29", "$58.40"),
+        HomeWeekOption(-1, "May 16–22", "$138.40"),
+        HomeWeekOption(-2, "May 9–15", "$159.30"),
+        HomeWeekOption(-3, "May 2–8", "$171.90"),
+    )
 
 val previewHomeWeek =
     HomeWeekState(
@@ -87,7 +133,73 @@ val previewHomeWeek =
             ),
         weekTotalLabel = "$58.40",
         todayIndex = 2,
+        rangeLabel = "May 23–29",
+        averageCents = 1_946,
+        changeCents = -160,
+        categories =
+            listOf(
+                previewCategory(
+                    "food",
+                    "Food",
+                    69,
+                    previewBiggest("Lunch", "Tue"),
+                    1_200,
+                    1_600,
+                    1_240,
+                    0,
+                    0,
+                    0,
+                    0,
+                ),
+                previewCategory(
+                    "transport",
+                    "Transport",
+                    21,
+                    previewBiggest("Taxi", "Mon"),
+                    420,
+                    800,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ),
+                previewCategory(
+                    "coffee",
+                    "Coffee",
+                    10,
+                    previewBiggest("Latte", "Wed"),
+                    0,
+                    0,
+                    580,
+                    0,
+                    0,
+                    0,
+                    0,
+                ),
+            ),
+        weeks = previewWeekOptions,
     )
+
+private fun previewCategory(
+    id: String,
+    name: String?,
+    percent: Int,
+    biggest: HomeWeekBiggest,
+    vararg cents: Long,
+) = HomeWeekCategory(
+    id = id,
+    name = name,
+    centsPerDay = cents.toList(),
+    percent = percent,
+    averageCents = cents.sum() / cents.size,
+    biggest = biggest,
+)
+
+private fun previewBiggest(
+    title: String,
+    weekday: String,
+) = HomeWeekBiggest("r", title, RecordKind.EXPENSE, "$18", weekday)
 
 // REQ-HOME-2 R14, R15: last week — range label, no today, no pace line.
 val previewHomeWeekPast =
@@ -104,6 +216,64 @@ val previewHomeWeekPast =
             ),
         weekTotalLabel = "$138.40",
         todayIndex = 0,
+        averageCents = 1_977,
+        changeCents = 1_820,
+        categories =
+            listOf(
+                previewCategory(
+                    "food",
+                    "Food",
+                    46,
+                    previewBiggest("Groceries", "Wed"),
+                    1_200,
+                    700,
+                    2_400,
+                    900,
+                    0,
+                    1_160,
+                    0,
+                ),
+                previewCategory(
+                    "entertainment",
+                    "Fun",
+                    27,
+                    previewBiggest("Concert ticket", "Fri"),
+                    0,
+                    0,
+                    0,
+                    0,
+                    700,
+                    1_500,
+                    0,
+                ),
+                previewCategory(
+                    "transport",
+                    "Transport",
+                    17,
+                    previewBiggest("Fuel", "Wed"),
+                    700,
+                    300,
+                    1_400,
+                    0,
+                    0,
+                    0,
+                    0,
+                ),
+                previewCategory(
+                    HOME_WEEK_OTHER,
+                    null,
+                    10,
+                    previewBiggest("Bulbs", "Mon"),
+                    500,
+                    450,
+                    1_030,
+                    900,
+                    0,
+                    0,
+                    0,
+                ),
+            ),
+        weeks = previewWeekOptions,
         weekOffset = -1,
         rangeLabel = "May 16 – 22",
     )

@@ -20,6 +20,7 @@
 | [US-HOME-10](US-HOME-10.md) | See who owes me from Home (replaced by US-HOME-11) | — |
 | [US-HOME-11](US-HOME-11.md) | See what is owed in one tap | 🔴 Must |
 | [US-HOME-12](US-HOME-12.md) | Arrange Home my way | 🟡 Should |
+| [US-HOME-13](US-HOME-13.md) | See how my week is going | 🟡 Should |
 | [US-MORE-1](US-MORE-1.md) | Navigate settings and features | 🔴 Must |
 | [US-MORE-2](US-MORE-2.md) | Set a monthly budget | 🟡 Should |
 | [US-MORE-3](US-MORE-3.md) | Adjust appearance and language | 🔵 Phase 2 |

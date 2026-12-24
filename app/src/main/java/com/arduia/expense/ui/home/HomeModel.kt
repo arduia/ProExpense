@@ -181,7 +181,13 @@ internal fun buildHomeModel(
             },
         week =
             personal?.let {
-                buildHomeWeek(it, currencySymbol(inputs.homeCurrency.code), view.now, view.weekOffset)
+                buildHomeWeek(
+                    records = it,
+                    symbol = currencySymbol(inputs.homeCurrency.code),
+                    now = view.now,
+                    weekOffset = view.weekOffset,
+                    categoryNames = view.categoryNames,
+                )
             },
         layout = view.layout,
         showDebtDot = view.showDebtDot,

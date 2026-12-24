@@ -3,6 +3,8 @@
 > **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Split sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
 > **Status:** ✅ Implemented (approved 2026-12-23) · Amendment A1 (R6, R7, C13) approved 2026-12-23
 
+> **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
+
 ## Problem statement
 
 Home is the first screen for people with very different lives: a student, a mother running a household, a traveler, friends who share costs. Each opens the app with one question, but Home answers with a stack of cards in one fixed order. Today's entries can be below the first screen, "safe to spend" ignores rent that is due today, and a trip without a budget does not appear at all.
