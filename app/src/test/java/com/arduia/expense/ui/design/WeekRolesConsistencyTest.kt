@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
@@ -106,6 +107,23 @@ class WeekRolesConsistencyTest {
         val home = rows[0].getUnclippedBoundsInRoot()
         val reports = rows[1].getUnclippedBoundsInRoot()
         assertEquals("caption row height", home.height.value, reports.height.value, TOLERANCE_DP)
+    }
+
+    // REQ-HOME-5 R23: one chart component, so Home and Reports draw bars of the same height.
+    @Test
+    fun weekChart_hasTheSameHeightOnHomeAndReports() {
+        rule.setContent {
+            ProExpenseTheme {
+                Column {
+                    HomeWeekCard(week = previewHomeWeekPast, selectedIndex = 2, onSelectDay = {})
+                    ReportsFlow(onBack = {}, periods = listOf(previewReportsWeekly), granularityIndex = 1)
+                }
+            }
+        }
+        val charts = rule.onAllNodesWithTag(WEEK_CHART_TAG)
+        val home = charts[0].getUnclippedBoundsInRoot()
+        val reports = charts[1].getUnclippedBoundsInRoot()
+        assertEquals("chart height", home.height.value, reports.height.value, TOLERANCE_DP)
     }
 
     private companion object {

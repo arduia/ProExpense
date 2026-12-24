@@ -1,0 +1,452 @@
+{
+ "title": "The week card shows how the week is going",
+ "summary": "The week card on Home now shows the average per day, how that compares with the week before, a bar with its amount for each day and the main categories. Days and categories can be explored by touch, and a menu lists earlier weeks. Reports uses the same bars.",
+ "security": {
+  "pin-lock": {
+   "status": "ok",
+   "note": "The week menu floats above the page; it closes when the app locks, and a test covers it."
+  },
+  "data-export": {
+   "status": "untouched"
+  },
+  "storage": {
+   "status": "untouched"
+  },
+  "network": {
+   "status": "untouched"
+  },
+  "permissions": {
+   "status": "untouched"
+  },
+  "secrets-config": {
+   "status": "untouched"
+  },
+  "personal-data-logs": {
+   "status": "untouched"
+  },
+  "dependencies": {
+   "status": "untouched"
+  }
+ },
+ "tests": {
+  "requirements": [
+   {
+    "id": "REQ-HOME-5",
+    "title": "Week chart: the week at a glance, by day and category",
+    "source": "docs/product_requirements/app-shell/REQ-HOME-5.md"
+   }
+  ],
+  "scenarios": [
+   {
+    "id": "US-HOME-13 / Scenario 1",
+    "requirement": "REQ-HOME-5",
+    "scenario": "At a glance",
+    "verifies": "Average, total and change from the week before, for past and current weeks",
+    "status": "pass",
+    "tests": [
+     "HomeWeekCardInteractionTest.atRest_averageTotalAndChangeAreShown_C1",
+     "HomeWeekCardInteractionTest.currentWeek_comparesTheSameDays_C2",
+     "WeekSummaryTest.pastWeek_averagesSevenDaysRoundedDown_andComparesWithTheWeekBefore"
+    ]
+   },
+   {
+    "id": "US-HOME-13 / Scenario 2",
+    "requirement": "REQ-HOME-5",
+    "scenario": "Reading a day",
+    "verifies": "Slide, hold, tick and page scroll on the bars",
+    "status": "pass",
+    "tests": [
+     "HomeWeekCardInteractionTest.sliding_readsEachDay_andLiftingKeepsTheLast_C8",
+     "HomeWeekCardInteractionTest.sliding_ticksOncePerDay_andAScrollNotAtAll_C5",
+     "HomeWeekCardInteractionTest.holdingADay_showsItsValueAndHint_thenAdds_C11",
+     "HomeWeekCardInteractionTest.aVerticalDrag_selectsNothing_C10"
+    ]
+   },
+   {
+    "id": "US-HOME-13 / Scenario 3",
+    "requirement": "REQ-HOME-5",
+    "scenario": "One category",
+    "verifies": "Filter by category, its share and biggest expense, and clearing it",
+    "status": "pass",
+    "tests": [
+     "HomeWeekCardInteractionTest.choosingACategory_filtersTheWeek_andTheCrossClearsIt_C9",
+     "HomeWeekCardInteractionTest.categoryAndSlide_showsThatDaysShare_C14",
+     "HomeWeekCardInteractionTest.theBiggestExpense_opensThatEntry_C15"
+    ]
+   },
+   {
+    "id": "US-HOME-13 / Scenario 4",
+    "requirement": "REQ-HOME-5",
+    "scenario": "Another week",
+    "verifies": "The week menu, back and lock close it, and a missing category is forgotten",
+    "status": "pass",
+    "tests": [
+     "HomeWeekCardInteractionTest.theMenu_listsEveryWeek_andAChoiceShowsIt_C16",
+     "HomeWeekCardInteractionTest.aWeekWithoutTheChosenCategory_forgetsIt_C11",
+     "HomeWeekCardInteractionTest.back_closesTheMenu_andShowsNoOtherWeek_C17",
+     "HomeSheetLockTest.lockClosesTheWeekMenu_andItStaysClosed"
+    ]
+   },
+   {
+    "id": "US-HOME-13 / Scenario 5",
+    "requirement": "REQ-HOME-5",
+    "scenario": "Reports",
+    "verifies": "Reports reads days without changing the period, and matches Home",
+    "status": "pass",
+    "tests": [
+     "ReportsWeekSelectionTest.aHorizontalDragOnTheBars_selectsADay_andKeepsThePeriod",
+     "ReportsWeekSelectionTest.aHorizontalSwipeOutsideTheBars_movesThePeriod",
+     "SpendingTotalsAgreeTest.monthWeekAndDayTotals_areTheSameInJournalHomeAndReports"
+    ]
+   },
+   {
+    "id": "REQ-HOME-5 / R19 on a phone",
+    "requirement": "REQ-HOME-5",
+    "scenario": "Feel of vibration and sliding",
+    "verifies": "Strength of the tick and how sliding feels on real hardware",
+    "status": "gap"
+   }
+  ]
+ },
+ "files": {
+  "app/detekt-baseline-DevDebug.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated: naming, preview data and two long parameter lists."
+  },
+  "app/detekt-baseline-DevRelease.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated: naming, preview data and two long parameter lists."
+  },
+  "app/detekt-baseline-ProductionDebug.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated: naming, preview data and two long parameter lists."
+  },
+  "app/detekt-baseline-ProductionRelease.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated: naming, preview data and two long parameter lists."
+  },
+  "app/detekt-baseline.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated: naming, preview data and two long parameter lists."
+  },
+  "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+   "critical": true,
+   "review": "Check the hoisted category and week state, and that opening the biggest expense comes back to Home."
+  },
+  "app/src/main/java/com/arduia/expense/ui/HomeDashboard.kt": {
+   "critical": true,
+   "review": "Check the money figures and week boundaries passed to the summary."
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeModel.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {
+   "resolved": [
+    "A category a week did not have stayed remembered and came back later → it is now forgotten."
+   ]
+  },
+  "app/src/main/java/com/arduia/expense/ui/home/HomeWeekHeadline.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/home/HomeWeekMenu.kt": {},
+  "app/src/main/java/com/arduia/expense/ui/preview/HandoffPreviewData.kt": {},
+  "app/src/main/res/values-cn/strings.xml": {},
+  "app/src/main/res/values-de/strings.xml": {},
+  "app/src/main/res/values-my/strings.xml": {},
+  "app/src/main/res/values-ru/strings.xml": {},
+  "app/src/main/res/values-th/strings.xml": {
+   "concerns": [
+    "New wording in Thai, Burmese, Chinese, German and Russian needs a native speaker."
+   ]
+  },
+  "app/src/main/res/values/strings.xml": {},
+  "app/src/test/java/com/arduia/expense/ui/HomeDashboardTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/design/WeekRolesConsistencyTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/design/WeekStepperHeaderBoundsTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeWeekCardInteractionTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/HomeWeekCardScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/home/WeekFixtures.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/reports/ReportsScreenshotTest.kt": {},
+  "app/src/test/java/com/arduia/expense/ui/reports/ReportsWeekSelectionTest.kt": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.saved_long_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_end.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_end_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_rtl.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.budget_tablet.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_bills_short.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_bills_short_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_error.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_error_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_last_day.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_last_day_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_over.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_over_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_warning.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.card_warning_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.event.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.event_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_open.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.group_open_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.long_shortcuts.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.long_shortcuts_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.no_budget.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.no_budget_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.quiet.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.quiet_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_limit.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.trip_limit_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.two_plans.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest.two_plans_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.delete_confirm_plain_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest.delete_confirm_repeating.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_category.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_categoryDay.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_categoryDay_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_category_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_empty.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_empty_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_firstDay.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_largeDay.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_maxAmount.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_now.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_now_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oldestEmpty.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oneCategory.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_past.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_rtl.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_past_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_slide.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_slide_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_landscape.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font130.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest.reports_week_short_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.edge_reports_flow_weekly_past_font200.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_past_dark.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_sliding.png": {},
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest.reports_flow_weekly_sliding_dark.png": {},
+  "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/WeekSummary.kt": {
+   "critical": true,
+   "review": "Money rules: average rounded down, comparison over the same days, the Other cell."
+  },
+  "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/WeekSummaryTest.kt": {},
+  "design-system-spec/screens/29-week-chart.md": {},
+  "design-system-spec/screens/README.md": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-category-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-category-day-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-category-day-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-category-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-empty-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-empty-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-first-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-first-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-hold-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-hold-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-huge-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-huge-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-large-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-large-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-loading-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-loading-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-menu-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-menu-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-menu-text200-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-menu-text200-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-now-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-now-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-one-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-one-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-past-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-past-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-rtl-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-rtl-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-slide-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-slide-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-text200-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-home-week-text200-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-now-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-now-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-past-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-past-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-slide-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-slide-light.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-text200-dark.png": {},
+  "design-system-spec/screenshots/screens/29-week-chart-reports-week-text200-light.png": {},
+  "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
+  "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
+  "docs/product_requirements/app-shell/REQ-HOME-5.md": {},
+  "docs/product_requirements/app-shell/REQ-UI-3.md": {},
+  "docs/product_requirements/app-shell/index.md": {},
+  "docs/technical_designs/app-shell/TD-HOME-6.md": {},
+  "docs/technical_designs/app-shell/index.md": {},
+  "docs/user_stories/app-shell/US-HOME-13.md": {},
+  "docs/user_stories/app-shell/US-HOME-2.md": {},
+  "docs/user_stories/app-shell/US-HOME-5.md": {},
+  "docs/user_stories/app-shell/user-stories.md": {},
+  "docs/user_stories/reports/US-REP-4.md": {},
+  "feature/reports/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated."
+  },
+  "feature/reports/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated."
+  },
+  "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/entry/ReportsFeatureEntry.kt": {
+   "concerns": [
+    "Reports keeps its own per-day total; only a test keeps it equal to Home."
+   ]
+  },
+  "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsWeekCard.kt": {
+   "concerns": [
+    "The This week pill still has its older touch target baseline line; this change did not resize it."
+   ]
+  },
+  "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportsPreviewData.kt": {},
+  "feature/reports/src/androidMain/res/values-my/strings.xml": {},
+  "feature/reports/src/androidMain/res/values-th/strings.xml": {},
+  "feature/reports/src/androidMain/res/values/strings.xml": {},
+  "shared/detekt-baseline-AndroidDebug.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated."
+  },
+  "shared/detekt-baseline-AndroidRelease.xml": {
+   "critical": true,
+   "review": "Lint baseline entries regenerated."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AnchoredCard.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/CategoryStrip.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekAmountLabels.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekChart.kt": {
+   "critical": true,
+   "review": "Shared by Home and Reports."
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekChartGesture.kt": {
+   "critical": true,
+   "review": "Check slide, hold and page scroll on a phone.",
+   "concerns": [
+    "How sliding, holding and the vibration feel has not been checked on a device."
+   ]
+  },
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {}
+ },
+ "impact": [
+  "The week no longer changes by swiping the Home card; the menu replaces the arrows.",
+  "In Reports a sideways drag on the bars now reads days; swiping outside the bars still changes the week.",
+  "The week bars are now one shared component for Home and Reports."
+ ],
+ "screens": {
+  "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest*.png": {
+   "description": "Home behind the message shows the new week card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPersonScreenshotTest*.png": {
+   "description": "Home shows the new week card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRowsScreenshotTest*.png": {
+   "description": "Home behind the dialog shows the new week card."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_category.png": {
+   "description": "One category chosen: its bars, share and biggest expense."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_category_dark.png": {
+   "description": "One category chosen: its bars, share and biggest expense."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_categoryDay.png": {
+   "description": "A day read inside the chosen category."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_categoryDay_dark.png": {
+   "description": "A day read inside the chosen category."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_empty.png": {
+   "description": "A week with nothing logged."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_empty_dark.png": {
+   "description": "A week with nothing logged."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_firstDay.png": {
+   "description": "The first day of use."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oneCategory.png": {
+   "description": "A week with a single category."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_largeDay.png": {
+   "description": "One very large day beside small ones."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_maxAmount.png": {
+   "description": "Very large amounts in short form."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu.png": {
+   "description": "The week menu with each week total."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu_dark.png": {
+   "description": "The week menu with each week total."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu_font200.png": {
+   "description": "The week menu at large text."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_now.png": {
+   "description": "This week: average per day and change from last week."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_now_dark.png": {
+   "description": "This week: average per day and change from last week."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_past.png": {
+   "description": "An earlier week."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_past_dark.png": {
+   "description": "An earlier week."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_slide.png": {
+   "description": "A finger sliding across the bars."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_slide_dark.png": {
+   "description": "A finger sliding across the bars."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold.png": {
+   "description": "Holding a day shows the add hint."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold_dark.png": {
+   "description": "Holding a day shows the add hint."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {
+   "description": "Replaced by the new hold state."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held_dark.png": {
+   "description": "Replaced by the new hold state."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oldestEmpty.png": {
+   "description": "Replaced by the new empty state."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_font200.png": {
+   "description": "An earlier week at large text."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_pastWeek_rtl.png": {
+   "description": "An earlier week in right-to-left layout."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStressScreenshotTest*.png": {
+   "description": "Reports week uses the new bars at small sizes."
+  },
+  "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportsScreenshotTest*.png": {
+   "description": "Reports week uses the new bars and headline."
+  }
+ }
+}

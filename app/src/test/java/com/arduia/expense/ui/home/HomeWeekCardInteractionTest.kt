@@ -10,6 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
@@ -80,9 +83,20 @@ class HomeWeekCardInteractionTest {
             onOpenEntry = { openedEntries += it },
         )
 
+    private val ticks = mutableListOf<HapticFeedbackType>()
+    private val recorder =
+        object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                ticks += hapticFeedbackType
+            }
+        }
+
     private fun render(layoutDirection: LayoutDirection = LayoutDirection.Ltr) {
         rule.setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides layoutDirection,
+                LocalHapticFeedback provides recorder,
+            ) {
                 ProExpenseTheme {
                     Box(Modifier.padding(16.dp)) {
                         HomeWeekCard(
@@ -144,6 +158,29 @@ class HomeWeekCardInteractionTest {
         assertEquals(SATURDAY, selected)
         assertText("$25.35")
         assertText("$35.50 · 4 entries")
+    }
+
+    // R19: one light tick for each change of day, none for a scroll of the page.
+    @Test
+    fun sliding_ticksOncePerDay_andAScrollNotAtAll_C5() {
+        render()
+
+        chart().performTouchInput {
+            down(cell(1))
+            listOf(2, 3, 4, 5).forEach { moveTo(cell(it)) }
+            up()
+        }
+        rule.waitForIdle()
+        val afterSlide = ticks.size
+        chart().performTouchInput {
+            down(cell(0))
+            moveBy(Offset(0f, 200f))
+            up()
+        }
+
+        // Four changes of day after the finger starts moving, four ticks.
+        assertEquals(4, afterSlide)
+        assertEquals(afterSlide, ticks.size)
     }
 
     @Test
