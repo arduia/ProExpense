@@ -1,7 +1,7 @@
 # TD-SHC-2 — Split a bill in two steps
 
 > **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P24, PC1–PC36) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
-> **Status:** ✅ Approved  *(→ ✅ Implemented)*
+> **Status:** ✅ Implemented  *(→ ✅ Implemented)*
 
 ## Scope
 
@@ -218,9 +218,9 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 |------|------|----------|
 | P2, P3, P5, P9–P17 and their cases | Compose flow test | `app/.../sharedcost/SplitTwoStepFlowTest` |
 | P19, P20, P22 slot rules | KMP unit | `feature/sharedcost/src/commonTest` |
-| P18, P21, P23 | Compose test and Roborazzi | `SplitFriendsTest`, `SharedCostsScreenshotTest` |
+| P18, P21, P23 | Compose test and Roborazzi | `SplitFriendsTest`, `SplitTwoStepScreenshotTest` |
 | Payer and paid-back clamping | KMP unit | `feature/sharedcost/src/commonTest` |
-| P1, P4, P6, P7, states | Roborazzi, light and dark; card height and 360×640 / 200% bounds | `SharedCostsScreenshotTest` |
+| P1, P4, P6, P7, states | Roborazzi, light and dark; card height and 360×640 / 200% bounds | `SplitTwoStepScreenshotTest` |
 | P8, P13, P15 | Compose test | `SharedCostNameEditingTest` |
 | Every row of the navigation table | Compose test | `SplitTwoStepFlowTest`, `SharedCostsDeepLinkAndNewSplitTest` |
 

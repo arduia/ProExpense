@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -28,6 +27,7 @@ import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.experimental.categories.Category
@@ -347,12 +347,38 @@ class SplitTwoStepFlowTest {
         rule.onNodeWithText("New split").assertIsDisplayed()
     }
 
-    // A total no longer than the card: the people card is the same component and size on both steps.
+    // P4: one card, one height, measured from its minus button to its label.
     @Test
     fun peopleCard_hasOneSizeOnBothSteps() {
         newSplit()
-        val total = rule.onNodeWithText("PEOPLE").fetchSemanticsNode().size
+        val total = cardMeasure()
         rule.toDetails("120", people = 2)
-        assertEquals(total, rule.onNode(hasText("PEOPLE")).fetchSemanticsNode().size)
+        rule.waitForIdle()
+        assertEquals(total, cardMeasure())
+    }
+
+    private fun cardMeasure(): List<Float> {
+        val minus = rule.onNodeWithContentDescription("Remove person").fetchSemanticsNode().boundsInRoot
+        val label = rule.onNodeWithText("PEOPLE").fetchSemanticsNode().boundsInRoot
+        return listOf(minus.left, minus.height, label.left, label.height, label.top - minus.top)
+    }
+
+    // P6 / PC10.
+    @Test
+    @Config(sdk = [33], qualifiers = "w390dp-h844dp")
+    fun threePeopleAndSaveFit_on390x844() {
+        rule.setContent {
+            ProExpenseTheme {
+                SharedCostsFlow(
+                    onDismiss = {},
+                    friends = splitFriends,
+                    newSplitPrefill = SplitPrefill("120", 4, "Dinner"),
+                )
+            }
+        }
+        val save = rule.onNodeWithText("Save split · $120").fetchSemanticsNode().boundsInRoot
+        val third = rule.onNodeWithContentDescription("Edit Person 3").fetchSemanticsNode()
+        assertEquals("not cut", third.size.height.toFloat(), third.boundsInRoot.height, 1f)
+        assertTrue("$third", third.boundsInRoot.bottom <= save.top)
     }
 }

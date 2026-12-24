@@ -63,7 +63,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 ## Split a bill in two steps, with people on the total step (amendment)
 
-> **Status:** ✅ Approved (requirement and design direction; P24, the friends row, was chosen with the technical design)
+> **Status:** ✅ Implemented (P24, the friends row, was chosen with the technical design)
 
 The number of people is chosen together with the total bill, with the same people
 card on both steps, a little shorter than today's.
