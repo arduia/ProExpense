@@ -561,6 +561,15 @@
         "status": "pass"
       },
       {
+        "id": "US-REP-8 / Scenario 14",
+        "scenario": "The signature of the app",
+        "verifies": "The first PDF page has a faint logo in its corner; other pages and the picture have none.",
+        "tests": [
+          "ReportFileScreenshotTest.onlyTheFirstPdfPage_isSignedInItsCorner_andFaintly"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "US-REP-9 / Scenario 1",
         "scenario": "A month with entries",
         "verifies": "One message, on the first check of the new month, without amounts.",
@@ -777,6 +786,7 @@
         }
       ]
     },
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportMark.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportPages.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportPieces.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/file/ReportType.kt": {},
@@ -1346,7 +1356,7 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_firstPage.png": {
       "screen": "Report file",
-      "description": "First PDF page."
+      "description": "First PDF page. Faint logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_entriesPage.png": {
       "screen": "Report file",
@@ -1358,15 +1368,15 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_myanmar_largeAmounts.png": {
       "screen": "Report file",
-      "description": "A PDF in Myanmar with large amounts."
+      "description": "A PDF in Myanmar with large amounts. Faint logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_thai.png": {
       "screen": "Report file",
-      "description": "A PDF in Thai."
+      "description": "A PDF in Thai. Faint logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_withoutNamesAndNotes.png": {
       "screen": "Report file",
-      "description": "A PDF without names and notes."
+      "description": "A PDF without names and notes. Faint logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.picture.png": {
       "screen": "Report file",
