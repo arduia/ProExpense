@@ -1,23 +1,14 @@
 package com.arduia.expense.ui.home
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,74 +20,62 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.R
+import com.arduia.expense.domain.RecordKind
+import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProCard
+import com.arduia.expense.ui.design.ProCategoryCell
+import com.arduia.expense.ui.design.ProCategoryStrip
 import com.arduia.expense.ui.design.ProDayCaptionRow
-import com.arduia.expense.ui.design.ProHoldBubble
-import com.arduia.expense.ui.design.ProHoldReporter
-import com.arduia.expense.ui.design.ProThisWeekPill
-import com.arduia.expense.ui.design.ProWeekStepperHeader
-import com.arduia.expense.ui.design.proSelectableLongClickable
-import com.arduia.expense.ui.design.weekSwipe
-import com.arduia.expense.ui.preview.HomeWeekDay
+import com.arduia.expense.ui.design.ProWeekBar
+import com.arduia.expense.ui.design.ProWeekChart
+import com.arduia.expense.ui.design.proSelectionTick
+import com.arduia.expense.ui.design.weekBarLabels
+import com.arduia.expense.ui.design.weekCellAmount
+import com.arduia.expense.ui.preview.HOME_WEEK_OTHER
+import com.arduia.expense.ui.preview.HomeWeekCategory
 import com.arduia.expense.ui.preview.HomeWeekState
 import com.arduia.expense.ui.preview.previewHomeWeek
 import com.arduia.expense.ui.preview.previewHomeWeekOldestEmpty
 import com.arduia.expense.ui.preview.previewHomeWeekPast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import com.arduia.expense.ui.theme.rememberProReduceMotion
 
-// Bar geometry follows the canvas: 64dp bar track, bars 60% of the cell up to 22dp wide.
-private val BarTrackHeight = 64.dp
-private val BarMaxWidth = 22.dp
-private val BarStubHeight = 4.dp
-private val BarMinHeight = 6.dp
-private const val BAR_WIDTH_FRACTION = 0.6f
-private const val BAR_REST_ALPHA = 0.45f
 private const val DAYS_IN_WEEK = 7
 
-/** The week card's actions beyond picking a day (REQ-HOME-2 R13–R17). Indexes are cells of the shown week. */
+/** The week card's actions beyond picking a day. Indexes are cells of the shown week. */
 @Immutable
 data class HomeWeekActions(
     val onStepDay: (direction: Int) -> Unit = {},
-    val onShiftWeek: (delta: Int) -> Unit = {},
-    val onBackToThisWeek: () -> Unit = {},
+    /** 0 = this week, -1 = last week, … */
+    val onShowWeek: (offset: Int) -> Unit = {},
     val onAddForDay: (index: Int) -> Unit = {},
     val onOpenDay: (index: Int) -> Unit = {},
+    val onOpenEntry: (recordId: String) -> Unit = {},
 )
 
-/** Home's hoisted week selection (REQ-HOME-2 R17): the selected cell of the shown week and the card's actions. */
+/** Home's hoisted week state (REQ-HOME-2 R17, REQ-HOME-5): selection, chosen category and the week menu. */
 @Immutable
 data class HomeWeekControl(
     val selectedIndex: Int,
     val onSelectDay: (Int) -> Unit,
     val actions: HomeWeekActions,
+    val selectedCategory: String? = null,
+    val onSelectCategory: (String?) -> Unit = {},
+    val isMenuOpen: Boolean = false,
+    val onMenuOpenChange: (Boolean) -> Unit = {},
 )
 
 /**
- * REQ-HOME-2 R5, R13–R21: the shown week's bars with the selected day's value label, the week
- * stepper and the selected day's caption, a button into Journal. Swipe on the bars moves the
- * selection a day; a long-press adds for that day. Days after today are shown but are inert.
+ * REQ-HOME-5: the week at a glance — the average per day, the change from the week before, a bar per day and
+ * the split by category. Days and categories filter each other; the week's name opens the list of weeks.
  */
 @Composable
 internal fun HomeWeekCard(
@@ -105,312 +84,198 @@ internal fun HomeWeekCard(
     onSelectDay: (Int) -> Unit,
     modifier: Modifier = Modifier,
     actions: HomeWeekActions = HomeWeekActions(),
-    previewPressedIndex: Int? = null,
+    selectedCategory: String? = null,
+    onSelectCategory: (String?) -> Unit = {},
+    isMenuOpen: Boolean = false,
+    onMenuOpenChange: (Boolean) -> Unit = {},
+    previewActiveIndex: Int? = null,
+    previewHeld: Boolean = false,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    val selected = week.days.getOrNull(selectedIndex) ?: return
+    val haptics = LocalHapticFeedback.current
+    if (week.days.getOrNull(selectedIndex) == null) return
+    // Keyed by week: a finger or a hint never carries over to another week's bars.
+    var activeIndex by remember(week.weekOffset) { mutableStateOf(previewActiveIndex) }
+    var isHeld by remember(week.weekOffset) { mutableStateOf(previewHeld) }
+    // A category the shown week does not have counts as not chosen, so no stale filter can show.
+    val category = week.categories.firstOrNull { it.id == selectedCategory }
+    // REQ-HOME-5 R17: a week without the chosen category forgets it, so it cannot come back on its own.
+    val isStale = selectedCategory != null && category == null
+    LaunchedEffect(isStale) { if (isStale) onSelectCategory(null) }
+    val toggle: (Int) -> Unit = { index ->
+        val id = week.categories.getOrNull(index)?.id
+        haptics.proSelectionTick()
+        onSelectCategory(id.takeIf { it != category?.id })
+    }
 
     ProCard(modifier = modifier.fillMaxWidth(), padding = dimens.space12) {
         Column {
-            HomeWeekHeader(
+            HomeWeekName(week, actions, isMenuOpen, onMenuOpenChange)
+            HomeWeekHeadline(
                 week = week,
-                actions = actions,
-                modifier = Modifier.padding(horizontal = dimens.space2),
+                activeIndex = activeIndex,
+                category = category,
+                isHeld = isHeld,
+                onClear = { onSelectCategory(null) },
             )
             HomeWeekBars(
                 week = week,
-                selectedIndex = selectedIndex,
+                selection = WeekSelection(selectedIndex, activeIndex, category),
+                onActive = { index, held ->
+                    activeIndex = index
+                    isHeld = held
+                },
                 onSelectDay = onSelectDay,
                 actions = actions,
-                previewPressedIndex = previewPressedIndex,
             )
+            HomeWeekCategories(week, activeIndex, category, toggle)
             HorizontalDivider(
                 color = ProExpenseTheme.colors.lineSoft,
-                modifier = Modifier.padding(top = dimens.space8, start = dimens.space2, end = dimens.space2),
+                modifier = Modifier.padding(top = dimens.space8),
             )
-            HomeDaySummary(
-                day = selected,
-                onOpenDay = { actions.onOpenDay(selectedIndex) },
-                modifier = Modifier.padding(start = dimens.space2, end = dimens.space2),
-            )
-        }
-    }
-}
-
-/** R14: ‹ label › on the start; on past weeks a This week pill, then the week total, at the end. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HomeWeekHeader(
-    week: HomeWeekState,
-    actions: HomeWeekActions,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val isPastWeek = week.weekOffset < 0
-    val thisWeek = stringResource(R.string.home_this_week)
-    // FlowRow: at large text or on a narrow phone the pill and total wrap under the stepper.
-    FlowRow(modifier = modifier.fillMaxWidth()) {
-        ProWeekStepperHeader(
-            label = if (isPastWeek) week.rangeLabel else thisWeek,
-            previousContentDescription = stringResource(R.string.home_week_previous),
-            nextContentDescription = stringResource(R.string.home_week_next),
-            onPrevious = { actions.onShiftWeek(-1) },
-            onNext = { actions.onShiftWeek(1) },
-            canGoPrevious = week.canGoPrevious,
-            canGoNext = isPastWeek,
-            fillLabel = false,
-            modifier = Modifier.align(Alignment.CenterVertically),
-        )
-        Row(
-            modifier = Modifier.weight(1f).heightIn(min = dimens.touchTargetMin).align(Alignment.CenterVertically),
-            horizontalArrangement = Arrangement.spacedBy(dimens.space8, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (isPastWeek) {
-                ProThisWeekPill(text = thisWeek, onClick = actions.onBackToThisWeek)
+            if (category == null) {
+                HomeDaySummary(week, activeIndex ?: selectedIndex) { actions.onOpenDay(activeIndex ?: selectedIndex) }
+            } else {
+                HomeBiggestEntry(category) { actions.onOpenEntry(category.biggest.recordId) }
             }
-            Text(text = week.weekTotalLabel, style = typography.caption, color = colors.onSurfaceMuted)
         }
     }
 }
 
-/** R13, R16, R18–R21: the seven day cells, the value label above them and the swipe between days. */
+/** What the bars show: the selected day, the day under the finger and the chosen category. */
+private class WeekSelection(
+    val selectedIndex: Int,
+    val activeIndex: Int?,
+    val category: HomeWeekCategory?,
+)
+
 @Composable
 private fun HomeWeekBars(
     week: HomeWeekState,
-    selectedIndex: Int,
+    selection: WeekSelection,
+    onActive: (Int?, Boolean) -> Unit,
     onSelectDay: (Int) -> Unit,
     actions: HomeWeekActions,
-    previewPressedIndex: Int?,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    val motion = ProExpenseTheme.motion
-    val haptics = LocalHapticFeedback.current
-    val reduceMotion = rememberProReduceMotion()
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    var heldIndex by remember(week.weekOffset) { mutableStateOf(previewPressedIndex) }
-    // R19: bars grow from the baseline when the card appears and whenever the shown week changes.
-    val growth = remember(week.weekOffset) { Animatable(initialBarGrowth(reduceMotion)) }
-    LaunchedEffect(growth) {
-        growth.animateTo(1f, tween(motion.screenDurationMillis, easing = motion.standardEasing))
-    }
-    val step: (Int) -> Unit = { direction ->
-        if (week.canStep(selectedIndex, direction)) {
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            actions.onStepDay(direction)
-        }
-    }
-    val stepActions = rememberStepActions(week, selectedIndex, step)
-
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(top = dimens.space6)
-                .weekSwipe(isRtl = isRtl, threshold = dimens.space24, onStep = step),
-    ) {
-        val label = heldIndex?.let { week.days.getOrNull(it) }
-        HomeWeekValueLabel(
-            labels = (label ?: week.days[selectedIndex]).valueLabels,
-            index = heldIndex ?: selectedIndex,
-            bubble = label?.let { stringResource(R.string.home_week_hold_to_add, it.totalLabel) },
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimens.space4),
-        ) {
-            week.days.forEachIndexed { index, day ->
-                HomeWeekBar(
-                    day = day,
-                    selected = index == selectedIndex,
-                    highlighted = index == selectedIndex || index == heldIndex,
-                    growth = growth.value,
-                    reduceMotion = reduceMotion,
-                    onClick = {
-                        if (index != selectedIndex) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onSelectDay(index)
-                    },
-                    onLongClick = {
-                        heldIndex = null
-                        actions.onAddForDay(index)
-                    },
-                    onHeld = { held -> heldIndex = if (held) index else heldIndex.takeUnless { it == index } },
-                    stepActions = stepActions,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-/** R21: "Previous day" / "Next day" accessibility actions, offered only where a step can land. */
-@Composable
-private fun rememberStepActions(
-    week: HomeWeekState,
-    selectedIndex: Int,
-    step: (Int) -> Unit,
-): List<CustomAccessibilityAction> {
+    val bars = weekBars(week, selection.category)
     val previous = stringResource(R.string.home_week_previous_day)
     val next = stringResource(R.string.home_week_next_day)
-    return listOfNotNull(
-        CustomAccessibilityAction(previous) { step(-1).let { true } }.takeIf { week.canStep(selectedIndex, -1) },
-        CustomAccessibilityAction(next) { step(1).let { true } }.takeIf { week.canStep(selectedIndex, 1) },
+    val addLabels = week.days.map { stringResource(R.string.home_week_add_on_day, it.caption) }
+    val stepActions =
+        listOfNotNull(
+            CustomAccessibilityAction(previous) { actions.onStepDay(-1).let { true } }
+                .takeIf { week.canStep(selection.selectedIndex, -1) },
+            CustomAccessibilityAction(next) { actions.onStepDay(1).let { true } }
+                .takeIf { week.canStep(selection.selectedIndex, 1) },
+        )
+    ProWeekChart(
+        bars = bars,
+        selectedIndex = selection.selectedIndex,
+        activeIndex = selection.activeIndex,
+        onActive = onActive,
+        onSelect = onSelectDay,
+        growthKey = week.weekOffset,
+        onHold = actions.onAddForDay,
+        stepActions = stepActions,
+        holdActionLabel = { addLabels[it] },
+        maxBleed = dimens.space12,
+        modifier = Modifier.padding(top = dimens.space8),
     )
 }
 
-/**
- * R18: one label above the bars — the selected day's value, or the held day's bubble. It is centred
- * over its cell, moved inward to stay inside the card, and shortened (full → whole units → short
- * form) when it is wider than the cell. The row is as tall as the label, so it grows with the font.
- */
 @Composable
-private fun HomeWeekValueLabel(
-    labels: List<String>,
-    index: Int,
-    bubble: String?,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val style = ProExpenseTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold)
-    val measurer = rememberTextMeasurer()
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val gapPx = with(LocalDensity.current) { dimens.space4.roundToPx() }
-        val widthPx = constraints.maxWidth
-        val cellPx = (widthPx - gapPx * (DAYS_IN_WEEK - 1)) / DAYS_IN_WEEK
-        val value =
-            remember(labels, cellPx, style) {
-                labels.firstOrNull { measurer.measure(it, style).size.width <= cellPx } ?: labels.lastOrNull()
+private fun weekBars(
+    week: HomeWeekState,
+    category: HomeWeekCategory?,
+): List<ProWeekBar> {
+    val maxCents = week.days.maxOfOrNull { it.totalCents }?.takeIf { it > 0L }
+    return week.days.mapIndexed { index, day ->
+        val cents = category?.centsPerDay?.get(index) ?: day.totalCents
+        val entries =
+            if (day.entryCount == 0) {
+                stringResource(R.string.home_week_no_entries)
+            } else {
+                pluralStringResource(R.plurals.home_entries, day.entryCount, day.entryCount)
             }
-        Layout(
-            content = {
-                // The selected bar already announces its value; read it once.
-                Text(
-                    text = value ?: " ",
-                    style = style,
-                    color = colors.primaryText,
-                    maxLines = 1,
-                    modifier = Modifier.clearAndSetSemantics {},
-                )
-                if (bubble != null) {
-                    ProHoldBubble(text = bubble)
-                }
-            },
-        ) { measurables, constraints ->
-            val labelPlaceable = measurables[0].measure(constraints.copy(minWidth = 0))
-            val bubblePlaceable = measurables.getOrNull(1)?.measure(constraints.copy(minWidth = 0))
-            val start = index * (cellPx + gapPx) + cellPx / 2
-            val center = if (isRtl) widthPx - start else start
-
-            fun xFor(width: Int) = (center - width / 2).coerceIn(0, (widthPx - width).coerceAtLeast(0))
-            layout(widthPx, labelPlaceable.height) {
-                if (bubblePlaceable != null) {
-                    // Drawn over the header while a finger is down — transient, by design (F3).
-                    bubblePlaceable.place(xFor(bubblePlaceable.width), labelPlaceable.height - bubblePlaceable.height)
-                } else if (value != null) {
-                    labelPlaceable.place(xFor(labelPlaceable.width), 0)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeWeekBar(
-    day: HomeWeekDay,
-    selected: Boolean,
-    highlighted: Boolean,
-    growth: Float,
-    reduceMotion: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    onHeld: (Boolean) -> Unit,
-    stepActions: List<CustomAccessibilityAction>,
-    modifier: Modifier = Modifier,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val cellShape = ProExpenseTheme.shapes.chip
-    val selectedLetterStyle = typography.captionMedium.copy(fontWeight = FontWeight.SemiBold)
-    val description =
-        if (day.isFuture) {
-            day.caption
-        } else {
-            stringResource(R.string.home_week_bar_description, day.caption, day.totalLabel)
-        }
-    val interactionSource = remember { MutableInteractionSource() }
-    ProHoldReporter(interactionSource, onHeld)
-    val tintSpec = tween<Color>(if (reduceMotion) 0 else ProExpenseTheme.motion.fadeDurationMillis)
-    val cellColor by animateColorAsState(if (selected) colors.primaryTint else colors.surface, tintSpec)
-    val hasSpend = day.totalCents > 0L
-    val barColor by animateColorAsState(
-        when {
-            !hasSpend -> colors.lineStrong
-            highlighted -> colors.primary
-            else -> colors.primarySoft.copy(alpha = BAR_REST_ALPHA)
-        },
-        tintSpec,
-    )
-
-    Column(
-        modifier =
-            modifier
-                .clip(cellShape)
-                .background(cellColor)
-                .proSelectableLongClickable(
-                    selected = selected,
-                    onClick = onClick,
-                    onLongClick = onLongClick,
-                    onLongClickLabel = stringResource(R.string.home_week_add_on_day, day.caption),
-                    interactionSource = interactionSource,
-                    enabled = !day.isFuture,
-                ).clearAndSetSemantics {
-                    contentDescription = description
-                    if (!day.isFuture) customActions = stepActions
-                }.padding(top = dimens.space6, bottom = dimens.space4),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(dimens.space6),
-    ) {
-        val barHeight =
-            if (hasSpend) (BarTrackHeight * day.barFraction * growth).coerceAtLeast(BarMinHeight) else BarStubHeight
-        HomeWeekBarTrack(height = barHeight, color = barColor)
-        Text(
-            text = day.letter,
-            style = if (selected) selectedLetterStyle else typography.caption,
-            color = if (selected) colors.onPrimaryTint else colors.onSurfaceMuted,
+        ProWeekBar(
+            letter = day.letter,
+            amountLabels = if (category == null) day.valueLabels else weekBarLabels(cents, week.symbol),
+            // A category's bars keep the whole week's scale.
+            fraction =
+                when {
+                    category == null -> day.barFraction
+                    maxCents == null -> 0f
+                    else -> cents.toFloat() / maxCents
+                },
+            isFuture = day.isFuture,
+            description =
+                if (day.isFuture) {
+                    day.caption
+                } else {
+                    stringResource(
+                        R.string.home_week_bar_entries,
+                        day.caption,
+                        AmountInput.formatMoney(cents, week.symbol),
+                        entries,
+                    )
+                },
         )
     }
 }
 
-/** The bar inside its 64dp track, bottom-aligned, 60% of the cell up to [BarMaxWidth] wide. */
+/** R5, R6, R8, R12: the strip for the week, or for the day under the finger. */
 @Composable
-private fun HomeWeekBarTrack(
-    height: Dp,
-    color: Color,
+private fun HomeWeekCategories(
+    week: HomeWeekState,
+    activeIndex: Int?,
+    category: HomeWeekCategory?,
+    onToggle: (Int) -> Unit,
 ) {
-    val shape = ProExpenseTheme.shapes.chip
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().height(BarTrackHeight),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .width(minOf(maxWidth * BAR_WIDTH_FRACTION, BarMaxWidth))
-                    .height(height)
-                    .clip(shape)
-                    .background(color),
-        )
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val other = stringResource(R.string.home_week_other)
+    val amounts =
+        week.categories.map { cell -> activeIndex?.let { cell.centsPerDay[it] } ?: cell.totalCents }
+    val total = amounts.sum()
+    val cells =
+        week.categories.mapIndexed { index, cell ->
+            val name = cell.name ?: other
+            ProCategoryCell(
+                name = name,
+                amount = weekCellAmount(amounts[index], week.symbol),
+                share = if (total == 0L) 0f else amounts[index].toFloat() / total,
+                color =
+                    if (cell.id == HOME_WEEK_OTHER) {
+                        colors.chartSegments.last()
+                    } else {
+                        colors.chartSegments[index]
+                    },
+                dimmed = activeIndex != null && amounts[index] == 0L,
+                selected = cell.id == category?.id,
+                description =
+                    stringResource(
+                        R.string.home_week_category_description,
+                        name,
+                        AmountInput.formatMoney(amounts[index], week.symbol),
+                        cell.percent,
+                    ),
+            )
+        }
+    Column(modifier = Modifier.fillMaxWidth().padding(top = dimens.space10)) {
+        ProCategoryStrip(cells = cells, onToggle = onToggle)
+        if (week.categories.isEmpty()) {
+            Text(
+                text = stringResource(R.string.home_week_empty),
+                style = ProExpenseTheme.typography.caption,
+                color = colors.onSurfaceMuted,
+                modifier = Modifier.padding(top = dimens.space8),
+            )
+        }
     }
 }
 
-/** R19: bars start at the baseline and grow; with reduce motion they start at full height. */
-internal fun initialBarGrowth(reduceMotion: Boolean): Float = if (reduceMotion) 1f else 0f
-
-/** Whether a step of [direction] from [index] lands on a selectable day (R13, R14). */
+/** Whether a step of [direction] from [index] lands on a selectable day. */
 private fun HomeWeekState.canStep(
     index: Int,
     direction: Int,
@@ -418,57 +283,98 @@ private fun HomeWeekState.canStep(
     val target = index + direction
     return when {
         target < 0 -> canGoPrevious
-        target >= days.size -> weekOffset < 0
+        target >= DAYS_IN_WEEK -> weekOffset < 0
         else -> !days[target].isFuture
     }
 }
 
+/** R15: the selected day's date, a button into Journal, with its total and entries. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeDaySummary(
-    day: HomeWeekDay,
+    week: HomeWeekState,
+    index: Int,
     onOpenDay: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
+    val day = week.days[index]
     val count = day.entryCount
-    val openLabel = stringResource(R.string.home_week_open_in_journal, day.caption)
+    FooterRow(
+        link = day.caption,
+        openLabel = stringResource(R.string.home_week_open_in_journal, day.caption),
+        detail =
+            if (count == 0) {
+                stringResource(R.string.home_week_no_entries)
+            } else {
+                stringResource(
+                    R.string.home_day_total_entries,
+                    day.totalLabel,
+                    pluralStringResource(R.plurals.home_entries, count, count),
+                )
+            },
+        onOpen = onOpenDay,
+    )
+}
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        // FlowRow: at large text the total moves under the date instead of colliding with it.
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            // R17: the date is a button into Journal on that day.
-            ProDayCaptionRow(
-                caption = day.caption,
-                openLabel = openLabel,
-                onClick = onOpenDay,
-                modifier = Modifier.padding(end = dimens.space8),
-            )
-            Text(
-                text =
-                    stringResource(
-                        R.string.home_day_total_entries,
-                        day.totalLabel,
-                        pluralStringResource(R.plurals.home_entries, count, count),
-                    ),
-                style = typography.caption,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterVertically),
-            )
+/** R15: the chosen category's biggest expense; a loan or split never shows a person's name. */
+@Composable
+private fun HomeBiggestEntry(
+    category: HomeWeekCategory,
+    onOpen: () -> Unit,
+) {
+    val biggest = category.biggest
+    val title =
+        when (biggest.kind) {
+            RecordKind.SPLIT -> stringResource(R.string.home_week_split)
+            RecordKind.DEBT_LENT, RecordKind.DEBT_OWED -> stringResource(R.string.home_week_loan)
+            RecordKind.EXPENSE, RecordKind.INCOME -> biggest.title
         }
+    val link = stringResource(R.string.home_week_biggest, title)
+    FooterRow(
+        link = link,
+        openLabel = link,
+        detail = "${biggest.amountLabel} · ${biggest.weekday}",
+        onOpen = onOpen,
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FooterRow(
+    link: String,
+    openLabel: String,
+    detail: String,
+    onOpen: () -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    // FlowRow: at large text the detail moves under the link instead of colliding with it.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.space2),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        ProDayCaptionRow(
+            caption = link,
+            openLabel = openLabel,
+            onClick = onOpen,
+            modifier = Modifier.padding(end = dimens.space8),
+        )
+        Text(
+            text = detail,
+            style = ProExpenseTheme.typography.caption,
+            color = ProExpenseTheme.colors.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        )
     }
 }
+
+const val WEEK_NAME_TAG = "weekName"
+const val WEEK_MENU_TAG = "weekMenu"
 
 @Composable
 private fun HomeWeekCardPreviewHost(
     week: HomeWeekState,
     selectedIndex: Int,
-    pressedIndex: Int? = null,
+    category: String? = null,
+    activeIndex: Int? = null,
 ) {
     ProExpenseTheme {
         Box(modifier = Modifier.padding(16.dp)) {
@@ -476,38 +382,35 @@ private fun HomeWeekCardPreviewHost(
                 week = week,
                 selectedIndex = selectedIndex,
                 onSelectDay = {},
-                previewPressedIndex = pressedIndex,
+                selectedCategory = category,
+                previewActiveIndex = activeIndex,
             )
         }
     }
 }
 
-@Preview(
-    name = "Week card — this week",
-    showBackground = true,
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-)
+@Preview(name = "Week card — this week", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun HomeWeekCardPreview() {
     HomeWeekCardPreviewHost(previewHomeWeek, previewHomeWeek.todayIndex)
 }
 
-@Preview(name = "Week card — holding a day", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Preview(name = "Week card — a day under the finger", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
-private fun HomeWeekCardHeldPreview() {
-    HomeWeekCardPreviewHost(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1)
+private fun HomeWeekCardDayPreview() {
+    HomeWeekCardPreviewHost(previewHomeWeekPast, selectedIndex = 4, activeIndex = 5)
 }
 
-@Preview(name = "Week card — past week", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Preview(name = "Week card — category", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
-private fun HomeWeekCardPastPreview() {
-    HomeWeekCardPreviewHost(previewHomeWeekPast, selectedIndex = 2)
+private fun HomeWeekCardCategoryPreview() {
+    HomeWeekCardPreviewHost(previewHomeWeekPast, selectedIndex = 4, category = "entertainment")
 }
 
-@Preview(name = "Week card — oldest week, empty", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Preview(name = "Week card — empty week", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
 @Composable
 private fun HomeWeekCardOldestEmptyPreview() {
-    HomeWeekCardPreviewHost(previewHomeWeekOldestEmpty, selectedIndex = 6)
+    HomeWeekCardPreviewHost(previewHomeWeekOldestEmpty, selectedIndex = DAYS_IN_WEEK - 1)
 }
 
 @Preview(
@@ -518,5 +421,13 @@ private fun HomeWeekCardOldestEmptyPreview() {
 )
 @Composable
 private fun HomeWeekCardLargeFontPreview() {
-    HomeWeekCardPreviewHost(previewHomeWeekPast, selectedIndex = 2)
+    HomeWeekCardPreviewHost(previewHomeWeekPast, selectedIndex = 4)
+}
+
+@Preview(name = "Week menu", showBackground = true)
+@Composable
+private fun HomeWeekMenuPreview() {
+    ProExpenseTheme {
+        HomeWeekMenuRows(previewHomeWeekPast, {}, rememberScrollState(), Modifier.width(MenuWidth))
+    }
 }

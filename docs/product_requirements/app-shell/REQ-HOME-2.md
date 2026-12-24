@@ -5,6 +5,8 @@
 > **Amended 2026-12-06 (✅ approved, ✅ implemented on `feature/home-week-card-ux`, TD-HOME-3):** R13–R21 — interactive week card (swipe, week navigation, long-press add, open in Journal, touch value, haptics); approved at pipeline stage 1, with Q10–Q12 settled at the stage 3 review (TD-HOME-3)
 > **Builds on:** REQ-HOME-1 (bell → Notifications), US-HOME-1…4, US-MORE-2 (monthly budget)
 
+> **Amended by REQ-HOME-5:** sliding replaces the one-day swipe and no longer changes the week (R13); a week menu replaces ‹ › and the This week pill (R14); every bar shows its amount (R18).
+
 ## Summary
 
 Home answers one question at a glance: *"Am I on track this month?"* A ring card shows budget used and

@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
@@ -17,11 +18,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
-import com.arduia.expense.ui.barValueLabels
 import com.arduia.expense.ui.preview.HomeWeekState
-import com.arduia.expense.ui.preview.previewHomeWeek
-import com.arduia.expense.ui.preview.previewHomeWeekOldestEmpty
-import com.arduia.expense.ui.preview.previewHomeWeekPast
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -29,10 +26,11 @@ import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-HOME-2 R13–R21: the week card held, in a past week, empty, right to left and with the largest amount. */
+/** REQ-HOME-5: every designed state of the week card, on the data of the approved mockups. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -73,8 +71,10 @@ class HomeWeekCardScreenshotTest {
     @Suppress("LongParameterList")
     private fun captureWeekCard(
         week: HomeWeekState,
-        selectedIndex: Int,
-        pressedIndex: Int? = null,
+        selectedIndex: Int = FRIDAY,
+        category: String? = null,
+        activeIndex: Int? = null,
+        held: Boolean = false,
         layoutDirection: LayoutDirection = LayoutDirection.Ltr,
         darkTheme: Boolean = false,
         fontScale: Float = 1f,
@@ -84,51 +84,112 @@ class HomeWeekCardScreenshotTest {
                 week = week,
                 selectedIndex = selectedIndex,
                 onSelectDay = {},
-                previewPressedIndex = pressedIndex,
+                selectedCategory = category,
+                previewActiveIndex = activeIndex,
+                previewHeld = held,
                 modifier = Modifier.padding(16.dp),
             )
         }
     }
 
-    @Test
-    fun home_weekCard_held() = captureWeekCard(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1)
-
-    @Test
-    fun home_weekCard_held_dark() {
-        captureWeekCard(previewHomeWeek, previewHomeWeek.todayIndex, pressedIndex = 1, darkTheme = true)
+    /** The menu floats in its own window; the screenshot is that window. */
+    private fun captureMenu(
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+    ) {
+        // A popup window takes the system's text size, not a composition override.
+        RuntimeEnvironment.setFontScale(fontScale)
+        composeTestRule.setContent {
+            ProExpenseTheme(darkTheme = darkTheme) {
+                Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper).padding(16.dp)) {
+                    HomeWeekCard(week = WeekFixtures.past, selectedIndex = FRIDAY, onSelectDay = {}, isMenuOpen = true)
+                }
+            }
+        }
+        val roots = composeTestRule.onAllNodes(isRoot())
+        roots[roots.fetchSemanticsNodes().lastIndex].captureRoboImageWithTolerance()
     }
 
     @Test
-    fun home_weekCard_oldestEmpty() = captureWeekCard(previewHomeWeekOldestEmpty, selectedIndex = 6)
+    fun home_weekCard_now() = captureWeekCard(WeekFixtures.current, selectedIndex = THURSDAY)
 
     @Test
-    fun home_weekCard_pastWeek_font200() = captureWeekCard(previewHomeWeekPast, selectedIndex = 2, fontScale = 2f)
+    fun home_weekCard_now_dark() = captureWeekCard(WeekFixtures.current, selectedIndex = THURSDAY, darkTheme = true)
 
     @Test
-    fun home_weekCard_pastWeek_rtl() {
-        captureWeekCard(previewHomeWeekPast, selectedIndex = 2, layoutDirection = LayoutDirection.Rtl)
+    fun home_weekCard_past() = captureWeekCard(WeekFixtures.past)
+
+    @Test
+    fun home_weekCard_past_dark() = captureWeekCard(WeekFixtures.past, darkTheme = true)
+
+    @Test
+    fun home_weekCard_slide() = captureWeekCard(WeekFixtures.past, activeIndex = SATURDAY)
+
+    @Test
+    fun home_weekCard_slide_dark() = captureWeekCard(WeekFixtures.past, activeIndex = SATURDAY, darkTheme = true)
+
+    @Test
+    fun home_weekCard_hold() = captureWeekCard(WeekFixtures.past, activeIndex = WEDNESDAY, held = true)
+
+    @Test
+    fun home_weekCard_hold_dark() {
+        captureWeekCard(WeekFixtures.past, activeIndex = WEDNESDAY, held = true, darkTheme = true)
     }
 
-    // C28: the largest amount is shortened to "$999.9M" over its bar, the caption keeps it in full.
     @Test
-    fun home_weekCard_maxAmount() {
-        val maxCents = 99_999_999_999L
-        val week =
-            previewHomeWeek.copy(
-                days =
-                    previewHomeWeek.days.mapIndexed { index, day ->
-                        if (index == 0) {
-                            day.copy(
-                                totalCents = maxCents,
-                                totalLabel = "$999,999,999.99",
-                                valueLabels = barValueLabels(maxCents, "$"),
-                                barFraction = 1f,
-                            )
-                        } else {
-                            day
-                        }
-                    },
-            )
-        captureWeekCard(week, selectedIndex = 0)
+    fun home_weekCard_category() = captureWeekCard(WeekFixtures.past, category = FUN)
+
+    @Test
+    fun home_weekCard_category_dark() = captureWeekCard(WeekFixtures.past, category = FUN, darkTheme = true)
+
+    @Test
+    fun home_weekCard_categoryDay() = captureWeekCard(WeekFixtures.past, category = FUN, activeIndex = FRIDAY)
+
+    @Test
+    fun home_weekCard_categoryDay_dark() {
+        captureWeekCard(WeekFixtures.past, category = FUN, activeIndex = FRIDAY, darkTheme = true)
+    }
+
+    @Test
+    fun home_weekCard_menu() = captureMenu()
+
+    @Test
+    fun home_weekCard_menu_dark() = captureMenu(darkTheme = true)
+
+    @Test
+    fun home_weekCard_menu_font200() = captureMenu(fontScale = 2f)
+
+    @Test
+    fun home_weekCard_empty() = captureWeekCard(WeekFixtures.empty, selectedIndex = SUNDAY)
+
+    @Test
+    fun home_weekCard_empty_dark() = captureWeekCard(WeekFixtures.empty, selectedIndex = SUNDAY, darkTheme = true)
+
+    @Test
+    fun home_weekCard_firstDay() = captureWeekCard(WeekFixtures.first, selectedIndex = 0)
+
+    @Test
+    fun home_weekCard_oneCategory() = captureWeekCard(WeekFixtures.oneCategory, selectedIndex = WEDNESDAY)
+
+    @Test
+    fun home_weekCard_largeDay() = captureWeekCard(WeekFixtures.largeDay, selectedIndex = 1)
+
+    // C15: the largest amounts and long names.
+    @Test
+    fun home_weekCard_maxAmount() = captureWeekCard(WeekFixtures.huge)
+
+    @Test
+    fun home_weekCard_pastWeek_font200() = captureWeekCard(WeekFixtures.past, fontScale = 2f)
+
+    @Test
+    fun home_weekCard_pastWeek_rtl() = captureWeekCard(WeekFixtures.past, layoutDirection = LayoutDirection.Rtl)
+
+    private companion object {
+        const val WEDNESDAY = 2
+        const val THURSDAY = 3
+        const val FRIDAY = 4
+        const val SATURDAY = 5
+        const val SUNDAY = 6
+        const val FUN = "entertainment"
     }
 }

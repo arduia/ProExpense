@@ -1,5 +1,7 @@
 package com.arduia.expense.feature.reports.ui.preview
 
+import kotlin.math.abs
+
 data class ReportsCategoryUi(
     val categoryId: String,
     val label: String,
@@ -17,6 +19,11 @@ data class ReportsWeekDayUi(
     val entryCount: Int,
     val isFuture: Boolean,
     val captionLabel: String,
+    /** The amount written above the bar, longest first; empty for no spending. */
+    val amountLabels: List<String> = emptyList(),
+    /** This day less the week's average; [differenceLabel] is the size of it. */
+    val differenceCents: Long = 0L,
+    val differenceLabel: String = "",
 )
 
 data class ReportsUiState(
@@ -68,6 +75,8 @@ val previewReportsWithOtherRollup =
             ),
     )
 
+private const val PREVIEW_AVERAGE = 45L
+
 private val previewWeekDays =
     listOf(
         Triple("M", "Mon · May 18", "$38" to 2),
@@ -87,6 +96,9 @@ private val previewWeekDays =
             entryCount = value.second,
             isFuture = false,
             captionLabel = caption,
+            amountLabels = listOf(value.first).filter { value.second > 0 },
+            differenceCents = (value.first.removePrefix("$").toLong() - PREVIEW_AVERAGE) * 100,
+            differenceLabel = "$${abs(value.first.removePrefix("$").toLong() - PREVIEW_AVERAGE)}",
         )
     }
 

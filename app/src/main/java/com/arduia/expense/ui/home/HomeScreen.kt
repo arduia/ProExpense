@@ -127,9 +127,13 @@ private fun HomeSectionContent(
             } else {
                 HomeWeekCard(
                     week = week,
-                    selectedIndex = weekControl?.selectedIndex ?: week.todayIndex ?: week.days.lastIndex,
+                    selectedIndex = weekControl?.selectedIndex ?: week.todayIndex,
                     onSelectDay = { weekControl?.onSelectDay?.invoke(it) },
                     actions = weekControl?.actions ?: HomeWeekActions(),
+                    selectedCategory = weekControl?.selectedCategory,
+                    onSelectCategory = { weekControl?.onSelectCategory?.invoke(it) },
+                    isMenuOpen = weekControl?.isMenuOpen == true,
+                    onMenuOpenChange = { weekControl?.onMenuOpenChange?.invoke(it) },
                     modifier = modifier,
                 )
             }

@@ -3,6 +3,8 @@
 > **Service:** `app` (shell) + `feature:history` + `feature:reports` + shared design system · **Screens:** 03 Home (week card), 05 Journal (week strip), Reports (Week view) · **Priority:** 🟡 Should
 > **Status:** ✅ Approved (option A)  *(→ ✅ Implemented)*
 
+> **Amended by REQ-HOME-5:** the This week pill stays in Journal and Reports only (R2, R8); the Reports bars respond to sliding (R4).
+
 ## Summary
 
 The app shows the week in three places — the Home week card, the Journal week strip and the Reports

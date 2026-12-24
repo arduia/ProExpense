@@ -2,6 +2,8 @@
 
 > **Updated by REQ-HOME-4 (2026-12):** safe to spend sets aside the bills still to be paid, a bar replaces the ring, and the pace line with "Why?" is gone.
 
+> **Updated by REQ-HOME-5:** scenario 10 also shows the daily average, the comparison and the categories (US-HOME-13).
+
 ## Title
 
 > See how much I can safely spend today

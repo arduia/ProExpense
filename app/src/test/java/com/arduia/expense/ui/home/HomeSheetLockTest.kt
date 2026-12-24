@@ -13,6 +13,7 @@ import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.allowsHomeOverlays
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -65,5 +66,20 @@ class HomeSheetLockTest {
         rule.waitForIdle()
         rule.onNodeWithTag("money_sheet").assertDoesNotExist()
         assertNull(host.moneySheet)
+    }
+
+    // REQ-HOME-5 C17: the week menu floats above the page, so locking closes it too.
+    @Test
+    fun lockClosesTheWeekMenu_andItStaysClosed() {
+        val host = host().apply { isWeekMenuOpen = true }
+        var gate by mutableStateOf(ShellGate.Shell)
+        rule.setContent { HomeSheetClosesOnLock(host, gate) }
+
+        gate = ShellGate.PinLock
+        rule.waitForIdle()
+        gate = ShellGate.Shell
+        rule.waitForIdle()
+
+        assertFalse(host.isWeekMenuOpen)
     }
 }

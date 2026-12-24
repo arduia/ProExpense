@@ -8,6 +8,8 @@ import com.arduia.expense.feature.history.JournalLoader
 import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.feature.reports.GenerateReportPeriodUseCase
 import com.arduia.expense.feature.reports.expenseTotalsPerDay
+import com.arduia.expense.ui.buildHomeWeek
+import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.monthExpenseCents
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -57,6 +59,13 @@ class SpendingTotalsAgreeTest {
 
             val nextMonday = monday.plus(7, DateTimeUnit.DAY).start()
             assertEquals(reports(records, monday.start(), nextMonday, 7).totalCents, journal.totals.spentCents)
+            // REQ-HOME-5 R7, C22: the week card says what Reports says.
+            now.firstDayOfWeek = Calendar.MONDAY
+            val week = buildHomeWeek(records, "$", now)
+            val reportWeek = reports(records, monday.start(), nextMonday, 7)
+            assertEquals(AmountInput.formatMoney(reportWeek.totalCents, "$"), week.weekTotalLabel)
+            assertEquals(reportWeek.dailyAvgCents, week.averageCents)
+
             assertEquals(
                 expenseTotalsPerDay(records, days.map { it.start() }, nextMonday),
                 journal.days.map { it.spentCents }.reversed(),

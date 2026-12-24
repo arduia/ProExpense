@@ -5,68 +5,45 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
 import com.arduia.expense.feature.reports.ui.preview.ReportsWeekDayUi
 import com.arduia.expense.feature.reports.ui.preview.previewReportsWeekly
 import com.arduia.expense.ui.design.ProDayCaptionRow
 import com.arduia.expense.ui.design.ProThisWeekPill
+import com.arduia.expense.ui.design.ProWeekBar
+import com.arduia.expense.ui.design.ProWeekChart
 import com.arduia.expense.ui.design.proCardShadow
-import com.arduia.expense.ui.design.proSelectable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-
-private val WeekBarTrackHeight = 96.dp
-private val WeekBarStubHeight = 4.dp
-private val WeekBarMinHeight = 6.dp
-private val WeekBarMaxWidth = 28.dp
-private const val WEEK_BAR_WIDTH_FRACTION = 0.6f
-private const val WEEK_BAR_REST_ALPHA = 0.45f
-private const val WEEK_FUTURE_ALPHA = 0.38f
-private const val WEEK_LABEL_MIN_SP = 8f
 
 /** The day selected when a week opens: today on the current week, else the last day (REQ-UI-3 Q2). */
 internal fun defaultWeekDayIndex(days: List<ReportsWeekDayUi>): Int = days.indexOfLast { !it.isFuture }.coerceAtLeast(0)
 
 /**
- * Week total with one tappable bar per day (REQ-UI-3 R4, R5): tapping a bar selects the day (its amount
- * above the bar, its caption and total below), the caption opens that day in Journal, and on any week but
- * the current one a This week pill jumps back. Bars carry no drag modifier so the period pager still wins.
+ * The week's total and average with a thin bar per day (REQ-HOME-5 R23): sliding across the bars reads a
+ * day, lifting or tapping selects it, the caption opens it in Journal, and on any week but the current one
+ * a This week pill jumps back. A sideways swipe outside the bars still moves the period.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -75,15 +52,15 @@ internal fun ReportsWeekBarsCard(
     modifier: Modifier = Modifier,
     onThisWeek: (() -> Unit)? = null,
     onOpenDay: (startEpochMillis: Long) -> Unit = {},
+    previewActiveIndex: Int? = null,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
     val shape = ProExpenseTheme.shapes.card
     val days = state.weekDays
     var selectedIndex by rememberSaveable(state.periodStartEpochMillis) { mutableIntStateOf(defaultWeekDayIndex(days)) }
-    val selected = days.getOrNull(selectedIndex) ?: return
-    val haptics = LocalHapticFeedback.current
+    var activeIndex by remember(state.periodStartEpochMillis) { mutableStateOf(previewActiveIndex) }
+    val selected = days.getOrNull(activeIndex ?: selectedIndex) ?: return
 
     Column(
         modifier =
@@ -101,7 +78,7 @@ internal fun ReportsWeekBarsCard(
         ) {
             Text(
                 text = state.periodLabel.uppercase(),
-                style = typography.eyebrow,
+                style = ProExpenseTheme.typography.eyebrow,
                 color = colors.onSurfaceMuted,
                 modifier = Modifier.align(Alignment.CenterVertically),
             )
@@ -109,129 +86,122 @@ internal fun ReportsWeekBarsCard(
                 ProThisWeekPill(text = stringResource(R.string.reports_this_week), onClick = onThisWeek)
             }
         }
-        Text(
-            text = state.totalLabel,
-            style = typography.summaryAmount,
-            color = colors.onSurface,
-            modifier = Modifier.padding(top = dimens.space4, bottom = dimens.space8),
+        ReportsWeekHeadline(state, activeIndex?.let(days::getOrNull))
+        ReportsWeekBars(
+            days = days,
+            selection = selectedIndex to activeIndex,
+            growthKey = state.periodStartEpochMillis,
+            onActive = { activeIndex = it },
+            onSelect = { selectedIndex = it },
         )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimens.space4)) {
-            days.forEachIndexed { index, day ->
-                ReportsWeekBar(
-                    day = day,
-                    selected = index == selectedIndex,
-                    onClick = {
-                        if (index != selectedIndex) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        selectedIndex = index
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
         HorizontalDivider(color = colors.lineSoft, modifier = Modifier.padding(top = dimens.space8))
-        FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            ProDayCaptionRow(
-                caption = selected.captionLabel,
-                openLabel = stringResource(R.string.reports_open_in_journal, selected.captionLabel),
-                onClick = { onOpenDay(selected.startEpochMillis) },
-                modifier = Modifier.padding(end = dimens.space8),
-            )
-            Text(
-                text =
-                    stringResource(
-                        R.string.reports_day_total_entries,
-                        selected.totalLabel,
-                        if (selected.entryCount == 0) {
-                            stringResource(R.string.reports_no_entries)
-                        } else {
-                            pluralStringResource(R.plurals.reports_entries, selected.entryCount, selected.entryCount)
-                        },
-                    ),
-                style = typography.caption,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.align(Alignment.CenterVertically),
-            )
-        }
+        ReportsWeekFooter(selected) { onOpenDay(selected.startEpochMillis) }
     }
 }
 
 @Composable
-private fun ReportsWeekBar(
-    day: ReportsWeekDayUi,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+private fun ReportsWeekBars(
+    days: List<ReportsWeekDayUi>,
+    /** The selected day and the day under the finger. */
+    selection: Pair<Int, Int?>,
+    growthKey: Any,
+    onActive: (Int?) -> Unit,
+    onSelect: (Int) -> Unit,
+) {
+    ProWeekChart(
+        bars =
+            days.map { day ->
+                ProWeekBar(
+                    letter = day.letter,
+                    amountLabels = day.amountLabels,
+                    fraction = day.barFraction,
+                    isFuture = day.isFuture,
+                    description =
+                        if (day.isFuture) {
+                            day.captionLabel
+                        } else {
+                            stringResource(R.string.reports_week_bar_description, day.captionLabel, day.totalLabel)
+                        },
+                )
+            },
+        selectedIndex = selection.first,
+        activeIndex = selection.second,
+        onActive = { index, _ -> onActive(index) },
+        onSelect = onSelect,
+        growthKey = growthKey,
+        maxBleed = ProExpenseTheme.dimensions.cardPadding,
+    )
+}
+
+/** The selected day, a button into Journal, with its total and entries. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReportsWeekFooter(
+    selected: ReportsWeekDayUi,
+    onOpen: () -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        ProDayCaptionRow(
+            caption = selected.captionLabel,
+            openLabel = stringResource(R.string.reports_open_in_journal, selected.captionLabel),
+            onClick = onOpen,
+            modifier = Modifier.padding(end = dimens.space8),
+        )
+        Text(
+            text =
+                stringResource(
+                    R.string.reports_day_total_entries,
+                    selected.totalLabel,
+                    if (selected.entryCount == 0) {
+                        stringResource(R.string.reports_no_entries)
+                    } else {
+                        pluralStringResource(R.plurals.reports_entries, selected.entryCount, selected.entryCount)
+                    },
+                ),
+            style = ProExpenseTheme.typography.caption,
+            color = ProExpenseTheme.colors.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.CenterVertically),
+        )
+    }
+}
+
+/** The week's total and average, or the day under the finger against that average. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReportsWeekHeadline(
+    state: ReportsUiState,
+    day: ReportsWeekDayUi?,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val cellShape = ProExpenseTheme.shapes.chip
-    val hasSpend = day.barFraction > 0f
-    val description =
-        if (day.isFuture) day.captionLabel else stringResource(R.string.reports_week_bar_description, day.captionLabel, day.totalLabel)
-    val barColor =
-        when {
-            !hasSpend -> colors.lineStrong
-            selected -> colors.primary
-            else -> colors.primarySoft.copy(alpha = WEEK_BAR_REST_ALPHA)
-        }
-
-    Column(
-        modifier =
-            modifier
-                .clip(cellShape)
-                .background(if (selected) colors.primaryTint else colors.surface)
-                .alpha(if (day.isFuture) WEEK_FUTURE_ALPHA else 1f)
-                .proSelectable(selected = selected, onClick = onClick, shape = cellShape, enabled = !day.isFuture)
-                .clearAndSetSemantics { contentDescription = description }
-                .padding(top = dimens.space4, bottom = dimens.space4),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(dimens.space4),
-    ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().heightIn(min = typography.caption.lineHeight.value.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (selected) {
-                val labelStyle = typography.caption.copy(fontWeight = FontWeight.SemiBold, color = colors.primaryText)
-                // The caption row below always carries the full figure, so a huge amount shrinks here instead
-                // of spilling past the cell.
-                BasicText(
-                    text = day.totalLabel,
-                    style = labelStyle.copy(textAlign = TextAlign.Center),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize =
-                        TextAutoSize.StepBased(
-                            minFontSize = WEEK_LABEL_MIN_SP.sp,
-                            maxFontSize = labelStyle.fontSize,
-                        ),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = dimens.space4),
-                )
-            } else {
-                Text(text = " ", style = typography.caption, maxLines = 1)
-            }
-        }
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxWidth().height(WeekBarTrackHeight),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            val barHeight =
-                if (hasSpend) (WeekBarTrackHeight * day.barFraction).coerceAtLeast(WeekBarMinHeight) else WeekBarStubHeight
-            Box(
-                modifier =
-                    Modifier
-                        .width(minOf(maxWidth * WEEK_BAR_WIDTH_FRACTION, WeekBarMaxWidth))
-                        .height(barHeight)
-                        .clip(ProExpenseTheme.shapes.chip)
-                        .background(barColor),
+    Column(modifier = Modifier.padding(top = dimens.space4, bottom = dimens.space8)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.space8)) {
+            Text(
+                text = day?.totalLabel ?: state.totalLabel,
+                style = typography.summaryAmount,
+                color = colors.onSurface,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Text(
+                text = day?.captionLabel ?: stringResource(R.string.reports_week_spent),
+                style = typography.bodyMedium,
+                color = colors.onSurfaceMuted,
+                modifier = Modifier.alignByBaseline(),
             )
         }
         Text(
-            text = day.letter,
-            style = if (selected) typography.captionMedium.copy(fontWeight = FontWeight.SemiBold) else typography.caption,
-            color = if (selected) colors.onPrimaryTint else colors.onSurfaceMuted,
-            textAlign = TextAlign.Center,
+            text =
+                when {
+                    day == null -> stringResource(R.string.reports_week_a_day, state.dailyAvgLabel)
+                    day.entryCount == 0 -> stringResource(R.string.reports_week_nothing)
+                    day.differenceCents > 0L -> stringResource(R.string.reports_week_above, day.differenceLabel)
+                    day.differenceCents < 0L -> stringResource(R.string.reports_week_below, day.differenceLabel)
+                    else -> stringResource(R.string.reports_week_at_average)
+                },
+            style = typography.caption,
+            color = colors.onSurfaceMuted,
         )
     }
 }
@@ -267,4 +237,14 @@ private fun ReportsWeekCardPastPreview() {
 @Composable
 private fun ReportsWeekCardLargeFontPreview() {
     ReportsWeekCardPreviewHost(previewReportsWeekly, onThisWeek = {})
+}
+
+@Preview(name = "Reports week card — sliding", showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP)
+@Composable
+private fun ReportsWeekCardSlidingPreview() {
+    ProExpenseTheme {
+        Box(modifier = Modifier.padding(16.dp)) {
+            ReportsWeekBarsCard(state = previewReportsWeekly, previewActiveIndex = 3)
+        }
+    }
 }

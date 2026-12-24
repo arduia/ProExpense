@@ -19,7 +19,7 @@
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — destructive", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogDestructivePreview()</ID>
     <ID>FunctionNaming:AlertDialog.kt$@Preview( name = "ProAlertDialog — warning", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun ProAlertDialogWarningPreview()</ID>
     <ID>FunctionNaming:AmountDisplay.kt$@Composable fun AmountDisplay( amountText: String, modifier: Modifier = Modifier, currencySymbol: String = "$", currencyCode: String = "USD", isZero: Boolean = amountText.toDoubleOrNull()?.let { it &lt;= 0.0 } ?: true, showZeroValidation: Boolean = false, zeroHelperMessage: String = "Amount must be greater than $0", eyebrowText: String? = null, // Renders next to the eyebrow label, right-aligned on the same row — e.g. a "USD ▾" currency // selector — instead of a separate row above/below, saving a full row of vertical space. eyebrowTrailing: (@Composable () -&gt; Unit)? = null, usePrimaryAmount: Boolean = false, // When present, the amount text no longer force-fills the available width — the row hugs // the digits instead, so this sits immediately after the amount rather than pinned to the // far edge of a full-width row. The auto-shrink-to-fit safety net still holds: the loose // incoming max-width constraint from ancestors still bounds/clips very long totals. trailing: (@Composable () -&gt; Unit)? = null, // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit // affordance — lets callers make the whole confirmed total re-editable, not just its icon. onAmountClick: (() -&gt; Unit)? = null, )</ID>
-    <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProAnchoredCard( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProAnchoredCard( onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin, /** Null spans the screen, up to 420dp. */ width: Dp? = null, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:AnchoredCard.kt$@Composable fun ProCardSectionLabel( text: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:AnchoredCard.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun AnchoredCardContentPreview()</ID>
     <ID>FunctionNaming:Avatar.kt$@Composable fun ProAvatar( initial: String, modifier: Modifier = Modifier, size: ProAvatarSize = ProAvatarSize.List, avatarIndex: Int? = null, photoFriendId: String? = null, photoVersion: Long = 0L, photo: ImageBitmap? = null, )</ID>
@@ -52,6 +52,12 @@
     <ID>FunctionNaming:CategoryPicker.kt$@Composable private fun CategoryChipCarousel( categories: List&lt;Pair&lt;String, String&gt;&gt;, rows: Int, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, edgeInset: Dp = 0.dp, trailingChip: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:CategoryPicker.kt$@Composable private fun CategoryPickerSection( title: String, modifier: Modifier = Modifier, titlePadding: Dp = 0.dp, trailing: (@Composable () -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:CategoryPicker.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun CategoryPicker( defaultCategories: List&lt;Pair&lt;String, String&gt;&gt;, customCategories: List&lt;Pair&lt;String, String&gt;&gt;, selectedCategoryId: String, onCategorySelected: (String) -&gt; Unit, modifier: Modifier = Modifier, showCustomSection: Boolean = true, onMoreClick: (() -&gt; Unit)? = null, showAddChip: Boolean = false, onAddClick: () -&gt; Unit = {}, // Non-null caps that section to a fixed row count with horizontal swipe-to-see-more instead // of wrapping onto as many lines as needed — used by screens that must keep a fixed-height // control (e.g. a keypad) pinned below the picker. Null preserves the original wrap behavior. defaultSectionRows: Int? = null, customSectionRows: Int? = null, // Horizontal inset applied to section titles and chip rows. Leave 0 (default) when the caller // already wraps this picker in its own horizontal screen padding. Set to the screen's margin // when the caller instead renders this picker full-bleed, so a swipeable carousel row (see // defaultSectionRows/customSectionRows) can scroll all the way to the true screen edge instead // of being clipped at the margin — the inset is reproduced as inner spacing so the at-rest // layout still lines up with the rest of the screen. carouselEdgeInset: Dp = 0.dp, )</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Composable fun ProCategoryStrip( cells: List&lt;ProCategoryCell&gt;, onToggle: (Int) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Composable private fun CategoryAmount(amount: String)</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Composable private fun CategoryCell( cell: ProCategoryCell, asRow: Boolean, onClick: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Composable private fun CategoryName( cell: ProCategoryCell, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Composable private fun StripBar( cells: List&lt;ProCategoryCell&gt;, onToggle: (Int) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:CategoryStrip.kt$@Preview(name = "Category strip", showBackground = true, widthDp = 380) @Preview(name = "Category strip — large text", showBackground = true, widthDp = 380, fontScale = 2f) @Composable private fun ProCategoryStripPreview()</ID>
     <ID>FunctionNaming:ChoicePill.kt$@Composable fun ProChoicePill( label: String, leadingGlyph: ProIconGlyph, trailingGlyph: ProIconGlyph, description: String, expanded: Boolean, expandedStateLabel: String, collapsedStateLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ChoicePill.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProChoicePillPreview()</ID>
     <ID>FunctionNaming:CurrencyPickerContent.kt$@Composable fun CurrencyPickerContent( options: List&lt;CurrencyOption&gt;, selectedCode: String, onSelected: (String) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -321,6 +327,11 @@
     <ID>FunctionNaming:TopBar.kt$@Composable fun ProTopBar( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:TopBar.kt$@Composable private fun TopBarAction( action: ProTopBarAction, onAction: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:TopBar.kt$@Preview( name = "ProTopBar — app bar title", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProTopBarPreview()</ID>
+    <ID>FunctionNaming:WeekChart.kt$@Composable fun ProWeekChart( bars: List&lt;ProWeekBar&gt;, selectedIndex: Int, activeIndex: Int?, /** [isHeld] is true while the finger rests where it landed, so a hold would add. */ onActive: (index: Int?, isHeld: Boolean) -&gt; Unit, onSelect: (Int) -&gt; Unit, modifier: Modifier = Modifier, growthKey: Any? = null, onHold: ((Int) -&gt; Unit)? = null, stepActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), holdActionLabel: ((Int) -&gt; String)? = null, /** The card padding the chart may use on each side, only as far as 44dp days need. */ maxBleed: Dp = 0.dp, )</ID>
+    <ID>FunctionNaming:WeekChart.kt$@Composable private fun WeekBarColumn( bar: ProWeekBar, selected: Boolean, height: Dp, color: androidx.compose.ui.graphics.Color, )</ID>
+    <ID>FunctionNaming:WeekChart.kt$@Composable private fun WeekDay( bar: ProWeekBar, state: WeekDayState, actions: WeekDayActions, reduceMotion: Boolean, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:WeekChart.kt$@Composable private fun WeekLetters( bars: List&lt;ProWeekBar&gt;, shown: Int, )</ID>
+    <ID>FunctionNaming:WeekChart.kt$@Preview(name = "Week chart — rest and sliding", showBackground = true, widthDp = 380) @Composable private fun ProWeekChartPreview()</ID>
     <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProDayCaptionRow( caption: String, openLabel: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProHoldBubble( text: String, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProHoldReporter( interactionSource: MutableInteractionSource, onHeld: (Boolean) -&gt; Unit, )</ID>
@@ -413,6 +424,7 @@
     <ID>LongParameterList:Theme.kt$( darkTheme: Boolean = isSystemInDarkTheme(), colors: ProColors = if (darkTheme) ProDarkColors else ProLightColors, typography: ProTypography = ProDefaultTypography, dimensions: ProDimens = ProDefaultDimens, shapes: ProShapes = ProDefaultShapes, motion: ProMotion = ProDefaultMotion, elevation: ProElevation = proElevation(colors), content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:TopBar.kt$( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:Type.kt$( fontFamily: FontFamily, fontSizeSp: Float, lineHeightSp: Float, letterSpacingEm: Float = 0f, fontWeight: FontWeight = FontWeight.Normal, fontStyle: FontStyle = FontStyle.Normal, )</ID>
+    <ID>LongParameterList:WeekChart.kt$( bars: List&lt;ProWeekBar&gt;, selectedIndex: Int, activeIndex: Int?, /** [isHeld] is true while the finger rests where it landed, so a hold would add. */ onActive: (index: Int?, isHeld: Boolean) -&gt; Unit, onSelect: (Int) -&gt; Unit, modifier: Modifier = Modifier, growthKey: Any? = null, onHold: ((Int) -&gt; Unit)? = null, stepActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), holdActionLabel: ((Int) -&gt; String)? = null, /** The card padding the chart may use on each side, only as far as 44dp days need. */ maxBleed: Dp = 0.dp, )</ID>
     <ID>LongParameterList:WeekStepperHeader.kt$( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, summary: ProWeekSummary? = null, )</ID>
     <ID>MagicNumber:AmountDisplay.kt$0.2f</ID>
     <ID>MagicNumber:AmountDisplay.kt$0.4f</ID>
@@ -543,6 +555,10 @@
     <ID>MagicNumber:CardSurfaces.kt$0.86f</ID>
     <ID>MagicNumber:CardSurfaces.kt$0.98f</ID>
     <ID>MagicNumber:Category.kt$0.52f</ID>
+    <ID>MagicNumber:CategoryStrip.kt$0.16f</ID>
+    <ID>MagicNumber:CategoryStrip.kt$0.18f</ID>
+    <ID>MagicNumber:CategoryStrip.kt$0.26f</ID>
+    <ID>MagicNumber:CategoryStrip.kt$0.4f</ID>
     <ID>MagicNumber:Color.kt$0x0EFFFFFF</ID>
     <ID>MagicNumber:Color.kt$0x0F212121</ID>
     <ID>MagicNumber:Color.kt$0x140D1622</ID>
@@ -576,6 +592,7 @@
     <ID>MagicNumber:Color.kt$0xFF0D4368</ID>
     <ID>MagicNumber:Color.kt$0xFF0D4F79</ID>
     <ID>MagicNumber:Color.kt$0xFF18232F</ID>
+    <ID>MagicNumber:Color.kt$0xFF1F4258</ID>
     <ID>MagicNumber:Color.kt$0xFF212121</ID>
     <ID>MagicNumber:Color.kt$0xFF223140</ID>
     <ID>MagicNumber:Color.kt$0xFF2BA9E8</ID>
@@ -586,6 +603,7 @@
     <ID>MagicNumber:Color.kt$0xFF4A5563</ID>
     <ID>MagicNumber:Color.kt$0xFF4CAF50</ID>
     <ID>MagicNumber:Color.kt$0xFF4FC3F7</ID>
+    <ID>MagicNumber:Color.kt$0xFF5B6B7C</ID>
     <ID>MagicNumber:Color.kt$0xFF5CC86A</ID>
     <ID>MagicNumber:Color.kt$0xFF616161</ID>
     <ID>MagicNumber:Color.kt$0xFF66BB6A</ID>
@@ -597,11 +615,14 @@
     <ID>MagicNumber:Color.kt$0xFF8A5A00</ID>
     <ID>MagicNumber:Color.kt$0xFF8A97A7</ID>
     <ID>MagicNumber:Color.kt$0xFF9E9E9E</ID>
+    <ID>MagicNumber:Color.kt$0xFFB0BEC5</ID>
     <ID>MagicNumber:Color.kt$0xFFB35400</ID>
+    <ID>MagicNumber:Color.kt$0xFFB3E5FC</ID>
     <ID>MagicNumber:Color.kt$0xFFB97D13</ID>
     <ID>MagicNumber:Color.kt$0xFFBDBDBD</ID>
     <ID>MagicNumber:Color.kt$0xFFC2CEDB</ID>
     <ID>MagicNumber:Color.kt$0xFFC62828</ID>
+    <ID>MagicNumber:Color.kt$0xFFCDEEFC</ID>
     <ID>MagicNumber:Color.kt$0xFFD6D6D6</ID>
     <ID>MagicNumber:Color.kt$0xFFDCEDC8</ID>
     <ID>MagicNumber:Color.kt$0xFFE0A030</ID>
@@ -796,6 +817,10 @@
     <ID>MagicNumber:Type.kt$15f</ID>
     <ID>MagicNumber:Type.kt$16f</ID>
     <ID>MagicNumber:Type.kt$17f</ID>
+    <ID>MagicNumber:WeekChart.kt$0.45f</ID>
+    <ID>MagicNumber:WeekChart.kt$0.55f</ID>
+    <ID>MagicNumber:WeekChart.kt$0.75f</ID>
+    <ID>MagicNumber:WeekChart.kt$6</ID>
     <ID>MatchingDeclarationName:AlertBanner.kt$ProAlertTone</ID>
     <ID>MatchingDeclarationName:CurrencyPickerContent.kt$CurrencyOption</ID>
     <ID>MatchingDeclarationName:FriendField.kt$FriendOption</ID>
@@ -853,6 +878,7 @@
     <ID>UnusedPrivateMember:CardLabels.kt$@Preview(name = "Card labels", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProCardLabelsPreview()</ID>
     <ID>UnusedPrivateMember:CardSurfaces.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun ProCardPreview()</ID>
     <ID>UnusedPrivateMember:CardSurfaces.kt$@Preview(showBackground = true, widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP) @Composable private fun SpentTodayCardPreview()</ID>
+    <ID>UnusedPrivateMember:CategoryStrip.kt$@Preview(name = "Category strip", showBackground = true, widthDp = 380) @Preview(name = "Category strip — large text", showBackground = true, widthDp = 380, fontScale = 2f) @Composable private fun ProCategoryStripPreview()</ID>
     <ID>UnusedPrivateMember:ChoicePill.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProChoicePillPreview()</ID>
     <ID>UnusedPrivateMember:DatePickerScreen.kt$@Preview( name = "Date picker — empty, clearable", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenEmptyPreview()</ID>
     <ID>UnusedPrivateMember:DatePickerScreen.kt$@Preview( name = "Date picker — selected", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun DatePickerScreenSelectedPreview()</ID>
@@ -928,6 +954,7 @@
     <ID>UnusedPrivateMember:Toast.kt$@Preview(name = "ProToast — every kind", widthDp = 427) @Preview(name = "ProToast — every kind, dark", widthDp = 427, uiMode = Configuration.UI_MODE_NIGHT_YES) @Preview(name = "ProToast — every kind, 200% text", widthDp = 427, fontScale = 2f) @Composable private fun ProToastKindsPreview()</ID>
     <ID>UnusedPrivateMember:ToastHost.kt$@Preview(name = "ProToastHost — above a pinned bar", widthDp = 427, heightDp = 240, showBackground = true) @Composable private fun ProToastHostPreview()</ID>
     <ID>UnusedPrivateMember:TopBar.kt$@Preview( name = "ProTopBar — app bar title", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true, ) @Composable private fun ProTopBarPreview()</ID>
+    <ID>UnusedPrivateMember:WeekChart.kt$@Preview(name = "Week chart — rest and sliding", showBackground = true, widthDp = 380) @Composable private fun ProWeekChartPreview()</ID>
     <ID>UnusedPrivateMember:WeekGestures.kt$@Preview(name = "Week gestures — pill, bubble, caption row", showBackground = true) @Composable private fun WeekGesturesPreview()</ID>
     <ID>UnusedPrivateMember:WeekStepperHeader.kt$@Preview(name = "Week stepper — centred label", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true) @Composable private fun ProWeekStepperHeaderPreview()</ID>
   </CurrentIssues>

@@ -30,6 +30,9 @@ internal class HomeHost(
     /** The label tapped since the app started (REQ-HOME-4 R4). */
     var cardLabel by cardLabel
 
+    /** The week card's list of weeks; it floats above the page, so it closes with the sheets on lock. */
+    var isWeekMenuOpen by mutableStateOf(false)
+
     /** The open Debt or Split sheet. */
     var moneySheet by moneySheet
 
@@ -74,7 +77,12 @@ internal fun HomeSheetClosesOnLock(
     host: HomeHost,
     gate: ShellGate,
 ) {
-    LaunchedEffect(gate) { if (!gate.allowsHomeOverlays()) host.moneySheet = null }
+    LaunchedEffect(gate) {
+        if (!gate.allowsHomeOverlays()) {
+            host.moneySheet = null
+            host.isWeekMenuOpen = false
+        }
+    }
 }
 
 /** Loans others should have paid back by now; null while friends' balances are loading. */

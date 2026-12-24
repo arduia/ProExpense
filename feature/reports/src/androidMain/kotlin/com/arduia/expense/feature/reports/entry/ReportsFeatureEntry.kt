@@ -28,11 +28,13 @@ import com.arduia.expense.feature.reports.ui.preview.ReportsUiState
 import com.arduia.expense.feature.reports.ui.preview.ReportsWeekDayUi
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.expenseCategoryLabel
+import com.arduia.expense.ui.design.weekBarLabels
 import org.koin.compose.koinInject
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val REPORT_PERIOD_WINDOW_MONTHS = 12
@@ -295,7 +297,7 @@ private fun buildPeriodState(
         periodStartEpochMillis = window.startEpochMillis,
         periodEndEpochMillis = window.endEpochMillis,
         dailyBars = weekBars(records, window),
-        weekDays = weekDays(records, window, currencySymbol),
+        weekDays = weekDays(records, window, currencySymbol, result.dailyAvgCents),
     )
 }
 
@@ -335,6 +337,7 @@ private fun weekDays(
     records: List<com.arduia.expense.domain.FinanceRecord>,
     window: PeriodWindow,
     currencySymbol: String,
+    dailyAvgCents: Long,
 ): List<ReportsWeekDayUi> {
     val spanDays = ((window.endEpochMillis - window.startEpochMillis + DAY_MILLIS / 2) / DAY_MILLIS).toInt()
     if (spanDays != WEEK_DAYS) return emptyList()
@@ -356,6 +359,9 @@ private fun weekDays(
             entryCount = counts[index],
             isFuture = start > now,
             captionLabel = captionFormat.format(calendar.time),
+            amountLabels = weekBarLabels(totals[index], currencySymbol),
+            differenceCents = totals[index] - dailyAvgCents,
+            differenceLabel = AmountInput.formatMoney(abs(totals[index] - dailyAvgCents), currencySymbol),
         )
     }
 }

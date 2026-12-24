@@ -5,6 +5,8 @@
 > **ID:** US-HOME-2 · **Service:** `app` (Home) · **Screen:** 03 Home
 > **Priority:** 🔴 Must · **Status:** ✅ Implemented · **Persona:** any user
 
+> **Updated by REQ-HOME-5:** the week card is described by US-HOME-13.
+
 ## Title
 
 > Glance at recent activity

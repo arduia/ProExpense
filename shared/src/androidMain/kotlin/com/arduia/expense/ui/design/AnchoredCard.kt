@@ -33,6 +33,8 @@ fun ProAnchoredCard(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     anchorHeight: Dp = ProExpenseTheme.dimensions.touchTargetMin,
+    /** Null spans the screen, up to 420dp. */
+    width: Dp? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
@@ -40,7 +42,7 @@ fun ProAnchoredCard(
     val shape = ProExpenseTheme.shapes.card
     val density = LocalDensity.current
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val cardWidth = (screenWidth - dimens.screenPadding * 2).coerceAtMost(MaxCardWidth)
+    val cardWidth = width ?: (screenWidth - dimens.screenPadding * 2).coerceAtMost(MaxCardWidth)
     val bleed = dimens.space12
     val offset = with(density) { IntOffset((-bleed).roundToPx(), (anchorHeight - bleed).roundToPx()) }
 
