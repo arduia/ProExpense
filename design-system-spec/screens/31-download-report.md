@@ -131,7 +131,7 @@
 - **Concern:** trust · readability
 - **Requirement:** R16, C36
 - **What happens:**
-  - When a PDF is made → the first page has the logo in its top corner, woven from fine pale lines like the ground of a banknote; it ends above the first amounts.
+  - When a PDF is made → the first page has the logo in its top corner, woven from fine pale lines like the ground of a banknote and cut to a quarter circle around the corner of the paper; the logo ends above the first amounts.
   - On later pages, in a picture, text or CSV → no signature.
 - **Not shown in the design because:** the other kinds of file have nothing to show
 

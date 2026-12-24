@@ -20,6 +20,9 @@ internal object ReportMark {
     /** From the middle of the logo to the right and upper edge; the logo ends above the first amounts. */
     private const val FROM_EDGE = 64f
 
+    /** The ground is cut to a quarter of a circle around the corner of the paper, just past the logo. */
+    private const val RADIUS = 172f
+
     // The launcher icon's own frame, in its units, and how large a unit is here.
     private const val UNIT = 1.1f
     private const val FRAME = 38f * UNIT
@@ -28,11 +31,11 @@ internal object ReportMark {
 
     private const val STEPS = 240
     private const val LINE = 0.45f
-    private const val GROUND_RINGS = 26
+    private const val GROUND_RINGS = 28
     private const val GROUND_FIRST = 8f
     private const val GROUND_GAP = 4.8f
-    private const val GROUND_FAINTEST = 0.05f
-    private const val GROUND_STRONGEST = 0.17f
+    private const val GROUND_FAINTEST = 0.13f
+    private const val GROUND_STRONGEST = 0.18f
     private const val LOGO_RINGS = 19
     private const val LOGO_FIRST = 30f
     private const val LOGO_GAP = 1.7f
@@ -47,7 +50,17 @@ internal object ReportMark {
     fun draw(
         canvas: Canvas,
         paperWidth: Float,
-    ) = canvas.withTranslation(paperWidth - FROM_EDGE, FROM_EDGE) {
+    ) {
+        val quarter = Path().apply { addCircle(paperWidth, 0f, RADIUS, Path.Direction.CW) }
+        canvas.withClip(quarter) {
+            withTranslation(paperWidth - FROM_EDGE, FROM_EDGE) {
+                drawGround()
+                withClip(logo()) { drawLogo() }
+            }
+        }
+    }
+
+    private fun Canvas.drawGround() =
         repeat(GROUND_RINGS) { index ->
             val nearness = 1f - index.toFloat() / GROUND_RINGS
             pen.color = tint(GROUND_FAINTEST + (GROUND_STRONGEST - GROUND_FAINTEST) * nearness)
@@ -56,12 +69,12 @@ internal object ReportMark {
             drawPath(ring(radius, roundness = 3.2f, wave), pen)
             drawPath(ring(radius, roundness = 3.2f, wave.copy(turn = wave.turn + PI.toFloat())), pen)
         }
-        withClip(logo()) {
-            pen.color = tint(LOGO_TINT)
-            repeat(LOGO_RINGS) { index ->
-                val wave = Wave(height = 0.9f, count = 30, turn = index * 0.5f)
-                drawPath(ring(LOGO_FIRST + index * LOGO_GAP, roundness = 5f, wave), pen)
-            }
+
+    private fun Canvas.drawLogo() {
+        pen.color = tint(LOGO_TINT)
+        repeat(LOGO_RINGS) { index ->
+            val wave = Wave(height = 0.9f, count = 30, turn = index * 0.5f)
+            drawPath(ring(LOGO_FIRST + index * LOGO_GAP, roundness = 5f, wave), pen)
         }
     }
 

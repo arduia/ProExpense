@@ -130,7 +130,7 @@
 
 **When** I look at its first page
 
-**Then** the Pro Expense logo, woven from fine pale lines like the ground of a banknote, is in the top corner behind the words; the other pages and kinds of file have none
+**Then** the Pro Expense logo, woven from fine pale lines like the ground of a banknote, fills a quarter circle in the top right corner behind the words; the other pages and kinds of file have none
 
 ---
 

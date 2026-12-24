@@ -98,10 +98,14 @@ class ReportFileScreenshotTest {
             getPixels(pixels, 0, CORNER_WIDTH, width - CORNER_WIDTH, 0, CORNER_WIDTH, CORNER_HEIGHT)
             return pixels.minOf { ColorUtils.calculateLuminance(it) }
         }
+
+        fun Bitmap.leftOfTheQuarter(): Double =
+            (0 until CORNER_HEIGHT).minOf { ColorUtils.calculateLuminance(getPixel(width - QUARTER_WIDTH, it)) }
         ReportPaper.entries.forEach { paper ->
             val pages = pages(ReportOptions(paper = paper))
             val signed = pages.bitmap(0).corner()
             assertTrue("$paper: $signed", signed in 0.5..0.95)
+            assertEquals("cut to a quarter circle", 1.0, pages.bitmap(0).leftOfTheQuarter(), 0.001)
             (1 until pages.count).forEach { page ->
                 assertEquals("$paper, page ${page + 1}", 1.0, pages.bitmap(page).corner(), 0.001)
             }
@@ -155,5 +159,8 @@ class ReportFileScreenshotTest {
     private companion object {
         const val CORNER_WIDTH = 200
         const val CORNER_HEIGHT = 44
+
+        /** Just past the 172 points of the signature, at two pixels a point. */
+        const val QUARTER_WIDTH = 348
     }
 }
