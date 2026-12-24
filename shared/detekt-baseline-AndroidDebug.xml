@@ -282,8 +282,8 @@
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCard( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Composable fun ProFoldCardSample(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:ProFoldCard.kt$@Preview(name = "Fold card — open, folded, always open", widthDp = 360, showBackground = true) @Composable private fun ProFoldCardPreview()</ID>
-    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable fun ProLoadingOverlay( visible: Boolean, title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun OverlayCard( title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable fun ProLoadingOverlay( visible: Boolean, title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun OverlayCard( title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ProLoadingOverlay.kt$@Composable private fun TurningRing()</ID>
     <ID>FunctionNaming:ProLoadingOverlay.kt$@Preview(name = "Loading overlay", widthDp = 360, heightDp = 640, showBackground = true) @Composable private fun ProLoadingOverlayPreview()</ID>
     <ID>FunctionNaming:ProSwitch.kt$@Composable fun ProSwitch( checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, )</ID>
@@ -447,7 +447,7 @@
     <ID>LongParameterList:PinKeypad.kt$( filledDots: Int, onDigit: (Int) -&gt; Unit, onBackspace: () -&gt; Unit, modifier: Modifier = Modifier, state: PinKeypadState = PinKeypadState.Default, lockoutMessage: String? = null, )</ID>
     <ID>LongParameterList:ProBar.kt$( fraction: Float, modifier: Modifier = Modifier, fill: Color = ProExpenseTheme.colors.primary, track: Color = ProExpenseTheme.colors.primaryTint, second: Float = 0f, secondFill: Color = ProExpenseTheme.colors.highlight, height: Dp = ProExpenseTheme.dimensions.space8, )</ID>
     <ID>LongParameterList:ProFoldCard.kt$( title: String, summary: String, open: Boolean, onToggle: (() -&gt; Unit)?, modifier: Modifier = Modifier, content: @Composable () -&gt; Unit, )</ID>
-    <ID>LongParameterList:ProLoadingOverlay.kt$( visible: Boolean, title: String, detail: String, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:ProLoadingOverlay.kt$( visible: Boolean, title: String, detail: String?, cancelLabel: String, onCancel: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ProfileStepHeader.kt$( step: Int, totalSteps: Int, eyebrow: String, title: String, subtitle: String, modifier: Modifier = Modifier, onSkip: (() -&gt; Unit)? = null, skipLabel: String = "Skip", )</ID>
     <ID>LongParameterList:Reorderable.kt$( state: ReorderState, index: Int, count: Int, onMove: (from: Int, to: Int) -&gt; Unit, onFinished: (committed: Boolean) -&gt; Unit, longPress: Boolean = false, )</ID>
     <ID>LongParameterList:SegmentedToggle.kt$( options: List&lt;String&gt;, selectedIndex: Int, onSelected: (Int) -&gt; Unit, modifier: Modifier = Modifier, usePrimarySelection: Boolean = false, /** A choice that is there but not possible now stays in place, pale and inert. */ isEnabled: (Int) -&gt; Boolean = { true }, )</ID>

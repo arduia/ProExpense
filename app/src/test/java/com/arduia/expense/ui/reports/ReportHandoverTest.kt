@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import com.arduia.expense.feature.reports.DownloadTarget
 import com.arduia.expense.feature.reports.MadeReport
 import com.arduia.expense.feature.reports.ReportFile
+import com.arduia.expense.feature.reports.file.ReportFolder
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals
@@ -50,6 +51,8 @@ class ReportHandoverTest {
 
     @Before
     fun open() {
+        // The app clears old files in the background when it starts; done here, it cannot take the file below.
+        ReportFolder.of(rule.activity).clearOnce(keep = null)
         rule.setContent {
             ProExpenseTheme {
                 handover = rememberReportHandover(onSaveEnded = { ended++ })

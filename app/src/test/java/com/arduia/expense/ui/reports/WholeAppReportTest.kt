@@ -3,6 +3,7 @@ package com.arduia.expense.ui.reports
 import android.content.Intent
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
@@ -61,6 +62,12 @@ class WholeAppReportTest : WholeAppTest() {
         tap("More")
         rule.onNodeWithText("Reports").performScrollTo()
         tap("Reports")
+        // The loading overlay takes every tap until the month is there.
+        rule.waitUntil(WAIT) {
+            val ready = rule.onAllNodes(hasText("Download") and isEnabled()).fetchSemanticsNodes()
+            val loading = rule.onAllNodes(hasText("Loading your report")).fetchSemanticsNodes()
+            ready.isNotEmpty() && loading.isEmpty()
+        }
         tap("Download")
         tap("CSV")
         tap("Save to phone")

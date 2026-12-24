@@ -57,7 +57,7 @@ fun ReportsFlow(
             ReportEvent.Back -> if (!holder.stepBack()) links.onBack()
             ReportEvent.ChooseDates -> isChoosing = state.page != null
             ReportEvent.Download -> state.page?.let { download.open(it.report.period) }
-            ReportEvent.StopPreparing -> if (!holder.stopPreparing()) links.onBack()
+            ReportEvent.StopPreparing -> holder.stopPreparingOr(links.onBack)
             ReportEvent.LogFirst -> links.onLogFirst()
             is ReportEvent.MonthReady -> links.onMonthReady(event.on)
             is ReportEvent.Open -> holder.open(event.target, links)
@@ -117,6 +117,11 @@ private fun ReportDownloadHolder.on(
         DownloadEvent.FailureSeen -> failureSeen()
         is DownloadEvent.Make -> Unit
     }
+}
+
+/** Cancel on the loading overlay: back to the dates before, or out of Reports when there are none yet. */
+private fun ReportsStateHolder.stopPreparingOr(leave: () -> Unit) {
+    if (!stopPreparing()) leave()
 }
 
 /** What only changes the page itself. */
@@ -263,11 +268,17 @@ private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoo
 
 @Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800)
 @Composable
-private fun ReportsFlowOpeningPreview() = FlowPreview(ReportsUiState(isLoading = true, preparing = PreparingDates(ReportChip.ThisMonth)))
+private fun ReportsFlowOpeningPreview() {
+    val dates = PreparingDates(ReportChip.ThisMonth)
+    FlowPreview(ReportsUiState(isLoading = true, preparing = dates))
+}
 
 @Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040)
 @Composable
-private fun ReportsFlowPreparingPreview() = FlowPreview(ReportSample.state().copy(preparing = PreparingDates(ReportChip.LastMonth)))
+private fun ReportsFlowPreparingPreview() {
+    val dates = PreparingDates(ReportChip.LastMonth)
+    FlowPreview(ReportSample.state().copy(preparing = dates))
+}
 
 @Composable
 private fun FlowPreview(

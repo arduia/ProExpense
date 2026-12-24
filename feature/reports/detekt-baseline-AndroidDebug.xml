@@ -116,8 +116,11 @@
     <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlowContent( state: ReportsUiState, setup: ReportsPageSetup, isChoosing: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun ChooseDatesHost( page: ReportsPage, setup: ReportsPageSetup, isOpen: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun FlowPreview( state: ReportsUiState, isChoosing: Boolean = false, )</ID>
+    <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun PreparingOverlay( state: ReportsUiState, setup: ReportsPageSetup, onCancel: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowDatesPreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — list behind a figure", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowFigurePreview()</ID>
+    <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowOpeningPreview()</ID>
+    <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPreparingPreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — page", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPagePreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable fun ReportsPageContent( state: ReportsUiState, setup: ReportsPageSetup, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, scroll: ScrollState = rememberScrollState(), )</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun CenteredMessage( message: ReportMessage, viewport: Dp, onEvent: (ReportEvent) -&gt; Unit, )</ID>
@@ -149,7 +152,6 @@
     <ID>MaxLineLength:ChooseDatesSheet.kt$var week by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.week(near, firstDayOfWeek)) }</ID>
     <ID>MaxLineLength:PrefsReportChoicesStore.kt$PrefsReportChoicesStore$get() = prefs.getString(LAST_TAB).let { saved -&gt; ReportTab.entries.firstOrNull { it.name == saved } ?: ReportTab.Spending }</ID>
     <ID>MaxLineLength:ReportCard.kt$report.period.kind == ReportPeriodKind.Week &amp;&amp; state.tab == ReportTab.Spending -&gt; ReportWeekBars(state, words, onEvent)</ID>
-    <ID>MaxLineLength:ReportCard.kt$tiles = remember(tiles, days, state.selectedDay) { days.map { it?.let { day -&gt; tiles.day(day, state.selectedDay) } } }</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun day(day: LocalDate): String</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun dayLong(day: LocalDate): String</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun dayTitle(day: LocalDate): String</ID>
@@ -245,6 +247,8 @@
     <ID>UnusedPrivateMember:ReportStates.kt$@Preview(name = "Report message", widthDp = 360, showBackground = true) @Composable private fun ReportMessagePreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowDatesPreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — list behind a figure", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowFigurePreview()</ID>
+    <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowOpeningPreview()</ID>
+    <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPreparingPreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — page", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPagePreview()</ID>
     <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — loading, error, first use", widthDp = 360, heightDp = 2700) @Composable private fun ReportsOtherStatesPreview()</ID>
     <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — money", widthDp = 360, heightDp = 1040) @Composable private fun ReportsMoneyPreview()</ID>
