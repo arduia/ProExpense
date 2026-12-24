@@ -60,6 +60,7 @@ class GroupUseCases(
         limitCents: Long? = null,
         startDate: String? = null,
         endDate: String? = null,
+        description: String? = null,
     ): GroupResult {
         val friends = friendKeys.map { it.trim() }.filter { it.isNotEmpty() }
         if (friends.isEmpty()) return GroupResult.Invalid(GroupInputError.NEED_A_FRIEND)
@@ -70,7 +71,9 @@ class GroupUseCases(
         if (startingFund.values.any { it !in 0..MAX_AMOUNT_CENTS }) {
             return GroupResult.Invalid(GroupInputError.FUND_OUT_OF_RANGE)
         }
-        return when (val r = planUseCases.create(PlanType.GROUP, name, currency, limitCents, startDate, endDate)) {
+        val created =
+            planUseCases.create(PlanType.GROUP, name, currency, limitCents, startDate, endDate, description)
+        return when (val r = created) {
             is PlanSaveResult.Invalid -> GroupResult.Invalid(GroupInputError.NEED_A_FRIEND, r.error)
             is PlanSaveResult.Failed -> GroupResult.Failed(r.message)
             PlanSaveResult.NotEditable -> GroupResult.NotEditable

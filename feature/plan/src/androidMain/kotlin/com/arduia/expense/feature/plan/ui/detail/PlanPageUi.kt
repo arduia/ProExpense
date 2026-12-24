@@ -28,6 +28,8 @@ data class PlanPageUi(
     val group: GroupDetailUi? = null,
     val rate: PlanRateUi? = null,
     val currencyCode: String = "USD",
+    /** The description; null when the plan has none, and then the page has no About section. */
+    val about: String? = null,
 )
 
 sealed interface PlanSummaryUi {
@@ -173,6 +175,7 @@ data class PlanPageActions(
     val onAddFund: () -> Unit = {},
     val onFundHistory: () -> Unit = {},
     val onEditFriends: () -> Unit = {},
+    val onEditPlan: () -> Unit = {},
     val onFriend: (key: String) -> Unit = {},
     val onShareBalances: () -> Unit = {},
 )

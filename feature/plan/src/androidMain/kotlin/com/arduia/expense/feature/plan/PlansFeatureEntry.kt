@@ -310,6 +310,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                                 limitCents = cents(request.budgetRaw),
                                 startDate = request.startEpochMillis?.toIsoDate(),
                                 endDate = request.endEpochMillis?.toIsoDate(),
+                                description = request.description,
                             )
                         onCreated((result as? GroupResult.Done)?.planId?.value)
                     }
@@ -458,7 +459,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
             },
             fundMarkToast = fundToast,
             onFundToastDismiss = { fundToast = null },
-            onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, currencyCode, onCreated ->
+            onCreateEvent = { name, budgetRaw, startMillis, endMillis, isTrip, currencyCode, description, onCreated ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
@@ -472,6 +473,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             cents,
                             startMillis?.toIsoDate(),
                             endMillis?.toIsoDate(),
+                            description,
                         )
                     onCreated((result as? PlanSaveResult.Saved)?.id?.value)
                 }
@@ -518,7 +520,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                         }
                     },
                 ),
-            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode, onSaved ->
+            onUpdateEvent = { id, name, budgetRaw, startMillis, endMillis, currencyCode, description, onSaved ->
                 scope.launch {
                     val cents =
                         com.arduia.expense.domain.Amount
@@ -533,6 +535,7 @@ internal class PlansFeatureEntryImpl : PlansFeatureEntry {
                             endMillis?.toIsoDate(),
                             CurrencyCode(currencyCode),
                             hasLinkedExpenses = linkedByPlan[id].orEmpty().isNotEmpty(),
+                            description = description,
                         )
                     onSaved(result is PlanSaveResult.Saved)
                 }
@@ -772,6 +775,7 @@ private fun Plan.toEditForm(): EventCreateFormState {
         isGroup = type == PlanType.GROUP,
         currencyCode = currency.code,
         isEdit = true,
+        description = description.orEmpty(),
     )
 }
 

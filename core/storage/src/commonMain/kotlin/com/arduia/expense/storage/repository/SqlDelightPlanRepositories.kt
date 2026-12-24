@@ -59,6 +59,7 @@ private fun PlanRow.toDomain() =
         archived = is_archived == 1L,
         createdAtEpochMillis = created_at,
         closedAtEpochMillis = closed_at,
+        description = description,
     )
 
 class SqlDelightPlanRepository(
@@ -104,6 +105,7 @@ class SqlDelightPlanRepository(
                         is_archived = if (plan.archived) 1L else 0L,
                         created_at = currentEpochMillis(),
                         closed_at = closedAt,
+                        description = plan.description,
                     )
                 } else {
                     queries.updatePlan(
@@ -118,6 +120,7 @@ class SqlDelightPlanRepository(
                         status = if (plan.status == PlanStatus.CLOSED) 1L else 0L,
                         is_archived = if (plan.archived) 1L else 0L,
                         closed_at = closedAt,
+                        description = plan.description,
                         id = plan.id.value,
                     )
                 }

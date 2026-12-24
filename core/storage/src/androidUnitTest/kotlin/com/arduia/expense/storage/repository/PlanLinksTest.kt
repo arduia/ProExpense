@@ -252,6 +252,50 @@ class PlanLinksTest {
             assertEquals(listOf(PlanRate(p1, thb, 28_000)), phone.plans.observeRates(p1).first())
         }
 
+    private fun io(phone: LinkPhone) =
+        SqlDelightImportExportRepository(
+            phone.records,
+            SqlDelightDebtRepository(phone.db.debtQueries, phone.records, Dispatchers.Unconfined),
+            SqlDelightSharedCostRepository(phone.db.sharedCostQueries, phone.records, Dispatchers.Unconfined),
+            planRepository = phone.plans,
+            dispatcher = Dispatchers.Unconfined,
+        )
+
+    private suspend fun LinkPhone.description(): String? = ok(plans.getById(p1))?.description
+
+    // REQ-PLN-6 R9, C11
+    @Test
+    fun aDescriptionSurvivesAnExportAndImportUnchanged() =
+        runTest {
+            val text = "Hall 2, \"North\" wing\nGate 20B; ask for Nina \uD83C\uDF88"
+            val phone = LinkPhone()
+            phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L, description = text))
+
+            val files = ok(io(phone).exportGrouped())
+            SqlDelightClearDataRepository(phone.db, Dispatchers.Unconfined).clearEvents()
+            assertNull(phone.description())
+            io(phone).importPeopleData(files)
+
+            assertEquals(text, phone.description())
+        }
+
+    // REQ-PLN-6 R9, C12
+    @Test
+    fun aFileWithoutDescriptionsKeepsTheOneAlreadyHere() =
+        runTest {
+            val phone = LinkPhone()
+            phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L))
+            val older = ok(io(phone).exportGrouped()).mapValues { it.value.replace(",description", "") }
+            phone.plans.upsert(Plan(p1, "Wedding", PlanType.EVENT, usd, 100L, description = "Hall 2"))
+            io(phone).importPeopleData(older)
+            assertEquals("Hall 2", phone.description())
+
+            val fresh = LinkPhone()
+            io(fresh).importPeopleData(older)
+            assertEquals("Wedding", ok(fresh.plans.getById(p1))?.name)
+            assertNull(fresh.description())
+        }
+
     @Test
     fun aBundleWithoutTheRatesColumnIsReadAsRatesUnknown() {
         val bundle =

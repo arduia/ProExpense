@@ -1,0 +1,437 @@
+{
+  "title": "Plans can carry a description",
+  "summary": "People can add a short free text to an event, a trip or a group cost, such as the place, times or a booking number. It is the last field of the form, always optional, and is read on the plan’s page in a new About section that is not there at all when nothing was written.",
+  "overview": {
+    "not_included": "Descriptions on single items or funds, tappable links, and searching the text.",
+    "key_points": [
+      "One optional text of up to 500 characters for all three kinds of plan.",
+      "The name stays the first thing to type; creating a plan is as quick as before.",
+      "Long text shows four lines with Show more.",
+      "Export, import and Drive sync carry the text, and an older file or app never erases it.",
+      "The database moves to version 4; existing plans are untouched."
+    ],
+    "risks": [
+      "After this update the app’s data cannot be opened by an older app version, as with every database change."
+    ],
+    "checked": "All automated checks ran on the code merged with the latest v2 branch. Not yet tried on a real phone."
+  },
+  "impact": [
+    "The database version moves from 3 to 4; any other open change that adds an upgrade step must use the next number.",
+    "Plan export and sync files gain one column at the end; older app versions ignore it.",
+    "There is a new shared text box for several lines of text, ready for other forms."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The text shows only on plan screens, which stay under the PIN lock."
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "The description is part of the plan file in export and sync, as the user’s own data should be."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "One new column in the existing encrypted local database."
+    },
+    "network": {
+      "status": "ok",
+      "note": "No new request. The text goes along only when the user has connected Drive sync."
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "The text is not logged anywhere."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-PLN-6",
+        "title": "Plan description",
+        "change": "added",
+        "source": "docs/product_requirements/plan/REQ-PLN-6.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-PLN-6 / C1",
+        "scenario": "New event with a two-line description",
+        "verifies": "The page shows the text; line breaks stay.",
+        "tests": [
+          "PlanDescriptionUseCaseTest.everyPlanTypeIsCreatedWithItsDescription",
+          "SqlDelightPlanRepositoriesTest.aDescriptionIsSavedChangedAndCleared"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C2",
+        "scenario": "Trip and group cost with a description",
+        "verifies": "All three plan types save and show it.",
+        "tests": [
+          "PlanDescriptionUseCaseTest.everyPlanTypeIsCreatedWithItsDescription",
+          "PlanDescriptionScreenshotTest.trip_about",
+          "PlanDescriptionScreenshotTest.group_about"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C3",
+        "scenario": "Plan without a description",
+        "verifies": "No heading, link or gap on any plan type; the name keeps the focus.",
+        "tests": [
+          "PlanPageTransitionTest.aPlanWithoutADescriptionHasNoAboutSection",
+          "PlanDescriptionSetupTest.theNameKeepsTheFocusWhenSetupOpens"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C4",
+        "scenario": "Only spaces and blank lines",
+        "verifies": "Saved as no description.",
+        "tests": [
+          "PlanDescriptionUseCaseTest.anEmptyOrBlankDescriptionNeverBlocksSavingAndIsNone",
+          "PlanDescriptionTest.blankTextIsNoDescription"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C5",
+        "scenario": "500 characters, one more, a long paste",
+        "verifies": "500 are kept each time, and an emoji is never cut in half.",
+        "tests": [
+          "PlanDescriptionSetupTest.atFiveHundredCharactersNothingMoreIsTaken",
+          "TextLimitsTest.aLongPasteIsCutAtTheLimit",
+          "TextLimitsTest.typingInsideAFullTextNeverPushesOutItsEnd",
+          "PlanDescriptionTest.textStopsAtFiveHundredCharactersWithoutSplittingAnEmoji"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C6",
+        "scenario": "Type change, failed save, recreated screen",
+        "verifies": "The typed text is still there in every state in between.",
+        "tests": [
+          "PlanDescriptionSetupTest.theTextStaysWhenTheTypeChangesAndWhenASaveFails",
+          "PlanDescriptionSetupTest.theTextSurvivesARecreatedScreen"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C7",
+        "scenario": "Back after changing only the description",
+        "verifies": "Back asks first; Keep editing returns with the text.",
+        "tests": [
+          "PlanDescriptionSetupTest.onlyAChangedDescriptionAsksBeforeLeavingAndKeepEditingReturnsToIt"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C8",
+        "scenario": "Clear the description and save",
+        "verifies": "The plan has none and the section goes away as a whole.",
+        "tests": [
+          "PlanDescriptionUseCaseTest.anEditChangesOrClearsTheDescription",
+          "PlanDescriptionSetupTest.clearingTheTextSavesItAsEmpty",
+          "PlanPageTransitionTest.aClearedDescriptionTakesItsWholeSectionAway"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C9",
+        "scenario": "Text longer than four lines",
+        "verifies": "Show more is there from the first frame, opens all of it, and shortens it again.",
+        "tests": [
+          "PlanPageTransitionTest.longTextIsShortenedWithItsLinkFromTheFirstFrame",
+          "PlanPageTransitionTest.showMoreOpensAllOfItAndShowLessShortensItAgain",
+          "PlanPageTransitionTest.fourLinesAreShownInFullWithoutALink"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C10",
+        "scenario": "Closed plan",
+        "verifies": "The text is shown without the edit link; changes are refused until it is reopened.",
+        "tests": [
+          "PlanPageTransitionTest.anActivePlanOffersEditAndAClosedOneOnlyShowsTheText",
+          "PlanDescriptionUseCaseTest.aClosedPlanKeepsItsDescriptionUntilItIsReopened"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C11",
+        "scenario": "Export and import",
+        "verifies": "Commas, quotes, line breaks and emoji come back identical.",
+        "tests": [
+          "PlanLinksTest.aDescriptionSurvivesAnExportAndImportUnchanged"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C12",
+        "scenario": "Import an older file",
+        "verifies": "A plan already here keeps its text.",
+        "tests": [
+          "PlanLinksTest.aFileWithoutDescriptionsKeepsTheOneAlreadyHere"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C13",
+        "scenario": "Sync with an app that has no descriptions",
+        "verifies": "Its other changes are taken and the text here stays, also for the same version.",
+        "tests": [
+          "SqlDelightPlanSyncTest.aNewerFileFromAnOlderAppChangesThePlanButKeepsTheDescription",
+          "SqlDelightPlanSyncTest.theSameVersionWithoutTextNeverClearsTheDescriptionHere",
+          "SqlDelightPlanSyncTest.aDescriptionReachesTheOtherPhoneAndAClearedOneIsClearedThere"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / C14",
+        "scenario": "Update the app with plans stored",
+        "verifies": "Plans, items and stamps are intact when updating from either earlier version.",
+        "tests": [
+          "PlanDescriptionUpgradeTest.updatingFromTheVersionBeforeKeepsPlansAndCanTakeADescription",
+          "PlanDescriptionUpgradeTest.updatingAcrossTwoVersionsKeepsPlansAndCanTakeADescription"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / Keyboard",
+        "scenario": "Typing in the last field",
+        "verifies": "The box stays above the keyboard and the button.",
+        "tests": [
+          "PlanKeyboardInsetTest.theDescriptionStaysAboveTheKeyboardWhileTyping",
+          "PlanDescriptionSetupTest.aTapOnTheEmptyLowerPartOfTheBoxStartsTyping"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / Loading",
+        "scenario": "A plan opens or its text changes",
+        "verifies": "The section arrives with the plan; the page never shows first without it.",
+        "tests": [
+          "PlanPageTransitionTest.aLoadedPlanBringsItsAboutSectionInTheSameFrame",
+          "PlanPageTransitionTest.aChangedDescriptionNeverLeavesThePageWithoutOne"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / Wording",
+        "scenario": "English, Thai and Burmese texts",
+        "verifies": "Every text exists, says it is optional, and never warns.",
+        "tests": [
+          "PlanWordingTest.theDescriptionIsOfferedAsOptionalAndNeverDemanded"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-PLN-6 / Real devices",
+        "scenario": "Sync between two phones on different app versions; a real on-screen keyboard",
+        "verifies": "Needs two phones, so it was not run here.",
+        "tests": [
+          "Manual check"
+        ],
+        "status": "not-run"
+      }
+    ]
+  },
+  "files": {
+    "app/src/test/java/com/arduia/expense/ui/events/PlanDateRangeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanDescriptionScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanDescriptionSetupTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanKeyboardInsetTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanPageTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanSetupTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Plan.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PlanDescriptionTest.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanDescriptionUpgradeTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ProfilePictureStorageTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanSyncTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanCsv.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PlanSyncCsv.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "An import from a file without descriptions must keep the text of a plan already here."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositories.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {
+      "critical": true,
+      "review": "mergedDescription decides when the text on this phone is kept over the one in the sync file.",
+      "concerns": [
+        "With three phones, one of them on an older app: if the older phone is the first to pass on a newer edit, a description changed in that same edit can be missed by the third phone until the plan is edited again."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/3.sqm": {
+      "critical": true,
+      "review": "Upgrade from database version 3 to 4: one nullable column, and the change-stamp trigger is recreated to watch it. Confirm the column list matches Plan.sq.",
+      "resolved": [
+        "The profile change took version 3 while this was in progress → renumbered to version 4 and tested from versions 2 and 3."
+      ]
+    },
+    "core/storage/src/commonMain/sqldelight/com/arduia/expense/storage/db/Plan.sq": {},
+    "design-system-spec/screens/23-plan-event.md": {},
+    "design-system-spec/screens/24-plan-trip.md": {},
+    "design-system-spec/screens/25-plan-group.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/product_requirements/plan/REQ-PLN-6.md": {},
+    "docs/product_requirements/plan/index.md": {},
+    "docs/technical_designs/plan/TD-PLN-5.md": {},
+    "docs/technical_designs/plan/index.md": {},
+    "feature/plan/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Regenerated because signatures changed. New entries are Compose names, previews and long parameter lists only."
+    },
+    "feature/plan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/plan/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/plan/detekt-baseline-MetadataMain.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanPageBuilder.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlansFeatureEntry.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/EventsFlow.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/PlanSetupScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanDetailScreen.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPageUi.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPreviewData.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanSections.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/groupcosts/GroupHost.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/preview/EventBudgetPreviewData.kt": {},
+    "feature/plan/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "The five Burmese texts need a native speaker’s review."
+      ]
+    },
+    "feature/plan/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "The five Thai texts need a native speaker’s review."
+      ]
+    },
+    "feature/plan/src/androidMain/res/values/strings.xml": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/GroupCosts.kt": {},
+    "feature/plan/src/commonMain/kotlin/com/arduia/expense/feature/plan/PlanUseCases.kt": {},
+    "feature/plan/src/commonTest/kotlin/com/arduia/expense/feature/plan/PlanDescriptionUseCaseTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/MultilineField.kt": {
+      "concerns": [
+        "The note box in the friend form is still its own component with a different look; it could move to this one later.",
+        "Like every field in this form, a screen reader reads the label as separate text before the box, not as the name of the box."
+      ]
+    },
+    "shared/src/commonMain/kotlin/com/arduia/expense/shared/TextLimits.kt": {},
+    "shared/src/commonTest/kotlin/com/arduia/expense/shared/TextLimitsTest.kt": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_empty*": {
+      "screen": "Plan description",
+      "description": "New event: an empty description box as the last field."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc.png": {
+      "screen": "Plan description",
+      "description": "New event with a description."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_dark.png": {
+      "screen": "Plan description",
+      "description": "New event with a description, dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_limit*": {
+      "screen": "Plan description",
+      "description": "Edit event with all 500 characters used."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_trip*": {
+      "screen": "Plan description",
+      "description": "New trip with a description after the currency."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_group*": {
+      "screen": "Plan description",
+      "description": "New group cost with a description after the starting fund."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_compact.png": {
+      "screen": "Plan description",
+      "description": "The form on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_expanded.png": {
+      "screen": "Plan description",
+      "description": "The form on a tablet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_landscape.png": {
+      "screen": "Plan description",
+      "description": "The form in landscape."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.setup_desc_font*": {
+      "screen": "Plan description",
+      "description": "The form with 130 % and 200 % text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about.png": {
+      "screen": "Plan description",
+      "description": "New About section on an event."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_dark.png": {
+      "screen": "Plan description",
+      "description": "New About section on an event, dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_long.png": {
+      "screen": "Plan description",
+      "description": "A long description: four lines and Show more."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_long_dark.png": {
+      "screen": "Plan description",
+      "description": "A long description: four lines and Show more, dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_expanded.png": {
+      "screen": "Plan description",
+      "description": "A long description shown in full."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_expanded_dark.png": {
+      "screen": "Plan description",
+      "description": "A long description shown in full, dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_expanded_width.png": {
+      "screen": "Plan description",
+      "description": "The page on a tablet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_closed*": {
+      "screen": "Plan description",
+      "description": "A closed plan shows the text without the edit link."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_compact.png": {
+      "screen": "Plan description",
+      "description": "The page on a small phone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_landscape.png": {
+      "screen": "Plan description",
+      "description": "The page in landscape."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_font*": {
+      "screen": "Plan description",
+      "description": "The page with 130 % and 200 % text."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.event_about_longword.png": {
+      "screen": "Plan description",
+      "description": "A long web address, Thai and Burmese text wrap inside the card."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.trip_about*": {
+      "screen": "Plan description",
+      "description": "About section on a trip."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.events.PlanDescriptionScreenshotTest.group_about*": {
+      "screen": "Plan description",
+      "description": "About section on a group cost, above the shared fund."
+    }
+  }
+}

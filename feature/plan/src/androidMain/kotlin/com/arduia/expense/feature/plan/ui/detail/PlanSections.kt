@@ -3,17 +3,20 @@ package com.arduia.expense.feature.plan.ui.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -21,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import com.arduia.expense.feature.plan.R
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.ui.design.ProAvatar
@@ -38,6 +43,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 private const val PREVIEW_ROWS = 3
 private const val NAME_LINES = 2
+private const val ABOUT_LINES = 4
 
 /** A plan page section: a heading with a count or an action, then its content. */
 @Composable
@@ -54,6 +60,54 @@ internal fun PlanSection(
             trailing = trailing,
         )
         content()
+    }
+}
+
+/** REQ-PLN-6 R6, R8 — what the plan is about. Long text starts at [ABOUT_LINES] lines; a closed plan only shows it. */
+@Composable
+internal fun PlanAboutSection(
+    text: String,
+    readOnly: Boolean,
+    onEdit: () -> Unit,
+) {
+    PlanSection(
+        title = stringResource(R.string.plan_section_about),
+        trailing = { if (!readOnly) PlanLink(stringResource(R.string.event_edit), onEdit) },
+    ) {
+        PlanCard { AboutText(text) }
+    }
+}
+
+@Composable
+private fun AboutText(text: String) {
+    val dimens = ProExpenseTheme.dimensions
+    val style = ProExpenseTheme.typography.body
+    var all by rememberSaveable(text) { mutableStateOf(false) }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.padding(horizontal = dimens.space14)) {
+        // Measured before drawing, so Show more is there from the first frame and nothing moves.
+        val width = constraints.maxWidth
+        val isLong =
+            remember(text, style, width, measurer) {
+                measurer.measure(text, style, constraints = Constraints(maxWidth = width)).lineCount > ABOUT_LINES
+            }
+        Column(Modifier.padding(top = dimens.space14, bottom = if (isLong) dimens.space2 else dimens.space14)) {
+            Text(
+                text = text,
+                style = style,
+                color = ProExpenseTheme.colors.onSurfaceVariant,
+                maxLines = if (all) Int.MAX_VALUE else ABOUT_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (isLong) {
+                PlanLink(
+                    text = stringResource(if (all) R.string.plan_about_less else R.string.plan_about_more),
+                    onClick = { all = !all },
+                    // The label lines up with the text; its ripple reaches past it.
+                    modifier = Modifier.offset(x = -dimens.space8),
+                )
+            }
+        }
     }
 }
 
@@ -401,6 +455,8 @@ private fun PlanSectionsPreview() {
             modifier = Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
             verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space20),
         ) {
+            PlanAboutSection(PREVIEW_ABOUT, readOnly = false, onEdit = {})
+            PlanAboutSection(PREVIEW_ABOUT_LONG, readOnly = true, onEdit = {})
             PlanDaysSection(previewDays)
             PlanCategoriesSection(previewCategories, onEditBudget = {})
             previewFunds.forEach { PlanFundSection(it, readOnly = false, onAddMoney = {}, onHistory = {}) }

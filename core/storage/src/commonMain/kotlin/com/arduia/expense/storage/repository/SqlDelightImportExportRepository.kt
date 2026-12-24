@@ -173,7 +173,17 @@ class SqlDelightImportExportRepository(
         files["plans.csv"]?.let { csv ->
             val parsed = PlanCsv.parsePlans(csv)
             skipped += parsed.skipped
-            parsed.items.forEach { tally(plans.upsert(it) is Result.Success) }
+            val hasDescription = PlanCsv.hasDescription(csv)
+            parsed.items.forEach { plan ->
+                // A file older than descriptions says nothing about them, so a plan already here keeps its own.
+                val saved =
+                    if (hasDescription) {
+                        plan
+                    } else {
+                        plan.copy(description = unwrap(plans.getById(plan.id))?.description)
+                    }
+                tally(plans.upsert(saved) is Result.Success)
+            }
         }
         planItemRepository?.let { repo ->
             files["plan_items.csv"]?.let { csv ->

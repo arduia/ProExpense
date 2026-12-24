@@ -75,4 +75,17 @@ class PlanWordingTest {
             assertTrue(locale, "%1\$s" in values(locale).getValue("plan_item_confirm_title"))
         }
     }
+
+    // REQ-PLN-6 — the description says it is optional in every language, and no text about it warns or demands.
+    @Test
+    fun theDescriptionIsOfferedAsOptionalAndNeverDemanded() {
+        val optional = mapOf("" to "optional", "-th" to "ไม่บังคับ", "-my" to "မထည့်လည်းရ")
+        val keys = listOf("description_label", "description_placeholder", "section_about", "about_more", "about_less")
+        val banned = Regex("must|required|cannot|can.t|error|warning|too long", RegexOption.IGNORE_CASE)
+        optional.forEach { (locale, word) ->
+            val texts = keys.associateWith { values(locale).getValue("plan_$it") }
+            assertTrue("values$locale: $texts", word in texts.getValue("description_label"))
+            assertTrue("values$locale: $texts", texts.values.none { it.isBlank() || banned.containsMatchIn(it) })
+        }
+    }
 }

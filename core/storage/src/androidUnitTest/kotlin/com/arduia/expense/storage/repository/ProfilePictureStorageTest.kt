@@ -135,7 +135,6 @@ class ProfilePictureStorageTest {
             repo().saveProfile("Maya")
             driver.execute(null, "DROP TABLE profile_picture", 0)
 
-            assertEquals(3, ProExpenseDatabase.Schema.version)
             ProExpenseDatabase.Schema.migrate(driver, 2, 3).value
 
             assertEquals("Maya", AppMetaLocalStore(database.appMetaQueries, Dispatchers.Unconfined).read().displayName)

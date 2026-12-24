@@ -2,10 +2,18 @@ package com.arduia.expense.ui.events
 
 import android.view.View
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -86,6 +94,33 @@ class PlanKeyboardInsetTest {
         }
         openKeyboard()
         assertAboveKeyboard("Create trip")
+    }
+
+    // REQ-PLN-6 — the last field of the form is where typing happens: it stays between the header and the keyboard.
+    @Test
+    fun theDescriptionStaysAboveTheKeyboardWhileTyping() {
+        setContent {
+            var form by remember { mutableStateOf(EventCreateFormState(name = "Bali")) }
+            PlanSetupScreen(
+                form = form,
+                dirty = true,
+                onBack = {},
+                onNameChange = {},
+                onBudgetChange = {},
+                onPickDates = {},
+                onSave = {},
+                onDescriptionChange = { form = form.copy(description = it) },
+            )
+        }
+        openKeyboard()
+        val fields = rule.onAllNodes(hasSetTextAction())
+        val field = fields[fields.fetchSemanticsNodes().lastIndex]
+        field.performScrollTo().performClick()
+        field.performTextInput((1..12).joinToString("\n") { "Line $it" })
+        rule.waitForIdle()
+        val button = rule.onNodeWithText("Create event").getBoundsInRoot().top
+        val bottom = field.getBoundsInRoot().bottom
+        assertTrue("the box ends at $bottom, the button starts at $button", bottom <= button)
     }
 
     @Test

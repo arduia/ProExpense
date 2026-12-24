@@ -132,6 +132,7 @@ internal class PlanPageBuilder(
                 budget = budget().takeIf { isTrip },
                 group = group().takeIf { isGroup },
                 rate = rate(),
+                about = plan.description,
             )
         }
 

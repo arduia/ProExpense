@@ -48,7 +48,7 @@ class PlanSetupTransitionTest {
                     onTabSelected = {},
                     onAddClick = {},
                     events = previewEventList,
-                    onCreateEvent = { _, _, _, _, _, _, onCreated -> answer = onCreated },
+                    onCreateEvent = { _, _, _, _, _, _, _, onCreated -> answer = onCreated },
                 )
             }
         }
@@ -84,7 +84,7 @@ class PlanSetupTransitionTest {
                     planPage = { PlanPageState(previewEventPage) },
                     initialSelectedEventId = "bali",
                     eventEditForms = mapOf("bali" to undated),
-                    onUpdateEvent = { _, _, _, start, end, _, onSaved ->
+                    onUpdateEvent = { _, _, _, start, end, _, _, onSaved ->
                         saved = start to end
                         onSaved(true)
                     },

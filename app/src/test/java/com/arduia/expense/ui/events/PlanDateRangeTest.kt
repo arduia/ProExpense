@@ -83,7 +83,7 @@ class PlanDateRangeTest(
                     planPage = { PlanPageState(previewEventPage) },
                     initialSelectedEventId = "bali",
                     eventEditForms = mapOf("bali" to form),
-                    onUpdateEvent = { _, _, _, from, to, _, onSaved ->
+                    onUpdateEvent = { _, _, _, from, to, _, _, onSaved ->
                         saved = from to to
                         onSaved(true)
                     },
