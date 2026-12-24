@@ -38,6 +38,9 @@ class ReportsLinks(
     val onLogFirst: () -> Unit = {},
     /** A file is ready to be saved or sent; it now belongs to the shell. */
     val onReportMade: (MadeReport) -> Unit = {},
+    /** The month-ready reminder belongs to the app's notifications; null hides its switch. */
+    val isMonthReadyOn: Boolean? = null,
+    val onMonthReady: (Boolean) -> Unit = {},
 )
 
 interface ReportsFeatureEntry {
@@ -79,7 +82,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         modifier: Modifier,
     ) {
         val firstDayOfWeek = remember { regionFirstDayOfWeek() }
-        val holder = remember(session) { session.holder(firstDayOfWeek) }
+        val holder = remember(session, session.visits) { session.holder(firstDayOfWeek) }
         val state by holder.state.collectAsState()
         val categories: CategoryRepository = koinInject()
         val look by produceState<ReportCategoryLook?>(null) {
@@ -91,9 +94,9 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         ReportsFlow(
             // Names and figures appear together, never a category's id first.
             state = if (look == null) state.copy(page = null) else state,
-            setup = ReportsPageSetup(look ?: ReportCategoryLook(), firstDayOfWeek),
+            setup = ReportsPageSetup(look ?: ReportCategoryLook(), firstDayOfWeek, links.isMonthReadyOn),
             holder = holder,
-            download = remember(session) { session.download(firstDayOfWeek) },
+            download = remember(session, session.visits) { session.download(firstDayOfWeek) },
             links = links,
             modifier = modifier,
         )

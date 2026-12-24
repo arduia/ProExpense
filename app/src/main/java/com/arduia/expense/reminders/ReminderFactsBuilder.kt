@@ -8,8 +8,10 @@ import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.feature.notifications.BudgetFact
 import com.arduia.expense.feature.notifications.LoanFact
+import com.arduia.expense.feature.notifications.MonthFact
 import com.arduia.expense.feature.notifications.ReminderFacts
 import java.util.Calendar
+import java.util.Locale
 
 /** Turns stored loans, records and the budget into the facts the pure reminder policy needs (R18, R21). */
 internal object ReminderFactsBuilder {
@@ -50,10 +52,23 @@ internal object ReminderFactsBuilder {
                 }.sumOf { it.homeCurrencyMoney.amount.valueInCents }
         val budget =
             budgetCents?.takeIf { it > 0 }?.let {
-                BudgetFact(spent, it, "%04d-%02d".format(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1))
+                BudgetFact(spent, it, now.monthKey())
             }
-        return ReminderFacts(now.timeInMillis, dayStart.timeInMillis, dayEnd.timeInMillis, loans, budget)
+        val lastMonth = (monthStart.clone() as Calendar).apply { add(Calendar.MONTH, -1) }
+        val inLastMonth = lastMonth.timeInMillis until monthStart.timeInMillis
+        val ended = MonthFact(lastMonth.monthKey(), records.any { it.recordedAtEpochMillis in inLastMonth })
+        return ReminderFacts(now.timeInMillis, dayStart.timeInMillis, dayEnd.timeInMillis, loans, budget, ended)
     }
+
+    /** The month before the one of [now]. */
+    fun endedMonth(now: Calendar): String =
+        (now.clone() as Calendar)
+            .apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                add(Calendar.MONTH, -1)
+            }.monthKey()
+
+    private fun Calendar.monthKey() = "%04d-%02d".format(Locale.ROOT, get(Calendar.YEAR), get(Calendar.MONTH) + 1)
 
     private fun Calendar.startOfDay() {
         set(Calendar.HOUR_OF_DAY, 0)

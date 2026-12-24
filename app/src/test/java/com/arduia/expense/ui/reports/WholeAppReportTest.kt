@@ -3,6 +3,7 @@ package com.arduia.expense.ui.reports
 import android.content.Intent
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +15,7 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
+import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.WholeAppTest
 import org.junit.Assert.assertEquals
@@ -35,8 +37,7 @@ class WholeAppReportTest : WholeAppTest() {
         rule.waitForIdle()
     }
 
-    @Test
-    fun aSpreadsheet_goesFromMoreToTheSaveWindow() {
+    private fun openWithLunch() {
         val lunch = Money(Amount(1_200), CurrencyCode("USD"))
         open {
             financeRecordRepository.upsert(
@@ -51,6 +52,11 @@ class WholeAppReportTest : WholeAppTest() {
                 ),
             )
         }
+    }
+
+    @Test
+    fun aSpreadsheet_goesFromMoreToTheSaveWindow() {
+        openWithLunch()
         waitForHome()
         tap("More")
         rule.onNodeWithText("Reports").performScrollTo()
@@ -65,6 +71,23 @@ class WholeAppReportTest : WholeAppTest() {
         }
         assertEquals(Intent.ACTION_CREATE_DOCUMENT, asked?.action)
         assertEquals("text/csv", asked?.type)
+    }
+
+    // R14: over whatever was open, on the month that ended, and back leads home.
+    @Test
+    fun theMonthReadyReminder_opensLastMonth_evenOverAnOpenReport() {
+        openWithLunch()
+        waitForHome()
+        tap("More")
+        rule.onNodeWithText("Reports").performScrollTo()
+        tap("Reports")
+        waitFor("This month")
+        pendingDestination = NotificationDestination.Reports
+        rule.waitUntil(WAIT) {
+            rule.onAllNodes(hasText("Last month") and isSelected()).fetchSemanticsNodes().isNotEmpty()
+        }
+        back()
+        waitForHome()
     }
 
     private companion object {

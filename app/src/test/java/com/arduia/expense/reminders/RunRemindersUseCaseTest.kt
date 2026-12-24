@@ -1,6 +1,8 @@
 package com.arduia.expense.reminders
 
 import com.arduia.expense.feature.notifications.LoanFact
+import com.arduia.expense.feature.notifications.MonthFact
+import com.arduia.expense.feature.notifications.MonthReadyStore
 import com.arduia.expense.feature.notifications.Reminder
 import com.arduia.expense.feature.notifications.ReminderFacts
 import com.arduia.expense.feature.notifications.ReminderKind
@@ -37,8 +39,28 @@ class RunRemindersUseCaseTest {
         override fun clearSent() = sent.clear()
     }
 
+    private class Months(
+        private var isOn: Boolean = false,
+        private var checked: String? = null,
+    ) : MonthReadyStore {
+        override fun isMonthReadyOn() = isOn
+
+        override fun checkedMonth() = checked
+
+        override fun setMonthReady(
+            on: Boolean,
+            checkedMonth: String?,
+        ) {
+            isOn = on
+            checked = checkedMonth
+        }
+    }
+
+    private var months = Months()
     private val facts =
         ReminderFacts(now, now - 1, now + day, listOf(LoanFact("d1", now - 30 * day, null, false)), null)
+
+    private var today = facts
 
     private fun useCase(
         store: Store,
@@ -51,8 +73,9 @@ class RunRemindersUseCaseTest {
                 object : ReminderScheduler {
                     override fun setScheduled(scheduled: Boolean) = Unit
                 },
+                months,
             ),
-        loadFacts = { facts },
+        loadFacts = { today },
         isPermitted = { permitted },
         post = { posted += it },
     )
@@ -73,6 +96,45 @@ class RunRemindersUseCaseTest {
             val posted = mutableListOf<Reminder>()
             assertTrue(useCase(Store(on = false), posted = posted)().isEmpty())
             assertTrue(useCase(Store(), permitted = false, posted = posted)().isEmpty())
+            assertTrue(posted.isEmpty())
+        }
+
+    // REQ-REP-2 R14, C16: the reminders switch is off, and the month is still told, once.
+    @Test
+    fun `a month that ended with entries posts once, on the first check of the new one`() =
+        runBlocking {
+            val posted = mutableListOf<Reminder>()
+            months = Months(isOn = true, checked = "2026-04")
+            today = facts.copy(endedMonth = MonthFact("2026-05", hasEntries = true))
+            val run = useCase(Store(on = false), posted = posted)
+            assertEquals(listOf(ReminderKind.MONTH_READY), run().map { it.kind })
+            assertTrue(run().isEmpty())
+            today = facts.copy(endedMonth = MonthFact("2026-06", hasEntries = true))
+            assertEquals(listOf("2026-06"), run().map { it.key })
+        }
+
+    // C17
+    @Test
+    fun `an empty month stays silent, even when entries are added to it later`() =
+        runBlocking {
+            val posted = mutableListOf<Reminder>()
+            months = Months(isOn = true, checked = "2026-04")
+            today = facts.copy(endedMonth = MonthFact("2026-05", hasEntries = false))
+            val run = useCase(Store(on = false), posted = posted)
+            run()
+            today = facts.copy(endedMonth = MonthFact("2026-05", hasEntries = true))
+            run()
+            assertTrue(posted.isEmpty())
+        }
+
+    @Test
+    fun `a check that may not notify leaves the month for later`() =
+        runBlocking {
+            val posted = mutableListOf<Reminder>()
+            months = Months(isOn = true, checked = "2026-04")
+            today = facts.copy(endedMonth = MonthFact("2026-05", hasEntries = true))
+            useCase(Store(on = false), permitted = false, posted = posted)()
+            assertEquals("2026-04", months.checkedMonth())
             assertTrue(posted.isEmpty())
         }
 }

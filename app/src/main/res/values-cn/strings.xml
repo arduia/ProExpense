@@ -223,6 +223,9 @@
     <string name="reminders_permission_denied">请在系统设置中允许通知，以开启提醒。</string>
     <string name="reminders_blocked_label">Pro Expense 的通知已关闭</string>
     <string name="reminders_blocked_action">打开设置</string>
+    <string name="reminder_month_ready">您的%1$s报告已准备好</string>
+    <string name="reminder_month_ready_body">解锁后点按即可打开</string>
+    <string name="month_ready_permission_denied">请在系统设置中允许通知，以便在月度报告准备好时收到提醒。</string>
     <string name="more_data_security_row">数据安全</string>
     <string name="more_data_security_value_offline">离线 · %1$s</string>
     <string name="data_security_title">数据安全</string>

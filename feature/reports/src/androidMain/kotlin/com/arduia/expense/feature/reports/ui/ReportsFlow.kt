@@ -54,6 +54,7 @@ fun ReportsFlow(
             ReportEvent.ChooseDates -> isChoosing = state.page != null
             ReportEvent.Download -> state.page?.let { download.open(it.report.period) }
             ReportEvent.LogFirst -> links.onLogFirst()
+            is ReportEvent.MonthReady -> links.onMonthReady(event.on)
             is ReportEvent.Open -> holder.open(event.target, links)
             else -> holder.on(event)
         }

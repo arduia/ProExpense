@@ -1,5 +1,8 @@
 package com.arduia.expense.feature.reports.entry
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportDownloadHolder
@@ -31,6 +34,10 @@ class ReportsSession(
     private var place: ReportsPlace? = null,
 ) {
     private var visit: Visit? = null
+
+    /** Changes when an open page has to start again. */
+    var visits by mutableIntStateOf(0)
+        private set
 
     private class Visit(
         val scope: CoroutineScope,
@@ -67,6 +74,15 @@ class ReportsSession(
         visit?.scope?.cancel()
         visit = null
         place = null
+    }
+
+    /** From the month-ready reminder: a new visit on the month before this one, even when Reports is open. */
+    fun openLastMonth() {
+        leave()
+        // The quick choice decides the dates once today is known; these only fill the place.
+        val anyMonth = ReportPeriod.month(LocalDate.fromEpochDays(0))
+        place = ReportsPlace(anyMonth, choices.lastTab, day = null, figure = null, chip = ReportChip.LastMonth)
+        visits++
     }
 
     /** A saved report is finished; the page is shown with what became of it. */

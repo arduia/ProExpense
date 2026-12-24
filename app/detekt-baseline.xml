@@ -334,7 +334,6 @@
     <ID>MaxLineLength:ReportFileScreenshotTest.kt$ReportFileScreenshotTest$val options = ReportOptions(format = ReportFormat.Text, parts = ReportFilePart.entries.toSet(), hidesNames = true)</ID>
     <ID>MaxLineLength:ReportFileScreenshotTest.kt$ReportFileScreenshotTest$val words = context.wordsIn(language, ReportSample.Today, state.content.report.homeCurrency, ReportCategoryLook())</ID>
     <ID>MaxLineLength:ReportHandoverTest.kt$ReportHandoverTest$/** Out of the app: the save window with the app locked behind it, and the share sheet (REQ-REP-2 R21, C23, C24, C31). */</ID>
-    <ID>MaxLineLength:ReportsFlowTest.kt$ReportsFlowTest$if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { error("No file is made here") })</ID>
     <ID>MaxLineLength:ReportsScreenshotTest.kt$ReportsScreenshotTest$@Test fun over_budget_dark()</ID>
     <ID>MaxLineLength:ZipReportProtectorTest.kt$ZipReportProtectorTest$/** REQ-REP-2 R17, C17: a password makes one encrypted ZIP and leaves no open copy; opening it again: ExportImportZipRoundTripTest. */</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>

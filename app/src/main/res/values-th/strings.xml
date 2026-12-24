@@ -119,6 +119,9 @@
     <string name="reminders_permission_denied">อนุญาตการแจ้งเตือนในการตั้งค่าระบบเพื่อเปิดการเตือน</string>
     <string name="reminders_blocked_label">การแจ้งเตือนของ Pro Expense ถูกปิดอยู่</string>
     <string name="reminders_blocked_action">เปิดการตั้งค่า</string>
+    <string name="reminder_month_ready">รายงานเดือน%1$sของคุณพร้อมแล้ว</string>
+    <string name="reminder_month_ready_body">แตะเพื่อเปิดหลังปลดล็อก</string>
+    <string name="month_ready_permission_denied">อนุญาตการแจ้งเตือนในการตั้งค่าระบบเพื่อรับแจ้งเมื่อรายงานเดือนพร้อม</string>
     <string name="more_data_security_row">ความปลอดภัยของข้อมูล</string>
     <string name="more_data_security_value_offline">ออฟไลน์ · %1$s</string>
     <string name="data_security_title">ความปลอดภัยของข้อมูล</string>

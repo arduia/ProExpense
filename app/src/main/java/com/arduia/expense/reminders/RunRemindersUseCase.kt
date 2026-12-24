@@ -16,10 +16,12 @@ class RunRemindersUseCase(
 ) {
     /** The reminders posted by this run. */
     suspend operator fun invoke(): List<Reminder> {
-        if (!controller.isEnabled()) return emptyList()
-        val due = controller.pending(loadFacts(), isPermitted())
+        if (!controller.isNeeded || !isPermitted()) return emptyList()
+        val facts = loadFacts()
+        val due = controller.pending(facts, permitted = true)
         due.forEach(post)
         controller.recordSent(due)
+        controller.recordChecked(facts)
         return due
     }
 }

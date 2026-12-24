@@ -73,6 +73,7 @@ enum class NotificationDestination(
     Budget("budget"),
     More("more"),
     Notifications("notifications"),
+    Reports("reports"),
     ;
 
     companion object {

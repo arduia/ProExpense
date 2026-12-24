@@ -131,6 +131,7 @@ import com.arduia.expense.ui.onboarding.saveIntroTheme
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
 import com.arduia.expense.ui.reports.ReportHandoverToast
+import com.arduia.expense.ui.reports.rememberMonthReadySwitch
 import com.arduia.expense.ui.reports.rememberReportHandover
 import com.arduia.expense.ui.shell.RecordRouteView
 import com.arduia.expense.ui.shell.ShellGate
@@ -449,6 +450,7 @@ fun ExpenseApp(
 
     val pinSetupSuccessMessage = stringResource(com.arduia.expense.feature.auth.R.string.pin_setup_success)
     var actionToast by remember { mutableStateOf<ProToastData?>(null) }
+    val monthReady = rememberMonthReadySwitch(onBlocked = { actionToast = it })
 
     val onExpenseSaved: (LoggedExpenseHandoff) -> Unit = { saved ->
         shellStack.close(ShellRoute.QuickLog)
@@ -747,6 +749,11 @@ fun ExpenseApp(
                     } else {
                         shellStack.close(ShellRoute.Notifications)
                     }
+                }
+
+                override fun openMonthReport() {
+                    reportsSession.openLastMonth()
+                    shellStack.open(ShellRoute.Reports)
                 }
             },
         )
@@ -1240,6 +1247,8 @@ fun ExpenseApp(
                                             shellStack.open(ShellRoute.QuickLog)
                                         },
                                         onReportMade = reportHandover::take,
+                                        isMonthReadyOn = monthReady.isOn,
+                                        onMonthReady = monthReady::set,
                                     ),
                             )
                         ShellRoute.HomeBudget ->
