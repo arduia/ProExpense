@@ -1043,7 +1043,7 @@ components → screen content → flow → preview fakes → Roborazzi. See skil
 (`ProTextAction`, `ProBottomSheetHost(visible = …)`, `AmountInput`, etc.).
 
 **Quick references (step 2):** reuse `Interaction.kt` (`proIconClickable`, `proClickable`),
-`NavMotion.kt`, `ProNavTransitions.kt`, `rememberProReduceMotion()` — no magic durations or bare-icon
+`NavMotion.kt`, `ShellNavDisplay.kt`, `rememberProReduceMotion()` — no magic durations or bare-icon
 `clickable`.
 
 **Quick references (step 3):** product scope in `docs/finance_tracker_product.md`; distinguish

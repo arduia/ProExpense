@@ -1,17 +1,18 @@
 {
   "title": "Refresh Google's Android skills and make them work in Claude Code",
-  "summary": "Coding agents working on this project get Google's current Android guidance for the topics the app really has. 13 of Google's 44 skills are kept: 6 updated and 7 added. 12 that were retired by Google or do not fit the app are removed. Claude Code could not find any of them before; now it can. The app itself does not change.",
+  "summary": "Coding agents working on this project get Google's current Android guidance for the topics the app really has. 13 of Google's 44 skills are kept: 6 updated and 7 added. 12 that were retired by Google or do not fit the app are removed. Claude Code could not find any of them before; now it can. The app itself does not change. The project's own compose-motion-polish skill, deleted by accident but still required by the workflow, is restored and brought up to date.",
   "impact": [
-    "Every agent session now sees 13 Google skills plus the project's own design-spec-to-compose and kotlin-lint-style.",
+    "Every agent session now sees 13 Google skills plus the project's own design-spec-to-compose, compose-motion-polish and kotlin-lint-style.",
     "The session-start hooks reinstall the skills when any one is missing, not only android-cli."
   ],
   "overview": {
-    "not_included": "No app code, build or dependency change. The missing compose-motion-polish skill is not restored.",
+    "not_included": "No app code, build or dependency change.",
     "key_points": [
       "13 Google skills kept, all at the version of 17 December 2026",
       "New topics: Compose performance, freezes, profiling, back gestures, permission and intent security, Play policy",
       "Claude Code can load them; before, it saw none",
-      "The README says which skills to add later and when"
+      "The README says which skills to add later and when",
+      "The project's motion and touch-target skill is back, updated for Navigation 3"
     ],
     "risks": [
       "The install script always takes Google's latest version, so an update should be read before it is committed."
@@ -77,8 +78,8 @@
     ".claude/skills/*": {},
     ".agents/skills/README.md": {},
     "AGENTS.md": {
-      "concerns": [
-        "AGENTS.md, CLAUDE.md and the skills README still require compose-motion-polish, but that skill was deleted in commit 2b16ae69, before this PR. Restore it or drop the references?"
+      "resolved": [
+        "AGENTS.md required compose-motion-polish, a skill deleted by an unrelated cleanup (2b16ae69). The skill is back, and a pointer to a file that no longer exists (ProNavTransitions.kt) now names ShellNavDisplay.kt."
       ]
     },
     "scripts/install-android-skills.sh": {
@@ -110,6 +111,10 @@
           "point": "Its trace_processor script downloads Google's Perfetto program when an agent runs it. Nothing here runs by itself or ships in the app."
         }
       ]
+    },
+    ".agents/skills/compose-motion-polish/*": {
+      "critical": true,
+      "review": "Check the rewritten Pro Expense section: the original described navigation and touch-target rules the app no longer uses."
     }
   }
 }
