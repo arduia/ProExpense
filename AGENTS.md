@@ -1346,7 +1346,9 @@ in-session `verifyAll`.
 ## Android Agent Skills
 
 Official Android skills from [android/skills](https://github.com/android/skills) are installed
-under `.agents/skills/` (Cursor Agent Skills standard). See `.agents/skills/README.md`.
+under `.agents/skills/` (Agent Skills standard; Cursor reads them there) and linked from
+`.claude/skills/`, the only place Claude Code finds them. Only the skills this app has a use for are
+installed — the list, and what was left out and why, is in `.agents/skills/README.md`.
 
 ### Install / update
 
@@ -1354,15 +1356,18 @@ under `.agents/skills/` (Cursor Agent Skills standard). See `.agents/skills/READ
 ./scripts/install-android-skills.sh
 ```
 
-Bootstraps the [Android CLI](https://developer.android.com/tools/agents/android-cli) when missing,
-then runs `android skills add --all --agent=cursor --project=.`.
+Installs the skills in the script's `SKILLS` list at Google's current version and links them for
+Claude Code; `--check` only reports what is missing. To add or drop an official skill, edit that list
+and the tables here and in the README. Never edit an installed official skill: the next run replaces it.
+A new **project** skill needs its own link:
+`ln -s ../../.agents/skills/<name> .claude/skills/<name>`.
 
-The Cursor `session-start` hook installs skills automatically when `.agents/skills/` is absent.
+The session-start hooks (Claude Code and Cursor) run `--check` and install when something is missing.
 
 ### When to use
 
 Agents should consult relevant skills for specialized Android workflows (testing setup, edge-to-edge,
-navigation, R8 analysis, AGP upgrades, **design spec → Compose**, etc.). **This file and product
+navigation, performance, security, R8 analysis, **design spec → Compose**, etc.). **This file and product
 docs take precedence** when they conflict with a skill.
 
 | Skill | Relevance |
@@ -1374,13 +1379,19 @@ docs take precedence** when they conflict with a skill.
 | **`design-spec-refinement`** | **Raw design → final design spec that fits the project: refined mockups with stress variants (sizes, font scale, orientation, long content), design report, and annotations of the behaviour and edge cases the design can't show (only on the components that need them); resolves concerns under control. Mandatory in the pipeline: steps 1–4 in stage 2 (mockups), steps 5–10 in stage 4 (stress, edge cases, annotations, after the mockups are approved)** |
 | `brainstorm` | Opt-in, only when the user names it (`/brainstorm`): turns a raw idea into an approved final solution in three stages, each a back-and-forth discussion that ends with the requester's `approved`: problem & goal (a short summary: idea, problem statement, final outcome — both a product and a technical solution unless the requester names one — and the documents to expect) → available options (brief, each with a sample design and a flow; pros, cons, weighted comparison; approve one or more) → option details & final approval (full details aligned with stage 1, then the complete document and designs). The final solution is kept as the private artifact `Brainstorm — Pro Expense · <branch> — <BRN-ID> <topic>`; nothing is built unless the final approval names the pipeline, which then starts after its requirement audit (stage 2), and brainstorm content is never committed ("Brainstorm content stays private") |
 | `pipeline` | Opt-in, only when the user names it (`/pipeline`): requirement + design sample (approved together, with design alternatives) → mockup refinement (no approval) → technical solution review (opens with the external interaction diagram; class relationships, database schema, engineering trade-offs) approved together with the mockups → design detail: stress variants, edge cases, annotations (no approval) → implementation ⇄ verification → manual audit. Runs *on top of* this 8-step workflow without omitting any gate; design: `docs/feature_delivery_pipeline.md` |
-| `android-cli` | SDK, emulator, docs, layout inspection |
+| `android-cli` | SDK, emulator, docs search, layout inspection |
 | `testing-setup` | Unit / instrumented / screenshot tests |
-| `edge-to-edge` | System bar insets |
-| `navigation-3` | Compose navigation |
-| `migrate-xml-views-to-jetpack-compose` | View → Compose migration |
-| `r8-analyzer` | APK size / shrinker |
-| `perfetto-trace-analysis` | Performance traces |
+| `edge-to-edge` | System bar and keyboard insets |
+| `navigation-3` | Navigation 3 back stack, scenes, deep links |
+| `navigation-event` | Back handling and predictive back animations |
+| `adaptive` | Large screens, foldables, window size changes |
+| `jetpack-compose-performance` | Recomposition, dropped frames, UI lag |
+| `anr-audit-and-fix` | Main-thread blocking (database, on-device speech and scanning) |
+| `android-profiler` | Recording and analysing performance traces (includes Perfetto SQL) |
+| `r8-analyzer` | APK size / R8 keep rules |
+| `android-permissions-security` | Permissions and exported components |
+| `android-intent-security` | Incoming intents, `PendingIntent`, `FileProvider` (widget, sharing, PIN lock) |
+| `play-policy-insights` | Google Play policy check before a store release |
 
 ---
 

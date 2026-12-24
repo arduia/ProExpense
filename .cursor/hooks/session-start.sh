@@ -13,10 +13,8 @@ source "${SCRIPT_DIR}/ensure-android-sdk.sh"
 ensure_android_sdk
 
 # Bootstrap Android agent skills when missing (see scripts/install-android-skills.sh).
-if [ ! -f "${SCRIPT_DIR}/../../.agents/skills/android-cli/SKILL.md" ]; then
-  if [ -x "${SCRIPT_DIR}/../../scripts/install-android-skills.sh" ]; then
-    "${SCRIPT_DIR}/../../scripts/install-android-skills.sh" >/dev/null 2>&1 || true
-  fi
+if ! "${SCRIPT_DIR}/../../scripts/install-android-skills.sh" --check >/dev/null 2>&1; then
+  "${SCRIPT_DIR}/../../scripts/install-android-skills.sh" >/dev/null 2>&1 || true
 fi
 
 sdk_root="${ENSURE_ANDROID_SDK_ROOT:-}"
