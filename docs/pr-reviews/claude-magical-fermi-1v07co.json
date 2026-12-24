@@ -225,175 +225,175 @@
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_zero.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 before typing: people card above the keypad, Next waiting."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_zero_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 before typing: people card above the keypad, Next waiting. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_typed.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 with $120 and 4 people."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_typed_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 with $120 and 4 people. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_max.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 at 20 people: plus is off and the limit is explained."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_max_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 1 at 20 people: plus is off and the limit is explained. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_new.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 on arrival: friends row and four people without names."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_new_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 on arrival: friends row and four people without names. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with friends named and shown with their pictures."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with friends named and shown with their pictures. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_end.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "The end of step 2: paid by, paid back, group cost, record."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_end_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "The end of step 2: paid by, paid back, group cost, record. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Custom split whose shares match the total."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Custom split whose shares match the total. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_off.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Custom split whose shares do not match the total."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_off_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Custom split whose shares do not match the total. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_choices.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with a payer, a paid-back friend, a group cost and record on."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_choices_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with a payer, a paid-back friend, a group cost and record on. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_min.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with two people and no title."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_min_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with two people and no title. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_max.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with 20 people."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_max_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with 20 people. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_no_friends.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with no friends to offer: a Choose friends link."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_no_friends_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Step 2 with no friends to offer: a Choose friends link. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_chosen.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with three ticked and the result shown."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_chosen_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with three ticked and the result shown. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_more.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with four ticked: the split grows to five."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_more_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with four ticked: the split grows to five. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A name that is not a friend yet can be added."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A name that is not a friend yet can be added. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_empty.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with no saved friends."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_empty_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Choose friends with no saved friends. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_friends.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Edit person offers friends above the name, keyboard closed."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_friends_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Edit person offers friends above the name, keyboard closed. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_typing.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Typing a name narrows the friends offered."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_typing_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Typing a name narrows the friends offered. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_last.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "The last person has one Done button."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_last_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "The last person has one Done button. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_even.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A saved even split, view only."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_even_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A saved even split, view only. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_custom.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A saved custom split, view only."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_custom_dark.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "A saved custom split, view only. Dark."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_*.png": {
-      "screen": "Split a bill",
+      "screen": "Bill split",
       "description": "Small phone, wide window, large text or long content: nothing is cut."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_limits.png": {
