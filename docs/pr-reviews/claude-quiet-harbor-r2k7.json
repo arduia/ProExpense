@@ -563,9 +563,9 @@
       {
         "id": "US-REP-8 / Scenario 14",
         "scenario": "The signature of the app",
-        "verifies": "The first PDF page has a faint logo in its corner; other pages and the picture have none.",
+        "verifies": "The first PDF page and the picture have a faint logo in their corner; later pages have none.",
         "tests": [
-          "ReportFileScreenshotTest.onlyTheFirstPdfPage_isSignedInItsCorner_andFaintly"
+          "ReportFileScreenshotTest.firstPageAndPicture_areSignedInTheirCorner_andFaintly"
         ],
         "status": "pass"
       },
@@ -1380,7 +1380,7 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.picture.png": {
       "screen": "Report file",
-      "description": "The report as one picture."
+      "description": "The report as one picture. Faint quarter-circle logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportHandoverScreenshotTest.saved.png": {
       "screen": "Report saved",
