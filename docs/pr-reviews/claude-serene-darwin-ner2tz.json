@@ -338,14 +338,13 @@
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekChartGesture.kt": {
    "critical": true,
-   "review": "Check slide, hold and page scroll on a phone.",
+   "review": "Check slide, rest and page scroll on a phone.",
    "concerns": [
-    "How sliding, holding and the vibration feel has not been checked on a device."
+    "How sliding, resting on a bar and the vibration feel has not been checked on a device."
    ]
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
-  "docs/pr-reviews/claude-serene-darwin-ner2tz.json": {}
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {}
  },
  "impact": [
   "The week no longer changes by swiping the Home card; the menu replaces the arrows.",
@@ -420,10 +419,10 @@
    "description": "A finger sliding across the bars."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {
-   "description": "Replaced by the new hold state."
+   "description": "Old unused image removed."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held_dark.png": {
-   "description": "Replaced by the new hold state."
+   "description": "Old unused image removed."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oldestEmpty.png": {
    "description": "Replaced by the new empty state."
