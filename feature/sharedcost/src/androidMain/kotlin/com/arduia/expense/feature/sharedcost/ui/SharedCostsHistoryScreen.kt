@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -87,6 +88,7 @@ fun SharedCostsHistoryScreen(
                     ProButton(
                         text = if (iconOnly) "" else newSplitLabel,
                         onClick = onNewSplit,
+                        modifier = Modifier.heightIn(min = dimens.backTileSize),
                         size = ProButtonSize.Sm,
                         leading = {
                             ProIcon(

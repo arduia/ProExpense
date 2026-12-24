@@ -66,14 +66,28 @@ amount entry is blocked everywhere else in the app.
 
 **Then**
 
-* `Save` is disabled and "Total amount must be greater than $0." is shown.
+* `Next` is disabled, so a split with no total can never reach the details step or be saved.
+
+### Scenario 3 — Lowering the count below the payer (REQ-SHC-1 P16)
+
+**Given**
+
+* Someone I chose as payer.
+
+**When**
+
+* I lower the count so that person leaves the split.
+
+**Then**
+
+* “You” becomes the payer, and nobody who left stays marked as paid back.
 
 ---
 
 ## Functional Requirements
 
 * [ ] People-count stepper hard-bounds at 2 (min) and 20 (max), disabling the respective button without an error message.
-* [ ] `Save` requires total > $0; below that, it's disabled with the documented message.
+* [x] `Next` requires total > $0; the count can be set at any time.
 
 ---
 
@@ -93,7 +107,6 @@ amount entry is blocked everywhere else in the app.
 ## UI / UX Notes
 
 * **Design / Mockup:** [`10-shared-costs.md`](../../../design-system-spec/screens/10-shared-costs.md) → "Stepper bounds".
-* **Error Messages:** "Total amount must be greater than $0."
 
 ---
 

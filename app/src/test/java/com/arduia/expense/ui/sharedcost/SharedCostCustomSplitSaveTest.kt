@@ -26,11 +26,8 @@ import org.robolectric.annotation.GraphicsMode
  * mirroring what a user actually does — not just what the isolated logic functions produce in a
  * unit test.
  *
- * Regression guard: the initial draft, `onNewSplit`, and `onKey`/`onBackspace` used to seed
- * `customShareRaws` (via `withParticipants()`) while `rawTotal` was still empty or mid-keystroke.
- * `syncCustomShares` only reseeds while the share list size differs from the participant count, so
- * that first premature seed (an equal share of $0) froze forever and never reflected the finished
- * total. Custom shares are now only seeded once, off the finished value, at `onConfirmAmount`.
+ * Regression guard: shares were once worked out from a total that was still being typed, and stayed
+ * wrong. They are now set only when Next hands over the finished total.
  *
  * Explicit device qualifiers matter here: the split-editor sheet is `fullHeight = true`, so its
  * forced height is a fraction of the real window height (see ProBottomSheet.kt) — Robolectric's
@@ -64,9 +61,9 @@ class SharedCostCustomSplitSaveTest {
         }
 
         rule.onNodeWithText("New split").performClick()
-        rule.onNodeWithText("1").performClick()
-        rule.onNodeWithText("2").performClick()
-        rule.onNodeWithText("0").performClick()
+        rule.tapKey("1")
+        rule.tapKey("2")
+        rule.tapKey("0")
         rule.onNodeWithText("Next").performClick()
 
         rule.onNodeWithText("Custom split").performScrollTo().performClick()
@@ -74,17 +71,16 @@ class SharedCostCustomSplitSaveTest {
         // Open the Edit-person sheet for the first participant and set their share via the
         // on-screen keypad — the first keystroke overwrites the pre-filled equal share ($60)
         // rather than appending onto it.
-        rule.onNodeWithContentDescription("Edit split").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Edit You").performScrollTo().performClick()
 
         rule.onNodeWithText("Edit person").assertExists()
         // The name/amount editor and Done/Next buttons are pinned to the sheet's bottom (only
         // the roster above them scrolls), so no performScrollTo() is needed here.
         rule.onNodeWithContentDescription("Amount").performClick()
-        rule.onNodeWithText("7").performClick()
-        rule.onNodeWithText("5").performClick()
+        rule.tapKey("7")
+        rule.tapKey("5")
         rule.onNodeWithText("Done").performClick()
 
-        rule.onNodeWithText("Review").performClick()
         rule.onNodeWithText("Save split", substring = true).performClick()
 
         assertEquals(SharedSplitMode.Custom, savedMode)

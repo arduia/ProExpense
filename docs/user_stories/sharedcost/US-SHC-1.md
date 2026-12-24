@@ -23,7 +23,7 @@
 
 Group expenses are common (dinners, trips, rent) and equal split is the default, fastest path: a
 large total amount, a people-count stepper, and optional naming, then a per-person breakdown on the
-summary sub-screen.
+details step.
 
 ### Scope
 
@@ -31,7 +31,8 @@ summary sub-screen.
 
 * Total amount entry (large, keypad-driven).
 * People-count stepper (min 2, max 20), optional naming (default "Person 1…").
-* Equal split summary showing per-person amounts.
+* One details step showing per-person amounts.
+* Choosing saved friends for the people in the split.
 
 **Out of Scope**
 
@@ -42,33 +43,33 @@ summary sub-screen.
 
 ## Acceptance Criteria
 
-### Scenario 1 — Entering the total and people
+### Scenario 1 — Entering the total and people (REQ-SHC-1 P1–P4)
 
 **Given**
 
-* I am on Shared Costs.
+* I start a new split.
 
 **When**
 
-* I enter values.
+* I type the total and set the number of people, in any order.
 
 **Then**
 
-* I can type the total (large) and set people count via a stepper (min 2, max 20), optionally naming people (default "Person 1…").
+* Both are on the first step, with the keypad always there. Next opens the details with each share worked out from the finished total, never from a partly typed one. The count starts at 2 and stays within 2–20.
 
-### Scenario 2 — Equal split summary
+### Scenario 2 — One details step (REQ-SHC-1 P9, P10, P14, P15)
 
 **Given**
 
-* Equal split (default).
+* I tapped Next.
 
 **When**
 
-* I open the summary sub-screen.
+* The details step opens.
 
 **Then**
 
-* Per-person amounts are shown.
+* The split is Even, every share, the title, who paid, who paid back, the group cost and “Also record as an expense” are on this one screen, the keyboard is closed, and Save split is always visible. There is no separate summary.
 
 ### Scenario 4 — Uneven equal split: "You" takes the remainder
 
@@ -78,7 +79,7 @@ summary sub-screen.
 
 **When**
 
-* I open the summary.
+* I open the details step.
 
 **Then**
 
@@ -98,11 +99,95 @@ summary sub-screen.
 
 * The keypad stays available throughout — it must never disappear after a single digit.
 
+### Scenario 5 — Back keeps everything (REQ-SHC-1 P11)
+
+**Given**
+
+* A new split with a title, names and a payer.
+
+**When**
+
+* I go back to the total and then Next again.
+
+**Then**
+
+* Everything I entered is kept. A split started by voice leaves on Back instead.
+
+### Scenario 6 — Change the total from the details step (REQ-SHC-1 P5, P7, P17)
+
+**Given**
+
+* The details step of any split.
+
+**When**
+
+* I tap the total or its pencil, and then Next or Back.
+
+**Then**
+
+* Next with a new total or count splits evenly again; Next with neither changed keeps hand-set shares; Back changes nothing.
+
+### Scenario 7 — Choose friends (REQ-SHC-1 P18–P20)
+
+**Given**
+
+* I have saved friends and the split has people without a name.
+
+**When**
+
+* I tick friends in Choose friends and tap Done.
+
+**Then**
+
+* They fill the unnamed people in order. More friends than places make the count grow, up to 20, with an even split. Names I typed are never replaced. An unticked friend becomes “Person N” again. Closing the sheet without Done changes nothing.
+
+### Scenario 8 — Tap a friend on the details step (REQ-SHC-1 P24)
+
+**Given**
+
+* Friends who are not in the split yet.
+
+**When**
+
+* I tap one in the friends row.
+
+**Then**
+
+* The next unnamed person gets that name, or a person is added when everyone is named. The friend leaves the row. With no friend to add, a Choose friends link shows instead.
+
+### Scenario 9 — Friends while editing a person (REQ-SHC-1 P13, P21)
+
+**Given**
+
+* Edit person is open on someone other than me.
+
+**When**
+
+* I look at the sheet, type, or tap a friend's picture.
+
+**Then**
+
+* Friends not yet in the split show without typing, typing filters them, and a tap names the person. The last person has a single Done.
+
+### Scenario 10 — A new name becomes a friend (REQ-SHC-1 P22, P23)
+
+**Given**
+
+* I type a name that is not a friend, in Choose friends or in Edit person.
+
+**When**
+
+* I save the split.
+
+**Then**
+
+* The name is added to my friends once. A person who is a friend shows the friend's picture instead of the number. No “No friends yet” message shows while friends load.
+
 ### Scenario — Pick an event for the split (REQ-PRD-2 R7)
 
 **Given**
 
-* I am on the split summary and there are active events
+* I am on the details step and there are active events
 
 **When**
 
@@ -120,7 +205,7 @@ summary sub-screen.
 
 * [ ] Total amount entry uses the same large-keypad pattern as Add Expense.
 * [ ] People-count stepper ranges 2–20, with optional per-person naming.
-* [ ] Default mode is Equal split; summary divides the total evenly across the people count.
+* [x] Default mode is Equal split; the details step divides the total evenly across the people count.
 * [ ] The keypad remains visible/usable through the full amount-entry phase regardless of digit count typed.
 * [x] Equal split: others pay total ÷ people rounded down to the cent; the first person ("You") pays the remainder, so shares always sum to the total (Scenario 4).
 
@@ -142,7 +227,7 @@ summary sub-screen.
 
 ## UI / UX Notes
 
-* **Design / Mockup:** [`10-shared-costs.md`](../../../design-system-spec/screens/10-shared-costs.md) → "Equal split".
+* **Design / Mockup:** [`10-shared-costs.md`](../../../design-system-spec/screens/10-shared-costs.md) → "Split a bill in two steps".
 * **Validation Rules:** total > $0 to proceed; people count 2–20.
 
 ---
@@ -189,3 +274,7 @@ transition behind an explicit confirm action rather than auto-advancing on valid
   instead of the decimal IME, matching the Add Expense amount pattern. Covered by
   `SharedCostEditPersonSheetContentTest` and `SharedCostEditPersonSheetFlowTest` in
   `SharedCostNameEditingTest.kt`.
+
+* **Two steps (2026-12, REQ-SHC-1 P1–P24):** the people count moved to the total step, and the
+  details and summary steps became one. Covered by `SplitTwoStepFlowTest`, `SplitFriendsTest`,
+  `SharedCostFriendSlotsTest` and `SplitTwoStepScreenshotTest`.

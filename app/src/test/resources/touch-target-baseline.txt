@@ -51,18 +51,4 @@ PickerScreenshotTest|Change to next month
 PickerScreenshotTest|Change to previous month
 PickerScreenshotTest|May # Switch to selecting a year
 PinScreenshotTest|[field] 
-SharedCostsScreenshotTest|# Aiko, $#
-SharedCostsScreenshotTest|# Ben, $#
-SharedCostsScreenshotTest|# Carlos, $#
-SharedCostsScreenshotTest|# Dee, $#
-SharedCostsScreenshotTest|Amount
-SharedCostsScreenshotTest|Edit Aiko
-SharedCostsScreenshotTest|Edit Ben
-SharedCostsScreenshotTest|Edit Carlos
-SharedCostsScreenshotTest|Edit Dee
-SharedCostsScreenshotTest|Edit person
-SharedCostsScreenshotTest|Edit total amount
-SharedCostsScreenshotTest|New split
-SharedCostsScreenshotTest|None
-SharedCostsScreenshotTest|[field] 
 TabScreensStressScreenshotTest|Next period

@@ -19,13 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/**
- * Bugfix guard: opening a saved split from History and tapping the actions sheet's Edit used to
- * land on the amount keypad instead of the split-detail screen (people/mode/participants) —
- * `toDraft()` never set `amountConfirmed = true`, so `SharedCostsInputScreen`'s `showDetails` gate
- * evaluated false for a draft rebuilt from an already-saved split. "Review" only renders once
- * `showDetails` is true, so its presence right after Edit confirms the detail view opened directly.
- */
+/** US-SHC-5 Scenario 2: Edit unlocks the saved split on the same page, never the total step. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33])
@@ -58,7 +52,7 @@ class SharedCostEditNavigationTest {
         )
 
     @Test
-    fun editingASavedSplit_opensSplitDetailNotAmountKeypad() {
+    fun editingASavedSplit_unlocksTheDetailsPage() {
         rule.setContent {
             ProExpenseTheme {
                 SharedCostsFlow(
@@ -73,6 +67,7 @@ class SharedCostEditNavigationTest {
         rule.onNodeWithContentDescription("More").performClick()
         rule.onNodeWithText("Edit").performClick()
 
-        rule.onNodeWithText("Review").assertExists()
+        rule.onNodeWithText("Save split · $120").assertExists()
+        rule.onNodeWithContentDescription("Backspace").assertDoesNotExist()
     }
 }

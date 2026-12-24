@@ -79,18 +79,17 @@ import com.arduia.expense.feature.reports.ui.ReportsPageContent
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsDetailsScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsEditPersonSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsHistoryScreen
-import com.arduia.expense.feature.sharedcost.ui.SharedCostsInputScreen
-import com.arduia.expense.feature.sharedcost.ui.SharedCostsSummaryScreen
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedCustomLimits
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonCustom
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonEqual
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsTotalScreen
+import com.arduia.expense.feature.sharedcost.ui.SplitDetailsActions
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputConfirmed
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputEqual
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedSummary
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedZeroValidation
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustom
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitCustomOff
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitFriends
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitUnnamed
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
@@ -561,41 +560,35 @@ fun uiCatalogSections(): List<UiCatalogSection> =
             specRef = "10",
             entries =
                 listOf(
-                    UiCatalogEntry("shared_input", "Input") {
-                        SharedCostsInputScreen(
-                            state = previewSharedInputEqual,
+                    UiCatalogEntry("shared_total", "Total") {
+                        SharedCostsTotalScreen(
+                            rawTotal = "120",
+                            peopleCount = 4,
                             onBack = {},
                             onKey = {},
                             onBackspace = {},
-                            onNoteChange = {},
-                            onDecrementPeople = {},
-                            onIncrementPeople = {},
-                            onModeSelected = {},
-                            onContinue = {},
-                            showKeypad = false,
+                            onPeopleCountChange = {},
+                            onNext = {},
                         )
                     },
-                    UiCatalogEntry("shared_input_confirmed", "Input · confirmed") {
-                        SharedCostsInputScreen(
-                            state = previewSharedInputConfirmed,
-                            onBack = {},
-                            onKey = {},
-                            onBackspace = {},
-                            onNoteChange = {},
-                            onDecrementPeople = {},
-                            onIncrementPeople = {},
-                            onModeSelected = {},
-                            onContinue = {},
-                            showKeypad = false,
+                    UiCatalogEntry("shared_details", "Details") {
+                        SharedCostsDetailsScreen(
+                            state = previewSplitUnnamed,
+                            actions = SplitDetailsActions(),
+                            friendOffers = previewSplitFriends,
                         )
                     },
-                    UiCatalogEntry("shared_summary", "Summary") {
-                        SharedCostsSummaryScreen(
-                            state = previewSharedSummary,
-                            onBack = {},
-                            onSwitchToCustom = {},
-                            onSave = {},
-                            onRecordAsTransactionChange = {},
+                    UiCatalogEntry("shared_details_custom", "Details · custom") {
+                        SharedCostsDetailsScreen(
+                            state = previewSplitCustom,
+                            actions = SplitDetailsActions(),
+                        )
+                    },
+                    UiCatalogEntry("shared_saved", "Saved split") {
+                        SharedCostsDetailsScreen(
+                            state = previewSplitState(),
+                            actions = SplitDetailsActions(),
+                            readOnly = true,
                         )
                     },
                     UiCatalogEntry("shared_history", "History") {
@@ -606,77 +599,53 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                             onBack = {},
                         )
                     },
-                    UiCatalogEntry("shared_zero", "Input · zero validation", edge = true) {
-                        SharedCostsInputScreen(
-                            state = previewSharedZeroValidation,
+                    UiCatalogEntry("shared_total_zero", "Total · nothing typed", edge = true) {
+                        SharedCostsTotalScreen(
+                            rawTotal = "",
+                            peopleCount = 2,
                             onBack = {},
                             onKey = {},
                             onBackspace = {},
-                            onNoteChange = {},
-                            onDecrementPeople = {},
-                            onIncrementPeople = {},
-                            onModeSelected = {},
-                            onContinue = {},
-                            showKeypad = false,
+                            onPeopleCountChange = {},
+                            onNext = {},
                         )
                     },
-                    UiCatalogEntry("shared_limits", "Input · custom limits", edge = true) {
-                        SharedCostsInputScreen(
-                            state = previewSharedCustomLimits,
-                            onBack = {},
-                            onKey = {},
-                            onBackspace = {},
-                            onNoteChange = {},
-                            onDecrementPeople = {},
-                            onIncrementPeople = {},
-                            onModeSelected = {},
-                            onContinue = {},
-                            showKeypad = false,
+                    UiCatalogEntry("shared_details_off", "Details · custom, does not match", edge = true) {
+                        SharedCostsDetailsScreen(
+                            state = previewSplitCustomOff,
+                            actions = SplitDetailsActions(),
                         )
                     },
-                    UiCatalogEntry("shared_edit_person_equal", "Edit person · equal") {
+                    UiCatalogEntry("shared_edit_person", "Edit person") {
                         SharedCostsEditPersonSheetContent(
-                            people = previewSharedEditPersonEqual,
-                            activeIndex = 0,
+                            people = previewSplitUnnamed.participants,
+                            activeIndex = 1,
                             mode = SharedSplitMode.Equal,
                             activeAmountRaw = "30",
-                            equalShareLabel = "$30.00",
+                            equalShareLabel = "$30",
                             onPickPerson = {},
                             onNameChange = {},
                             onAmountKey = { _, _ -> },
                             onAmountBackspace = {},
                             onDone = {},
                             onNext = {},
+                            friendOffers = { previewSplitFriends },
                         )
                     },
-                    UiCatalogEntry("shared_edit_person_custom", "Edit person · custom") {
+                    UiCatalogEntry("shared_edit_person_last", "Edit person · last, custom") {
                         SharedCostsEditPersonSheetContent(
-                            people = previewSharedEditPersonCustom,
-                            activeIndex = 2,
+                            people = previewSplitCustom.participants,
+                            activeIndex = 3,
                             mode = SharedSplitMode.Custom,
-                            activeAmountRaw = "40",
-                            equalShareLabel = "$30.00",
+                            activeAmountRaw = "30",
+                            equalShareLabel = "$30",
                             onPickPerson = {},
                             onNameChange = {},
                             onAmountKey = { _, _ -> },
                             onAmountBackspace = {},
                             onDone = {},
                             onNext = {},
-                        )
-                    },
-                    UiCatalogEntry("shared_edit_person_last", "Edit person · last (Review)") {
-                        SharedCostsEditPersonSheetContent(
-                            people = previewSharedEditPersonCustom,
-                            activeIndex = previewSharedEditPersonCustom.lastIndex,
-                            mode = SharedSplitMode.Custom,
-                            activeAmountRaw = "25",
-                            equalShareLabel = "$30.00",
-                            onPickPerson = {},
-                            onNameChange = {},
-                            onAmountKey = { _, _ -> },
-                            onAmountBackspace = {},
-                            onDone = {},
-                            onNext = {},
+                            friendOffers = { previewSplitFriends },
                         )
                     },
                 ),

@@ -1,27 +1,31 @@
 package com.arduia.expense.ui.sharedcost
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.width
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsDetailsScreen
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsEditPersonSheetContent
 import com.arduia.expense.feature.sharedcost.ui.SharedCostsFlow
-import com.arduia.expense.feature.sharedcost.ui.SharedCostsInputScreen
-import com.arduia.expense.feature.sharedcost.ui.SharedCostsSummaryScreen
+import com.arduia.expense.feature.sharedcost.ui.SharedCostsTotalScreen
+import com.arduia.expense.feature.sharedcost.ui.SplitDetailsActions
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
-import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitState
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -116,7 +120,8 @@ class SharedCostEditPersonSheetContentTest {
     fun equalMode_amountIsLocked_tappingNeverRevealsKeypad() {
         setSheet(mode = SharedSplitMode.Equal)
 
-        rule.onNodeWithContentDescription("Amount").performClick()
+        rule.onNodeWithContentDescription("Amount").assertDoesNotExist()
+        rule.onAllNodesWithText("$30.00").onLast().performTouchInput { click() }
 
         rule.onNodeWithText("7").assertDoesNotExist()
     }
@@ -128,7 +133,7 @@ class SharedCostEditPersonSheetContentTest {
 
         rule.onNodeWithText("7").assertDoesNotExist()
         rule.onNodeWithContentDescription("Amount").performClick()
-        rule.onNodeWithText("7").performClick()
+        rule.tapKey("7")
 
         assertEquals("7", pressedKey)
     }
@@ -149,8 +154,8 @@ class SharedCostEditPersonSheetContentTest {
         )
 
         rule.onNodeWithContentDescription("Amount").performClick()
-        rule.onNodeWithText("7").performClick()
-        rule.onNodeWithText("5").performClick()
+        rule.tapKey("7")
+        rule.tapKey("5")
 
         assertEquals(listOf(true, false), freshFlags)
     }
@@ -177,16 +182,16 @@ class SharedCostEditPersonSheetContentTest {
         assertTrue(nextCalled)
     }
 
-    /** There's no next person to advance to on the last participant — the label must say so. */
+    /** REQ-SHC-1 P13: nobody follows the last person, so Done is the only button. */
     @Test
-    fun lastPerson_advanceButtonReadsReview_notNext() {
-        var nextCalled = false
-        setSheet(activeIndex = people.lastIndex, onNext = { nextCalled = true })
+    fun lastPerson_hasOnlyDone() {
+        var doneCalled = false
+        setSheet(activeIndex = people.lastIndex, onDone = { doneCalled = true })
 
         rule.onNodeWithText("Next").assertDoesNotExist()
-        rule.onNodeWithText("Review").performClick()
+        rule.onNodeWithText("Done").performClick()
 
-        assertTrue(nextCalled)
+        assertTrue(doneCalled)
     }
 
     /**
@@ -208,9 +213,8 @@ class SharedCostEditPersonSheetContentTest {
 }
 
 /**
- * Integration guard: the Edit-person sheet is reached from Screen 1's edit-icon buttons, and
- * "Next" walks through every person before landing on Split summary — "Done" only closes the
- * sheet.
+ * Integration guard: tapping a person opens Edit person, "Next" walks through everyone, and "Done"
+ * only closes the sheet.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -223,7 +227,7 @@ class SharedCostEditPersonSheetFlowTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()
 
-    /** New split, total "120" confirmed — lands on the input screen's Details section (default 2 people). */
+    /** New split, total "120" confirmed — lands on the details step (2 people). */
     private fun startNewSplitDetails() {
         rule.setContent {
             ProExpenseTheme {
@@ -231,43 +235,33 @@ class SharedCostEditPersonSheetFlowTest {
             }
         }
         rule.onNodeWithText("New split").performClick()
-        rule.onNodeWithText("1").performClick()
-        rule.onNodeWithText("2").performClick()
-        rule.onNodeWithText("0").performClick()
+        rule.tapKey("1")
+        rule.tapKey("2")
+        rule.tapKey("0")
         rule.onNodeWithText("Next").performClick()
     }
 
     @Test
-    fun tappingEditSplitIcon_opensEditPersonSheet() {
+    fun tappingAPerson_opensEditPersonSheet() {
         startNewSplitDetails()
 
-        rule.onNodeWithContentDescription("Edit split").performClick()
+        rule.onNodeWithContentDescription("Edit You").performScrollTo().performClick()
 
         rule.onNodeWithText("Edit person").assertExists()
     }
 
+    /** REQ-SHC-1 PC18. */
     @Test
-    fun nextThroughAllPeople_landsOnSplitSummary() {
+    fun nextThroughAllPeople_endsWithDone_andStaysOnDetails() {
         startNewSplitDetails()
 
-        rule.onNodeWithContentDescription("Edit split").performClick()
+        rule.onNodeWithContentDescription("Edit You").performScrollTo().performClick()
         rule.onNodeWithText("Next").performClick()
-        // Default new-split draft has 2 people — this second person is the last one, so the
-        // advance button reads "Review" instead of "Next". The underlying Input screen also has
-        // its own "Review" CTA (behind the sheet), so disambiguate via the sheet's Done sibling.
-        rule.onNode(hasText("Review") and hasAnySibling(hasText("Done"))).performClick()
-
-        rule.onNodeWithText("Split summary").assertExists()
-    }
-
-    @Test
-    fun done_closesSheetWithoutNavigatingToSummary() {
-        startNewSplitDetails()
-
-        rule.onNodeWithContentDescription("Edit split").performClick()
+        rule.onNodeWithText("Next").assertDoesNotExist()
         rule.onNodeWithText("Done").performClick()
 
-        rule.onNodeWithText("Split a bill").assertExists()
+        rule.onNodeWithText("Edit person").assertDoesNotExist()
+        rule.onNodeWithText("Save split · $120").assertExists()
     }
 
     /**
@@ -278,17 +272,13 @@ class SharedCostEditPersonSheetFlowTest {
     @Test
     fun renamingInEqualMode_persistsAfterSwitchingToCustom() {
         startNewSplitDetails()
-        // Custom is now the default split mode — switch to Equal explicitly so this test still
-        // exercises the Equal-mode-then-Custom transition its name describes.
-        rule.onNodeWithText("Even split").performScrollTo().performClick()
-
         rule.onNodeWithContentDescription("Edit Person 2").performScrollTo().performClick()
         rule.onNode(hasText("Person 2") and hasSetTextAction()).performTextReplacement("Zara")
         rule.onNodeWithText("Done").performClick()
 
         rule.onNodeWithText("Custom split").performScrollTo().performClick()
 
-        rule.onNodeWithText("Zara").assertExists()
+        rule.onNodeWithContentDescription("Edit Zara").assertExists()
     }
 
     @Test
@@ -302,7 +292,7 @@ class SharedCostEditPersonSheetFlowTest {
 
         rule.onNodeWithText("Even split").performScrollTo().performClick()
 
-        rule.onNodeWithText("Zara").assertExists()
+        rule.onNodeWithContentDescription("Edit Zara").assertExists()
     }
 }
 
@@ -419,7 +409,7 @@ class SharedCostCurrencyFormatTest {
 }
 
 /**
- * Blocker-audit guard: the input/summary screens previously hardcoded "$" regardless of the
+ * Blocker-audit guard: the split screens previously hardcoded "$" regardless of the
  * caller's currency, while saved history correctly showed the real symbol — a non-USD user saw
  * the wrong symbol throughout the entire creation flow.
  */
@@ -435,53 +425,40 @@ class SharedCostCurrencySymbolWiringTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun inputScreen_showsProvidedCurrencySymbol_notHardcodedDollar() {
+    fun totalScreen_showsProvidedCurrencySymbol_notHardcodedDollar() {
         rule.setContent {
             ProExpenseTheme {
-                SharedCostsInputScreen(
-                    state = SharedCostUiState(rawTotal = "120", amountConfirmed = false),
+                SharedCostsTotalScreen(
+                    rawTotal = "120",
+                    peopleCount = 2,
                     onBack = {},
                     onKey = {},
                     onBackspace = {},
-                    onNoteChange = {},
-                    onDecrementPeople = {},
-                    onIncrementPeople = {},
-                    onModeSelected = {},
-                    onContinue = {},
-                    showKeypad = false,
+                    onPeopleCountChange = {},
+                    onNext = {},
                     homeCurrencySymbol = "€",
                 )
             }
         }
 
-        rule.onNodeWithText("€120", substring = true).assertExists()
+        rule.onNodeWithText("€120").assertExists()
     }
 
     @Test
-    fun summaryScreen_showsProvidedCurrencySymbol_notHardcodedDollar() {
+    fun detailsScreen_showsProvidedCurrencySymbol_notHardcodedDollar() {
         rule.setContent {
             ProExpenseTheme {
-                SharedCostsSummaryScreen(
-                    state =
-                        SharedCostUiState(
-                            rawTotal = "120",
-                            peopleCount = 2,
-                            participants =
-                                listOf(
-                                    SharedCostParticipantUi("Person 1", "€60.00"),
-                                    SharedCostParticipantUi("Person 2", "€60.00"),
-                                ),
-                        ),
-                    onBack = {},
-                    onSwitchToCustom = {},
-                    onSave = {},
-                    onRecordAsTransactionChange = {},
+                SharedCostsDetailsScreen(
+                    state = previewSplitState().copy(participants = listOf(SharedCostParticipantUi("You", "€60"))),
+                    actions = SplitDetailsActions(),
                     homeCurrencySymbol = "€",
                 )
             }
         }
 
+        rule.onNodeWithText("Save split · €120").assertExists()
         rule.onAllNodesWithText("€60", substring = true)[0].assertExists()
+        rule.onAllNodesWithText("$", substring = true).assertCountEquals(0)
     }
 }
 
@@ -510,9 +487,9 @@ class SharedCostDraftPersistenceTest {
         }
 
         rule.onNodeWithText("New split").performClick()
-        rule.onNodeWithText("1").performClick()
-        rule.onNodeWithText("2").performClick()
-        rule.onNodeWithText("0").performClick()
+        rule.tapKey("1")
+        rule.tapKey("2")
+        rule.tapKey("0")
 
         restorationTester.emulateSavedInstanceStateRestore()
 

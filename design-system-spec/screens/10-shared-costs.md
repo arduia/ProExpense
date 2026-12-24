@@ -7,59 +7,50 @@
 
 ## States
 
-### Input · equal
-
-![Input · equal](../screenshots/screens/shared-input.png)
-
-### Split summary
-
-![Split summary](../screenshots/screens/shared-summary.png)
-
-### History
-
-![History](../screenshots/screens/shared-history.png)
-
-### Edit person (sheet)
-
-_No PNG yet — added with the Flow 08 v2 handoff (`design_handoff_shared_costs/`, JSX-only reference,
-`EditPersonSheetV4`). Screen fidelity for this state is verified against the JSX/README description,
-not a pixel-matched capture — flagged as the one state without a screenshot gate._
-
-Bottom sheet reached from either edit-icon button on Input (the per-person-card header button, or
-each row's own button). Shows a compact roster of every person (avatar/name/amount, active person
-highlighted, others checked), a combined name + amount row for the active person, and a
-Done/Next footer.
+| State | Implementation | Light | Dark |
+|---|---|---|---|
+| Total · nothing typed | `SplitTwoStepScreenshotTest.total_zero`, `SplitTwoStepScreenshotTest.total_zero_dark` | ![](../screenshots/screens/10-split-total-zero-light.png) | ![](../screenshots/screens/10-split-total-zero-dark.png) |
+| Total · typed | `SplitTwoStepScreenshotTest.total_typed`, `SplitTwoStepScreenshotTest.total_typed_dark` | ![](../screenshots/screens/10-split-total-typed-light.png) | ![](../screenshots/screens/10-split-total-typed-dark.png) |
+| Total · 20 people | `SplitTwoStepScreenshotTest.total_max`, `SplitTwoStepScreenshotTest.total_max_dark` | ![](../screenshots/screens/10-split-total-max-light.png) | ![](../screenshots/screens/10-split-total-max-dark.png) |
+| Details · opens, nobody named | `SplitTwoStepScreenshotTest.details_new`, `SplitTwoStepScreenshotTest.details_new_dark` | ![](../screenshots/screens/10-split-details-new-light.png) | ![](../screenshots/screens/10-split-details-new-dark.png) |
+| Details · everyone chosen | `SplitTwoStepScreenshotTest.details_even`, `SplitTwoStepScreenshotTest.details_even_dark` | ![](../screenshots/screens/10-split-details-even-light.png) | ![](../screenshots/screens/10-split-details-even-dark.png) |
+| Details · scrolled to the end | `SplitTwoStepScreenshotTest.details_even_end`, `SplitTwoStepScreenshotTest.details_even_end_dark` | ![](../screenshots/screens/10-split-details-even-end-light.png) | ![](../screenshots/screens/10-split-details-even-end-dark.png) |
+| Details · custom, matches | `SplitTwoStepScreenshotTest.details_custom`, `SplitTwoStepScreenshotTest.details_custom_dark` | ![](../screenshots/screens/10-split-details-custom-light.png) | ![](../screenshots/screens/10-split-details-custom-dark.png) |
+| Details · custom, does not match | `SplitTwoStepScreenshotTest.details_custom_off`, `SplitTwoStepScreenshotTest.details_custom_off_dark` | ![](../screenshots/screens/10-split-details-custom-off-light.png) | ![](../screenshots/screens/10-split-details-custom-off-dark.png) |
+| Details · choices made | `SplitTwoStepScreenshotTest.details_choices`, `SplitTwoStepScreenshotTest.details_choices_dark` | ![](../screenshots/screens/10-split-details-choices-light.png) | ![](../screenshots/screens/10-split-details-choices-dark.png) |
+| Details · 2 people, no title | `SplitTwoStepScreenshotTest.details_min`, `SplitTwoStepScreenshotTest.details_min_dark` | ![](../screenshots/screens/10-split-details-min-light.png) | ![](../screenshots/screens/10-split-details-min-dark.png) |
+| Details · 20 people | `SplitTwoStepScreenshotTest.details_max`, `SplitTwoStepScreenshotTest.details_max_dark` | ![](../screenshots/screens/10-split-details-max-light.png) | ![](../screenshots/screens/10-split-details-max-dark.png) |
+| Details · no friends yet | `SplitTwoStepScreenshotTest.details_no_friends`, `SplitTwoStepScreenshotTest.details_no_friends_dark` | ![](../screenshots/screens/10-split-details-no-friends-light.png) | ![](../screenshots/screens/10-split-details-no-friends-dark.png) |
+| Choose friends · 3 chosen | `SplitTwoStepScreenshotTest.pick_chosen`, `SplitTwoStepScreenshotTest.pick_chosen_dark` | ![](../screenshots/screens/10-split-pick-chosen-light.png) | ![](../screenshots/screens/10-split-pick-chosen-dark.png) |
+| Choose friends · more than 4 people | `SplitTwoStepScreenshotTest.pick_more`, `SplitTwoStepScreenshotTest.pick_more_dark` | ![](../screenshots/screens/10-split-pick-more-light.png) | ![](../screenshots/screens/10-split-pick-more-dark.png) |
+| Choose friends · new name | `SplitTwoStepScreenshotTest.pick_search`, `SplitTwoStepScreenshotTest.pick_search_dark` | ![](../screenshots/screens/10-split-pick-search-light.png) | ![](../screenshots/screens/10-split-pick-search-dark.png) |
+| Choose friends · no friends yet | `SplitTwoStepScreenshotTest.pick_empty`, `SplitTwoStepScreenshotTest.pick_empty_dark` | ![](../screenshots/screens/10-split-pick-empty-light.png) | ![](../screenshots/screens/10-split-pick-empty-dark.png) |
+| Edit person · nobody named yet | `SplitTwoStepScreenshotTest.edit_friends`, `SplitTwoStepScreenshotTest.edit_friends_dark` | ![](../screenshots/screens/10-split-edit-friends-light.png) | ![](../screenshots/screens/10-split-edit-friends-dark.png) |
+| Edit person · typing a name | `SplitTwoStepScreenshotTest.edit_typing`, `SplitTwoStepScreenshotTest.edit_typing_dark` | ![](../screenshots/screens/10-split-edit-typing-light.png) | ![](../screenshots/screens/10-split-edit-typing-dark.png) |
+| Edit person · last person | `SplitTwoStepScreenshotTest.edit_last`, `SplitTwoStepScreenshotTest.edit_last_dark` | ![](../screenshots/screens/10-split-edit-last-light.png) | ![](../screenshots/screens/10-split-edit-last-dark.png) |
+| Saved · even | `SplitTwoStepScreenshotTest.saved_even`, `SplitTwoStepScreenshotTest.saved_even_dark` | ![](../screenshots/screens/10-split-saved-even-light.png) | ![](../screenshots/screens/10-split-saved-even-dark.png) |
+| Saved · custom | `SplitTwoStepScreenshotTest.saved_custom`, `SplitTwoStepScreenshotTest.saved_custom_dark` | ![](../screenshots/screens/10-split-saved-custom-light.png) | ![](../screenshots/screens/10-split-saved-custom-dark.png) |
+| Stress · Total, 360×640: keypad keys shrink from 64dp to no less than 48dp; nothing is cut | `SplitTwoStepScreenshotTest.stress_total_compact` | ![](../screenshots/screens/10-split-total-compact.png) | |
+| Stress · Total, 200% text: same; when keys at 48dp still do not fit, the whole step scrolls | `SplitTwoStepScreenshotTest.stress_total_font200` | ![](../screenshots/screens/10-split-total-font200.png) | |
+| Stress · Details, 360×640: content scrolls behind the pinned Save | `SplitTwoStepScreenshotTest.stress_details_compact` | ![](../screenshots/screens/10-split-details-compact.png) | |
+| Stress · Details, 130% text: rows grow with the text | `SplitTwoStepScreenshotTest.stress_details_font130` | ![](../screenshots/screens/10-split-details-font130.png) | |
+| Stress · Details, 200% text: rows grow; Save stays pinned and whole | `SplitTwoStepScreenshotTest.stress_details_font200` | ![](../screenshots/screens/10-split-details-font200.png) | |
+| Stress · Details, short window 844×390: content scrolls behind the pinned Save | `SplitTwoStepScreenshotTest.stress_details_landscape` | ![](../screenshots/screens/10-split-details-landscape.png) | |
+| Stress · Details, longest content: amounts shrink to stay on one line and are never cut; names end in "…" | `SplitTwoStepScreenshotTest.stress_details_long` | ![](../screenshots/screens/10-split-details-long.png) | |
+| Stress · Choose friends, 200% text: list scrolls; result line and Done stay visible | `SplitTwoStepScreenshotTest.stress_pick_font200` | ![](../screenshots/screens/10-split-pick-font200.png) | |
+| Stress · Edit person, 360×640: the people list scrolls; friends, name and buttons stay visible | `SplitTwoStepScreenshotTest.stress_edit_compact` | ![](../screenshots/screens/10-split-edit-compact.png) | |
+| History | `SharedCostsScreenshotTest.shared_history` | ![](../screenshots/screens/shared-history.png) | |
 
 ## Behavior & interactions
 
-- Enter total (large, prefixed with the home currency symbol, decimal keypad), people count via stepper (min 2, max 20).
-- Per-person rows are **read-only** (avatar, name, amount) with a small edit-icon button — tapping
-  it (row or the per-person-card header) opens the **Edit person** sheet scoped to that participant.
-  Renaming and (in Custom mode) share editing happen there, not inline.
-- In the Edit person sheet: the name field is a real text input (system IME); the amount field is
-  editable only in Custom mode, driven by an on-screen keypad (matching the Add Expense pattern)
-  rather than the system IME. The first keystroke after opening the amount field overwrites the
-  pre-filled value outright rather than appending onto it. Equal-mode amounts show locked with a
-  lock icon (computed, not entered). Roster rows are tap targets to jump between people without
-  closing the sheet. "Done" closes the sheet without navigating; "Next" advances to the next person,
-  or to Split summary after the last one.
-- Split mode Equal (default) or Custom — per-person shares update live. Custom shares are **never
-  auto-rebalanced**: they need not sum to the total, and editing one share never adjusts the others.
-  The total remains the stored source of truth. The per-person-card header shows "Matches total" or
-  "vs $X total" in Custom mode as a live hint.
-- Split summary sub-screen shows per-person amounts; Back persists all values.
-- **Deep-link back navigation (new):** opened via a Split row tap in Journal or Home's Recents
-  list → Summary's back button returns in one tap straight to that origin ("Journals" / "Home"
-  label), skipping the History list. Opened via History (tap a row) → unchanged, back label reads
-  "History" and returns there. Opened from a fresh Input flow (Save not yet tapped) → unchanged,
-  back label reads "Split" and returns to Input.
-- **Home quick-access "Split" tile (new):** opens directly on the Input (amount-entry) screen
-  instead of History — back from there returns straight to Home, skipping History entirely.
-- Save stores the TOTAL as a linked expense record — saved splits **do appear in Journal and Reports** (one `FinanceRecord` per split, upserted alongside the split itself).
+- Creating, editing and viewing a split: see [Split a bill in two steps](#split-a-bill-in-two-steps-req-shc-1-p1p24).
+- Save stores the TOTAL as a linked expense record only when "Also record as an expense" is on; saved splits show in Journal.
+- Opened from a Split row in Journal or Home, Back returns there in one tap; from History, to History; from Archived, to Archived.
+- Home's "Split" tile opens on the total step; Back from there returns to Home.
 - History: tap to view full split; swipe-left to delete (confirm) — deleting a split also removes its linked Journal record atomically. Editing a split updates its linked record in place.
-- **Viewing a saved split** (History → tap a row) shows the read-only Summary screen with a
-  top-bar **More** action opening an actions sheet: **Edit** (routes back into the input screen
-  in edit mode, saving applies in place), **Archive** (confirm dialog; hides the split from the
+- **Viewing a saved split** (History → tap a row) shows the details screen, view only, with a
+  top-bar **More** action opening an actions sheet: **Edit** (makes the same screen editable,
+  saving applies in place), **Archive** (confirm dialog; hides the split from the
   active History list only — its linked Journal/Reports record is untouched; restored from the
   Archived view, see "Archived splits" below), **Delete** (same confirm-then-remove-atomically behavior as the History
   swipe gesture, now also reachable from the detail view).
@@ -101,7 +92,7 @@ Done/Next footer.
 
 ![$0 total](../screenshots/screens/edge-shared-zero.png)
 
-Total $0 → Save disabled + “Total amount must be greater than $0.”
+Total $0 → Next disabled; the people count can still be set.
 
 ### Max 20 + custom
 
@@ -294,6 +285,70 @@ Numbers match the markers on the annotated images. Only product concerns the des
 - **Not shown in the design because:** Empty states are not part of the populated mock.
 
 <!-- v2-redesign:end -->
+
+## Split a bill in two steps (REQ-SHC-1 P1–P24)
+
+> **Replaces** "Input · equal", "Split summary", "Edit person", "Split · Edit person" and the event row
+> placement above. Where this section and the older ones differ, this section wins.
+
+Step 1 is the total with the people card directly above the keypad. Step 2 is one details screen with
+everything in it; a saved split opens on the same screen, view only.
+
+Every state, with its mockups, is in [States](#states) at the top.
+
+### Final design
+
+| Element | Component | Size and tokens |
+|---|---|---|
+| Header | `ProFlatHeader`, "Shared expenses" / "Split a bill"; More on a saved split | as every screen |
+| Total, step 1 | `AmountDisplay` | `displayAmount` 58sp |
+| Total, step 2 | `AmountDisplay(amountStyle = summaryAmount)` + 48dp round pencil at the right edge | 40sp, symbol 0.45× |
+| People card | `SharedCostPeopleCard`, both steps | about 96dp; number `summaryAmount`; 48dp buttons |
+| Title | `SharedCostNoteField` | 56dp field; note glyph; no check button |
+| Even / Custom | `SegmentedToggle(usePrimarySelection = true)` | one pill, equal halves |
+| Shares card | `SharedCostSharesCard` | eyebrow and hint left; `detailsAmount` in `primaryText` right; sum caption under it in Custom |
+| Friends row | `ProFriendAvatarRow` | 44dp pictures, 60dp wide items, 8dp apart, fading edge |
+| Person row | `SharedCostParticipantRow` | 56dp; 32dp picture or number; divider; unnamed people muted; 15dp pencil glyph, not its own button |
+| Paid by, Already paid back | `PeopleChip` rows | 36dp |
+| Group cost, Also record | row with chevron; `ProSwitch` row | 48dp |
+| Save | `ProButton` Lg, pinned with a line above | |
+| Choose friends | `ProBottomSheetHost(fullHeight)`, `SearchField`, `ProSelectableCard` | 36dp pictures; result line; Done |
+| Edit person | people list, friends row, name and share field, Done / Next | friends above the field |
+
+### Transitions
+
+Loading never shows an empty message, a share is never shown from a partly typed total, and the
+screen that is leaving keeps its content while it slides out. Full list: TD-SHC-2, state matrix.
+
+## Annotations — split in two steps
+
+Markers are on the `-annotated` images.
+
+![](../screenshots/screens/10-split-total-typed-annotated.png)
+![](../screenshots/screens/10-split-details-new-annotated.png)
+![](../screenshots/screens/10-split-details-even-end-annotated.png)
+![](../screenshots/screens/10-split-pick-search-annotated.png)
+![](../screenshots/screens/10-split-edit-friends-annotated.png)
+![](../screenshots/screens/10-split-saved-even-annotated.png)
+
+1. **People card, total step** — When the count changes while the total is still being typed → no share is worked out; shares come from the finished total when Next is tapped (P3).
+2. **Total step opened by the pencil** — When Back is used → the details step returns with the old total, count and shares; when Next is used without a change → hand-set shares stay (P5, P17).
+3. **Pencil and total** — When either is tapped → the total step opens with the current values (P7).
+4. **People card, details step** — When the count changes → the bill is split evenly again, also in Custom; when the payer is no longer in the split → "You" becomes the payer, and people who left are not marked as paid back (P5, P16).
+5. **Even / Custom** — When a new split starts, typed or by voice → Even; a saved split keeps its own (P14). When switching → shares set by hand are kept (P9).
+6. **Shares header** — When the split is Custom → it shows the sum of the shares with "Matches total" or "vs $X total"; saving is allowed either way (P9).
+7. **Friends row** — When a friend is tapped → the next unnamed person gets that name; when everyone is named → a person is added and the bill is split evenly again. A friend leaves the row once in the split. While friends load, when there are none, or at 20 named people → the Choose friends link shows instead, never "no friends" (P24, PC33–PC36).
+8. **Person row** — When tapped anywhere → Edit person opens on that person (P8).
+9. **Save** — When tapped → the split is stored, new names become friends, History shows with the toast. It is always visible (P10, P22).
+10. **Paid by** — When someone is chosen → any paid-back mark on them is removed.
+11. **Already paid back** — When someone is marked → the mark stays until they become the payer or leave the split (P16, P20).
+12. **Search** — When text is typed → friends are filtered; ticks on friends that are filtered out are kept (P18).
+13. **Add "name" as a friend** — When tapped → the name is ticked like a friend and becomes one when the split is saved, not before. Not offered for a name already in the split, an existing friend or more than 30 characters (P22).
+14. **Result line and Done** — When ticks change → the line shows the count and share that Done will give; when the sheet is closed any other way → nothing changes; at 20 people the rest cannot be ticked and the 20-people message shows (P18, P19).
+15. **Friends in Edit person** — When the person is not named yet → friends show without typing and the keyboard stays closed; when a name is typed → only matching friends show; when tapped → the person gets that name. Not shown for "You" (P21).
+16. **Name** — When cleared → the person is "Person N" again. A friend's picture appears as soon as the name matches (P23).
+17. **Next / Done** — When it is the last person → one Done button, which stays on the details step (P13).
+18. **More, saved split** — When Edit is chosen → the same screen becomes editable; Back then shows the stored values again (P12).
 
 ## Archived splits (REQ-SHC-2 — draft, stage 2; `## Annotations` comes in stage 4)
 

@@ -58,7 +58,7 @@ keeping the original total as the source of truth.
 
 **Given**
 
-* I am on the summary.
+* I am on the details step of a new split with custom shares.
 
 **When**
 
@@ -66,7 +66,21 @@ keeping the original total as the source of truth.
 
 **Then**
 
-* All values persist — re-entering the summary does not reset my edits.
+* The total step opens and all values persist — Next with nothing changed does not reset my shares (REQ-SHC-1 P5, P11).
+
+### Scenario 3 — The sum of the shares is shown (REQ-SHC-1 P9)
+
+**Given**
+
+* Custom mode.
+
+**When**
+
+* I look at the shares card.
+
+**Then**
+
+* It shows the sum of the shares with “Matches total”, or “vs $X total” when it differs; I can save either way.
 
 ---
 

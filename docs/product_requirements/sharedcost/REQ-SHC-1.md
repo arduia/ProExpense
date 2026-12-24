@@ -63,7 +63,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 ## Split a bill in two steps, with people on the total step (amendment)
 
-> **Status:** ✅ Approved (requirement and design direction; P13–P23 as worded here are confirmed with the technical design)
+> **Status:** ✅ Approved (requirement and design direction; P24, the friends row, was chosen with the technical design)
 
 The number of people is chosen together with the total bill, with the same people
 card on both steps, a little shorter than today's.
@@ -78,7 +78,7 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P3 | Changing the count on the total step shall not set any person's share from a partly typed total; shares are worked out when **Next** is tapped, from the finished total and the chosen count. |
 | P4 | The total and details steps shall show the same card at the same height, about 96dp instead of today's 126dp: a 40sp number instead of 58sp, with the 48dp buttons unchanged. On the total step it sits directly above the keypad. |
 | P5 | As today, changing the count or the total splits the bill evenly again; confirming with neither changed keeps shares set by hand. This holds for a change made on either step. |
-| P6 | On a 390×844dp phone at normal text size, the details step shall show a four-person split in full, without scrolling. Today only the first person is fully visible. |
+| P6 | On a 390×844dp phone at normal text size, the details step shall show the friends row and three people in full without scrolling; without the friends row it shows all four people of a four-person split. Today only the first person is fully visible. |
 | P7 | The total on the details step shall be smaller than on the total step, with an edit button that is visible in light and dark and is at least 48dp. Tapping the total or the button returns to the total step, as today. |
 | P8 | Tapping anywhere on a person's row shall open Edit person for that person, as today. The separate **Edit** action, which opens the first person, is removed. |
 | P9 | No function of today's details and summary steps is lost: title, total, count, even or custom split, each share, the shares' sum with "Matches total" or "vs $X total" in a custom split, paid by, already paid back, group cost, "Also record as an expense", and Save. |
@@ -90,12 +90,13 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P15 | The details step opens without the keyboard, so the shares are visible; tapping the title opens it. |
 | P16 | Lowering the count below the payer makes "You" the payer; people who are no longer in the split are not marked as paid back. |
 | P17 | Back on the total step opened from the details step's pencil returns to the details step with nothing changed. |
-| P18 | The details step shall offer **Choose friends**, a sheet that lists saved friends with their picture (most recently split with first), a search field and a tick per friend. **Done** applies the choice; closing the sheet any other way changes nothing. |
+| P18 | The details step shall offer **Choose friends** (the **All** button of the friends row, P24), a sheet that lists saved friends with their picture (most recently split with first), a search field and a tick per friend. **Done** applies the choice; closing the sheet any other way changes nothing. |
 | P19 | Ticked friends fill the people who have no name yet, in order; when more friends are ticked than there are people, the count grows (up to 20) and the bill is split evenly again. The sheet shows the resulting count and share before Done. Names typed by hand are never replaced. |
 | P20 | Unticking a friend already in the split returns that person to "Person N" and keeps the count; if they were the payer, "You" becomes the payer, and a paid-back mark is removed. |
 | P21 | In Edit person, for anyone but "You", friends who are not yet in the split shall show as pictures above the name field, also while the name is still "Person N". Tapping one names the person; typing filters the row. While the person has no name and there are friends to offer, the keyboard stays closed until the name is tapped. |
 | P22 | A typed name that is not a friend is offered as **Add "name" as a friend** in Choose friends, and in both places becomes a friend when the split is saved, as today (REQ-PRD-3 R7). A friend can be in a split only once. |
 | P23 | A person whose name is a saved friend shows that friend's picture instead of the number, in the details step, Edit person and a saved split (REQ-PRD-3 R11). |
+| P24 | The shares card shall show friends who are not yet in the split as a row of pictures, most recently split with first, after an **All** button that opens Choose friends. Tapping a friend names the next person without a name; when everyone has a name, it adds a person (up to 20) and splits the bill evenly again. When no friend can be added, the row gives way to a **Choose friends** link, so a name can still be typed there. |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -108,7 +109,7 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC7 | Custom split $70/$50, edit total, set 3 people, Next | $40 each | P5 |
 | PC8 | Rotate or restore on the total step after choosing 5 | Still 5 people and the same digits | P1 |
 | PC9 | Voice split with its own count | Opens on the details step with that count, as today | P4 |
-| PC10 | $120, 4 people, 390×844dp | All four rows and Save visible without scrolling | P6, P10 |
+| PC10 | $120, 4 people, 390×844dp | With the friends row, You and two more people and Save visible without scrolling; without it, all four | P6, P10 |
 | PC11 | Tap the row of person 3 | Edit person opens on person 3 | P8 |
 | PC12 | Custom split with shares summing to $110 of $120 | Sum $110 and "vs $120 total" shown | P9 |
 | PC13 | Total 999,999,999.99, 2 people | Total and shares stay on one line, not cut off | P7, P9 |
@@ -131,10 +132,14 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC30 | No friends saved | Choose friends says "No friends yet" and lets the user type a name; Edit person shows no friends row and opens the keyboard | P18, P21 |
 | PC31 | 19 friends ticked | No more can be ticked; the 20-people message shows | P19 |
 | PC32 | Friends still loading | No "No friends yet" message | P18 |
+| PC33 | 4 people, none named; tap Ben, then Carlos in the friends row | Person 2 is Ben, person 3 is Carlos; both leave the row; still 4 people, $30 each | P24 |
+| PC34 | $120, 4 people, all named; tap Mia | 5 people, $24 each | P24 |
+| PC35 | No friends, or every friend already in the split | No row; the Choose friends link shows | P24 |
+| PC36 | 20 people, all named | No row; the Choose friends link shows | P24 |
 
 **Required verification**
 
-- Tests for P2, P3, P5 and P8–P23, and PC1–PC32 through the flow, each recording the states in between.
+- Tests for P2, P3, P5 and P8–P24, and PC1–PC36 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.

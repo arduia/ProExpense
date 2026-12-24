@@ -1,7 +1,7 @@
 # TD-SHC-2 — Split a bill in two steps
 
-> **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P23, PC1–PC32) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
-> **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
+> **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P24, PC1–PC36) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
+> **Status:** ✅ Approved  *(→ ✅ Implemented)*
 
 ## Scope
 
@@ -72,7 +72,7 @@ No new dependency.
 - **Steps:** enum becomes `Loading, History, Archived, Total, Details`.
 - **State:** `entryTotal`, `entryCount`, `changingTotal` are `rememberSaveable` in the flow. Next commits them: a changed total or count → `withEvenParticipants`, otherwise `withParticipants`. `amountConfirmed` and `preEditTotal` go away. `viewingId` and `detailsReadOnly` become `rememberSaveable`.
 - **Logic (`commonMain`):** `SharedCostSplitLogic.clampPayer(index, count)` → 0 when out of range; `clampSettled(set, payer, count)`. Applied on every count change.
-- **Friends:** `SharedCostFriendSlots.apply(names, ticked, unticked)` in `commonMain` returns names, count and cleared positions. `ChooseFriendsSheet` holds its own ticks (`rememberSaveable`) and reports them only on Done. A null friend list means loading. Edit person passes an empty query while the name is still a placeholder. Friends already in the split are left out, as today.
+- **Friends:** `SharedCostFriendSlots.apply(names, ticked, unticked)` in `commonMain` returns names, count and cleared positions. `ChooseFriendsSheet` holds its own ticks (`rememberSaveable`) and reports them only on Done. A null friend list means loading. Edit person passes an empty query while the name is still a placeholder. Friends already in the split are left out, as today. The shares card shows the same picture row (`SharedCostFriendSlots.add` for one tap); when no friend can be added it shows the Choose friends link.
 - **Default mode:** `SharedSplitMode.Equal` for new and voice splits. Saved splits keep their own mode.
 - **Errors:** Next disabled at total 0. Save guards on `canSave`.
 - **Security and privacy:** unchanged; behind the PIN lock as today.
@@ -120,6 +120,7 @@ classDiagram
 | Even / Custom | details | mode changes, shares kept | pill moves | yes |
 | Tap a person | details | Edit person for that person | row ripple, sheet | yes |
 | Choose friends | details | sheet with ticks; Done applies | ticks, count and share update in the sheet | closing the sheet changes nothing |
+| Tap a friend's picture | details | fills the next unnamed person, or adds one and splits evenly | picture and name appear in the list | Choose friends, untick |
 | Tap a friend's picture | Edit person | names this person | picture and name appear | type or pick another |
 | Paid by, paid back, group cost, record | details | value changes | chip, row or switch | yes |
 | Save split | details | stored; History (or origin) with toast | toast | edit or delete later |
@@ -136,6 +137,7 @@ classDiagram
 | Details | even / custom matches / custom differs | `mode`; share sum = or ≠ total |
 | Details | 2 people / 20 people | `peopleCount` |
 | Details | view only / editing | `detailsReadOnly` |
+| Details | friends row / Choose friends link | a friend can be added / none can, or friends still loading |
 
 | # | Before | Trigger | While settling | After | Never | Test |
 |---|--------|---------|----------------|-------|-------|------|
@@ -149,6 +151,7 @@ classDiagram
 | T8 | payer is person 4 | − | – | payer You | no payer selected | `removingPayer_fallsBackToYou` |
 | T9 | details, unnamed | tick friends, Done | sheet closes over old rows | friends named, pictures | duplicate friend, empty rows | `chooseFriends_fillsUnnamed` |
 | T10 | sheet opening | friends load | list area blank | friends | "No friends yet" | `friendsLoading_neverShowsEmpty` |
+| T12 | details, unnamed | tap a friend | – | person 2 named, friend leaves the row | friend in both places, share of the old count | `tapFriend_fillsNextPlace` |
 | T11 | search with matches | type further | previous rows | matches or Add | "No friends yet" | `search_neverFlashesEmpty` |
 
 ## Navigation stack
@@ -176,7 +179,7 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | Title | reuse | `SharedCostNoteField` |
 | Friend row with tick | reuse | `ProSelectableCard` + `ProAvatar`, as in Plan's friend picker |
 | Friend search | reuse | `SearchField` |
-| Row of friend pictures | new, shared | `ProFriendAvatarRow` with a fading edge |
+| Row of friend pictures | new, shared | `ProFriendAvatarRow` with a fading edge (details, Edit person) |
 | Friend picture in a row | reuse | `ProAvatar` |
 | Switch, mode, save | reuse | `ProSwitch`, `SegmentedToggle`, `ProButton` |
 
@@ -237,3 +240,4 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | Last person in Edit person | One **Done** button instead of Done and Review |
 | More friends ticked than people | The count grows and the bill is split evenly again |
 | Payer removed by lowering the count | Payer becomes You |
+| Where friends are chosen on the details step | Approved: picture row in the shares card (option 2) |

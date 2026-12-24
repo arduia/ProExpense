@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.arduia.expense.data.FriendRepository
 import com.arduia.expense.data.SharedCostRepository
+import com.arduia.expense.domain.Friend
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.domain.SharedCost
 import com.arduia.expense.domain.SplitStrategy
@@ -29,6 +30,7 @@ import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.PlatformDateFormatter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import java.util.Locale
@@ -72,7 +74,10 @@ internal class SharedCostFeatureEntryImpl : SharedCostFeatureEntry {
         val scope = rememberCoroutineScope()
         val sharedCostRepository: SharedCostRepository = koinInject()
         val friendRepository: FriendRepository = koinInject()
-        val friends by remember(friendRepository) { friendRepository.observeAll() }.collectAsState(initial = emptyList())
+        // Null until the first emission, so the split never claims there are no friends while they load.
+        val friends by
+            remember(friendRepository) { friendRepository.observeAll().map<List<Friend>, List<Friend>?> { it } }
+                .collectAsState(initial = null)
         val nameTemplate = stringResource(R.string.shared_default_person_name)
 
         suspend fun linkFriends(names: List<String>) {

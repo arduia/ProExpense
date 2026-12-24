@@ -42,6 +42,7 @@ enum class ProIconGlyph(
     Refresh(R.drawable.ic_refresh),
     Lock(R.drawable.ic_lock),
     User(R.drawable.ic_user),
+    UserPlus(R.drawable.ic_user_plus),
     Eye(R.drawable.ic_eye),
     EyeOff(R.drawable.ic_eye_off),
     Fingerprint(R.drawable.ic_fingerprint),

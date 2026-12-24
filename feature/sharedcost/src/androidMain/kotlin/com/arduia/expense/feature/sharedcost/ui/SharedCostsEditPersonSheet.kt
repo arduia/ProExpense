@@ -12,12 +12,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -41,33 +42,34 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.sharedcost.R
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.feature.sharedcost.ui.components.SharedCostPersonBadge
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonCustom
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedEditPersonEqual
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitFriends
+import com.arduia.expense.feature.sharedcost.ui.preview.previewSplitPeople
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.DigitKeypadGrid
 import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProButton
+import com.arduia.expense.ui.design.ProButtonRow
 import com.arduia.expense.ui.design.ProButtonSize
 import com.arduia.expense.ui.design.ProButtonVariant
-import com.arduia.expense.ui.design.ProFriendSuggestionRow
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProFriendAvatarRow
 import com.arduia.expense.ui.design.proRippleClickable
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import com.arduia.expense.ui.theme.centeredGlyph
 
 /** Starting scale for the name-text bounce-in on person switch — small enough to read as a
  *  deliberate "pop", not a jarring jump. */
@@ -77,11 +79,12 @@ private const val NAME_BOUNCE_START_SCALE = 0.82f
  *  start instead of expanding symmetrically from the center. */
 private val NAME_BOUNCE_ORIGIN = TransformOrigin(pivotFractionX = 0f, pivotFractionY = 0.5f)
 
+private val RosterRowHeight = 44.dp
+private val FieldHeight = 56.dp
+
 /**
- * Compact roster of every person in the split, shown at the top of the Edit-person sheet for
- * context and quick jump — the active person shows an edit glyph, a person who has actually been
- * visited/finished (via Next, Done, or picking someone else) shows a check, and anyone not yet
- * reached shows no trailing mark at all.
+ * Everyone in the split, at the top of the Edit person sheet, for context and a quick jump. The person
+ * being edited is tinted and kept in view.
  */
 @Composable
 fun SharedCostPeopleRoster(
@@ -89,97 +92,71 @@ fun SharedCostPeopleRoster(
     activeIndex: Int,
     onPick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    visitedIndices: Set<Int> = emptySet(),
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
-    val typography = ProExpenseTheme.typography
-    val shape = ProExpenseTheme.shapes.tile
 
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(ProExpenseTheme.shapes.card)
-                .border(BorderStroke(1.dp, colors.line), ProExpenseTheme.shapes.card)
-                .background(colors.paper)
-                .padding(dimens.space8),
+                .border(BorderStroke(1.dp, colors.lineStrong), ProExpenseTheme.shapes.card)
+                .padding(dimens.space6),
     ) {
         people.forEachIndexed { index, person ->
-            val active = index == activeIndex
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(shape)
-                        .background(if (active) colors.primaryTint else Color.Transparent)
-                        .proRippleClickable(onClick = { onPick(index) })
-                        .padding(horizontal = dimens.space8, vertical = dimens.space8),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(dimens.space8),
-            ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(dimens.space26)
-                            .clip(CircleShape)
-                            .background(if (active) colors.primary else colors.primaryTint),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = (index + 1).toString(),
-                        style = typography.captionMedium.centeredGlyph(),
-                        color = if (active) colors.onPrimaryWarm else colors.onPrimaryTint,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                Text(
-                    text = person.name,
-                    style = if (active) typography.bodySemiBold else typography.captionMedium,
-                    color = if (active) colors.onSurface else colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = person.shareLabel,
-                    style = typography.captionMedium,
-                    color = if (active) colors.onSurface else colors.onSurfaceVariant,
-                )
-                // Fixed-size slot always reserved (even for a not-yet-visited person with no
-                // mark to show) — otherwise the amount column above shifts left/right row to
-                // row depending on whether that row happens to have a trailing icon.
-                Box(
-                    modifier = Modifier.size(dimens.iconTag),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    when {
-                        active ->
-                            ProIcon(
-                                glyph = ProIconGlyph.Edit,
-                                contentDescription = null,
-                                tint = colors.primary,
-                                size = dimens.iconTag,
-                            )
-                        index in visitedIndices ->
-                            ProIcon(
-                                glyph = ProIconGlyph.Check,
-                                contentDescription = null,
-                                tint = colors.success,
-                                size = dimens.iconTag,
-                            )
-                    }
-                }
-            }
+            RosterRow(index = index, person = person, active = index == activeIndex, onClick = { onPick(index) })
         }
     }
 }
 
+@Composable
+private fun RosterRow(
+    index: Int,
+    person: SharedCostParticipantUi,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val typography = ProExpenseTheme.typography
+    val intoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(active) { if (active) intoView.bringIntoView() }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .bringIntoViewRequester(intoView)
+                .clip(ProExpenseTheme.shapes.keypadKey)
+                .background(if (active) colors.primaryTint else Color.Transparent)
+                .proRippleClickable(onClick = onClick)
+                .semantics { selected = active }
+                .heightIn(min = RosterRowHeight)
+                .padding(horizontal = dimens.space10),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        SharedCostPersonBadge(number = index + 1, friend = person.friend, size = dimens.space26, active = active)
+        Text(
+            text = person.name,
+            style = if (active) typography.rowLabel else typography.rowLabel.copy(fontWeight = FontWeight.Medium),
+            color = if (person.named || active) colors.onSurface else colors.onSurfaceMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = person.shareLabel,
+            style = typography.rowLabel.copy(fontWeight = FontWeight.Normal),
+            color = colors.onSurface,
+            maxLines = 1,
+        )
+    }
+}
+
 /**
- * Dedicated name + amount editor for one person, reached only from Screen 1's edit-icon buttons
- * (`EditPersonSheetV4` in the handoff). Name is always a real text field; the amount is editable
- * only in Custom mode, driven by an on-screen keypad (matching the Add Expense amount pattern)
- * rather than the system IME — Equal-mode amounts are computed, not entered.
+ * Name and amount of one person. The amount can be typed only in a custom split. [friendOffers] gives the
+ * friends to show for a typed text, and everyone who can still be added for an empty one.
  */
 @Composable
 fun SharedCostsEditPersonSheetContent(
@@ -190,347 +167,356 @@ fun SharedCostsEditPersonSheetContent(
     equalShareLabel: String,
     onPickPerson: (Int) -> Unit,
     onNameChange: (String) -> Unit,
-    // `freshEntry` is true for the first key/backspace right after the amount field is tapped —
-    // the field arrives pre-filled with the computed equal share (or a previously-set custom
-    // value), and typing is meant to overwrite it outright rather than append onto it, exactly
-    // like the old inline field's "select all on focus" behavior it replaces.
+    // `freshEntry` is true for the first key after the amount is tapped: it replaces the amount.
     onAmountKey: (key: String, freshEntry: Boolean) -> Unit,
     onAmountBackspace: (freshEntry: Boolean) -> Unit,
     onDone: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
     homeCurrencySymbol: String = "$",
-    visitedIndices: Set<Int> = emptySet(),
-    friendSuggestions: (typed: String) -> List<FriendOption> = { emptyList() },
+    friendOffers: (typed: String) -> List<FriendOption> = { emptyList() },
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val person = people.getOrNull(activeIndex)
+    val nameFocus = remember(activeIndex) { FocusRequester() }
+    var showAmountKeypad by remember(activeIndex) { mutableStateOf(false) }
+    var amountFreshEntry by remember(activeIndex) { mutableStateOf(true) }
+    var nameTyped by remember(activeIndex) { mutableStateOf(false) }
+    var nameFocused by remember(activeIndex) { mutableStateOf(false) }
+    var name by remember(activeIndex) {
+        mutableStateOf(person?.name.orEmpty().let { TextFieldValue(it, TextRange(it.length)) })
+    }
+    // The first person is always the user, never a friend.
+    val typedName = if (nameTyped) name.text else ""
+    val offers = if (activeIndex == 0 || showAmountKeypad) emptyList() else friendOffers(typedName)
+
+    // Selected once typing can start, so the first letter replaces "Person 3".
+    LaunchedEffect(nameFocused) {
+        if (nameFocused && !nameTyped) name = name.copy(selection = TextRange(0, name.text.length))
+    }
+
+    // Friends to tap come before typing, so the keyboard stays closed while there are any.
+    LaunchedEffect(activeIndex) {
+        if (offers.isEmpty()) {
+            nameFocus.requestFocus()
+            keyboardController?.show()
+        } else {
+            focusManager.clearFocus()
+        }
+    }
+
+    Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
+        // The editor below takes the height it needs first and scrolls when even that is short.
+        Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                SharedCostPeopleRoster(people = people, activeIndex = activeIndex, onPick = onPickPerson)
+            }
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(top = dimens.space14)) {
+                if (offers.isNotEmpty()) {
+                    FriendsToPick(offers) { friend ->
+                        name = TextFieldValue(friend.name, TextRange(friend.name.length))
+                        nameTyped = false
+                        onNameChange(friend.name)
+                        focusManager.clearFocus()
+                    }
+                }
+                PersonFields(
+                    number = activeIndex + 1,
+                    person = person,
+                    name = name,
+                    onNameChange = {
+                        if (it.text != name.text) {
+                            nameTyped = true
+                            onNameChange(it.text)
+                        }
+                        name = it
+                    },
+                    nameFocus = nameFocus,
+                    onNameFocused = {
+                        showAmountKeypad = false
+                        nameFocused = true
+                    },
+                    amount =
+                        if (mode == SharedSplitMode.Custom) {
+                            homeCurrencySymbol + AmountInput.formatDisplay(activeAmountRaw.ifEmpty { "0" })
+                        } else {
+                            equalShareLabel
+                        },
+                    amountActive = showAmountKeypad,
+                    onAmountClick =
+                        if (mode == SharedSplitMode.Custom) {
+                            {
+                                showAmountKeypad = true
+                                focusManager.clearFocus()
+                            }
+                        } else {
+                            null
+                        },
+                    caption =
+                        if (mode == SharedSplitMode.Custom) {
+                            stringResource(R.string.shared_equal_share_would_be, equalShareLabel)
+                        } else {
+                            stringResource(R.string.shared_switch_to_custom_hint)
+                        },
+                )
+                if (showAmountKeypad) {
+                    DigitKeypadGrid(
+                        onKey = { key ->
+                            onAmountKey(key, amountFreshEntry)
+                            amountFreshEntry = false
+                        },
+                        onBackspace = {
+                            onAmountBackspace(amountFreshEntry)
+                            amountFreshEntry = false
+                        },
+                        modifier = Modifier.padding(top = dimens.space16),
+                    )
+                }
+            }
+        }
+        EditPersonButtons(isLast = activeIndex >= people.lastIndex, onDone = onDone, onNext = onNext)
+    }
+}
+
+@Composable
+private fun FriendsToPick(
+    friends: List<FriendOption>,
+    onPick: (FriendOption) -> Unit,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    Column(
+        modifier = Modifier.padding(bottom = dimens.space14),
+        verticalArrangement = Arrangement.spacedBy(dimens.space8),
+    ) {
+        Text(
+            text = stringResource(R.string.shared_friends_label),
+            style = ProExpenseTheme.typography.eyebrow,
+            color = ProExpenseTheme.colors.onSurfaceMuted,
+        )
+        ProFriendAvatarRow(friends = friends, onPick = onPick, edgeInset = dimens.screenPadding)
+    }
+}
+
+@Composable
+private fun EditPersonButtons(
+    isLast: Boolean,
+    onDone: () -> Unit,
+    onNext: () -> Unit,
+) {
+    ProButtonRow(modifier = Modifier.fillMaxWidth().padding(top = ProExpenseTheme.dimensions.space16)) {
+        ProButton(
+            text = stringResource(R.string.shared_done),
+            onClick = onDone,
+            variant = if (isLast) ProButtonVariant.Primary else ProButtonVariant.Secondary,
+            size = ProButtonSize.Lg,
+            fillMaxWidth = true,
+        )
+        if (!isLast) {
+            ProButton(
+                text = stringResource(R.string.shared_next),
+                onClick = onNext,
+                size = ProButtonSize.Lg,
+                fillMaxWidth = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PersonFields(
+    number: Int,
+    person: SharedCostParticipantUi?,
+    name: TextFieldValue,
+    onNameChange: (TextFieldValue) -> Unit,
+    nameFocus: FocusRequester,
+    onNameFocused: () -> Unit,
+    amount: String,
+    amountActive: Boolean,
+    onAmountClick: (() -> Unit)?,
+    caption: String,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
+    var nameHasFocus by remember { mutableStateOf(false) }
+    val active = nameHasFocus || amountActive
     val shape = ProExpenseTheme.shapes.tile
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val isCustom = mode == SharedSplitMode.Custom
-    var showAmountKeypad by remember(activeIndex) { mutableStateOf(false) }
-    var amountFreshEntry by remember(activeIndex) { mutableStateOf(true) }
-    var nameHasFocus by remember(activeIndex) { mutableStateOf(false) }
-    val fieldActive = nameHasFocus || showAmountKeypad
-    val activePerson = people.getOrNull(activeIndex)
-    val activeAmountDisplay = AmountInput.formatDisplay(activeAmountRaw.ifEmpty { "0" })
-    val nameFocusRequester = remember(activeIndex) { FocusRequester() }
-    // Selecting the whole name on open/person-switch lets the first keystroke overwrite it
-    // outright — the same "select all on focus" UX the amount field's freshEntry flag gives.
-    var nameFieldValue by
-        remember(activeIndex) {
-            val name = activePerson?.name.orEmpty()
-            mutableStateOf(TextFieldValue(text = name, selection = TextRange(0, name.length)))
+
+    Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = stringResource(R.string.shared_field_name),
+                style = typography.eyebrow,
+                color = colors.onSurfaceMuted,
+            )
+            Text(
+                text =
+                    stringResource(
+                        if (onAmountClick != null) R.string.shared_field_amount else R.string.shared_field_equal_share,
+                    ),
+                style = typography.eyebrow,
+                color = colors.onSurfaceMuted,
+            )
         }
-    LaunchedEffect(activeIndex) {
-        nameFocusRequester.requestFocus()
-        keyboardController?.show()
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(colors.surface)
+                    .border(
+                        BorderStroke(if (active) 1.4.dp else 1.dp, if (active) colors.primary else colors.line),
+                        shape,
+                    ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NameField(
+                number = number,
+                person = person,
+                name = name,
+                onNameChange = onNameChange,
+                onFocusChange = {
+                    nameHasFocus = it
+                    if (it) onNameFocused()
+                },
+                modifier = Modifier.weight(1f).focusRequester(nameFocus),
+            )
+            AmountValue(amount, onAmountClick)
+        }
+        Text(text = caption, style = typography.caption, color = colors.onSurfaceMuted)
     }
-    // A fresh Animatable per activeIndex starts under-scale and springs up to 1f with a small
-    // overshoot — a quick bounce on just the name text itself (not the field's background/border)
-    // to cue that a different person's name is now showing.
-    val nameBounce = remember(activeIndex) { Animatable(NAME_BOUNCE_START_SCALE) }
-    LaunchedEffect(activeIndex) {
+}
+
+// The picture and padding are inside the field, so a tap anywhere left of the amount starts typing.
+@Composable
+private fun NameField(
+    number: Int,
+    person: SharedCostParticipantUi?,
+    name: TextFieldValue,
+    onNameChange: (TextFieldValue) -> Unit,
+    onFocusChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
+    val nameBounce = remember(number) { Animatable(NAME_BOUNCE_START_SCALE) }
+    LaunchedEffect(number) {
         nameBounce.animateTo(
             targetValue = 1f,
             animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         )
     }
-    val amountValueColor = if (isCustom) colors.onSurface else colors.onSurfaceVariant
-    val currencySymbolColor = if (isCustom) colors.primary else colors.onSurfaceVariant
-    val isLastPerson = activeIndex >= people.size - 1
-    val nextLabel =
-        if (isLastPerson) {
-            stringResource(R.string.shared_review)
-        } else {
-            stringResource(R.string.shared_next)
-        }
-
-    Column(modifier = modifier.fillMaxWidth().fillMaxHeight()) {
-        // Roster scrolls within the space left over by the sticky fields below — so a long
-        // participant list never pushes the name/amount editor (or Done/Next) off-screen.
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-        ) {
-            SharedCostPeopleRoster(
-                people = people,
-                activeIndex = activeIndex,
-                onPick = onPickPerson,
-                visitedIndices = visitedIndices,
-            )
-        }
-
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = dimens.space16),
-            verticalArrangement = Arrangement.spacedBy(dimens.space16),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(dimens.space8)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.shared_field_name),
-                        style = typography.eyebrow,
-                        color = colors.onSurfaceVariant,
-                    )
-                    if (isCustom) {
-                        Text(
-                            text = stringResource(R.string.shared_field_amount),
-                            style = typography.eyebrow,
-                            color = colors.onSurfaceVariant,
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(dimens.space4),
-                        ) {
-                            ProIcon(
-                                glyph = ProIconGlyph.Lock,
-                                contentDescription = null,
-                                tint = colors.muted,
-                                size = dimens.iconTag,
-                            )
-                            Text(
-                                text = stringResource(R.string.shared_field_equal_share),
-                                style = typography.eyebrow,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(shape)
-                            .background(if (fieldActive) colors.surface else colors.paper)
-                            .border(
-                                BorderStroke(1.4.dp, if (fieldActive) colors.primary else colors.line),
-                                shape,
-                            ).padding(horizontal = dimens.space14, vertical = dimens.rowPaddingV),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(dimens.space10),
-                ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(dimens.space32)
-                                .clip(CircleShape)
-                                .background(colors.primaryTint),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = (activeIndex + 1).toString(),
-                            style = typography.bodySemiBold.centeredGlyph(),
-                            color = colors.onPrimaryTint,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    BasicTextField(
-                        value = nameFieldValue,
-                        onValueChange = { new ->
-                            nameFieldValue = new
-                            onNameChange(new.text)
-                        },
-                        textStyle = typography.body.copy(color = colors.onSurface),
-                        cursorBrush = SolidColor(colors.primary),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .graphicsLayer {
-                                    transformOrigin = NAME_BOUNCE_ORIGIN
-                                    scaleX = nameBounce.value
-                                    scaleY = nameBounce.value
-                                }.focusRequester(nameFocusRequester)
-                                .onFocusChanged { focusState ->
-                                    nameHasFocus = focusState.isFocused
-                                    if (focusState.isFocused) showAmountKeypad = false
-                                },
-                    )
-                    Box(
-                        modifier =
-                            Modifier
-                                .width(1.dp)
-                                .height(dimens.space20)
-                                .background(colors.line),
-                    )
-                    val amountFieldDescription = stringResource(R.string.shared_field_amount)
-                    Row(
-                        modifier =
-                            Modifier
-                                .semantics { contentDescription = amountFieldDescription }
-                                .then(
-                                    if (isCustom) {
-                                        Modifier.proRippleClickable(
-                                            onClick = {
-                                                showAmountKeypad = true
-                                                focusManager.clearFocus()
-                                            },
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = homeCurrencySymbol,
-                            style = typography.listAmount.copy(fontFamily = typography.amountFamily, color = currencySymbolColor),
-                        )
-                        Text(
-                            text = if (isCustom) activeAmountDisplay else equalShareLabel.dropWhile { !it.isDigit() },
-                            style =
-                                typography.listAmount.copy(
-                                    fontFamily = typography.amountFamily,
-                                    color = amountValueColor,
-                                ),
-                        )
-                    }
-                }
-
-                if (nameHasFocus) {
-                    friendSuggestions(nameFieldValue.text).forEach { option ->
-                        ProFriendSuggestionRow(
-                            option = option,
-                            onClick = {
-                                nameFieldValue = TextFieldValue(option.name, TextRange(option.name.length))
-                                onNameChange(option.name)
-                            },
-                        )
-                    }
-                }
-
-                if (isCustom) {
-                    Text(
-                        text = stringResource(R.string.shared_equal_share_would_be, equalShareLabel),
-                        style = typography.caption,
-                        color = colors.onSurfaceMuted,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.shared_switch_to_custom_hint),
-                        style = typography.caption,
-                        color = colors.onSurfaceMuted,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-
-            if (showAmountKeypad) {
-                DigitKeypadGrid(
-                    onKey = { key ->
-                        onAmountKey(key, amountFreshEntry)
-                        amountFreshEntry = false
-                    },
-                    onBackspace = {
-                        onAmountBackspace(amountFreshEntry)
-                        amountFreshEntry = false
-                    },
-                )
-            }
-
+    BasicTextField(
+        value = name,
+        onValueChange = onNameChange,
+        textStyle =
+            ProExpenseTheme.typography.body.copy(
+                color = if (person?.named == false) colors.onSurfaceMuted else colors.onSurface,
+            ),
+        cursorBrush = SolidColor(colors.primary),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        modifier = modifier.onFocusChanged { onFocusChange(it.isFocused) },
+        decorationBox = { inner ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimens.space8),
+                modifier = Modifier.heightIn(min = FieldHeight).padding(start = dimens.space14, end = dimens.space8),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimens.space10),
             ) {
-                ProButton(
-                    text = stringResource(R.string.shared_done),
-                    onClick = onDone,
-                    variant = ProButtonVariant.Secondary,
-                    size = ProButtonSize.Lg,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
-                ProButton(
-                    text = nextLabel,
-                    onClick = onNext,
-                    size = ProButtonSize.Lg,
-                    fillMaxWidth = true,
-                    modifier = Modifier.weight(1f),
-                )
+                SharedCostPersonBadge(number = number, friend = person?.friend)
+                Box(
+                    Modifier.weight(1f).graphicsLayer {
+                        transformOrigin = NAME_BOUNCE_ORIGIN
+                        scaleX = nameBounce.value
+                        scaleY = nameBounce.value
+                    },
+                ) {
+                    inner()
+                }
             }
-        }
+        },
+    )
+}
+
+@Composable
+private fun AmountValue(
+    amount: String,
+    onClick: (() -> Unit)?,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val description = stringResource(R.string.shared_field_amount)
+    Box(
+        modifier =
+            Modifier
+                .then(
+                    if (onClick != null) {
+                        Modifier
+                            .semantics { contentDescription = description }
+                            .proRippleClickable(onClick = onClick, role = Role.Button)
+                    } else {
+                        Modifier
+                    },
+                ).heightIn(min = FieldHeight)
+                .widthIn(min = dimens.touchTargetMin)
+                .padding(start = dimens.space8, end = dimens.space14),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Text(
+            text = amount,
+            style = ProExpenseTheme.typography.listAmount,
+            color = if (onClick != null) ProExpenseTheme.colors.onSurface else ProExpenseTheme.colors.onSurfaceVariant,
+            maxLines = 1,
+        )
     }
 }
 
-@Preview(
-    showBackground = true,
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
 @Composable
-private fun SharedCostsEditPersonSheetEqualPreview() {
+private fun EditPersonPreview(
+    names: List<String>,
+    activeIndex: Int,
+    mode: SharedSplitMode = SharedSplitMode.Equal,
+    offers: List<FriendOption> = previewSplitFriends.filter { it.name !in names },
+) {
     ProExpenseTheme {
         SharedCostsEditPersonSheetContent(
-            people = previewSharedEditPersonEqual,
-            activeIndex = 0,
-            mode = SharedSplitMode.Equal,
+            people = previewSplitPeople(names, List(names.size) { "30" }),
+            activeIndex = activeIndex,
+            mode = mode,
             activeAmountRaw = "30",
-            equalShareLabel = "$30.00",
+            equalShareLabel = "$30",
             onPickPerson = {},
             onNameChange = {},
             onAmountKey = { _, _ -> },
             onAmountBackspace = {},
             onDone = {},
             onNext = {},
+            friendOffers = { offers },
+            modifier =
+                Modifier
+                    .background(ProExpenseTheme.colors.paper)
+                    .padding(ProExpenseTheme.dimensions.screenPadding),
         )
     }
 }
 
-@Preview(
-    showBackground = true,
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
+@Preview(name = "Edit person — nobody named yet", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 760)
 @Composable
-private fun SharedCostsEditPersonSheetCustomPreview() {
-    ProExpenseTheme {
-        SharedCostsEditPersonSheetContent(
-            people = previewSharedEditPersonCustom,
-            activeIndex = 2,
-            mode = SharedSplitMode.Custom,
-            activeAmountRaw = "40",
-            equalShareLabel = "$30.00",
-            onPickPerson = {},
-            onNameChange = {},
-            onAmountKey = { _, _ -> },
-            onAmountBackspace = {},
-            onDone = {},
-            onNext = {},
-        )
-    }
+private fun SharedCostsEditPersonFriendsPreview() = EditPersonPreview(listOf("You", "Ben", "Person 3", "Person 4"), 2)
+
+@Preview(name = "Edit person — custom", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 760)
+@Composable
+private fun SharedCostsEditPersonCustomPreview() {
+    EditPersonPreview(listOf("You", "Ben", "Carlos", "Dee"), 1, SharedSplitMode.Custom)
 }
 
-/** Last participant — no next person to advance to, so the button reads "Review". */
-@Preview(
-    showBackground = true,
-    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
-    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
-)
+@Preview(name = "Edit person — last person", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 760)
 @Composable
-private fun SharedCostsEditPersonSheetLastPersonPreview() {
-    ProExpenseTheme {
-        SharedCostsEditPersonSheetContent(
-            people = previewSharedEditPersonCustom,
-            activeIndex = previewSharedEditPersonCustom.lastIndex,
-            mode = SharedSplitMode.Custom,
-            activeAmountRaw = "25",
-            equalShareLabel = "$30.00",
-            onPickPerson = {},
-            onNameChange = {},
-            onAmountKey = { _, _ -> },
-            onAmountBackspace = {},
-            onDone = {},
-            onNext = {},
-        )
-    }
+private fun SharedCostsEditPersonLastPreview() = EditPersonPreview(listOf("You", "Ben", "Carlos", "Dee"), 3)
+
+@Preview(name = "Edit person — no friends", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = 760)
+@Composable
+private fun SharedCostsEditPersonNoFriendsPreview() {
+    EditPersonPreview(listOf("You", "Person 2"), 1, offers = emptyList())
 }
