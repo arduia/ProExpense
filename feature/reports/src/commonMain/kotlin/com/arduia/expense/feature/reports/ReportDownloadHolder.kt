@@ -1,5 +1,6 @@
 package com.arduia.expense.feature.reports
 
+import com.arduia.expense.data.Result
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,6 +42,8 @@ data class DownloadUiState(
     val making: DownloadTarget? = null,
     /** The file for this could not be made; it can be tried again. */
     val failed: DownloadTarget? = null,
+    /** Ready to be saved or sent; the page hands it over and calls [ReportDownloadHolder.taken]. */
+    val made: MadeReport? = null,
 ) {
     val parts: Set<ReportFilePart> get() = content.parts(form.options)
 
@@ -53,6 +57,7 @@ class ReportDownloadHolder(
     private val inputs: Flow<ReportInputs>,
     private val choices: ReportChoicesStore,
     private val firstDayOfWeek: Int,
+    private val maker: ReportMaker,
     private val worker: CoroutineDispatcher = Dispatchers.Default,
 ) {
     private val form = MutableStateFlow<DownloadForm?>(null)
@@ -60,6 +65,7 @@ class ReportDownloadHolder(
     val state: StateFlow<DownloadUiState?> = _state.asStateFlow()
 
     private var job: Job? = null
+    private var making: Job? = null
 
     fun open(period: ReportPeriod) {
         if (form.value != null) return
@@ -83,6 +89,8 @@ class ReportDownloadHolder(
     fun close() {
         job?.cancel()
         job = null
+        stopMaking()
+        _state.value?.made?.let { maker.discard(it.file) }
         form.value = null
         _state.value = null
     }
@@ -104,6 +112,41 @@ class ReportDownloadHolder(
         choices.download = ReportOptions()
         edit { DownloadForm(period) }
     }
+
+    /**
+     * [language] is the app's, for a file without one of its own.
+     * Entries are read again, never a half-settled page.
+     */
+    fun make(
+        target: DownloadTarget,
+        language: String,
+    ) {
+        val asked = form.value ?: return
+        val shown = _state.value?.takeIf { it.canMake && it.making == null && it.made == null } ?: return
+        val options = asked.options.copy(language = asked.options.language ?: language)
+        _state.value = shown.copy(making = target, failed = null)
+        making =
+            scope.launch {
+                val made = maker.make(inputs.first(), asked.copy(options = options))
+                _state.update { state ->
+                    when (made) {
+                        is Result.Success -> state?.copy(making = null, made = MadeReport(made.data, target))
+                        is Result.Error -> state?.copy(making = null, failed = target)
+                    }
+                }
+            }
+    }
+
+    /** Back to the builder with every choice kept (C32). */
+    fun stopMaking() {
+        making?.cancel()
+        making = null
+        _state.update { it?.copy(making = null) }
+    }
+
+    fun taken() = _state.update { it?.copy(made = null) }
+
+    fun failureSeen() = _state.update { it?.copy(failed = null) }
 
     private fun edit(change: (DownloadForm) -> DownloadForm) {
         val next = form.value?.let(change) ?: return

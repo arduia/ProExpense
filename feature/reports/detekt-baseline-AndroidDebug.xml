@@ -2,7 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:ReportRowWords.kt$private fun ReportWords.planRow(plan: PlanCost): ReportRow</ID>
     <ID>CyclomaticComplexMethod:ReportStates.kt$internal fun ReportWords.emptyMessage( page: ReportsPage, tab: ReportTab, ): ReportMessage?</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ReportSample.kt$ReportSample$val (month, day, category, dollars, plan) = line.trim().split(" ", limit = FIELDS)</ID>
     <ID>DestructuringDeclarationWithTooManyEntries:ReportsSession.kt$ReportsPlaceWords$val (kind, start, end, tab, day) = words</ID>
@@ -136,7 +135,7 @@
     <ID>LongParameterList:DownloadRows.kt$( label: String, state: ToggleableState, onClick: () -&gt; Unit, modifier: Modifier = Modifier, end: String? = null, note: String? = null, isIndented: Boolean = false, isBold: Boolean = false, enabled: Boolean = true, )</ID>
     <ID>LongParameterList:ReportEntryRows.kt$( day: LocalDate, tab: ReportTab, report: Report, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ReportEntryRows.kt$( day: ReportLineDay, title: String, report: Report, words: ReportWords, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, withOriginal: Boolean = false, )</ID>
-    <ID>LongParameterList:ReportsFeatureEntry.kt$ReportsLinks$( val onBack: () -&gt; Unit = {}, val onOpenEntry: (recordId: String) -&gt; Unit = {}, val onOpenPerson: (personKey: String) -&gt; Unit = {}, val onOpenPeople: () -&gt; Unit = {}, val onOpenSharedBills: () -&gt; Unit = {}, val onOpenPlan: (planId: String) -&gt; Unit = {}, val onOpenBudget: () -&gt; Unit = {}, val onLogFirst: () -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:ReportsFeatureEntry.kt$ReportsLinks$( val onBack: () -&gt; Unit = {}, val onOpenEntry: (recordId: String) -&gt; Unit = {}, val onOpenPerson: (personKey: String) -&gt; Unit = {}, val onOpenPeople: () -&gt; Unit = {}, val onOpenSharedBills: () -&gt; Unit = {}, val onOpenPlan: (planId: String) -&gt; Unit = {}, val onOpenBudget: () -&gt; Unit = {}, val onLogFirst: () -&gt; Unit = {}, /** A file is ready to be saved or sent; it now belongs to the shell. */ val onReportMade: (MadeReport) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:ReportsFlow.kt$( state: ReportsUiState, setup: ReportsPageSetup, holder: ReportsStateHolder, download: ReportDownloadHolder, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:ReportsFlow.kt$( state: ReportsUiState, setup: ReportsPageSetup, isChoosing: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>MagicNumber:ReportEntryRows.kt$11</ID>
@@ -157,6 +156,8 @@
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$fun monthName(day: LocalDate): String</ID>
     <ID>MaxLineLength:ReportDateWords.kt$ReportDateWords$span.isOneDay -&gt; if (withYear) text.format(start, SharedR.string.date_range_pattern_day_year) else day(start)</ID>
     <ID>MaxLineLength:ReportDetails.kt$val room = if (second == null || under) constraints.maxWidth else constraints.maxWidth - second.width - gap.roundToPx()</ID>
+    <ID>MaxLineLength:ReportDocumentWords.kt$ReportDocumentWords$listOfNotNull(budget.takeIf { ReportFilePart.Budget in parts }, bills.takeIf { ReportFilePart.Bills in parts })</ID>
+    <ID>MaxLineLength:ReportDocumentWords.kt$ReportDocumentWords$return ReportSection(text(R.string.reports_tab_money), lines, explainsItself = true).takeIf { lines.isNotEmpty() }</ID>
     <ID>MaxLineLength:ReportEntriesScreen.kt$ReportDayGroup(day, words.dates.dayShort(day.day), report, words, onEvent, withOriginal = figure == ReportFigure.Foreign)</ID>
     <ID>MaxLineLength:ReportEntriesScreen.kt$if (isCategories) words.money(report.spending.totalCents) else days.totals().joinToString(" + ") { words.money(it) }</ID>
     <ID>MaxLineLength:ReportFigureHeader.kt$FigureWords("Spent in May", "K1,284,650,000", listOf("K145,200,000 more than April", "K41,440,322.58 a day"))</ID>
@@ -167,6 +168,8 @@
     <ID>MaxLineLength:ReportFigureWords.kt$open.owedToYouCents.takeIf { it &gt; 0 }?.let { text(R.string.reports_owed_to_you, money(it, open.currency)) }</ID>
     <ID>MaxLineLength:ReportFigureWords.kt$open.youOweCents.takeIf { it &gt; 0 }?.let { text(R.string.reports_you_owe, money(it, open.currency)) }</ID>
     <ID>MaxLineLength:ReportLineWords.kt$val plan = (record.link as? RecordLink.ToPlan)?.let { link -&gt; report.plans.plans.firstOrNull { it.planId == link.planId.value } }</ID>
+    <ID>MaxLineLength:ReportPieces.kt$ReportPieces$fun tableHead(table: ReportTable): ReportPiece</ID>
+    <ID>MaxLineLength:ReportPieces.kt$ReportPieces$val title = text(wrapped(section.title, type.section, width), SECTION_ABOVE, SECTION_BELOW, keepsNext = true)</ID>
     <ID>MaxLineLength:ReportRowWords.kt$ReportRow(count(R.plurals.reports_all_categories, part.categories.size), ReportTarget.Figure(ReportFigure.Categories))</ID>
     <ID>MaxLineLength:ReportRowWords.kt$ReportRow(text(R.string.reports_highest_day), ReportTarget.Day(it.day), money(it.cents), dates.dayLong(it.day))</ID>
     <ID>MaxLineLength:ReportRowWords.kt$detail = if (incomes.size == 1) dates.day(incomes[0].day) else count(R.plurals.reports_entry_count, incomes.size)</ID>
@@ -195,7 +198,9 @@
     <ID>TooManyFunctions:ChooseDatesSheet.kt$com.arduia.expense.feature.reports.ui.ChooseDatesSheet.kt</ID>
     <ID>TooManyFunctions:DownloadSheet.kt$com.arduia.expense.feature.reports.ui.download.DownloadSheet.kt</ID>
     <ID>TooManyFunctions:ReportDateWords.kt$ReportDateWords</ID>
+    <ID>TooManyFunctions:ReportDocumentWords.kt$ReportDocumentWords</ID>
     <ID>TooManyFunctions:ReportFigureWords.kt$com.arduia.expense.feature.reports.words.ReportFigureWords.kt</ID>
+    <ID>TooManyFunctions:ReportRowWords.kt$com.arduia.expense.feature.reports.words.ReportRowWords.kt</ID>
     <ID>TooManyFunctions:ReportSample.kt$ReportSample</ID>
     <ID>TooManyFunctions:ReportTiles.kt$ReportTiles</ID>
     <ID>TooManyFunctions:ReportsFlow.kt$com.arduia.expense.feature.reports.ui.ReportsFlow.kt</ID>
@@ -228,6 +233,7 @@
     <ID>UnusedPrivateMember:ReportDatesRow.kt$@Preview(name = "Dates row — quick choice", widthDp = 328, showBackground = true) @Composable private fun ReportDatesRowPreview()</ID>
     <ID>UnusedPrivateMember:ReportDetails.kt$@Preview(name = "Details — money", widthDp = 328, showBackground = true) @Composable private fun ReportDetailsMoneyPreview()</ID>
     <ID>UnusedPrivateMember:ReportDetails.kt$@Preview(name = "Details — spending", widthDp = 328, showBackground = true) @Composable private fun ReportDetailsSpendingPreview()</ID>
+    <ID>UnusedPrivateMember:ReportDocumentWords.kt$ReportDocumentWords$private fun amount(entry: DayedRecord): String</ID>
     <ID>UnusedPrivateMember:ReportEntriesScreen.kt$@Preview(name = "All categories", widthDp = 360, heightDp = 640) @Composable private fun ReportCategoriesPreview()</ID>
     <ID>UnusedPrivateMember:ReportEntriesScreen.kt$@Preview(name = "Entries behind a figure", widthDp = 360, heightDp = 800) @Composable private fun ReportEntriesPreview()</ID>
     <ID>UnusedPrivateMember:ReportEntriesScreen.kt$@Preview(name = "Nothing here any more", widthDp = 360, heightDp = 480) @Composable private fun ReportEntriesEmptyPreview()</ID>

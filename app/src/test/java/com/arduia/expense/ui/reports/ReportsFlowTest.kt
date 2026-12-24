@@ -20,6 +20,7 @@ import com.arduia.expense.feature.reports.ReportBuilder
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportMaker
 import com.arduia.expense.feature.reports.ReportOptions
 import com.arduia.expense.feature.reports.ReportSources
 import com.arduia.expense.feature.reports.ReportTab
@@ -33,6 +34,7 @@ import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
@@ -81,7 +83,10 @@ class ReportsFlowTest {
             )
         rule.setContent {
             val scope = rememberCoroutineScope()
-            if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices)
+            if (!::session.isInitialized) {
+                val maker = ReportMaker(mockk(), mockk())
+                session = ReportsSession(scope, { source }, choices, { maker })
+            }
             ProExpenseTheme {
                 if (isOpen) {
                     val holder = session.holder(ReportSample.SUNDAY)

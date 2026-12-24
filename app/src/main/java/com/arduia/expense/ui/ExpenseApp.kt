@@ -130,6 +130,8 @@ import com.arduia.expense.ui.onboarding.saveIntroLanguage
 import com.arduia.expense.ui.onboarding.saveIntroTheme
 import com.arduia.expense.ui.preview.HomeTransactionItem
 import com.arduia.expense.ui.preview.HomeUiState
+import com.arduia.expense.ui.reports.ReportHandoverToast
+import com.arduia.expense.ui.reports.rememberReportHandover
 import com.arduia.expense.ui.shell.RecordRouteView
 import com.arduia.expense.ui.shell.ShellGate
 import com.arduia.expense.ui.shell.ShellNavDisplay
@@ -267,6 +269,7 @@ fun ExpenseApp(
     // and filters live here so reselecting the tab resumes instantly instead of reloading.
     val journalTabState = features.history.rememberJournalTabState()
     val reportsSession = features.reports.rememberReportsSession()
+    val reportHandover = rememberReportHandover(onSaveEnded = reportsSession::closeDownload)
     val isReportsOpen = ShellRoute.Reports in shellStack
     LaunchedEffect(isReportsOpen) { if (!isReportsOpen) reportsSession.leave() }
 
@@ -1236,6 +1239,7 @@ fun ExpenseApp(
                                             shellStack.close(ShellRoute.Reports)
                                             shellStack.open(ShellRoute.QuickLog)
                                         },
+                                        onReportMade = reportHandover::take,
                                     ),
                             )
                         ShellRoute.HomeBudget ->
@@ -1317,6 +1321,7 @@ fun ExpenseApp(
         // R24, REQ-UI-5 R11: the delete dialog and every toast exist only inside the unlocked shell.
         if (gate.allowsHomeOverlays()) {
             ProToastHost(toast = actionToast, onDismiss = { actionToast = null })
+            ReportHandoverToast(reportHandover)
             HomeSkippedToast(
                 skipped = homeLastSkip,
                 onUndo = { homeCapture.undoLastSkip() },

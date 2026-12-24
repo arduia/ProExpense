@@ -1,0 +1,133 @@
+package com.arduia.expense.ui.reports
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import androidx.test.core.app.ApplicationProvider
+import com.arduia.expense.feature.reports.DownloadForm
+import com.arduia.expense.feature.reports.ReportFile
+import com.arduia.expense.feature.reports.ReportFilePart
+import com.arduia.expense.feature.reports.ReportFormat
+import com.arduia.expense.feature.reports.ReportOptions
+import com.arduia.expense.feature.reports.ReportPaper
+import com.arduia.expense.feature.reports.ReportSources
+import com.arduia.expense.feature.reports.file.AndroidReportFileWriter
+import com.arduia.expense.feature.reports.file.ReportFolder
+import com.arduia.expense.feature.reports.file.ReportPages
+import com.arduia.expense.feature.reports.file.ReportSheet
+import com.arduia.expense.feature.reports.ui.preview.ReportSample
+import com.arduia.expense.feature.reports.words.ReportCategoryLook
+import com.arduia.expense.feature.reports.words.ReportDocumentWords
+import com.arduia.expense.feature.reports.words.wordsIn
+import com.arduia.expense.testing.ScreenshotTests
+import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.ui.design.AppLanguage
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.experimental.categories.Category
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** What a file looks like and says, drawn from the sample month (REQ-REP-2 C16–C22, C25). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [33])
+@Category(ScreenshotTests::class)
+class ReportFileScreenshotTest {
+    @get:Rule
+    val temporary = TemporaryFolder()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    private fun pages(
+        options: ReportOptions = ReportOptions(),
+        sheet: ReportSheet = ReportSheet.of(options.paper),
+        sources: ReportSources = ReportSample.sources,
+    ): ReportPages {
+        val state = ReportSample.download(options, sources = sources)
+        val language = AppLanguage.fromTag(options.language ?: "en")
+        val words = context.wordsIn(language, ReportSample.Today, state.content.report.homeCurrency, ReportCategoryLook())
+        val document = ReportDocumentWords(words, state.content, options, state.form.period).document()
+        return ReportPages(context, document, sheet, words.locale) { page, of -> "$page of $of" }
+    }
+
+    private fun ReportPages.bitmap(page: Int): Bitmap {
+        val bitmap = Bitmap.createBitmap((width * 2).toInt(), (height * 2).toInt(), Bitmap.Config.ARGB_8888)
+        draw(Canvas(bitmap).apply { scale(2f, 2f) }, page)
+        return bitmap
+    }
+
+    @Test
+    fun pdf_firstPage() = pages().bitmap(0).captureRoboImageWithTolerance()
+
+    @Test
+    fun pdf_entriesPage() = pages().bitmap(1).captureRoboImageWithTolerance()
+
+    @Test
+    fun pdf_lastPage_letter() = pages(ReportOptions(paper = ReportPaper.Letter)).run { bitmap(count - 1) }.captureRoboImageWithTolerance()
+
+    @Test
+    fun pdf_thai() = pages(ReportOptions(language = "th")).bitmap(0).captureRoboImageWithTolerance()
+
+    @Test
+    fun pdf_myanmar_largeAmounts() =
+        pages(ReportOptions(language = "my"), sources = ReportSample.large).bitmap(0).captureRoboImageWithTolerance()
+
+    @Test
+    fun pdf_withoutNamesAndNotes() =
+        pages(ReportOptions(parts = ReportFilePart.entries.toSet(), hidesNames = true, hidesNotes = true))
+            .bitmap(0)
+            .captureRoboImageWithTolerance()
+
+    private fun write(options: ReportOptions): ReportFile {
+        val writer = AndroidReportFileWriter(context, ReportFolder(temporary.root), { ReportCategoryLook() })
+        val state = ReportSample.download(options)
+        return runBlocking { writer.write(state.content, DownloadForm(state.form.period, options)) }
+    }
+
+    // The picture is written in strips; read back it must be one whole page.
+    @Test
+    fun picture() {
+        val file = write(ReportOptions(format = ReportFormat.Picture))
+        assertEquals("May 2026 report.png", file.name)
+        val picture = BitmapFactory.decodeFile(file.path)
+        assertEquals(1080, picture.width)
+        Bitmap.createScaledBitmap(picture, picture.width / 2, picture.height / 2, true).captureRoboImageWithTolerance()
+    }
+
+    @Test
+    fun text_hasTheFiguresOfThePage() {
+        val text = File(write(ReportOptions(format = ReportFormat.Text)).path).readText()
+        assertTrue("May 2026 report\nMay 1 – 31, 2026 · USD" in text)
+        assertTrue("Spent: $1,247.00\n$145.00 more than April" in text)
+        assertTrue("Food: $478.00 (38%)" in text)
+        assertTrue(text.trimEnd().endsWith("Made with Pro Expense"))
+    }
+
+    @Test
+    fun csv_isReadableByASpreadsheet() {
+        val bytes = File(write(ReportOptions(format = ReportFormat.Csv)).path).readBytes()
+        val mark = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        assertTrue(bytes.take(3).toByteArray().contentEquals(mark))
+        val lines = bytes.decodeToString().trimEnd().lines()
+        assertEquals(48, lines.size)
+    }
+
+    // C22
+    @Test
+    fun hiddenNames_areNowhereInTheFile() {
+        val options = ReportOptions(format = ReportFormat.Text, parts = ReportFilePart.entries.toSet(), hidesNames = true)
+        val text = File(write(options).path).readText()
+        listOf("Mia", "Ken").forEach { assertFalse(it, it in text) }
+        assertTrue("Person 1" in text)
+    }
+}

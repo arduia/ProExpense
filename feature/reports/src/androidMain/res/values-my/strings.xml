@@ -242,4 +242,26 @@
     <string name="reports_not_made">အစီရင်ခံစာ မပြုလုပ်နိုင်ပါ။ သင့်ရွေးချယ်မှုများ ကျန်ရှိပါသည်။</string>
     <string name="reports_legend_large_dark">အရောင်ဖျော့သောရက်များ ပိုသုံးသည်</string>
     <string name="reports_legend_large_months_dark">အရောင်ဖျော့သောလများ ပိုသုံးသည်</string>
+    <string name="reports_spent">သုံးခဲ့သည်</string>
+    <string name="reports_compared_with">%1$s နှင့် ယှဉ်လျှင်</string>
+    <string name="reports_by_more">%1$s ပိုများသည်</string>
+    <string name="reports_by_less">%1$s ပိုနည်းသည်</string>
+    <string name="reports_by_none">အတူတူပင်</string>
+    <string name="reports_average_day">တစ်ရက် ပျမ်းမျှ</string>
+    <string name="reports_average_month">တစ်လ ပျမ်းမျှ</string>
+    <string name="reports_in_total">ဝင်ငွေ</string>
+    <string name="reports_left_total">ကျန်ငွေ</string>
+    <string name="reports_budget_of">ဘတ်ဂျက်၊ %1$s အနက်</string>
+    <string name="reports_bills_due">ပုံမှန်ဘေလ်များ၊ %1$s</string>
+    <string name="reports_debts_on">%1$s ရှိ အကြွေးများ</string>
+    <string name="reports_person_number">လူ %1$s</string>
+    <string name="reports_currencies_every_totals">ငွေကြေးအားလုံး၊ စုစုပေါင်း %1$s ဖြင့်</string>
+    <string name="reports_currencies_some_totals">%1$s၊ စုစုပေါင်း %2$s ဖြင့်</string>
+    <string name="reports_made_with">Pro Expense ဖြင့် ပြုလုပ်သည်</string>
+    <string name="reports_made_with_on">Pro Expense ဖြင့် %1$s တွင် ပြုလုပ်သည်</string>
+    <string name="reports_page_of">%2$s မျက်နှာအနက် %1$s</string>
+    <string name="reports_saved">%1$s ကို သိမ်းပြီးပါပြီ</string>
+    <string name="reports_open">ဖွင့်ရန်</string>
+    <string name="reports_not_saved">အစီရင်ခံစာကို မသိမ်းရသေးပါ။ အက်ပ်ထဲတွင် ဘာမျှ မပြောင်းလဲပါ။</string>
+    <string name="reports_no_viewer">ဤဖုန်းတွင် ဤဖိုင်ကို ဖွင့်နိုင်သော အက်ပ် မရှိပါ</string>
 </resources>

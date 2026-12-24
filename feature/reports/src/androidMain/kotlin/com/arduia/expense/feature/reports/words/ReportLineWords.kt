@@ -16,6 +16,7 @@ import com.arduia.expense.feature.reports.reportCategoryKey
 import com.arduia.expense.ui.design.AmountInput
 import com.arduia.expense.ui.design.ProRowKind
 import com.arduia.expense.ui.design.currencySymbol
+import kotlin.math.abs
 
 /** One entry, bill or loan as the app's own entry row. */
 data class ReportLineWords(
@@ -55,10 +56,18 @@ fun ReportWords.line(
 }
 
 /** Entry rows always show cents, like the Journal: "$96.00". */
-fun ReportWords.cents(total: CurrencyTotal): String =
-    AmountInput.formatMoney(total.cents, currencySymbol(total.currency)).let {
-        if (total.cents % CENTS == 0L) "$it.00" else it
-    }
+fun ReportWords.cents(total: CurrencyTotal): String = cents(total.cents, currencySymbol(total.currency))
+
+internal fun ReportWords.cents(
+    cents: Long,
+    symbol: String = "",
+): String = AmountInput.formatMoney(cents, symbol).let { if (cents % CENTS == 0L) "$it.00" else it }
+
+/** On paper amounts always show cents: "$1,247.00", "−$312.00". */
+internal fun ReportWords.amount(
+    cents: Long,
+    currency: String,
+): String = (if (cents < 0) MINUS else "") + cents(abs(cents), currencySymbol(currency))
 
 private fun ReportWords.entryLine(
     entry: DayedRecord,

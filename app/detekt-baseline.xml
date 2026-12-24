@@ -176,6 +176,7 @@
     <ID>FunctionNaming:QuickAccessScreen.kt$@Preview( name = "Quick access", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun QuickAccessScreenPreview()</ID>
     <ID>FunctionNaming:QuickAccessScreen.kt$@Preview( name = "Quick access, a fifth tapped", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun QuickAccessScreenFullPreview()</ID>
     <ID>FunctionNaming:QuickAccessScreen.kt$@Preview( name = "Quick access, one left", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, ) @Composable private fun QuickAccessScreenOnePreview()</ID>
+    <ID>FunctionNaming:ReportHandover.kt$@Composable fun ReportHandoverToast(handover: ReportHandover)</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Composable fun ShellNavDisplay( backStack: ShellBackStack, modifier: Modifier = Modifier, content: @Composable (ShellRoute) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Composable private fun PreviewRouteContent(route: ShellRoute)</ID>
     <ID>FunctionNaming:ShellNavDisplay.kt$@Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP) @Composable private fun ShellNavDisplayPushedPreview()</ID>
@@ -327,8 +328,15 @@
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("currency", ProIconGlyph.Budget, "Currency", value = "USD", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("language", ProIconGlyph.Note, "Language", value = "English", kind = MoreSettingKind.Nav)</ID>
     <ID>MaxLineLength:MorePreviewData.kt$MoreSettingRowUi("pin", ProIconGlyph.Eye, "PIN authentication", value = "Off", kind = MoreSettingKind.Nav)</ID>
+    <ID>MaxLineLength:ReportDownloadFlowTest.kt$ReportDownloadFlowTest$if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { ReportMaker(files, { file, _ -&gt; file }) })</ID>
     <ID>MaxLineLength:ReportDownloadScreenshotTest.kt$ReportDownloadScreenshotTest$fun</ID>
+    <ID>MaxLineLength:ReportFileScreenshotTest.kt$ReportFileScreenshotTest$fun</ID>
+    <ID>MaxLineLength:ReportFileScreenshotTest.kt$ReportFileScreenshotTest$val options = ReportOptions(format = ReportFormat.Text, parts = ReportFilePart.entries.toSet(), hidesNames = true)</ID>
+    <ID>MaxLineLength:ReportFileScreenshotTest.kt$ReportFileScreenshotTest$val words = context.wordsIn(language, ReportSample.Today, state.content.report.homeCurrency, ReportCategoryLook())</ID>
+    <ID>MaxLineLength:ReportHandoverTest.kt$ReportHandoverTest$/** Out of the app: the save window with the app locked behind it, and the share sheet (REQ-REP-2 R21, C23, C24, C31). */</ID>
+    <ID>MaxLineLength:ReportsFlowTest.kt$ReportsFlowTest$if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { error("No file is made here") })</ID>
     <ID>MaxLineLength:ReportsScreenshotTest.kt$ReportsScreenshotTest$@Test fun over_budget_dark()</ID>
+    <ID>MaxLineLength:ZipReportProtectorTest.kt$ZipReportProtectorTest$/** REQ-REP-2 R17, C17: a password makes one encrypted ZIP and leaves no open copy; opening it again: ExportImportZipRoundTripTest. */</ID>
     <ID>SwallowedException:MoreFlow.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MoreFlow.kt$e: Exception</ID>
     <ID>TooManyFunctions:HomeCaptureController.kt$HomeCaptureController</ID>

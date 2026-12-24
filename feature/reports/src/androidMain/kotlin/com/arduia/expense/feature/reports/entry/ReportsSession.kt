@@ -4,6 +4,7 @@ import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportDownloadHolder
 import com.arduia.expense.feature.reports.ReportFigure
+import com.arduia.expense.feature.reports.ReportMaker
 import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportPeriodKind
 import com.arduia.expense.feature.reports.ReportTab
@@ -26,6 +27,7 @@ class ReportsSession(
     private val scope: CoroutineScope,
     private val source: () -> ReportsSource,
     private val choices: ReportChoicesStore,
+    private val maker: () -> ReportMaker,
     private var place: ReportsPlace? = null,
 ) {
     private var visit: Visit? = null
@@ -56,7 +58,8 @@ class ReportsSession(
                 onTabChosen = { choices.lastTab = it },
             )
         holder.start()
-        return Visit(visitScope, holder, ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek))
+        val download = ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek, maker())
+        return Visit(visitScope, holder, download)
     }
 
     /** The page is closed: the next visit starts with this month again (R1). */
@@ -64,6 +67,11 @@ class ReportsSession(
         visit?.scope?.cancel()
         visit = null
         place = null
+    }
+
+    /** A saved report is finished; the page is shown with what became of it. */
+    fun closeDownload() {
+        visit?.download?.close()
     }
 
     fun place(): ReportsPlace? = visit?.holder?.place() ?: place

@@ -252,4 +252,26 @@
     <string name="reports_not_made">The report could not be made. Your choices are kept.</string>
     <string name="reports_legend_large_dark">Lighter days cost more</string>
     <string name="reports_legend_large_months_dark">Lighter months cost more</string>
+    <string name="reports_spent">Spent</string>
+    <string name="reports_compared_with">Compared with %1$s</string>
+    <string name="reports_by_more">%1$s more</string>
+    <string name="reports_by_less">%1$s less</string>
+    <string name="reports_by_none">the same</string>
+    <string name="reports_average_day">Average day</string>
+    <string name="reports_average_month">Average month</string>
+    <string name="reports_in_total">Came in</string>
+    <string name="reports_left_total">Left</string>
+    <string name="reports_budget_of">Budget, of %1$s</string>
+    <string name="reports_bills_due">Repeating bills, %1$s</string>
+    <string name="reports_debts_on">Debts on %1$s</string>
+    <string name="reports_person_number">Person %1$s</string>
+    <string name="reports_currencies_every_totals">all currencies, totals in %1$s</string>
+    <string name="reports_currencies_some_totals">%1$s, totals in %2$s</string>
+    <string name="reports_made_with">Made with Pro Expense</string>
+    <string name="reports_made_with_on">Made with Pro Expense on %1$s</string>
+    <string name="reports_page_of">%1$s of %2$s</string>
+    <string name="reports_saved">%1$s is saved</string>
+    <string name="reports_open">Open</string>
+    <string name="reports_not_saved">The report was not saved. Nothing changed in the app.</string>
+    <string name="reports_no_viewer">No app on this phone opens this file</string>
 </resources>

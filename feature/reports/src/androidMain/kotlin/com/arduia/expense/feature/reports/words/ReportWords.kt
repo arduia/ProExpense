@@ -3,6 +3,7 @@ package com.arduia.expense.feature.reports.words
 import android.content.res.Resources
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import com.arduia.expense.domain.Category
 import com.arduia.expense.feature.reports.CurrencyTotal
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.REPORT_LENT_KEY
@@ -17,7 +18,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 internal const val CENTS = 100
-private const val MINUS = "−"
+internal const val MINUS = "−"
 
 /** The user's own category names and pictures; the keys are category ids. */
 data class ReportCategoryLook(
@@ -26,10 +27,17 @@ data class ReportCategoryLook(
     val colorIds: Map<String, String?> = emptyMap(),
 )
 
+fun List<Category>.look(): ReportCategoryLook =
+    ReportCategoryLook(
+        names = associate { it.id.value to it.name },
+        iconIds = associate { it.id.value to it.iconId },
+        colorIds = associate { it.id.value to it.colorId },
+    )
+
 /** One vocabulary for the page and the file, so both always say the same thing about the same dates (C25). */
 class ReportWords(
     private val resources: Resources,
-    locale: Locale,
+    val locale: Locale,
     val today: LocalDate,
     val homeCurrency: String,
     val categories: ReportCategoryLook = ReportCategoryLook(),

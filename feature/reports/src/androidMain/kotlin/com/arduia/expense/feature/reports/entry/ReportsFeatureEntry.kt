@@ -12,12 +12,14 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.arduia.expense.data.CategoryRepository
+import com.arduia.expense.feature.reports.MadeReport
 import com.arduia.expense.feature.reports.ObserveReportInputs
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportsSource
 import com.arduia.expense.feature.reports.ui.ReportsFlow
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
+import com.arduia.expense.feature.reports.words.look
 import com.arduia.expense.ui.design.regionFirstDayOfWeek
 import kotlinx.coroutines.flow.collect
 import org.koin.compose.getKoin
@@ -34,6 +36,8 @@ class ReportsLinks(
     val onOpenPlan: (planId: String) -> Unit = {},
     val onOpenBudget: () -> Unit = {},
     val onLogFirst: () -> Unit = {},
+    /** A file is ready to be saved or sent; it now belongs to the shell. */
+    val onReportMade: (MadeReport) -> Unit = {},
 )
 
 interface ReportsFeatureEntry {
@@ -56,7 +60,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         val koin = getKoin()
         val choices: ReportChoicesStore = koinInject()
         val begin = { place: List<String> ->
-            ReportsSession(scope, { koin.reportsSource() }, choices, ReportsPlaceWords.restore(place))
+            ReportsSession(scope, { koin.reportsSource() }, choices, { koin.get() }, ReportsPlaceWords.restore(place))
         }
         return rememberSaveable(
             saver = listSaver(save = { ReportsPlaceWords.save(it.place()) }, restore = { begin(it) }),
@@ -80,12 +84,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         val categories: CategoryRepository = koinInject()
         val look by produceState<ReportCategoryLook?>(null) {
             categories.observeAll().collect { all ->
-                value =
-                    ReportCategoryLook(
-                        names = all.associate { it.id.value to it.name },
-                        iconIds = all.associate { it.id.value to it.iconId },
-                        colorIds = all.associate { it.id.value to it.colorId },
-                    )
+                value = all.look()
             }
         }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { holder.resume() }

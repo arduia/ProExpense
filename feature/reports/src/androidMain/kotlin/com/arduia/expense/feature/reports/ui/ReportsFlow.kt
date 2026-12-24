@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,11 +71,24 @@ fun ReportsFlow(
         modifier = modifier,
     )
     val builder by download.state.collectAsState()
+    val appLanguage = currentAppLanguage()
     DownloadHost(
         state = builder,
-        setup = DownloadSetup(currentAppLanguage(), setup.firstDayOfWeek, setup.categories),
-        onEvent = { download.on(it, pagePeriod = state.page?.report?.period) },
+        setup = DownloadSetup(appLanguage, setup.firstDayOfWeek, setup.categories),
+        onEvent = { event ->
+            if (event is DownloadEvent.Make) {
+                download.make(event.target, appLanguage.tag)
+            } else {
+                download.on(event, pagePeriod = state.page?.report?.period)
+            }
+        },
     )
+    LaunchedEffect(builder?.made) {
+        builder?.made?.let {
+            download.taken()
+            links.onReportMade(it)
+        }
+    }
     // Also when the app locks: the password must not wait behind the lock screen (R22).
     DisposableEffect(download) { onDispose { download.close() } }
 }
@@ -93,7 +107,9 @@ private fun ReportDownloadHolder.on(
         is DownloadEvent.Dates -> show(event.period)
         is DownloadEvent.Name -> name(event.name)
         is DownloadEvent.Password -> password(event.password)
-        is DownloadEvent.Make, DownloadEvent.StopMaking, DownloadEvent.FailureSeen -> Unit
+        DownloadEvent.StopMaking -> stopMaking()
+        DownloadEvent.FailureSeen -> failureSeen()
+        is DownloadEvent.Make -> Unit
     }
 }
 

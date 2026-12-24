@@ -242,4 +242,26 @@
     <string name="reports_not_made">สร้างรายงานไม่สำเร็จ ตัวเลือกของคุณยังอยู่</string>
     <string name="reports_legend_large_dark">วันที่สีอ่อนกว่าใช้มากกว่า</string>
     <string name="reports_legend_large_months_dark">เดือนที่สีอ่อนกว่าใช้มากกว่า</string>
+    <string name="reports_spent">ใช้ไป</string>
+    <string name="reports_compared_with">เทียบกับ%1$s</string>
+    <string name="reports_by_more">มากกว่า %1$s</string>
+    <string name="reports_by_less">น้อยกว่า %1$s</string>
+    <string name="reports_by_none">เท่ากัน</string>
+    <string name="reports_average_day">เฉลี่ยต่อวัน</string>
+    <string name="reports_average_month">เฉลี่ยต่อเดือน</string>
+    <string name="reports_in_total">เงินเข้า</string>
+    <string name="reports_left_total">เหลือ</string>
+    <string name="reports_budget_of">งบประมาณ จาก %1$s</string>
+    <string name="reports_bills_due">บิลประจำ %1$s</string>
+    <string name="reports_debts_on">หนี้ ณ %1$s</string>
+    <string name="reports_person_number">คนที่ %1$s</string>
+    <string name="reports_currencies_every_totals">ทุกสกุลเงิน ยอดรวมเป็น %1$s</string>
+    <string name="reports_currencies_some_totals">%1$s ยอดรวมเป็น %2$s</string>
+    <string name="reports_made_with">สร้างด้วย Pro Expense</string>
+    <string name="reports_made_with_on">สร้างด้วย Pro Expense เมื่อ %1$s</string>
+    <string name="reports_page_of">%1$s จาก %2$s</string>
+    <string name="reports_saved">บันทึก %1$s แล้ว</string>
+    <string name="reports_open">เปิด</string>
+    <string name="reports_not_saved">ยังไม่ได้บันทึกรายงาน ไม่มีอะไรในแอปเปลี่ยนไป</string>
+    <string name="reports_no_viewer">ไม่มีแอปในโทรศัพท์นี้ที่เปิดไฟล์นี้ได้</string>
 </resources>

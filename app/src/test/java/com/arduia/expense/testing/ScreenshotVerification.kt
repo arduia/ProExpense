@@ -1,5 +1,6 @@
 package com.arduia.expense.testing
 
+import android.graphics.Bitmap
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import com.dropbox.differ.SimpleImageComparator
@@ -40,17 +41,20 @@ private fun toleranceComparator() = SimpleImageComparator(maxDistance = 0.1f, hS
  */
 @OptIn(ExperimentalRoborazziApi::class)
 fun SemanticsNodeInteraction.captureRoboImageWithTolerance(roots: SemanticsNodeInteractionCollection? = null) {
-    val ambientOptions = provideRoborazziContext().options
     // A screen with a popup has several roots: pass them all, so the popup's controls are checked too.
     (roots?.fetchSemanticsNodes() ?: listOf(fetchSemanticsNode())).forEach(::assertTouchTargets)
-    captureRoboImage(
-        roborazziOptions =
-            ambientOptions.copy(
-                compareOptions =
-                    RoborazziOptions.CompareOptions(
-                        changeThreshold = CHANGE_THRESHOLD_FRACTION,
-                        imageComparator = toleranceComparator(),
-                    ),
+    captureRoboImage(roborazziOptions = tolerantOptions())
+}
+
+/** The same comparison for something drawn without a screen, such as a page of a file. */
+fun Bitmap.captureRoboImageWithTolerance() = captureRoboImage(roborazziOptions = tolerantOptions())
+
+@OptIn(ExperimentalRoborazziApi::class)
+private fun tolerantOptions(): RoborazziOptions =
+    provideRoborazziContext().options.copy(
+        compareOptions =
+            RoborazziOptions.CompareOptions(
+                changeThreshold = CHANGE_THRESHOLD_FRACTION,
+                imageComparator = toleranceComparator(),
             ),
     )
-}

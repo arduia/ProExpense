@@ -160,7 +160,7 @@ private fun ReportWords.budgetRow(budget: BudgetUse): ReportRow {
 }
 
 /** "Due May 5 and 15"; many days become a count, a whole year its months. */
-private fun ReportWords.dueWords(
+internal fun ReportWords.dueWords(
     days: List<LocalDate>,
     period: ReportPeriod,
 ): String =
@@ -223,23 +223,9 @@ private fun ReportWords.planRows(report: Report): List<ReportRow> {
 
 private fun ReportWords.planRow(plan: PlanCost): ReportRow {
     val limit = plan.limitCents?.takeIf { it > 0 }
-    // Beside the limit only when it is the same money; otherwise the whole plan gets its own words below.
-    val isWhole = plan.isWhollyInside && plan.currency == homeCurrency
-    val dates = plan.dates?.let { DateSpan(it.start, it.endInclusive) }
-    val days = dates?.days ?: plan.days.size
-    val whenText = dates?.let { this.dates.range(it) } ?: plan.days.firstOrNull()?.let { this.dates.day(it) }
+    val (whenText, isWhole, whole) = planPlace(plan, homeCurrency)
+    val days = plan.dates?.let { DateSpan(it.start, it.endInclusive).days } ?: plan.days.size
     val perDay = if (isWhole && days > 1 && plan.homeCents > 0) text(R.string.reports_a_day, money(plan.homeCents / days)) else null
-    val whole =
-        if (isWhole) {
-            null
-        } else {
-            val spent = money(plan.spentCents, plan.currency)
-            if (limit == null) {
-                text(R.string.reports_in_all, spent)
-            } else {
-                text(R.string.reports_amount_of, spent, money(limit, plan.currency))
-            }
-        }
     val amount = money(plan.homeCents)
     return ReportRow(
         title = plan.name,
@@ -248,5 +234,34 @@ private fun ReportWords.planRow(plan: PlanCost): ReportRow {
         detail = listOfNotNull(whenText, perDay, whole).joinToString(" · "),
         bar = limit?.let { (plan.spentCents.toFloat() / it).coerceIn(0f, 1f) },
         isOver = limit != null && plan.spentCents > limit,
+    )
+}
+
+/** When a plan was and what it cost in all; [inAll] is needed only when that is not the amount beside it. */
+internal data class PlanPlace(
+    val dates: String?,
+    val isWhole: Boolean,
+    val inAll: String?,
+)
+
+internal fun ReportWords.planPlace(
+    plan: PlanCost,
+    currency: String,
+): PlanPlace {
+    val limit = plan.limitCents?.takeIf { it > 0 }
+    val span = plan.dates?.let { DateSpan(it.start, it.endInclusive) }
+    // Beside the limit only when it is the same money; otherwise the whole plan gets its own words.
+    val isWhole = plan.isWhollyInside && plan.currency == currency
+    val spent = money(plan.spentCents, plan.currency)
+    val inAll =
+        if (limit == null) {
+            text(R.string.reports_in_all, spent)
+        } else {
+            text(R.string.reports_amount_of, spent, money(limit, plan.currency))
+        }
+    return PlanPlace(
+        dates = span?.let { dates.range(it) } ?: plan.days.firstOrNull()?.let { dates.day(it) },
+        isWhole = isWhole,
+        inAll = inAll.takeIf { !isWhole },
     )
 }

@@ -22,10 +22,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.arduia.expense.data.Result
+import com.arduia.expense.feature.reports.DownloadContent
+import com.arduia.expense.feature.reports.DownloadForm
+import com.arduia.expense.feature.reports.DownloadTarget
+import com.arduia.expense.feature.reports.MadeReport
 import com.arduia.expense.feature.reports.ReportBuilder
 import com.arduia.expense.feature.reports.ReportChoicesStore
+import com.arduia.expense.feature.reports.ReportFile
+import com.arduia.expense.feature.reports.ReportFileWriter
 import com.arduia.expense.feature.reports.ReportFormat
 import com.arduia.expense.feature.reports.ReportInputs
+import com.arduia.expense.feature.reports.ReportMaker
 import com.arduia.expense.feature.reports.ReportOptions
 import com.arduia.expense.feature.reports.ReportTab
 import com.arduia.expense.feature.reports.ReportsSource
@@ -36,6 +43,7 @@ import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
@@ -48,6 +56,7 @@ import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.IOException
 
 /** The report builder as it is used: taps, what follows them and the way back (REQ-REP-2 R15–R22). */
 @RunWith(RobolectricTestRunner::class)
@@ -64,6 +73,22 @@ class ReportDownloadFlowTest {
         }
     private var isShown by mutableStateOf(true)
     private var isBack = false
+    private var made: MadeReport? = null
+    private var hold = CompletableDeferred(Unit)
+    private var isFull = false
+    private val files =
+        object : ReportFileWriter {
+            override suspend fun write(
+                content: DownloadContent,
+                form: DownloadForm,
+            ): ReportFile {
+                hold.await()
+                if (isFull) throw IOException("full")
+                return ReportFile("/none", "report", "text/plain")
+            }
+
+            override fun discard(file: ReportFile) = Unit
+        }
     private lateinit var session: ReportsSession
 
     private fun open() {
@@ -76,7 +101,7 @@ class ReportDownloadFlowTest {
             )
         rule.setContent {
             val scope = rememberCoroutineScope()
-            if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices)
+            if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { ReportMaker(files, { file, _ -> file }) })
             ProExpenseTheme {
                 if (isShown) {
                     val holder = session.holder(ReportSample.SUNDAY)
@@ -86,7 +111,7 @@ class ReportDownloadFlowTest {
                         setup = ReportsPageSetup(),
                         holder = holder,
                         download = session.download(ReportSample.SUNDAY),
-                        links = ReportsLinks(onBack = { isBack = true }),
+                        links = ReportsLinks(onBack = { isBack = true }, onReportMade = { made = it }),
                     )
                 }
             }
@@ -246,6 +271,52 @@ class ReportDownloadFlowTest {
         assertEquals(ReportFormat.Csv, choices.download.format)
         tapButton("Apply defaults")
         assertEquals(ReportOptions(), choices.download)
+    }
+
+    // C30, C31
+    @Test
+    fun save_showsTheOverlay_thenHandsTheFileToTheShell() {
+        hold = CompletableDeferred()
+        open()
+        tapButton("Save to phone")
+        rule.onNodeWithText("Making your report…").assertIsDisplayed()
+        hold.complete(Unit)
+        rule.waitUntil(WAIT) { made != null }
+        rule.waitForIdle()
+        assertEquals(DownloadTarget.Save, made?.target)
+        rule.onNodeWithText("Making your report…").assertDoesNotExist()
+        rule.onNodeWithText("Download report").assertIsDisplayed()
+    }
+
+    // C32: back stops the file and nothing else.
+    @Test
+    fun back_whileMaking_returnsToTheBuilder() {
+        hold = CompletableDeferred()
+        open()
+        tap("CSV")
+        tapButton("Send")
+        systemBack()
+        rule.onNodeWithText("Making your report…").assertDoesNotExist()
+        rule.onNodeWithText("Download report").assertIsDisplayed()
+        assertEquals(ReportFormat.Csv, choices.download.format)
+        tapButton("Send")
+        tapButton("Cancel")
+        rule.onNodeWithText("Making your report…").assertDoesNotExist()
+        assertNull(made)
+    }
+
+    // C33
+    @Test
+    fun failure_offersToTryAgain() {
+        isFull = true
+        open()
+        tapButton("Send")
+        rule.waitUntil(WAIT) { builder()?.failed != null }
+        rule.waitForIdle()
+        isFull = false
+        tapButton("Try again")
+        rule.waitUntil(WAIT) { made != null }
+        assertEquals(DownloadTarget.Send, made?.target)
     }
 
     private companion object {

@@ -77,7 +77,7 @@ fun ReportWords.monthsSpan(span: DateSpan): String {
     return if (first == last) first else text(R.string.reports_months_span, first, last)
 }
 
-private fun ReportWords.comparedWith(report: Report): String {
+internal fun ReportWords.comparedWith(report: Report): String {
     val period = report.period
     val before = period.comparedWith(today)
     val isUnfinished = period.isUnfinished(today)

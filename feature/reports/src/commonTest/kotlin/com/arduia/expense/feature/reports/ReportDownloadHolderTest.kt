@@ -30,14 +30,25 @@ class ReportDownloadHolderTest {
     private val records = mayRecords + spent("2026-04-10", 90)
     private val choices = Choices()
 
+    /** Making files has tests of its own. */
+    private object NoFiles : ReportFileWriter {
+        override suspend fun write(
+            content: DownloadContent,
+            form: DownloadForm,
+        ): ReportFile = error("Nothing is made here")
+
+        override fun discard(file: ReportFile) = Unit
+    }
+
     private class Desk(
         test: TestScope,
         choices: ReportChoicesStore,
     ) {
         val inputs = MutableSharedFlow<ReportInputs>(replay = 1)
+        private val idleMaker = ReportMaker(NoFiles, { file, _ -> file })
         private val slow = StandardTestDispatcher(test.testScheduler)
         private val scope = CoroutineScope(UnconfinedTestDispatcher(test.testScheduler))
-        val holder = ReportDownloadHolder(scope, inputs, choices, SUNDAY, worker = slow)
+        val holder = ReportDownloadHolder(scope, inputs, choices, SUNDAY, idleMaker, worker = slow)
         val seen = mutableListOf<DownloadUiState?>()
         val state get() = checkNotNull(holder.state.value)
 
