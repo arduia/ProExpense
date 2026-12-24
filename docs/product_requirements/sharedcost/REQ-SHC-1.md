@@ -29,7 +29,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Split a bill collects Total bill (> 0, ≤ 999,999,999.99, currency minor units), a title (optional, ≤ 40) and People (stepper 2–10 including "You"); **Review** is disabled until the total is valid. The keypad stays visible after the amount is entered (US-SHC-1 S3). |
+| R1 | Split a bill collects Total bill (> 0, ≤ 999,999,999.99, currency minor units), a title (optional, ≤ 40) and People (stepper 2–20 including "You", US-SHC-3); **Review** is disabled until the total is valid. The keypad stays visible after the amount is entered (US-SHC-1 S3). |
 | R2 | Equal split: per person = total ÷ people, rounded down to cents; the whole remainder is added to the first person ("You"), everyone else pays the rounded-down share, so the shares sum exactly to the total. The summary shows "$total total · split N ways · equal" and a Sum line that must equal the total. |
 | R3 | Each row shows a number, a name (default placeholders; "You" is always one person) and the share. Tapping a row opens **Edit person** with name, amount and "Equal share would be $X". |
 | R4 | Editing a share switches the split to **custom**; the other shares do not change automatically; **Done** is disabled while the shares do not sum to the total and shows the difference ("$5.00 left to assign" / "$5.00 over"). |
@@ -53,7 +53,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 | C6 | Save to Journal | One expense of your share | R9, R10 |
 | C7 | Duplicate | New split with the same people and amounts | R9 |
 | C8 | Delete split | Confirmation; split removed; linked expense kept *(Q2)* | R9 |
-| C9 | People stepper at bounds | Stays within 2–10 | R1 |
+| C9 | People stepper at bounds | Stays within 2–20 | R1 |
 
 ## Added states (design review round 2)
 
@@ -61,9 +61,50 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 |---|---|
 | A1 | With no saved splits, Shared Costs history shows **No splits yet** with one action, **New split**. |
 
+## People count on the total step (amendment)
+
+> **Status:** 📝 Proposed
+
+The number of people is chosen together with the total bill, and takes less room on the details step.
+
+**Current behaviour:** the people stepper appears only after the total is confirmed, as a 126dp card
+with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
+
+| ID | Requirement |
+|----|-------------|
+| P1 | The system shall show a **People** control on the total step, above the keypad, before and while the total is typed. It starts at 2 for a new split and at the split's own count when an existing split's total is edited. |
+| P2 | The count shall stay within 2–20, "You" included. At 2 the minus and at 20 the plus are disabled; at 20 the hint "Maximum of 20 people reached" is shown, as today. |
+| P3 | Changing the count on the total step shall not set any person's share from a partly typed total; shares are worked out when **Next** is tapped, from the finished total and the chosen count. |
+| P4 | While the total is above 0, the control shall show the even share as "$X each" (total ÷ people, rounded down to the cent). It is hidden at 0, and hidden when the split has shares set by hand that **Next** would keep. |
+| P5 | The details step shall show the same count in one row at most 60dp high, instead of the large card, and let the user change it. |
+| P6 | As today, changing the count or the total splits the bill evenly again; confirming with neither changed keeps shares set by hand. This holds for a change made on either step. |
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| PC1 | New split: $120, set 4 people, Next | Details step shows 4 people, $30 each, without another tap | P1, P3 |
+| PC2 | Set 4 people first, then type 1, 2, 0, Next | $30 each — not a share of $1 or $12 | P3 |
+| PC3 | Total 0 | Count can be changed; no "each" text; Next disabled | P1, P4 |
+| PC4 | $100, 3 people | "$33.33 each"; after Next, You $33.34 and the others $33.33 | P4, R2 |
+| PC5 | Count at 2, count at 20 | Minus disabled; plus disabled with the hint | P2 |
+| PC6 | Custom split $70/$50, edit total, change nothing, Next | $70/$50 kept; no "each" text on the total step | P4, P6 |
+| PC7 | Custom split $70/$50, edit total, set 3 people, Next | $40 each | P6 |
+| PC8 | Rotate or restore on the total step after choosing 5 | Still 5 people and the same digits | P1 |
+| PC9 | Voice split with its own count | Opens on the details step with that count, as today | P5 |
+
+**Required verification**
+
+- Tests for P2–P4 and P6, and PC1–PC9 through the flow, each recording the states in between.
+- A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
+- The control measures the same on both steps; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
+- `verifyAll` green, iOS compile included; UI audit clean.
+
+**Impact:** screen 10 (total step, details step) · `feature:sharedcost` · reuses `PeopleStepper`
+from the shared design system, which no screen uses yet · no stored data change. Technical design:
+light (UI impact, one module).
+
 ## Open questions
 
 - **Q1 Save to Journal vs the "Also record" toggle.** Both can record spend (share vs total). Proposed: the toggle records the **total**; Save to Journal records **your share**; saving the second after the first is blocked with an explanation.
 - **Q2 Delete with linked expense.** Proposed: ask whether to keep the expense; default keep.
-- **Q3 People limits.** Existing story says "sane limits"; canvas shows 2–9. Proposed: 2–10.
+- **Q3 People limits.** Existing story says "sane limits"; canvas shows 2–9. Settled by the shipped app and US-SHC-3: 2–20.
 - **Q4 US-SHC-5 S2** ("editing unsupported") is superseded by R9; update the story when this is approved.
