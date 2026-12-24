@@ -21,7 +21,6 @@
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun addFund( planId: PlanId, personKey: String, cents: Long, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun create( name: String, currency: CurrencyCode, friendKeys: List&lt;String&gt;, startingFund: Map&lt;String, Long&gt;, fundHolderKey: String = ME_KEY, limitCents: Long? = null, startDate: String? = null, endDate: String? = null, description: String? = null, ): GroupResult</ID>
     <ID>ReturnCount:GroupCosts.kt$GroupUseCases$suspend fun removeFriend( planId: PlanId, current: List&lt;PlanPerson&gt;, friendKey: String, inUse: Boolean, ): GroupResult</ID>
-    <ID>ReturnCount:PlanConverter.kt$fun parseRate(raw: String): Long?</ID>
     <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun add( planId: PlanId, current: List&lt;PlanItem&gt;, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = false, categoryId: String? = null, ): ItemSaveResult</ID>
     <ID>ReturnCount:PlanItems.kt$PlanItemUseCases$suspend fun edit( item: PlanItem, title: String, expectedCents: Long?, priority: ItemPriority, bought: Boolean = item.bought, categoryId: String? = item.categoryId, ): ItemSaveResult</ID>
     <ID>ReturnCount:PlanUseCases.kt$PlanUseCases$suspend fun edit( id: PlanId, name: String, limitCents: Long?, startDate: String?, endDate: String?, currency: CurrencyCode? = null, hasLinkedExpenses: Boolean = true, description: String? = null, ): PlanSaveResult</ID>

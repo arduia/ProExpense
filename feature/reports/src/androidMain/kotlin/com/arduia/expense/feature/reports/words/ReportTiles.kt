@@ -75,6 +75,11 @@ class ReportTiles(
         return ReportPeriod.custom(before, ReportPeriod.week(period.end, firstDayOfWeek).end).days()
     }
 
+    fun onDays(
+        days: List<LocalDate?>,
+        selected: LocalDate?,
+    ): List<ProCalendarTile?> = days.map { it?.let { day -> day(day, selected) } }
+
     fun day(
         day: LocalDate,
         selected: LocalDate?,

@@ -22,6 +22,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.plus
 import kotlinx.datetime.LocalDate
 
+class ReportsVisit internal constructor(
+    internal val scope: CoroutineScope,
+    val holder: ReportsStateHolder,
+    val download: ReportDownloadHolder,
+)
+
 /**
  * One visit to Reports, kept by the app shell: opening an entry covers the page, and coming back shows it
  * exactly as it was left. Nothing is read before the page opens, and nothing after [leave].
@@ -33,27 +39,16 @@ class ReportsSession(
     private val maker: () -> ReportMaker,
     private var place: ReportsPlace? = null,
 ) {
-    private var visit: Visit? = null
+    private var visit: ReportsVisit? = null
 
     /** Changes when an open page has to start again. */
     var visits by mutableIntStateOf(0)
         private set
 
-    private class Visit(
-        val scope: CoroutineScope,
-        val holder: ReportsStateHolder,
-        val download: ReportDownloadHolder,
-    )
+    /** The open page with its builder; the same one until [leave]. */
+    fun visit(firstDayOfWeek: Int): ReportsVisit = visit ?: begin(firstDayOfWeek).also { visit = it }
 
-    fun holder(firstDayOfWeek: Int): ReportsStateHolder = (visit ?: begin(firstDayOfWeek).also { visit = it }).holder
-
-    /** The builder over the page of [holder]. */
-    fun download(firstDayOfWeek: Int): ReportDownloadHolder {
-        holder(firstDayOfWeek)
-        return checkNotNull(visit).download
-    }
-
-    private fun begin(firstDayOfWeek: Int): Visit {
+    private fun begin(firstDayOfWeek: Int): ReportsVisit {
         val visitScope = scope + SupervisorJob(scope.coroutineContext[Job])
         val holder =
             ReportsStateHolder(
@@ -66,7 +61,7 @@ class ReportsSession(
             )
         holder.start()
         val download = ReportDownloadHolder(visitScope, holder.inputs, choices, firstDayOfWeek, maker())
-        return Visit(visitScope, holder, download)
+        return ReportsVisit(visitScope, holder, download)
     }
 
     /** The page is closed: the next visit starts with this month again (R1). */

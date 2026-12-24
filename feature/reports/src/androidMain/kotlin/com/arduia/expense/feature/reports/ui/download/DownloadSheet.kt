@@ -161,18 +161,23 @@ private fun FailureToast(
 ) {
     val text = stringResource(R.string.reports_not_made)
     val again = stringResource(R.string.reports_try_again)
-    val toast =
-        remember(failed) {
-            failed?.let {
-                ProToastData(
-                    kind = ProToastKind.Problem,
-                    text = text,
-                    action = ProToastAction(again) { onEvent(DownloadEvent.Make(it)) },
-                )
-            }
-        }
+    val toast = remember(failed) { notMade(failed, text, again, onEvent) }
     ProToastHost(toast, onDismiss = { onEvent(DownloadEvent.FailureSeen) })
 }
+
+private fun notMade(
+    failed: DownloadTarget?,
+    text: String,
+    again: String,
+    onEvent: (DownloadEvent) -> Unit,
+): ProToastData? =
+    failed?.let { target ->
+        ProToastData(
+            kind = ProToastKind.Problem,
+            text = text,
+            action = ProToastAction(again) { onEvent(DownloadEvent.Make(target)) },
+        )
+    }
 
 @Preview(name = "Builder — opens on File", widthDp = 360, heightDp = 860)
 @Composable

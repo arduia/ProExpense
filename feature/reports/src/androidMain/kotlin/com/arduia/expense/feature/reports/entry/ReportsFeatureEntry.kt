@@ -81,8 +81,9 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         links: ReportsLinks,
         modifier: Modifier,
     ) {
-        val firstDayOfWeek = remember { regionFirstDayOfWeek() }
-        val holder = remember(session, session.visits) { session.holder(firstDayOfWeek) }
+        val firstDayOfWeek = remember<Int> { regionFirstDayOfWeek() }
+        val visit = remember(session, session.visits) { session.visit(firstDayOfWeek) }
+        val holder = visit.holder
         val state by holder.state.collectAsState()
         val categories: CategoryRepository = koinInject()
         val look by produceState<ReportCategoryLook?>(null) {
@@ -96,7 +97,7 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
             state = if (look == null) state.copy(page = null) else state,
             setup = ReportsPageSetup(look ?: ReportCategoryLook(), firstDayOfWeek, links.isMonthReadyOn),
             holder = holder,
-            download = remember(session, session.visits) { session.download(firstDayOfWeek) },
+            download = visit.download,
             links = links,
             modifier = modifier,
         )

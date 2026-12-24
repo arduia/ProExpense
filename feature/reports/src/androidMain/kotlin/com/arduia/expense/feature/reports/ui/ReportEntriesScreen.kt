@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.Report
 import com.arduia.expense.feature.reports.ReportFigure
+import com.arduia.expense.feature.reports.ReportLineDay
 import com.arduia.expense.feature.reports.linesBehind
 import com.arduia.expense.feature.reports.totals
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
@@ -42,7 +43,7 @@ internal fun ReportEntriesScreen(
     modifier: Modifier = Modifier,
 ) {
     val dimens = ProExpenseTheme.dimensions
-    val days = remember(report, figure) { report.linesBehind(figure) }
+    val days = remember<List<ReportLineDay>>(report, figure) { report.linesBehind(figure) }
     val isCategories = figure == ReportFigure.Categories
     val lines = days.sumOf { it.lines.size }
     val isEmpty = if (isCategories) report.spending.categories.isEmpty() else lines == 0

@@ -75,7 +75,7 @@ fun rememberMonthReadySwitch(onBlocked: (ProToastData) -> Unit): MonthReadySwitc
     switch.onAsk = { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
     switch.onBlocked = {
         val openSettings = ProToastAction(settings) { NotificationPermission.openSystemSettings(context) }
-        show(ProToastData(ProToastKind.Problem, text, action = openSettings))
+        show(ProToastData(ProToastKind.Note, text, action = openSettings))
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { switch.refresh() }
     return switch

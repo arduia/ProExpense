@@ -45,7 +45,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 09 | [Debt Tracker](09-debt-tracker.md) | Debt & lending | 7 |
 | 10 | [Shared Costs](10-shared-costs.md) | Bill splitting | 5 |
 | 11 | [Category List](11-category-list.md) | More · management | 2 |
-| 12 | [Reports](12-reports.md) | More · insight | 2 |
+| 12 | [Reports](12-reports.md) | Home, More · insight | 22 |
 | 13 | [More / Settings](13-more.md) | Hub | 4 |
 | 14 | [PIN Setup](14-pin-setup.md) | Security | 4 |
 | 15 | [PIN Entry](15-pin-entry.md) | Security | 3 |
@@ -62,7 +62,10 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 26 | [Date range picker](26-date-range-picker.md) | Plans, Journal | 16 |
 | 27 | [Home for each kind of user](27-home-for-each-person.md) | Central hub · replaces the layout of 03 | 32 |
 | 28 | [Toast messages](28-toast-messages.md) | Cross-screen | 10 |
-| 29 | [Week chart](29-week-chart.md) | Home, Reports | 20 |
+| 29 | [Week chart](29-week-chart.md) | Home, Reports | 16 |
+| 30 | [Choose dates](30-choose-dates.md) | Reports | 4 |
+| 31 | [Download report](31-download-report.md) | Reports | 17 |
+| 32 | [Entries behind a figure](32-report-entries.md) | Reports | 1 |
 
 _17 screens · 60 states & edge cases total._
 

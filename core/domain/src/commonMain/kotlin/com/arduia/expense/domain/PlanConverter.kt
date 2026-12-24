@@ -44,8 +44,7 @@ fun parseRate(raw: String): Long? {
             text.any { it.isDigit() } &&
             parts.all { part -> part.all { it.isDigit() } } &&
             (parts.getOrNull(1)?.length ?: 0) <= RATE_DECIMALS
-    if (!wellFormed) return null
-    val whole = parts[0].ifEmpty { "0" }.toLongOrNull()?.takeIf { it <= MAX_RATE } ?: return null
+    val whole = parts[0].ifEmpty { "0" }.toLongOrNull()?.takeIf { wellFormed && it <= MAX_RATE } ?: return null
     val fraction =
         parts
             .getOrNull(1)

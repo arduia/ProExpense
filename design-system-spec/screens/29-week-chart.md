@@ -23,16 +23,12 @@
 | Text at 200% | large text | R22 | ![](../screenshots/screens/29-week-chart-home-week-text200-light.png) | ![](../screenshots/screens/29-week-chart-home-week-text200-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_pastWeek_font200` |
 | Menu, text at 200% | large text, menu open | R22 | ![](../screenshots/screens/29-week-chart-home-week-menu-text200-light.png) | ![](../screenshots/screens/29-week-chart-home-week-menu-text200-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_menu_font200` |
 | Right to left | right-to-left layout | R21 | ![](../screenshots/screens/29-week-chart-home-week-rtl-light.png) | ![](../screenshots/screens/29-week-chart-home-week-rtl-dark.png) | `HomeWeekCardScreenshotTest.home_weekCard_pastWeek_rtl` |
-| Reports, past week | Reports, an earlier week | R23 | ![](../screenshots/screens/29-week-chart-reports-week-past-light.png) | ![](../screenshots/screens/29-week-chart-reports-week-past-dark.png) | `ReportsScreenshotTest.reports_flow_weekly_past` |
-| Reports, this week | Reports, the current week | R23 | ![](../screenshots/screens/29-week-chart-reports-week-now-light.png) | ![](../screenshots/screens/29-week-chart-reports-week-now-dark.png) | `ReportsScreenshotTest.reports_flow_weekly` |
-| Reports, sliding | Reports, a finger slides | R23 | ![](../screenshots/screens/29-week-chart-reports-week-slide-light.png) | ![](../screenshots/screens/29-week-chart-reports-week-slide-dark.png) | `ReportsScreenshotTest.reports_flow_weekly_sliding` |
-| Reports, text at 200% | Reports, large text | R23 | ![](../screenshots/screens/29-week-chart-reports-week-text200-light.png) | ![](../screenshots/screens/29-week-chart-reports-week-text200-dark.png) | `ReportsScreenshotTest.edge_reports_flow_weekly_past_font200` |
 
 ## Layout
 
 - Home, top to bottom: the week's name (opens the menu), headline figure with one line under it, seven bars with amounts and weekday letters, the category strip with named cells (only with two or more categories), the day link or the biggest expense.
 - Bars 10dp wide, up to 88dp, rounded; the strip 10dp tall; up to four named cells.
-- Reports keeps its period label and This week pill; the headline is the total with the daily average under it; no strip or menu.
+- Reports uses the same bars for a week of spending; its states are in [12 · Reports](12-reports.md).
 - The menu is a 300dp card, at most 280dp tall.
 
 ## Colours

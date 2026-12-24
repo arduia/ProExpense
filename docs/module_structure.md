@@ -23,7 +23,7 @@ feature/
 ├── notifications/           Push notifications via FCM (opt-in, REQ-NOTIF-1)
 ├── debt/                    Debt & Lending Tracker (Phase 2 UI)
 ├── plan/                    Plans: Events, Trips, Group costs (Phase 2 UI)
-├── reports/                 Spending reports (Phase 2 UI)
+├── reports/                 Reports by dates and topic, downloadable report
 ├── categories/              Category management (Phase 2 UI)
 └── onboarding/              First-launch onboarding flow
 iosApp/                      SwiftUI shell (future)

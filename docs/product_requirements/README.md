@@ -17,7 +17,7 @@ story is updated when the REQ is approved (AGENTS.md Step 4.5).
 | debt | [REQ-DEBT-1](debt/REQ-DEBT-1.md) | Debt |
 | sharedcost | [REQ-SHC-1](sharedcost/REQ-SHC-1.md) | Shared costs |
 | categories | [REQ-CAT-1](categories/REQ-CAT-1.md) | Categories |
-| reports | [REQ-REP-1](reports/REQ-REP-1.md) | Reports |
+| reports | [REQ-REP-2](reports/REQ-REP-2.md) (replaces [REQ-REP-1](reports/REQ-REP-1.md)) | Reports, choose dates, download report, entries behind a figure |
 | auth | [REQ-AUTH-1](auth/REQ-AUTH-1.md) | PIN |
 | importexport | [REQ-IE-1](importexport/REQ-IE-1.md) | Export / import |
 | sync | [REQ-SYNC-1](sync/REQ-SYNC-1.md) | Google Drive sync engine |

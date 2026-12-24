@@ -104,13 +104,13 @@ class ReportDownloadFlowTest {
             if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { ReportMaker(files, { file, _ -> file }) })
             ProExpenseTheme {
                 if (isShown) {
-                    val holder = session.holder(ReportSample.SUNDAY)
+                    val holder = session.visit(ReportSample.SUNDAY).holder
                     val state by holder.state.collectAsState()
                     ReportsFlow(
                         state = state,
                         setup = ReportsPageSetup(),
                         holder = holder,
-                        download = session.download(ReportSample.SUNDAY),
+                        download = session.visit(ReportSample.SUNDAY).download,
                         links = ReportsLinks(onBack = { isBack = true }, onReportMade = { made = it }),
                     )
                 }
@@ -118,7 +118,8 @@ class ReportDownloadFlowTest {
         }
         rule.waitUntil(WAIT) {
             session
-                .holder(ReportSample.SUNDAY)
+                .visit(ReportSample.SUNDAY)
+                .holder
                 .state.value.page != null
         }
         openBuilder()
@@ -130,7 +131,10 @@ class ReportDownloadFlowTest {
         rule.waitForIdle()
     }
 
-    private fun builder() = session.download(ReportSample.SUNDAY).state.value
+    private fun builder() =
+        session
+            .visit(ReportSample.SUNDAY)
+            .download.state.value
 
     /** The page under the sheet has some of the same words; the sheet is drawn after it. */
     private fun tap(text: String) {
@@ -222,7 +226,7 @@ class ReportDownloadFlowTest {
     @Test
     fun leavingThePage_closesTheBuilder_andForgetsThePassword() {
         open()
-        rule.runOnIdle { session.download(ReportSample.SUNDAY).password("secret") }
+        rule.runOnIdle { session.visit(ReportSample.SUNDAY).download.password("secret") }
         isShown = false
         rule.waitForIdle()
         assertNull(builder())

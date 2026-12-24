@@ -14,14 +14,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.arduia.expense.feature.reports.R
 import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.ui.design.FilterChip
@@ -84,14 +92,19 @@ private fun DateChip(
     onClick: () -> Unit,
 ) {
     val intoView = remember { BringIntoViewRequester() }
-    LaunchedEffect(selected, label, rowReady) { if (selected) intoView.bringIntoView() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    // With room on both sides, so the chosen dates never sit under the soft edge.
+    val room = with(LocalDensity.current) { ProExpenseTheme.dimensions.space32.toPx() }
+    LaunchedEffect(selected, label, rowReady, size) {
+        if (selected) intoView.bringIntoView(size.toSize().toRect().inflate(room))
+    }
     FilterChip(
         label = label,
         selected = selected,
         onClick = onClick,
         containerColor = ProExpenseTheme.colors.surface,
         minHeight = ProExpenseTheme.dimensions.space38,
-        modifier = Modifier.bringIntoViewRequester(intoView),
+        modifier = Modifier.bringIntoViewRequester(intoView).onSizeChanged { size = it },
     )
 }
 

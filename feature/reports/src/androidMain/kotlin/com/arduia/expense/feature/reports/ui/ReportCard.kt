@@ -34,15 +34,13 @@ import com.arduia.expense.feature.reports.words.ReportTarget
 import com.arduia.expense.feature.reports.words.ReportTiles
 import com.arduia.expense.feature.reports.words.ReportWords
 import com.arduia.expense.feature.reports.words.figure
+import com.arduia.expense.feature.reports.words.weekBars
 import com.arduia.expense.ui.design.ProCalendarDays
 import com.arduia.expense.ui.design.ProCalendarLegend
 import com.arduia.expense.ui.design.ProCalendarMonths
 import com.arduia.expense.ui.design.ProCard
 import com.arduia.expense.ui.design.ProTopicTabs
-import com.arduia.expense.ui.design.ProWeekBar
 import com.arduia.expense.ui.design.ProWeekChart
-import com.arduia.expense.ui.design.currencySymbol
-import com.arduia.expense.ui.design.weekBarLabels
 import com.arduia.expense.ui.design.weekSwipe
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.datetime.LocalDate
@@ -153,7 +151,7 @@ private fun ReportCalendar(
             val days = remember(tiles, state.firstDayOfWeek) { tiles.days(state.firstDayOfWeek) }
             ProCalendarDays(
                 weekdays = remember(words, state.firstDayOfWeek) { words.dates.weekdays(state.firstDayOfWeek) },
-                tiles = remember(tiles, days, state.selectedDay) { days.map { it?.let { day -> tiles.day(day, state.selectedDay) } } },
+                tiles = remember(tiles, days, state.selectedDay) { tiles.onDays(days, state.selectedDay) },
                 onClick = { days[it]?.let { day -> onEvent(ReportEvent.Day(day)) } },
             )
         }
@@ -201,22 +199,7 @@ private fun ReportWeekBars(
     val days = report.period.days()
     var active by remember(report.period) { mutableStateOf<Int?>(null) }
     val bars =
-        remember(report, words) {
-            val letters = words.dates.weekdays(state.firstDayOfWeek)
-            val most =
-                report.spending.perTile.values
-                    .maxOrNull() ?: 0
-            days.mapIndexed { index, day ->
-                val cents = report.spending.perTile[day] ?: 0
-                ProWeekBar(
-                    letter = letters[index],
-                    amountLabels = weekBarLabels(cents, currencySymbol(words.homeCurrency)),
-                    fraction = if (most > 0) cents.toFloat() / most else 0f,
-                    isFuture = day > report.today,
-                    description = "${words.dates.day(day)}, ${words.money(cents)}",
-                )
-            }
-        }
+        remember(report, words) { words.weekBars(report, state.firstDayOfWeek) }
     ProWeekChart(
         bars = bars,
         selectedIndex = state.selectedDay?.let(days::indexOf) ?: -1,

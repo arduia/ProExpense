@@ -252,4 +252,7 @@ private fun Context.view(saved: ReportHandover.Outcome): Boolean =
         true
     } catch (_: ActivityNotFoundException) {
         false
+    } catch (_: SecurityException) {
+        // The right to a chosen place ends with the app's process; the toast may outlive it.
+        false
     }

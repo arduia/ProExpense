@@ -40,6 +40,8 @@ class OneToastTest {
                 "SharedCostsFlow.kt",
                 "SyncConnectFlow.kt",
                 "ExportSettingsFlow.kt",
+                "ReportHandover.kt",
+                "DownloadSheet.kt",
             ),
             hosts,
         )

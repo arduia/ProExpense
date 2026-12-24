@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +56,7 @@ import com.arduia.expense.ui.design.ProMonthHeader
 import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.proSelectableClickable
 import com.arduia.expense.ui.theme.ProExpenseTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 
 private const val MONTH_COLUMNS = 4
@@ -171,8 +174,13 @@ private fun WeekList(
     onSelect: (ReportPeriod) -> Unit,
 ) {
     val at = weeks.indexOfFirst { it.period == selected }.coerceAtLeast(0)
-    // The chosen week in view with the newer one above it.
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = if (at > VISIBLE_WEEKS) at - 1 else 0)
+    val list = rememberLazyListState()
+    LaunchedEffect(Unit) {
+        val shown = snapshotFlow { list.layoutInfo }.first { it.visibleItemsInfo.isNotEmpty() }
+        val isInView = shown.visibleItemsInfo.any { it.index == at && it.offset + it.size <= shown.viewportEndOffset }
+        // The chosen week with the newer one above it.
+        if (!isInView) list.scrollToItem((at - 1).coerceAtLeast(0))
+    }
     LazyColumn(state = list, modifier = Modifier.selectableGroup()) {
         itemsIndexed(weeks, key = { _, week -> week.period.start.toString() }) { index, week ->
             if (index > 0) HorizontalDivider(color = ProExpenseTheme.colors.line)
@@ -185,8 +193,6 @@ private fun WeekList(
         }
     }
 }
-
-private const val VISIBLE_WEEKS = 4
 
 @Composable
 private fun WeekRow(

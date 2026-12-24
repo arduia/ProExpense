@@ -119,6 +119,23 @@ Dark palette equivalents: `primaryText` `#4FC3F7`, `mutedText` `#9AABBE`, succes
 warning `#F2B33D`, danger text `#FF8A80`; filled controls keep `#0277BD` / `#2E7D32` / `#C62828`
 with white text.
 
+### Calendar tiles and marks (REQ-REP-2)
+
+Each token is a fill with the text on it, 4.5:1 or better. A mark always carries a word or an amount.
+
+| Token | Light fill / text | Dark fill / text | Use |
+|---|---|---|---|
+| `calendarLevelNone` | `#F5F5F5` / `#616161` | `#1F2C39` / `#8A97A7` | a day without spending |
+| `calendarLevelLow` | `#E1F5FE` / `#212121` | `#0D4368` / `#F2F6FB` | low |
+| `calendarLevelMiddle` | `#81D4FA` / `#212121` | `#0277BD` / `#FFFFFF` | middle |
+| `calendarLevelHigh` | `#0277BD` / `#FFFFFF` | `#7FD0F5` / `#081726` | high |
+| `markGreen` | `#C8E6C9` / `#1B5E20` | `#21472B` / `#A5E3AE` | money in |
+| `markOrange` | `#FFE0B2` / `#5D3200` | `#4F3718` / `#FFCB8A` | repeating bill, trip |
+| `markViolet` | `#D1C4E9` / `#311B92` | `#3A3160` / `#D3C8FF` | lent, event |
+| `markRed` | `#FFCCBC` / `#6D2300` | `#542D22` / `#FFBFA8` | borrowed |
+| `markTeal` | `#B2DFDB` / `#004D40` | `#17484A` / `#9FE3DC` | shared |
+| `inactive` | `#8A8A8A` | `#6F7D8D` | coming days, a choice without data |
+
 **Minimum text size 12sp** (no 10–11sp labels); **tap targets ≥ 48×48dp** (icon buttons, chips,
 text actions) — extend the touch area, not the visual, where the visual is smaller.
 
@@ -137,6 +154,10 @@ geometric, SemiBold). Load as Compose `FontFamily` from bundled static TTFs.
 | Section / day head | Prompt | 15–15.5 / 1.15 | 0 | SemiBold 600 |
 | Screen header / app-bar | Prompt | 16–17 / 1.15 | 0 | SemiBold 600 |
 | Row amount | Prompt | 15 / 1.0 | 0 | SemiBold 600 |
+| Report row amount (`rowAmount`) | Prompt | 13.5 / 1.4 | 0 | SemiBold 600 |
+| Report row name (`rowLabel`) | Manrope | 13 / 1.4 | 0 | SemiBold 600 |
+| Calendar day (`calendarDay`) | Manrope | 12.5 / 1.2 | 0 | SemiBold 600 |
+| Calendar mark (`calendarMark`) | Manrope | 9.5, shrinks to 8 / 1.1 | 0 | Bold 700 |
 | Nav label | Prompt | 10.5 / 1.2 | 0.01em | Medium 500 / SemiBold 600 (active) |
 | Chip label | Prompt | 12.5 / 1.3 | 0 | Medium 500 / SemiBold 600 (selected) |
 | Keypad key | Prompt | 21 / 1.0 | 0 | SemiBold 600 |

@@ -14,6 +14,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.feature.reports.ReportBuilder
@@ -89,16 +92,19 @@ class ReportsFlowTest {
             }
             ProExpenseTheme {
                 if (isOpen) {
-                    val holder = session.holder(ReportSample.SUNDAY)
+                    val holder = session.visit(ReportSample.SUNDAY).holder
                     val state by holder.state.collectAsState()
-                    ReportsFlow(state, ReportsPageSetup(), holder, session.download(ReportSample.SUNDAY), links)
+                    ReportsFlow(state, ReportsPageSetup(), holder, session.visit(ReportSample.SUNDAY).download, links)
                 }
             }
         }
         rule.waitUntil(WAIT) { state().page != null }
     }
 
-    private fun state() = session.holder(ReportSample.SUNDAY).state.value
+    private fun state() =
+        session
+            .visit(ReportSample.SUNDAY)
+            .holder.state.value
 
     private fun systemBack() {
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -174,6 +180,20 @@ class ReportsFlowTest {
         rule.waitForIdle()
         assertNull(state().figure)
         assertEquals(emptyList<String>(), opened)
+    }
+
+    // R3: the same way as on the week cards of Home and Journal.
+    @Test
+    fun swipingTheCard_movesTheDates_butNotPastToday() {
+        open()
+        rule.onNodeWithContentDescription("May 11, \$118").performTouchInput { swipeRight(endX = right * SWIPE) }
+        rule.onNodeWithText("Spent in May").assertIsDisplayed()
+
+        rule.onNodeWithContentDescription("May 11, \$118").performTouchInput { swipeLeft(endX = -right * SWIPE) }
+        waitForDates(LocalDate(2026, 4, 1))
+
+        rule.onNodeWithText("Spent in April").performTouchInput { swipeRight() }
+        waitForDates(LocalDate(2026, 5, 1))
     }
 
     // R2
@@ -282,5 +302,8 @@ class ReportsFlowTest {
 
     private companion object {
         const val WAIT = 5_000L
+
+        /** Far enough past a day to be a swipe. */
+        const val SWIPE = 3
     }
 }
