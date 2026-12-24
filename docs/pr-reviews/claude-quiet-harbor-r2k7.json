@@ -575,6 +575,7 @@
   },
   "files": {
     ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    ".cursor/context/retrospectives.md": {},
     "app/detekt-baseline-DevDebug.xml": {},
     "app/detekt-baseline-DevRelease.xml": {},
     "app/detekt-baseline-ProductionDebug.xml": {},
@@ -633,6 +634,7 @@
     "app/src/test/java/com/arduia/expense/reminders/MonthReadyNotificationTest.kt": {},
     "app/src/test/java/com/arduia/expense/reminders/ReminderFactsBuilderTest.kt": {},
     "app/src/test/java/com/arduia/expense/reminders/RunRemindersUseCaseTest.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeKeyboard.kt": {},
     "app/src/test/java/com/arduia/expense/testing/ScreenshotVerification.kt": {},
     "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/design/CalendarAndCardsScreenshotTest.kt": {},
@@ -649,6 +651,8 @@
     "app/src/test/java/com/arduia/expense/ui/reports/ReportFileScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportHandoverScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportHandoverTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportInsetsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportSparseDataTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportWordsTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsDaysInPluralsTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {
@@ -768,7 +772,11 @@
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportFigureHeader.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportStates.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsFlow.kt": {},
-    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsPageContent.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsPageContent.kt": {
+      "resolved": [
+        "The page and its lists of entries drew their titles under the status bar. Both now start below it."
+      ]
+    },
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportsScreen.kt": {
       "critical": true,
       "review": "Deleted: replaced by the new page and its period rules; no caller is left."
@@ -786,7 +794,11 @@
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadFolds.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadFooter.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadRows.kt": {},
-    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadSheet.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadSheet.kt": {
+      "resolved": [
+        "The \"could not be made\" message kept room for the navigation bar twice. It now sits just above the buttons."
+      ]
+    },
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/EntriesCard.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/FileCard.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/IncludeCard.kt": {},
@@ -797,10 +809,18 @@
     },
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/DownloadWords.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDateWords.kt": {},
-    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDocumentWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDocumentWords.kt": {
+      "resolved": [
+        "A file made from only some kinds of data crashed in the same way. Parts without data are no longer worded at all."
+      ]
+    },
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportFigureWords.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportLineWords.kt": {},
-    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportRowWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportRowWords.kt": {
+      "resolved": [
+        "The page crashed when no repeating bill was due in the dates. The bills row is now made only when there is a bill."
+      ]
+    },
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportTiles.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportWeekWords.kt": {},
     "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportWords.kt": {},
