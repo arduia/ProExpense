@@ -61,7 +61,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 |---|---|
 | A1 | With no saved splits, Shared Costs history shows **No splits yet** with one action, **New split**. |
 
-## People count on the total step (amendment)
+## People count on the total step, and a clearer details step (amendment)
 
 > **Status:** 📝 Proposed
 
@@ -76,8 +76,12 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P1 | The system shall show the people card (minus, number, PEOPLE, plus) on the total step, together with the keypad, before and while the total is typed. It starts at 2 for a new split and at the split's own count when an existing split's total is edited. |
 | P2 | The count shall stay within 2–20, "You" included. At 2 the minus and at 20 the plus are disabled; at 20 the hint "Maximum of 20 people reached" is shown, as today. |
 | P3 | Changing the count on the total step shall not set any person's share from a partly typed total; shares are worked out when **Next** is tapped, from the finished total and the chosen count. |
-| P4 | The total and details steps shall show the same card at the same height, about 96dp (72dp if the one-line option is approved) instead of today's 126dp: a 40sp number instead of 58sp, with the 48dp buttons unchanged. Its exact form and place on the total step follow the approved design option. |
+| P4 | The total and details steps shall show the same card at the same height, about 96dp instead of today's 126dp: a 40sp number instead of 58sp, with the 48dp buttons unchanged. On the total step it sits directly above the keypad. |
 | P5 | As today, changing the count or the total splits the bill evenly again; confirming with neither changed keeps shares set by hand. This holds for a change made on either step. |
+| P6 | On a 390×844dp phone at normal text size, the details step shall show a four-person split in full, without scrolling. Today only the first person is fully visible. |
+| P7 | The total on the details step shall be smaller than on the total step, with an edit button that is visible in light and dark and is at least 48dp. Tapping the total or the button returns to the total step, as today. |
+| P8 | Tapping anywhere on a person's row shall open Edit person for that person, as today. The separate **Edit** action, which opens the first person, is removed. |
+| P9 | No function of the details step is lost: title, count, even or custom split, each share, and in a custom split the shares' sum with "Matches total" or "vs $X total". |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -90,10 +94,14 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC7 | Custom split $70/$50, edit total, set 3 people, Next | $40 each | P5 |
 | PC8 | Rotate or restore on the total step after choosing 5 | Still 5 people and the same digits | P1 |
 | PC9 | Voice split with its own count | Opens on the details step with that count, as today | P4 |
+| PC10 | $120, 4 people, 390×844dp | All four rows and Review visible without scrolling | P6 |
+| PC11 | Tap the row of person 3 | Edit person opens on person 3 | P8 |
+| PC12 | Custom split with shares summing to $110 of $120 | Sum $110 and "vs $120 total" shown | P9 |
+| PC13 | Total 999,999,999.99, 2 people | Total and shares stay on one line, not cut off | P7, P9 |
 
 **Required verification**
 
-- Tests for P2, P3 and P5, and PC1–PC9 through the flow, each recording the states in between.
+- Tests for P2, P3, P5, P8 and P9, and PC1–PC13 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.
