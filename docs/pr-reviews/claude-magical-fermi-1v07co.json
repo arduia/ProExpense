@@ -490,6 +490,7 @@
     "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived_dark.png": {},
     "design-system-spec/screens/10-shared-costs.md": {},
+    "docs/pr-reviews/claude-magical-fermi-1v07co.json": {},
     "docs/product_requirements/sharedcost/REQ-SHC-1.md": {},
     "docs/product_requirements/sharedcost/index.md": {},
     "docs/technical_designs/sharedcost/TD-SHC-2.md": {},
@@ -594,7 +595,6 @@
     "shared/src/androidMain/res/drawable/ic_user_plus.xml": {},
     "design-system-spec/screenshots/screens/10-split-*.png": {},
     "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.*.png": {},
-    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.*.png": {},
-    "docs/pr-reviews/claude-magical-fermi-1v07co.json": {}
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.*.png": {}
   }
 }
