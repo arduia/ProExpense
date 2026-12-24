@@ -1,0 +1,78 @@
+{
+  "title": "Leaner agent workflow; performance log removed",
+  "summary": "Two days of measurements showed that build waits and long sessions cost agents more time than the changes themselves. The agent instructions now ask for known follow-ups to be done together, narrow checks between edits with one full check before push, and a suggested fresh session after a large feature. The performance log that produced the measurements is removed with its script, page, tests, guide and close-out step. The app itself does not change.",
+  "impact": [
+    "Every agent that follows AGENTS.md no longer records its work in the private sheet and page, and follows the new \"Keep the loop lean\" rules instead."
+  ],
+  "overview": {
+    "not_included": "No app code, build or dependency change. The private page and sheet with past measurements are not deleted.",
+    "key_points": [
+      "Known small follow-ups share one check, one push and one report rebuild",
+      "Only the affected Gradle group runs between edits; verifyAll runs once before push",
+      "A new session on the same branch is suggested after a large feature",
+      "The performance log and its close-out step are gone"
+    ],
+    "risks": [
+      "Without the log, the effect of the new rules is no longer measured."
+    ],
+    "checked": "The remaining script tests pass and no reference to the log is left outside an earlier PR's notes. The Android build was not run, because no app or build file changes."
+  },
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "untouched"
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "none": "Agent instructions and removed tooling only; no app logic changes. The remaining script tests pass."
+  },
+  "files": {
+    "AGENTS.md": {
+      "critical": true,
+      "review": "Check that the \"Keep the loop lean\" rules are wanted for every agent, and that verifyAll is still required once before push."
+    },
+    ".github/workflows/build-test.yml": {
+      "critical": true,
+      "review": "Only the test step's name changes; the command is the same."
+    },
+    "CLAUDE.md": {},
+    ".agents/skills/pipeline/SKILL.md": {},
+    "docs/agent_performance.md": {
+      "critical": true,
+      "review": "Deleted on request; check that nothing still needs it."
+    },
+    "scripts/agent-performance.html": {
+      "critical": true,
+      "review": "Deleted on request; check that nothing still needs it."
+    },
+    "scripts/agent-performance.py": {
+      "critical": true,
+      "review": "Deleted on request; check that nothing still needs it."
+    },
+    "scripts/tests/test_agent_performance.py": {
+      "critical": true,
+      "review": "Deleted on request; check that nothing still needs it."
+    },
+    "docs/pr-reviews/claude-leaner-agent-workflow.json": {}
+  }
+}
