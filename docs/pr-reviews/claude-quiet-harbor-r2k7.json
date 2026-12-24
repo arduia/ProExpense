@@ -1356,7 +1356,7 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_firstPage.png": {
       "screen": "Report file",
-      "description": "First PDF page. Faint logo signature in the corner."
+      "description": "First PDF page. Faint quarter-circle logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_entriesPage.png": {
       "screen": "Report file",
@@ -1368,15 +1368,15 @@
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_myanmar_largeAmounts.png": {
       "screen": "Report file",
-      "description": "A PDF in Myanmar with large amounts. Faint logo signature in the corner."
+      "description": "A PDF in Myanmar with large amounts. Faint quarter-circle logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_thai.png": {
       "screen": "Report file",
-      "description": "A PDF in Thai. Faint logo signature in the corner."
+      "description": "A PDF in Thai. Faint quarter-circle logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.pdf_withoutNamesAndNotes.png": {
       "screen": "Report file",
-      "description": "A PDF without names and notes. Faint logo signature in the corner."
+      "description": "A PDF without names and notes. Faint quarter-circle logo signature in the corner."
     },
     "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFileScreenshotTest.picture.png": {
       "screen": "Report file",
