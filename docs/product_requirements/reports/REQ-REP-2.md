@@ -45,7 +45,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | R13 | **Plans.** Cost of trips and events in the dates, marked on their days; each plan against its limit; the year so far. |
 | R14 | **Month ready.** A switch, off at first. On the first daily check of a new month, one notification names the month that ended, without amounts, if it has entries. It opens Reports on that month, after unlocking. |
 | R15 | **Builder order.** File (always open), Dates, Currencies, What to include, Entries, Privacy. Folded sections show their setup in one line. It opens on the dates shown in Reports. |
-| R16 | **File.** PDF, CSV (entries only), picture or text; name; paper A4 or Letter (PDF only); language; password. Paper, language, categories and order open their choices in place; name and password open a dialog. |
+| R16 | **File.** PDF, CSV (entries only), picture or text; name; paper A4 or Letter (PDF only); language; password. Paper, language, categories and order open their choices in place; name and password open a dialog. The first PDF page carries the app's logo in its top corner as a signature: fine pale lines behind the words, like the ground of a banknote. |
 | R17 | **Password.** Typed twice, at least 4 characters, never saved. The file becomes an encrypted ZIP. |
 | R18 | **Currencies.** A checkbox per currency in the dates with its entry count; at least one stays ticked. Totals are in the home currency, or in a foreign currency when it alone is ticked. "Show original amounts" prints both. |
 | R19 | **What to include.** Twelve parts in four groups with a checkbox for the group and for each part. At first: Spending 4, Money 4, People 0, trips on, year off. A part without data is greyed with its reason. With nothing ticked, saving is off and the reason is shown. |
@@ -96,6 +96,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | C33 | The file cannot be made | "The report could not be made", Try again | R25 | Builder · Could not be made |
 | C34 | Other dates take a moment | Overlay with their name; old figures behind it; Cancel or Back keeps the old dates | R26 | Tabs · Preparing |
 | C35 | Opening takes a moment | Shape of the page, then the overlay; Cancel or Back leaves Reports | R26 | Empty · Opening |
+| C36 | A PDF is made | The pale signature is in the top corner of the first page, above the amounts; other pages and the picture have none | R16 | Files · PDF |
 
 ## Wording
 

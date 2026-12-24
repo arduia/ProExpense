@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ApplicationProvider
 import com.arduia.expense.feature.reports.DownloadForm
 import com.arduia.expense.feature.reports.ReportFile
@@ -88,6 +89,26 @@ class ReportFileScreenshotTest {
             .bitmap(0)
             .captureRoboImageWithTolerance()
 
+    // C36
+    @Test
+    fun onlyTheFirstPdfPage_isSignedInItsCorner_andFaintly() {
+        /** The darkest pixel of the corner above every word; 1 is white. */
+        fun Bitmap.corner(): Double {
+            val pixels = IntArray(CORNER_WIDTH * CORNER_HEIGHT)
+            getPixels(pixels, 0, CORNER_WIDTH, width - CORNER_WIDTH, 0, CORNER_WIDTH, CORNER_HEIGHT)
+            return pixels.minOf { ColorUtils.calculateLuminance(it) }
+        }
+        ReportPaper.entries.forEach { paper ->
+            val pages = pages(ReportOptions(paper = paper))
+            val signed = pages.bitmap(0).corner()
+            assertTrue("$paper: $signed", signed in 0.5..0.95)
+            (1 until pages.count).forEach { page ->
+                assertEquals("$paper, page ${page + 1}", 1.0, pages.bitmap(page).corner(), 0.001)
+            }
+        }
+        assertEquals(1.0, pages(sheet = ReportSheet.picture).bitmap(0).corner(), 0.001)
+    }
+
     private fun write(options: ReportOptions): ReportFile {
         val writer = AndroidReportFileWriter(context, ReportFolder(temporary.root), { ReportCategoryLook() })
         val state = ReportSample.download(options)
@@ -129,5 +150,10 @@ class ReportFileScreenshotTest {
         val text = File(write(options).path).readText()
         listOf("Mia", "Ken").forEach { assertFalse(it, it in text) }
         assertTrue("Person 1" in text)
+    }
+
+    private companion object {
+        const val CORNER_WIDTH = 200
+        const val CORNER_HEIGHT = 44
     }
 }

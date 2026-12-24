@@ -126,6 +126,15 @@
   - When the app locks meanwhile → the work stops; the choices are kept.
 - **Not shown in the design because:** happens in time
 
+### ⑥ The signature on a PDF
+
+- **Concern:** trust · readability
+- **Requirement:** R16, C36
+- **What happens:**
+  - When a PDF is made → the first page has the logo in its top corner, woven from fine pale lines like the ground of a banknote; it ends above the first amounts.
+  - On later pages, in a picture, text or CSV → no signature.
+- **Not shown in the design because:** the other kinds of file have nothing to show
+
 ## Built differently from the image
 
 | Element | In the image | In the app | Why |

@@ -115,6 +115,7 @@
 **When** I look at the footer
 
 **Then** Send comes first and Save to phone comes last
+
 ### Scenario 13 — Only some kinds of data
 
 **Given** I use only a part of the app, for example without bills, spending or loans
@@ -122,6 +123,14 @@
 **When** I make a report with every part ticked
 
 **Then** the file is made from what is there
+
+### Scenario 14 — The mark of the app (C36)
+
+**Given** I make a PDF
+
+**When** I look at its first page
+
+**Then** the Pro Expense logo, woven from fine pale lines like the ground of a banknote, is in the top corner behind the words; the other pages and kinds of file have none
 
 ---
 
