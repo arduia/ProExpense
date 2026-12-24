@@ -72,7 +72,6 @@
     "scripts/tests/test_agent_performance.py": {
       "critical": true,
       "review": "Deleted on request; check that nothing still needs it."
-    },
-    "docs/pr-reviews/claude-leaner-agent-workflow.json": {}
+    }
   }
 }
