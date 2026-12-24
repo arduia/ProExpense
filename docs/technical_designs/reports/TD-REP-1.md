@@ -238,7 +238,8 @@ erDiagram
 
 | Screen | State | Condition |
 |--------|-------|-----------|
-| Reports | Loading | No settled report yet, 300 ms after opening |
+| Reports | Loading | No settled report yet; the overlay follows after 100 ms |
+| Reports | Preparing | Other dates asked for and not ready after 100 ms |
 | Reports | First use | Entries, loans, shared bills and plans all loaded and empty |
 | Reports | Content | Settled report for the chosen period |
 | Reports | Day selected | Settled report and a chosen day |
@@ -249,8 +250,9 @@ erDiagram
 
 | Screen | Before | Trigger | Allowed while settling | After | Forbidden in between | Test |
 |--------|--------|---------|------------------------|-------|----------------------|------|
-| Reports | — | Open | Header only, then loading after 300 ms | Content, first use or error | Any empty state | `ReportsTransitionsTest.open` |
-| Reports | Content | Chip, sheet or swipe | Previous figures with the previous chip | New chip and new figures | Empty period; new chip with old figures | `.changePeriod` |
+| Reports | — | Open | Loading shape at once, overlay after 100 ms and then for at least 300 ms | Content, first use or error | Any empty state | `ReportsTransitionsTest.open` |
+| Reports | Content | Chip, sheet or swipe | Previous figures with the previous chip; overlay after 100 ms | New chip and new figures | Empty period; new chip with old figures | `.changePeriod` |
+| Reports | Preparing | Cancel or Back | — | Previous dates | The dates that were left | `.stopPreparing` |
 | Reports | Content | Tab | — | Other tab | Loading, empty tab | `.changeTab` |
 | Reports | Content | Day or bar tapped, cleared | — | Day selected / content | Another day's entries | `.selectDay` |
 | Reports | Content | Entry added, edited, deleted | Previous figures | New figures | Empty period unless it was the last entry | `.liveChange` |
@@ -271,6 +273,8 @@ The holder publishes one complete state per period and keeps the previous one un
 | Day selected | Tile or bar | — | Reports without the day | Reports, before the shell |
 | Choose dates, builder | Reports | Reports (close cross) | Reports | Sheet, before Reports |
 | Name, password dialog | Builder | Builder (Cancel) | Builder | Dialog, before the sheet |
+| Loading overlay | Opening Reports | Home or More (Cancel) | Same | Overlay, first |
+| Loading overlay | Other dates | Reports with the dates before (Cancel) | Same | Overlay, first |
 | Loading overlay | Builder | Builder (Cancel) | Cancels, then builder | Overlay, first |
 | Entry list | A figure | Reports, same place | Same | Reports |
 | Entry, person, plan, budget | Entry list or row | Entry list or Reports | Same | Shell stack |

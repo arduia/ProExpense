@@ -68,6 +68,14 @@
 
 **Then** nothing changes
 
+### Scenario 7 — Dates that take a moment (C34)
+
+**Given** the calendar for the dates I chose is not ready at once
+
+**When** I wait
+
+**Then** the loading overlay names the dates; the old figures stay behind it, and Cancel or Back keeps the old dates
+
 ---
 
 ## Functional Requirements

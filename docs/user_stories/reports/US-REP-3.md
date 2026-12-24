@@ -52,9 +52,17 @@
 
 **Then** I read that it could not be opened, and Try again loads it again
 
+### Scenario 5 — Opening takes a moment (C35)
+
+**Given** the first calendar is not ready at once
+
+**When** I open Reports
+
+**Then** I see the shape of the page, then the loading overlay; Cancel or Back leaves Reports
+
 ---
 
 ## Functional Requirements
 
 * [x] An empty message shows only after the data has loaded and is really empty.
-* [x] The loading shape shows only after 300 ms.
+* [x] The loading shape shows from the first moment; the overlay follows after 100 ms and then stays at least 300 ms.

@@ -11,13 +11,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.arduia.expense.feature.reports.PreparingDates
 import com.arduia.expense.feature.reports.R
+import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportDownloadHolder
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportPeriod
@@ -32,6 +35,7 @@ import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.feature.reports.words.ReportTarget
 import com.arduia.expense.ui.design.AppLanguage
 import com.arduia.expense.ui.design.ProBottomSheetHost
+import com.arduia.expense.ui.design.ProLoadingOverlay
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
 import com.arduia.expense.ui.theme.rememberProRtl
@@ -53,6 +57,7 @@ fun ReportsFlow(
             ReportEvent.Back -> if (!holder.stepBack()) links.onBack()
             ReportEvent.ChooseDates -> isChoosing = state.page != null
             ReportEvent.Download -> state.page?.let { download.open(it.report.period) }
+            ReportEvent.StopPreparing -> if (!holder.stopPreparing()) links.onBack()
             ReportEvent.LogFirst -> links.onLogFirst()
             is ReportEvent.MonthReady -> links.onMonthReady(event.on)
             is ReportEvent.Open -> holder.open(event.target, links)
@@ -188,7 +193,36 @@ fun ReportsFlowContent(
             }
         }
         if (page != null) ChooseDatesHost(page, setup, isChoosing, onChosen)
+        PreparingOverlay(state, setup) { onEvent(ReportEvent.StopPreparing) }
     }
+}
+
+/** While the calendar takes a moment: which dates are on their way, and Cancel (R26). */
+@Composable
+private fun PreparingOverlay(
+    state: ReportsUiState,
+    setup: ReportsPageSetup,
+    onCancel: () -> Unit,
+) {
+    // Its words stay while it fades away.
+    var last by remember { mutableStateOf(state.preparing) }
+    if (state.preparing != null) last = state.preparing
+    val chip = last?.chip
+    val period = last?.period
+    val report = state.page?.report
+    ProLoadingOverlay(
+        visible = state.preparing != null,
+        title = stringResource(R.string.reports_loading),
+        detail =
+            when {
+                chip != null -> stringResource(chip.label)
+                period != null && report != null ->
+                    rememberReportWords(report.today, report.homeCurrency, setup.categories).period(period)
+                else -> null
+            },
+        cancelLabel = stringResource(R.string.reports_cancel),
+        onCancel = onCancel,
+    )
 }
 
 @Composable
@@ -226,6 +260,14 @@ private fun ReportsFlowFigurePreview() = FlowPreview(ReportSample.state().copy(f
 @Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800)
 @Composable
 private fun ReportsFlowDatesPreview() = FlowPreview(ReportSample.state(), isChoosing = true)
+
+@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800)
+@Composable
+private fun ReportsFlowOpeningPreview() = FlowPreview(ReportsUiState(isLoading = true, preparing = PreparingDates(ReportChip.ThisMonth)))
+
+@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040)
+@Composable
+private fun ReportsFlowPreparingPreview() = FlowPreview(ReportSample.state().copy(preparing = PreparingDates(ReportChip.LastMonth)))
 
 @Composable
 private fun FlowPreview(

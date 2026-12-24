@@ -15,6 +15,9 @@ sealed interface ReportEvent {
 
     data object Retry : ReportEvent
 
+    /** Cancel on the loading overlay. */
+    data object StopPreparing : ReportEvent
+
     data object LogFirst : ReportEvent
 
     data class Chip(

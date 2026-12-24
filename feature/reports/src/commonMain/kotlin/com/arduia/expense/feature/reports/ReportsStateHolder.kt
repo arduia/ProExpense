@@ -34,16 +34,22 @@ data class ReportsUiState(
     val figure: ReportFigure? = null,
     /** The app holds nothing a report could show (C27). */
     val isFirstUse: Boolean = false,
-    /** Still nothing to show after a moment: only now is the loading shape worth a flash. */
+    /** The first page is being prepared; true from the start, so the page is never blank. */
     val isLoading: Boolean = false,
+    /** What the loading overlay names; until it is gone, [page] holds the dates before, or nothing yet. */
+    val preparing: PreparingDates? = null,
     val hasFailed: Boolean = false,
     /** The quick choice waiting for the first page; afterwards the page's own [ReportsPage.chip] counts. */
     val waitingChip: ReportChip? = ReportChip.ThisMonth,
 ) {
-    internal val isWaiting: Boolean get() = page == null && !isFirstUse && !hasFailed
-
     val chip: ReportChip? get() = if (page == null) waitingChip else page.chip
 }
+
+/** Dates that take a moment. A quick choice goes by its own name; with neither, the dates are not known yet. */
+data class PreparingDates(
+    val chip: ReportChip? = null,
+    val period: ReportPeriod? = null,
+)
 
 /** What is remembered while Android restarts the app. */
 data class ReportsPlace(
@@ -82,6 +88,7 @@ class ReportsStateHolder(
                 tab = place?.tab ?: firstTab,
                 selectedDay = place?.day,
                 figure = place?.figure,
+                isLoading = true,
                 waitingChip = if (place == null) ReportChip.ThisMonth else place.chip,
             ),
         )
@@ -96,19 +103,15 @@ class ReportsStateHolder(
     val inputs: Flow<ReportInputs> = _inputs.filterNotNull()
     private var readJob: Job? = null
     private var buildJob: Job? = null
+    private var preparingJob: Job? = null
+    private var shownJob: Job? = null
     private var hasReadStopped = false
 
     fun start() {
         readJob?.cancel()
         hasReadStopped = false
-        readJob =
-            scope.launch {
-                launch {
-                    delay(LOADING_AFTER_MILLIS)
-                    _state.update { if (it.isWaiting) it.copy(isLoading = true) else it }
-                }
-                source.inputs().collect(::receive)
-            }
+        if (_state.value.page == null) tellWhenSlow(PreparingDates(_state.value.waitingChip))
+        readJob = scope.launch { source.inputs().collect(::receive) }
     }
 
     fun retry() {
@@ -128,13 +131,44 @@ class ReportsStateHolder(
     fun show(period: ReportPeriod) {
         wantedChip = null
         wanted = period
+        tellWhenSlow(PreparingDates(period = period))
         settle(day = null)
     }
 
     fun show(chip: ReportChip) {
         wantedChip = chip
         _state.update { it.copy(waitingChip = chip) }
+        tellWhenSlow(PreparingDates(chip))
         settle(day = null)
+    }
+
+    /** Only for dates the user asked for: a change made elsewhere arrives without a sign. */
+    private fun tellWhenSlow(dates: PreparingDates) {
+        // Nothing is being read then; only Try again starts it.
+        if (_state.value.hasFailed) return
+        preparingJob?.cancel()
+        preparingJob =
+            scope.launch {
+                delay(PREPARING_AFTER_MILLIS)
+                _state.update { it.copy(preparing = dates) }
+                shownJob = scope.launch { delay(SHOWN_MILLIS) }
+            }
+    }
+
+    private fun stopTelling() {
+        preparingJob?.cancel()
+        shownJob?.cancel()
+    }
+
+    /** Leaves the dates being prepared for the ones still shown; false when nothing is shown yet. */
+    fun stopPreparing(): Boolean {
+        val page = _state.value.page ?: return false
+        stopTelling()
+        wantedChip = page.chip
+        wanted = page.report.period
+        _state.update { it.copy(preparing = null) }
+        settle(_state.value.selectedDay)
+        return true
     }
 
     fun step(direction: Int) {
@@ -192,7 +226,8 @@ class ReportsStateHolder(
             is Result.Error -> {
                 hasReadStopped = true
                 buildJob?.cancel()
-                _state.update { if (it.page == null) it.copy(hasFailed = true, isLoading = false) else it }
+                stopTelling()
+                _state.update { it.copy(hasFailed = it.page == null, isLoading = false, preparing = null) }
             }
             is Result.Success -> {
                 _inputs.value = result.data
@@ -210,12 +245,16 @@ class ReportsStateHolder(
         buildJob =
             scope.launch {
                 val page = withContext(worker) { page(from, next) }
+                preparingJob?.cancel()
+                // Once shown, the overlay stays long enough not to flicker.
+                shownJob?.join()
                 _state.update {
                     it.copy(
                         page = page,
                         selectedDay = day?.takeIf { chosen -> chosen in next.start..next.end },
                         isFirstUse = from.isBlank,
                         isLoading = false,
+                        preparing = null,
                         hasFailed = false,
                     )
                 }
@@ -237,6 +276,8 @@ class ReportsStateHolder(
     }
 
     companion object {
-        const val LOADING_AFTER_MILLIS = 300L
+        /** Quicker than this feels instant, and a sign would only flicker. */
+        const val PREPARING_AFTER_MILLIS = 100L
+        const val SHOWN_MILLIS = 300L
     }
 }

@@ -55,6 +55,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | R23 | **Live.** The page follows changes to entries, plans, people and settings while open. |
 | R24 | **Language and money.** Days, months, numbers and amounts follow the app language and existing money format. |
 | R25 | **Loading overlay.** After Save to phone or Send is tapped, an overlay covers the whole screen while the report is made: a turning ring, "Making your report…", the file name and format, and Cancel. Nothing behind it can be tapped. It appears at once and stays at least half a second, so it never flickers. When the file is ready it closes, and the save window or share sheet opens. Cancel or Back returns to the builder with every choice kept. If the file cannot be made, it closes and a message offers Try again. |
+| R26 | **Loading the calendar.** When Reports opens or other dates are chosen and the calendar is not ready within a tenth of a second, the same overlay shows "Loading your report", the dates and Cancel. It stays at least 0.3 seconds, so it never flickers. Quicker changes and changes made elsewhere show nothing. Cancel or Back keeps the dates before; on opening it leaves Reports. |
 
 ## Cases
 
@@ -93,6 +94,8 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | C31 | Save or Send tapped | Overlay shows; a second tap on the buttons does nothing; the save window or share sheet follows | R25 | Builder · Loading overlay |
 | C32 | Cancel or Back while the overlay shows | Builder with the same choices; no file is left | R25 | Builder · File |
 | C33 | The file cannot be made | "The report could not be made", Try again | R25 | Builder · Could not be made |
+| C34 | Other dates take a moment | Overlay with their name; old figures behind it; Cancel or Back keeps the old dates | R26 | Tabs · Preparing |
+| C35 | Opening takes a moment | Shape of the page, then the overlay; Cancel or Back leaves Reports | R26 | Empty · Opening |
 
 ## Wording
 
@@ -123,7 +126,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 
 | Area | Constraint |
 |------|------------|
-| Speed | With 10,000 entries, a new period or tab shows within 300 ms; a loading state appears only after that. Targets to be measured during the build |
+| Speed | With 10,000 entries, a new period or tab shows within 300 ms; the loading overlay appears after 100 ms (R26). Targets to be measured during the build |
 | Privacy | No network call, no new permission, no personal data in logs |
 | Amounts | Sums above the single-entry limit of 999,999,999.99 are shown in full |
 | Accessibility | 48dp targets (chips 31dp or higher, framed tiles and day tiles 44dp or higher), text up to 200%, right-to-left, one spoken label per day; marks always carry a word or an amount |

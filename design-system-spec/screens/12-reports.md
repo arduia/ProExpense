@@ -18,7 +18,9 @@
 | Custom dates | a range of up to six weeks is chosen | ![](../screenshots/screens/12-reports-custom-light.png) | ![](../screenshots/screens/12-reports-custom-dark.png) | `ReportsScreenshotTest.custom` |
 | Another tab in a week | Money, People or Plans with a week chosen | ![](../screenshots/screens/12-reports-money-week-light.png) | ![](../screenshots/screens/12-reports-money-week-dark.png) | `ReportsScreenshotTest.money_week` |
 | Another tab in a year | Money, People or Plans with a year chosen | ![](../screenshots/screens/12-reports-money-year-light.png) | ![](../screenshots/screens/12-reports-money-year-dark.png) | `ReportsScreenshotTest.money_year` |
-| Loading | nothing is ready 300 ms after opening | ![](../screenshots/screens/12-reports-loading-light.png) | ![](../screenshots/screens/12-reports-loading-dark.png) | `ReportsScreenshotTest.loading` |
+| Loading | the first tenth of a second of opening | ![](../screenshots/screens/12-reports-loading-light.png) | ![](../screenshots/screens/12-reports-loading-dark.png) | `ReportsScreenshotTest.loading` |
+| Opening takes a moment | nothing is ready 100 ms after opening | ![](../screenshots/screens/12-reports-opening-light.png) | ![](../screenshots/screens/12-reports-opening-dark.png) | `ReportsScreenshotTest.opening` |
+| Other dates take a moment | the calendar for the chosen dates is not ready after 100 ms | ![](../screenshots/screens/12-reports-preparing-light.png) | ![](../screenshots/screens/12-reports-preparing-dark.png) | `ReportsScreenshotTest.preparing` |
 | Nothing logged yet | everything has loaded and the app holds no entry, loan, shared bill or plan | ![](../screenshots/screens/12-reports-first-use-light.png) | ![](../screenshots/screens/12-reports-first-use-dark.png) | `ReportsScreenshotTest.first_use` |
 | No entries in the dates | the dates have loaded and hold nothing | ![](../screenshots/screens/12-reports-empty-period-light.png) | ![](../screenshots/screens/12-reports-empty-period-dark.png) | `ReportsScreenshotTest.empty_period` |
 | A tab with no data yet | the tab’s own data has loaded and is empty | ![](../screenshots/screens/12-reports-empty-tab-light.png) | ![](../screenshots/screens/12-reports-empty-tab-dark.png) | `ReportsScreenshotTest.empty_tab` |
@@ -44,6 +46,8 @@
 - **Another tab in a week:** Tap a day → its entries
 - **Another tab in a year:** Tap a month → that month
 - **Loading:** Back → leaves
+- **Opening takes a moment:** Cancel or Back → leaves
+- **Other dates take a moment:** Cancel or Back → the dates before; nothing behind the overlay reacts
 - **Nothing logged yet:** Log your first expense → the quick log
 - **No entries in the dates:** Show May 2026 → the latest month with entries
 - **A tab with no data yet:** Open People → the People page
@@ -117,7 +121,7 @@
 - **Requirement:** R2, R23, C10
 - **What happens:**
   - When dates change → the old figures and the old chip stay until the new ones are complete, then all change together.
-  - When the settled figures take longer than 300 ms on opening → the loading shape shows; never an empty message.
+  - When figures are not ready after 100 ms, on opening or for other dates → the loading overlay names the dates and stays at least 300 ms; quicker changes show no overlay. Never an empty message.
   - When the amount does not fit beside the two grey lines → the lines move under it.
 - **Not shown in the design because:** happens between two pictures
 

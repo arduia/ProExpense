@@ -18,6 +18,8 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.arduia.expense.domain.CategoryId
+import com.arduia.expense.feature.reports.PreparingDates
+import com.arduia.expense.feature.reports.ReportChip
 import com.arduia.expense.feature.reports.ReportFigure
 import com.arduia.expense.feature.reports.ReportPeriod
 import com.arduia.expense.feature.reports.ReportSources
@@ -160,6 +162,20 @@ class ReportsScreenshotTest {
     @Test fun loading() = capture(ReportsUiState(isLoading = true))
 
     @Test fun loading_dark() = capture(ReportsUiState(isLoading = true), dark = true)
+
+    private val opening = ReportsUiState(isLoading = true, preparing = PreparingDates(ReportChip.ThisMonth))
+
+    private val changing = ReportSample.state().copy(preparing = PreparingDates(ReportChip.LastMonth))
+
+    @Test fun opening() = capture(opening)
+
+    @Test fun opening_dark() = capture(opening, dark = true)
+
+    @Test fun preparing() = capture(changing)
+
+    @Test fun preparing_dark() = capture(changing, dark = true)
+
+    @Test fun preparing_font200() = capture(changing, fontScale = 2f)
 
     @Test fun first_use() = capture(ReportSample.firstUse())
 

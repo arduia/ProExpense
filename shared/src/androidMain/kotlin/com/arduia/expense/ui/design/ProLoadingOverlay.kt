@@ -56,7 +56,7 @@ private const val QUARTER_TURN = 90f
 fun ProLoadingOverlay(
     visible: Boolean,
     title: String,
-    detail: String,
+    detail: String?,
     cancelLabel: String,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -90,7 +90,7 @@ fun ProLoadingOverlay(
 @Composable
 private fun OverlayCard(
     title: String,
-    detail: String,
+    detail: String?,
     cancelLabel: String,
     onCancel: () -> Unit,
 ) {
@@ -119,13 +119,15 @@ private fun OverlayCard(
                     .padding(top = dimens.space14)
                     .semantics { liveRegion = LiveRegionMode.Assertive },
         )
-        Text(
-            text = detail,
-            style = typography.captionMedium,
-            color = colors.onSurfaceMuted,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = dimens.space4),
-        )
+        if (detail != null) {
+            Text(
+                text = detail,
+                style = typography.captionMedium,
+                color = colors.onSurfaceMuted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = dimens.space4),
+            )
+        }
         ProTextAction(
             text = cancelLabel,
             onClick = onCancel,

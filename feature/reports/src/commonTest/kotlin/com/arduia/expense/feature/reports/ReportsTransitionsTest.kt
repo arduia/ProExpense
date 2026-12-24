@@ -95,11 +95,13 @@ class ReportsTransitionsTest {
     }
 
     @Test
-    fun open_showsNothingThenLoadingThenTheMonth_andNeverAnEmptyState() =
+    fun open_showsLoadingFromTheStart_thenTheMonth_andNeverAnEmptyState() =
         desk {
-            pass(299)
-            assertFalse(state.isLoading)
-            pass(2)
+            assertTrue(state.isLoading)
+            assertNull(state.preparing)
+            pass(101)
+            assertEquals(PreparingDates(ReportChip.ThisMonth), state.preparing)
+            pass(5_000)
             assertTrue(state.isLoading)
             send(may)
 
@@ -107,15 +109,30 @@ class ReportsTransitionsTest {
             assertEquals(ReportChip.ThisMonth, state.page?.chip)
             assertFalse(state.isLoading)
             assertTrue(seen.none { it.isFirstUse || it.hasFailed || it.page?.report?.isEmpty == true })
+            assertTrue(seen.none { it.page == null && !it.isLoading })
+            assertNull(state.preparing)
         }
 
     @Test
-    fun open_whenQuick_neverFlashesTheLoadingShape() =
+    fun open_whenQuick_neverShowsTheOverlay() =
         desk {
-            pass(100)
+            pass(90)
             send(may)
-            pass(1_000)
-            assertTrue(seen.none { it.isLoading })
+            pass(5_000)
+            assertTrue(seen.none { it.preparing != null })
+        }
+
+    @Test
+    fun overlay_onceShown_staysLongEnoughNotToFlicker() =
+        desk {
+            pass(110)
+            send(may)
+            assertNull(state.page)
+            pass(280)
+            assertNotNull(state.preparing)
+            pass(20)
+            assertNull(state.preparing)
+            assertNotNull(state.page)
         }
 
     @Test
@@ -137,15 +154,92 @@ class ReportsTransitionsTest {
             seen.clear()
 
             holder.show(ReportPeriod.month(day("2026-04-01")))
-            pass(5_000)
+            pass(99)
             assertEquals(before, state)
+            pass(5_000)
+            assertEquals(before.copy(preparing = PreparingDates(period = ReportPeriod.month(day("2026-04-01")))), state)
 
             gate?.complete(Unit)
             pass(0)
-            assertEquals(1, seen.size)
+            assertEquals(2, seen.size)
+            assertNull(state.preparing)
             assertEquals(ReportChip.LastMonth, state.page?.chip)
             assertNull(state.selectedDay)
             assertFalse(state.isLoading)
+        }
+
+    @Test
+    fun changePeriod_whenQuick_neverShowsLoading() =
+        desk {
+            send(may)
+            seen.clear()
+            holder.show(ReportPeriod.month(day("2026-04-01")))
+            pass(5_000)
+            assertEquals(1, seen.size)
+            assertNull(state.preparing)
+        }
+
+    @Test
+    fun changePeriod_thatCannotFinish_endsTheLoading_andKeepsThePage() =
+        desk {
+            send(may)
+            val before = state
+            gate = CompletableDeferred()
+            holder.show(ReportPeriod.month(day("2026-04-01")))
+            pass(200)
+            assertNotNull(state.preparing)
+            fail()
+            assertEquals(before, state)
+        }
+
+    @Test
+    fun stopPreparing_keepsTheDatesBefore_andTheOnesLeftNeverArrive() =
+        desk {
+            send(may)
+            holder.chooseDay(day("2026-05-11"))
+            val before = state
+            gate = CompletableDeferred()
+            holder.show(ReportChip.ThisYear)
+            pass(200)
+            assertEquals(PreparingDates(ReportChip.ThisYear), state.preparing)
+            assertTrue(holder.stopPreparing())
+            assertEquals(before.page, state.page)
+            gate?.complete(Unit)
+            pass(5_000)
+            assertEquals(before.copy(waitingChip = ReportChip.ThisYear), state)
+            send(may.copy(records = mayRecords.drop(1)))
+            assertEquals(ReportChip.ThisMonth, state.page?.chip)
+        }
+
+    @Test
+    fun chip_afterAFailure_marksTheChip_withoutAnOverlayThatNeverEnds() =
+        desk {
+            fail()
+            holder.show(ReportChip.LastMonth)
+            pass(5_000)
+            assertTrue(state.hasFailed)
+            assertNull(state.preparing)
+            holder.retry()
+            pass(200)
+            assertEquals(PreparingDates(ReportChip.LastMonth), state.preparing)
+        }
+
+    @Test
+    fun stopPreparing_beforeTheFirstPage_leavesReports() =
+        desk {
+            pass(200)
+            assertFalse(holder.stopPreparing())
+        }
+
+    @Test
+    fun liveChange_isPreparedWithoutLoading() =
+        desk {
+            send(may)
+            gate = CompletableDeferred()
+            seen.clear()
+            send(may.copy(records = mayRecords.drop(1)))
+            pass(5_000)
+            assertTrue(seen.isEmpty())
         }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CategoryId
+import com.arduia.expense.feature.reports.PreparingDates
 import com.arduia.expense.feature.reports.ReportBuilder
 import com.arduia.expense.feature.reports.ReportChoicesStore
 import com.arduia.expense.feature.reports.ReportFigure
@@ -32,7 +34,9 @@ import com.arduia.expense.feature.reports.ReportsSource
 import com.arduia.expense.feature.reports.entry.ReportsLinks
 import com.arduia.expense.feature.reports.entry.ReportsPlaceWords
 import com.arduia.expense.feature.reports.entry.ReportsSession
+import com.arduia.expense.feature.reports.ui.ReportEvent
 import com.arduia.expense.feature.reports.ui.ReportsFlow
+import com.arduia.expense.feature.reports.ui.ReportsFlowContent
 import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.testing.ComposeUiTests
@@ -68,6 +72,28 @@ class ReportsFlowTest {
     private val opened = mutableListOf<String>()
     private var isOpen by mutableStateOf(true)
     private lateinit var session: ReportsSession
+
+    // US-REP-2 scenario 7
+    @Test
+    fun whileDatesArePrepared_nothingBehindReacts_andCancelOrBackStops() {
+        val events = mutableListOf<ReportEvent>()
+        val state = ReportSample.state().copy(preparing = PreparingDates(period = ReportSample.Year))
+        rule.setContent {
+            ProExpenseTheme {
+                ReportsFlowContent(state, ReportsPageSetup(), isChoosing = false, onChosen = {}, onEvent = events::add)
+            }
+        }
+        rule.onNodeWithText("Loading your report").assertIsDisplayed()
+        rule.onNodeWithText("2026").assertIsDisplayed()
+        rule.onNodeWithText("Money").performTouchInput { click() }
+        rule.onNodeWithText("Last month").performTouchInput { click() }
+        rule.waitForIdle()
+        assertEquals(emptyList<ReportEvent>(), events)
+        rule.onNodeWithText("Cancel").performClick()
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(listOf(ReportEvent.StopPreparing, ReportEvent.StopPreparing), events)
+    }
 
     private fun open(from: ReportSources = ReportSample.sources) {
         sources.value = from

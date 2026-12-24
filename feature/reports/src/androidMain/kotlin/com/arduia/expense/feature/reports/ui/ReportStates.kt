@@ -168,7 +168,7 @@ private fun ReportWords.elsewhere(
     )
 }
 
-/** Grey shapes where the figures will stand, shown only when reading takes a moment (state matrix: loading). */
+/** Grey shapes where the figures will stand, until the first page is ready (state matrix: loading). */
 @Composable
 internal fun ReportLoading(
     tab: ReportTab,
