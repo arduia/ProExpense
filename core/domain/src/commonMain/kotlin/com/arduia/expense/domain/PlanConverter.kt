@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan
+package com.arduia.expense.domain
 
 private const val MICROS = 1_000_000L
 private const val RATE_DECIMALS = 6
@@ -30,9 +30,9 @@ fun applyRate(
     rateMicros: Long,
 ): Long {
     val whole = rateMicros / MICROS
-    if (whole > 0 && cents > MAX_AMOUNT_CENTS / whole) return MAX_AMOUNT_CENTS
+    if (whole > 0 && cents > Amount.MAX_VALUE_IN_CENTS / whole) return Amount.MAX_VALUE_IN_CENTS
     val converted = cents * whole + (cents * (rateMicros % MICROS) + MICROS / 2) / MICROS
-    return converted.coerceAtMost(MAX_AMOUNT_CENTS)
+    return converted.coerceAtMost(Amount.MAX_VALUE_IN_CENTS)
 }
 
 /** More than zero, at most six decimals; anything else is not a rate. */

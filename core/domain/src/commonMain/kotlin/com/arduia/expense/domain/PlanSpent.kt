@@ -1,7 +1,4 @@
-package com.arduia.expense.feature.plan
-
-import com.arduia.expense.domain.FinanceRecord
-import com.arduia.expense.domain.PlanRate
+package com.arduia.expense.domain
 
 /** One expense linked to a plan, with the home-currency amount when a manual rate was entered. */
 data class SpentLine(

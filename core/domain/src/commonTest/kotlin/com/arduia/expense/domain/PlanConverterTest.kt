@@ -1,4 +1,4 @@
-package com.arduia.expense.feature.plan
+package com.arduia.expense.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,8 +46,8 @@ class PlanConverterTest {
 
     @Test
     fun aConvertedAmountNeverGoesPastTheLargestAmount() {
-        assertEquals(MAX_AMOUNT_CENTS, applyRate(MAX_AMOUNT_CENTS, 1_000_000_000_000L))
-        assertEquals(MAX_AMOUNT_CENTS, applyRate(MAX_AMOUNT_CENTS, 1_000_001L))
+        assertEquals(Amount.MAX_VALUE_IN_CENTS, applyRate(Amount.MAX_VALUE_IN_CENTS, 1_000_000_000_000L))
+        assertEquals(Amount.MAX_VALUE_IN_CENTS, applyRate(Amount.MAX_VALUE_IN_CENTS, 1_000_001L))
     }
 
     @Test

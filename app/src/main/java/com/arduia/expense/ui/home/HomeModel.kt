@@ -11,21 +11,21 @@ import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanConverter
 import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.domain.RepeatRule
 import com.arduia.expense.domain.SafeToSpend
 import com.arduia.expense.domain.UsualDay
-import com.arduia.expense.domain.countsAsPersonal
-import com.arduia.expense.feature.plan.PlanConverter
+import com.arduia.expense.domain.byCurrency
+import com.arduia.expense.domain.personalSpending
+import com.arduia.expense.domain.toSpentLine
 import com.arduia.expense.feature.plan.PlanHomeFigures
 import com.arduia.expense.feature.plan.PlanSpending
 import com.arduia.expense.feature.plan.RunningPlans
-import com.arduia.expense.feature.plan.byCurrency
 import com.arduia.expense.feature.plan.nextExpenseCurrency
 import com.arduia.expense.feature.plan.summarize
-import com.arduia.expense.feature.plan.toSpentLine
 import com.arduia.expense.ui.buildHomeWeek
 import com.arduia.expense.ui.daysRemainingAfterToday
 import com.arduia.expense.ui.design.PlatformDateFormatter
@@ -161,7 +161,7 @@ internal fun buildHomeModel(
     inputs: HomeInputs,
     view: HomeView,
 ): HomeModel {
-    val personal = inputs.records?.filter { it.countsAsPersonal() }
+    val personal = inputs.records?.personalSpending()
     val card = mainCard(inputs, view, personal.orEmpty())
     return HomeModel(
         card = card.card,

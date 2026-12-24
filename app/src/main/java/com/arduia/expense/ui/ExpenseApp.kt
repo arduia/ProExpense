@@ -45,9 +45,9 @@ import com.arduia.expense.domain.PlanType
 import com.arduia.expense.domain.RecordKind
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.RecordType
-import com.arduia.expense.domain.countsAsPersonal
 import com.arduia.expense.domain.kind
 import com.arduia.expense.domain.linkedRowId
+import com.arduia.expense.domain.personalSpending
 import com.arduia.expense.feature.auth.PinAuthRepository
 import com.arduia.expense.feature.auth.shouldRelockOnBackground
 import com.arduia.expense.feature.currency.CurrencyRepository
@@ -273,7 +273,7 @@ fun ExpenseApp(
     val recordsLoading = recordsOrNull == null
     val allRecords = recordsOrNull.orEmpty()
     // Event-only expenses (REQ-PLN-1 E12) stay out of every personal list and total; Plans still sees them.
-    val records = remember(allRecords) { allRecords.filter { it.countsAsPersonal() } }
+    val records = remember(allRecords) { allRecords.personalSpending() }
     // Collected once here (not re-subscribed every time Add Expense opens) so the category
     // chips are already resolved by the time the user taps Add — collectAsState(emptyList())
     // in the logging flow itself re-queried on every visit and flashed empty chips each time.

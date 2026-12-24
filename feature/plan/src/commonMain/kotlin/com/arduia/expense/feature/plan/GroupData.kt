@@ -5,8 +5,11 @@ import com.arduia.expense.domain.FinanceRecord
 import com.arduia.expense.domain.FundEntry
 import com.arduia.expense.domain.FundPayment
 import com.arduia.expense.domain.Plan
+import com.arduia.expense.domain.PlanConverter
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanPerson
+import com.arduia.expense.domain.sumSpent
+import com.arduia.expense.domain.toSpentLine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf

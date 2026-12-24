@@ -45,3 +45,6 @@ fun RecordLink.tagLabel(
 
 /** Whether the record belongs to personal spending: lists, totals, Reports and the budget. */
 fun FinanceRecord.countsAsPersonal(): Boolean = (link as? RecordLink.ToPlan)?.personal != false
+
+/** The entries every total is made of: Home, Journal and Reports count the same ones. */
+fun List<FinanceRecord>.personalSpending(): List<FinanceRecord> = filter { it.countsAsPersonal() }
