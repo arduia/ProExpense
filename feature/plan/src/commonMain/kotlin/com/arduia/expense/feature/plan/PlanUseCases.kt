@@ -38,6 +38,7 @@ class PlanUseCases(
         limitCents: Long?,
         startDate: String?,
         endDate: String?,
+        description: String? = null,
     ): PlanSaveResult {
         val others = (repository.getAll() as? Result.Success)?.data.orEmpty()
         val limitRequired = type == PlanType.EVENT
@@ -64,11 +65,15 @@ class PlanUseCases(
                         type ==
                             PlanType.TRIP
                     },
+                description = Plan.normaliseDescription(description),
             )
         return save(plan)
     }
 
-    /** PC9 — name, dates and limit change while Active; currency only while nothing is linked. */
+    /**
+     * PC9 — name, dates, limit and description change while Active; currency only while nothing is linked.
+     * A null [description] leaves it as it is; a blank one clears it.
+     */
     suspend fun edit(
         id: PlanId,
         name: String,
@@ -77,6 +82,7 @@ class PlanUseCases(
         endDate: String?,
         currency: CurrencyCode? = null,
         hasLinkedExpenses: Boolean = true,
+        description: String? = null,
     ): PlanSaveResult {
         val current = (repository.getById(id) as? Result.Success)?.data ?: return PlanSaveResult.NotEditable
         if (current.isReadOnly) return PlanSaveResult.NotEditable
@@ -102,6 +108,8 @@ class PlanUseCases(
                 startDate = startDate,
                 endDate = endDate,
                 currency = newCurrency,
+                description =
+                    if (description == null) current.description else Plan.normaliseDescription(description),
             ),
         )
     }

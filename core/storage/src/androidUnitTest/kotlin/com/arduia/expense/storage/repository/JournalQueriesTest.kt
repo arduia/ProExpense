@@ -293,7 +293,8 @@ class JournalQueriesTest {
                 )
             oldRepo.upsert(record("kept", note = "before the update"))
 
-            ProExpenseDatabase.Schema.migrate(driver, 1, ProExpenseDatabase.Schema.version).value
+            // 3 to 4 adds a column to a table this database already has in full; PlanDescriptionUpgradeTest covers it.
+            ProExpenseDatabase.Schema.migrate(driver, 1, 3).value
 
             assertEquals("before the update", (oldRepo.getById(RecordId("kept")) as Result.Success).data?.note)
             old.recentSearchQueries.upsertSearch("coffee", 1)

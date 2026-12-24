@@ -342,4 +342,9 @@
     <string name="plan_item_confirm_change_it">ပြောင်းချင်ရင် ပစ္စည်းကို ပြင်ပါ</string>
     <string name="plan_item_confirm_failed">မသိမ်းနိုင်ပါ။ အမှန်မခြစ်ရသေးပါ။ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="plan_item_confirm_action">အတည်ပြုမယ်</string>
+    <string name="plan_description_label">အကြောင်းအရာ (မထည့်လည်းရ)</string>
+    <string name="plan_description_placeholder">နေရာ၊ အချိန်၊ ဘိုကင်နံပါတ်…</string>
+    <string name="plan_section_about">အစီအစဉ်အကြောင်း</string>
+    <string name="plan_about_more">ပိုပြရန်</string>
+    <string name="plan_about_less">လျှော့ပြရန်</string>
 </resources>

@@ -4,6 +4,18 @@ import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.events.previewEventItems
 import com.arduia.expense.ui.design.EventBudgetTone
 
+internal const val PREVIEW_ABOUT =
+    "Riverside Hall, 12 Lake Road. Ceremony at 3 pm, dinner at 6 pm. Booking ref 4471, ask for Nina. " +
+        "Parking is behind the hall, gate code 20B."
+
+internal const val PREVIEW_ABOUT_LONG =
+    "Riverside Hall, 12 Lake Road.\nCeremony at 3 pm, dinner at 6 pm, music until midnight.\n" +
+        "Booking ref 4471, ask for Nina.\nParking is behind the hall, gate code 20B. The hall " +
+        "opens at 10 am for decorations and must be empty by 1 am.\nFlowers arrive at 11 from Rose " +
+        "& Co, already paid. The cake needs a cold room, the kitchen is on the left after the " +
+        "stairs.\nBring the guest list, the speaker cable and the small table lamps. Two guests " +
+        "need a ramp, use the side door on the garden side. Taxi: ask the desk."
+
 val previewExpenses =
     listOf(
         PlanExpenseUi("e1", "Catering", "food", "For Catering", PlanPillTone.Info, "Jun 4", "$850"),

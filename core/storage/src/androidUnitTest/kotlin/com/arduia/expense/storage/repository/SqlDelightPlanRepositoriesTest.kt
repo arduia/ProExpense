@@ -64,6 +64,19 @@ class SqlDelightPlanRepositoriesTest {
             assertNull(planOf(repo)!!.closedAtEpochMillis)
         }
 
+    // REQ-PLN-6 R1, C1, C8
+    @Test
+    fun aDescriptionIsSavedChangedAndCleared() =
+        runTest {
+            val repo = SqlDelightPlanRepository(inMemoryDatabase().planQueries, Dispatchers.Unconfined)
+            repo.upsert(plan().copy(description = "Villa Senja\nCode 5512"))
+            assertEquals("Villa Senja\nCode 5512", planOf(repo)!!.description)
+            repo.upsert(planOf(repo)!!.copy(description = "Villa Bulan"))
+            assertEquals("Villa Bulan", planOf(repo)!!.description)
+            repo.upsert(planOf(repo)!!.copy(description = null))
+            assertNull(planOf(repo)!!.description)
+        }
+
     @Test
     fun nameIsUniqueCaseInsensitively() =
         runTest {

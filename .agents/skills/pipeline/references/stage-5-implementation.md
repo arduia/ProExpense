@@ -52,7 +52,8 @@ were checked in the earlier stages they belong to, if those stages ran.
    it is a **design deviation**, listed with a rendered comparison at the manual audit, and never
    decided for convenience or speed.
 5. **Handle deviations.** *Minor* (internal structure, naming): log in `implementation.md` with the
-   reason; stage 7 folds it into the technical design. *Material* (a contract, data model,
+   reason; stage 7 folds it into the technical design. *Material* (a contract, data model, an external
+   interaction the approved diagram does not show,
    behaviour, scope or screen design differing from the approved ones): **decide and continue** —
    take the agent's recommended option, update the owning approved document first, and add a row to
    the Decision log ([`../templates/decision-log.md`](../templates/decision-log.md)). Never wait for

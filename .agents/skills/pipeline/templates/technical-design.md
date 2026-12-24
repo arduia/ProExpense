@@ -7,6 +7,21 @@
 
 <Requirement IDs and screens covered. Explicitly not covered: …>
 
+## External interactions
+
+*Everything outside the app binary this change touches: the source of the diagram that opens the
+Technical Solution Audit. One row per surface, untouched ones included, each checked in the code.*
+
+| Surface | Added / changed / removed (before → after) | App writes or reads it | Existing installs and data (safe · migration · breaking) |
+|---------|--------------------------------------------|------------------------|-----------------------------------------------------------|
+| Database schema | | | |
+| Shared preferences & keys | | | |
+| Files on the device | | | |
+| Export & import format | | | |
+| Network API (endpoint, request, response) | | | |
+| Push messages | | | |
+| Android system & other apps (permissions, intents, links, widget, notifications) | | | |
+
 ## Solution per requirement
 
 *Wider or new change: one line per requirement. Copied into the Technical Solution Audit.*

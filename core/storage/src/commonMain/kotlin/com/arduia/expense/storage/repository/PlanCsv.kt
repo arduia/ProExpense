@@ -14,6 +14,8 @@ import com.arduia.expense.domain.PlanType
 
 /** PC11 — CSV files of a grouped export for plans; every field quoted. Unknown extra columns are ignored on read. */
 internal object PlanCsv {
+    private const val DESCRIPTION = "description"
+
     class Parsed<T>(
         val items: List<T>,
         val skipped: Int,
@@ -42,7 +44,8 @@ internal object PlanCsv {
 
     fun plansToCsv(plans: List<Plan>): String =
         csv(
-            "id,name,type,start_date,end_date,currency_code,limit_cents,trip_currency_code,status,archived,created_at,closed_at",
+            "id,name,type,start_date,end_date,currency_code,limit_cents,trip_currency_code," +
+                "status,archived,created_at,closed_at,$DESCRIPTION",
             plans.map {
                 listOf(
                     it.id.value,
@@ -57,6 +60,7 @@ internal object PlanCsv {
                     it.archived,
                     it.createdAtEpochMillis,
                     it.closedAtEpochMillis,
+                    it.description,
                 )
             },
         )
@@ -76,8 +80,15 @@ internal object PlanCsv {
                 archived = f[9].toBoolean(),
                 createdAtEpochMillis = f[10].toLongOrNull() ?: 0L,
                 closedAtEpochMillis = f[11].toLongOrNull(),
+                description = Plan.normaliseDescription(f.getOrNull(12)),
             )
         }
+
+    /** False for a file from an app without descriptions: it says nothing about them, not "none" (REQ-PLN-6 R9). */
+    fun hasDescription(content: String): Boolean {
+        val header = splitCsvRecords(content).firstOrNull() ?: return false
+        return DESCRIPTION in parseCsvLine(header)
+    }
 
     fun itemsToCsv(items: List<PlanItem>): String =
         csv(

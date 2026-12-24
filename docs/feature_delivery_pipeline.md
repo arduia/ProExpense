@@ -227,6 +227,10 @@ approved before code.
 The technical design document contains (in addition to a header with ID, service, the requirement IDs and screens it covers, and status `📝 Proposed` → `✅ Approved` → `✅ Implemented`):
 
 - **Scope** — requirement IDs and screens covered; what is explicitly not covered.
+- **External interactions** — one row per surface outside the app binary (database schema, shared
+  preferences and keys, files, export/import format, network API request and response, push messages,
+  Android system and other apps): what is added, changed or removed, the direction, and whether existing
+  installs and data are safe, need a migration or break. Untouched surfaces are listed as checked.
 - **Current state** — the as-is code relevant to the change, with file paths.
 - **Options** — each alternative with a description, pros and cons, and the criteria comparison;
   the **recommended option** and why. Rejected options keep a one-line reason.
@@ -261,6 +265,8 @@ The technical design document contains (in addition to a header with ID, service
 - [ ] The design respects the dependency rules, iOS compatibility rules and Product Guards
       (amount limit, privacy, no unnecessary network).
 - [ ] Data changes include migration and compatibility handling.
+- [ ] Every external surface was checked and is shown in the audit's external interaction diagram as
+      changed or not touched.
 - [ ] The build plan is in dependency order and each step is verifiable.
 - [ ] No scope beyond the approved requirement; extras are listed as out of scope.
 - [ ] Assumptions have sources; open questions have proposed defaults.
@@ -272,7 +278,10 @@ approval for both:
 
 **`audit-stage-3.md` — Technical Solution Audit** (the approach, options and trade-offs, concise; no
 `REQ`/`R`/`C`/`US`/`TD` codes in the body — the technical design document is linked once and carries
-the detail), in this order: description; key points; options (how it works, good, watch out, size) with
+the detail), in this order: **external interactions** — an SVG drawn inside the audit document by
+`scripts/interaction-graph.py --embed`, always first, so the reviewer sees at a glance what the change
+does to stored data, preferences, files, the backup format, network requests and responses, push and the
+Android system, and which of those need a migration or break; description; key points; options (how it works, good, watch out, size) with
 the recommendation; what it touches (modules and data, other work it can affect, shared components,
 new dependency); other things to know (privacy and security, risks, how we will check it, what cannot
 be checked in-session, assumptions); open questions with proposed answers.

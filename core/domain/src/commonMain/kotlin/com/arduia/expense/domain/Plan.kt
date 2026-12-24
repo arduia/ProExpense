@@ -1,5 +1,7 @@
 package com.arduia.expense.domain
 
+import com.arduia.expense.shared.takeWholeCharacters
+
 enum class PlanType { EVENT, TRIP, GROUP }
 
 enum class PlanStatus { ACTIVE, CLOSED }
@@ -20,6 +22,8 @@ data class Plan(
     val archived: Boolean = false,
     val createdAtEpochMillis: Long = 0L,
     val closedAtEpochMillis: Long? = null,
+    /** Free text about the plan (REQ-PLN-6); null means none, never blank. */
+    val description: String? = null,
 ) {
     init {
         require(name.isNotBlank()) { "Plan name must not be blank" }
@@ -29,6 +33,18 @@ data class Plan(
     }
 
     val isReadOnly: Boolean get() = status == PlanStatus.CLOSED
+
+    companion object {
+        const val MAX_DESCRIPTION_LENGTH = 500
+
+        /** REQ-PLN-6 R2, R3 — at most the limit, no blank space at either end; blank is none. */
+        fun normaliseDescription(raw: String?): String? =
+            raw
+                ?.trim()
+                ?.takeWholeCharacters(MAX_DESCRIPTION_LENGTH)
+                ?.trimEnd()
+                ?.ifEmpty { null }
+    }
 }
 
 data class PlanItem(

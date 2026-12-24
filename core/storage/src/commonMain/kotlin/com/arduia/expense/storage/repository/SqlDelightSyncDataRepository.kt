@@ -158,6 +158,18 @@ class SqlDelightSyncDataRepository(
             )
         }
 
+    // A bundle without the column says nothing about the text. In the same version an empty one is an older app's echo:
+    // clearing the text here would restamp the plan.
+    private fun mergedDescription(
+        bundle: PlanBundle,
+        local: String?,
+        sameVersion: Boolean,
+    ): String? {
+        val remote = bundle.plan.description
+        val keepsLocal = !bundle.hasDescription || (remote == null && sameVersion)
+        return if (keepsLocal) local else remote
+    }
+
     // The remote bundle replaces the local plan as a whole; a name another local plan already uses is
     // made unique, because plan names are unique per phone.
     private fun putPlan(
@@ -169,7 +181,10 @@ class SqlDelightSyncDataRepository(
         val id = plan.id.value
         val name = uniquePlanName(plan)
         q.transaction {
-            if (q.selectPlanById(id).executeAsOneOrNull() == null) {
+            val existing = q.selectPlanById(id).executeAsOneOrNull()
+            val sameVersion = existing?.updated_at == stamp
+            val description = mergedDescription(bundle, existing?.description, sameVersion)
+            if (existing == null) {
                 q.insertPlan(
                     id,
                     name,
@@ -184,6 +199,7 @@ class SqlDelightSyncDataRepository(
                     if (plan.archived) 1L else 0L,
                     plan.createdAtEpochMillis,
                     plan.closedAtEpochMillis,
+                    description,
                 )
             } else {
                 q.updatePlan(
@@ -198,6 +214,7 @@ class SqlDelightSyncDataRepository(
                     plan.statusCode(),
                     if (plan.archived) 1L else 0L,
                     plan.closedAtEpochMillis,
+                    description,
                     id,
                 )
             }
