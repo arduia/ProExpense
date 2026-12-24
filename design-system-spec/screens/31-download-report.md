@@ -50,7 +50,7 @@
 | Checkboxes | The app’s square checkbox with a tick, and a short line when only some parts are on; group rows also show “4 of 4” and an arrow |
 | Choices in place | Paper, Language and Order open their options under the row: the chosen one is tinted with a tick |
 | Dialogs | Name and Password use the app’s dialog: round icon, title, short text, fields, Cancel and a blue button |
-| Footer | One grey line (parts, entries, protection), a wide blue **Save to phone** and a smaller outlined **Send** |
+| Footer | One grey line (parts, entries, protection), then a smaller outlined **Send** at the start and a wide blue **Save to phone** at the end; at large text they stack in that order |
 | Making the report | Dark layer over everything; a centred card with a turning ring, “Making your report…”, name and format, and Cancel |
 
 ## Stress behaviour

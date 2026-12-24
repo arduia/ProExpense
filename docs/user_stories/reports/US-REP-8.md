@@ -108,6 +108,14 @@
 
 **Then** "The report could not be made" shows with Try again
 
+### Scenario 12 — Order of the buttons (R21)
+
+**Given** the builder is open, at any text size
+
+**When** I look at the footer
+
+**Then** Send comes first and Save to phone comes last
+
 ---
 
 ## Functional Requirements

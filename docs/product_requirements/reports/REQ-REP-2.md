@@ -50,7 +50,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | R18 | **Currencies.** A checkbox per currency in the dates with its entry count; at least one stays ticked. Totals are in the home currency, or in a foreign currency when it alone is ticked. "Show original amounts" prints both. |
 | R19 | **What to include.** Twelve parts in four groups with a checkbox for the group and for each part. At first: Spending 4, Money 4, People 0, trips on, year off. A part without data is greyed with its reason. With nothing ticked, saving is off and the reason is shown. |
 | R20 | **Entries and privacy.** Choose categories, and order by date, category or amount. Hide notes and hide names. With names hidden, people are numbered and the notes of loans and shared bills are left out. |
-| R21 | **Finish.** The footer says how many parts and entries, and how the file is protected. "Save to phone" asks where; "Send" opens the share sheet. |
+| R21 | **Finish.** The footer says how many parts and entries, and how the file is protected. "Send" comes first and opens the share sheet; "Save to phone" comes last, as the main button, and asks where. |
 | R22 | **Remembered choices.** Choices are kept for next time, except the password, the name and custom dates. "Apply defaults" restores the first setup. |
 | R23 | **Live.** The page follows changes to entries, plans, people and settings while open. |
 | R24 | **Language and money.** Days, months, numbers and amounts follow the app language and existing money format. |

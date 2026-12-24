@@ -74,16 +74,6 @@ private fun FooterButtons(
     onMake: (DownloadTarget) -> Unit,
 ) {
     val gap = Arrangement.spacedBy(ProExpenseTheme.dimensions.space8)
-    val save: @Composable (Modifier) -> Unit = { modifier ->
-        ProButton(
-            text = stringResource(R.string.reports_save),
-            onClick = { onMake(DownloadTarget.Save) },
-            modifier = modifier,
-            size = ProButtonSize.Lg,
-            enabled = enabled,
-            fillMaxWidth = true,
-        )
-    }
     val send: @Composable (Modifier) -> Unit = { modifier ->
         ProButton(
             text = stringResource(R.string.reports_send),
@@ -95,15 +85,25 @@ private fun FooterButtons(
             fillMaxWidth = true,
         )
     }
+    val save: @Composable (Modifier) -> Unit = { modifier ->
+        ProButton(
+            text = stringResource(R.string.reports_save),
+            onClick = { onMake(DownloadTarget.Save) },
+            modifier = modifier,
+            size = ProButtonSize.Lg,
+            enabled = enabled,
+            fillMaxWidth = true,
+        )
+    }
     if (isLargeText()) {
         Column(verticalArrangement = gap) {
-            save(Modifier)
             send(Modifier)
+            save(Modifier)
         }
     } else {
         Row(horizontalArrangement = gap) {
-            save(Modifier.weight(2f))
             send(Modifier.weight(1f))
+            save(Modifier.weight(2f))
         }
     }
 }

@@ -492,6 +492,16 @@
         "status": "pass"
       },
       {
+        "id": "US-REP-8 / Scenario 12",
+        "scenario": "Order of the buttons",
+        "verifies": "Send comes first and Save to phone last, side by side and stacked.",
+        "tests": [
+          "ReportDownloadFlowTest.send_comesFirst_andSaveIsAtTheEnd",
+          "ReportDownloadFlowTest.largeText_stacksSendAboveSave"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "US-REP-9 / Scenario 1",
         "scenario": "A month with entries",
         "verifies": "One message, on the first check of the new month, without amounts.",

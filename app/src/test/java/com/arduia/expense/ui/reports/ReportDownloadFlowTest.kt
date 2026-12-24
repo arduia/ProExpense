@@ -248,6 +248,26 @@ class ReportDownloadFlowTest {
         rule.onNode(hasText("Save to phone") and hasClickAction()).assertIsEnabled()
     }
 
+    // US-REP-8 scenario 12
+    @Test
+    fun send_comesFirst_andSaveIsAtTheEnd() {
+        open()
+        val send = rule.onNode(hasText("Send") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val save = rule.onNode(hasText("Save to phone") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(send.right <= save.left)
+        assertEquals(send.top, save.top, 1f)
+    }
+
+    // US-REP-8 scenario 12: stacked at large text, in the same order.
+    @Test
+    @Config(fontScale = 2f)
+    fun largeText_stacksSendAboveSave() {
+        open()
+        val send = rule.onNode(hasText("Send") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val save = rule.onNode(hasText("Save to phone") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(send.bottom <= save.top)
+    }
+
     /** Taps the group's own tick; "Plans and year" is partly ticked, so it fills up first. */
     private fun clear(group: String) {
         val row = hasText(group) and isToggleable()
