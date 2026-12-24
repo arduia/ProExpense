@@ -1,13 +1,13 @@
 # TD-SHC-2 — Split a bill in two steps
 
-> **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P17, PC1–PC22) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
+> **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P23, PC1–PC32) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
 > **Status:** 📝 Proposed  *(→ ✅ Approved → ✅ Implemented)*
 
 ## Scope
 
 The two-step split: people on the total step, and one details step that replaces today's details and
 summary steps, for new, voice-started and saved splits. Not covered: History, Archived, the actions
-sheet and dialogs, friend picking, stored data.
+sheet and dialogs, managing friends (names, pictures, contact info), stored data.
 
 ## External interactions
 
@@ -26,6 +26,7 @@ No new dependency.
 - `SharedCostsSummaryScreen.kt` shows the review and, with `readOnly`, a saved split.
 - `viewingId` and `isSummaryReadOnly` are plain `remember`: after process death an edited saved split would be saved as a new one.
 - Nothing clamps `payerIndex` / `settledIndices` when the count drops. The save use case falls back to "You" for an out-of-range payer, but the screen shows no payer.
+- Friends are linked by name (`PersonKey`) and created on save (`linkFriends`). Edit person searches friends for the text in the field, so "Person 2" matches none; the details screen offers no friends; rows show numbers, not pictures.
 - The code starts a new split on Custom; US-SHC-1 says Equal is the default.
 
 ## Technical challenges
@@ -34,6 +35,8 @@ No new dependency.
 |---|-----------|---------------------|-------------|
 | C1 | One details screen for new, edited and view-only splits | two composables with overlapping content; deep links and archive flows depend on the summary step | P9, P10, P12 |
 | C2 | Never show shares from a half-typed total | the keypad writes into the same draft the shares come from, and the outgoing screen keeps drawing during the slide | P3, P5, P11 |
+
+| C3 | Put several friends into an existing split | typed names, payer, paid-back marks and hand-set shares all refer to positions | P18–P20 |
 
 ## Options
 
@@ -56,12 +59,20 @@ No new dependency.
 
 **Recommended: C2-A.** iOS, privacy and offline are equal for every option (Android UI only).
 
+| Criterion | C3-A Fill unnamed people by a pure function | C3-B Rebuild the people list from the ticks |
+|---|---|---|
+| Typed names, payer, marks | positions stay, so they stay right | must be matched again by name |
+| Testability | plain unit tests in `commonMain` | same, more cases |
+
+**Recommended: C3-A.** The link stays by name, as everywhere else in the app: no id column, no migration.
+
 ## Chosen design
 
 - **Module impact:** `feature:sharedcost` (UI + `SharedCostSplitLogic`), `app` catalog and tests, strings en/th/my.
 - **Steps:** enum becomes `Loading, History, Archived, Total, Details`.
 - **State:** `entryTotal`, `entryCount`, `changingTotal` are `rememberSaveable` in the flow. Next commits them: a changed total or count → `withEvenParticipants`, otherwise `withParticipants`. `amountConfirmed` and `preEditTotal` go away. `viewingId` and `detailsReadOnly` become `rememberSaveable`.
 - **Logic (`commonMain`):** `SharedCostSplitLogic.clampPayer(index, count)` → 0 when out of range; `clampSettled(set, payer, count)`. Applied on every count change.
+- **Friends:** `SharedCostFriendSlots.apply(names, ticked, unticked)` in `commonMain` returns names, count and cleared positions. `ChooseFriendsSheet` holds its own ticks (`rememberSaveable`) and reports them only on Done. A null friend list means loading. Edit person passes an empty query while the name is still a placeholder. Friends already in the split are left out, as today.
 - **Default mode:** `SharedSplitMode.Equal` for new and voice splits. Saved splits keep their own mode.
 - **Errors:** Next disabled at total 0. Save guards on `canSave`.
 - **Security and privacy:** unchanged; behind the PIN lock as today.
@@ -77,6 +88,13 @@ classDiagram
   class SharedCostSharesCard { <<changed, was SharedCostPerPersonCard>> }
   class SharedCostPeopleSection { <<existing>> }
   class SharedCostSplitLogic { <<changed>> clampPayer clampSettled }
+  class ChooseFriendsSheet { <<new>> }
+  class ProFriendAvatarRow { <<new, shared ui/design>> }
+  class SharedCostFriendSlots { <<new, commonMain>> apply }
+  class FriendMatcher { <<existing, core:domain>> }
+  SharedCostsFlow --> ChooseFriendsSheet
+  SharedCostsFlow --> SharedCostFriendSlots
+  SharedCostsFlow --> FriendMatcher
   SharedCostsFlow --> SharedCostsTotalScreen
   SharedCostsFlow --> SharedCostsDetailsScreen
   SharedCostsTotalScreen --> SharedCostPeopleCard
@@ -101,6 +119,8 @@ classDiagram
 | − / + | details | count changes, split evenly again | count announced | yes, but hand-set shares are replaced |
 | Even / Custom | details | mode changes, shares kept | pill moves | yes |
 | Tap a person | details | Edit person for that person | row ripple, sheet | yes |
+| Choose friends | details | sheet with ticks; Done applies | ticks, count and share update in the sheet | closing the sheet changes nothing |
+| Tap a friend's picture | Edit person | names this person | picture and name appear | type or pick another |
 | Paid by, paid back, group cost, record | details | value changes | chip, row or switch | yes |
 | Save split | details | stored; History (or origin) with toast | toast | edit or delete later |
 
@@ -127,6 +147,9 @@ classDiagram
 | T6 | editing | Back | same screen | stored values, view only | unsaved values, Save | `backFromEdit_showsStored` |
 | T7 | details | Save | details unchanged | History with the split | empty split | `save_neverFlashesEmpty` |
 | T8 | payer is person 4 | − | – | payer You | no payer selected | `removingPayer_fallsBackToYou` |
+| T9 | details, unnamed | tick friends, Done | sheet closes over old rows | friends named, pictures | duplicate friend, empty rows | `chooseFriends_fillsUnnamed` |
+| T10 | sheet opening | friends load | list area blank | friends | "No friends yet" | `friendsLoading_neverShowsEmpty` |
+| T11 | search with matches | type further | previous rows | matches or Add | "No friends yet" | `search_neverFlashesEmpty` |
 
 ## Navigation stack
 
@@ -138,7 +161,7 @@ classDiagram
 | Details (voice) | voice capture | leaves, as today |
 | Details (view only) | History, Archived, Journal, Home | that origin |
 | Details (editing) | Edit | view only |
-| Edit person, group cost | details | closes the sheet |
+| Choose friends, Edit person, group cost | details | closes the sheet |
 
 One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. The PIN lock covers everything, as today.
 
@@ -151,6 +174,10 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | Keypad | reuse, `fitHeight` on short screens | `NumericKeypad` |
 | People card | reuse, one size | `SharedCostPeopleCard` (total, details) |
 | Title | reuse | `SharedCostNoteField` |
+| Friend row with tick | reuse | `ProSelectableCard` + `ProAvatar`, as in Plan's friend picker |
+| Friend search | reuse | `SearchField` |
+| Row of friend pictures | new, shared | `ProFriendAvatarRow` with a fading edge |
+| Friend picture in a row | reuse | `ProAvatar` |
 | Switch, mode, save | reuse | `ProSwitch`, `SegmentedToggle`, `ProButton` |
 
 ## Engineering trade-offs
@@ -172,10 +199,12 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 
 | # | Step | Verified by |
 |---|------|-------------|
-| 1 | Story updates: US-SHC-1, 2, 3, 5 | Step 4.5 audit |
+| 1 | Story updates: US-SHC-1, 2, 3, 5 (friends included) | Step 4.5 audit |
 | 2 | `clampPayer` / `clampSettled` with tests | module tests |
+| 2b | `SharedCostFriendSlots` with tests | module tests |
 | 3 | Compact people card, shares card, title field | screenshots |
 | 4 | Total and details screens, Edit person last button | previews, screenshots |
+| 4b | Choose friends sheet, friend pictures in Edit person and rows | previews, screenshots |
 | 5 | Flow: steps, entry values, back, edit in place | flow tests T1–T8 |
 | 6 | Strings en/th/my, catalog, remove the summary screen | lint |
 | 7 | Spec, touch-target baseline lines cleared | `design-compare.py`, `verifyAll` |
@@ -185,6 +214,8 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | Item | Type | Location |
 |------|------|----------|
 | P2, P3, P5, P9–P17 and their cases | Compose flow test | `app/.../sharedcost/SplitTwoStepFlowTest` |
+| P19, P20, P22 slot rules | KMP unit | `feature/sharedcost/src/commonTest` |
+| P18, P21, P23 | Compose test and Roborazzi | `SplitFriendsTest`, `SharedCostsScreenshotTest` |
 | Payer and paid-back clamping | KMP unit | `feature/sharedcost/src/commonTest` |
 | P1, P4, P6, P7, states | Roborazzi, light and dark; card height and 360×640 / 200% bounds | `SharedCostsScreenshotTest` |
 | P8, P13, P15 | Compose test | `SharedCostNameEditingTest` |
@@ -204,4 +235,5 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | Start a new split on Even instead of Custom? | Yes: the story and the approved design say so |
 | Open the keyboard for the title on arrival, as today? | No: it would hide the shares and choices |
 | Last person in Edit person | One **Done** button instead of Done and Review |
+| More friends ticked than people | The count grows and the bill is split evenly again |
 | Payer removed by lowering the count | Payer becomes You |

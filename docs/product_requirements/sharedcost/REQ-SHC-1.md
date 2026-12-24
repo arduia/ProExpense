@@ -63,7 +63,7 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 
 ## Split a bill in two steps, with people on the total step (amendment)
 
-> **Status:** ✅ Approved (requirement and design direction; P13–P17 as worded here are confirmed with the technical design)
+> **Status:** ✅ Approved (requirement and design direction; P13–P23 as worded here are confirmed with the technical design)
 
 The number of people is chosen together with the total bill, with the same people
 card on both steps, a little shorter than today's.
@@ -90,6 +90,12 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | P15 | The details step opens without the keyboard, so the shares are visible; tapping the title opens it. |
 | P16 | Lowering the count below the payer makes "You" the payer; people who are no longer in the split are not marked as paid back. |
 | P17 | Back on the total step opened from the details step's pencil returns to the details step with nothing changed. |
+| P18 | The details step shall offer **Choose friends**, a sheet that lists saved friends with their picture (most recently split with first), a search field and a tick per friend. **Done** applies the choice; closing the sheet any other way changes nothing. |
+| P19 | Ticked friends fill the people who have no name yet, in order; when more friends are ticked than there are people, the count grows (up to 20) and the bill is split evenly again. The sheet shows the resulting count and share before Done. Names typed by hand are never replaced. |
+| P20 | Unticking a friend already in the split returns that person to "Person N" and keeps the count; if they were the payer, "You" becomes the payer, and a paid-back mark is removed. |
+| P21 | In Edit person, for anyone but "You", friends who are not yet in the split shall show as pictures above the name field, also while the name is still "Person N". Tapping one names the person; typing filters the row. While the person has no name and there are friends to offer, the keyboard stays closed until the name is tapped. |
+| P22 | A typed name that is not a friend is offered as **Add "name" as a friend** in Choose friends, and in both places becomes a friend when the split is saved, as today (REQ-PRD-3 R7). A friend can be in a split only once. |
+| P23 | A person whose name is a saved friend shows that friend's picture instead of the number, in the details step, Edit person and a saved split (REQ-PRD-3 R11). |
 
 | ID | Condition | Expected outcome | Checks |
 |----|-----------|------------------|--------|
@@ -115,10 +121,20 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 | PC20 | Next with no title | Keyboard closed; all shares visible | P15 |
 | PC21 | Pencil, type another total, Back | Old total and shares | P17 |
 | PC22 | Edit a saved split, app restarted by the system, Save | The same split is updated, not copied | P12 |
+| PC23 | 4 people, none named; tick Ben, Carlos, Dee; Done | You, Ben, Carlos, Dee, $30 each | P18, P19 |
+| PC24 | $120, 4 people; tick 4 friends; Done | 5 people, $24 each | P19 |
+| PC25 | Person 2 typed as "Aunt May"; tick Ben; Done | Aunt May stays; Ben is person 3 | P19 |
+| PC26 | Ben is payer; untick Ben; Done | Person 2, payer You, still 4 people | P20 |
+| PC27 | Tick friends, swipe the sheet away | Nothing changed | P18 |
+| PC28 | Edit person on "Person 3" | Friends shown without typing, keyboard closed; Ben, already in the split, is not offered | P21, P22 |
+| PC29 | Type "Mi" for person 3 | Only matching friends; tapping Mia names person 3 Mia | P21 |
+| PC30 | No friends saved | Choose friends says "No friends yet" and lets the user type a name; Edit person shows no friends row and opens the keyboard | P18, P21 |
+| PC31 | 19 friends ticked | No more can be ticked; the 20-people message shows | P19 |
+| PC32 | Friends still loading | No "No friends yet" message | P18 |
 
 **Required verification**
 
-- Tests for P2, P3, P5 and P8–P17, and PC1–PC22 through the flow, each recording the states in between.
+- Tests for P2, P3, P5 and P8–P23, and PC1–PC32 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
 - The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.
