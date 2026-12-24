@@ -53,12 +53,12 @@
     "id": "US-HOME-13 / Scenario 2",
     "requirement": "REQ-HOME-5",
     "scenario": "Reading a day",
-    "verifies": "Slide, hold, tick and page scroll on the bars",
+    "verifies": "Slide, rest, tick and page scroll on the bars; holding adds nothing",
     "status": "pass",
     "tests": [
      "HomeWeekCardInteractionTest.sliding_readsEachDay_andLiftingKeepsTheLast_C8",
      "HomeWeekCardInteractionTest.sliding_ticksOncePerDay_andAScrollNotAtAll_C5",
-     "HomeWeekCardInteractionTest.holdingADay_showsItsValueAndHint_thenAdds_C11",
+     "HomeWeekCardInteractionTest.holdingADay_onlyShowsIt_andLiftingSelectsIt_C8",
      "HomeWeekCardInteractionTest.aVerticalDrag_selectsNothing_C10"
     ]
    },
@@ -66,12 +66,13 @@
     "id": "US-HOME-13 / Scenario 3",
     "requirement": "REQ-HOME-5",
     "scenario": "One category",
-    "verifies": "Filter by category, its share and biggest expense, and clearing it",
+    "verifies": "Filter by category, its share and biggest expense, clearing it, and no strip for a single category",
     "status": "pass",
     "tests": [
      "HomeWeekCardInteractionTest.choosingACategory_filtersTheWeek_andTheCrossClearsIt_C9",
      "HomeWeekCardInteractionTest.categoryAndSlide_showsThatDaysShare_C14",
-     "HomeWeekCardInteractionTest.theBiggestExpense_opensThatEntry_C15"
+     "HomeWeekCardInteractionTest.theBiggestExpense_opensThatEntry_C15",
+     "HomeWeekCardInteractionTest.aWeekWithOneCategory_showsNoStrip_andKeepsNoFilter_C3"
     ]
    },
    {
@@ -217,8 +218,6 @@
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_firstDay.png": {},
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {},
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held_dark.png": {},
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold.png": {},
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold_dark.png": {},
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_largeDay.png": {},
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_maxAmount.png": {},
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_menu.png": {},
@@ -258,8 +257,6 @@
   "design-system-spec/screenshots/screens/29-week-chart-home-week-empty-light.png": {},
   "design-system-spec/screenshots/screens/29-week-chart-home-week-first-dark.png": {},
   "design-system-spec/screenshots/screens/29-week-chart-home-week-first-light.png": {},
-  "design-system-spec/screenshots/screens/29-week-chart-home-week-hold-dark.png": {},
-  "design-system-spec/screenshots/screens/29-week-chart-home-week-hold-light.png": {},
   "design-system-spec/screenshots/screens/29-week-chart-home-week-huge-dark.png": {},
   "design-system-spec/screenshots/screens/29-week-chart-home-week-huge-light.png": {},
   "design-system-spec/screenshots/screens/29-week-chart-home-week-large-dark.png": {},
@@ -347,7 +344,8 @@
    ]
   },
   "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Color.kt": {},
-  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {}
+  "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+  "docs/pr-reviews/claude-serene-darwin-ner2tz.json": {}
  },
  "impact": [
   "The week no longer changes by swiping the Home card; the menu replaces the arrows.",
@@ -383,10 +381,10 @@
    "description": "A week with nothing logged."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_firstDay.png": {
-   "description": "The first day of use."
+   "description": "The first day of use, with no category strip."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_oneCategory.png": {
-   "description": "A week with a single category."
+   "description": "A week with one category shows no category strip."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_largeDay.png": {
    "description": "One very large day beside small ones."
@@ -420,12 +418,6 @@
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_slide_dark.png": {
    "description": "A finger sliding across the bars."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold.png": {
-   "description": "Holding a day shows the add hint."
-  },
-  "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_hold_dark.png": {
-   "description": "Holding a day shows the add hint."
   },
   "app/src/test/screenshots/com.arduia.expense.ui.home.HomeWeekCardScreenshotTest.home_weekCard_held.png": {
    "description": "Replaced by the new hold state."
