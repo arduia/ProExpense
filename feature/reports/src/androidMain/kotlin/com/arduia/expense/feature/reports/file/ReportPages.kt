@@ -51,7 +51,7 @@ class ReportPages(
         page: Int,
     ) {
         canvas.drawColor(ReportInk.PAPER)
-        if (sheet.height != null && page == 0) ReportMark.draw(canvas, sheet.width)
+        if (page == 0) ReportMark.draw(canvas, sheet.width, radius = sheet.height?.div(2) ?: sheet.width)
         var top = sheet.margin
         pages[page].forEach {
             it.draw(canvas, top)

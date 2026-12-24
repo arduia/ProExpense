@@ -126,13 +126,14 @@
   - When the app locks meanwhile → the work stops; the choices are kept.
 - **Not shown in the design because:** happens in time
 
-### ⑥ The signature on a PDF
+### ⑥ The signature on a PDF and a picture
 
 - **Concern:** trust · readability
 - **Requirement:** R16, C36
 - **What happens:**
-  - When a PDF is made → the first page has the logo in its top corner, woven from fine pale lines like the ground of a banknote and cut to a quarter circle around the corner of the paper; the logo ends above the first amounts.
-  - On later pages, in a picture, text or CSV → no signature.
+  - When a PDF is made → the first page has the logo in its top corner, woven from fine pale lines like the ground of a banknote and cut to a quarter circle that reaches from the corner to the middle of the page; it is so pale that every word over it stays readable.
+  - When a picture is made → the same signature, as wide as the picture.
+  - On later pages, in a text or CSV → no signature.
 - **Not shown in the design because:** the other kinds of file have nothing to show
 
 ## Built differently from the image

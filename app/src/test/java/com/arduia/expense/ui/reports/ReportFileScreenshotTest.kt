@@ -91,7 +91,7 @@ class ReportFileScreenshotTest {
 
     // C36
     @Test
-    fun onlyTheFirstPdfPage_isSignedInItsCorner_andFaintly() {
+    fun firstPageAndPicture_areSignedInTheirCorner_andFaintly() {
         /** The darkest pixel of the corner above every word; 1 is white. */
         fun Bitmap.corner(): Double {
             val pixels = IntArray(CORNER_WIDTH * CORNER_HEIGHT)
@@ -100,17 +100,21 @@ class ReportFileScreenshotTest {
         }
 
         fun Bitmap.leftOfTheQuarter(): Double =
-            (0 until CORNER_HEIGHT).minOf { ColorUtils.calculateLuminance(getPixel(width - QUARTER_WIDTH, it)) }
+            (0 until CORNER_HEIGHT).minOf { ColorUtils.calculateLuminance(getPixel(width - height / 2 - 4, it)) }
         ReportPaper.entries.forEach { paper ->
             val pages = pages(ReportOptions(paper = paper))
             val signed = pages.bitmap(0).corner()
-            assertTrue("$paper: $signed", signed in 0.7..0.98)
-            assertEquals("cut to a quarter circle", 1.0, pages.bitmap(0).leftOfTheQuarter(), 0.001)
+            assertTrue("$paper: $signed", signed in 0.8..0.99)
+            assertEquals("as wide as half the height of the page", 1.0, pages.bitmap(0).leftOfTheQuarter(), 0.001)
             (1 until pages.count).forEach { page ->
                 assertEquals("$paper, page ${page + 1}", 1.0, pages.bitmap(page).corner(), 0.001)
             }
         }
-        assertEquals(1.0, pages(sheet = ReportSheet.picture).bitmap(0).corner(), 0.001)
+        val picture = pages(sheet = ReportSheet.picture).bitmap(0)
+        assertTrue(picture.corner() in 0.8..0.99)
+        val belowTheQuarter = picture.width + 8 until picture.width * 2
+        val margin = belowTheQuarter.minOf { ColorUtils.calculateLuminance(picture.getPixel(picture.width - 8, it)) }
+        assertEquals("as large as the picture is wide", 1.0, margin, 0.001)
     }
 
     private fun write(options: ReportOptions): ReportFile {
@@ -159,8 +163,5 @@ class ReportFileScreenshotTest {
     private companion object {
         const val CORNER_WIDTH = 200
         const val CORNER_HEIGHT = 44
-
-        /** Just past the 240 points of the signature, at two pixels a point. */
-        const val QUARTER_WIDTH = 484
     }
 }

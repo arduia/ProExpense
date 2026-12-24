@@ -14,13 +14,13 @@ import kotlin.math.sin
 
 /**
  * The app's logo woven from fine pale lines, like the ground of a banknote: a signature in the corner of a report.
- * Real lines in solid tints, so it stays sharp in print. Lengths are points.
+ * Real lines in solid tints, so it stays sharp in print. Everything is
+ * measured in a quarter of a circle with a radius of [RADIUS] units and drawn as large as the paper asks for.
  */
 internal object ReportMark {
-    /** From the middle of the logo to the right and upper edge; the logo ends above the first amounts. */
+    /** From the middle of the logo to the right and upper edge; the logo is whole. */
     private const val FROM_EDGE = 64f
 
-    /** The ground is cut to a quarter of a circle around the corner of the paper, well past the logo. */
     private const val RADIUS = 240f
 
     // The launcher icon's own frame, in its units, and how large a unit is here.
@@ -29,17 +29,17 @@ internal object ReportMark {
     private const val HALF_BAND = 6f * UNIT
     private const val KNOB = 10f * UNIT
 
-    private const val STEPS = 240
-    private const val LINE = 0.45f
+    private const val STEPS = 360
+    private const val LINE = 0.27f
     private const val GROUND_RINGS = 40
     private const val GROUND_FIRST = 8f
     private const val GROUND_GAP = 4.8f
-    private const val GROUND_FAINTEST = 0.08f
-    private const val GROUND_STRONGEST = 0.1f
+    private const val GROUND_FAINTEST = 0.055f
+    private const val GROUND_STRONGEST = 0.065f
     private const val LOGO_RINGS = 19
     private const val LOGO_FIRST = 30f
     private const val LOGO_GAP = 1.7f
-    private const val LOGO_TINT = 0.17f
+    private const val LOGO_TINT = 0.1f
 
     private val pen =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -50,12 +50,17 @@ internal object ReportMark {
     fun draw(
         canvas: Canvas,
         paperWidth: Float,
+        radius: Float,
     ) {
-        val quarter = Path().apply { addCircle(paperWidth, 0f, RADIUS, Path.Direction.CW) }
-        canvas.withClip(quarter) {
-            withTranslation(paperWidth - FROM_EDGE, FROM_EDGE) {
-                drawGround()
-                withClip(logo()) { drawLogo() }
+        // A long picture is drawn in many strips and only the first ones hold the signature.
+        if (canvas.clipBounds.top > radius) return
+        canvas.withTranslation(paperWidth, 0f) {
+            scale(radius / RADIUS, radius / RADIUS)
+            withClip(Path().apply { addCircle(0f, 0f, RADIUS, Path.Direction.CW) }) {
+                withTranslation(-FROM_EDGE, FROM_EDGE) {
+                    drawGround()
+                    withClip(logo()) { drawLogo() }
+                }
             }
         }
     }

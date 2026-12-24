@@ -126,11 +126,11 @@
 
 ### Scenario 14 — The mark of the app (C36)
 
-**Given** I make a PDF
+**Given** I make a PDF or a picture
 
-**When** I look at its first page
+**When** I look at the first page
 
-**Then** the Pro Expense logo, woven from fine pale lines like the ground of a banknote, fills a quarter circle in the top right corner behind the words; the other pages and kinds of file have none
+**Then** the Pro Expense logo, woven from fine pale lines like the ground of a banknote, fills a quarter circle from the top right corner to the middle of the page (in a picture, to its left edge), barely visible behind the words; later pages, text and CSV have none
 
 ---
 
