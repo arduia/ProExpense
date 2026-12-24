@@ -66,17 +66,17 @@ history view/delete; US-SHC-5 S2 says editing is unsupported. The design adds **
 > **Status:** 📝 Proposed
 
 The number of people is chosen together with the total bill, with the same people
-card as the details step, which becomes a little shorter there.
+card on both steps, a little shorter than today's.
 
 **Current behaviour:** the people stepper appears only after the total is confirmed, as a 126dp card
 with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 
 | ID | Requirement |
 |----|-------------|
-| P1 | The system shall show the existing people card (minus, large number over PEOPLE, plus) on the total step, above the keypad, before and while the total is typed. It starts at 2 for a new split and at the split's own count when an existing split's total is edited. |
+| P1 | The system shall show the people card (minus, number, PEOPLE, plus) on the total step, together with the keypad, before and while the total is typed. It starts at 2 for a new split and at the split's own count when an existing split's total is edited. |
 | P2 | The count shall stay within 2–20, "You" included. At 2 the minus and at 20 the plus are disabled; at 20 the hint "Maximum of 20 people reached" is shown, as today. |
 | P3 | Changing the count on the total step shall not set any person's share from a partly typed total; shares are worked out when **Next** is tapped, from the finished total and the chosen count. |
-| P4 | The details step shall keep the same card in the same place, about 96dp high instead of 126dp: a 40sp number instead of 58sp, with the 48dp buttons unchanged. |
+| P4 | The total and details steps shall show the same card at the same height, about 96dp (72dp if the one-line option is approved) instead of today's 126dp: a 40sp number instead of 58sp, with the 48dp buttons unchanged. Its exact form and place on the total step follow the approved design option. |
 | P5 | As today, changing the count or the total splits the bill evenly again; confirming with neither changed keeps shares set by hand. This holds for a change made on either step. |
 
 | ID | Condition | Expected outcome | Checks |
@@ -95,11 +95,11 @@ with a 58sp number (`SharedCostPeopleCard`). A new split starts with 2 people.
 
 - Tests for P2, P3 and P5, and PC1–PC9 through the flow, each recording the states in between.
 - A screenshot per state, light and dark: total step (zero, typed, 20 people) with the keypad visible; details step.
-- The card is shorter on the details step than on the total step; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
+- The card measures the same on both steps and is shorter than today's; every button is at least 48dp; the total step fits a 360×640dp phone and 200% font.
 - `verifyAll` green, iOS compile included; UI audit clean.
 
 **Impact:** screen 10 (total step, details step) · `feature:sharedcost` · reuses `SharedCostPeopleCard`
-on both steps, with a shorter size for the details step · no stored data change. Technical design:
+on both steps, at one shorter size · no stored data change. Technical design:
 light (UI impact, one module).
 
 ## Open questions
