@@ -131,6 +131,12 @@ class ShellBackStackTest {
         all.forEach { route -> assertEquals(route, ShellRoute.fromId(route.id)) }
     }
 
+    // REQ-LOAN-1 R11: a back stack saved before the rename still opens Loans.
+    @Test
+    fun fromId_loansKeepTheirSavedId() {
+        assertEquals(ShellRoute.Loan, ShellRoute.fromId("debt"))
+    }
+
     @Test
     fun fromId_unknownId_isNull() {
         assertEquals(null, ShellRoute.fromId("nope"))

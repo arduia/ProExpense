@@ -7,25 +7,18 @@
 
 ## States
 
-### I Lent
+The images were drawn when the screen was called Debt; the built screen says Loans.
 
-![I Lent](../screenshots/screens/debt-lent.png)
-
-### I Owe
-
-![I Owe](../screenshots/screens/debt-owe.png)
-
-### Add record
-
-![Add record](../screenshots/screens/debt-add.png)
-
-### Detail · Lent
-
-![Detail · Lent](../screenshots/screens/debt-lent-detail.png)
-
-### Detail · Owe
-
-![Detail · Owe](../screenshots/screens/debt-owe-detail.png)
+| State | Image | Implementation |
+|---|---|---|
+| I Lent | ![](../screenshots/screens/debt-lent.png) | `LoanScreenshotTest.loan_lent` |
+| I Owe | ![](../screenshots/screens/debt-owe.png) | `LoanScreenshotTest.loan_owe` |
+| Add record | ![](../screenshots/screens/debt-add.png) | `LoanScreenshotTest.loan_add` |
+| Detail · Lent | ![](../screenshots/screens/debt-lent-detail.png) | `LoanScreenshotTest.loan_lent_detail` |
+| Detail · Owe | ![](../screenshots/screens/debt-owe-detail.png) | `LoanScreenshotTest.loan_owe_detail` |
+| Duplicate person | ![](../screenshots/screens/v2/Debt-Conflict-light.png) | `LoanScreenshotTest.edge_loan_conflict` |
+| All settled | ![](../screenshots/screens/v2/Debt-Settled-light.png) | — drawn only behind the delete question, in `edge_loan_settled` |
+| Settled detail | ![](../screenshots/screens/v2/Debt-SettledDetail-light.png) | `LoanScreenshotTest.edge_loan_settled_detail` |
 
 ## Behavior & interactions
 

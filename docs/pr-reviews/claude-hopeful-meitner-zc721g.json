@@ -1,0 +1,526 @@
+{
+  "title": "Call the Debt service Loans",
+  "summary": "The part of the app that tracks money lent and borrowed is now called Loans instead of Debt, in every text, in all six languages, in the code and in the documents. Nothing works differently. Names already saved on people's phones, in backups and in Google Drive copies stay as they were, so existing data keeps working.",
+  "overview": {
+    "not_included": "Showing loans inside Friends, payments per loan and the new loan form. They come in the next pull request.",
+    "key_points": [
+      "Debt is now Loans on Home, More, the loans screen, reports, export and reminders.",
+      "The words are softer in Thai, Burmese, German, Russian and Chinese too: borrowed money, not debt.",
+      "Existing records, backups and settings keep working because saved names did not change.",
+      "Tests now fail if a word for debt returns or a saved name changes."
+    ],
+    "risks": [
+      "The translations were not checked by native speakers.",
+      "Many files change at once, so other open branches will need to merge this first."
+    ],
+    "checked": "Every changed screenshot was compared with the old one: only the words differ. Not yet tried on a phone."
+  },
+  "impact": [
+    "Other open branches that touch loans will meet renamed files; merge this one early.",
+    "The loan module, its folder and its documents have new paths.",
+    "Phones on the older app version can still sync and import, because file names inside backups and Drive copies did not change."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "ok",
+      "note": "The backup still holds debts.csv with the same columns; only the code around it was renamed."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "No table, column or stored value changed and no migration is needed; tests guard the stored names."
+    },
+    "network": {
+      "status": "ok",
+      "note": "The Drive file set and deletion kinds are unchanged, so older versions keep syncing."
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-LOAN-1 R11",
+        "title": "The service is called Loans; saved names stay",
+        "change": "added",
+        "source": "docs/product_requirements/loan/REQ-LOAN-1.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-LOAN-1 R11 / C10 stored names",
+        "requirement": "REQ-LOAN-1 R11",
+        "scenario": "Records, links, backups and sync keep their saved names",
+        "verifies": "Loan links, the integrity text, the sync file and its deletion kind keep the names saved before the rename.",
+        "tests": [
+          "LoanStoredNamesTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOAN-1 R11 / C10 Journal filter",
+        "requirement": "REQ-LOAN-1 R11",
+        "scenario": "The Loans filter still finds loan entries",
+        "verifies": "The Journal asks the database for loans by the name that is stored there.",
+        "tests": [
+          "LoanStoredNamesTest",
+          "SqlDelightFinanceRecordRepositoryTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOAN-1 R11 / C10 settings",
+        "requirement": "REQ-LOAN-1 R11",
+        "scenario": "Home shortcut, report choice and open screen survive the update",
+        "verifies": "A shortcut, a ticked report part and a screen saved before the rename still open Loans.",
+        "tests": [
+          "LoanStoredNamesTest",
+          "ReportOptionsTest.loans_keepTheirSavedName",
+          "ShellBackStackTest.fromId_loansKeepTheirSavedId"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOAN-1 R11 / C11",
+        "requirement": "REQ-LOAN-1 R11",
+        "scenario": "No word for debt in any language",
+        "verifies": "Every text file of the app and its modules is searched for words meaning debt in six languages.",
+        "tests": [
+          "LoanWordingTest"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".cursor/context/project_codebase.md": {},
+    "app/build.gradle.kts": {},
+    "app/detekt-baseline-DevDebug.xml": {},
+    "app/detekt-baseline-DevRelease.xml": {},
+    "app/detekt-baseline-ProductionDebug.xml": {},
+    "app/detekt-baseline-ProductionRelease.xml": {},
+    "app/detekt-baseline.xml": {},
+    "app/lint-baseline.xml": {},
+    "app/src/main/java/com/arduia/expense/ExpenseApplication.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderFactsBuilder.kt": {},
+    "app/src/main/java/com/arduia/expense/reminders/ReminderWorker.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/FeatureUiRegistry.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeLayoutStore.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeModel.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomePreviews.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeQuickAccess.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeTodayModel.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeTodaySection.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeWeekCard.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheet.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheetDates.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileEditor.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/preview/MorePreviewData.kt": {
+      "concerns": [
+        "The feature names in More are fixed English text, as before; the second pull request gives the Loans row its translations."
+      ]
+    },
+    "app/src/main/java/com/arduia/expense/ui/shell/ShellRoute.kt": {
+      "critical": true,
+      "review": "Check that the saved screen ID is still debt."
+    },
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {
+      "concerns": [
+        "The new Thai and Burmese words, and the German, Russian and Chinese ones, were not checked by a native speaker."
+      ]
+    },
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/reminders/ReminderFactsBuilderTest.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/design/toast/ToastPositionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanPageScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpStressScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/friends/FriendsWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeModelTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeModelTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeSwipeActionsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeTestData.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/LoanDotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabHarness.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/RecordDetailScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/SpendingTotalsAgreeTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanAddSheetScrollableTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanDeepLinkBackNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/logging/IncludeInExpenseListTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ClearDataFlowInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowBackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileSharedPartsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendDetailInfoTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/pin/PinLockFlowFallbackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportSparseDataTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellBackStackTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {
+      "concerns": [
+        "The loan form still has four small tap areas listed here (two fields, two date chips). They are unchanged from before; the second pull request replaces that form and clears them."
+      ]
+    },
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/ClearDataRepository.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/DebtRepository.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/FinanceRecordRepository.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/LoanRepository.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/HomeLayout.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Ids.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LedgerSummary.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/Loan.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LoanNudge.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/PersonLedger.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordKind.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordKindFilter.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/RecordLink.kt": {
+      "critical": true,
+      "review": "Check that the integrity text still starts with DEBT:, or existing entries would look altered."
+    },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/SharedCost.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/IdsTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LedgerSummaryTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LoanNudgeTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LoanTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/PersonLedgerTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordKindTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordLinkTest.kt": {},
+    "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/mapping/LoanStoredNamesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/PlanLinksTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightCategoryEventLoanRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPeopleRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanRepositoriesTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightPlanSyncTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightRepeatRuleRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepositoryTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncFormatCompatibilityTest.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/SyncMergerTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/ProExpenseStorage.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/di/StorageBindings.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/DebtMapper.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapper.kt": {
+      "critical": true,
+      "review": "Check that a loan is still written and read as \"DEBT\", and that the Journal filter passes that stored kind to the query."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/mapping/LoanMapper.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/PeopleCsv.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightClearDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightFinanceRecordRepository.kt": {
+      "critical": true,
+      "review": "Check that both queries use the stored kind, not the new code name; otherwise the Loans filter in the Journal shows nothing."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightImportExportRepository.kt": {
+      "critical": true,
+      "review": "Check that backups still use debts.csv and link type DEBT."
+    },
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightLoanRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SqlDelightSyncDataRepository.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/SyncMerger.kt": {
+      "critical": true,
+      "review": "Check that the sync file is still debts.csv and its deletion kind still DEBT, so phones on the older version keep syncing."
+    },
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/FinanceRecordMapperTest.kt": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/mapping/LoanMapperTest.kt": {},
+    "core/storage/src/commonTest/kotlin/com/arduia/expense/storage/repository/ExportLinkTest.kt": {},
+    "design-system-spec/REQUIREMENTS-SYNC-2026-07-12.md": {},
+    "design-system-spec/components/bottom-sheet.md": {},
+    "design-system-spec/components/date-time-picker.md": {},
+    "design-system-spec/components/flat-header.md": {},
+    "design-system-spec/components/icons.md": {},
+    "design-system-spec/components/quick-access.md": {},
+    "design-system-spec/components/transaction-row.md": {},
+    "design-system-spec/dev-signoff/date-time-picker-signoff.md": {},
+    "design-system-spec/screens/03-home.md": {},
+    "design-system-spec/screens/04-add-expense.md": {},
+    "design-system-spec/screens/05-journal.md": {},
+    "design-system-spec/screens/06-journal-detail.md": {},
+    "design-system-spec/screens/09-loans.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/18-people.md": {},
+    "design-system-spec/screens/27-home-for-each-person.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/bug-audit-v2-migration.md": {},
+    "docs/finance_tracker_product.md": {},
+    "docs/module_structure.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-1.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-2.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-3.md": {},
+    "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-1.md": {},
+    "docs/product_requirements/app-shell/REQ-NAV-1.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-1.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-2.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-4.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-5.md": {},
+    "docs/product_requirements/debt/index.md": {},
+    "docs/product_requirements/importexport/REQ-IE-1.md": {},
+    "docs/product_requirements/loan/REQ-LOAN-1.md": {},
+    "docs/product_requirements/loan/index.md": {},
+    "docs/product_requirements/logging/REQ-LOG-1.md": {},
+    "docs/product_requirements/notifications/REQ-NOTIF-1.md": {},
+    "docs/product_requirements/notifications/REQ-NOTIF-2.md": {},
+    "docs/product_requirements/plan/REQ-PLN-1.md": {},
+    "docs/product_requirements/plan/REQ-PLN-3.md": {},
+    "docs/product_requirements/plan/REQ-PLN-5.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/product_requirements/product/REQ-PRD-2.md": {},
+    "docs/product_requirements/product/REQ-PRD-3.md": {},
+    "docs/product_requirements/reports/REQ-REP-1.md": {},
+    "docs/product_requirements/reports/REQ-REP-2.md": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-2.md": {},
+    "docs/product_requirements/sync/REQ-SYNC-1.md": {},
+    "docs/project_philosophy.md": {},
+    "docs/technical_designs/app-shell/TD-HOME-5.md": {},
+    "docs/technical_designs/app-shell/TD-MORE-3.md": {},
+    "docs/technical_designs/app-shell/TD-UI-4.md": {},
+    "docs/technical_designs/plan/TD-PLN-1.md": {},
+    "docs/technical_designs/plan/TD-PLN-3.md": {},
+    "docs/technical_designs/product/TD-PRD-1.md": {},
+    "docs/technical_designs/product/TD-PRD-2.md": {},
+    "docs/technical_designs/product/TD-PRD-3.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/app-shell/US-HOME-10.md": {},
+    "docs/user_stories/app-shell/US-HOME-11.md": {},
+    "docs/user_stories/app-shell/US-HOME-3.md": {},
+    "docs/user_stories/app-shell/US-HOME-4.md": {},
+    "docs/user_stories/app-shell/US-HOME-6.md": {},
+    "docs/user_stories/app-shell/US-MORE-1.md": {},
+    "docs/user_stories/app-shell/US-MORE-4.md": {},
+    "docs/user_stories/auth/US-AUTH-4.md": {},
+    "docs/user_stories/auth/US-AUTH-7.md": {},
+    "docs/user_stories/debt/user-stories.md": {},
+    "docs/user_stories/history/US-HIS-5.md": {},
+    "docs/user_stories/history/US-HIS-7.md": {},
+    "docs/user_stories/importexport/US-IE-1.md": {},
+    "docs/user_stories/loan/US-LOAN-1.md": {},
+    "docs/user_stories/loan/US-LOAN-2.md": {},
+    "docs/user_stories/loan/US-LOAN-3.md": {},
+    "docs/user_stories/loan/US-LOAN-4.md": {},
+    "docs/user_stories/loan/user-stories.md": {},
+    "docs/user_stories/logging/US-LOG-3.md": {},
+    "docs/user_stories/logging/US-LOG-5.md": {},
+    "docs/user_stories/logging/US-LOG-7.md": {},
+    "docs/user_stories/logging/US-LOG-8.md": {},
+    "docs/user_stories/logging/user-stories.md": {},
+    "docs/user_stories/people/US-PPL-1.md": {},
+    "docs/user_stories/people/US-PPL-2.md": {},
+    "docs/user_stories/people/US-PPL-3.md": {},
+    "docs/user_stories/people/US-PPL-4.md": {},
+    "docs/user_stories/people/US-PPL-5.md": {},
+    "docs/user_stories/people/user-stories.md": {},
+    "docs/user_stories/plan/US-PLN-1.md": {},
+    "docs/user_stories/reports/US-REP-8.md": {},
+    "docs/user_stories/sharedcost/US-SHC-4.md": {},
+    "docs/user_stories/sharedcost/US-SHC-5.md": {},
+    "feature/auth/src/androidMain/res/values-my/strings.xml": {},
+    "feature/auth/src/androidMain/res/values-th/strings.xml": {},
+    "feature/auth/src/androidMain/res/values/strings.xml": {},
+    "feature/history/detekt-baseline-AndroidDebug.xml": {},
+    "feature/history/detekt-baseline-AndroidRelease.xml": {},
+    "feature/history/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/history/detekt-baseline-MetadataMain.xml": {},
+    "feature/history/lint-baseline.xml": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalLinkLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalUiMapper.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDetailScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFilterSheet.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepository.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/HistoryRepository.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalLoader.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalModels.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/di/HistoryModule.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/DefaultHistoryRepositoryTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalFakes.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalLoaderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalStateHolderTest.kt": {},
+    "feature/importexport/src/androidMain/kotlin/com/arduia/expense/feature/importexport/ui/preview/ImportExportPreviewData.kt": {},
+    "feature/importexport/src/commonMain/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCases.kt": {},
+    "feature/importexport/src/commonTest/kotlin/com/arduia/expense/feature/importexport/ImportExportUseCasesTest.kt": {},
+    "feature/loan/build.gradle.kts": {},
+    "feature/loan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/loan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/loan/detekt-baseline-MetadataMain.xml": {},
+    "feature/loan/lint-baseline.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/LoanFeatureEntry.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/PeopleFeatureEntry.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/photo/AndroidPhotoProcessor.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/photo/PickedPhoto.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanAddSheet.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanDetailScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanFlow.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanListScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/SamePersonPrompt.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/FriendForm.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/LateLoanReminder.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeoplePreviewData.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleUiModels.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PersonDetailScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/preview/LoanPreviewData.kt": {},
+    "feature/loan/src/androidMain/res/values-my/strings.xml": {},
+    "feature/loan/src/androidMain/res/values-th/strings.xml": {},
+    "feature/loan/src/androidMain/res/values/strings.xml": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/FriendFormController.kt": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/LoanUseCases.kt": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/PeopleUseCases.kt": {},
+    "feature/loan/src/commonMain/kotlin/com/arduia/expense/feature/loan/di/LoanModule.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/FriendFormControllerTest.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/LoanUseCasesTest.kt": {},
+    "feature/loan/src/commonTest/kotlin/com/arduia/expense/feature/loan/PeopleUseCasesTest.kt": {},
+    "feature/logging/detekt-baseline-AndroidDebug.xml": {},
+    "feature/logging/detekt-baseline-AndroidRelease.xml": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/entry/LoggingFeatureEntry.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/AddExpenseDetailsScreen.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/ExpenseDraftPrefs.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/QuickLogFlow.kt": {},
+    "feature/logging/src/androidMain/kotlin/com/arduia/expense/feature/logging/ui/preview/ExpenseEntryPreviewData.kt": {},
+    "feature/logging/src/androidMain/res/values-my/strings.xml": {},
+    "feature/logging/src/androidMain/res/values-th/strings.xml": {},
+    "feature/logging/src/androidMain/res/values/strings.xml": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCase.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCases.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/TagOption.kt": {},
+    "feature/logging/src/commonMain/kotlin/com/arduia/expense/feature/logging/di/LoggingModule.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/ObserveTagOptionsUseCaseTest.kt": {},
+    "feature/logging/src/commonTest/kotlin/com/arduia/expense/feature/logging/SaveExpenseUseCasesTest.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/ReportDetails.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/download/DownloadRows.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/ui/preview/ReportSample.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/DownloadWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportDocumentWords.kt": {},
+    "feature/reports/src/androidMain/kotlin/com/arduia/expense/feature/reports/words/ReportLineWords.kt": {},
+    "feature/reports/src/androidMain/res/values-my/strings.xml": {},
+    "feature/reports/src/androidMain/res/values-th/strings.xml": {},
+    "feature/reports/src/androidMain/res/values/strings.xml": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ObserveReportInputs.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/PeopleBuilder.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/Report.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportInputs.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/ReportOptions.kt": {},
+    "feature/reports/src/commonMain/kotlin/com/arduia/expense/feature/reports/SpendingBuilder.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportBuilderTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportDownloadTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportFixtures.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportLinesTest.kt": {},
+    "feature/reports/src/commonTest/kotlin/com/arduia/expense/feature/reports/ReportOptionsTest.kt": {},
+    "konsist-test/src/test/kotlin/com/arduia/expense/architecture/ArchitectureTest.kt": {},
+    "settings.gradle.kts": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {},
+    "shared/detekt-baseline-AndroidRelease.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Category.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DatePickerScreen.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemPreview.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/DesignSystemSpecCaptures.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ListRows.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Lists.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/SelectRow.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ShortcutPill.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/TagPickerContent.kt": {},
+    "shared/src/androidMain/res/drawable/ic_feat_loan.xml": {},
+    "shared/src/androidMain/res/values-my/strings.xml": {},
+    "shared/src/androidMain/res/values-th/strings.xml": {},
+    "shared/src/androidMain/res/values/strings.xml": {},
+    "app/src/test/screenshots/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeForEachPerson*.png": {
+      "screen": "Home",
+      "description": "The Debt shortcut now reads Loans."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.HomeRows*.png": {
+      "screen": "Home",
+      "description": "The Debt shortcut behind the delete question now reads Loans."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHome*.png": {
+      "screen": "Customize Home",
+      "description": "The Debt shortcut now reads Loans in the list and in the summary line."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheet*.png": {
+      "screen": "Home loan sheet",
+      "description": "The sheet title Debt now reads Loans; picture names follow the new name."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.debt.Debt*.png": {
+      "screen": "Loans",
+      "description": "Old picture name; replaced by the same state under Loans."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.Loan*.png": {
+      "screen": "Loans",
+      "description": "The title Debt now reads Loans, with Lent & borrowed above it."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.Toast*.png": {
+      "screen": "Messages at the bottom",
+      "description": "The Home or More screen behind the message now says Loans."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.*.png": {
+      "screen": "More",
+      "description": "Debt Tracker now reads Loans; Clear data lists Loans instead of Debts."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.redesign.TabScreensStress*.png": {
+      "screen": "More, large text",
+      "description": "Loans fits one line where Debt Tracker needed two."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpense*.png": {
+      "screen": "Add expense, link sheet",
+      "description": "The hint and group title say loan and Loans; the hint now fits one line."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportDownload*.png": {
+      "screen": "Report download",
+      "description": "The Debts choice now reads Loans."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.reports.ReportFile*.png": {
+      "screen": "Report PDF",
+      "description": "The section title now reads Loans on May 31, 2026."
+    }
+  }
+}
