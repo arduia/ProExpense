@@ -279,6 +279,14 @@ fun MoreFlow(
         if (!initialDisplayName.isNullOrBlank()) displayName = initialDisplayName
     }
 
+    // Until it is known, opening the budget reads it again: a failed read is not "no budget".
+    LaunchedEffect(step) {
+        if (budget != BudgetOnScreen.Reading) return@LaunchedEffect
+        when (val result = budgetRepository.getMonthlyBudget()) {
+            is Result.Success -> budget = BudgetOnScreen.Known(result.data)
+            is Result.Error -> Unit
+        }
+    }
     LaunchedEffect(Unit) {
         // Load display name
         when (val result = profileRepository.getDisplayName()) {
@@ -306,11 +314,6 @@ fun MoreFlow(
         // Load per-session unlock setting
         when (val result = pinAuthRepository.isStayUnlockedInBackgroundEnabled()) {
             is Result.Success -> stayUnlockedInBackground = result.data
-            is Result.Error -> Unit
-        }
-        // Load monthly budget
-        when (val result = budgetRepository.getMonthlyBudget()) {
-            is Result.Success -> budget = BudgetOnScreen.Known(result.data)
             is Result.Error -> Unit
         }
         // Load default category

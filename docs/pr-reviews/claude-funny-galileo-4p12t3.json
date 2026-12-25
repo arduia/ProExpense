@@ -134,10 +134,11 @@
       {
         "id": "REQ-UI-6 / C23, C24",
         "scenario": "Failed save, budget not read yet",
-        "verifies": "The typed amount stays with a message; nothing is shown as the budget before it is known.",
+        "verifies": "The typed amount stays with a message; a budget that could not be read is read again, never shown as off.",
         "tests": [
           "BudgetScreenTest",
-          "BudgetScreenshotTest"
+          "BudgetScreenshotTest",
+          "MoreFlowBackTest"
         ],
         "status": "pass"
       },
@@ -207,8 +208,8 @@
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {
-      "concerns": [
-        "If the budget cannot be read from storage, the budget screen shows only its header and offers no retry until More is opened again. The old screen showed \"Off\", which could overwrite a budget that exists."
+      "resolved": [
+        "A budget that could not be read left its screen empty until More was opened again. Opening the budget now reads it again, and a test covers it."
       ]
     },
     "app/src/main/java/com/arduia/expense/ui/shell/RouteArrived.kt": {
