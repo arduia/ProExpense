@@ -8,7 +8,8 @@
       "People who arranged Home themselves keep their order; everyone else moves to the new one once.",
       "The first budget is typed directly. Later changes take two steps, so a stray tap cannot change it.",
       "Reports shows one loading message from the first moment, then the whole page at once.",
-      "New loan and New split are the same button."
+      "New loan and New split are the same button.",
+      "Friends has no reminder card any more; a small badge beside the name says who is late."
     ],
     "risks": [
       "The Thai, Burmese, Chinese, German and Russian texts have not been read by a native speaker."
@@ -215,6 +216,18 @@
         "status": "pass"
       },
       {
+        "id": "REQ-HOME-4 / R26, A4",
+        "scenario": "A late friend has a badge by the name",
+        "verifies": "Overdue, Due today or how long the loan is open; none when settled or when you owe more; no reminder card; words never cut.",
+        "tests": [
+          "LoanNudgeTest",
+          "HomeInTheWholeAppTest",
+          "FriendsInteractionTest",
+          "PeopleScreenshotTest"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "REQ-UI-6 / Wording",
         "scenario": "The new texts",
         "verifies": "They exist in every language and never sound as if money was lost.",
@@ -279,6 +292,7 @@
     "app/src/main/res/values/strings.xml": {},
     "app/src/test/java/com/arduia/expense/ui/design/HeaderAddButtonTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/events/PlanPageScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/followup/FollowUpScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/followup/FollowUpStressScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeScreenshotTest.kt": {},
@@ -309,7 +323,9 @@
     },
     "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/PeopleScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsOpeningTest.kt": {
@@ -336,12 +352,21 @@
       ]
     },
     "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LedgerSummary.kt": {},
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LoanNudge.kt": {
+      "critical": true,
+      "review": "markFor: overdue before due today before how long it is open, and no mark on a friend you owe more.",
+      "impact": [
+        "The dot on Home and the loan reminders use the same rule for \"late\" as the badge."
+      ]
+    },
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/HomeLayoutTest.kt": {},
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LedgerSummaryTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LoanNudgeTest.kt": {},
     "design-system-spec/screens/09-loans.md": {},
     "design-system-spec/screens/10-shared-costs.md": {},
     "design-system-spec/screens/12-reports.md": {},
     "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/18-people.md": {},
     "design-system-spec/screens/27-home-for-each-person.md": {},
     "design-system-spec/screens/README.md": {},
     "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
@@ -349,6 +374,8 @@
     "docs/product_requirements/app-shell/REQ-UI-6.md": {},
     "docs/product_requirements/app-shell/index.md": {},
     "docs/product_requirements/loan/REQ-LOAN-1.md": {},
+    "docs/product_requirements/product/REQ-PRD-1.md": {},
+    "docs/product_requirements/product/REQ-PRD-2.md": {},
     "docs/product_requirements/reports/REQ-REP-2.md": {},
     "docs/technical_designs/app-shell/TD-HOME-5.md": {},
     "docs/technical_designs/app-shell/TD-UI-6.md": {},
@@ -362,9 +389,15 @@
     "docs/user_stories/loan/US-LOAN-1.md": {},
     "docs/user_stories/loan/US-LOAN-2.md": {},
     "docs/user_stories/loan/US-LOAN-3.md": {},
+    "docs/user_stories/people/US-PPL-4.md": {},
     "docs/user_stories/reports/US-REP-3.md": {},
     "feature/loan/detekt-baseline-AndroidDebug.xml": {},
     "feature/loan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/entry/PeopleFeatureEntry.kt": {
+      "concerns": [
+        "Remind was the last way to a friend's share summary. No screen opens it now; its code stays, as REQ-PRD-3 R20 says. Decide whether to bring it back on the friend's page or drop it."
+      ]
+    },
     "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanFlow.kt": {
       "critical": true,
       "review": "Where Back goes from the form (list, loan or Home), that Save runs once, and that the empty message never shows while a saved loan is on its way.",
@@ -382,10 +415,26 @@
       ]
     },
     "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanListScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/LateLoanBadge.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/LateLoanReminder.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeoplePreviewData.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleScreen.kt": {
+      "resolved": [
+        "On a small phone with larger text the badge was cut to \"32 d…\" and the total above broke over two lines. The amount now moves down a line, and the total shrinks to fit.",
+        "\"32 days old\" beside a name read as the friend's age. It says \"Open 32 days\" now."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/people/PeopleUiModels.kt": {},
     "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/preview/LoanPreviewData.kt": {},
     "feature/loan/src/androidMain/res/values-my/strings.xml": {},
     "feature/loan/src/androidMain/res/values-th/strings.xml": {},
     "feature/loan/src/androidMain/res/values/strings.xml": {},
+    "feature/plan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/plan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/PlanPageBuilder.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPageUi.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanParts.kt": {},
+    "feature/plan/src/androidMain/kotlin/com/arduia/expense/feature/plan/ui/detail/PlanPreviewData.kt": {},
     "feature/reports/detekt-baseline-AndroidDebug.xml": {},
     "feature/reports/detekt-baseline-AndroidRelease.xml": {},
     "feature/reports/detekt-baseline-MetadataCommonMain.xml": {},
@@ -426,6 +475,11 @@
       ]
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/HeaderAddButton.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/InfoPill.kt": {
+      "impact": [
+        "The small label of the plan page moved here, so plans and Friends share one. Plans look the same."
+      ]
+    },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingMessage.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingOverlay.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
@@ -513,6 +567,14 @@
     "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUp*ScreenshotTest.loan_*.png": {
       "description": "The question about a similar name is asked on the New loan screen.",
       "screen": "New loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_late_loan*.png": {
+      "description": "The reminder card is gone; each late friend has a small badge by the name.",
+      "screen": "Friends"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.PeopleScreenshotTest.people_list*.png": {
+      "description": "How long a loan is open moved from the small text to a badge by the name.",
+      "screen": "Friends"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.loan_person*.png": {
       "description": "Choosing a friend happens on the New loan screen.",
