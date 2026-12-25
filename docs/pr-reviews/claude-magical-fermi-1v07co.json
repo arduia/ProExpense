@@ -558,12 +558,19 @@
     "app/src/main/res/values-ru/strings.xml": {},
     "app/src/main/res/values-th/strings.xml": {},
     "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/DebtDotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {
+      "resolved": [
+        "The swipe test failed now and then in CI: the test ran the page on a worker thread, so the loading overlay could stay up and block the swipe. The test now keeps to one thread like the app; no app code changed."
+      ]
+    },
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostAmountEditSyncTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostCustomSplitSaveTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostEditNavigationTest.kt": {},
