@@ -17,4 +17,5 @@
 | [REQ-UI-3](REQ-UI-3.md) | Weekly widgets: the same fast gestures on Home, Journal and Reports | 🟡 Should | ✅ Approved (option A) |
 | [REQ-UI-4](REQ-UI-4.md) | One quick date range picker | 🟡 Should | ✅ Implemented (option A) |
 | [REQ-UI-5](REQ-UI-5.md) | One clear toast message | 🟡 Should | ✅ Implemented |
+| [REQ-UI-6](REQ-UI-6.md) | Everyday refinements: Home order, split icon, Loans button, budget editing, report loading | 🟡 Should | 📝 Proposed |
 | [REQ-HOME-5](REQ-HOME-5.md) | Week chart: the week at a glance, by day and category | 🟡 Should | ✅ Implemented |
