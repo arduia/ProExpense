@@ -244,6 +244,7 @@
         "Back from the budget keypad was proven only on the screen itself; it is now also tested inside More."
       ]
     },
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {},
