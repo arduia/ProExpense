@@ -1,8 +1,8 @@
 {
-  "title": "Six everyday refinements",
-  "summary": "Home now leads with your month and your week, Split has an icon that says \"split\", Loans has a clear New loan button, a saved monthly budget changes only after tapping Edit budget and Save, and Reports opens with one calm loading state instead of three flickering ones.",
+  "title": "Everyday refinements, and loans on their own screens",
+  "summary": "Home now leads with your month and your week, Split has an icon that says \"split\", Loans opens as a screen with a clear New loan button and a full-screen form, a saved monthly budget changes only after tapping Edit budget and Save, and Reports opens with one calm loading state instead of three flickering ones.",
   "overview": {
-    "not_included": "Plan and trip budgets, the week chart itself, the loan entry sheet, and the overlay when other dates are chosen in an open report.",
+    "not_included": "Plan and trip budgets, the week chart itself, choosing the date of a loan, and the overlay when other dates are chosen in an open report.",
     "key_points": [
       "This week stands above Today, and the main card opens on My month even while a trip runs.",
       "People who arranged Home themselves keep their order; everyone else moves to the new one once.",
@@ -54,6 +54,18 @@
         "title": "Everyday refinements",
         "change": "added",
         "source": "docs/product_requirements/app-shell/REQ-UI-6.md"
+      },
+      {
+        "id": "REQ-HOME-4",
+        "title": "Home for each person (Loans shortcut)",
+        "change": "updated",
+        "source": "docs/product_requirements/app-shell/REQ-HOME-4.md"
+      },
+      {
+        "id": "REQ-LOAN-1",
+        "title": "Loans",
+        "change": "updated",
+        "source": "docs/product_requirements/loan/REQ-LOAN-1.md"
       }
     ],
     "scenarios": [
@@ -171,6 +183,38 @@
         "status": "pass"
       },
       {
+        "id": "REQ-HOME-4 / C26–C28",
+        "scenario": "Loans on Home opens the screen",
+        "verifies": "No sheet is left; both backs return to Home, the late dot clears, and no name shows on Home.",
+        "tests": [
+          "HomeNavigationTest",
+          "HomeInTheWholeAppTest",
+          "LoanDotTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOAN-1 / C12, C14",
+        "scenario": "The loan form is a screen",
+        "verifies": "Both backs return to where it was opened, a double tap saves once, typed text survives turning the phone, and Save stays in view.",
+        "tests": [
+          "LoanFormTransitionTest",
+          "LoanFormReachTest",
+          "LoanScreenshotTest"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-LOAN-1 / C13",
+        "scenario": "Loans opens where the loans are",
+        "verifies": "Frame by frame: never called empty before the loans are read, and I Owe first when only that side has loans.",
+        "tests": [
+          "LoanFormTransitionTest",
+          "LoanScreenshotTest"
+        ],
+        "status": "pass"
+      },
+      {
         "id": "REQ-UI-6 / Wording",
         "scenario": "The new texts",
         "verifies": "They exist in every language and never sound as if money was lost.",
@@ -194,12 +238,19 @@
       "critical": true,
       "review": "The budget save from Home and Reports is awaited on the shell scope and no longer closes the screen; Reports gets rememberRouteArrived()."
     },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
     "app/src/main/java/com/arduia/expense/ui/home/CustomizeHomeScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {
+      "critical": true,
+      "review": "The late dot clears when the Loans screen opens, but not while the loans are still being read."
+    },
     "app/src/main/java/com/arduia/expense/ui/home/HomeLayoutStore.kt": {
       "critical": true,
       "review": "The new preference section_order_version: it is written only when the user changes something."
     },
     "app/src/main/java/com/arduia/expense/ui/home/HomePreviews.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheet.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheetDates.kt": {},
     "app/src/main/java/com/arduia/expense/ui/more/MoreBudgetScreen.kt": {
       "critical": true,
       "review": "The step logic: Save is ignored while one is running, a failed save keeps the typed amount, and Back never reaches the opener from the keypad of a saved budget.",
@@ -228,13 +279,25 @@
     "app/src/main/res/values/strings.xml": {},
     "app/src/test/java/com/arduia/expense/ui/design/HeaderAddButtonTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/design/toast/OneToastTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/followup/FollowUpStressScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/CustomizeHomeTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeForEachPersonScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeLayoutStoreTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeModelTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeModelTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/home/HomeScreenNavigationWiringTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/LoanDotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/WeekMenuLockTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanAddSheetScrollableTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanFormReachTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/loan/LoanFormTransitionTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/loan/LoanScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/BudgetScreenTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/BudgetScreenshotTest.kt": {},
@@ -246,6 +309,7 @@
     },
     "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
     "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsOpeningTest.kt": {
@@ -260,8 +324,8 @@
       ]
     },
     "app/src/test/resources/touch-target-baseline.txt": {
-      "concerns": [
-        "Four small controls in the New record sheet of Loans stay on the list (dates, note, currency). The sheet is not changed here; fixing them is a separate change."
+      "resolved": [
+        "The small controls of the loan form (dates, note, amount, friend name) are fixed, and their 13 exceptions are gone."
       ]
     },
     "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/HomeLayout.kt": {
@@ -271,7 +335,9 @@
         "Someone who had deliberately arranged exactly the old standard order is moved to the new one too. It cannot be told apart from an untouched order; one drag restores it."
       ]
     },
+    "core/domain/src/commonMain/kotlin/com/arduia/expense/domain/LedgerSummary.kt": {},
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/HomeLayoutTest.kt": {},
+    "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/LedgerSummaryTest.kt": {},
     "design-system-spec/screens/09-loans.md": {},
     "design-system-spec/screens/10-shared-costs.md": {},
     "design-system-spec/screens/12-reports.md": {},
@@ -284,15 +350,42 @@
     "docs/product_requirements/app-shell/index.md": {},
     "docs/product_requirements/loan/REQ-LOAN-1.md": {},
     "docs/product_requirements/reports/REQ-REP-2.md": {},
+    "docs/technical_designs/app-shell/TD-HOME-5.md": {},
     "docs/technical_designs/app-shell/TD-UI-6.md": {},
     "docs/technical_designs/app-shell/index.md": {},
+    "docs/user_stories/app-shell/US-HOME-10.md": {},
+    "docs/user_stories/app-shell/US-HOME-11.md": {},
     "docs/user_stories/app-shell/US-HOME-12.md": {},
+    "docs/user_stories/app-shell/US-HOME-4.md": {},
     "docs/user_stories/app-shell/US-HOME-5.md": {},
     "docs/user_stories/app-shell/US-MORE-2.md": {},
+    "docs/user_stories/loan/US-LOAN-1.md": {},
+    "docs/user_stories/loan/US-LOAN-2.md": {},
+    "docs/user_stories/loan/US-LOAN-3.md": {},
     "docs/user_stories/reports/US-REP-3.md": {},
+    "feature/loan/detekt-baseline-AndroidDebug.xml": {},
+    "feature/loan/detekt-baseline-AndroidRelease.xml": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanFlow.kt": {
+      "critical": true,
+      "review": "Where Back goes from the form (list, loan or Home), that Save runs once, and that the empty message never shows while a saved loan is on its way.",
+      "concerns": [
+        "The loan amount field and the total still say USD and $ whatever the home currency is. This was so before and is not changed here."
+      ],
+      "resolved": [
+        "Switching the side while editing was never saved. The switch is gone there; the title names the side.",
+        "Turning the phone closed the form and lost what was typed."
+      ]
+    },
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanFormScreen.kt": {
+      "resolved": [
+        "The Date box looked tappable and did nothing. It is plain text now."
+      ]
+    },
     "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/LoanListScreen.kt": {},
+    "feature/loan/src/androidMain/kotlin/com/arduia/expense/feature/loan/ui/preview/LoanPreviewData.kt": {},
     "feature/loan/src/androidMain/res/values-my/strings.xml": {},
     "feature/loan/src/androidMain/res/values-th/strings.xml": {},
+    "feature/loan/src/androidMain/res/values/strings.xml": {},
     "feature/reports/detekt-baseline-AndroidDebug.xml": {},
     "feature/reports/detekt-baseline-AndroidRelease.xml": {},
     "feature/reports/detekt-baseline-MetadataCommonMain.xml": {},
@@ -327,9 +420,15 @@
       ]
     },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Buttons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendField.kt": {
+      "impact": [
+        "The shared friend field now reacts to a tap anywhere in its box and is at least 48dp high."
+      ]
+    },
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/HeaderAddButton.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingMessage.kt": {},
     "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProLoadingOverlay.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Type.kt": {},
     "shared/src/androidMain/res/drawable/ic_feat_split.xml": {},
     "app/src/test/screenshots/*.png": {},
     "design-system-spec/screenshots/screens/*.png": {}
@@ -360,8 +459,8 @@
       "screen": "Home rows"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.*.png": {
-      "description": "The Split shortcut behind the sheet has the new icon.",
-      "screen": "Loan sheet"
+      "description": "Removed: Loans on Home opens the Loans screen instead of this sheet.",
+      "screen": "Loan sheet (old)"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.*.png": {
       "description": "The screen behind the message shows the new Home order or the new Split icon.",
@@ -371,9 +470,53 @@
       "description": "A shared cost in the list has the new split icon.",
       "screen": "Journal"
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.*.png": {
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_add.png": {
+      "description": "Removed: the New record sheet, replaced by a full screen.",
+      "screen": "New record (old)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_form_new*.png": {
+      "description": "New: New loan is a full screen, with Save record always in view.",
+      "screen": "New loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_form_blank.png": {
+      "description": "New: the empty form, with Save record off until a name and an amount are there.",
+      "screen": "New loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_form_edit*.png": {
+      "description": "New: editing names the side at the top and offers no switch.",
+      "screen": "Edit loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_none*.png": {
+      "description": "New: a side without loans says so and offers New loan.",
+      "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.edge_loan_conflict.png": {
+      "description": "The picture question now stands over the New loan screen.",
+      "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_lent*.png": {
       "description": "The round plus is now a New loan button, the same as New split.",
       "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_owe.png": {
+      "description": "The round plus is now a New loan button, the same as New split.",
+      "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.loan_loading.png": {
+      "description": "The round plus is now a New loan button, the same as New split.",
+      "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.edge_loan_settled.png": {
+      "description": "The round plus is now a New loan button, the same as New split.",
+      "screen": "Loans"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.followup.FollowUp*ScreenshotTest.loan_*.png": {
+      "description": "The question about a similar name is asked on the New loan screen.",
+      "screen": "New loan"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.people.FriendsScreenshotTest.loan_person*.png": {
+      "description": "Choosing a friend happens on the New loan screen.",
+      "screen": "New loan"
     },
     "app/src/test/screenshots/com.arduia.expense.ui.more.BudgetScreenshotTest.*.png": {
       "description": "The saved budget with Edit budget first, then the keypad as its own step.",
