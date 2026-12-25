@@ -112,6 +112,29 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         }
     }
 
+    // US-HOME-11 Scenario 6: a badge beside the name, no card, and the row still opens the friend.
+    @Test
+    fun friends_marksWhoIsLateBesideTheName_withNoReminderCard() {
+        val lent = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -40) }
+        val yesterday = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+        openHome {
+            financeRecordRepository.upsert(testRecord("groceries", 1_420, Calendar.getInstance()))
+            loanRepository.upsert(testLoan("old", "Dewi", time = lent))
+            loanRepository.upsert(testLoan("due", "Maya", time = lent).copy(dueEpochMillis = yesterday.timeInMillis))
+            loanRepository.upsert(testLoan("new", "Sam", time = Calendar.getInstance()))
+        }
+        rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Friends.name)).performClick()
+        waitFor("Dewi")
+        rule.onNode(hasText("Dewi") and hasText("Open 40 days") and hasText("1 loan")).assertIsDisplayed()
+        rule.onNode(hasText("Maya") and hasText("Overdue") and hasText("1 loan")).assertIsDisplayed()
+        rule.onNode(hasText("Sam") and hasText("1 loan") and !hasText("Open ", substring = true)).assertIsDisplayed()
+        rule.onNodeWithText("Remind").assertDoesNotExist()
+        rule.onNodeWithText("hasn't paid back", substring = true).assertDoesNotExist()
+
+        rule.onNodeWithText("Maya").performClick()
+        waitFor("Settle up")
+    }
+
     // US-HOME-11 Scenario 8: no sheet in between, and both backs return to Home.
     @Test
     fun split_opensANewSplit_andBackIsHome() {

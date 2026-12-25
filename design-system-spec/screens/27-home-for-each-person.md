@@ -37,7 +37,7 @@
 | Quick access | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-light.png) | ![](../screenshots/screens/27-quickaccess-dark.png) | `CustomizeHomeScreenshotTest.quick_access` |
 | Quick access (fifth tapped) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-full-light.png) | ![](../screenshots/screens/27-quickaccess-full-dark.png) | `CustomizeHomeScreenshotTest.quick_access_full` |
 | Quick access (one left) | 4 on Home; fifth tapped; one left (R23) | ![](../screenshots/screens/27-quickaccess-one-light.png) | ![](../screenshots/screens/27-quickaccess-one-dark.png) | `CustomizeHomeScreenshotTest.quick_access_one_left` |
-| Friends · late loan | a loan is due or 30 days old (R26) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | `PeopleScreenshotTest.people_late_loan` |
+| Friends · late loan | friends with a loan that is due or 30 days old have a badge by the name (R26, A4; images are of the build, no mockup was drawn) | ![](../screenshots/screens/27-friends-loan-light.png) | ![](../screenshots/screens/27-friends-loan-dark.png) | `PeopleScreenshotTest.people_late_loan` |
 
 ## Composition
 
@@ -59,7 +59,7 @@
 | Customize screens | `ProFlatHeader`; `ProSelectRow` (extracted from the current sheet): check or plus · badge · title and line · Edit · handle |
 | Main card choice | `FilterChip` × 2, blue when chosen (`ProChoicePill` is a drop-down) |
 | Reset question | `ProAlertDialog`: Keep mine, Reset |
-| Friends reminder | `ProAlertBanner` (warn) with Remind, moved from the Home Friends card |
+| Friends late badge | `ProInfoPill` (Warning) beside the name, under it when the row is too narrow; not tappable, read with the row |
 
 ## Behaviour
 
@@ -91,7 +91,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 | 360×640 | ![](../screenshots/screens/27-customize-compact.png) ![](../screenshots/screens/27-home-budget-compact.png) ![](../screenshots/screens/27-home-first-compact.png) ![](../screenshots/screens/27-home-trip-compact.png) ![](../screenshots/screens/27-home-wide-compact.png) ![](../screenshots/screens/27-quickaccess-compact.png) |
 | Landscape, expanded | ![](../screenshots/screens/27-customize-landscape.png) ![](../screenshots/screens/27-customize-reset-landscape.png) ![](../screenshots/screens/27-home-budget-expanded.png) ![](../screenshots/screens/27-home-budget-landscape.png) ![](../screenshots/screens/27-home-first-landscape.png) |
 | Text 130% and 200% | ![](../screenshots/screens/27-customize-font130.png) ![](../screenshots/screens/27-customize-font200.png) ![](../screenshots/screens/27-customize-reset-font200.png) ![](../screenshots/screens/27-friends-loan-font200.png) ![](../screenshots/screens/27-home-budget-font130.png) ![](../screenshots/screens/27-quickaccess-font200.png) |
-| Longest content | ![](../screenshots/screens/27-friends-loan-long.png) ![](../screenshots/screens/27-home-budget-long.png) ![](../screenshots/screens/27-home-trip-long.png) |
+| Longest content | ![](../screenshots/screens/27-friends-loan-compact.png) ![](../screenshots/screens/27-home-budget-long.png) ![](../screenshots/screens/27-home-trip-long.png) |
 
 ## Annotations
 

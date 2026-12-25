@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.design.LogCategoryBadge
 import com.arduia.expense.ui.design.ProIcon
 import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProInfoPill
 import com.arduia.expense.ui.design.ProTextAction
 import com.arduia.expense.ui.design.proCardShadow
 import com.arduia.expense.ui.design.proListRowPadding
@@ -121,33 +121,6 @@ internal fun PlanLink(
     )
 }
 
-@Composable
-internal fun PlanPill(
-    text: String,
-    tone: PlanPillTone,
-) {
-    val colors = ProExpenseTheme.colors
-    val dimens = ProExpenseTheme.dimensions
-    val (fill, ink) =
-        when (tone) {
-            PlanPillTone.Info -> colors.primaryTint to colors.onPrimaryTint
-            PlanPillTone.Neutral -> colors.paperAlt to colors.onSurfaceVariant
-            PlanPillTone.Warning -> colors.warningTint to colors.warning
-        }
-    Text(
-        text = text,
-        style = ProExpenseTheme.typography.captionMedium,
-        color = ink,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier =
-            Modifier
-                .clip(ProExpenseTheme.shapes.chip)
-                .background(fill)
-                .padding(horizontal = dimens.space8, vertical = dimens.space2),
-    )
-}
-
 /** One expense of a plan: the whole row opens it. */
 @Composable
 internal fun PlanExpenseRow(
@@ -180,7 +153,7 @@ internal fun PlanExpenseRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(dimens.space6),
             ) {
-                expense.pill?.let { PlanPill(it, expense.pillTone) }
+                expense.pill?.let { ProInfoPill(it, expense.pillTone) }
                 Text(text = expense.meta, style = typography.caption, color = colors.onSurfaceMuted)
             }
         }

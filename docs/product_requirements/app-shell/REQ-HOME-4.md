@@ -89,7 +89,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | ID | Requirement |
 |----|-------------|
 | R25 | Tapping **Loans** shall open the Loans screen, with no sheet in between; back returns to Home *(A3)*. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. |
-| R26 | Loan shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the Loans screen is opened from its shortcut or from More, until another loan reaches that point. The loan's line shows at the top of the Friends screen. |
+| R26 | Loan shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the Loans screen is opened from its shortcut or from More, until another loan reaches that point. On the Friends screen each friend with a late loan has a small badge beside the name: Overdue, Due today, or Open 32 days (not "32 days old", which beside a name reads as the person's age). No card is shown above the list. |
 
 **Loading and errors**
 
@@ -202,3 +202,4 @@ None.
 | A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ✅ Approved 2026-12-23 |
 | A2 | R25: Split opens a new split instead of a sheet of open shares. | The requester asked for it: starting a split is what the shortcut is for, and the sheet added a tap. Open shares stay in Friends and in More, Shared Costs. | ✅ Approved 2026-12-25 |
 | A3 | R25, R26, C26–C28: Loans opens the Loans screen instead of a sheet over Home. The totals per currency and the three people of the sheet are gone; the screen lists every loan. | The requester asked for a separate screen instead of a sheet. | ✅ Requested 2026-12-25 |
+| A4 | R26: the late loan's card with **Remind** at the top of Friends is gone; a badge beside each late friend's name takes its place. **Remind** was the last way to a person's share summary, which now opens from no screen (REQ-PRD-3 R20 keeps its code). | The requester asked for a badge near the name instead of the card. | ✅ Requested 2026-12-25 |

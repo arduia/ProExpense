@@ -24,7 +24,7 @@ Home shows no names or balances. Loans opens its screen, Split starts a new spli
 
 **In Scope**
 
-* Loans opening its screen, Split opening a new split, the dot on Loan, the reminder on Friends
+* Loans opening its screen, Split opening a new split, the dot on Loan, the badge on Friends
 
 **Out of Scope**
 
@@ -65,11 +65,14 @@ Home shows no names or balances. Loans opens its screen, Split starts a new spli
 **When** I view Home
 **Then** Loan has an amber dot with no name or amount; opening the Loans screen clears it until another loan is late
 
-### Scenario 6 — Reminder on Friends
+### Scenario 6 — A badge by the name on Friends (REQ-HOME-4 A4)
 
-**Given** a loan is late
+**Given** friends whose loans are late
 **When** I open Friends
-**Then** its line with **Remind** is at the top; it leaves when the loan is settled
+**Then** each of them has a small badge beside the name: **Overdue**, **Due today**, or **Open 32 days** when no date was agreed. There is no reminder card above the list, and the badge leaves when the loan is settled
+
+* Several late loans with one friend show one badge: overdue first, then due today, then how long the oldest loan is open
+* No badge on a friend I owe more than they owe me
 
 ### Scenario 7 — Locked (C28)
 

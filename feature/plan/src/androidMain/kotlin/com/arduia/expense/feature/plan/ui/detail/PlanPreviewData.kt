@@ -3,6 +3,7 @@ package com.arduia.expense.feature.plan.ui.detail
 import com.arduia.expense.feature.plan.ui.PlanKind
 import com.arduia.expense.feature.plan.ui.events.previewEventItems
 import com.arduia.expense.ui.design.EventBudgetTone
+import com.arduia.expense.ui.design.ProInfoPillTone
 
 internal const val PREVIEW_ABOUT =
     "Riverside Hall, 12 Lake Road. Ceremony at 3 pm, dinner at 6 pm. Booking ref 4471, ask for Nina. " +
@@ -18,14 +19,14 @@ internal const val PREVIEW_ABOUT_LONG =
 
 val previewExpenses =
     listOf(
-        PlanExpenseUi("e1", "Catering", "food", "For Catering", PlanPillTone.Info, "Jun 4", "$850"),
-        PlanExpenseUi("e2", "Venue deposit", "home", "For Venue", PlanPillTone.Info, "May 20", "$790"),
+        PlanExpenseUi("e1", "Catering", "food", "For Catering", ProInfoPillTone.Info, "Jun 4", "$850"),
+        PlanExpenseUi("e2", "Venue deposit", "home", "For Venue", ProInfoPillTone.Info, "May 20", "$790"),
         PlanExpenseUi(
             id = "e3",
             title = "Street food",
             categoryId = "food",
             pill = "No rate",
-            pillTone = PlanPillTone.Warning,
+            pillTone = ProInfoPillTone.Warning,
             meta = "May 14",
             amount = "฿1,000",
             secondAmount = "Not counted",
@@ -167,7 +168,7 @@ val previewFundHistory =
                         "Seafood dinner",
                         "food",
                         null,
-                        PlanPillTone.Info,
+                        ProInfoPillTone.Info,
                         "Paid from the fund · Jun 7",
                         "-$150",
                     ),
