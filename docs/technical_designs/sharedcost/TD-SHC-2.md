@@ -1,7 +1,7 @@
 # TD-SHC-2 — Split a bill in two steps
 
 > **Service:** `feature:sharedcost` · **Requirements:** REQ-SHC-1 amendment (P1–P24, PC1–PC36) · **Screens:** 10 Shared Costs (total step, details step, Edit person)
-> **Status:** ✅ Implemented  *(→ ✅ Implemented)*
+> **Status:** ✅ Implemented
 
 ## Scope
 
@@ -241,3 +241,15 @@ One `BackHandler` in `SharedCostsFlow`; both back paths call the same function. 
 | More friends ticked than people | The count grows and the bill is split evenly again |
 | Payer removed by lowering the count | Payer becomes You |
 | Where friends are chosen on the details step | Approved: picture row in the shares card (option 2) |
+
+## As built
+
+- Sheets use the app's shared sheet header: a smaller title and a close button the mockups did not draw.
+- The disabled plus at 20 people uses the component's faded blue, not grey.
+- In Edit person the list shows the name while it is typed. The keyboard stays closed whenever friends are offered.
+- With no friend to offer, the picture row becomes a "Choose friends" link, so a new name can still be typed.
+- A name typed twice is refused with a message; a typed name that is unticked stays listed until the sheet closes.
+- Shares are written from whole cents; large ones used to be written as "1.0E7".
+- Save acts only while the details step is current, so a second tap cannot store the split twice.
+- Leaving an edit with Back drops the changes without asking (state matrix).
+- Open: native check of the new Thai and Burmese wording; eight older sentences are still English there.
