@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -44,7 +45,12 @@ import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.plus
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,12 +65,17 @@ import org.robolectric.annotation.Config
 import java.io.IOException
 
 /** The report builder as it is used: taps, what follows them and the way back (REQ-REP-2 R15–R22). */
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w400dp-h1600dp")
 @Category(ComposeUiTests::class)
 class ReportDownloadFlowTest {
+    private val clock = TestCoroutineScheduler()
+
+    // The session gets its own dispatcher on this clock: on the rule's unconfined one it would go on in the worker
+    // thread after building and race the loading timer, which the app's main thread cannot do.
     @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
+    val rule = createAndroidComposeRule<ComponentActivity>(UnconfinedTestDispatcher(clock))
 
     private val choices =
         object : ReportChoicesStore {
@@ -100,7 +111,7 @@ class ReportDownloadFlowTest {
                 build = { inputs, period -> ReportBuilder.build(inputs, period) },
             )
         rule.setContent {
-            val scope = rememberCoroutineScope()
+            val scope = rememberCoroutineScope() + StandardTestDispatcher(clock)
             if (!::session.isInitialized) session = ReportsSession(scope, { source }, choices, { ReportMaker(files, { file, _ -> file }) })
             ProExpenseTheme {
                 if (isShown) {

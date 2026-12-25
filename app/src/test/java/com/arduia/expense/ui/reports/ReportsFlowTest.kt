@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
@@ -42,8 +43,13 @@ import com.arduia.expense.feature.reports.ui.preview.ReportSample
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.plus
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
@@ -56,12 +62,17 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Where each tap on Reports leads and the way back from it (REQ-REP-2 R1, R2, R5–R7, R23). */
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], qualifiers = "w400dp-h1600dp")
 @Category(ComposeUiTests::class)
 class ReportsFlowTest {
+    private val clock = TestCoroutineScheduler()
+
+    // The session gets its own dispatcher on this clock: on the rule's unconfined one it would go on in the worker
+    // thread after building and race the loading timer, which the app's main thread cannot do.
     @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
+    val rule = createAndroidComposeRule<ComponentActivity>(UnconfinedTestDispatcher(clock))
 
     private val choices =
         object : ReportChoicesStore {
@@ -111,7 +122,7 @@ class ReportsFlowTest {
                 onLogFirst = { opened += "log" },
             )
         rule.setContent {
-            val scope = rememberCoroutineScope()
+            val scope = rememberCoroutineScope() + StandardTestDispatcher(clock)
             if (!::session.isInitialized) {
                 val maker = ReportMaker(mockk(), mockk())
                 session = ReportsSession(scope, { source }, choices, { maker })

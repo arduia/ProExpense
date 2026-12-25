@@ -43,7 +43,9 @@ import com.arduia.expense.ui.reports.ZipReportProtector
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Rule
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.KoinApplication
@@ -53,10 +55,11 @@ import org.koin.dsl.module
 internal const val WAIT_MILLIS = 20_000L
 
 /** The whole app with its real modules; only the encrypted database is swapped for a plain one. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 abstract class WholeAppTest {
+    // The default one goes on in a worker thread after background work and races the main thread, unlike the app.
     @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
+    val rule = createAndroidComposeRule<ComponentActivity>(StandardTestDispatcher())
 
     protected val context: Context = ApplicationProvider.getApplicationContext()
     protected val storage =
