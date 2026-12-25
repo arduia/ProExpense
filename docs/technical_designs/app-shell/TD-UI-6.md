@@ -279,6 +279,8 @@ Option A was built for all three questions. Differences from the text above, non
 - `AmountDisplay` lets the digits shrink further when text is enlarged, and its currency sign shrinks with them. The largest budget was cut off at 200% text. Add expense and Split use the same component and gain the same fix.
 - The budget's switch row is 48dp high; it was 40dp and listed as too small.
 - Saves run on the opener's scope and are awaited, so leaving the screen never stops one half-way.
+- `MoreFlow` reads the budget again when its screen opens if the first read failed, so a budget that
+  exists is never shown as empty or off (`MoreFlowBackTest`).
 
 ## Risks and mitigations
 
