@@ -365,10 +365,6 @@
       "description": "A shared cost in the list has the new split icon.",
       "screen": "Journal"
     },
-    "app/src/test/screenshots/com.arduia.expense.ui.logging.AddExpenseScreenshotTest.*.png": {
-      "description": "The split row has the new icon.",
-      "screen": "Add expense"
-    },
     "app/src/test/screenshots/com.arduia.expense.ui.loan.LoanScreenshotTest.*.png": {
       "description": "The round plus is now a New loan button, the same as New split.",
       "screen": "Loans"
