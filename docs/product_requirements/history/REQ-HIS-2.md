@@ -3,7 +3,7 @@
 > **Service:** `feature:history` · **Screens:** 05 Journal (week, search, filter), 06 Journal Detail (delete) · **Priority:** 🔴 Must (R1–R4) / 🟡 Should (R5–R12)
 > **Status:** ✅ Implemented (design option A4, compact week)
 > **Builds on:** REQ-HIS-1 (delivers its unbuilt R1, R2 dots, R5–R8 and R12), REQ-UI-3, REQ-UI-4, REQ-PRD-1 R3 · **Changes:** US-HIS-7 (delete rule, see R10)
-> **Amendment 1 — day wheel (R14–R18):** 📝 Proposed. Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
+> **Amendment 1 — date spinner (R14–R18):** 📝 Proposed. Replaces the week swipe in R7 and REQ-UI-3 R1 for the Journal.
 
 ## Summary
 
@@ -66,11 +66,11 @@ screen.
 | R11 | A filter sheet shall combine kind (one), categories (any number) and currency (one; shown only when entries use more than one). Its button states how many entries will show. The category chips stay for one-tap filtering. |
 | R12 | A week with no entries shall say so and offer **Add entry** and **Go to {date}** of the nearest earlier entry; the second is hidden when there is none. |
 | R13 | **Repeats** shall be in an expense's **⋯** menu, between Edit and Delete, with its current choice and next date; the entry's page shows it only when a repeat is set *(amended by REQ-HIS-3 R9; Edit moved to the page, REQ-HIS-3 R5)*. |
-| R14 | *(Amendment 1)* The days on the week card shall be a wheel that follows the finger and keeps spinning with momentum, back through earlier months and years. Dragging toward the end side brings earlier days, mirrored in right-to-left layouts. It always stops on a whole day, seven days in view, and never goes past the end of the current week. |
-| R15 | *(Amendment 1)* When the wheel stops, the seven days in view are the shown week, whatever weekday they start on: list, dots, total, header month and **Previous week** all cover exactly those days, and the filter stays. A chosen day is let go when the days change. |
-| R16 | *(Amendment 1)* The dates on the card shall follow the wheel while it moves, with the year once when it is not this year. The total shows "–" until the days in view are read; the earlier list stays until then. The card shall not change height while the wheel moves. If the days cannot be read, the wheel returns to the days still listed and the usual message is shown. |
-| R17 | *(Amendment 1)* **This week** shall show whenever the first day in view is not this week's Monday. It returns to the whole current week, also in the middle of a spin. The arrows move seven days from the days in view and stop at the current week. |
-| R18 | *(Amendment 1)* With reduce-motion on, arrows and **This week** move the wheel at once. The arrows and **This week** are the routes without a gesture. |
+| R14 | *(Amendment 1)* The days on the week card shall be a date spinner in the manner of the iOS date picker: it moves one day per step with a light tick, follows the finger, keeps rolling after a flick back through earlier months and years, and always stops with one day exactly in the centre. |
+| R15 | *(Amendment 1)* The day in the centre is the selected date. When the spinner stops, that day is chosen and the list shows its entries. Tapping another day brings it to the centre. Tapping the centred day switches between that day and its whole week. |
+| R16 | *(Amendment 1)* The Journal opens with today in the centre and the whole current week listed. Days after today are dimmed and cannot be centred: the spinner returns to today. |
+| R17 | *(Amendment 1)* The dates on the card are the Monday-to-Sunday week of the centred day and follow it while it moves, with the year once when it is not this year. The total is that week's, "–" until it is read. The earlier list stays until the chosen day's entries are read. The card shall not change height while it moves. If they cannot be read, the spinner returns to the day still listed and the usual message is shown. |
+| R18 | *(Amendment 1)* **This week** shall show whenever the card is not on the whole current week. It centres today and lists the whole current week, also in the middle of a spin. The arrows move one week and list that whole week. With reduce-motion on, both apply at once. The arrows, a tap on a day and **This week** are the routes without a drag. |
 
 ## Cases
 
@@ -91,16 +91,16 @@ screen.
 | C13 | Food + Transport, THB | Only entries matching all; the button count equals the list | R11 |
 | C14 | Empty week; empty week before the first entry | "Go to {date}"; no such button | R12 |
 | C15 | Nothing matches the search | "No matches" only after the search has settled | R1 |
-
-| C16 | *(Amendment 1)* Drag slowly by two days on the current week | The seven days starting two days earlier; list, dots and total cover those | R14, R15 |
-| C17 | Flick hard several times | Days from an earlier month, then an earlier year; the dates show that year | R14, R16 |
-| C18 | Current week, drag toward later days | The wheel does not move past Sunday | R14 |
-| C19 | The wheel stops; its days are still being read | Old list stays, "–" as total; no empty message appears first | R16 |
-| C20 | The wheel stops; the read fails | The wheel returns to the listed days, with the message and **Try again** | R16 |
-| C21 | Spin again before the first stop is read | Only the last stop is shown; the wheel is never pulled back | R14, R16 |
-| C22 | **This week** during a spin or on days from last year | The whole current week; the button is gone | R17 |
-| C23 | Tap a day in view before its entries are read | That day once read; never "nothing logged" first | R15, R16 |
-| C24 | The wheel passes a new year on a 360 dp wide phone | Card height stays the same | R16 |
+| C16 | *(Amendment 1)* Drag by two days from Thu May 21 | Two ticks; Tue May 19 in the centre and its entries listed | R14, R15 |
+| C17 | Flick hard several times | A day in an earlier month, then an earlier year; the dates show that year | R14, R17 |
+| C18 | Today in the centre, drag toward later days | The spinner returns to today | R16 |
+| C19 | The spinner stops in another week; its days are still being read | Old list stays, "–" as total; no empty message appears first | R17 |
+| C20 | The spinner stops; the read fails | It returns to the day still listed, with the message and **Try again** | R17 |
+| C21 | Spin again before the first stop is read | Only the last stop is shown; the spinner is never pulled back | R14, R17 |
+| C22 | **This week** during a spin, on another day of this week, or on a day last year | Today in the centre, the whole current week; the button is gone | R18 |
+| C23 | Tap a day beside the centre; tap the centred day twice | It moves to the centre and is listed; its week; the day again | R15 |
+| C24 | The spinner passes a new year on a 360 dp wide phone | Card height stays the same | R17 |
+| C25 | Previous week by arrow from Thu May 21 | Thu May 14 in the centre, the whole week May 11–17 listed | R18 |
 
 ## Non-functional constraints
 
@@ -114,8 +114,8 @@ screen.
 - Roborazzi per designed state, light and dark; state matrix with every transition recorded.
 - The same totals from Journal, Home and Reports for one data set.
 - *(Amendment 1)* Unit tests for R15–R17 with a delayed and a failing read; gesture tests on the wheel for C16–C18
-  and C22, left-to-right and right-to-left; every transition C16–C23 with its in-between states recorded; a height test for C24;
-  Roborazzi for stopped mid-week and mid-spin, light and dark; momentum and haptic by hand on a device.
+  and C22–C23, left-to-right and right-to-left; every transition C16–C25 with its in-between states recorded; a height test for C24;
+  Roborazzi for opened, one day and mid-spin, light and dark; momentum and haptic by hand on a device.
 - `verifyIosCompat`; swipe and search checked by hand on a device.
 
 ## Impact
@@ -131,8 +131,8 @@ screen.
 
 | Assumption | Source |
 |------------|--------|
-| *(Amendment 1)* A free wheel, able to reach other months and years by swiping | the requester |
-| *(Amendment 1)* The list follows the days in view, so card, total and list never disagree | R7, R8 |
+| *(Amendment 1)* Purpose: jump to another week or day easily; like the iOS date spinner, in steps, the centre is the selected date | the requester |
+| *(Amendment 1)* A selected day lists that day and its week keeps the total | REQ-HIS-2 "One day" state, unchanged |
 | Currency filter belongs here | PRD §Record History, feature 8 |
 | Swipe actions match Home | REQ-PRD-1 R3 |
 | Recents: 5, device-only | REQ-HIS-1 Q4 |
@@ -142,9 +142,9 @@ screen.
 
 | Question | Proposed default |
 |----------|------------------|
-| Q4 What does the list show after a spin? | Exactly the seven days in view |
-| Q5 Do days show entry dots while the wheel is still moving? | No; they appear when it stops |
-| Q6 Should Reports' week swipe turn the same way as the wheel? | Not in this change |
+| Q4 Sideways (A) or up and down (B)? | A, sideways |
+| Q5 What does the list show after a spin? | Only the centred day; a tap on it shows its whole week |
+| Q6 Should Home and Reports get the same spinner? | Not in this change |
 
 ## Resolved questions
 
