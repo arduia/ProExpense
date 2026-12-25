@@ -37,7 +37,10 @@ class JournalStateHolder(
     /** Category names as shown, so a search can match them; they are localised and not stored. */
     var categoryLabels: Map<String, String> = emptyMap()
 
-    private var wanted: Request = Request.Week(JournalWeek.weekStart(today()), day = null, filter = JournalFilter())
+    private var wanted: Request = week(today(), JournalFilter())
+
+    /** What the content on screen answers; a failed read returns to it. */
+    private var shown: Request? = null
     private var loadJob: Job? = null
     private var searchJob: Job? = null
     private var moreJob: Job? = null
@@ -59,37 +62,48 @@ class JournalStateHolder(
     fun resume() {
         val before = _state.value.today
         if (today() == before) return
-        val shown = wanted
+        val asked = wanted
         val wasCurrentWeek =
-            shown is Request.Week && shown.day == null && shown.weekStart == JournalWeek.weekStart(before)
-        if (wasCurrentWeek) showThisWeek() else load(shown)
+            asked is Request.Week && asked.day == null && asked.weekStart == JournalWeek.weekStart(before)
+        if (wasCurrentWeek) showThisWeek() else load(asked)
     }
 
     fun stepWeek(direction: Int) {
-        val from = (wanted as? Request.Week)?.weekStart ?: return
+        val from = (wanted as? Request.Week)?.centre ?: return
         val to = JournalWeek.stepWeek(from, direction, today())
-        if (to != from) load(Request.Week(to, day = null, filter = wanted.filter))
+        if (to != from) showWeekOf(to)
     }
 
     fun showThisWeek() = showWeekOf(today())
 
-    fun showWeekOf(date: LocalDate) = load(Request.Week(JournalWeek.weekStart(date), day = null, filter = wanted.filter))
+    fun showWeekOf(date: LocalDate) = load(week(date, wanted.filter))
 
     /** Opens the week of [day] with that day chosen, unfiltered: the caller promised everything on it. */
-    fun showDay(day: LocalDate) = load(Request.Week(JournalWeek.weekStart(day), day, JournalFilter()))
+    fun showDay(day: LocalDate) = load(day(day, JournalFilter()))
 
     fun showEntry(record: FinanceRecord) {
         val date = JournalDates.dateOf(record.recordedAtEpochMillis, zone)
-        load(Request.Week(JournalWeek.weekStart(date), day = null, filter = JournalFilter()))
+        load(week(date, JournalFilter()))
     }
 
-    /** Choosing the chosen day again shows the whole week; the week is already loaded, so nothing waits. */
-    fun selectDay(day: LocalDate) {
-        val week = _state.value.content as? JournalContent.Week ?: return
-        val chosen = day.takeIf { it != _state.value.selectedDay }
-        loadJob?.cancel()
-        wanted = Request.Week(week.weekStart, chosen, week.filter)
-        _state.update { it.copy(selectedDay = chosen) }
+    /** The day spinner stopped on [day], or it was tapped: only that day is listed. */
+    fun centreOn(day: LocalDate) = show(day(day, wanted.filter))
+
+    /** The day in the centre was tapped: it alone, or its whole week. */
+    fun toggleWeek() {
+        val asked = wanted as? Request.Week ?: return
+        show(asked.copy(isWholeWeek = !asked.isWholeWeek))
+    }
+
+    /** A week already on screen narrows and widens at once; any other is read first. */
+    private fun show(request: Request.Week) {
+        val content = _state.value.content as? JournalContent.Week
+        if (content?.weekStart != request.weekStart || content.filter != request.filter) return load(request)
+        val wasReading = loadJob?.isActive == true
+        wanted = request
+        shown = request
+        _state.update { it.copy(centre = request.centre, selectedDay = request.day) }
+        if (wasReading) load(request)
     }
 
     fun applyFilter(filter: JournalFilter) = load(wanted.withFilter(filter))
@@ -99,19 +113,20 @@ class JournalStateHolder(
         end: LocalDate,
     ) = load(
         if (start == end) {
-            Request.Week(JournalWeek.weekStart(start), start, wanted.filter)
+            day(start, wanted.filter)
         } else {
             Request.Range(start, end, wanted.filter)
         },
     )
 
-    fun clearRange() = showWeekOf((wanted as? Request.Range)?.end?.let { minOf(it, today()) } ?: today())
+    fun clearRange() = showWeekOf((wanted as? Request.Range)?.end ?: today())
 
     /** Back from a day or range lands on its week; false when there was nothing to step back from. */
     fun stepBack(): Boolean =
         when {
             wanted is Request.Range -> true.also { clearRange() }
-            _state.value.selectedDay != null -> true.also { _state.value.selectedDay?.let(::selectDay) }
+            _state.value.selectedDay != null ->
+                true.also { (wanted as? Request.Week)?.let { show(it.copy(isWholeWeek = true)) } }
             else -> false
         }
 
@@ -237,21 +252,23 @@ class JournalStateHolder(
 
     private fun load(request: Request) {
         wanted = request
+        if (request is Request.Week) _state.update { it.copy(centre = request.centre) }
         loadJob?.cancel()
         moreJob?.cancel()
         loadJob =
             scope.launch {
                 try {
                     val today = today()
-                    val shown = _state.value.content
+                    val before = _state.value.content
                     val content =
                         when (request) {
                             is Request.Week -> loader.week(request.weekStart, request.filter, today)
                             is Request.Range ->
-                                with(request) { loader.range(start, end, filter, shown.rowsAlreadyShown(this)) }
+                                with(request) { loader.range(start, end, filter, before.rowsAlreadyShown(this)) }
                         }
                     val currencies = loader.currencies()
                     val hasUncategorized = loader.hasUncategorized()
+                    shown = request
                     _state.update {
                         it.copy(
                             today = today,
@@ -271,19 +288,30 @@ class JournalStateHolder(
 
     /** A failed read keeps what is on screen, and later refreshes ask for that again. */
     private fun keepShown() {
-        val shown = _state.value
-        when (val content = shown.content) {
-            null -> _state.update { it.copy(loadFailed = true) }
-            else -> {
-                wanted =
-                    when (content) {
-                        is JournalContent.Week -> Request.Week(content.weekStart, shown.selectedDay, content.filter)
-                        is JournalContent.Range -> Request.Range(content.start, content.end, content.filter)
-                    }
-                _state.update { it.copy(reloadFailed = true) }
+        val answered = shown
+        if (answered == null) {
+            _state.update { it.copy(loadFailed = true) }
+        } else {
+            wanted = answered
+            _state.update {
+                it.copy(
+                    centre = (answered as? Request.Week)?.centre ?: it.centre,
+                    centreReturns = it.centreReturns + 1,
+                    reloadFailed = true,
+                )
             }
         }
     }
+
+    private fun week(
+        centre: LocalDate,
+        filter: JournalFilter,
+    ) = Request.Week(minOf(centre, today()), isWholeWeek = true, filter)
+
+    private fun day(
+        centre: LocalDate,
+        filter: JournalFilter,
+    ) = Request.Week(minOf(centre, today()), isWholeWeek = false, filter)
 
     private fun today(): LocalDate = JournalDates.dateOf(clock.now().toEpochMilliseconds(), zone)
 
@@ -294,10 +322,13 @@ class JournalStateHolder(
         fun withFilter(filter: JournalFilter): Request
 
         data class Week(
-            val weekStart: LocalDate,
-            val day: LocalDate?,
+            val centre: LocalDate,
+            val isWholeWeek: Boolean,
             override val filter: JournalFilter,
         ) : Request {
+            val weekStart: LocalDate get() = JournalWeek.weekStart(centre)
+            val day: LocalDate? get() = centre.takeUnless { isWholeWeek }
+
             override val span get() = weekStart..JournalLoader.weekEnd(weekStart)
 
             override fun withFilter(filter: JournalFilter) = copy(filter = filter)

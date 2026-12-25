@@ -19,14 +19,16 @@ internal object JournalLabels {
         today: LocalDate,
     ): String = short(day, withYear = day.year != today.year)
 
-    /** "May 18 – 24", "Apr 27 – May 3", "Dec 29, 2025 – Jan 4, 2026". */
+    /** "May 18 – 24", "Apr 27 – May 3", "Dec 29 – Jan 4, 2026": the year once, so the label stays short. */
     fun week(
         weekStart: LocalDate,
         today: LocalDate,
     ): String {
         val end = JournalWeek.days(weekStart).last()
         return when {
-            weekStart.monthNumber != end.monthNumber -> span(weekStart, end, today)
+            weekStart.monthNumber != end.monthNumber ->
+                "${short(weekStart, withYear = false)} – " +
+                    short(end, withYear = weekStart.year != today.year || end.year != today.year)
             end.year == today.year -> "${short(weekStart, withYear = false)} – ${end.dayOfMonth}"
             else -> "${short(weekStart, withYear = false)} – ${end.dayOfMonth}, ${end.year}"
         }

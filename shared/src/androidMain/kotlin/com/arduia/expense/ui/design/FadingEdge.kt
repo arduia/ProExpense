@@ -24,17 +24,26 @@ fun Modifier.horizontalFadingEdge(
     scrollState: ScrollState,
     fadeWidth: Dp = DefaultFadeWidth,
 ): Modifier =
+    horizontalFadingEdge(
+        moreAtStart = { scrollState.maxValue > 0 && scrollState.value > 0 },
+        moreAtEnd = { scrollState.value < scrollState.maxValue },
+        fadeWidth = fadeWidth,
+    )
+
+/** The same fade for a lazy row, which has no pixel position to read: the caller says where there is more. */
+fun Modifier.horizontalFadingEdge(
+    moreAtStart: () -> Boolean,
+    moreAtEnd: () -> Boolean,
+    fadeWidth: Dp = DefaultFadeWidth,
+): Modifier =
     this
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            if (scrollState.maxValue <= 0) return@drawWithContent
             val fade = fadeWidth.toPx()
             val rtl = layoutDirection == LayoutDirection.Rtl
-            val moreAtStart = scrollState.value > 0
-            val moreAtEnd = scrollState.value < scrollState.maxValue
-            val fadeLeft = if (rtl) moreAtEnd else moreAtStart
-            val fadeRight = if (rtl) moreAtStart else moreAtEnd
+            val fadeLeft = if (rtl) moreAtEnd() else moreAtStart()
+            val fadeRight = if (rtl) moreAtStart() else moreAtEnd()
             if (fadeLeft) {
                 drawRect(
                     brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), endX = fade),

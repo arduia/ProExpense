@@ -289,7 +289,7 @@ Numbers match the markers on the annotated images. Only product concerns the des
 | State | Behaviour | Requirement |
 |-------|-----------|-------------|
 | Past week | A **This week** pill (`ProThisWeekPill`) sits at the end of the header row; tap returns to the current week with today selected. Absent on the current week. | R2 · C4 |
-| Swipe | A horizontal swipe on the strip card moves one week (toward the start side → previous), mirrored in RTL; no week after the current one; light haptic; the list below keeps scrolling vertically. | R1 · C1–C3 |
+| Swipe *(replaced by the date spinner, REQ-HIS-2 Amendment 1)* | A horizontal swipe on the strip card moves one week (toward the start side → previous), mirrored in RTL; no week after the current one; light haptic; the list below keeps scrolling vertically. | R1 · C1–C3 |
 | Held day | Holding a day (not after today) highlights its cell and shows the hold bubble "Hold to add · Wed, May 20"; releasing after the long-press time opens Quick log dated that day (that date at the current time of day; today = now). Days after today are inert. | R3 · C5 · C6 |
 
 Components: `ProWeekStepperHeader`, `ProThisWeekPill` (extract), `Modifier.weekSwipe` (extract), `proSelectableLongClickable`, `ProHoldBubble` (extract). Tokens: as Home's week card (`primary`, `primaryTint`, `shapes.chip`, `motion`).
@@ -330,11 +330,11 @@ Images: `requi3-journal-pastweek-{light,dark}.png`, `requi3-journal-held-{light,
 
 | State | Condition | Light | Dark | Implementation |
 |---|---|---|---|---|
-| This week | opened, or **This week** tapped | ![](../screenshots/screens/journal-week-light.png) | ![](../screenshots/screens/journal-week-dark.png) | `JournalScreenshotTest.journal_week` `JournalScreenshotTest.journal_week_dark` |
-| Scrolled | list scrolled past the header | ![](../screenshots/screens/journal-scrolled-light.png) | ![](../screenshots/screens/journal-scrolled-dark.png) | `JournalScreenshotTest.journal_scrolled` `JournalScreenshotTest.journal_scrolled_dark` |
-| Past week | another week shown | ![](../screenshots/screens/journal-past-light.png) | ![](../screenshots/screens/journal-past-dark.png) | `JournalScreenshotTest.journal_past_week` `JournalScreenshotTest.journal_past_week_dark` |
-| One day | a day tapped | ![](../screenshots/screens/journal-day-light.png) | ![](../screenshots/screens/journal-day-dark.png) | `JournalScreenshotTest.journal_one_day` `JournalScreenshotTest.journal_one_day_dark` |
-| Empty day | chosen day has no entry | ![](../screenshots/screens/journal-empty-day-light.png) | ![](../screenshots/screens/journal-empty-day-dark.png) | `JournalScreenshotTest.journal_empty_day` `JournalScreenshotTest.journal_empty_day_dark` |
+| This week | opened, or **This week** tapped | ![](../screenshots/screens/journal-spinner-open-light.png) | ![](../screenshots/screens/journal-spinner-open-dark.png) | `JournalScreenshotTest.journal_week` `JournalScreenshotTest.journal_week_dark` |
+| Scrolled | list scrolled past the header | ![](../screenshots/screens/journal-spinner-scrolled-light.png) | ![](../screenshots/screens/journal-spinner-scrolled-dark.png) | `JournalScreenshotTest.journal_scrolled` `JournalScreenshotTest.journal_scrolled_dark` |
+| Past week | another week shown | ![](../screenshots/screens/journal-spinner-past-light.png) | ![](../screenshots/screens/journal-spinner-past-dark.png) | `JournalScreenshotTest.journal_past_week` `JournalScreenshotTest.journal_past_week_dark` |
+| One day | a day tapped | ![](../screenshots/screens/journal-spinner-day-light.png) | ![](../screenshots/screens/journal-spinner-day-dark.png) | `JournalScreenshotTest.journal_one_day` `JournalScreenshotTest.journal_one_day_dark` |
+| Empty day | chosen day has no entry | ![](../screenshots/screens/journal-spinner-empty-light.png) | ![](../screenshots/screens/journal-spinner-empty-dark.png) | `JournalScreenshotTest.journal_empty_day` `JournalScreenshotTest.journal_empty_day_dark` |
 | Empty week | shown week has no entry | ![](../screenshots/screens/journal-empty-week-light.png) | ![](../screenshots/screens/journal-empty-week-dark.png) | `JournalScreenshotTest.journal_empty_week` `JournalScreenshotTest.journal_empty_week_dark` |
 | First use | no entry at all | ![](../screenshots/screens/journal-first-use-light.png) | ![](../screenshots/screens/journal-first-use-dark.png) | `JournalScreenshotTest.journal_first_use` `JournalScreenshotTest.journal_first_use_dark` |
 | Filtered | a filter is on | ![](../screenshots/screens/journal-filtered-light.png) | ![](../screenshots/screens/journal-filtered-dark.png) | `JournalScreenshotTest.journal_filtered` `JournalScreenshotTest.journal_filtered_dark` |
@@ -360,7 +360,7 @@ Images: `requi3-journal-pastweek-{light,dark}.png`, `requi3-journal-held-{light,
 - The week card stays at the top only while it takes at most a third of the height above the bottom menu. On a landscape phone or at very large text it scrolls away with the page.
 - The filter button stays in place; the chips beside it scroll and fade at the edge. A chosen chip that is out of sight is scrolled into view; chips never change order.
 - The week total stays the week's when one day is chosen. A date range replaces the week card.
-- At large text the **This week** pill moves to its own line, the week amount stays on one line, and the top line may take two.
+- At large text the **This week** pill has its own line, kept free on the current week; the week amount stays on one line, and the top line may take two.
 - The filter sheet scrolls; its button stays at the bottom.
 
 Stress images:
@@ -385,8 +385,8 @@ Markers are on [week](../screenshots/screens/journal-week-annotated.png) · [scr
 | # | Component | Requirement | What happens |
 |---|---|---|---|
 | ① | Top line | R8 | When another week is shown → the month of that week's last shown day. When a filter is on → the filtered amount and "filtered". Income is never part of it. |
-| ② | Week card | R7, R8 · C9 | When the week changes by arrow, swipe or pill → the old card and list stay until the new week is read, then change together. No week after the current one. When the read fails → the shown week stays and a short message says so. |
-| ③ | Day | R2, R8 | When tapped → only that day, at once; tapped again → the week. When held → add an entry on it. A dot means entries match the filter. Days after today do nothing. |
+| ② | Week card | R7, R8 · C9 | When the week changes by arrow, days or pill → the old card and list stay until the new week is read, then change together. No week after the current one. When the read fails → the shown week stays and a short message says so. |
+| ③ | Day | R2, R8 | See the date spinner below. A dot means entries match the filter. Days after today do nothing. |
 | ④ | Day header | R3 · C6 | When a day has income → "+" and green beside the spending, never added to it. |
 | ⑤ | Row | R9 | When tapped → the entry. When held → quick note. When swiped → Edit and Delete, or Log again. Splits and loans do not swipe. TalkBack offers the same actions. |
 | ⑥ | Card at the top | R7 | When a day, week or filter is chosen here → the list starts at its first entry. |
@@ -398,3 +398,33 @@ Markers are on [week](../screenshots/screens/journal-week-annotated.png) · [scr
 | ⑫ | Search field | R1 · C15 | When typing stops for a moment → the whole Journal is searched; earlier results stay until then. "No matches" appears only after that. |
 | ⑬ | Recent searches | R5 · C8 | When a result is opened or search is pressed → the words are remembered: five at most, newest first, on this phone only, never exported or synced. Clear data removes them. |
 | ⑭ | Count and total | R4, R6 | Cover every match, not only those loaded. |
+
+## REQ-HIS-2 Amendment 1 — date spinner
+
+> Approved, option A (sideways). Replaces the seven fixed days and the week swipe of the week card; its images show the week card of every state above.
+
+- Seven days across the card under a fixed centre pill of the same size as a chosen day before. The card keeps its height.
+- Pale centre (`primaryTint`, `primaryText`): the whole week is listed, or the days run ahead of the list. Solid centre (`primary`, `onPrimary`): only that day is listed.
+- The centre day is drawn at 18 sp, the others at 14 sp, 5% smaller per step toward the edges. The outermost number is `onSurfaceMuted`.
+- Days after today are grey at half strength and cannot reach the centre.
+- While days move, those cut at an edge fade out.
+
+| State | Condition | Light | Dark | Implementation |
+|---|---|---|---|---|
+| Days moving | a finger or a roll moves them | ![](../screenshots/screens/journal-spinner-spinning-light.png) | ![](../screenshots/screens/journal-spinner-spinning-dark.png) | `JournalScreenshotTest.journal_spinning` `JournalScreenshotTest.journal_spinning_dark` |
+| Being read | the spinner stopped in a week not read yet | — as "Days moving", at rest | — | `JournalScreenshotTest.journal_waiting` |
+
+**Stress images** (rendered from the build): [360×640, longest dates](../screenshots/screens/journal-spinner-stress-compact.png) · [130% text](../screenshots/screens/journal-spinner-stress-font130.png) · [200% text](../screenshots/screens/journal-spinner-stress-font200.png) · [landscape](../screenshots/screens/journal-spinner-stress-landscape.png) · [right-to-left](../screenshots/screens/journal-spinner-stress-rtl.png)
+
+- On a small phone the dates reach into the empty edge of the arrows' tap areas, so dates and **This week** share one line.
+- Where they cannot share a line, **This week** has its own line. That line, and the second line of long dates, stay reserved on every week, so the days never move under the finger.
+
+**Annotations** — markers on [days moving](../screenshots/screens/journal-spinner-annotated.png):
+
+| # | Component | Requirement | What happens |
+|---|---|---|---|
+| ① | Centre | R14, R15 · C16, C23 | When the days stop → the one in the centre is listed. When it is tapped → its whole week, and again the day. When a drag ends on the day it began → nothing changes. |
+| ② | Dates and total | R17 · C19–C21, C24 | When the centre enters another week → its dates at once and "–" until it is read; the list stays. When the read fails → the days roll back to the listed day, with the usual message. When the days are spun again first → only the last stop is read. |
+| ③ | This week | R18 · C22 | When tapped, also in the middle of a roll → today in the centre and the whole current week. Hidden only there. |
+| ④ | Days | R14, R16 · C17, C18 | When flicked → they roll on through months and years, one light tick per day, back to 1900. After today → they roll back. When one beside the centre is tapped → it rolls there. When held → it rolls there and an entry is added on it. |
+| ⑤ | Arrows | R18 · C25 | When tapped → the same weekday a week away and its whole week, counted from the days in view. A far jump rolls only its last seven days; with reduce-motion nothing rolls. |

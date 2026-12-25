@@ -52,4 +52,12 @@ class JournalWeekTest {
         assertEquals(thisWeek, JournalWeek.stepWeek(lastWeek, direction = 1, today = wednesday))
         assertEquals(thisWeek, JournalWeek.stepWeek(thisWeek, direction = 1, today = wednesday))
     }
+
+    // REQ-HIS-2 R18: the weekday stays, but a day after today is never reached.
+    @Test
+    fun stepWeek_keepsTheWeekday_andStopsAtToday() {
+        val lastFriday = LocalDate(2026, 5, 22)
+        assertEquals(LocalDate(2026, 5, 15), JournalWeek.stepWeek(lastFriday, direction = -1, today = wednesday))
+        assertEquals(wednesday, JournalWeek.stepWeek(lastFriday, direction = 1, today = wednesday))
+    }
 }

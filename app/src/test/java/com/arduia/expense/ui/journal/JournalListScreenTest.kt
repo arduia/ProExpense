@@ -4,13 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,6 +20,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.height
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.ui.JournalListActions
@@ -85,7 +87,7 @@ class JournalListScreenTest {
     }
 
     private fun scrollToEnd() {
-        rule.onNode(hasScrollToIndexAction()).performScrollToIndex(10)
+        rule.onNode(isJournalPage).performScrollToIndex(10)
         rule.waitForIdle()
     }
 
@@ -122,6 +124,17 @@ class JournalListScreenTest {
         render(previewJournalWeek)
         scrollToEnd()
         rule.onAllNodesWithText("May 18 – 24").assertCountEquals(0)
+    }
+
+    // REQ-HIS-2 R14: the spinner takes sideways drags only.
+    @Test
+    fun aDragUpOnTheDays_scrollsThePage() {
+        render(previewJournalWeek)
+        rule.onNode(isDaySpinner).performTouchInput { swipe(center, center - Offset(0f, 600f)) }
+        rule.waitForIdle()
+        val top = rule.onNodeWithText("May 18 – 24").getUnclippedBoundsInRoot().top
+        assertTrue("Dates at $top", top.value < 40f)
+        assertEquals(emptyList<String>(), calls)
     }
 
     @Test

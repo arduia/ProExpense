@@ -72,6 +72,25 @@ class JournalLoaderTest {
             assertEquals(6_000, week.monthSpentCents)
         }
 
+    // REQ-HIS-2 R14: the day spinner also shows days of the weeks beside it; no total counts them.
+    @Test
+    fun daysBesideTheWeek_haveTheirDots_butCountInNoTotal() =
+        runTest {
+            val history =
+                FakeJournalHistory(
+                    entry("tooFar", at(LocalDate(2026, 5, 14)), 10),
+                    entry("before", at(LocalDate(2026, 5, 15), 0, 1), 20),
+                    entry("inWeek", at(today), 400),
+                    entry("after", at(LocalDate(2026, 5, 27), 23, 59), 80),
+                    entry("tooLate", at(LocalDate(2026, 5, 28), 0, 0), 160),
+                )
+            val loans = FakeLoans(loan("lent", at(LocalDate(2026, 5, 16))))
+            val week = JournalLoader(history, loans, bangkok).week(thisWeek, JournalFilter(), today = LocalDate(2026, 6, 20))
+            assertEquals(setOf(15, 16, 20, 27), week.daysWithEntries.map { it.dayOfMonth }.toSet())
+            assertEquals(listOf("inWeek"), week.days.ids())
+            assertEquals(400L to 1, week.totals.spentCents to week.totals.count)
+        }
+
     // US-HIS-1 Scenarios 6 and 7 (C14).
     @Test
     fun earlierEntries_giveAPreviousWeekAndADateToGoTo() =

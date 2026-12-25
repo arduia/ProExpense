@@ -69,13 +69,16 @@ data class ProWeekBar(
     val description: String,
 )
 
-/** REQ-HOME-5 R19: the light tick for a change of day, category or week. */
+/**
+ * REQ-HOME-5 R19, REQ-HIS-2 R14: the light tick for a change of day, category or week. Not
+ * [HapticFeedbackType.TextHandleMove]: that one is for text cursors, and phones may play it too softly to feel.
+ */
 fun HapticFeedback.proSelectionTick() {
     val type =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             HapticFeedbackType.SegmentTick
         } else {
-            HapticFeedbackType.TextHandleMove
+            HapticFeedbackType.ContextClick
         }
     performHapticFeedback(type)
 }

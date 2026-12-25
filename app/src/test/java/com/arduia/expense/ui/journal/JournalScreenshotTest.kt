@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.arduia.expense.feature.history.JournalFilter
 import com.arduia.expense.feature.history.R
@@ -28,6 +31,7 @@ import com.arduia.expense.feature.history.ui.JournalSearchActions
 import com.arduia.expense.feature.history.ui.JournalSearchScreen
 import com.arduia.expense.feature.history.ui.JournalSearchUi
 import com.arduia.expense.feature.history.ui.JournalWeekStrip
+import com.arduia.expense.feature.history.ui.JournalWeekUi
 import com.arduia.expense.feature.history.ui.journalSwipeKey
 import com.arduia.expense.feature.history.ui.preview.journalFilters
 import com.arduia.expense.feature.history.ui.preview.previewJournalEmptyDay
@@ -46,6 +50,7 @@ import com.arduia.expense.feature.history.ui.preview.previewJournalSearchFailed
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchNone
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchResults
 import com.arduia.expense.feature.history.ui.preview.previewJournalSearchStart
+import com.arduia.expense.feature.history.ui.preview.previewJournalWaiting
 import com.arduia.expense.feature.history.ui.preview.previewJournalWeek
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -123,7 +128,7 @@ class JournalScreenshotTest {
         composeTestRule.setContent {
             ProExpenseTheme(darkTheme = darkTheme) { Journal(previewJournalWeek) }
         }
-        composeTestRule.onNode(hasScrollToIndexAction()).performScrollToIndex(LAST_ITEMS)
+        composeTestRule.onNode(isJournalPage).performScrollToIndex(LAST_ITEMS)
         composeTestRule.waitForIdle()
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
@@ -195,6 +200,61 @@ class JournalScreenshotTest {
 
     @Test
     fun journal_week() = capture { Journal(previewJournalWeek) }
+
+    // REQ-HIS-2 R17: under the finger, on a week that has not been read.
+    private fun captureSpinning(darkTheme: Boolean = false) {
+        composeTestRule.setContent {
+            ProExpenseTheme(darkTheme = darkTheme) { Journal(previewJournalWaiting) }
+        }
+        composeTestRule.onNode(isDaySpinner).performTouchInput {
+            down(center)
+            repeat(SMALL_MOVES) { moveBy(Offset(-width / DAYS_IN_VIEW * SPUN_DAYS / SMALL_MOVES, 0f)) }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onRoot().captureRoboImageWithTolerance()
+    }
+
+    @Test
+    fun journal_spinning() = captureSpinning()
+
+    @Test
+    fun journal_spinning_dark() = captureSpinning(darkTheme = true)
+
+    @Test
+    fun journal_waiting() = capture { Journal(previewJournalWaiting) }
+
+    @Test
+    fun edge_journal_week_rtl() =
+        capture {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Journal(previewJournalOneDay)
+            }
+        }
+
+    private fun captureScaled(fontScale: Float) =
+        capture {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                Journal(previewJournalWaiting)
+            }
+        }
+
+    @Test
+    fun edge_journal_week_font130() = captureScaled(1.3f)
+
+    @Test
+    fun edge_journal_week_font200() = captureScaled(2f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun edge_journal_week_compact() =
+        capture {
+            val week = previewJournalWaiting.week
+            Journal(previewJournalWaiting.copy(week = week?.copy(centre = LocalDate(2025, 12, 31))))
+        }
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp-land")
+    fun edge_journal_week_landscape() = capture { Journal(previewJournalWaiting) }
 
     @Test
     fun journal_week_dark() = capture(darkTheme = true) { Journal(previewJournalWeek) }
@@ -372,11 +432,14 @@ class JournalScreenshotTest {
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
             JournalWeekStrip(
-                weekStart = LocalDate(2026, 5, 18),
-                today = LocalDate(2026, 5, 27),
-                selectedDay = LocalDate(2026, 5, 19),
-                onDayClick = {},
-                onWeekShift = {},
+                week =
+                    JournalWeekUi(
+                        weekStart = LocalDate(2026, 5, 18),
+                        centre = LocalDate(2026, 5, 19),
+                        today = LocalDate(2026, 5, 27),
+                        selectedDay = LocalDate(2026, 5, 19),
+                    ),
+                actions = JournalListActions(),
                 previewHeldDay = held,
                 modifier = Modifier.padding(16.dp),
             )
@@ -401,5 +464,10 @@ class JournalScreenshotTest {
     private companion object {
         /** Any index past the last item stops at the end of the list. */
         const val LAST_ITEMS = 10
+        const val DAYS_IN_VIEW = 7f
+        const val SMALL_MOVES = 8
+
+        /** Includes the touch slop, which moves nothing. */
+        const val SPUN_DAYS = 0.75f
     }
 }

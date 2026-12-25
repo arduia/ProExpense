@@ -14,12 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
@@ -43,6 +47,7 @@ fun ProWeekStepperHeader(
     canGoNext: Boolean = true,
     fillLabel: Boolean = true,
     summary: ProWeekSummary? = null,
+    summaryTuck: Dp = 0.dp,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -57,7 +62,7 @@ fun ProWeekStepperHeader(
             WeekSummaryLabel(
                 label = label,
                 summary = summary,
-                modifier = Modifier.weight(1f, fill = fillLabel),
+                modifier = Modifier.weight(1f, fill = fillLabel).tuck(summaryTuck),
             )
         } else {
             WeekLabel(label = label, fill = fillLabel)
@@ -70,6 +75,16 @@ fun ProWeekStepperHeader(
         )
     }
 }
+
+/** Lets the dates reach [by] into the empty edge of each arrow's tap area, where a small phone has no other room. */
+private fun Modifier.tuck(by: Dp): Modifier =
+    layout { measurable, constraints ->
+        val tuck = by.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = 2 * tuck))
+        layout(constraints.constrainWidth(placeable.width - 2 * tuck), placeable.height) {
+            placeable.placeRelative(-tuck, 0)
+        }
+    }
 
 /** A week's [total] and the word that says what it is, e.g. "spent". */
 data class ProWeekSummary(

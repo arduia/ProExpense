@@ -26,9 +26,13 @@ class JournalLoader(
         today: LocalDate,
     ): JournalContent.Week {
         val loans = loans(filter)
-        val inWeek = filter.between(weekStart, weekEnd(weekStart))
-        val records = history.getRecordsPage(inWeek, null, Int.MAX_VALUE).orThrow()
-        val weekLoans = loans.within(weekStart, weekEnd(weekStart))
+        val week = weekStart..weekEnd(weekStart)
+        val nearStart = weekStart.plus(-JournalWeek.DAYS_BESIDE_CENTRE, DateTimeUnit.DAY)
+        val nearEnd = week.endInclusive.plus(JournalWeek.DAYS_BESIDE_CENTRE, DateTimeUnit.DAY)
+        val nearRecords = history.getRecordsPage(filter.between(nearStart, nearEnd), null, Int.MAX_VALUE).orThrow()
+        val nearLoans = loans.within(nearStart, nearEnd)
+        val records = nearRecords.filter { JournalDates.dateOf(it.recordedAtEpochMillis, zone) in week }
+        val weekLoans = nearLoans.within(week.start, week.endInclusive)
         val month = monthOf(minOf(weekEnd(weekStart), maxOf(today, weekStart)))
         val latest = latestBefore(weekStart, filter, loans)
         return JournalContent.Week(
@@ -41,6 +45,10 @@ class JournalLoader(
             previousWeek = latest?.let { previousWeek(weekStart, filter, loans) },
             latestBefore = latest,
             isJournalEmpty = records.isEmpty() && weekLoans.isEmpty() && latest == null && count(JournalFilter()) == 0,
+            daysWithEntries =
+                (nearRecords.map { it.recordedAtEpochMillis } + nearLoans.map { it.recordedAtEpochMillis })
+                    .map { JournalDates.dateOf(it, zone) }
+                    .toSet(),
         )
     }
 

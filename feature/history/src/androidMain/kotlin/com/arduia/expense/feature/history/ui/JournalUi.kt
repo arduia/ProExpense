@@ -7,13 +7,16 @@ import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import kotlinx.datetime.LocalDate
 
-/** The shown week: its card, and what its day cells say. [total] is null until the week has been read. */
+/** The shown week and its card. While its week is read, [centre] is ahead of [weekStart], which [total] is of. */
 data class JournalWeekUi(
     val weekStart: LocalDate,
+    val centre: LocalDate,
     val today: LocalDate,
     val selectedDay: LocalDate? = null,
     val total: String? = null,
     val daysWithEntries: Set<LocalDate> = emptySet(),
+    /** Grows when a failed read sends [centre] back. */
+    val centreReturns: Int = 0,
 )
 
 data class JournalRangeUi(
@@ -117,7 +120,10 @@ class JournalListActions(
     val onCategory: (String?) -> Unit = {},
     val onClearFilter: () -> Unit = {},
     val onClearRange: () -> Unit = {},
+    /** This day was brought to the middle of the day spinner. */
     val onDay: (LocalDate) -> Unit = {},
+    /** The day in the middle was tapped. */
+    val onToggleWeek: () -> Unit = {},
     val onWeekShift: (Int) -> Unit = {},
     val onThisWeek: () -> Unit = {},
     val onGoToLatest: () -> Unit = {},

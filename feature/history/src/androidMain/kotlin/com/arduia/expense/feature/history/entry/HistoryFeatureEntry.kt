@@ -254,7 +254,8 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
             ui = ui,
             actions =
                 JournalFlowActions(
-                    onDay = holder::selectDay,
+                    onDay = holder::centreOn,
+                    onToggleWeek = holder::toggleWeek,
                     onWeekShift = holder::stepWeek,
                     onThisWeek = holder::showThisWeek,
                     onGoToLatest = {
@@ -266,7 +267,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                     countWith = holder::countWith,
                     onAddForDay = addForDay,
                     onHoldDay = { day ->
-                        if (journal.selectedDay != day) holder.selectDay(day)
+                        holder.centreOn(day)
                         addForDay(day)
                     },
                     onOpenSearch = holder::openSearch,

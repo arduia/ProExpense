@@ -176,6 +176,7 @@ private fun mayDays(vararg days: Int) = days.map { LocalDate(2026, 5, it) }.toSe
 private val thisWeek =
     JournalWeekUi(
         weekStart = LocalDate(2026, 5, 18),
+        centre = LocalDate(2026, 5, 21),
         today = LocalDate(2026, 5, 21),
         total = "$127.50",
         daysWithEntries = mayDays(18, 19, 20, 21),
@@ -184,6 +185,7 @@ private val thisWeek =
 private val pastWeek =
     thisWeek.copy(
         weekStart = LocalDate(2026, 5, 11),
+        centre = LocalDate(2026, 5, 14),
         total = "$142.30",
         daysWithEntries = mayDays(12, 13, 15, 16),
     )
@@ -205,9 +207,12 @@ val previewJournalPastWeek =
         previousWeek = JournalPreviousWeekUi(dates = "May 4 – 10", entryCount = 4, total = "$100.00"),
     )
 
+/** The spinner is on a week that has not been read yet: the earlier list stays. */
+val previewJournalWaiting = previewJournalWeek.copy(week = thisWeek.copy(centre = LocalDate(2025, 12, 17)))
+
 val previewJournalOneDay =
     previewJournalWeek.copy(
-        week = thisWeek.copy(selectedDay = LocalDate(2026, 5, 20)),
+        week = thisWeek.copy(centre = LocalDate(2026, 5, 20), selectedDay = LocalDate(2026, 5, 20)),
         days = listOf(yesterday),
         previousWeek = null,
     )
@@ -223,7 +228,13 @@ val previewJournalEmptyDay =
 val previewJournalEmptyWeek =
     previewJournalWeek.copy(
         eyebrow = "April · $212.40 spent",
-        week = thisWeek.copy(weekStart = LocalDate(2026, 4, 20), total = "$0.00", daysWithEntries = emptySet()),
+        week =
+            thisWeek.copy(
+                weekStart = LocalDate(2026, 4, 20),
+                centre = LocalDate(2026, 4, 23),
+                total = "$0.00",
+                daysWithEntries = emptySet(),
+            ),
         days = emptyList(),
         previousWeek = null,
         notice = JournalNotice.EmptyWeek(latest = "Apr 17", lastDay = LocalDate(2026, 4, 26), filtered = false),
