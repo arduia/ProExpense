@@ -21,10 +21,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Bugfix guard: re-opening the confirmed total via its edit icon and typing a *different* value
- * used to leave Custom-mode per-person shares pointing at the old total — `onConfirmAmount`
- * called `withParticipants()`, whose `syncCustomShares` is a no-op once the share list already
- * matches the people count. Shares must now redistribute evenly whenever the total actually
- * changes, while an unmodified re-confirm must still preserve an intentionally-set split.
+ * used to leave Custom-mode per-person shares pointing at the old total. Shares must now
+ * redistribute evenly whenever the total actually changes, while an unmodified re-confirm must
+ * still preserve an intentionally-set split.
  *
  * Explicit device qualifiers matter here: the split-editor sheet is `fullHeight = true`, so its
  * forced height is a fraction of the real window height (see ProBottomSheet.kt) — Robolectric's
@@ -57,17 +56,17 @@ class SharedCostAmountEditSyncTest {
         }
 
         rule.onNodeWithText("New split").performClick()
-        rule.onNodeWithText("1").performClick()
-        rule.onNodeWithText("2").performClick()
-        rule.onNodeWithText("0").performClick()
+        rule.tapKey("1")
+        rule.tapKey("2")
+        rule.tapKey("0")
         rule.onNodeWithText("Next").performClick()
 
         rule.onNodeWithText("Custom split").performScrollTo().performClick()
 
-        rule.onNodeWithContentDescription("Edit split").performScrollTo().performClick()
+        rule.onNodeWithContentDescription("Edit You").performScrollTo().performClick()
         rule.onNodeWithContentDescription("Amount").performClick()
-        rule.onNodeWithText("7").performClick()
-        rule.onNodeWithText("5").performClick()
+        rule.tapKey("7")
+        rule.tapKey("5")
         rule.onNodeWithText("Done").performClick()
     }
 
@@ -79,12 +78,11 @@ class SharedCostAmountEditSyncTest {
 
         rule.onNodeWithContentDescription("Edit total amount").performScrollTo().performClick()
         repeat(3) { rule.onNodeWithContentDescription("Backspace").performClick() }
-        rule.onNodeWithText("2").performClick()
-        rule.onNodeWithText("0").performClick()
-        rule.onNodeWithText("0").performClick()
+        rule.tapKey("2")
+        rule.tapKey("0")
+        rule.tapKey("0")
         rule.onNodeWithText("Next").performClick()
 
-        rule.onNodeWithText("Review").performClick()
         rule.onNodeWithText("Save split", substring = true).performClick()
 
         assertEquals("200", savedTotal)
@@ -100,7 +98,6 @@ class SharedCostAmountEditSyncTest {
         rule.onNodeWithContentDescription("Edit total amount").performScrollTo().performClick()
         rule.onNodeWithText("Next").performClick()
 
-        rule.onNodeWithText("Review").performClick()
         rule.onNodeWithText("Save split", substring = true).performClick()
 
         assertEquals("120", savedTotal)

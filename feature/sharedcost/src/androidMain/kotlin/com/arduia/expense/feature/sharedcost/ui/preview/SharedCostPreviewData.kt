@@ -2,10 +2,14 @@ package com.arduia.expense.feature.sharedcost.ui.preview
 
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
+import com.arduia.expense.ui.design.FriendOption
 
 data class SharedCostParticipantUi(
     val name: String,
     val shareLabel: String,
+    val friend: FriendOption? = null,
+    /** False while the person still has a "Person N" name. */
+    val named: Boolean = true,
 )
 
 data class SharedCostUiState(
@@ -14,9 +18,7 @@ data class SharedCostUiState(
     val peopleCount: Int = 2,
     val mode: SharedSplitMode = SharedSplitMode.Equal,
     val participants: List<SharedCostParticipantUi> = emptyList(),
-    val showZeroValidation: Boolean = false,
     val shareRaws: List<String> = emptyList(),
-    val amountConfirmed: Boolean = false,
     val recordAsTransaction: Boolean = false,
     val isArchived: Boolean = false,
     val payerIndex: Int = 0,
@@ -47,117 +49,54 @@ data class SharedCostHistoryItemUi(
     val totalLabel: String,
 )
 
-private fun buildParticipants(
-    rawTotal: String,
-    peopleCount: Int,
+val previewSplitFriends =
+    listOf(
+        FriendOption("ben", "Ben", "B", avatarIndex = 0),
+        FriendOption("carlos", "Carlos", "C"),
+        FriendOption("dee", "Dee", "D", avatarIndex = 5),
+        FriendOption("mia", "Mia", "M", avatarIndex = 9),
+        FriendOption("nilar", "Nilar", "N"),
+        FriendOption("koko", "Ko Ko", "K"),
+        FriendOption("zed", "Zed", "Z"),
+    )
+
+/** People with [names] and [shares]; a name found in [previewSplitFriends] gets that friend's picture. */
+fun previewSplitPeople(
     names: List<String>,
+    shares: List<String>,
 ): List<SharedCostParticipantUi> =
     names.mapIndexed { index, name ->
         SharedCostParticipantUi(
             name = name,
-            shareLabel =
-                SharedCostSplitLogic.formatCents(
-                    SharedCostSplitLogic.shareCents(rawTotal, peopleCount, index),
-                ),
+            shareLabel = SharedCostSplitLogic.formatShareRaw(shares[index]),
+            friend = previewSplitFriends.firstOrNull { it.name == name },
+            named = !name.startsWith("Person "),
         )
     }
 
-val previewSharedInputEqual =
+fun previewSplitState(
+    rawTotal: String = "120",
+    names: List<String> = listOf("You", "Ben", "Carlos", "Dee"),
+    mode: SharedSplitMode = SharedSplitMode.Equal,
+    shares: List<String> = SharedCostSplitLogic.evenShareRaws(names.size, rawTotal),
+    note: String = "Dinner at Nobu",
+): SharedCostUiState =
     SharedCostUiState(
-        rawTotal = "120",
-        note = "Dinner at Nobu",
-        peopleCount = 4,
-        mode = SharedSplitMode.Equal,
-        participants =
-            buildParticipants(
-                rawTotal = "120",
-                peopleCount = 4,
-                names = SharedCostSplitLogic.previewNames(4),
-            ),
+        rawTotal = rawTotal,
+        note = note,
+        peopleCount = names.size,
+        mode = mode,
+        participants = previewSplitPeople(names, shares),
+        shareRaws = shares,
     )
 
-val previewSharedSummary =
-    SharedCostUiState(
-        rawTotal = "240",
-        note = "Dinner at Nobu",
-        peopleCount = 4,
-        mode = SharedSplitMode.Equal,
-        participants =
-            listOf(
-                SharedCostParticipantUi("Aiko", "$60"),
-                SharedCostParticipantUi("Kenji", "$60"),
-                SharedCostParticipantUi("Sora", "$60"),
-                SharedCostParticipantUi("You", "$60"),
-            ),
-        shareRaws = listOf("60", "60", "60", "60"),
-    )
+val previewSplitUnnamed = previewSplitState(names = SharedCostSplitLogic.defaultNames(4))
 
-val previewSharedSummaryCustom =
-    SharedCostUiState(
-        rawTotal = "240",
-        note = "Dinner at Nobu",
-        peopleCount = 4,
-        mode = SharedSplitMode.Custom,
-        participants =
-            listOf(
-                SharedCostParticipantUi("Aiko", "$80"),
-                SharedCostParticipantUi("Kenji", "$60"),
-                SharedCostParticipantUi("Sora", "$50"),
-                SharedCostParticipantUi("You", "$50"),
-            ),
-        shareRaws = listOf("80", "60", "50", "50"),
-    )
+val previewSplitCustom =
+    previewSplitState(mode = SharedSplitMode.Custom, shares = listOf("45", "25", "25", "25"))
 
-val previewSharedInputConfirmed =
-    SharedCostUiState(
-        rawTotal = "120",
-        note = "Dinner at Nobu",
-        peopleCount = 4,
-        mode = SharedSplitMode.Equal,
-        participants =
-            buildParticipants(
-                rawTotal = "120",
-                peopleCount = 4,
-                names = SharedCostSplitLogic.previewNames(4),
-            ),
-        amountConfirmed = true,
-    )
-
-val previewSharedZeroValidation =
-    SharedCostUiState(
-        rawTotal = "0",
-        showZeroValidation = true,
-    )
-
-val previewSharedCustomLimits =
-    SharedCostUiState(
-        rawTotal = "240",
-        peopleCount = 20,
-        mode = SharedSplitMode.Custom,
-        participants =
-            listOf(
-                SharedCostParticipantUi("Person 1", "$80"),
-                SharedCostParticipantUi("Person 2", "$60"),
-                SharedCostParticipantUi("Person 3", "$100"),
-            ),
-        shareRaws = listOf("80", "60", "100"),
-    )
-
-val previewSharedEditPersonEqual =
-    listOf(
-        SharedCostParticipantUi("Aiko", "$30.00"),
-        SharedCostParticipantUi("Ben", "$30.00"),
-        SharedCostParticipantUi("Carlos", "$30.00"),
-        SharedCostParticipantUi("Dee", "$30.00"),
-    )
-
-val previewSharedEditPersonCustom =
-    listOf(
-        SharedCostParticipantUi("Aiko", "$30"),
-        SharedCostParticipantUi("Ben", "$25"),
-        SharedCostParticipantUi("Carlos", "$40"),
-        SharedCostParticipantUi("Dee", "$25"),
-    )
+val previewSplitCustomOff =
+    previewSplitState(mode = SharedSplitMode.Custom, shares = listOf("45", "25", "25", "15"))
 
 val previewSharedHistoryItems =
     listOf(
@@ -207,4 +146,4 @@ val previewArchivedHistoryItems =
         ),
     )
 
-val previewArchivedSummary = previewSharedSummary.copy(note = "Ski weekend", isArchived = true)
+val previewArchivedSummary = previewSplitState(note = "Ski weekend").copy(isArchived = true)

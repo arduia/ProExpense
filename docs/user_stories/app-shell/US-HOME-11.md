@@ -18,13 +18,13 @@
 
 ### Background
 
-Home shows no names or balances. Debt and Split open a sheet over it, and a dot on Debt says that a loan is late.
+Home shows no names or balances. Debt opens a sheet over it, Split starts a new split, and a dot on Debt says that a loan is late.
 
 ### Scope
 
 **In Scope**
 
-* Debt and Split sheets, the dot on Debt, the reminder on Friends
+* Debt sheet, Split opening a new split, the dot on Debt, the reminder on Friends
 
 **Out of Scope**
 
@@ -45,7 +45,7 @@ Home shows no names or balances. Debt and Split open a sheet over it, and a dot 
 
 **Given** no open loan
 **When** I tap **Debt**
-**Then** the sheet says so and offers **Record a loan**; Split offers **Split a bill**
+**Then** the sheet says so and offers **Record a loan**
 
 ### Scenario 3 — No false "None" (C29)
 
@@ -77,12 +77,18 @@ Home shows no names or balances. Debt and Split open a sheet over it, and a dot 
 **When** the app locks
 **Then** the sheet closes and nothing shows above the PIN screen
 
+### Scenario 8 — Split starts at once (REQ-HOME-4 A2)
+
+**Given** Home
+**When** I tap **Split**
+**Then** a new split opens on its total, with no sheet in between; back returns to Home. Open shares are in Friends and in More, Shared Costs
+
 ---
 
 ## Functional Requirements
 
 * [x] A person who owes me and whom I owe has one row for each direction, so the rows add up to the totals.
-* [x] Debt counts open loans, Split counts open shares.
+* [x] The Debt sheet counts open loans only.
 
 ---
 

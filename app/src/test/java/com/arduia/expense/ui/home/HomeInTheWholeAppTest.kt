@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -101,6 +102,26 @@ class HomeInTheWholeAppTest : WholeAppTest() {
         back()
         rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().isEmpty() }
+    }
+
+    // US-HOME-11 Scenario 8: no sheet in between, and both backs return to Home.
+    @Test
+    fun split_opensANewSplit_andBackIsHome() {
+        openHome { financeRecordRepository.upsert(testRecord("groceries", 1_420, Calendar.getInstance())) }
+        val onScreenBack = {
+            rule.onNodeWithContentDescription("Back").performClick()
+            rule.waitForIdle()
+        }
+        listOf(onScreenBack, ::back).forEach { goBack ->
+            rule.waitUntilExactlyOneExists(hasTestTag(shortcutPillTag(HomeShortcut.Split.name)), WAIT_MILLIS)
+            rule.onNodeWithTag(shortcutPillTag(HomeShortcut.Split.name)).performClick()
+            waitFor("Next")
+            rule.onNodeWithText("PEOPLE").assertIsDisplayed()
+            rule.onNodeWithTag("money_sheet").assertDoesNotExist()
+            goBack()
+            rule.waitUntilExactlyOneExists(hasTestTag("home_list"), WAIT_MILLIS)
+            rule.waitUntil(WAIT_MILLIS) { rule.onAllNodesWithText("Next").fetchSemanticsNodes().isEmpty() }
+        }
     }
 
     @Test

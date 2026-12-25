@@ -38,7 +38,6 @@ import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.EventId
 import com.arduia.expense.domain.HomeShortcut
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanStatus
 import com.arduia.expense.domain.PlanType
@@ -209,7 +208,7 @@ fun ExpenseApp(
     var sharedCostDeepLinkOrigin by rememberSaveable { mutableStateOf<HomeNavTab?>(null) }
     // Set by Home's Record a loan so the Debt screen opens on its form.
     var debtStartWithAdd by rememberSaveable { mutableStateOf(false) }
-    // Set by Home's Split a bill so the Split flow opens straight on the New Split
+    // Set by Home's Split shortcut so the Split flow opens straight on the New Split
     // amount input instead of its History list.
     var sharedCostStartAtNewSplit by rememberSaveable { mutableStateOf(false) }
     var peopleInitialKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -643,8 +642,11 @@ fun ExpenseApp(
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Reports -> shellStack.open(ShellRoute.Reports)
-                    HomeShortcut.Debt -> homeHost.moneySheet = LedgerSource.LOAN
-                    HomeShortcut.Split -> homeHost.moneySheet = LedgerSource.SPLIT
+                    HomeShortcut.Debt -> homeHost.isDebtSheetOpen = true
+                    HomeShortcut.Split -> {
+                        sharedCostStartAtNewSplit = true
+                        shellStack.open(ShellRoute.SharedCosts)
+                    }
                     HomeShortcut.Friends -> {
                         peopleInitialKey = null
                         shellStack.open(ShellRoute.People)
@@ -663,15 +665,15 @@ fun ExpenseApp(
 
             override fun onLogFirstExpense() = shellStack.open(ShellRoute.QuickLog)
         }
-    val moneySheetActions = { source: LedgerSource ->
+    val moneySheetActions =
         object : MoneySheetActions {
             override fun onClose() {
-                homeHost.moneySheet = null
+                homeHost.isDebtSheetOpen = false
             }
 
             override fun onSeeAll() {
                 onClose()
-                shellStack.open(if (source == LedgerSource.LOAN) ShellRoute.Debt else ShellRoute.SharedCosts)
+                shellStack.open(ShellRoute.Debt)
             }
 
             override fun onPerson(personKey: String) {
@@ -682,15 +684,9 @@ fun ExpenseApp(
 
             override fun onAdd() {
                 onClose()
-                if (source == LedgerSource.LOAN) {
-                    recordLoan()
-                } else {
-                    sharedCostStartAtNewSplit = true
-                    shellStack.open(ShellRoute.SharedCosts)
-                }
+                recordLoan()
             }
         }
-    }
     // The same actions as on Home, for any entry the Journal lists.
     val journalEntryActions =
         JournalEntryActions(

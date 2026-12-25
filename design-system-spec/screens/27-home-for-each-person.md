@@ -31,8 +31,6 @@
 | Debt sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | `MoneySheetScreenshotTest.debt` |
 | Debt sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | `MoneySheetScreenshotTest.debt_both_ways` |
 | Debt sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | `MoneySheetScreenshotTest.debt_empty` |
-| Split sheet | open shares (R25) | ![](../screenshots/screens/27-sheet-split-light.png) | ![](../screenshots/screens/27-sheet-split-dark.png) | `MoneySheetScreenshotTest.split` |
-| Split sheet · empty | loaded, no open share (R25) | ![](../screenshots/screens/27-sheet-split-empty-light.png) | ![](../screenshots/screens/27-sheet-split-empty-dark.png) | `MoneySheetScreenshotTest.split_empty` |
 | Customize Home | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-light.png) | ![](../screenshots/screens/27-customize-dark.png) | `CustomizeHomeScreenshotTest.customize` |
 | Customize Home (changed) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-changed-light.png) | ![](../screenshots/screens/27-customize-changed-dark.png) | `CustomizeHomeScreenshotTest.customize_changed` |
 | Customize Home (reset question) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-reset-light.png) | ![](../screenshots/screens/27-customize-reset-dark.png) | `CustomizeHomeScreenshotTest.customize_reset` |
@@ -104,7 +102,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 ### Home
 
 1. **Main card figure** (rule, state · R10–R12, R27, C1–C9): When any of expenses, budget, bills, plans or rates is not loaded → the placeholder stays. When a bill is logged → the old figures stay until the bill has moved from Bills to Spent. When the day changes while Home is open → everything is worked out again.
-2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Debt has a late loan → an orange dot, read out as "Debt, a loan is late". When the Debt sheet opens → the dot clears.
+2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Debt has a late loan → an orange dot, read out as "Debt, a loan is late". When the Debt sheet opens → the dot clears.
 3. **Log** (state · R17): When saved → the bill leaves the list and the card counts it as spent. When Add is closed without saving → nothing changes. When skipped → Undo, as today.
 4. **Voice and photo** (edge case · R18): When the phone cannot do it → the section is absent. When it can but is off → one Turn on row. When only one of the two works → only that row.
 
@@ -117,7 +115,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 
 1. **Total** (rule · R25): When amounts are in several currencies → the home currency is large, others follow in the line below; they are never added. When loading → placeholder, never "None". When the app locks → the sheet closes.
 2. **Person** (rule · R25): When someone owes and is owed → one row each way. Rows are ordered by the oldest open item. When tapped → the sheet closes, the person opens, and back returns to Home.
-3. **Button** (behaviour · R25): When tapped → a new loan or split opens; closing it returns to Home.
+3. **Button** (behaviour · R25): When tapped → a new loan opens; closing it returns to Home.
 
 ### Customize Home
 

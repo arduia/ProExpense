@@ -1,7 +1,7 @@
 # REQ-HOME-4 — Home answers each person's question first
 
-> **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Split sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
-> **Status:** ✅ Implemented (approved 2026-12-23) · Amendment A1 (R6, R7, C13) approved 2026-12-23
+> **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
+> **Status:** ✅ Implemented (approved 2026-12-23) · Amendments A1 (R6, R7, C13) approved 2026-12-23, A2 (R25) approved 2026-12-25
 
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
 
@@ -11,7 +11,7 @@ Home is the first screen for people with very different lives: a student, a moth
 
 ## Summary
 
-Home opens with one main card that answers "how am I doing?" for the person's situation: a running trip, event or group cost, or their month. Safe to spend sets aside the bills still to be paid. Below come Quick access, Bills, Add by voice or photo, Today and This week. Debt and Split open small sheets, so Home itself shows no friends, debts or balances. It works with no setup, and those who want to can arrange it.
+Home opens with one main card that answers "how am I doing?" for the person's situation: a running trip, event or group cost, or their month. Safe to spend sets aside the bills still to be paid. Below come Quick access, Bills, Add by voice or photo, Today and This week. Debt opens a small sheet and Split starts a new split *(A2)*, so Home itself shows no friends, debts or balances. It works with no setup, and those who want to can arrange it.
 
 ## Scope
 
@@ -19,7 +19,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 - Main card in five situations; safe to spend with bills set aside; the usual day figure
 - Running plans on Home with or without a limit; Add with the plan and its currency chosen
 - Quick access, Bills and Add by voice or photo as three separate sections
-- Debt and Split sheets, the dot on Debt, the reminder line on Friends
+- Debt sheet, Split opening a new split *(A2)*, the dot on Debt, the reminder line on Friends
 - Customize Home and the Quick access screen, with 3 more shortcuts
 
 **Out of scope**
@@ -87,7 +87,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 
 | ID | Requirement |
 |----|-------------|
-| R25 | Tapping **Debt** or **Split** shall open a sheet over Home with what the user is owed and owes, one total per currency, up to 3 people with the oldest open item first, and **Record a loan** or **Split a bill**. Debt counts open loans, Split counts open shares. Tapping a person opens their page; **See all** opens the full screen. With nothing open it says so. |
+| R25 | Tapping **Debt** shall open a sheet over Home with what the user is owed and owes, one total per currency, up to 3 people with the oldest open item first, and **Record a loan**. It counts open loans. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. Tapping a person opens their page; **See all** opens the full screen. With nothing open it says so. |
 | R26 | Debt shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the sheet is opened, until another loan reaches that point. The loan's line shows at the top of the Friends screen. |
 
 **Loading and errors**
@@ -199,3 +199,4 @@ None.
 | ID | Change | Why | Status |
 |----|--------|-----|--------|
 | A1 | R6, C13: a group cost shows the group's budget, not "your share" and "your limit". R7: a trip's Add currency comes from its latest expense. | REQ-PLN-4 S5 and S8 removed a person's share, the limit on it and "Paid by", so the app has no such figure. A plan stores one currency only. | ✅ Approved 2026-12-23 |
+| A2 | R25: Split opens a new split instead of a sheet of open shares. | The requester asked for it: starting a split is what the shortcut is for, and the sheet added a tap. Open shares stay in Friends and in More, Shared Costs. | ✅ Approved 2026-12-25 |

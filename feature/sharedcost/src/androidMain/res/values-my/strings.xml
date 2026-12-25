@@ -1,8 +1,6 @@
 <resources>
     <string name="shared_costs_title">ဘေလ်ခွဲရန်</string>
-    <string name="shared_summary_title">ခွဲဝေမှု အကျဉ်းချုပ်</string>
     <string name="shared_per_person">တစ်ဦးလျှင်</string>
-    <string name="shared_split_sum">စုစုပေါင်း</string>
     <string name="shared_save_split">ခွဲဝေမှု သိမ်းရန်</string>
     <string name="shared_split_saved_toast">ခွဲဝေမှု သိမ်းပြီးပါပြီ</string>
     <string name="shared_split_even">တညီတညာခွဲရန်</string>
@@ -14,16 +12,9 @@
     <string name="shared_recent_splits">လတ်တလောခွဲဝေမှုများ</string>
     <string name="shared_total_bill">ဘေလ်စုစုပေါင်း</string>
     <string name="shared_each_person_pays">တစ်ဦးစီ ပေးရမည်</string>
-    <string name="shared_summary_meta">စုစုပေါင်း %1$s · %2$d ဦး ခွဲ · %3$s</string>
-    <string name="shared_split_mode_equal">တညီတညာ</string>
-    <string name="shared_switch_to_custom">စိတ်ကြိုက်သို့ ပြောင်းရန်</string>
     <string name="shared_max_people">အများဆုံး လူ ၂၀ ဦး ရောက်ရှိပြီ</string>
-    <string name="shared_total_zero_error">စုစုပေါင်းပမာဏသည် $0 ထက်ကြီးရမည်</string>
     <string name="shared_save_split_amount">ခွဲဝေမှု သိမ်းရန် · %1$s</string>
     <string name="shared_history_meta">လူ %1$d ဦး · တစ်ဦးလျှင် %2$s · %3$s</string>
-    <string name="shared_uneven_split_prompt">မညီညာသော ခွဲဝေမှု လိုအပ်ပါသလား?</string>
-    <string name="shared_back_more">နောက်ထပ်</string>
-    <string name="shared_back_split">ခွဲဝေရန်</string>
     <string name="shared_back_history">မှတ်တမ်း</string>
     <string name="shared_back_journal">မှတ်တမ်း</string>
     <string name="shared_back_home">မူလစာမျက်နှာ</string>
@@ -46,16 +37,10 @@
     <string name="shared_field_equal_share">တညီတညာ ဝေစု</string>
     <string name="shared_equal_share_would_be">တညီတညာ ဝေစုမှာ %1$s ဖြစ်မည်</string>
     <string name="shared_switch_to_custom_hint">တစ်ဦးစီ၏ အတိအကျ ပမာဏများ သတ်မှတ်ရန် ခွဲဝေမှုကို စိတ်ကြိုက်သို့ ပြောင်းပါ။</string>
-    <string name="shared_edit_split_cd">ခွဲဝေမှု တည်းဖြတ်ရန်</string>
     <string name="shared_edit_person_cd">%1$s ကို တည်းဖြတ်ရန်</string>
-    <string name="shared_edit_action_label">တည်းဖြတ်ရန်</string>
     <string name="shared_edit_amount_cd">စုစုပေါင်းပမာဏကို တည်းဖြတ်ရန်</string>
-    <string name="shared_note_dismiss_cd">ကီးဘုတ်ကို ဖျောက်ရန်</string>
     <string name="shared_done">ပြီးပါပြီ</string>
     <string name="shared_next">နောက်တစ်ခု</string>
-    <string name="shared_review">သုံးသပ်ရန်</string>
-    <string name="shared_split_mode_hint_equal">အမည်ပြောင်းရန် လူတစ်ဦးကို တို့ပါ။ ပမာဏများကို တညီတညာ ခွဲပြီး အလိုအလျောက် အပ်ဒိတ်လုပ်ပါမည်။</string>
-    <string name="shared_split_mode_hint_custom">ဝေစု သတ်မှတ်ရန် လူတစ်ဦးကို တို့ပါ။ စိတ်ကြိုက်ဝေစုများသည် စုစုပေါင်းနှင့် ညီရန် မလိုပါ။</string>
     <string name="shared_custom_shares_label">စိတ်ကြိုက် ဝေစုများ</string>
     <string name="shared_custom_matches_total">စုစုပေါင်းနှင့် ကိုက်ညီသည်</string>
     <string name="shared_custom_vs_total">စုစုပေါင်း %1$s နှင့် နှိုင်းယှဉ်</string>
@@ -94,4 +79,24 @@
     <string name="shared_event_picker_title">အုပ်စုကုန်ကျစရိတ်သို့ ထည့်မည်</string>
     <string name="shared_event_empty_title">ဖွင့်ထားသော အုပ်စုကုန်ကျစရိတ် မရှိပါ</string>
     <string name="shared_event_empty_body">ခွဲဝေမှုများကို စုစည်းပြီး ဘယ်သူ ဘယ်သူ့ကို ပေးရမလဲ ကြည့်ရန် Plans တွင် အုပ်စုကုန်ကျစရိတ် ဖန်တီးပါ။</string>
+    <string name="shared_edit_action_label">တည်းဖြတ်ရန်</string>
+    <string name="shared_choose_friends">သူငယ်ချင်းများ ရွေးပါ</string>
+    <string name="shared_friends_search">သူငယ်ချင်း ရှာပါ သို့မဟုတ် အမည် ရိုက်ပါ</string>
+    <string name="shared_friends_search_none">အမည် ရိုက်ပါ</string>
+    <string name="shared_friends_all">အားလုံး</string>
+    <string name="shared_friends_label">သူငယ်ချင်းများ</string>
+    <string name="shared_friends_tap_hint">ထည့်ရန် သူငယ်ချင်းကို နှိပ်ပါ</string>
+    <string name="shared_friend_caption">သူငယ်ချင်း</string>
+    <string name="shared_friend_recent_caption">မကြာသေးမီ</string>
+    <string name="shared_friend_add_new">“%1$s” ကို သူငယ်ချင်းအဖြစ် ထည့်ပါ</string>
+    <string name="shared_friend_add_hint">သိမ်းသည့်အခါ သူငယ်ချင်းစာရင်းသို့ ထည့်မည်</string>
+    <string name="shared_friend_already_in">“%1$s” သည် ဤခွဲဝေမှုတွင် ပါပြီးသားဖြစ်သည်</string>
+    <string name="shared_friends_empty_title">သူငယ်ချင်း မရှိသေးပါ</string>
+    <string name="shared_friends_empty_body">တစ်ဦးဦး ထည့်ရန် အမည် ရိုက်ပါ။ နောက်တစ်ကြိမ် ခွဲသည့်အခါ ဤနေရာတွင် ရှိပါမည်။</string>
+    <string name="shared_people_each">လူ %1$d ဦး၊ တစ်ဦးလျှင် %2$s</string>
+    <string name="shared_people_even">လူ %1$d ဦး၊ တညီတညာ ခွဲ</string>
+    <string name="shared_people_custom">လူ %1$d ဦး၊ စိတ်ကြိုက် ခွဲ</string>
+    <plurals name="shared_you_and_friends">
+        <item quantity="other">သင်နှင့် သူငယ်ချင်း %1$d ဦး</item>
+    </plurals>
 </resources>

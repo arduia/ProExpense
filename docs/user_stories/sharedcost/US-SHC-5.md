@@ -21,9 +21,8 @@
 
 ### Background
 
-Past splits are reference records, not editable financial history — once saved, the breakdown is
-fixed. The only lifecycle action available afterward is reviewing the full split or deleting it
-outright (with confirmation, consistent with delete behavior elsewhere in the app).
+Past splits are reference records: they open view only, and can be edited, archived or deleted from
+the More menu (with confirmation where something is hidden or removed).
 
 ### Scope
 
@@ -32,10 +31,7 @@ outright (with confirmation, consistent with delete behavior elsewhere in the ap
 * Shared Costs history list.
 * Tap to view full split detail.
 * Swipe-left to delete (with confirm).
-
-**Out of Scope**
-
-* Editing a saved split — explicitly not supported.
+* Edit a saved split from its More sheet (Scenario 2).
 
 **Archive (REQ-SHC-2)**
 
@@ -60,19 +56,19 @@ outright (with confirmation, consistent with delete behavior elsewhere in the ap
 
 * I view the full split; when I swipe-left instead, I can delete it (with confirmation).
 
-### Scenario 2 — Editing is unsupported
+### Scenario 2 — Edit a saved split in place (REQ-SHC-1 P12)
 
 **Given**
 
-* A saved split.
+* A saved split open from History, Journal or Home, view only.
 
 **When**
 
-* I try to change it.
+* I choose Edit from More.
 
 **Then**
 
-* Editing is not supported — splits are reference only once saved.
+* The same screen becomes editable. Save updates that split, also after the app was restarted by the system; Back shows the stored values again.
 
 ### Scenario 3 — Archive a split and undo it (REQ-SHC-2 R1–R3)
 

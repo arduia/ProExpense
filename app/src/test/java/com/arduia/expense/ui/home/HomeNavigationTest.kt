@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.HomeShortcut
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.design.shortcutPillTag
 import com.arduia.expense.ui.shell.ShellBackStack
@@ -53,7 +52,7 @@ class HomeNavigationTest {
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf<LedgerSource?>(null),
+            mutableStateOf(false),
         )
 
     private val stack = ShellBackStack()
@@ -64,7 +63,7 @@ class HomeNavigationTest {
             override fun onShortcut(shortcut: HomeShortcut) {
                 when (shortcut) {
                     HomeShortcut.Friends -> stack.open(ShellRoute.People)
-                    else -> home.moneySheet = LedgerSource.LOAN
+                    else -> home.isDebtSheetOpen = true
                 }
             }
 
@@ -74,7 +73,7 @@ class HomeNavigationTest {
     private val sheetActions =
         object : MoneySheetActions {
             override fun onClose() {
-                home.moneySheet = null
+                home.isDebtSheetOpen = false
             }
 
             override fun onPerson(personKey: String) {
@@ -107,7 +106,7 @@ class HomeNavigationTest {
                         else -> androidx.compose.material3.Text(route.id)
                     }
                 }
-                HomeMoneySheetHost(home, ledgerOf(testDebt("a", "Dewi")), CurrencyCode("USD"), now) { sheetActions }
+                HomeMoneySheetHost(home, ledgerOf(testDebt("a", "Dewi")), CurrencyCode("USD"), now, sheetActions)
             }
         }
         rule.waitForIdle()

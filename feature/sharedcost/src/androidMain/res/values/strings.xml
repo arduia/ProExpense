@@ -1,8 +1,6 @@
 <resources>
     <string name="shared_costs_title">Split a bill</string>
-    <string name="shared_summary_title">Split summary</string>
     <string name="shared_per_person">Per person</string>
-    <string name="shared_split_sum">Sum</string>
     <string name="shared_save_split">Save split</string>
     <string name="shared_split_saved_toast">Split saved</string>
     <string name="shared_split_even">Even split</string>
@@ -14,19 +12,12 @@
     <string name="shared_recent_splits">RECENT SPLITS</string>
     <string name="shared_total_bill">TOTAL BILL</string>
     <string name="shared_each_person_pays">EACH PERSON PAYS</string>
-    <string name="shared_summary_meta">%1$s total · split %2$d ways · %3$s</string>
-    <string name="shared_split_mode_equal">equal</string>
-    <string name="shared_switch_to_custom">Switch to custom</string>
     <string name="shared_switch_to_equal">Switch to equal</string>
     <string name="shared_custom_split">CUSTOM SPLIT</string>
     <string name="shared_max_people">Maximum of 20 people reached</string>
-    <string name="shared_total_zero_error">Total amount must be greater than $0</string>
     <string name="shared_save_split_amount">Save split · %1$s</string>
     <string name="shared_history_meta">%1$d people · %2$s each · %3$s</string>
     <string name="shared_per_person_varies">Varies</string>
-    <string name="shared_uneven_split_prompt">Need an uneven split?</string>
-    <string name="shared_back_more">More</string>
-    <string name="shared_back_split">Split</string>
     <string name="shared_back_history">History</string>
     <string name="shared_back_journal">Journals</string>
     <string name="shared_back_home">Home</string>
@@ -53,17 +44,11 @@
     <string name="shared_field_amount">Amount</string>
     <string name="shared_field_equal_share">Equal share</string>
     <string name="shared_equal_share_would_be">Equal share would be %1$s</string>
-    <string name="shared_switch_to_custom_hint">Switch the split to Custom to set exact amounts per person.</string>
-    <string name="shared_edit_split_cd">Edit split</string>
+    <string name="shared_switch_to_custom_hint">Switch to Custom split to change this amount</string>
     <string name="shared_edit_person_cd">Edit %1$s</string>
-    <string name="shared_edit_action_label">Edit</string>
     <string name="shared_edit_amount_cd">Edit total amount</string>
-    <string name="shared_note_dismiss_cd">Hide keyboard</string>
     <string name="shared_done">Done</string>
     <string name="shared_next">Next</string>
-    <string name="shared_review">Review</string>
-    <string name="shared_split_mode_hint_equal">Tap a person to rename them. Amounts split evenly and update automatically.</string>
-    <string name="shared_split_mode_hint_custom">Tap a person to set their share. Custom shares don\'t need to add up to the total.</string>
     <string name="shared_custom_shares_label">Custom shares</string>
     <string name="shared_custom_matches_total">Matches total</string>
     <string name="shared_custom_vs_total">vs %1$s total</string>
@@ -102,4 +87,25 @@
     <string name="shared_event_picker_title">Add to a group cost</string>
     <string name="shared_event_empty_title">No open group costs</string>
     <string name="shared_event_empty_body">Create a Group cost in Plans to keep splits together and see who owes whom.</string>
+    <string name="shared_edit_action_label">Edit</string>
+    <string name="shared_choose_friends">Choose friends</string>
+    <string name="shared_friends_search">Search friends or type a name</string>
+    <string name="shared_friends_search_none">Type a name</string>
+    <string name="shared_friends_all">All</string>
+    <string name="shared_friends_label">Friends</string>
+    <string name="shared_friends_tap_hint">Tap a friend to add them</string>
+    <string name="shared_friend_caption">Friend</string>
+    <string name="shared_friend_recent_caption">Recent</string>
+    <string name="shared_friend_add_new">Add “%1$s” as a friend</string>
+    <string name="shared_friend_add_hint">Will be added to your friends when you save</string>
+    <string name="shared_friend_already_in">“%1$s” is already in this split</string>
+    <string name="shared_friends_empty_title">No friends yet</string>
+    <string name="shared_friends_empty_body">Type a name to add someone. They will be here next time you split.</string>
+    <string name="shared_people_each">%1$d people, %2$s each</string>
+    <string name="shared_people_even">%1$d people, even split</string>
+    <string name="shared_people_custom">%1$d people, custom split</string>
+    <plurals name="shared_you_and_friends">
+        <item quantity="one">You and %1$d friend</item>
+        <item quantity="other">You and %1$d friends</item>
+    </plurals>
 </resources>

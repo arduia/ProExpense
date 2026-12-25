@@ -353,7 +353,7 @@
     <string name="shortcut_search">搜索日志</string>
     <string name="shortcut_reports_line">这个月花在哪里</string>
     <string name="shortcut_debt_line">未结清的借款，或记一笔</string>
-    <string name="shortcut_split_line">未结清的分摊，或新建一笔</string>
+    <string name="shortcut_split_line">分摊账单</string>
     <string name="shortcut_friends">朋友</string>
     <string name="shortcut_friends_line">每位朋友一个余额</string>
     <string name="shortcut_record_loan_line">添加借出或借入的钱</string>
@@ -366,9 +366,6 @@
     <string name="money_owed_nothing">没有人欠你</string>
     <string name="money_and">以及 %1$s</string>
     <string name="money_also_owe">你欠 %1$s</string>
-    <plurals name="money_from_bills">
-        <item quantity="other">来自 %1$d 笔分摊账单</item>
-    </plurals>
     <string name="money_lent_today">今天借出</string>
     <plurals name="money_lent_days">
         <item quantity="other">%1$d 天前借出</item>
@@ -381,12 +378,9 @@
     <plurals name="money_more">
         <item quantity="other">“查看全部”中还有 %1$d 项</item>
     </plurals>
-    <string name="money_split_bill">分摊账单</string>
     <string name="money_open_loans">未结清的借款</string>
-    <string name="money_open_shares">未结清的分摊</string>
     <string name="money_none">无</string>
     <string name="money_none_loans">你借出或借入的钱会显示在这里</string>
-    <string name="money_none_shares">你分摊的账单会显示在这里</string>
     <string name="home_greeting_prefix">"你好，"</string>
     <string name="quick_access_section">快捷入口</string>
     <string name="home_pin_banner_title">用 PIN 码保护你的记录</string>

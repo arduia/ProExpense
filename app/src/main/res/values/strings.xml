@@ -497,7 +497,7 @@
     <string name="shortcut_search">Search Journal</string>
     <string name="shortcut_reports_line">Where the month went</string>
     <string name="shortcut_debt_line">Open loans, or record one</string>
-    <string name="shortcut_split_line">Open shares, or start one</string>
+    <string name="shortcut_split_line">Split a bill</string>
     <string name="shortcut_friends">Friends</string>
     <string name="shortcut_friends_line">One balance for each friend</string>
     <string name="shortcut_record_loan_line">Add money lent or borrowed</string>
@@ -510,10 +510,6 @@
     <string name="money_owed_nothing">Nothing is owed to you</string>
     <string name="money_and">and %1$s</string>
     <string name="money_also_owe">You owe %1$s</string>
-    <plurals name="money_from_bills">
-        <item quantity="one">From %1$d shared bill</item>
-        <item quantity="other">From %1$d shared bills</item>
-    </plurals>
     <string name="money_lent_today">Lent today</string>
     <plurals name="money_lent_days">
         <item quantity="one">Lent %1$d day ago</item>
@@ -529,12 +525,9 @@
         <item quantity="one">%1$d more in See all</item>
         <item quantity="other">%1$d more in See all</item>
     </plurals>
-    <string name="money_split_bill">Split a bill</string>
     <string name="money_open_loans">Open loans</string>
-    <string name="money_open_shares">Open shares</string>
     <string name="money_none">None</string>
     <string name="money_none_loans">Money you lend or borrow will show here</string>
-    <string name="money_none_shares">Bills you share will show here</string>
     <string name="more_profile_title">Your profile</string>
     <string name="more_profile_open">Open your profile</string>
     <string name="more_profile_open_named">Open your profile, %1$s</string>

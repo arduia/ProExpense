@@ -9,7 +9,10 @@ enum class SharedSplitMode {
 }
 
 object SharedCostSplitLogic {
-    private const val DEFAULT_NAME_TEMPLATE = "Person %1\$d"
+    const val MIN_PEOPLE = 2
+    const val MAX_PEOPLE = 20
+
+    internal const val DEFAULT_NAME_TEMPLATE = "Person %1\$d"
 
     // The splitter is always participant #1 by default — naming them "You" rather than
     // "Person 1" makes clear the split belongs to them, not a template placeholder.
@@ -111,13 +114,16 @@ object SharedCostSplitLogic {
             name.trim().ifEmpty { defaultParticipantName(index + 1, nameTemplate, firstPersonName) }
         }
 
+    // Built from whole cents: Double.toString turns large shares into "1.0E7", which no field can read back.
     private fun equalShareRaw(
         count: Int,
         rawTotal: String,
         index: Int = 1,
-    ): String =
-        (shareCents(rawTotal, count.coerceAtLeast(1), index) / 100.0)
-            .let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }
+    ): String {
+        val cents = shareCents(rawTotal, count.coerceAtLeast(1), index)
+        val fraction = cents % 100
+        return if (fraction == 0L) "${cents / 100}" else "${cents / 100}.${fraction.toString().padStart(2, '0')}"
+    }
 
     fun syncCustomShares(
         current: List<String>,
@@ -137,6 +143,19 @@ object SharedCostSplitLogic {
         count: Int,
         rawTotal: String,
     ): List<String> = List(count) { index -> equalShareRaw(count, rawTotal, index) }
+
+    /** When the payer is no longer in the split, "You" paid (REQ-SHC-1 P16). */
+    fun clampPayer(
+        payerIndex: Int,
+        count: Int,
+    ): Int = if (payerIndex in 0 until count) payerIndex else 0
+
+    /** Only people still in the split, other than the payer, can have paid back (REQ-SHC-1 P16). */
+    fun clampSettled(
+        settled: Set<Int>,
+        payerIndex: Int,
+        count: Int,
+    ): Set<Int> = settled.filter { it in 0 until count && it != payerIndex }.toSet()
 
     /** Sum of the custom per-person shares, in cents — used to show whether a Custom split
      *  "matches" the total or still diverges from it. Shares are never auto-rebalanced, so this

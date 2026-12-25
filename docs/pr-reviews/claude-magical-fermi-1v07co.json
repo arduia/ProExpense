@@ -1,0 +1,708 @@
+{
+  "title": "Split a bill in two steps, with friends one tap away",
+  "summary": "Split on Home opens a new split at once. Splitting a bill takes two steps instead of three. First the total and how many people, then one page with everything else and Save. Friends saved in the app can be added with one tap on that page, in a list, or while editing a person.",
+  "overview": {
+    "not_included": "No change to what is stored, exported or sent. Friends are not managed from here.",
+    "key_points": [
+      "Split on Home starts a new split directly; the small sheet with open shares is gone. Open shares stay in Friends and in More, Shared Costs.",
+      "Number of people is chosen beside the total, with the same card on both steps.",
+      "Everything the old summary offered is on the second step, including who paid and who paid back.",
+      "Friends appear with their pictures; one tap adds them.",
+      "A saved split opens on the same page and is edited there.",
+      "A new split starts as an even split."
+    ],
+    "risks": [
+      "Not yet tried on a real phone.",
+      "Thai and Burmese wording needs a native speaker."
+    ],
+    "checked": "Automated tests, pictures of every state in light and dark compared with the approved design, and small-phone and large-text checks. Not yet tried on a device."
+  },
+  "impact": [
+    "A new shared row of friend pictures can be reused by other screens.",
+    "Home shows open loans in its Debt sheet only; nothing on Home lists open shares any more.",
+    "Journal, Home, voice and archive open the same details page as before, through the same entry."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Nothing new is stored; a split is saved with the same fields as before."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "Friend names and pictures are shown on screen only; nothing is logged."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-SHC-1",
+        "title": "Split a bill in two steps with friends",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-1.md"
+      },
+      {
+        "id": "US-SHC-2",
+        "title": "Custom shares",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-2.md"
+      },
+      {
+        "id": "US-SHC-3",
+        "title": "People limits",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-3.md"
+      },
+      {
+        "id": "US-SHC-5",
+        "title": "Saved splits",
+        "change": "updated",
+        "source": "docs/user_stories/sharedcost/US-SHC-5.md"
+      },
+      {
+        "id": "US-HOME-11",
+        "title": "See what is owed, and start a split, from Home",
+        "change": "updated",
+        "source": "docs/user_stories/app-shell/US-HOME-11.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-SHC-1 / Scenario 1",
+        "scenario": "Entering the total and people",
+        "verifies": "Shares appear only from the finished total and the chosen count; Next waits for a total.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.next_neverShowsPartialShares",
+          "SplitTwoStepFlowTest.zeroTotal_countChanges_nextIsDisabled",
+          "SplitTwoStepFlowTest.restart_keepsTheTotalStep",
+          "SplitTwoStepFlowTest.peopleCard_hasOneSizeOnBothSteps"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 2",
+        "scenario": "One details step",
+        "verifies": "A new split is saved from the second step; even split first; keyboard closed; one tap saves one split.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.save_neverFlashesEmpty",
+          "SplitTwoStepFlowTest.doubleTapOnSave_savesOnce",
+          "SplitTwoStepFlowTest.detailsOpenWithoutAFocusedField",
+          "SplitTwoStepFlowTest.threePeopleAndSaveFit_on390x844"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 4",
+        "scenario": "Uneven equal split: \"You\" takes the remainder",
+        "verifies": "Shares add up to the total, also for very large bills.",
+        "status": "pass",
+        "tests": [
+          "SharedCostSplitLogicTest"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 5",
+        "scenario": "Back keeps everything",
+        "verifies": "Total, count, title and payer survive going back and forth.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.back_keepsEverything",
+          "SplitTwoStepFlowTest.voiceSplit_backLeaves",
+          "SplitTwoStepFlowTest.onScreenBack_matchesSystemBack",
+          "SplitTwoStepFlowTest.homeTile_backLeaves"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 6",
+        "scenario": "Change the total from the details step",
+        "verifies": "Cancelling restores the old total and shares; an unchanged total keeps custom shares.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.cancelTotalChange_restoresDetails",
+          "SplitTwoStepFlowTest.unchangedTotal_keepsShares",
+          "SharedCostAmountEditSyncTest"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 7",
+        "scenario": "Choose friends",
+        "verifies": "Ticks apply only on Done, fill unnamed people, grow the split up to 20 and never claim \"no friends\" while loading.",
+        "status": "pass",
+        "tests": [
+          "SplitFriendsTest.chooseFriends_fillsUnnamed",
+          "SplitFriendsTest.moreFriendsThanPeople_growsTheSplit",
+          "SplitFriendsTest.closingTheSheet_changesNothing_andForgetsTheTicks",
+          "SplitFriendsTest.untickingThePayer_makesYouThePayer",
+          "SplitFriendsTest.friendsLoading_neverShowsEmpty",
+          "SplitFriendsTest.search_neverFlashesEmpty",
+          "SplitFriendsTest.twentyPeople_noMoreCanBeTicked",
+          "SharedCostFriendSlotsTest"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 8",
+        "scenario": "Tap a friend on the details step",
+        "verifies": "One tap names the next person or adds one; the friend is never in both places.",
+        "status": "pass",
+        "tests": [
+          "SplitFriendsTest.tapFriend_fillsNextPlace",
+          "SplitFriendsTest.everyFriendInTheSplit_showsTheLink"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 9",
+        "scenario": "Friends while editing a person",
+        "verifies": "Friends are offered before typing; the last person has only Done.",
+        "status": "pass",
+        "tests": [
+          "SplitFriendsTest.editPerson_offersFriendsBeforeTyping",
+          "SplitFriendsTest.editPerson_you_startsTypingWithoutFriends",
+          "SharedCostEditPersonSheetContentTest.lastPerson_hasOnlyDone",
+          "SharedCostEditPersonSheetFlowTest.nextThroughAllPeople_endsWithDone_andStaysOnDetails"
+        ]
+      },
+      {
+        "id": "US-SHC-1 / Scenario 10",
+        "scenario": "A new name becomes a friend",
+        "verifies": "A typed name can be added; a known name is never offered as new.",
+        "status": "pass",
+        "tests": [
+          "SplitFriendsTest.noFriends_saysSo_andTakesATypedName",
+          "SplitFriendsTest.knownNames_areNotOfferedAsNew"
+        ]
+      },
+      {
+        "id": "US-SHC-2 / Scenario 1",
+        "scenario": "Editing a share live",
+        "verifies": "A typed share is saved as typed.",
+        "status": "pass",
+        "tests": [
+          "SharedCostCustomSplitSaveTest"
+        ]
+      },
+      {
+        "id": "US-SHC-2 / Scenario 3",
+        "scenario": "The sum of the shares is shown",
+        "verifies": "A custom split says whether it matches the total.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepScreenshotTest.details_custom",
+          "SplitTwoStepScreenshotTest.details_custom_off"
+        ]
+      },
+      {
+        "id": "US-SHC-3 / Scenario 3",
+        "scenario": "Lowering the count below the payer",
+        "verifies": "You become the payer when the payer leaves the split.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.removingPayer_fallsBackToYou",
+          "SharedCostSplitLogicTest"
+        ]
+      },
+      {
+        "id": "US-SHC-5 / Scenario 2",
+        "scenario": "Edit a saved split in place",
+        "verifies": "Edit unlocks the same page, Back restores what was stored, Save updates that split.",
+        "status": "pass",
+        "tests": [
+          "SplitTwoStepFlowTest.edit_unlocksInPlace",
+          "SplitTwoStepFlowTest.backFromEdit_showsStored",
+          "SplitTwoStepFlowTest.restartWhileEditing_updatesTheSameSplit",
+          "SharedCostEditNavigationTest"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 8",
+        "scenario": "Split starts at once",
+        "verifies": "Tapping Split on Home opens a new split with no sheet; both backs return to Home.",
+        "status": "pass",
+        "tests": [
+          "HomeInTheWholeAppTest.split_opensANewSplit_andBackIsHome"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 5",
+        "scenario": "A late loan",
+        "verifies": "Opening the Debt sheet clears the dot.",
+        "status": "pass",
+        "tests": [
+          "DebtDotTest"
+        ]
+      },
+      {
+        "id": "US-HOME-11 / Scenario 7",
+        "scenario": "Locked",
+        "verifies": "Locking closes the Debt sheet and it stays closed.",
+        "status": "pass",
+        "tests": [
+          "HomeSheetLockTest"
+        ]
+      }
+    ]
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_zero.png": {
+      "screen": "Bill split",
+      "description": "Step 1 before typing: people card above the keypad, Next waiting."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_zero_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 1 before typing: people card above the keypad, Next waiting. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_typed.png": {
+      "screen": "Bill split",
+      "description": "Step 1 with $120 and 4 people."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_typed_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 1 with $120 and 4 people. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_max.png": {
+      "screen": "Bill split",
+      "description": "Step 1 at 20 people: plus is off and the limit is explained."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.total_max_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 1 at 20 people: plus is off and the limit is explained. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_new.png": {
+      "screen": "Bill split",
+      "description": "Step 2 on arrival: friends row and four people without names."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_new_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 on arrival: friends row and four people without names. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with friends named and shown with their pictures."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with friends named and shown with their pictures. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_end.png": {
+      "screen": "Bill split",
+      "description": "The end of step 2: paid by, paid back, group cost, record."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_even_end_dark.png": {
+      "screen": "Bill split",
+      "description": "The end of step 2: paid by, paid back, group cost, record. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom.png": {
+      "screen": "Bill split",
+      "description": "Custom split whose shares match the total."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_dark.png": {
+      "screen": "Bill split",
+      "description": "Custom split whose shares match the total. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_off.png": {
+      "screen": "Bill split",
+      "description": "Custom split whose shares do not match the total."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_custom_off_dark.png": {
+      "screen": "Bill split",
+      "description": "Custom split whose shares do not match the total. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_choices.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with a payer, a paid-back friend, a group cost and record on."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_choices_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with a payer, a paid-back friend, a group cost and record on. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_min.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with two people and no title."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_min_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with two people and no title. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_max.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with 20 people."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_max_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with 20 people. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_no_friends.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with no friends to offer: a Choose friends link."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.details_no_friends_dark.png": {
+      "screen": "Bill split",
+      "description": "Step 2 with no friends to offer: a Choose friends link. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_chosen.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with three ticked and the result shown."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_chosen_dark.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with three ticked and the result shown. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_more.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with four ticked: the split grows to five."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_more_dark.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with four ticked: the split grows to five. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search.png": {
+      "screen": "Bill split",
+      "description": "A name that is not a friend yet can be added."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_search_dark.png": {
+      "screen": "Bill split",
+      "description": "A name that is not a friend yet can be added. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_empty.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with no saved friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.pick_empty_dark.png": {
+      "screen": "Bill split",
+      "description": "Choose friends with no saved friends. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_friends.png": {
+      "screen": "Bill split",
+      "description": "Edit person offers friends above the name, keyboard closed."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_friends_dark.png": {
+      "screen": "Bill split",
+      "description": "Edit person offers friends above the name, keyboard closed. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_typing.png": {
+      "screen": "Bill split",
+      "description": "Typing a name narrows the friends offered."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_typing_dark.png": {
+      "screen": "Bill split",
+      "description": "Typing a name narrows the friends offered. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_last.png": {
+      "screen": "Bill split",
+      "description": "The last person has one Done button."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.edit_last_dark.png": {
+      "screen": "Bill split",
+      "description": "The last person has one Done button. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_even.png": {
+      "screen": "Bill split",
+      "description": "A saved even split, view only."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_even_dark.png": {
+      "screen": "Bill split",
+      "description": "A saved even split, view only. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_custom.png": {
+      "screen": "Bill split",
+      "description": "A saved custom split, view only."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.saved_custom_dark.png": {
+      "screen": "Bill split",
+      "description": "A saved custom split, view only. Dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.stress_*.png": {
+      "screen": "Bill split",
+      "description": "Small phone, wide window, large text or long content: nothing is cut."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_limits.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_person_card_large_amount.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.edge_shared_zero.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input_confirmed.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_input_dark.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the old total and details screen is replaced by the two steps."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the summary step is part of the details step now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_custom.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the summary step is part of the details step now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_dark.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the summary step is part of the details step now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_summary_saved.png": {
+      "screen": "Shared costs",
+      "description": "Removed: the summary step is part of the details step now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_edit_person_custom.png": {
+      "screen": "Shared costs",
+      "description": "Removed: replaced by the Edit person images with friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_edit_person_equal.png": {
+      "screen": "Shared costs",
+      "description": "Removed: replaced by the Edit person images with friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_edit_person_last.png": {
+      "screen": "Shared costs",
+      "description": "Removed: replaced by the Edit person images with friends."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_archived_summary.png": {
+      "screen": "Shared costs",
+      "description": "An archived split opens on the same details layout, view only."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_history.png": {
+      "screen": "Shared costs",
+      "description": "New split is a little taller, so it is easier to tap."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.shared_history_dark.png": {
+      "screen": "Shared costs",
+      "description": "New split is a little taller, so it is easier to tap."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived.png": {
+      "screen": "Messages",
+      "description": "Same message; New split behind it is a little taller."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived_dark.png": {
+      "screen": "Messages",
+      "description": "Same message; New split behind it is a little taller."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
+      "screen": "Screen catalog (developer only)",
+      "description": "Lists the new split screens; the old ones and the Split sheet are gone."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.CustomizeHomeScreenshotTest.quick_access*.png": {
+      "screen": "Quick access",
+      "description": "The line under Split says Split a bill, because it starts one now."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.split*.png": {
+      "screen": "Split sheet on Home",
+      "description": "Removed: Split opens a new split directly."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.home.MoneySheetScreenshotTest.debt_rtl.png": {
+      "screen": "Debt sheet on Home",
+      "description": "Debt sheet in a right-to-left language."
+    }
+  },
+  "files": {
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only changed signatures of the Debt sheet; the list got shorter."
+    },
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "The Split shortcut opens the split page in new-split mode; back returns to Home."
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/HomeHost.kt": {
+      "critical": true,
+      "review": "The open sheet is now a yes/no for Debt; it must still close when the app locks."
+    },
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheet.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/home/MoneySheetDates.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/DebtDotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/HomeSheetLockTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/home/MoneySheetTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {
+      "resolved": [
+        "The swipe test failed now and then in CI: the test ran the page on a worker thread, so the loading overlay could stay up and block the swipe. The test now keeps to one thread like the app; no app code changed."
+      ]
+    },
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostAmountEditSyncTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostCustomSplitSaveTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostEditNavigationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostNameEditingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsHeaderTilesTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SharedCostsScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFlowRobot.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitFriendsTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitTwoStepFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitTwoStepScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/sharedcost/SplitWordingTest.kt": {},
+    "app/src/test/resources/touch-target-baseline.txt": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.design.toast.ToastScreenshotTest.archived_dark.png": {},
+    "design-system-spec/screens/10-shared-costs.md": {},
+    "design-system-spec/screens/27-home-for-each-person.md": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-dark.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-empty-dark.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-empty-light.png": {},
+    "design-system-spec/screenshots/screens/27-sheet-split-light.png": {},
+    "docs/product_requirements/app-shell/REQ-HOME-4.md": {},
+    "docs/product_requirements/sharedcost/REQ-SHC-1.md": {},
+    "docs/product_requirements/sharedcost/index.md": {},
+    "docs/technical_designs/app-shell/TD-HOME-5.md": {},
+    "docs/technical_designs/sharedcost/TD-SHC-2.md": {},
+    "docs/technical_designs/sharedcost/index.md": {},
+    "docs/user_stories/app-shell/US-HOME-10.md": {},
+    "docs/user_stories/app-shell/US-HOME-11.md": {},
+    "docs/user_stories/app-shell/US-HOME-4.md": {},
+    "docs/user_stories/sharedcost/US-SHC-1.md": {},
+    "docs/user_stories/sharedcost/US-SHC-2.md": {},
+    "docs/user_stories/sharedcost/US-SHC-3.md": {},
+    "docs/user_stories/sharedcost/US-SHC-5.md": {},
+    "feature/sharedcost/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only naming, preview and length entries of the new Compose files should be added."
+    },
+    "feature/sharedcost/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only naming, preview and length entries of the new Compose files should be added."
+    },
+    "feature/sharedcost/detekt-baseline-MetadataCommonMain.xml": {},
+    "feature/sharedcost/detekt-baseline-MetadataMain.xml": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/entry/SharedCostFeatureEntry.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/ChooseFriendsSheet.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/FriendOptions.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostDraft.kt": {
+      "critical": true,
+      "review": "Order of the values in the saved draft, and when shares are split evenly again."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostExtras.kt": {
+      "resolved": [
+        "The record switch row was only 40dp high in a wide window; it is at least 48dp now."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsDetailsScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsEditPersonSheet.kt": {
+      "resolved": [
+        "The name looked selected while the keyboard was closed; it is selected only once typing can start."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsFlow.kt": {
+      "critical": true,
+      "review": "Back from every step, what Save hands over, and that editing a saved split updates it instead of adding one.",
+      "resolved": [
+        "A second tap on Save while the page slid away stored the split twice; only the first tap saves now, with a test."
+      ],
+      "concerns": [
+        "Leaving an edit of a saved split with Back drops the changes without asking, as designed. Decide whether a question is wanted."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsHistoryScreen.kt": {
+      "resolved": [
+        "New split was 36dp high; it is 44dp now, like the icon beside it.",
+        "The back button was read out as More even when it led to Home; it says Back now."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsInputScreen.kt": {
+      "critical": true,
+      "review": "Deleted: replaced by the total and details screens; check nothing it offered is missing."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsSummaryScreen.kt": {
+      "critical": true,
+      "review": "Deleted: merged into the details screen, also for saved splits."
+    },
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/SharedCostsTotalScreen.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/components/SharedCostComponents.kt": {},
+    "feature/sharedcost/src/androidMain/kotlin/com/arduia/expense/feature/sharedcost/ui/preview/SharedCostPreviewData.kt": {},
+    "feature/sharedcost/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "New Burmese wording was not checked by a native speaker, and eight older sentences are still in English."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "New Thai wording was not checked by a native speaker, and eight older sentences are still in English."
+      ]
+    },
+    "feature/sharedcost/src/androidMain/res/values/strings.xml": {},
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostFriendSlots.kt": {
+      "critical": true,
+      "review": "Which place a ticked friend takes, and that typed names are never replaced."
+    },
+    "feature/sharedcost/src/commonMain/kotlin/com/arduia/expense/feature/sharedcost/SharedCostSplitLogic.kt": {
+      "critical": true,
+      "review": "Shares are written from whole cents; check the remainder still goes to You.",
+      "resolved": [
+        "Shares of 10 million or more were written as 1.0E7; they are now written from whole cents, with tests."
+      ]
+    },
+    "feature/sharedcost/src/commonTest/kotlin/com/arduia/expense/feature/sharedcost/SharedCostFriendSlotsTest.kt": {},
+    "feature/sharedcost/src/commonTest/kotlin/com/arduia/expense/feature/sharedcost/SharedCostSplitLogicTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only naming, preview and length entries of the new Compose files should be added."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only naming, preview and length entries of the new Compose files should be added."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/AmountDisplay.kt": {
+      "critical": true,
+      "review": "Shared with Add expense and Budget: the new size option defaults to today's size."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FlatHeader.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendAvatarRow.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/res/drawable/ic_user_plus.xml": {},
+    "design-system-spec/screenshots/screens/10-split-*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SplitTwoStepScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.sharedcost.SharedCostsScreenshotTest.*.png": {},
+    "app/src/test/screenshots/com.arduia.expense.ui.home.*.png": {}
+  }
+}

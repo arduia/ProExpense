@@ -136,4 +136,23 @@ class SharedCostSplitLogicTest {
             )
         assertEquals(listOf("Aiko" to "$60", "Ben" to "$30"), participants)
     }
+
+    // US-SHC-3 Scenario 3 (REQ-SHC-1 P16): a payer who left the split is replaced by "You".
+    @Test
+    fun clampPayer_outOfRangeFallsBackToYou() {
+        assertEquals(2, SharedCostSplitLogic.clampPayer(2, 3))
+        assertEquals(0, SharedCostSplitLogic.clampPayer(3, 3))
+    }
+
+    @Test
+    fun clampSettled_dropsRemovedPeopleAndThePayer() {
+        assertEquals(setOf(1), SharedCostSplitLogic.clampSettled(setOf(1, 2, 3), payerIndex = 2, count = 3))
+    }
+
+    // A large total must seed shares a field can read back, not "1.0E7".
+    @Test
+    fun evenShareRaws_largeTotal_isPlainDigits() {
+        assertEquals(listOf("499999999.99", "499999999.99"), SharedCostSplitLogic.evenShareRaws(2, "999999999.98"))
+        assertEquals(listOf("10000000", "10000000"), SharedCostSplitLogic.evenShareRaws(2, "20000000"))
+    }
 }

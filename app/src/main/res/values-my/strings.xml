@@ -249,7 +249,7 @@
     <string name="shortcut_search">Journal တွင် ရှာရန်</string>
     <string name="shortcut_reports_line">ဤလ ဘယ်မှာသုံးခဲ့သလဲ</string>
     <string name="shortcut_debt_line">ကျန်ရှိသောချေးငွေများ၊ သို့မဟုတ် အသစ်မှတ်ရန်</string>
-    <string name="shortcut_split_line">ကျန်ရှိသောဝေစုများ၊ သို့မဟုတ် အသစ်စရန်</string>
+    <string name="shortcut_split_line">ဘောက်ချာ ခွဲဝေရန်</string>
     <string name="shortcut_friends">သူငယ်ချင်းများ</string>
     <string name="shortcut_friends_line">သူငယ်ချင်းတစ်ဦးလျှင် လက်ကျန်တစ်ခု</string>
     <string name="shortcut_record_loan_line">ချေးပေး သို့မဟုတ် ချေးယူငွေ ထည့်ရန်</string>
@@ -262,9 +262,6 @@
     <string name="money_owed_nothing">သင် ပြန်ရရန် မရှိပါ</string>
     <string name="money_and">နှင့် %1$s</string>
     <string name="money_also_owe">သင် %1$s ပေးရန်</string>
-    <plurals name="money_from_bills">
-        <item quantity="other">မျှဝေဘောက်ချာ %1$d ခုမှ</item>
-    </plurals>
     <string name="money_lent_today">ယနေ့ ချေးပေး</string>
     <plurals name="money_lent_days">
         <item quantity="other">လွန်ခဲ့သော %1$d ရက်က ချေးပေး</item>
@@ -277,12 +274,9 @@
     <plurals name="money_more">
         <item quantity="other">နောက်ထပ် %1$d ခုကို အားလုံးကြည့်ရန်တွင်</item>
     </plurals>
-    <string name="money_split_bill">ဘောက်ချာ ခွဲဝေရန်</string>
     <string name="money_open_loans">ကျန်ရှိသောချေးငွေများ</string>
-    <string name="money_open_shares">ကျန်ရှိသောဝေစုများ</string>
     <string name="money_none">မရှိပါ</string>
     <string name="money_none_loans">သင် ချေးပေး သို့မဟုတ် ချေးယူသောငွေ ဤနေရာတွင် ပြမည်</string>
-    <string name="money_none_shares">သင် မျှဝေသောဘောက်ချာများ ဤနေရာတွင် ပြမည်</string>
     <string name="more_profile_title">သင့်ပရိုဖိုင်</string>
     <string name="more_profile_open">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်</string>
     <string name="more_profile_open_named">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်၊ %1$s</string>

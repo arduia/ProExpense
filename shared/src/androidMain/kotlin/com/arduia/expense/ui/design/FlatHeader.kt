@@ -69,7 +69,7 @@ fun ProFlatHeader(
     eyebrow: String? = null,
     // Screen-reader-only by default (icon-only per the canvas). Callers that route "back" to a
     // context-specific destination (a deep-linked Journal/Home entry point) can override this to
-    // announce that destination — see SharedCostsSummaryScreen — since the icon alone can't.
+    // announce that destination — see SharedCostsDetailsScreen — since the icon alone can't.
     backContentDescription: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     systemBack: Boolean = true,

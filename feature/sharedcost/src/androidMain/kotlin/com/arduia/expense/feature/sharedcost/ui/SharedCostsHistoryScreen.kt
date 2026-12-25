@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -68,7 +69,6 @@ fun SharedCostsHistoryScreen(
             eyebrow = stringResource(R.string.shared_bill_splitter),
             onBack = onBack,
             systemBack = false,
-            backContentDescription = stringResource(R.string.shared_back_more),
             trailing = {
                 // Header slot never shrinks, so at very large text the "New split" label gives way
                 // to its plus glyph (kept as the accessibility label) to leave the title its width.
@@ -87,6 +87,7 @@ fun SharedCostsHistoryScreen(
                     ProButton(
                         text = if (iconOnly) "" else newSplitLabel,
                         onClick = onNewSplit,
+                        modifier = Modifier.heightIn(min = dimens.backTileSize),
                         size = ProButtonSize.Sm,
                         leading = {
                             ProIcon(

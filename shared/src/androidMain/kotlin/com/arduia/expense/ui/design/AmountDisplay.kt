@@ -18,9 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -47,6 +49,8 @@ fun AmountDisplay(
     // When present, tapping the amount itself acts exactly like tapping [trailing]'s edit
     // affordance — lets callers make the whole confirmed total re-editable, not just its icon.
     onAmountClick: (() -> Unit)? = null,
+    // The largest size the digits take; a screen that only repeats a confirmed total uses a smaller rung.
+    amountStyle: TextStyle = ProExpenseTheme.typography.displayAmount,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -54,10 +58,10 @@ fun AmountDisplay(
     val motion = ProExpenseTheme.motion
     val shakeOffset = remember { Animatable(0f) }
     val amountAutoSize =
-        remember(typography.displayAmount.fontSize) {
+        remember(amountStyle.fontSize) {
             TextAutoSize.StepBased(
                 minFontSize = 28.sp,
-                maxFontSize = typography.displayAmount.fontSize,
+                maxFontSize = amountStyle.fontSize,
                 stepSize = 0.5.sp,
             )
         }
@@ -110,6 +114,7 @@ fun AmountDisplay(
                         currencySymbol = currencySymbol,
                         amountText = amountText,
                         isZero = isZero,
+                        symbolSize = amountStyle.fontSize * AMOUNT_SYMBOL_SCALE,
                         amountColor =
                             when {
                                 isZero -> colors.muted2
@@ -117,7 +122,7 @@ fun AmountDisplay(
                                 else -> colors.onSurface
                             },
                     ),
-                style = typography.displayAmount,
+                style = amountStyle,
                 autoSize = amountAutoSize,
                 maxLines = 1,
                 softWrap = false,
@@ -167,6 +172,7 @@ private fun buildAmountLine(
     currencySymbol: String,
     amountText: String,
     isZero: Boolean,
+    symbolSize: TextUnit,
     amountColor: Color,
 ) = buildAnnotatedString {
     val colors = ProExpenseTheme.colors
@@ -176,7 +182,7 @@ private fun buildAmountLine(
         SpanStyle(
             color = colors.primary,
             fontFamily = amountFamily,
-            fontSize = typography.displayAmount.fontSize * AMOUNT_SYMBOL_SCALE,
+            fontSize = symbolSize,
         ),
     ) {
         append(currencySymbol)

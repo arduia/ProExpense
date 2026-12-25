@@ -12,7 +12,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.LedgerSource
 import com.arduia.expense.domain.PersonLedger
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProArtboard
@@ -27,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * REQ-HOME-4 C29, R25: the Debt and Split sheets never say "None" before the loans are read, and report the person
+ * REQ-HOME-4 C29, R25: the Debt sheet never says "None" before the loans are read, and reports the person
  * tapped.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +46,7 @@ class MoneySheetTransitionTest {
         HomeHost(
             HomeLayoutStore(rule.activity),
             mutableStateOf<String?>(null),
-            mutableStateOf<LedgerSource?>(null),
+            mutableStateOf(false),
         )
 
     private fun shown(tag: String) = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -57,7 +56,7 @@ class MoneySheetTransitionTest {
         host: HomeHost,
         ledger: PersonLedger?,
         actions: MoneySheetActions = object : MoneySheetActions {},
-    ) = HomeMoneySheetHost(host, ledger, CurrencyCode("USD"), now) { actions }
+    ) = HomeMoneySheetHost(host, ledger, CurrencyCode("USD"), now, actions)
 
     /** Every frame from the tap until the sheet rests: loading, a list, or "None". */
     private fun framesUntilLoaded(loaded: PersonLedger): List<String> {
@@ -78,7 +77,7 @@ class MoneySheetTransitionTest {
             }
         rule.setContent { ProExpenseTheme { Sheet(host, ledger) } }
         rule.mainClock.autoAdvance = false
-        host.moneySheet = LedgerSource.LOAN
+        host.isDebtSheetOpen = true
         record(FRAMES)
         ledger = loaded
         record(FRAMES)
@@ -113,7 +112,7 @@ class MoneySheetTransitionTest {
                     calls += "add"
                 }
             }
-        val host = host().apply { moneySheet = LedgerSource.LOAN }
+        val host = host().apply { isDebtSheetOpen = true }
         val names = listOf("Dewi", "Sam", "Aiko", "Budi")
         val people = names.mapIndexed { i, name -> testDebt(name, name, time = at(20 + i)) }
         rule.setContent { ProExpenseTheme { Sheet(host, ledgerOf(*people.toTypedArray()), actions) } }

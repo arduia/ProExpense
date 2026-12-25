@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.Saver
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -20,21 +20,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.domain.Friend
-import com.arduia.expense.domain.FriendMatcher
-import com.arduia.expense.domain.FriendPicture
 import com.arduia.expense.domain.PersonKey
 import com.arduia.expense.feature.sharedcost.R
+import com.arduia.expense.feature.sharedcost.SharedCostFriendSlots
 import com.arduia.expense.feature.sharedcost.SharedCostSplitLogic
 import com.arduia.expense.feature.sharedcost.SharedSplitMode
 import com.arduia.expense.feature.sharedcost.ui.preview.EventOptionUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostHistoryItemUi
-import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostParticipantUi
 import com.arduia.expense.feature.sharedcost.ui.preview.SharedCostUiState
 import com.arduia.expense.feature.sharedcost.ui.preview.SplitPeopleUi
 import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedHistoryItems
-import com.arduia.expense.feature.sharedcost.ui.preview.previewSharedInputEqual
 import com.arduia.expense.ui.design.AmountInput
-import com.arduia.expense.ui.design.FriendOption
 import com.arduia.expense.ui.design.ProAlertDialog
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButtonVariant
@@ -58,191 +54,15 @@ private enum class SharedCostStep {
     Loading,
     History,
     Archived,
-    Input,
-    Summary,
+    Total,
+    Details,
 }
-
-private data class SharedCostDraft(
-    val rawTotal: String = "",
-    val note: String = "",
-    val peopleCount: Int = 2,
-    // Custom is the default so a fresh split starts with an editable per-person amount already
-    // seeded evenly (via syncCustomShares) — Equal remains one tap away via the segmented toggle.
-    val mode: SharedSplitMode = SharedSplitMode.Custom,
-    // Deliberately empty, not pre-filled with English "Person N" defaults — every construction
-    // site immediately calls .withParticipants(nameTemplate, firstPersonName), and syncNames
-    // only (re)generates names when the list size doesn't already match peopleCount, so a
-    // non-empty default here would permanently freeze the very first render's names in the
-    // non-localized fallback.
-    val names: List<String> = emptyList(),
-    val customShareRaws: List<String> = emptyList(),
-    val showZeroValidation: Boolean = false,
-    val amountConfirmed: Boolean = false,
-    // Off by default (US-SHC-4) — a split only counts toward the user's own spend totals once
-    // they explicitly opt in, mirroring Debt's "record as transaction" toggle.
-    val recordAsTransaction: Boolean = false,
-    val payerIndex: Int = 0,
-    val settledIndices: Set<Int> = emptySet(),
-    val eventId: String? = null,
-) {
-    fun toUiState(
-        currencySymbol: String,
-        nameTemplate: String,
-    ): SharedCostUiState {
-        // `names` is already fully synced by withParticipants() at every mutation site, so
-        // buildParticipants' own internal sync is a no-op here — firstPersonName ("You" for
-        // participant #1) only matters at the withParticipants()/resolveNames() call sites below.
-        val participants =
-            SharedCostSplitLogic
-                .buildParticipants(
-                    rawTotal = rawTotal,
-                    peopleCount = peopleCount,
-                    mode = mode,
-                    names = names,
-                    customShareRaws = customShareRaws,
-                    currencySymbol = currencySymbol,
-                    nameTemplate = nameTemplate,
-                ).map { (name, share) -> SharedCostParticipantUi(name, share) }
-        return SharedCostUiState(
-            rawTotal = rawTotal,
-            note = note,
-            peopleCount = peopleCount,
-            mode = mode,
-            participants = participants,
-            showZeroValidation = showZeroValidation,
-            shareRaws = customShareRaws,
-            amountConfirmed = amountConfirmed,
-            recordAsTransaction = recordAsTransaction,
-            payerIndex = payerIndex,
-            settledIndices = settledIndices,
-            eventId = eventId,
-        )
-    }
-}
-
-/**
- * Flattened into a plain [List] (Bundle-safe primitives only) so the entire in-progress split
- * survives process death — US-SHC-2's NFR promises custom shares survive it "the same as any
- * other draft input", but a bare `remember` (the previous state) is wiped on rotation or the
- * process being killed in the background.
- */
-private val SharedCostDraftSaver: Saver<SharedCostDraft, Any> =
-    listSaver(
-        save = { draft ->
-            listOf(
-                draft.rawTotal,
-                draft.note,
-                draft.peopleCount,
-                draft.mode.name,
-                draft.names.size,
-            ) + draft.names + listOf(draft.customShareRaws.size) + draft.customShareRaws +
-                listOf(
-                    draft.showZeroValidation,
-                    draft.amountConfirmed,
-                    draft.recordAsTransaction,
-                    draft.payerIndex,
-                    draft.eventId.orEmpty(),
-                ) +
-                draft.settledIndices.sorted()
-        },
-        restore = { saved ->
-            var i = 0
-            val rawTotal = saved[i++] as String
-            val note = saved[i++] as String
-            val peopleCount = saved[i++] as Int
-            val mode = SharedSplitMode.valueOf(saved[i++] as String)
-            val namesSize = saved[i++] as Int
-            val names = (0 until namesSize).map { saved[i++] as String }
-            val sharesSize = saved[i++] as Int
-            val customShareRaws = (0 until sharesSize).map { saved[i++] as String }
-            val showZeroValidation = saved[i++] as Boolean
-            val amountConfirmed = saved[i++] as Boolean
-            val recordAsTransaction = saved[i++] as Boolean
-            val payerIndex = saved[i++] as Int
-            val eventId = (saved[i++] as String).ifEmpty { null }
-            val settledIndices = saved.drop(i).map { it as Int }.toSet()
-            SharedCostDraft(
-                rawTotal = rawTotal,
-                note = note,
-                peopleCount = peopleCount,
-                mode = mode,
-                names = names,
-                customShareRaws = customShareRaws,
-                showZeroValidation = showZeroValidation,
-                amountConfirmed = amountConfirmed,
-                recordAsTransaction = recordAsTransaction,
-                payerIndex = payerIndex,
-                settledIndices = settledIndices,
-                eventId = eventId,
-            )
-        },
-    )
-
-private fun SharedCostDraft.withParticipants(
-    nameTemplate: String,
-    firstPersonName: String,
-): SharedCostDraft =
-    copy(
-        names = SharedCostSplitLogic.syncNames(names, peopleCount, nameTemplate, firstPersonName),
-        customShareRaws = SharedCostSplitLogic.syncCustomShares(customShareRaws, peopleCount, rawTotal),
-    )
-
-/** Used by the people-count +/- stepper: unlike [withParticipants], this always re-splits every
- *  share evenly across the new [SharedCostDraft.peopleCount] rather than preserving old custom
- *  values — Equal mode is already even automatically, so this is what actually changes on a
- *  Custom split. */
-private fun SharedCostDraft.withEvenParticipants(
-    nameTemplate: String,
-    firstPersonName: String,
-): SharedCostDraft =
-    copy(
-        names = SharedCostSplitLogic.syncNames(names, peopleCount, nameTemplate, firstPersonName),
-        customShareRaws = SharedCostSplitLogic.evenShareRaws(peopleCount, rawTotal),
-    )
-
-/** A new split started from Voice (REQ-PRD-1 R7): [rawTotal] as typed, [peopleCount] within 2–20 (US-SHC-3). */
-data class SplitPrefill(
-    val rawTotal: String,
-    val peopleCount: Int,
-    val note: String,
-)
-
-private fun SplitPrefill.toDraft(
-    nameTemplate: String,
-    firstPersonName: String,
-): SharedCostDraft =
-    SharedCostDraft(
-        rawTotal = rawTotal,
-        note = note,
-        peopleCount = peopleCount,
-        amountConfirmed = true,
-    ).withParticipants(nameTemplate, firstPersonName)
-
-private fun SharedCostUiState.toDraft(
-    nameTemplate: String,
-    firstPersonName: String,
-): SharedCostDraft =
-    SharedCostDraft(
-        rawTotal = rawTotal,
-        note = note,
-        peopleCount = peopleCount,
-        mode = mode,
-        names = participants.map { it.name },
-        customShareRaws = shareRaws,
-        // A split loaded from History already has a finalized amount — its Edit action must land
-        // on the detail screen (people/mode/participants), not the amount keypad. The keypad stays
-        // reachable via the total's own edit icon (onEditAmount flips this back to false).
-        amountConfirmed = true,
-        recordAsTransaction = recordAsTransaction,
-        payerIndex = payerIndex,
-        settledIndices = settledIndices,
-        eventId = eventId,
-    ).withParticipants(nameTemplate, firstPersonName)
 
 @Composable
 fun SharedCostsFlow(
     onDismiss: () -> Unit,
-    friends: List<Friend> = emptyList(),
+    // Null while they load; nothing then claims the user has no friends.
+    friends: List<Friend>? = emptyList(),
     recentFriendKeys: List<String> = emptyList(),
     history: List<SharedCostHistoryItemUi> = previewSharedHistoryItems,
     archivedHistory: List<SharedCostHistoryItemUi> = emptyList(),
@@ -274,180 +94,183 @@ fun SharedCostsFlow(
     savedToastMessage: String? = null,
     onSaved: () -> Unit = {},
     homeCurrencySymbol: String = "$",
-    // Deep-open a specific split's read-only Summary on first composition, once its detail has
+    // Deep-open a specific split's view-only details on first composition, once its detail has
     // loaded — set by Recents/Journal when a Split-kind row is tapped, bypassing History.
     initialViewingId: String? = null,
     // Non-null only when initialViewingId came from a deep link whose origin (Journal, Home
     // Recents) should be returned to directly on back, instead of SharedCostsHistoryScreen.
     deepLinkBackLabel: String? = null,
     onDeepLinkBack: (() -> Unit)? = null,
-    // Set by Home's Split quick-access tile so the flow opens straight on the New Split amount
-    // input instead of History.
+    // Set by Home's Split quick-access tile so the flow opens straight on the New Split total
+    // instead of History.
     startAtNewSplit: Boolean = false,
     // REQ-PRD-1 R7: a Voice "split" opens the new split with its total and people already set.
     newSplitPrefill: SplitPrefill? = null,
     eventOptions: List<EventOptionUi> = emptyList(),
 ) {
     val colors = ProExpenseTheme.colors
+    val dimens = ProExpenseTheme.dimensions
     val motion = ProExpenseTheme.motion
     val reduceMotion = rememberProReduceMotion()
     val rtl = rememberProRtl()
-    val nameTemplate = stringResource(R.string.shared_default_person_name)
-    val firstPersonName = stringResource(R.string.shared_default_person_you)
+    val defaults =
+        DefaultNames(
+            template = stringResource(R.string.shared_default_person_name),
+            firstPerson = stringResource(R.string.shared_default_person_you),
+        )
 
     // When the caller already has this split's detail on the very first composition (the
     // common case now that ExpenseApp preloads sharedCostDetails), skip the Loading step
-    // entirely and land directly on Summary — otherwise even an instantly resolved deep link
-    // still plays the Loading→Summary crossfade animation (slide + fade, ~½s) before showing
+    // entirely and land directly on Details — otherwise even an instantly resolved deep link
+    // still plays the Loading→Details crossfade animation (slide + fade, ~½s) before showing
     // real content, which itself reads as a blank-screen glitch. Loading stays reachable for a
     // genuine async wait (detail not loaded yet).
     val initialDetail = initialViewingId?.let { sharedCostDetails[it] }
     val startStep =
         when {
-            startAtNewSplit || newSplitPrefill != null -> SharedCostStep.Input
-            initialDetail != null -> SharedCostStep.Summary
+            newSplitPrefill != null -> SharedCostStep.Details
+            startAtNewSplit -> SharedCostStep.Total
+            initialDetail != null -> SharedCostStep.Details
             initialViewingId != null -> SharedCostStep.Loading
             else -> SharedCostStep.History
         }
 
     var step by rememberSaveable { mutableStateOf(startStep.name) }
     var showEventPicker by rememberSaveable { mutableStateOf(false) }
-    // Not seeding via withParticipants() here: rawTotal is empty at this point, and
-    // syncCustomShares only reseeds while the share list size differs from peopleCount — an
-    // early seed off an empty/zero total would freeze custom shares at "0" forever, never
-    // reflecting the total once it's actually entered. onConfirmAmount seeds for real.
     var draft by rememberSaveable(stateSaver = SharedCostDraftSaver) {
-        mutableStateOf(
-            initialDetail?.toDraft(nameTemplate, firstPersonName)
-                ?: newSplitPrefill?.toDraft(nameTemplate, firstPersonName)
-                ?: SharedCostDraft(),
-        )
+        mutableStateOf(initialDetail?.toDraft(defaults) ?: newSplitPrefill?.toDraft(defaults) ?: SharedCostDraft())
     }
-    var viewingId by remember { mutableStateOf(if (initialDetail != null) initialViewingId else null) }
-    // Read-only only while browsing an already-saved split straight from History/a deep link,
-    // without edit intent — `viewingId` alone can't drive this, since editing an existing split
-    // (Actions sheet → Edit → Input → Continue) still needs `viewingId` set for onSave/back
-    // navigation but must land back on an editable Summary (Save button), not the read-only one.
-    var isSummaryReadOnly by remember { mutableStateOf(initialDetail != null) }
+    // What is typed on the total step. It reaches the split only on Next, so no share is ever
+    // worked out from a total that is still being typed.
+    var entryTotal by rememberSaveable { mutableStateOf("") }
+    var entryCount by rememberSaveable { mutableIntStateOf(SharedCostSplitLogic.MIN_PEOPLE) }
+    var changingTotal by rememberSaveable { mutableStateOf(false) }
+    var openedFromHistory by rememberSaveable { mutableStateOf(startStep == SharedCostStep.History) }
+    // A voice split starts on the details step, so there is no total step behind it to go back to.
+    var startedByVoice by rememberSaveable { mutableStateOf(newSplitPrefill != null) }
+    var viewingId by rememberSaveable { mutableStateOf(if (initialDetail != null) initialViewingId else null) }
+    var detailsReadOnly by rememberSaveable { mutableStateOf(initialDetail != null) }
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var deleteTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var archiveTarget by remember { mutableStateOf<SharedCostHistoryItemUi?>(null) }
     var showActionsSheet by remember { mutableStateOf(false) }
-    // editingIndex is deliberately not cleared when the sheet closes (Done / last-person Next) —
-    // ProBottomSheetHost's exit fade keeps rendering `sheetContent()` for its duration, and
-    // nulling the index immediately would flash person 0 mid-fade. editSheetVisible drives
-    // visibility; onEditPerson sets a fresh editingIndex before the sheet opens again.
-    var editingIndex by remember { mutableStateOf<Int?>(null) }
-    var editSheetVisible by remember { mutableStateOf(false) }
-    // Tracks which participants the user has actually finished editing (via Next, Done, or
-    // picking someone else) this split — the roster only shows a check mark for these, not for
-    // everyone who simply hasn't been visited yet.
-    var visitedIndices by remember { mutableStateOf(emptySet<Int>()) }
-    // Snapshot of rawTotal taken when the amount editor re-opens — lets onConfirmAmount tell
-    // whether the total actually changed, so a Custom split's shares only get redistributed
-    // evenly when that's actually warranted, not on every re-open/re-confirm.
-    var preEditTotal by remember { mutableStateOf<String?>(null) }
+    // Kept when the sheet closes: the sheet still draws this person while it slides away.
+    var editingIndex by rememberSaveable { mutableIntStateOf(0) }
+    var editSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var friendsSheetVisible by rememberSaveable { mutableStateOf(false) }
+    // A new number per opening, so ticks from a sheet that was closed without Done never come back.
+    var friendsSheetOpening by rememberSaveable { mutableIntStateOf(0) }
     val defaultSplitTitle = stringResource(R.string.shared_split_default_title)
 
     val currentStep = SharedCostStep.valueOf(step)
     val viewingArchived = viewingId?.let { sharedCostDetails[it]?.isArchived } == true
     val isDeepLinkOrigin = onDeepLinkBack != null && viewingId == initialViewingId
     val context = LocalContext.current
+    val friendsByKey = remember(friends) { friends.orEmpty().associateBy { it.key } }
+    val details =
+        draft.toUiState(homeCurrencySymbol, defaults) { name -> friendsByKey[PersonKey.of(name)]?.toOption() }
+    val names = details.participants.map { it.name }
 
-    fun leaveArchivedSummary() {
+    fun leaveArchivedSplit() {
         step = if (archivedHistory.size > 1) SharedCostStep.Archived.name else SharedCostStep.History.name
     }
 
-    // sharedCostDetails loads asynchronously (Flow-backed) — waits for initialViewingId's detail
-    // to actually arrive rather than seeding off a still-empty map on the first frame. Guarded by
-    // hasAppliedInitialViewing so this fires once, not every time sharedCostDetails refreshes
-    // (the user may navigate back to History afterward without snapping back to Summary). Seeded
-    // to true when initialDetail already resolved the deep link at mount, so this effect is a
-    // no-op rather than redoing (and re-flagging as "just visited") work already done above.
+    fun viewSplit(
+        id: String,
+        detail: SharedCostUiState,
+    ) {
+        viewingId = id
+        draft = detail.toDraft(defaults)
+        detailsReadOnly = true
+        step = SharedCostStep.Details.name
+    }
+
+    fun openTotal(changing: Boolean) {
+        entryTotal = draft.rawTotal
+        entryCount = draft.peopleCount
+        changingTotal = changing
+        step = SharedCostStep.Total.name
+    }
+
+    // `draft` and `viewingId` are never cleared here: the page that is leaving still draws them while
+    // it slides away. Opening another split sets both.
+    fun leaveDetails() {
+        val id = viewingId
+        val stored = id?.let { sharedCostDetails[it] }
+        when {
+            id == null && startedByVoice -> onDismiss()
+            id == null -> openTotal(changing = false)
+            !detailsReadOnly && stored != null -> {
+                draft = stored.toDraft(defaults)
+                detailsReadOnly = true
+            }
+            isDeepLinkOrigin -> onDeepLinkBack?.invoke()
+            viewingArchived -> step = SharedCostStep.Archived.name
+            else -> step = SharedCostStep.History.name
+        }
+    }
+
+    fun goBack() {
+        when (currentStep) {
+            SharedCostStep.Loading -> onDeepLinkBack?.invoke() ?: onDismiss()
+            SharedCostStep.History -> onDismiss()
+            SharedCostStep.Archived -> step = SharedCostStep.History.name
+            SharedCostStep.Total ->
+                when {
+                    changingTotal -> step = SharedCostStep.Details.name
+                    openedFromHistory -> step = SharedCostStep.History.name
+                    else -> onDismiss()
+                }
+            SharedCostStep.Details -> leaveDetails()
+        }
+    }
+
+    fun save() {
+        // The page can still be tapped while it slides away: a second tap must not save the split again.
+        if (step != SharedCostStep.Details.name) return
+        if (!SharedCostSplitLogic.canSave(draft.rawTotal)) return
+        val title = draft.note.trim().ifEmpty { defaultSplitTitle }
+        val people = SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId)
+        val id = viewingId
+        // `names` never holds a blank: a cleared name is already "Person N" again (US-SHC-1).
+        if (id != null) {
+            onUpdateSplit(
+                id,
+                title,
+                draft.rawTotal,
+                draft.mode,
+                names,
+                draft.customShareRaws,
+                draft.recordAsTransaction,
+                people,
+            )
+        } else {
+            onSaveSplit(
+                title,
+                draft.rawTotal,
+                draft.mode,
+                names,
+                draft.customShareRaws,
+                draft.recordAsTransaction,
+                people,
+            )
+        }
+        toast = savedToastMessage?.let { ProToastData(ProToastKind.Done, it) }
+        onSaved()
+        step = SharedCostStep.History.name
+    }
+
+    // sharedCostDetails loads asynchronously, so a deep link waits for its split. It applies once:
+    // a later refresh must not pull the user back from History.
     var hasAppliedInitialViewing by rememberSaveable { mutableStateOf(initialDetail != null) }
     LaunchedEffect(initialViewingId, sharedCostDetails) {
         if (hasAppliedInitialViewing || initialViewingId == null) return@LaunchedEffect
         val detail = sharedCostDetails[initialViewingId] ?: return@LaunchedEffect
-        viewingId = initialViewingId
-        draft = detail.toDraft(nameTemplate, firstPersonName)
-        visitedIndices = emptySet()
-        isSummaryReadOnly = true
-        step = SharedCostStep.Summary.name
+        viewSplit(initialViewingId, detail)
         hasAppliedInitialViewing = true
     }
 
-    fun updateParticipantName(
-        index: Int,
-        name: String,
-    ) {
-        val updated =
-            SharedCostSplitLogic
-                .syncNames(draft.names, draft.peopleCount, nameTemplate, firstPersonName)
-                .toMutableList()
-        if (index in updated.indices) {
-            updated[index] = name
-            draft = draft.copy(names = updated)
-        }
-    }
-
-    fun applyCustomShareEdit(
-        index: Int,
-        transform: (String) -> String,
-    ) {
-        val updated =
-            SharedCostSplitLogic
-                .syncCustomShares(draft.customShareRaws, draft.peopleCount, draft.rawTotal)
-                .toMutableList()
-        while (updated.size <= index) {
-            updated.add("")
-        }
-        updated[index] = transform(updated[index])
-        draft = draft.copy(customShareRaws = updated)
-    }
-
-    BackHandler(enabled = true) {
-        if (editSheetVisible) {
-            editSheetVisible = false
-            return@BackHandler
-        }
-        when (currentStep) {
-            SharedCostStep.Summary -> {
-                if (isDeepLinkOrigin) {
-                    onDeepLinkBack?.invoke()
-                } else if (viewingArchived) {
-                    step = SharedCostStep.Archived.name
-                } else if (viewingId != null) {
-                    // Not resetting `draft` or `viewingId` here: the outgoing Summary content
-                    // still reads them while AnimatedContent's exit transition plays. Clearing
-                    // `draft` would flash an empty split; clearing `viewingId` would flip
-                    // `readOnly` to false mid-transition, flashing the Save button on a split
-                    // that's supposed to be view-only. `onNewSplit` and `onItemClick` already set
-                    // a fresh `viewingId`/`draft` before the next Input/Summary show.
-                    step = SharedCostStep.History.name
-                } else {
-                    step = SharedCostStep.Input.name
-                }
-            }
-            SharedCostStep.Input -> {
-                if (viewingId != null) {
-                    step = SharedCostStep.Summary.name
-                } else if (startStep == SharedCostStep.History) {
-                    step = SharedCostStep.History.name
-                } else {
-                    onDismiss()
-                }
-            }
-            SharedCostStep.History -> {
-                onDismiss()
-            }
-            SharedCostStep.Archived -> {
-                step = SharedCostStep.History.name
-            }
-            SharedCostStep.Loading -> {
-                onDeepLinkBack?.invoke() ?: onDismiss()
-            }
-        }
-    }
+    BackHandler(onBack = ::goBack)
 
     Box(
         modifier =
@@ -473,7 +296,7 @@ fun SharedCostsFlow(
                     // History — sharedCostDetails loads asynchronously (collectAsState(initial =
                     // null) upstream) and is empty for at least the first frame, so this step
                     // exists purely as a placeholder until the effect above resolves and jumps to
-                    // Summary. A blank frame reads as loading; showing History even briefly reads
+                    // Details. A blank frame reads as loading; showing History even briefly reads
                     // as "wrong screen, why am I here." This must be its own step (not a boolean
                     // branch inside History) — AnimatedContent keeps recomposing the exiting
                     // slot's content against live state while it fades out, so a boolean gate
@@ -485,23 +308,14 @@ fun SharedCostsFlow(
                         items = history,
                         isLoading = isLoading,
                         onNewSplit = {
-                            // Not seeding via withParticipants() here — see the initial `draft`
-                            // declaration above for why an empty-total seed would stick forever.
                             viewingId = null
                             draft = SharedCostDraft()
-                            visitedIndices = emptySet()
-                            isSummaryReadOnly = false
-                            step = SharedCostStep.Input.name
+                            detailsReadOnly = false
+                            startedByVoice = false
+                            openedFromHistory = true
+                            openTotal(changing = false)
                         },
-                        onItemClick = { item ->
-                            sharedCostDetails[item.id]?.let { detail ->
-                                viewingId = item.id
-                                draft = detail.toDraft(nameTemplate, firstPersonName)
-                                visitedIndices = emptySet()
-                                isSummaryReadOnly = true
-                                step = SharedCostStep.Summary.name
-                            }
-                        },
+                        onItemClick = { item -> sharedCostDetails[item.id]?.let { viewSplit(item.id, it) } },
                         onBack = onDismiss,
                         onDeleteRequested = { deleteTarget = it },
                         onOpenArchived = { step = SharedCostStep.Archived.name },
@@ -511,211 +325,105 @@ fun SharedCostsFlow(
                     SharedCostsArchivedScreen(
                         items = archivedHistory,
                         isLoading = isLoading,
-                        onItemClick = { item ->
-                            sharedCostDetails[item.id]?.let { detail ->
-                                viewingId = item.id
-                                draft = detail.toDraft(nameTemplate, firstPersonName)
-                                visitedIndices = emptySet()
-                                isSummaryReadOnly = true
-                                step = SharedCostStep.Summary.name
-                            }
-                        },
-                        onBack = { step = SharedCostStep.History.name },
+                        onItemClick = { item -> sharedCostDetails[item.id]?.let { viewSplit(item.id, it) } },
+                        onBack = ::goBack,
                     )
                 }
-                SharedCostStep.Input -> {
-                    SharedCostsInputScreen(
-                        state = draft.toUiState(homeCurrencySymbol, nameTemplate),
+                SharedCostStep.Total -> {
+                    SharedCostsTotalScreen(
+                        rawTotal = entryTotal,
+                        peopleCount = entryCount,
                         homeCurrencySymbol = homeCurrencySymbol,
-                        onBack = {
-                            if (viewingId != null) {
-                                step = SharedCostStep.Summary.name
-                            } else if (startStep == SharedCostStep.History) {
-                                step = SharedCostStep.History.name
-                            } else {
-                                onDismiss()
-                            }
-                        },
-                        // Total is still being typed here — the amount isn't final yet, so this
-                        // must not seed names/shares (withParticipants) off a partial rawTotal.
-                        // syncCustomShares only reseeds while list size differs from peopleCount,
-                        // so an early seed off e.g. "1" (mid-keystroke toward "120") would freeze
-                        // custom shares at the wrong amount forever — reseeding happens once, in
-                        // onConfirmAmount, off the finished total instead.
-                        onKey = { key ->
-                            draft =
-                                draft.copy(
-                                    rawTotal = AmountInput.applyKey(draft.rawTotal, key),
-                                    showZeroValidation = false,
-                                )
-                        },
-                        onBackspace = {
-                            draft =
-                                draft.copy(
-                                    rawTotal = AmountInput.applyBackspace(draft.rawTotal),
-                                    showZeroValidation = false,
-                                )
-                        },
-                        onNoteChange = { note -> draft = draft.copy(note = note) },
-                        onDecrementPeople = {
-                            if (draft.peopleCount > 2) {
-                                draft =
-                                    draft
-                                        .copy(peopleCount = draft.peopleCount - 1)
-                                        .withEvenParticipants(nameTemplate, firstPersonName)
-                            }
-                        },
-                        onIncrementPeople = {
-                            if (draft.peopleCount < 20) {
-                                draft =
-                                    draft
-                                        .copy(peopleCount = draft.peopleCount + 1)
-                                        .withEvenParticipants(nameTemplate, firstPersonName)
-                            }
-                        },
-                        onModeSelected = { mode ->
-                            draft = draft.copy(mode = mode).withParticipants(nameTemplate, firstPersonName)
-                        },
-                        onEditPerson = { index ->
-                            editingIndex = index
-                            editSheetVisible = true
-                        },
-                        onConfirmAmount = {
-                            if (SharedCostSplitLogic.canSave(draft.rawTotal)) {
-                                // Only re-split evenly when the total actually changed value —
-                                // preserves an intentionally-set Custom split if the user just
-                                // re-opens and re-confirms the amount editor without editing it.
-                                val totalChanged = preEditTotal != null && preEditTotal != draft.rawTotal
-                                val confirmed = draft.copy(amountConfirmed = true)
-                                draft =
-                                    if (totalChanged) {
-                                        confirmed.withEvenParticipants(nameTemplate, firstPersonName)
-                                    } else {
-                                        confirmed.withParticipants(nameTemplate, firstPersonName)
-                                    }
-                                preEditTotal = null
-                            } else {
-                                draft = draft.copy(showZeroValidation = true)
-                            }
-                        },
-                        onEditAmount = {
-                            preEditTotal = draft.rawTotal
-                            draft = draft.copy(amountConfirmed = false)
-                        },
-                        onContinue = {
-                            if (SharedCostSplitLogic.canSave(draft.rawTotal)) {
-                                step = SharedCostStep.Summary.name
-                            } else {
-                                draft = draft.copy(showZeroValidation = true)
-                            }
-                        },
-                        showKeypad = true,
-                    )
-                }
-                SharedCostStep.Summary -> {
-                    SharedCostsSummaryScreen(
-                        state = draft.toUiState(homeCurrencySymbol, nameTemplate),
-                        homeCurrencySymbol = homeCurrencySymbol,
-                        readOnly = isSummaryReadOnly,
                         backLabel =
-                            if (deepLinkBackLabel != null && viewingId == initialViewingId) {
-                                deepLinkBackLabel
-                            } else if (viewingArchived) {
-                                stringResource(R.string.shared_back_archived)
-                            } else if (viewingId != null) {
-                                stringResource(R.string.shared_back_history)
-                            } else {
-                                stringResource(R.string.shared_back_split)
+                            when {
+                                changingTotal -> stringResource(R.string.shared_costs_title)
+                                openedFromHistory -> stringResource(R.string.shared_back_history)
+                                else -> null
                             },
-                        onBack = {
-                            if (isDeepLinkOrigin) {
-                                onDeepLinkBack?.invoke()
-                            } else if (viewingArchived) {
-                                step = SharedCostStep.Archived.name
-                            } else if (viewingId != null) {
-                                // Not resetting `draft` or `viewingId` here: the outgoing Summary
-                                // content still reads them while AnimatedContent's exit transition
-                                // plays. Clearing `draft` would flash a zero/empty split; clearing
-                                // `viewingId` would flip `readOnly` to false mid-transition,
-                                // flashing the Save button on a split that's supposed to be
-                                // view-only. `onNewSplit` and `onItemClick` already set a fresh
-                                // `viewingId`/`draft` before the next Input/Summary show.
-                                step = SharedCostStep.History.name
-                            } else {
-                                step = SharedCostStep.Input.name
+                        onBack = ::goBack,
+                        onKey = { entryTotal = AmountInput.applyKey(entryTotal, it) },
+                        onBackspace = { entryTotal = AmountInput.applyBackspace(entryTotal) },
+                        onPeopleCountChange = { entryCount = it },
+                        onNext = {
+                            if (SharedCostSplitLogic.canSave(entryTotal)) {
+                                draft = draft.withEntry(entryTotal, entryCount, defaults)
+                                step = SharedCostStep.Details.name
                             }
-                        },
-                        onSwitchToCustom = {
-                            draft =
-                                draft
-                                    .copy(mode = SharedSplitMode.Custom)
-                                    .withParticipants(nameTemplate, firstPersonName)
-                            step = SharedCostStep.Input.name
-                        },
-                        onMore = if (isSummaryReadOnly) ({ showActionsSheet = true }) else null,
-                        onRecordAsTransactionChange = { draft = draft.copy(recordAsTransaction = it) },
-                        onPayerChange = {
-                            draft = draft.copy(payerIndex = it, settledIndices = draft.settledIndices - it)
-                        },
-                        eventOptions = eventOptions,
-                        onPickEvent = { showEventPicker = true },
-                        onSettledToggle = {
-                            draft =
-                                draft.copy(
-                                    settledIndices =
-                                        if (it in draft.settledIndices) {
-                                            draft.settledIndices - it
-                                        } else {
-                                            draft.settledIndices + it
-                                        },
-                                )
-                        },
-                        onSave = {
-                            val title = draft.note.trim().ifEmpty { defaultSplitTitle }
-                            // Cleared name fields fall back to "Person N" ("You" for participant
-                            // #1) — blank participant names must never be persisted (US-SHC-1
-                            // default-naming rule).
-                            val names =
-                                SharedCostSplitLogic.resolveNames(
-                                    draft.names,
-                                    draft.peopleCount,
-                                    nameTemplate,
-                                    firstPersonName,
-                                )
-                            val id = viewingId
-                            if (id != null) {
-                                onUpdateSplit(
-                                    id,
-                                    title,
-                                    draft.rawTotal,
-                                    draft.mode,
-                                    names,
-                                    draft.customShareRaws,
-                                    draft.recordAsTransaction,
-                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId),
-                                )
-                            } else {
-                                onSaveSplit(
-                                    title,
-                                    draft.rawTotal,
-                                    draft.mode,
-                                    names,
-                                    draft.customShareRaws,
-                                    draft.recordAsTransaction,
-                                    SplitPeopleUi(draft.payerIndex, draft.settledIndices, draft.eventId),
-                                )
-                            }
-                            toast = savedToastMessage?.let { ProToastData(ProToastKind.Done, it) }
-                            onSaved()
-                            // Not resetting `draft` here: the outgoing Summary content still reads
-                            // it while AnimatedContent's exit transition plays, so clearing it now
-                            // would flash an empty split for the transition's duration. `onNewSplit`
-                            // and `onItemClick` already set a fresh `draft` before the next show.
-                            viewingId = null
-                            step = SharedCostStep.History.name
                         },
                     )
                 }
+                SharedCostStep.Details -> {
+                    SharedCostsDetailsScreen(
+                        state = details,
+                        homeCurrencySymbol = homeCurrencySymbol,
+                        readOnly = detailsReadOnly,
+                        friendOffers =
+                            if (SharedCostFriendSlots.canAdd(names, defaults.template)) {
+                                SharedCostFriendSlots
+                                    .offer(friends.orEmpty(), names, recentFriendKeys)
+                                    .map { it.toOption() }
+                            } else {
+                                emptyList()
+                            },
+                        eventName = eventOptions.firstOrNull { it.id == draft.eventId }?.name,
+                        backLabel =
+                            when {
+                                viewingId == null || !detailsReadOnly -> stringResource(R.string.shared_costs_title)
+                                isDeepLinkOrigin && deepLinkBackLabel != null -> deepLinkBackLabel
+                                viewingArchived -> stringResource(R.string.shared_back_archived)
+                                else -> stringResource(R.string.shared_back_history)
+                            },
+                        actions =
+                            SplitDetailsActions(
+                                onBack = ::goBack,
+                                onMore = { showActionsSheet = true },
+                                onEditTotal = { openTotal(changing = true) },
+                                onNoteChange = { draft = draft.copy(note = it) },
+                                onPeopleCountChange = { draft = draft.splitAgain(defaults, peopleCount = it) },
+                                onModeSelected = { draft = draft.copy(mode = it).withPeople(defaults) },
+                                onChooseFriends = {
+                                    friendsSheetOpening++
+                                    friendsSheetVisible = true
+                                },
+                                onAddFriend = {
+                                    draft = draft.withFriends(listOf(it.name), emptySet(), defaults)
+                                },
+                                onEditPerson = {
+                                    editingIndex = it
+                                    editSheetVisible = true
+                                },
+                                onPayerChange = { draft = draft.withPayer(it) },
+                                onSettledToggle = { draft = draft.withSettledToggled(it) },
+                                onPickEvent = { showEventPicker = true },
+                                onRecordAsTransactionChange = { draft = draft.copy(recordAsTransaction = it) },
+                                onSave = ::save,
+                            ),
+                    )
+                }
+            }
+        }
+
+        ProBottomSheetHost(
+            visible = friendsSheetVisible,
+            title = stringResource(R.string.shared_choose_friends),
+            onClose = { friendsSheetVisible = false },
+            fullHeight = true,
+            contentPadding = dimens.screenPadding,
+            containerColor = colors.paper,
+        ) {
+            key(friendsSheetOpening) {
+                ChooseFriendsSheetContent(
+                    friends = friends,
+                    names = names,
+                    recentFriendKeys = recentFriendKeys,
+                    resultOf = { ticked, unticked ->
+                        draft.withFriends(ticked, unticked, defaults).toFriendsResult(homeCurrencySymbol, defaults)
+                    },
+                    onDone = { ticked, unticked ->
+                        draft = draft.withFriends(ticked, unticked, defaults)
+                        friendsSheetVisible = false
+                    },
+                )
             }
         }
 
@@ -724,64 +432,36 @@ fun SharedCostsFlow(
             title = stringResource(R.string.shared_edit_person_title),
             onClose = { editSheetVisible = false },
             fullHeight = true,
+            contentPadding = dimens.screenPadding,
+            containerColor = colors.paper,
         ) {
-            val index = editingIndex ?: 0
-            val equalShareLabel =
-                SharedCostSplitLogic.formatCents(
-                    SharedCostSplitLogic.shareCents(draft.rawTotal, draft.peopleCount, index),
-                    homeCurrencySymbol,
-                )
+            val index = editingIndex
             SharedCostsEditPersonSheetContent(
-                people = draft.toUiState(homeCurrencySymbol, nameTemplate).participants,
+                people = details.participants,
                 activeIndex = index,
                 mode = draft.mode,
                 activeAmountRaw = draft.customShareRaws.getOrElse(index) { "" },
-                equalShareLabel = equalShareLabel,
-                onPickPerson = { picked ->
-                    visitedIndices = visitedIndices + index
-                    editingIndex = picked
-                },
-                onNameChange = { name -> updateParticipantName(index, name) },
+                equalShareLabel =
+                    SharedCostSplitLogic.formatCents(
+                        SharedCostSplitLogic.shareCents(draft.rawTotal, draft.peopleCount, index),
+                        homeCurrencySymbol,
+                    ),
+                onPickPerson = { editingIndex = it },
+                onNameChange = { draft = draft.withName(index, it, defaults) },
                 onAmountKey = { key, freshEntry ->
-                    applyCustomShareEdit(index) { current ->
-                        AmountInput.applyKey(if (freshEntry) "" else current, key)
-                    }
+                    draft = draft.withShare(index, { AmountInput.applyKey(if (freshEntry) "" else it, key) }, defaults)
                 },
                 onAmountBackspace = { freshEntry ->
-                    applyCustomShareEdit(index) { current ->
-                        if (freshEntry) "" else AmountInput.applyBackspace(current)
-                    }
+                    draft = draft.withShare(index, { if (freshEntry) "" else AmountInput.applyBackspace(it) }, defaults)
                 },
-                onDone = {
-                    visitedIndices = visitedIndices + index
-                    editSheetVisible = false
-                },
-                onNext = {
-                    visitedIndices = visitedIndices + index
-                    if (index < draft.peopleCount - 1) {
-                        editingIndex = index + 1
-                    } else {
-                        editSheetVisible = false
-                        step = SharedCostStep.Summary.name
-                    }
-                },
+                onDone = { editSheetVisible = false },
+                onNext = { editingIndex = index + 1 },
                 homeCurrencySymbol = homeCurrencySymbol,
-                friendSuggestions = { typed ->
-                    val others =
-                        draft
-                            .toUiState(homeCurrencySymbol, nameTemplate)
-                            .participants
-                            .filterIndexed { i, _ -> i != index }
-                            .map { PersonKey.of(it.name) }
-                            .toSet()
-                    FriendMatcher
-                        .suggest(typed, friends.filter { it.key !in others }, recentFriendKeys)
-                        .friends
-                        .filter { typed.isBlank() || it.key != PersonKey.of(typed) }
-                        .take(SUGGESTION_ROWS)
-                        .map { FriendOption(it.id, it.name, it.initial, (it.picture as? FriendPicture.Avatar)?.index, it.hasPhoto) }
+                friendOffers = { typed ->
+                    SharedCostFriendSlots
+                        .offer(friends.orEmpty(), names, recentFriendKeys, typed)
+                        .map { it.toOption() }
                 },
-                visitedIndices = visitedIndices,
             )
         }
 
@@ -813,7 +493,7 @@ fun SharedCostsFlow(
                                     ProToastKind.Done,
                                     context.getString(R.string.shared_restored_toast, title),
                                 )
-                            if (!isDeepLinkOrigin) leaveArchivedSummary()
+                            if (!isDeepLinkOrigin) leaveArchivedSplit()
                         }
                     },
                     onDeleteForever = {
@@ -826,8 +506,7 @@ fun SharedCostsFlow(
                 SharedCostActionsSheetContent(
                     onEdit = {
                         showActionsSheet = false
-                        isSummaryReadOnly = false
-                        step = SharedCostStep.Input.name
+                        detailsReadOnly = false
                     },
                     onArchive = {
                         showActionsSheet = false
@@ -872,7 +551,7 @@ fun SharedCostsFlow(
                     onDeleteSplit(target.id)
                     if (viewingId == target.id) {
                         viewingId = null
-                        if (deleteIsArchived) leaveArchivedSummary() else step = SharedCostStep.History.name
+                        if (deleteIsArchived) leaveArchivedSplit() else step = SharedCostStep.History.name
                     }
                 }
                 deleteTarget = null
@@ -938,27 +617,30 @@ private fun SharedCostsFlowHistoryPreview() {
 }
 
 @Preview(
-    name = "Shared costs flow — input",
+    name = "Shared costs flow — total",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,
 )
 @Composable
-private fun SharedCostsFlowInputPreview() {
+private fun SharedCostsFlowTotalPreview() {
     ProExpenseTheme {
-        SharedCostsInputScreen(
-            state = previewSharedInputEqual,
-            onBack = {},
-            onKey = {},
-            onBackspace = {},
-            onNoteChange = {},
-            onDecrementPeople = {},
-            onIncrementPeople = {},
-            onModeSelected = {},
-            onContinue = {},
-            showKeypad = false,
-        )
+        SharedCostsFlow(onDismiss = {}, startAtNewSplit = true)
     }
 }
 
-private const val SUGGESTION_ROWS = 3
+@Preview(
+    name = "Shared costs flow — details",
+    widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
+    heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
+    showBackground = true,
+)
+@Composable
+private fun SharedCostsFlowDetailsPreview() {
+    ProExpenseTheme {
+        SharedCostsFlow(
+            onDismiss = {},
+            newSplitPrefill = SplitPrefill(rawTotal = "120", peopleCount = 4, note = "Dinner at Nobu"),
+        )
+    }
+}
