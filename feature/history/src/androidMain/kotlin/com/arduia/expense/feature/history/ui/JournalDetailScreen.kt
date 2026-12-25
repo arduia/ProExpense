@@ -333,7 +333,7 @@ private fun LinkedTagCard(
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
-    val meta = if (tag.debtId != null) stringResource(R.string.journal_linked_loan, tag.meta) else tag.meta
+    val meta = if (tag.loanId != null) stringResource(R.string.journal_linked_loan, tag.meta) else tag.meta
 
     Row(
         modifier =

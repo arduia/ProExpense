@@ -42,7 +42,7 @@ the mockup ⇄ baseline page that is reviewed before push.
 | 04 | [Add Expense](04-add-expense.md) | Quick Log · core | 6 |
 | 05 | [Journal](05-journal.md) | Browse history | 23 |
 | 06 | [Journal Detail](06-journal-detail.md) | Browse history | 2 |
-| 09 | [Debt Tracker](09-debt-tracker.md) | Debt & lending | 7 |
+| 09 | [Loans](09-loans.md) | Loans | 7 |
 | 10 | [Shared Costs](10-shared-costs.md) | Bill splitting | 5 |
 | 11 | [Category List](11-category-list.md) | More · management | 2 |
 | 12 | [Reports](12-reports.md) | Home, More · insight | 22 |

@@ -51,7 +51,7 @@ val previewMoreClearOptions =
     listOf(
         MoreClearOptionUi("expenses", "Expenses", "All logged entries"),
         MoreClearOptionUi("events", "Events", "Budgets & linked tags"),
-        MoreClearOptionUi("debts", "Debts", "Lent / owed records"),
+        MoreClearOptionUi("loans", "Loans", "Lent / owed records"),
         MoreClearOptionUi("shared", "Shared costs", "Saved splits"),
         MoreClearOptionUi("everything", "Everything", "Reset the app fully", destructive = true),
     )

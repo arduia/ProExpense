@@ -19,10 +19,10 @@
     <string name="event_over_budget">OVER BUDGET</string>
     <string name="event_over_budget_by">Over budget by %1$s (%2$d%%)</string>
     <string name="toast_problem_spoken">Problem: %1$s</string>
-    <string name="link_to_subtitle">Pick one event or one debt — not both. Choosing one greys out the other.</string>
+    <string name="link_to_subtitle">Pick one event or one loan — not both. Choosing one greys out the other.</string>
     <string name="link_events_section">EVENTS</string>
-    <string name="link_debts_section">DEBTS</string>
-    <string name="link_debts_unavailable">· unavailable while an event is selected</string>
+    <string name="link_loans_section">LOANS</string>
+    <string name="link_loans_unavailable">· unavailable while an event is selected</string>
     <string name="shared_people_word">PEOPLE</string>
     <string name="date_time_sheet_title">Date &amp; time</string>
     <string name="date_time_date_label">Date</string>

@@ -30,11 +30,11 @@ value class ParticipantId(
 }
 
 @JvmInline
-value class DebtId(
+value class LoanId(
     val value: String,
 ) {
     init {
-        require(value.isNotBlank()) { "DebtId must not be blank" }
+        require(value.isNotBlank()) { "LoanId must not be blank" }
     }
 }
 

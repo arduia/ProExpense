@@ -43,7 +43,7 @@
     <string name="pin_recover_wrong">အဖြေ မကိုက်ညီပါ။ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="pin_recover_reset_action">အက်ပ်ကို ပြန်လည်သတ်မှတ်ရန် (အချက်အလက်အားလုံး ဖျက်ရန်)</string>
     <string name="pin_recover_reset_title">အက်ပ်ကို ပြန်လည်သတ်မှတ်မလား?</string>
-    <string name="pin_recover_reset_body">ဒါဟာ နောက်ဆုံးရွေးချယ်စရာ ဖြစ်သည် — သင့် PIN၊ လုံခြုံရေးမေးခွန်းနှင့် အသုံးစရိတ်၊ ပွဲ၊ အကြွေးနှင့် ဝေမျှသောကုန်ကျစရိတ်များ အားလုံးကို အပြီးတိုင်ဖျက်ပါလိမ့်မည်။ ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
+    <string name="pin_recover_reset_body">ဒါဟာ နောက်ဆုံးရွေးချယ်စရာ ဖြစ်သည် — သင့် PIN၊ လုံခြုံရေးမေးခွန်းနှင့် အသုံးစရိတ်၊ ပွဲ၊ ချေးငွေနှင့် ဝေမျှသောကုန်ကျစရိတ်များ အားလုံးကို အပြီးတိုင်ဖျက်ပါလိမ့်မည်။ ပြန်လည်ရုပ်သိမ်း၍ မရပါ။</string>
     <string name="pin_recover_reset_confirm">အားလုံးကို ပြန်လည်သတ်မှတ်ရန်</string>
     <string name="pin_recover_reset_cancel">မလုပ်တော့ပါ</string>
     <string name="pin_biometric_prompt_title">Pro Expense ကို ဖွင့်ပါ</string>

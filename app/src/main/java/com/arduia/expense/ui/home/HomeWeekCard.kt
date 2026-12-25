@@ -316,7 +316,7 @@ private fun HomeBiggestEntry(
     val title =
         when (biggest.kind) {
             RecordKind.SPLIT -> stringResource(R.string.home_week_split)
-            RecordKind.DEBT_LENT, RecordKind.DEBT_OWED -> stringResource(R.string.home_week_loan)
+            RecordKind.LOAN_LENT, RecordKind.LOAN_OWED -> stringResource(R.string.home_week_loan)
             RecordKind.EXPENSE, RecordKind.INCOME -> biggest.title
         }
     val link = stringResource(R.string.home_week_biggest, title)

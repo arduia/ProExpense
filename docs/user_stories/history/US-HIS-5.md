@@ -22,7 +22,7 @@
 ### Background
 
 Journal Detail is the single source of truth view for one record — full amount, category, date,
-note, and any event/debt link. It must be reachable identically from both Journal and Home's
+note, and any event/loan link. It must be reachable identically from both Journal and Home's
 Recent section, so the same record always shows the same detail regardless of entry point.
 
 ### Scope

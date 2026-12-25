@@ -11,13 +11,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Category
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.SharedCost
@@ -102,15 +102,15 @@ interface HistoryFeatureEntry {
         entryActions: JournalEntryActions,
         categories: List<Category>,
         events: List<Plan>,
-        debts: List<Debt>,
+        loans: List<Loan>,
         sharedCosts: List<SharedCost>,
         modifier: Modifier = Modifier,
         homeCurrencySymbol: String = "$",
         onOpenLinkedEvent: (String) -> Unit = {},
-        // Split/Debt-kind rows navigate straight to their own feature's detail screen instead of
+        // Split/Loan-kind rows navigate straight to their own feature's detail screen instead of
         // the generic Journal Detail sheet — see ProRowKind.
         onOpenSplit: (String) -> Unit = {},
-        onOpenDebt: (String) -> Unit = {},
+        onOpenLoan: (String) -> Unit = {},
         /** Add an entry on that day (REQ-UI-3 R3); month is 1–12. */
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit = { _, _, _ -> },
         /** REQ-PRD-1 R4: Repeats on an expense's detail; null hides the row. */
@@ -186,13 +186,13 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         val loader: JournalLoader = koinInject()
         val recentSearches: RecentSearchRepository = koinInject()
         val history: HistoryRepository = koinInject()
-        val debts: DebtRepository = koinInject()
+        val loans: LoanRepository = koinInject()
         val scope = rememberCoroutineScope()
         return remember {
             JournalTabStateImpl(
                 scope = scope,
                 holder = JournalStateHolder(scope, loader, recentSearches),
-                changes = listOf(history.observeChangeSignal(), debts.observeAll()),
+                changes = listOf(history.observeChangeSignal(), loans.observeAll()),
             )
         }
     }
@@ -207,13 +207,13 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         entryActions: JournalEntryActions,
         categories: List<Category>,
         events: List<Plan>,
-        debts: List<Debt>,
+        loans: List<Loan>,
         sharedCosts: List<SharedCost>,
         modifier: Modifier,
         homeCurrencySymbol: String,
         onOpenLinkedEvent: (String) -> Unit,
         onOpenSplit: (String) -> Unit,
-        onOpenDebt: (String) -> Unit,
+        onOpenLoan: (String) -> Unit,
         onAddForDay: (year: Int, month: Int, dayOfMonth: Int) -> Unit,
         repeatControl: JournalRepeatControl?,
         partOfSlot: (@Composable (recordId: String) -> Unit)?,
@@ -232,8 +232,8 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { holder.resume() }
 
         val labels =
-            remember(categories, events, debts, sharedCosts) {
-                journalLinkLabels(categories, events, debts, sharedCosts)
+            remember(categories, events, loans, sharedCosts) {
+                journalLinkLabels(categories, events, loans, sharedCosts)
             }
         val categoryChoices =
             remember(categories, journal.hasUncategorized) { categoryChoices(categories, journal.hasUncategorized) }
@@ -285,7 +285,7 @@ internal class HistoryFeatureEntryImpl : HistoryFeatureEntry {
                     },
                     onOpenLinkedEvent = onOpenLinkedEvent,
                     onOpenSplit = onOpenSplit,
-                    onOpenDebt = onOpenDebt,
+                    onOpenLoan = onOpenLoan,
                 ),
             selectedTab = selectedTab,
             onTabSelected = onTabSelected,

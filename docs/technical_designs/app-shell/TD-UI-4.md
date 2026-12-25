@@ -23,7 +23,7 @@ All of REQ-UI-4, option A. Not covered: the look of the single-date pickers; rep
 
 ## New dependencies
 
-No new library. `kotlinx-datetime` 0.6.2 is already used by `app`, `feature:history`, `feature:plan` and `feature:debt`; `shared` starts to use it too (`api`, as `LocalDate` is in the picker's signature). It supports both iOS targets.
+No new library. `kotlinx-datetime` 0.6.2 is already used by `app`, `feature:history`, `feature:plan` and `feature:loan`; `shared` starts to use it too (`api`, as `LocalDate` is in the picker's signature). It supports both iOS targets.
 
 ## Current state
 

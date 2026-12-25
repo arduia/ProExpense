@@ -46,7 +46,7 @@ class MoreFlowBackTest {
                         selectedTab = HomeNavTab.More,
                         onTabSelected = { tabChanges++ },
                         onAddClick = {},
-                        onDebtClick = {},
+                        onLoanClick = {},
                         onSharedClick = {},
                         pinConfigured = false,
                     )

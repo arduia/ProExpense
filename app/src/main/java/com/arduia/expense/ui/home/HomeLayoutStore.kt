@@ -29,7 +29,7 @@ class HomeLayoutStore(
             .apply()
     }
 
-    /** Late loans the user has already seen in the Debt sheet (R25). */
+    /** Late loans the user has already seen in the Loan sheet (R25). */
     fun loadSeenLateLoans(): Set<String> = prefs.getStringSet(KEY_SEEN_LATE_LOANS, null).orEmpty().toSet()
 
     fun saveSeenLateLoans(ids: Set<String>) {

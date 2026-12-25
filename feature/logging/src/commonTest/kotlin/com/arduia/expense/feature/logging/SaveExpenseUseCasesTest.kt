@@ -8,8 +8,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -347,9 +347,9 @@ class UpdateExpenseUseCaseTest {
                         ),
                 )
 
-            useCase(existing, sampleInput(linkTagId = "d1", linkTagKind = TagOptionKind.DEBT))
+            useCase(existing, sampleInput(linkTagId = "d1", linkTagKind = TagOptionKind.LOAN))
 
-            assertEquals(RecordLink.ToDebt(DebtId("d1")), repo.lastUpsert?.link)
+            assertEquals(RecordLink.ToLoan(LoanId("d1")), repo.lastUpsert?.link)
         }
 
     @Test

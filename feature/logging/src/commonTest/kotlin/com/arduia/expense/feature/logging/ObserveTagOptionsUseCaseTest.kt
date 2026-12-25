@@ -1,13 +1,13 @@
 package com.arduia.expense.feature.logging
 
-import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
@@ -43,27 +43,27 @@ private class FakePlanRepository(
     ): Result<Unit> = Result.Success(Unit)
 }
 
-private class FakeDebtRepository(
-    initial: List<Debt> = emptyList(),
-) : DebtRepository {
+private class FakeLoanRepository(
+    initial: List<Loan> = emptyList(),
+) : LoanRepository {
     private val flow = MutableStateFlow(initial)
 
-    override suspend fun getAll(): Result<List<Debt>> = Result.Success(flow.value)
+    override suspend fun getAll(): Result<List<Loan>> = Result.Success(flow.value)
 
-    override suspend fun getById(id: DebtId): Result<Debt?> = Result.Success(flow.value.find { it.id == id })
+    override suspend fun getById(id: LoanId): Result<Loan?> = Result.Success(flow.value.find { it.id == id })
 
-    override suspend fun upsert(debt: Debt): Result<Unit> = Result.Success(Unit)
+    override suspend fun upsert(loan: Loan): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun delete(id: DebtId): Result<Unit> = Result.Success(Unit)
+    override suspend fun delete(id: LoanId): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun findByPersonName(personName: String): Result<List<Debt>> = Result.Success(emptyList())
+    override suspend fun findByPersonName(personName: String): Result<List<Loan>> = Result.Success(emptyList())
 
     override fun observeAll() = flow.asStateFlow()
 }
 
 class ObserveTagOptionsUseCaseTest {
     @Test
-    fun invoke_combinesEventsAndDebtsIntoTagOptions() =
+    fun invoke_combinesEventsAndLoansIntoTagOptions() =
         runTest {
             val event =
                 Plan(
@@ -76,14 +76,14 @@ class ObserveTagOptionsUseCaseTest {
                     "2026-01-02",
                     status = PlanStatus.ACTIVE,
                 )
-            val debt =
-                Debt(
-                    id = DebtId("d1"),
+            val loan =
+                Loan(
+                    id = LoanId("d1"),
                     personName = "Alex",
                     money = Money(Amount(20_00), CurrencyCode("USD")),
-                    direction = DebtDirection.OWED_TO_ME,
+                    direction = LoanDirection.OWED_TO_ME,
                 )
-            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(listOf(event)), FakeDebtRepository(listOf(debt)))
+            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(listOf(event)), FakeLoanRepository(listOf(loan)))
 
             val options = useCase().first()
 
@@ -100,7 +100,7 @@ class ObserveTagOptionsUseCaseTest {
                 type: PlanType,
             ) = Plan(PlanId(id), id, type, CurrencyCode("USD"), 5_000, status = PlanStatus.ACTIVE)
             val plans = listOf(plan("e", PlanType.EVENT), plan("t", PlanType.TRIP), plan("g", PlanType.GROUP))
-            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeDebtRepository())
+            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeLoanRepository())
 
             val types = useCase().first().associate { it.id to it.planType }
 
@@ -132,7 +132,7 @@ class ObserveTagOptionsUseCaseTest {
                     "2026-01-02",
                     status = PlanStatus.CLOSED,
                 )
-            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(listOf(active, closed)), FakeDebtRepository())
+            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(listOf(active, closed)), FakeLoanRepository())
 
             val options = useCase().first()
 
@@ -141,9 +141,9 @@ class ObserveTagOptionsUseCaseTest {
         }
 
     @Test
-    fun invoke_emitsEmptyListWhenNoEventsOrDebts() =
+    fun invoke_emitsEmptyListWhenNoEventsOrLoans() =
         runTest {
-            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(), FakeDebtRepository())
+            val useCase = ObserveTagOptionsUseCase(FakePlanRepository(), FakeLoanRepository())
 
             val options = useCase().first()
 
@@ -161,7 +161,7 @@ class ObserveTagOptionsUseCaseTest {
                     Plan(PlanId("g"), "Dinner", PlanType.GROUP, usd),
                     Plan(PlanId("a"), "Old", PlanType.EVENT, usd, 5_000, archived = true),
                 )
-            val options = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeDebtRepository()).invoke().first()
+            val options = ObserveTagOptionsUseCase(FakePlanRepository(plans), FakeLoanRepository()).invoke().first()
             assertEquals(setOf("e", "t", "g"), options.map { it.id }.toSet())
         }
 }

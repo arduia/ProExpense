@@ -3,7 +3,7 @@ package com.arduia.expense.domain
 /** Home's movable sections, in the standard order (REQ-HOME-4 R16). Names are stored; never rename them. */
 enum class HomeSection { QuickAccess, Bills, Capture, Today, Week }
 
-/** Quick access shortcuts, in the standard order. Names are stored; read them with [fromName]. */
+/** Quick access shortcuts, in the standard order. Names are stored, so Loans is still [Debt]. */
 enum class HomeShortcut {
     Reports,
     Debt,

@@ -81,12 +81,12 @@ class ClearDataFlowInteractionTest {
         val fakeRepo = FakeClearDataRepository()
         render(fakeRepo)
 
-        rule.onNodeWithText("Debts").performClick()
+        rule.onNodeWithText("Loans").performClick()
         rule.onNodeWithText("Clear selected…").performClick()
         rule.onNodeWithText("Clear").performClick()
 
-        assert(fakeRepo.clearedCalls.toSet() == setOf("expenses", "debts")) {
-            "Expected expenses+debts cleared, got ${fakeRepo.clearedCalls}"
+        assert(fakeRepo.clearedCalls.toSet() == setOf("expenses", "loans")) {
+            "Expected expenses+loans cleared, got ${fakeRepo.clearedCalls}"
         }
     }
 
@@ -116,8 +116,8 @@ private class FakeClearDataRepository : ClearDataRepository {
         return Result.Success(Unit)
     }
 
-    override suspend fun clearDebts(): Result<Unit> {
-        clearedCalls += "debts"
+    override suspend fun clearLoans(): Result<Unit> {
+        clearedCalls += "loans"
         return Result.Success(Unit)
     }
 

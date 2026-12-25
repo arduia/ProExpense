@@ -1,10 +1,10 @@
 package com.arduia.expense.ui.home
 
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.LedgerPersonLine
 import com.arduia.expense.domain.LedgerSummary
 import com.arduia.expense.domain.LedgerTotal
+import com.arduia.expense.domain.LoanDirection
 import kotlinx.datetime.daysUntil
 import java.util.Calendar
 
@@ -31,7 +31,7 @@ private fun line(
     cents: Long,
     days: Int,
     currency: String = "USD",
-    way: DebtDirection = DebtDirection.OWED_TO_ME,
+    way: LoanDirection = LoanDirection.OWED_TO_ME,
 ) = LedgerPersonLine(name.lowercase(), name, way, CurrencyCode(currency), cents, daysAgo(days), oldestTitle = "")
 
 private fun total(
@@ -41,11 +41,11 @@ private fun total(
 
 private fun sheet(summary: LedgerSummary) = MoneySheetState(summary, previewNow.timeInMillis)
 
-val previewDebtSheet =
+val previewLoanSheet =
     sheet(
         LedgerSummary(listOf(total(4_500)), emptyList(), listOf(line("Dewi", 3_000, 32), line("Budi", 1_500, 6)), 2),
     )
-val previewDebtSheetBothWays =
+val previewLoanSheetBothWays =
     sheet(
         LedgerSummary(
             owedToYou = listOf(total(12_000, "EUR"), total(4_000)),
@@ -54,11 +54,11 @@ val previewDebtSheetBothWays =
                 listOf(
                     line("Lucia", 8_000, 41, "EUR"),
                     line("Marc", 4_000, 12, "EUR"),
-                    line("Tom", 3_500, 9, "EUR", DebtDirection.I_OWE),
+                    line("Tom", 3_500, 9, "EUR", LoanDirection.I_OWE),
                     line("Ines", 4_000, 3),
                 ),
             openEntries = 4,
         ),
     )
 private val nothingOpen = LedgerSummary(emptyList(), emptyList(), emptyList(), 0)
-val previewDebtSheetEmpty = sheet(nothingOpen)
+val previewLoanSheetEmpty = sheet(nothingOpen)

@@ -114,7 +114,7 @@ private fun CategoryBadge(
 ) {
     val kind =
         when (key) {
-            REPORT_LENT_KEY -> ProRowKind.DEBT_LENT
+            REPORT_LENT_KEY -> ProRowKind.LOAN_LENT
             REPORT_SHARED_KEY -> ProRowKind.SPLIT
             else -> ProRowKind.EXPENSE
         }

@@ -22,8 +22,8 @@ import com.arduia.expense.data.ProfileRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
-import com.arduia.expense.feature.debt.photo.AndroidPhotoProcessor
-import com.arduia.expense.feature.debt.photo.readPickedPhoto
+import com.arduia.expense.feature.loan.photo.AndroidPhotoProcessor
+import com.arduia.expense.feature.loan.photo.readPickedPhoto
 import com.arduia.expense.ui.design.FRIEND_AVATAR_TILES
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

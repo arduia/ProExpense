@@ -5,10 +5,10 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordType
@@ -26,8 +26,8 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
             tombstoneQueries = database.financeRecordTombstoneQueries,
             dispatcher = Dispatchers.Unconfined,
         )
-    val debtRepository =
-        SqlDelightDebtRepository(
+    val loanRepository =
+        SqlDelightLoanRepository(
             queries = database.debtQueries,
             financeRecordRepository = financeRecordRepository,
             dispatcher = Dispatchers.Unconfined,
@@ -40,7 +40,7 @@ private fun importExportRepo(database: ProExpenseDatabase): SqlDelightImportExpo
         )
     return SqlDelightImportExportRepository(
         financeRecordRepository = financeRecordRepository,
-        debtRepository = debtRepository,
+        loanRepository = loanRepository,
         sharedCostRepository = sharedCostRepository,
         dispatcher = Dispatchers.Unconfined,
     )
@@ -72,18 +72,18 @@ class SqlDelightImportExportRepositoryTest {
                     recordedAtEpochMillis = 1000,
                 ),
             )
-            val debtRepository =
-                SqlDelightDebtRepository(
+            val loanRepository =
+                SqlDelightLoanRepository(
                     queries = database.debtQueries,
                     financeRecordRepository = financeRecordRepository,
                     dispatcher = Dispatchers.Unconfined,
                 )
-            debtRepository.upsert(
-                Debt(
-                    id = DebtId("d1"),
+            loanRepository.upsert(
+                Loan(
+                    id = LoanId("d1"),
                     personName = "Alice",
                     money = Money(Amount(20_00), home),
-                    direction = DebtDirection.OWED_TO_ME,
+                    direction = LoanDirection.OWED_TO_ME,
                 ),
             )
 

@@ -20,7 +20,7 @@ R1–R28 and C1–C33 of REQ-HOME-4, in two steps on one branch: step 1 is R1–
 | R16–R19 sections | one lazy item per section, in the order of `HomeLayout` | `app` `HomeScreen.kt` |
 | R20–R24 customizing | `HomeLayout` (pure rules) and `HomeLayoutStore` (preferences) | `core:domain` commonMain; `app` |
 | R25 sheets | `LedgerSummary.of(ledger, source)` | `core:domain` commonMain; `app` sheets |
-| R26 dot, reminder line | `LoanNudge.late(...)` returns all late loans; opened ones are remembered by ID | `core:domain`; `app`; `feature:debt` Friends |
+| R26 dot, reminder line | `LoanNudge.late(...)` returns all late loans; opened ones are remembered by ID | `core:domain`; `app`; `feature:loan` Friends |
 
 ## New dependencies
 
@@ -119,7 +119,7 @@ No new dependency. Compose, Koin, kotlinx-datetime and the project's reorder hel
 
 ## Chosen design
 
-- **Module impact, in order:** `core:domain` → `feature:plan` → `feature:debt`, `feature:history` (one entry parameter each) → `shared` (components) → `app`.
+- **Module impact, in order:** `core:domain` → `feature:plan` → `feature:loan`, `feature:history` (one entry parameter each) → `shared` (components) → `app`.
 - **Contracts:** no repository contract changes. Entry points gain defaulted parameters: `DebtOverlay(startWithAdd: Boolean = false)`, `JournalTabState.openSearch()`.
 - **Data:** amounts stay integer ×100. A foreign bill is counted by number, never converted. Plan money goes through `PlanConverter`; expenses without a rate are left out and the plan page says so, as today.
 - **Money rules:**
@@ -366,7 +366,7 @@ New fixed routes: `CustomizeHome`, `QuickAccess`. Root rule: tab → Home → ex
 | 4 | Shared components with previews | `shared` | compile, screenshots |
 | 5 | `HomeModel` and transitions | `app` | unit and transition tests |
 | 6 | Home sections, sheets, wiring | `app` | screenshots, navigation tests |
-| 7 | Friends reminder, entry parameters | `feature:debt`, `feature:history` | feature tests |
+| 7 | Friends reminder, entry parameters | `feature:loan`, `feature:history` | feature tests |
 | 8 | `HomeLayout`, store, two screens, routes | `core:domain`, `app` | unit, UI, navigation tests |
 | 9 | Remove replaced code and strings; Thai and Burmese | all | `verifyAll` |
 

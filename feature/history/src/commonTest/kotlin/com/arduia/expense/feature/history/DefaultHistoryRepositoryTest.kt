@@ -8,8 +8,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -155,11 +155,11 @@ class DefaultHistoryRepositoryTest {
                         link = RecordLink.ToSharedCost(SharedCostId("split-1")),
                     ),
                     record(
-                        "debt",
+                        "loan",
                         atUtc(2026, 6, 12),
                         300,
                         category = "shopping",
-                        link = RecordLink.ToDebt(DebtId("debt")),
+                        link = RecordLink.ToLoan(LoanId("loan")),
                     ),
                 )
             val repo = repository(records)
@@ -168,11 +168,11 @@ class DefaultHistoryRepositoryTest {
             assertTrue(splitOnly is Result.Success)
             assertEquals(listOf("split"), splitOnly.data.map { it.id.value })
 
-            val debtOnly = repo.getRecords(RecordHistoryFilter(kind = RecordKindFilter.DEBT))
-            assertTrue(debtOnly is Result.Success)
-            assertEquals(listOf("debt"), debtOnly.data.map { it.id.value })
+            val loanOnly = repo.getRecords(RecordHistoryFilter(kind = RecordKindFilter.LOAN))
+            assertTrue(loanOnly is Result.Success)
+            assertEquals(listOf("loan"), loanOnly.data.map { it.id.value })
 
-            // Picking the real "Shopping" category must not also pull in the Split/Debt records
+            // Picking the real "Shopping" category must not also pull in the Split/Loan records
             // bookkeeped under that same sentinel category id.
             val byShoppingCategory = repo.getRecords(RecordHistoryFilter(categoryIds = setOf(CategoryId("shopping"))))
             assertTrue(byShoppingCategory is Result.Success)

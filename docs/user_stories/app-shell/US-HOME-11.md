@@ -18,13 +18,13 @@
 
 ### Background
 
-Home shows no names or balances. Debt opens a sheet over it, Split starts a new split, and a dot on Debt says that a loan is late.
+Home shows no names or balances. Loan opens a sheet over it, Split starts a new split, and a dot on Loan says that a loan is late.
 
 ### Scope
 
 **In Scope**
 
-* Debt sheet, Split opening a new split, the dot on Debt, the reminder on Friends
+* Loan sheet, Split opening a new split, the dot on Loan, the reminder on Friends
 
 **Out of Scope**
 
@@ -38,13 +38,13 @@ Home shows no names or balances. Debt opens a sheet over it, Split starts a new 
 ### Scenario 1 — Totals and people (C26)
 
 **Given** I am owed €120.00 and $40.00 and I owe €35.00, with four people
-**When** I tap **Debt**
+**When** I tap **Loans**
 **Then** a sheet shows each currency's total on its own, three people with the oldest loan first, and "1 more in See all"
 
 ### Scenario 2 — Nothing open
 
 **Given** no open loan
-**When** I tap **Debt**
+**When** I tap **Loans**
 **Then** the sheet says so and offers **Record a loan**
 
 ### Scenario 3 — No false "None" (C29)
@@ -63,7 +63,7 @@ Home shows no names or balances. Debt opens a sheet over it, Split starts a new 
 
 **Given** a loan reaches its due date or 30 days
 **When** I view Home
-**Then** Debt has an amber dot with no name or amount; opening the sheet clears it until another loan is late
+**Then** Loan has an amber dot with no name or amount; opening the sheet clears it until another loan is late
 
 ### Scenario 6 — Reminder on Friends
 
@@ -88,7 +88,7 @@ Home shows no names or balances. Debt opens a sheet over it, Split starts a new 
 ## Functional Requirements
 
 * [x] A person who owes me and whom I owe has one row for each direction, so the rows add up to the totals.
-* [x] The Debt sheet counts open loans only.
+* [x] The Loan sheet counts open loans only.
 
 ---
 

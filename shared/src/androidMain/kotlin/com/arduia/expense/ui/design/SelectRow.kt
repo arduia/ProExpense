@@ -226,7 +226,7 @@ private fun SelectIndicator(selected: Boolean) {
 internal fun SelectRowSample() {
     val labels = ProReorderLabels("Move up", "Move down", "Move to top")
     val state = rememberReorderState()
-    val on = ProSelectRowModel("qa", "Quick access", "Reports, Debt", ProIconGlyph.More, true, "On Home", "Hide")
+    val on = ProSelectRowModel("qa", "Quick access", "Reports, Loans", ProIconGlyph.More, true, "On Home", "Hide")
     val rows = listOf(on.copy(actionLabel = "Edit"), on.copy(id = "bills", title = "Bills", toggleEnabled = false))
     ProCard(padding = 0.dp) {
         Column {

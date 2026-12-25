@@ -1,6 +1,6 @@
 # REQ-HOME-4 — Home answers each person's question first
 
-> **Service:** `app` (Home) · **Screens:** Home, Debt sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
+> **Service:** `app` (Home) · **Screens:** Home, Loan sheet, Customize Home, Quick access, Friends · **Priority:** 🔴 Must
 > **Status:** ✅ Implemented (approved 2026-12-23) · Amendments A1 (R6, R7, C13) approved 2026-12-23, A2 (R25) approved 2026-12-25
 
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
@@ -11,7 +11,7 @@ Home is the first screen for people with very different lives: a student, a moth
 
 ## Summary
 
-Home opens with one main card that answers "how am I doing?" for the person's situation: a running trip, event or group cost, or their month. Safe to spend sets aside the bills still to be paid. Below come Quick access, Bills, Add by voice or photo, Today and This week. Debt opens a small sheet and Split starts a new split *(A2)*, so Home itself shows no friends, debts or balances. It works with no setup, and those who want to can arrange it.
+Home opens with one main card that answers "how am I doing?" for the person's situation: a running trip, event or group cost, or their month. Safe to spend sets aside the bills still to be paid. Below come Quick access, Bills, Add by voice or photo, Today and This week. Loan opens a small sheet and Split starts a new split *(A2)*, so Home itself shows no friends, loans or balances. It works with no setup, and those who want to can arrange it.
 
 ## Scope
 
@@ -19,11 +19,11 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 - Main card in five situations; safe to spend with bills set aside; the usual day figure
 - Running plans on Home with or without a limit; Add with the plan and its currency chosen
 - Quick access, Bills and Add by voice or photo as three separate sections
-- Debt sheet, Split opening a new split *(A2)*, the dot on Debt, the reminder line on Friends
+- Loan sheet, Split opening a new split *(A2)*, the dot on Loan, the reminder line on Friends
 - Customize Home and the Quick access screen, with 3 more shortcuts
 
 **Out of scope**
-- Friends, debts or balances shown on Home without a tap; settling up inside a sheet
+- Friends, loans or balances shown on Home without a tap; settling up inside a sheet
 - Converting bills in another currency; automatic exchange rates
 - Forecasts, income planning, weekly budgets
 - A Log again row; swiping an entry to log it again stays
@@ -80,15 +80,15 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | R20 | Customize Home shall offer "Main card opens on": **Automatic** (the first running plan, else My month; the default), **My month**, or **Current plan** (My month when none is running). |
 | R21 | It shall list the five sections under On Home (with "N of 5") and Hidden. Each row has the check or plus at the start; rows on Home have a drag handle at the end. Changes apply at once and are kept after a restart. All other behaviour follows REQ-HOME-3 R1 to R9. |
 | R22 | It opens from the link of R16 or by holding a shortcut on Home. Back returns to Home at the same scroll position. |
-| R23 | **Edit** on Quick access shall open the Quick access screen: 1 to 4 shortcuts on Home out of 7 (Reports, Debt, Split, Friends, Record a loan, Categories, Search Journal). Plans is not offered: it is in the bottom bar. With 4 on Home, adding another says "Up to 4 shortcuts fit on Home". The last one cannot be hidden. The user's saved order from today is kept; where it held Plans, Friends takes that place. |
+| R23 | **Edit** on Quick access shall open the Quick access screen: 1 to 4 shortcuts on Home out of 7 (Reports, Loan, Split, Friends, Record a loan, Categories, Search Journal). Plans is not offered: it is in the bottom bar. With 4 on Home, adding another says "Up to 4 shortcuts fit on Home". The last one cannot be hidden. The user's saved order from today is kept; where it held Plans, Friends takes that place. |
 | R24 | **Reset to the standard Home** shall ask first, then restore the order, all sections, the shortcuts and Automatic. Hiding Bills never changes safe to spend. |
 
-**Debt and Split**
+**Loan and Split**
 
 | ID | Requirement |
 |----|-------------|
-| R25 | Tapping **Debt** shall open a sheet over Home with what the user is owed and owes, one total per currency, up to 3 people with the oldest open item first, and **Record a loan**. It counts open loans. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. Tapping a person opens their page; **See all** opens the full screen. With nothing open it says so. |
-| R26 | Debt shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the sheet is opened, until another loan reaches that point. The loan's line shows at the top of the Friends screen. |
+| R25 | Tapping **Loans** shall open a sheet over Home with what the user is owed and owes, one total per currency, up to 3 people with the oldest open item first, and **Record a loan**. It counts open loans. Tapping **Split** shall open a new split on its total, with no sheet; back returns to Home *(A2)*. Tapping a person opens their page; **See all** opens the full screen. With nothing open it says so. |
+| R26 | Loan shall show an amber dot when a loan reaches its due date or is 30 days old (REQ-PRD-1 R18). It shows no name, amount or count, and clears when the sheet is opened, until another loan reaches that point. The loan's line shows at the top of the Friends screen. |
 
 **Loading and errors**
 
@@ -148,7 +148,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 | Topic | Answer |
 |---|---|
 | PIN lock | ✅ Home, the sheets and Customize Home are never drawn while locked |
-| Personal data on screen | ✅ No friend's name or balance until Debt or Split is tapped. ⚠️ The dot shows that some loan needs attention, but not whose or how much |
+| Personal data on screen | ✅ No friend's name or balance until Loan or Split is tapped. ⚠️ The dot shows that some loan needs attention, but not whose or how much |
 | Storage | ✅ The layout holds only section and shortcut names |
 | Export and import | ✅ No change; the layout is not exported |
 | Network and permissions | ✅ None added |
@@ -166,7 +166,7 @@ Home opens with one main card that answers "how am I doing?" for the person's si
 
 ## Impact
 
-- **Modules:** `app`, `core:domain` · read only: `feature:plan`, `feature:debt`, `feature:sharedcost`
+- **Modules:** `app`, `core:domain` · read only: `feature:plan`, `feature:loan`, `feature:sharedcost`
 - **Design (sample + mockups + detail):** needed · approved; see screen 27
 - **Stage 3 (technical design):** needed, because Home's structure and the safe to spend rule change
 - **Build order:** step 1, R1 to R19 and R25 to R28 with shortcuts edited as today; step 2, R20 to R24. Step 1 is useful alone.

@@ -129,5 +129,5 @@ Amount screen never produces a meaningful draft to protect.
   found, renders `QuickLogFlow` with the `Continue/Discard` prompt in a branch that runs *before*
   the PIN-lock check (Scenario 2's "never gated behind PIN" requirement) instead of inside the
   post-unlock tab content. Covered by `ExpenseDraftPrefsTest`'s save/load/clear round-trip.
-  Tag linking (event/debt) is intentionally not part of the persisted draft — a resumed draft
+  Tag linking (event/loan) is intentionally not part of the persisted draft — a resumed draft
   always lands untagged, which needs one extra tap to re-link if desired.

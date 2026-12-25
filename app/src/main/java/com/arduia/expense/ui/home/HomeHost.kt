@@ -25,7 +25,7 @@ import java.util.Calendar
 internal class HomeHost(
     private val store: HomeLayoutStore,
     cardLabel: MutableState<String?>,
-    isDebtSheetOpen: MutableState<Boolean>,
+    isLoanSheetOpen: MutableState<Boolean>,
 ) {
     /** The label tapped since the app started (REQ-HOME-4 R4). */
     var cardLabel by cardLabel
@@ -33,7 +33,7 @@ internal class HomeHost(
     /** The week card's list of weeks; it floats above the page, so it closes with the sheets on lock. */
     var isWeekMenuOpen by mutableStateOf(false)
 
-    var isDebtSheetOpen by isDebtSheetOpen
+    var isLoanSheetOpen by isLoanSheetOpen
 
     var layout by mutableStateOf(store.load())
         private set
@@ -54,7 +54,7 @@ internal class HomeHost(
         attempt++
     }
 
-    fun showsDebtDot(lateLoanIds: Set<String>): Boolean = LateLoanDot.isOn(lateLoanIds, seenLateLoans)
+    fun showsLoanDot(lateLoanIds: Set<String>): Boolean = LateLoanDot.isOn(lateLoanIds, seenLateLoans)
 
     fun sawLateLoans(lateLoanIds: Set<String>) {
         seenLateLoans = LateLoanDot.seenAfterOpening(lateLoanIds)
@@ -66,8 +66,8 @@ internal class HomeHost(
 internal fun rememberHomeHost(): HomeHost {
     val context = LocalContext.current
     val cardLabel = rememberSaveable { mutableStateOf<String?>(null) }
-    val isDebtSheetOpen = rememberSaveable { mutableStateOf(false) }
-    return remember { HomeHost(HomeLayoutStore(context), cardLabel, isDebtSheetOpen) }
+    val isLoanSheetOpen = rememberSaveable { mutableStateOf(false) }
+    return remember { HomeHost(HomeLayoutStore(context), cardLabel, isLoanSheetOpen) }
 }
 
 /** A sheet never comes back by itself after the app was locked (REQ-HOME-4 R25). */
@@ -78,7 +78,7 @@ internal fun HomeSheetClosesOnLock(
 ) {
     LaunchedEffect(gate) {
         if (!gate.allowsHomeOverlays()) {
-            host.isDebtSheetOpen = false
+            host.isLoanSheetOpen = false
             host.isWeekMenuOpen = false
         }
     }
@@ -94,7 +94,7 @@ internal fun lateLoanIds(
         LoanNudge.late(it, now.timeInMillis, dayEnd).map { loan -> loan.loanId }.toSet()
     }
 
-/** The Debt sheet. Compose it inside the unlocked shell only, so a lock closes it. */
+/** The Loan sheet. Compose it inside the unlocked shell only, so a lock closes it. */
 @Composable
 internal fun HomeMoneySheetHost(
     host: HomeHost,
@@ -103,7 +103,7 @@ internal fun HomeMoneySheetHost(
     now: Calendar,
     actions: MoneySheetActions,
 ) {
-    val open = host.isDebtSheetOpen
+    val open = host.isLoanSheetOpen
     val late = remember(ledger, now) { lateLoanIds(ledger, now) }
     LaunchedEffect(open, late) {
         if (open && late != null) host.sawLateLoans(late)

@@ -28,9 +28,9 @@
 | Card · over budget | spent > budget (R12) | ![](../screenshots/screens/27-card-over-light.png) | ![](../screenshots/screens/27-card-over-dark.png) | `HomeForEachPersonScreenshotTest.card_over` |
 | Card · last day | no day left after today (R11) | ![](../screenshots/screens/27-card-last-day-light.png) | ![](../screenshots/screens/27-card-last-day-dark.png) | `HomeForEachPersonScreenshotTest.card_last_day` |
 | Card · cannot read | reading the month failed (R28) | ![](../screenshots/screens/27-card-error-light.png) | ![](../screenshots/screens/27-card-error-dark.png) | `HomeForEachPersonScreenshotTest.card_error` |
-| Debt sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | `MoneySheetScreenshotTest.debt` |
-| Debt sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | `MoneySheetScreenshotTest.debt_both_ways` |
-| Debt sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | `MoneySheetScreenshotTest.debt_empty` |
+| Loan sheet | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-light.png) | ![](../screenshots/screens/27-sheet-debt-dark.png) | `MoneySheetScreenshotTest.loan` |
+| Loan sheet (both ways) | open loans (R25) | ![](../screenshots/screens/27-sheet-debt-both-light.png) | ![](../screenshots/screens/27-sheet-debt-both-dark.png) | `MoneySheetScreenshotTest.loan_both_ways` |
+| Loan sheet · empty | loaded, no open loan (R25) | ![](../screenshots/screens/27-sheet-debt-empty-light.png) | ![](../screenshots/screens/27-sheet-debt-empty-dark.png) | `MoneySheetScreenshotTest.loan_empty` |
 | Customize Home | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-light.png) | ![](../screenshots/screens/27-customize-dark.png) | `CustomizeHomeScreenshotTest.customize` |
 | Customize Home (changed) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-changed-light.png) | ![](../screenshots/screens/27-customize-changed-dark.png) | `CustomizeHomeScreenshotTest.customize_changed` |
 | Customize Home (reset question) | standard; changed while dragging; reset question (R20–R24) | ![](../screenshots/screens/27-customize-reset-light.png) | ![](../screenshots/screens/27-customize-reset-dark.png) | `CustomizeHomeScreenshotTest.customize_reset` |
@@ -102,7 +102,7 @@ Existing `space*`, `cardPadding`, `touchTargetMin`, `selectIndicator`, `reorderH
 ### Home
 
 1. **Main card figure** (rule, state · R10–R12, R27, C1–C9): When any of expenses, budget, bills, plans or rates is not loaded → the placeholder stays. When a bill is logged → the old figures stay until the bill has moved from Bills to Spent. When the day changes while Home is open → everything is worked out again.
-2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Debt has a late loan → an orange dot, read out as "Debt, a loan is late". When the Debt sheet opens → the dot clears.
+2. **Shortcuts** (behaviour · R22, R23, R25): When held → Customize Home, with a haptic. When Split is tapped → a new split opens on its total, with no sheet; back returns to Home. When Loan has a late loan → an orange dot, read out as "Loans, one is late". When the Loan sheet opens → the dot clears.
 3. **Log** (state · R17): When saved → the bill leaves the list and the card counts it as spent. When Add is closed without saving → nothing changes. When skipped → Undo, as today.
 4. **Voice and photo** (edge case · R18): When the phone cannot do it → the section is absent. When it can but is off → one Turn on row. When only one of the two works → only that row.
 

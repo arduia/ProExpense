@@ -24,7 +24,7 @@ foreign-currency block with a user-set exchange rate.
 
 ## Current behaviour
 
-US-LOG-1…7: one-tap quick commit, empty-amount block, details, backdating, event/debt link, note cap,
+US-LOG-1…7: one-tap quick commit, empty-amount block, details, backdating, event/loan link, note cap,
 draft restore. Foreign-currency entry exists in US-CUR-4. The canvas changes the layout, wording and the
 validation message; behaviours below restate what the build must do.
 

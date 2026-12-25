@@ -59,7 +59,7 @@ object LoanNudge {
                 b.openItems
                     .filter {
                         it.source == LedgerSource.LOAN &&
-                            it.direction == DebtDirection.OWED_TO_ME &&
+                            it.direction == LoanDirection.OWED_TO_ME &&
                             isLate(it.atEpochMillis, it.dueAtEpochMillis, nowMillis, dayEndMillis)
                     }.map {
                         LateLoan(
@@ -75,7 +75,7 @@ object LoanNudge {
             }.sortedBy { it.atEpochMillis }
 }
 
-/** The dot on Home's Debt shortcut (REQ-HOME-4 R26): on while a late loan has not been seen in the sheet yet. */
+/** The dot on Home's Loan shortcut (REQ-HOME-4 R26): on while a late loan has not been seen in the sheet yet. */
 object LateLoanDot {
     fun isOn(
         lateLoanIds: Collection<String>,

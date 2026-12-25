@@ -1,6 +1,6 @@
 # TD-MORE-3 — Your profile: name and picture from the corner of More
 
-> **Service:** `app`, `core:data`, `core:storage`, `core:domain`, `feature:debt` (photo helper only) · **Requirements:** REQ-MORE-3 · **Screens:** 13 More (hub corner, Your profile, picture sheet)
+> **Service:** `app`, `core:data`, `core:storage`, `core:domain`, `feature:loan` (photo helper only) · **Requirements:** REQ-MORE-3 · **Screens:** 13 More (hub corner, Your profile, picture sheet)
 > **Status:** ✅ Implemented
 
 ## Scope
@@ -15,7 +15,7 @@ REQ-MORE-3 R1–R10, C1–C14, option B. Not covered: the picture on Home, the p
 | R2, R3 | stateless screen; input capped at 30; counter and greeting come from the draft | `MoreProfileScreen`, `ProfileEditor` |
 | R4, R5 | one `saveProfile(name, picture)` in one database transaction; screens elsewhere change only after success | `ProfileRepository`, `AppMetaProfileRepository` |
 | R6 | the sheet's own back handler, then the header's; hub scroll state hoisted | `MoreFlow` |
-| R7 | `ProPicturePicker`, system photo picker, the friends' photo rules | `app`, helper in `feature:debt` |
+| R7 | `ProPicturePicker`, system photo picker, the friends' photo rules | `app`, helper in `feature:loan` |
 | R8 | picture observed once at the app root, decoded off the main thread, last image kept | `rememberProfilePicture` in `app` |
 | R9 | one-row table in the encrypted database; removed by `clearAll()` | `core:storage` |
 | R10 | drawn only inside the unlocked shell; no network code | `ExpenseApp` |
@@ -29,7 +29,7 @@ No new dependency — Compose, SQLDelight, Koin and the activity photo picker al
 - `MoreHubScreen.MoreAvatar` draws a 44 dp circle with no action. `MoreFlow` owns `MoreStep`, one `BackHandler`, and its own copy of the name.
 - `ExpenseApp` holds `userName` (Home greeting) and the lock gate. When the gate shows the PIN lock, the shell and everything remembered inside it leave composition.
 - `AppMetaProfileRepository` writes the name to the key-value store **before** the database, so a failed save can still change the name.
-- Friends' photos are JPEG blobs in the encrypted database (`friend_photo`), at most 512 px. `AndroidPhotoProcessor` (public) and `readCapped` (private) live in `feature:debt`.
+- Friends' photos are JPEG blobs in the encrypted database (`friend_photo`), at most 512 px. `AndroidPhotoProcessor` (public) and `readCapped` (private) live in `feature:loan`.
 - Database version is 2, with one migration (`1.sqm`). `clearAll()` leaves `app_meta`, so the name survives it.
 
 ## Technical challenges
@@ -73,7 +73,7 @@ No new dependency — Compose, SQLDelight, Koin and the activity photo picker al
 
 **T4 — photo reading**
 
-| Criterion | A — public helper in `feature:debt`, called by `app` | B — move to a shared module | C — copy |
+| Criterion | A — public helper in `feature:loan`, called by `app` | B — move to a shared module | C — copy |
 |---|---|---|---|
 | Architecture fit | allowed: `app` may use every feature | cleanest long term | duplicate rules |
 | Blast radius | one function made public | new Android source and dependency in a core module | two copies |
@@ -86,7 +86,7 @@ T3 has one viable solution: one transaction, then the key-value copy. Two separa
 
 ## Chosen design
 
-- **Module impact:** `core:domain` (`ProfilePicture`) → `core:data` (contract) → `core:storage` (table, migration, repository, clear) → `feature:debt` (`readPickedPhoto`) → `app` (editor, screen, hub, wiring, strings).
+- **Module impact:** `core:domain` (`ProfilePicture`) → `core:data` (contract) → `core:storage` (table, migration, repository, clear) → `feature:loan` (`readPickedPhoto`) → `app` (editor, screen, hub, wiring, strings).
 - **Contracts** (`ProfileRepository`, two additions):
 
 ```kotlin
@@ -262,7 +262,7 @@ Root rule: tab → Home → exit. PIN lock: replaces the whole shell; the page a
 | D1 | Draft owner | A: above the lock, `ExpenseApp` grows · B: `MoreFlow`, loses edits | A | C13 |
 | D2 | Picture storage | A: table · B: `app_meta` · C: file | A | private, additive |
 | D3 | Contract | A: extend `ProfileRepository`, two fakes change · B: second repository, no shared save | A | R5 needs one save |
-| D4 | Photo helper | A: reuse from `feature:debt` · B: move now | A | smallest safe step |
+| D4 | Photo helper | A: reuse from `feature:loan` · B: move now | A | smallest safe step |
 | D5 | Photo draft after process death | A: photo lost, name kept · B: temporary file | A | rare; no plain copy of a photo on disk |
 
 ## Impact analysis
@@ -287,7 +287,7 @@ PIN reset also calls `clearAll()`, so it removes the picture too. That matches w
 |---|------|-------|-------------|
 | 1 | `ProfilePicture`, contract | `core:domain`, `core:data` | compile, iOS klibs |
 | 2 | Table, migration, repository, clear | `ProfilePicture.sq`, `2.sqm`, storage repositories | storage tests |
-| 3 | `readPickedPhoto` | `feature:debt` | friend tests |
+| 3 | `readPickedPhoto` | `feature:loan` | friend tests |
 | 4 | `ProfileEditor` | `app` | `ProfileEditorTest` |
 | 5 | Name field fix, avatar, screen, hub corner, strings ×3 | `shared`, `app` | previews, screenshots, touch targets |
 | 6 | Wiring in `MoreFlow`, `ExpenseApp`, catalog | `app` | flow, back and lock tests |

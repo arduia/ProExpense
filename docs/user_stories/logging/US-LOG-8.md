@@ -23,7 +23,7 @@
 
 Multi-wallet support (e.g. "Cash", "Bank", "Credit Card") is not part of the MVP and has no design,
 screen, or entity yet. This story exists solely to reserve the storage/domain seam ahead of that
-feature, the same way `RecordLink` reserved event/debt/shared-cost tagging before those features
+feature, the same way `RecordLink` reserved event/loan/shared-cost tagging before those features
 existed. Landing the column now — while the v2 schema is still pre-launch (see
 `pro-expense-data-layer-design.md` §9) — avoids a migration later.
 
@@ -43,7 +43,7 @@ existed. Landing the column now — while the v2 schema is still pre-launch (see
 * A `wallet` table/entity, `WalletRepository`, or any wallet CRUD.
 * Any UI to create, pick, or filter by a wallet.
 * Backfilling or defaulting `walletId` on existing records.
-* Debt / Shared Cost tables getting the same column — this story covers `finance_record` only
+* Loan / Shared Cost tables getting the same column — this story covers `finance_record` only
   ("expenses"), per the current ask.
 
 ---

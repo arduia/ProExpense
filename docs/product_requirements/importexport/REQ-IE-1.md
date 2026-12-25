@@ -8,10 +8,10 @@
 
 | ID | Requirement |
 |----|-------------|
-| R1 | Export offers **ZIP (CSV)** (one CSV per feature: expenses, events, debts, shared costs) and **JSON** (one file); the chosen format is highlighted and a file list previews what will be exported. |
+| R1 | Export offers **ZIP (CSV)** (one CSV per feature: expenses, events, loans, shared costs) and **JSON** (one file); the chosen format is highlighted and a file list previews what will be exported. |
 | R2 | An optional password encrypts the zip; the screen warns it is required to import the backup; an empty password exports unencrypted. The password is never stored or logged. |
 | R3 | Export runs entirely on the device and hands the file to the system share/save sheet; nothing is uploaded. |
-| R4 | Expense rows include the `@` event/debt tag; amounts use the entry currency and the saved rate. |
+| R4 | Expense rows include the `@` event/loan tag; amounts use the entry currency and the saved rate. |
 | R5 | Import accepts CSV, JSON or an exported ZIP; after picking, the screen shows the file name, "N records found" and **Import N records**; an encrypted zip asks for the password first. |
 | R6 | Import validates every row before writing anything; invalid rows are listed with the reason and the import writes nothing if any blocking error exists *(Q1)*. |
 | R7 | Imported records are merged, never overwriting existing records with the same id unless the user chooses *(Q2)*. |

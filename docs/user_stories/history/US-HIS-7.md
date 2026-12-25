@@ -22,7 +22,7 @@
 ### Background
 
 Deletion from the detail sits behind an explicit confirmation dialog; a swipe deletes at once and
-offers Undo (REQ-HIS-2). If the deleted entry was linked to an Event or Debt, that linked balance must
+offers Undo (REQ-HIS-2). If the deleted entry was linked to an Event or Loan, that linked balance must
 recalculate immediately so nothing is left stale.
 
 ### Scope
@@ -30,7 +30,7 @@ recalculate immediately so nothing is left stale.
 **In Scope**
 
 * Confirmation dialog before delete commits.
-* Immediate recalculation of any linked Event/Debt balance.
+* Immediate recalculation of any linked Event/Loan balance.
 
 **Out of Scope**
 
@@ -58,7 +58,7 @@ recalculate immediately so nothing is left stale.
 
 **Given**
 
-* The entry was tagged to an Event or Debt.
+* The entry was tagged to an Event or Loan.
 
 **When**
 
@@ -66,7 +66,7 @@ recalculate immediately so nothing is left stale.
 
 **Then**
 
-* The linked Event/Debt recalculates its balance immediately.
+* The linked Event/Loan recalculates its balance immediately.
 
 ### Scenario 3 — Swipe to delete, with Undo (REQ-HIS-2 R9, R10)
 
@@ -144,7 +144,7 @@ recalculate immediately so nothing is left stale.
 
 * [ ] Delete from the entry's detail asks first. Delete by swipe removes at once and offers Undo, except for repeating and plan entries, which ask.
 * [ ] Confirmed delete removes the record and returns to where it was opened from.
-* [ ] Deleting (or editing) a linked record triggers immediate recalculation of the linked Event's/Debt's balance.
+* [ ] Deleting (or editing) a linked record triggers immediate recalculation of the linked Event's/Loan's balance.
 * [ ] The page closes only after the delete worked.
 
 ---
@@ -158,7 +158,7 @@ recalculate immediately so nothing is left stale.
 ## Business Rules
 
 * Deletion is permanent once Undo has gone; there is no trash.
-* A deleted record's link (if any) is removed along with it; the linked Event/Debt itself is never deleted as a side effect.
+* A deleted record's link (if any) is removed along with it; the linked Event/Loan itself is never deleted as a side effect.
 
 ---
 
@@ -171,7 +171,7 @@ recalculate immediately so nothing is left stale.
 
 ## Dependencies
 
-* **Story/Task:** [US-HIS-6](US-HIS-6.md) (edit, same action sheet), [US-LOG-5](../logging/US-LOG-5.md) (event/debt linking), [US-PLN-1](../plan/US-PLN-1.md), [US-DEBT-2](../debt/US-DEBT-2.md).
+* **Story/Task:** [US-HIS-6](US-HIS-6.md) (edit, same action sheet), [US-LOG-5](../logging/US-LOG-5.md) (event/loan linking), [US-PLN-1](../plan/US-PLN-1.md), [US-LOAN-2](../loan/US-LOAN-2.md).
 
 ---
 

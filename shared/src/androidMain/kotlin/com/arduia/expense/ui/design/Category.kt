@@ -36,7 +36,7 @@ fun LogCategoryBadge(
     // A custom category's own chosen tint (US-CAT color option), independent of its icon. Blank/
     // null falls back to the icon-derived tint below.
     colorId: String? = null,
-    // Split/Debt rows render a fixed glyph+tint identifying their kind instead of a category
+    // Split/Loan rows render a fixed glyph+tint identifying their kind instead of a category
     // lookup — set both together (see [rowKindBadgeOverride]) or leave both null for the default
     // category-driven badge.
     overrideGlyph: ProIconGlyph? = null,
@@ -78,10 +78,10 @@ fun rowKindBadgeOverride(
     when (rowKind) {
         ProRowKind.SPLIT -> ProIconGlyph.FeatSplit to CategoryColorPair(accent = colors.tagDeep, tint = colors.tagTint)
         // Badge color is independent of the amount's cash-flow color (see TransactionRow) —
-        // Lent = success/green, Owe = danger/red, matching the Debt Tracker's own convention
-        // (design-system-spec/screens/09-debt-tracker.md).
-        ProRowKind.DEBT_LENT -> ProIconGlyph.FeatDebt to CategoryColorPair(accent = colors.success, tint = colors.successTint)
-        ProRowKind.DEBT_OWED -> ProIconGlyph.FeatDebt to CategoryColorPair(accent = colors.danger, tint = colors.dangerTint)
+        // Lent = success/green, Owe = danger/red, matching the Loan Tracker's own convention
+        // (design-system-spec/screens/09-loan-tracker.md).
+        ProRowKind.LOAN_LENT -> ProIconGlyph.FeatLoan to CategoryColorPair(accent = colors.success, tint = colors.successTint)
+        ProRowKind.LOAN_OWED -> ProIconGlyph.FeatLoan to CategoryColorPair(accent = colors.danger, tint = colors.dangerTint)
         ProRowKind.EXPENSE, ProRowKind.INCOME -> null
     }
 

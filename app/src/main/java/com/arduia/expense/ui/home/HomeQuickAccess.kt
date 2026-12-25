@@ -29,7 +29,7 @@ internal enum class ShortcutLook(
         R.string.quick_access_reports,
         R.string.shortcut_reports_line,
     ),
-    Debt(HomeShortcut.Debt, ProIconGlyph.FeatDebt, R.string.quick_access_debt, R.string.shortcut_debt_line),
+    Loan(HomeShortcut.Debt, ProIconGlyph.FeatLoan, R.string.quick_access_loan, R.string.shortcut_loan_line),
     Split(HomeShortcut.Split, ProIconGlyph.FeatSplit, R.string.quick_access_split, R.string.shortcut_split_line),
     Friends(HomeShortcut.Friends, ProIconGlyph.People, R.string.shortcut_friends, R.string.shortcut_friends_line),
     RecordLoan(
@@ -61,12 +61,12 @@ internal enum class ShortcutLook(
 @Composable
 internal fun HomeQuickAccess(
     shortcuts: List<HomeShortcut>,
-    showDebtDot: Boolean,
+    showLoanDot: Boolean,
     actions: HomePageActions,
     modifier: Modifier = Modifier,
 ) {
     val haptics = LocalHapticFeedback.current
-    val debtAttention = stringResource(R.string.home_debt_attention)
+    val loanAttention = stringResource(R.string.home_loan_attention)
     HomeSectionBlock(title = stringResource(R.string.quick_access_section), modifier = modifier) {
         ProShortcutPills(
             shortcuts =
@@ -76,7 +76,7 @@ internal fun HomeQuickAccess(
                         id = it.name,
                         label = stringResource(look.label),
                         glyph = look.glyph,
-                        attention = debtAttention.takeIf { _ -> showDebtDot && it == HomeShortcut.Debt },
+                        attention = loanAttention.takeIf { _ -> showLoanDot && it == HomeShortcut.Debt },
                     )
                 },
             onClick = { id -> actions.onShortcut(HomeShortcut.valueOf(id)) },
@@ -89,7 +89,7 @@ internal fun HomeQuickAccess(
     }
 }
 
-@Preview(name = "Quick access, debt dot", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
+@Preview(name = "Quick access, loan dot", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
 private fun HomeQuickAccessPreview() {
     ProExpenseTheme { HomeQuickAccess(HomeLayout.standardShortcuts, true, object : HomePageActions {}) }

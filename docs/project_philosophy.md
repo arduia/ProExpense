@@ -41,7 +41,7 @@ These beliefs guide every product and engineering decision. When in doubt, retur
 
 - No clutter, no overwhelming dashboards.
 - Every screen should earn its place in the logging or review path.
-- Post-MVP ideas (journals, event budgets, debt tracking) must not compromise MVP lean-ness.
+- Post-MVP ideas (journals, event budgets, loan tracking) must not compromise MVP lean-ness.
 
 ### 2. Speed beats completeness at log time
 

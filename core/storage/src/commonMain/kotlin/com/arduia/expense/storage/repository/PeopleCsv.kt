@@ -2,10 +2,10 @@ package com.arduia.expense.storage.repository
 
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.EventId
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.ParticipantId
 import com.arduia.expense.domain.PersonAlias
@@ -27,8 +27,8 @@ internal object PeopleCsv {
         val skipped: Int,
     )
 
-    private const val DEBT_BASE_COLUMNS = 7
-    private const val DEBT_FULL_COLUMNS = 10
+    private const val LOAN_BASE_COLUMNS = 7
+    private const val LOAN_FULL_COLUMNS = 10
     private const val SPLIT_FULL_COLUMNS = 13
     private const val SETTLEMENT_COLUMNS = 7
     const val UPDATED_AT = "updated_at"
@@ -53,13 +53,13 @@ internal object PeopleCsv {
     private fun body(content: String): List<List<String>> =
         splitCsvRecords(content).drop(1).filter { it.isNotBlank() }.map { parseCsvLine(it) }
 
-    fun debtsToCsv(
-        debts: List<Debt>,
+    fun loansToCsv(
+        loans: List<Loan>,
         stamps: Map<String, Long>? = null,
     ): String =
         csv(
             "id,person_name,amount_cents,currency_code,direction,due_at,settled,note,recorded_at,record_as_transaction",
-            debts.map {
+            loans.map {
                 listOf(
                     it.id.value,
                     it.personName,
@@ -76,16 +76,16 @@ internal object PeopleCsv {
             stamps,
         )
 
-    fun parseDebts(content: String): List<Debt> =
+    fun parseLoans(content: String): List<Loan> =
         body(content).mapNotNull { f ->
             runCatching {
-                if (f.size < DEBT_BASE_COLUMNS) return@runCatching null
-                val full = f.size >= DEBT_FULL_COLUMNS
-                Debt(
-                    id = DebtId(f[0]),
+                if (f.size < LOAN_BASE_COLUMNS) return@runCatching null
+                val full = f.size >= LOAN_FULL_COLUMNS
+                Loan(
+                    id = LoanId(f[0]),
                     personName = f[1],
                     money = Money(Amount(f[2].toLong()), CurrencyCode(f[3])),
-                    direction = DebtDirection.valueOf(f[4]),
+                    direction = LoanDirection.valueOf(f[4]),
                     dueEpochMillis = f[5].toLongOrNull(),
                     isSettled = f[6].toBoolean(),
                     note = if (full) f[7].ifEmpty { null } else null,

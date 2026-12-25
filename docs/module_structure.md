@@ -21,7 +21,7 @@ feature/
 ├── importexport/            Secure Import & Export (MVP)
 ├── sync/                    Google Drive Cloud Sync (opt-in, MVP)
 ├── notifications/           Push notifications via FCM (opt-in, REQ-NOTIF-1)
-├── debt/                    Debt & Lending Tracker (Phase 2 UI)
+├── loan/                    Loans (Phase 2 UI)
 ├── plan/                    Plans: Events, Trips, Group costs (Phase 2 UI)
 ├── reports/                 Reports by dates and topic, downloadable report
 ├── categories/              Category management (Phase 2 UI)
@@ -69,7 +69,7 @@ Add as new `feature:*` modules when implementing Phase 2:
 - `feature:journal` — Financial Journal *(UI lives in `:feature:history` today)*
 - `feature:localization` — Localization experience
 
-Phase 2 UI modules already scaffolded: `feature:debt`, `feature:plan`, `feature:reports`, `feature:categories`, `feature:onboarding`.
+Phase 2 UI modules already scaffolded: `feature:loan`, `feature:plan`, `feature:reports`, `feature:categories`, `feature:onboarding`.
 
 ## Platform Implementations (upcoming)
 

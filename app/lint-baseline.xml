@@ -2027,8 +2027,8 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;quick_access_debt&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;cn&quot;"
-        errorLine1="    &lt;string name=&quot;quick_access_debt&quot;>Debt&lt;/string>"
+        message="&quot;quick_access_loan&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;cn&quot;"
+        errorLine1="    &lt;string name=&quot;quick_access_loan&quot;>Loan&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -2324,8 +2324,8 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;more_debt&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
-        errorLine1="    &lt;string name=&quot;more_debt&quot;>Debt Tracker&lt;/string>"
+        message="&quot;more_loan&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
+        errorLine1="    &lt;string name=&quot;more_loan&quot;>Loan Tracker&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -2974,7 +2974,7 @@
     <issue
         id="MissingTranslation"
         message="&quot;link_to_subtitle&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
-        errorLine1="    &lt;string name=&quot;link_to_subtitle&quot;>Pick one event or one debt — not both. Choosing one greys out the other.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;link_to_subtitle&quot;>Pick one event or one loan — not both. Choosing one greys out the other.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -2995,8 +2995,8 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;link_debts_section&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
-        errorLine1="    &lt;string name=&quot;link_debts_section&quot;>DEBTS&lt;/string>"
+        message="&quot;link_loans_section&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
+        errorLine1="    &lt;string name=&quot;link_loans_section&quot;>LOANS&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -3006,8 +3006,8 @@
 
     <issue
         id="MissingTranslation"
-        message="&quot;link_debts_unavailable&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
-        errorLine1="    &lt;string name=&quot;link_debts_unavailable&quot;>· unavailable while an event is selected&lt;/string>"
+        message="&quot;link_loans_unavailable&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;th&quot; (Thai), &quot;cn&quot;, &quot;my&quot; (Burmese)"
+        errorLine1="    &lt;string name=&quot;link_loans_unavailable&quot;>· unavailable while an event is selected&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -5851,8 +5851,8 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.more_debt` appears to be unused"
-        errorLine1="    &lt;string name=&quot;more_debt&quot;>Debt Tracker&lt;/string>"
+        message="The resource `R.string.more_loan` appears to be unused"
+        errorLine1="    &lt;string name=&quot;more_loan&quot;>Loan Tracker&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -6424,7 +6424,7 @@
     <issue
         id="UnusedResources"
         message="The resource `R.string.link_to_subtitle` appears to be unused"
-        errorLine1="    &lt;string name=&quot;link_to_subtitle&quot;>Pick one event or one debt — not both. Choosing one greys out the other.&lt;/string>"
+        errorLine1="    &lt;string name=&quot;link_to_subtitle&quot;>Pick one event or one loan — not both. Choosing one greys out the other.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -6445,8 +6445,8 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.link_debts_section` appears to be unused"
-        errorLine1="    &lt;string name=&quot;link_debts_section&quot;>DEBTS&lt;/string>"
+        message="The resource `R.string.link_loans_section` appears to be unused"
+        errorLine1="    &lt;string name=&quot;link_loans_section&quot;>LOANS&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
@@ -6456,8 +6456,8 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.link_debts_unavailable` appears to be unused"
-        errorLine1="    &lt;string name=&quot;link_debts_unavailable&quot;>· unavailable while an event is selected&lt;/string>"
+        message="The resource `R.string.link_loans_unavailable` appears to be unused"
+        errorLine1="    &lt;string name=&quot;link_loans_unavailable&quot;>· unavailable while an event is selected&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"

@@ -74,7 +74,7 @@ one obvious CTA turns that into a clear invitation to log the first expense.
 ## Business Rules
 
 * Empty state is shown purely based on expense count being zero, independent of other data
-  (events, debts, etc.).
+  (events, loans, etc.).
 
 ---
 

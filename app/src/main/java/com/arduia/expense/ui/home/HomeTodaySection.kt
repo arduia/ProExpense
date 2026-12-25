@@ -122,14 +122,14 @@ private fun TodayRow(
 ) {
     val title =
         when (item.rowKind) {
-            ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED -> stringResource(R.string.home_row_loan)
+            ProRowKind.LOAN_LENT, ProRowKind.LOAN_OWED -> stringResource(R.string.home_row_loan)
             ProRowKind.SPLIT -> stringResource(R.string.home_row_split)
             ProRowKind.EXPENSE, ProRowKind.INCOME -> item.note
         }
     val line =
         when (item.rowKind) {
-            ProRowKind.DEBT_LENT -> stringResource(R.string.home_row_lent, item.meta)
-            ProRowKind.DEBT_OWED -> stringResource(R.string.home_row_borrowed, item.meta)
+            ProRowKind.LOAN_LENT -> stringResource(R.string.home_row_lent, item.meta)
+            ProRowKind.LOAN_OWED -> stringResource(R.string.home_row_borrowed, item.meta)
             ProRowKind.SPLIT -> stringResource(R.string.home_row_share, item.meta)
             ProRowKind.EXPENSE, ProRowKind.INCOME -> item.meta
         }

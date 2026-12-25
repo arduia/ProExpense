@@ -3,8 +3,8 @@ package com.arduia.expense.feature.history
 import com.arduia.expense.data.RecordTotals
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.RecordKindFilter
 import com.arduia.expense.domain.RecordType
 import kotlinx.datetime.DateTimeUnit
@@ -71,10 +71,10 @@ data class JournalFilter(
         }
 
     /** Loans kept out of the records have no category and only a loan kind. */
-    fun includes(debt: Debt): Boolean =
-        !debt.recordAsTransaction &&
-            (kind == RecordKindFilter.DEBT || (kind == null && categoryIds.isEmpty())) &&
-            (currency == null || debt.money.currency.code == currency)
+    fun includes(loan: Loan): Boolean =
+        !loan.recordAsTransaction &&
+            (kind == RecordKindFilter.LOAN || (kind == null && categoryIds.isEmpty())) &&
+            (currency == null || loan.money.currency.code == currency)
 
     fun toHistoryFilter(): RecordHistoryFilter =
         RecordHistoryFilter(
@@ -99,10 +99,10 @@ sealed interface JournalEntry {
     }
 
     data class Loan(
-        val debt: Debt,
+        val loan: com.arduia.expense.domain.Loan,
     ) : JournalEntry {
-        override val id: String get() = debt.id.value
-        override val recordedAtEpochMillis: Long get() = debt.recordedAtEpochMillis
+        override val id: String get() = loan.id.value
+        override val recordedAtEpochMillis: Long get() = loan.recordedAtEpochMillis
     }
 }
 
@@ -116,7 +116,7 @@ data class JournalDay(
 /** Newest day first, newest entry first within it. */
 fun journalDays(
     records: List<FinanceRecord>,
-    loans: List<Debt>,
+    loans: List<Loan>,
     zone: TimeZone,
 ): List<JournalDay> =
     (records.map(JournalEntry::Record) + loans.map(JournalEntry::Loan))

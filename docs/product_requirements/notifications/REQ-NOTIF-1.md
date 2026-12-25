@@ -23,7 +23,7 @@ file locally to deliver real messages.
 - A server, topic subscriptions or sending messages — post-MVP, needs its own requirement.
 - Adding incoming messages to the in-app Notifications list (REQ-HOME-1) — post-MVP.
 - Firebase Analytics, Crashlytics, Remote Config or any other Firebase product — excluded by philosophy.
-- Local reminders (daily log, debt due) — US-DEBT-2 forbids due reminders in MVP; post-MVP.
+- Local reminders (daily log, loan due) — US-LOAN-2 forbids due reminders in MVP; post-MVP.
 - iOS (APNs) delivery — iOS shell is future; `commonMain` logic is iOS-compilable.
 
 ## Current behaviour

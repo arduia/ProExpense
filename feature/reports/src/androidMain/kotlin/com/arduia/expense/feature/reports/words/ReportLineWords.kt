@@ -113,8 +113,8 @@ private fun ReportWords.personLine(
 ): ReportLineWords {
     val (kind, name) =
         when (mark.kind) {
-            PersonMarkKind.Lent -> ProRowKind.DEBT_LENT to R.string.reports_you_lent
-            PersonMarkKind.Borrowed -> ProRowKind.DEBT_OWED to R.string.reports_you_borrowed
+            PersonMarkKind.Lent -> ProRowKind.LOAN_LENT to R.string.reports_you_lent
+            PersonMarkKind.Borrowed -> ProRowKind.LOAN_OWED to R.string.reports_you_borrowed
             PersonMarkKind.Shared -> ProRowKind.SPLIT to R.string.reports_shared_bill
         }
     return ReportLineWords(

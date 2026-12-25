@@ -57,7 +57,7 @@ A diary-like experience where users jot down daily spending. Add notes or contex
 ### 3. Event Budget
 Set a budget for a specific event — vacation, wedding, party. Log every expense during that period and see the remaining balance in real time.
 
-### 4. Debt and Lending Tracker
+### 4. Loans
 Simple records of money lent or owed. "I lent John $50" or "I owe Sarah $30." No bank connection needed — just personal records between people.
 
 ### 5. Shared Costs
@@ -88,7 +88,7 @@ PIN/Passcode-based authentication to secure access to the app. Optional but reco
 
 ### Use Case Mapping
 
-| User | Quick Log | Journal | Event Budget | Debt & Lending | Shared Costs | Multi-Currency |
+| User | Quick Log | Journal | Event Budget | Loans | Shared Costs | Multi-Currency |
 |---|---|---|---|---|---|---|
 | Student | ✅ | ✅ | | ✅ | | |
 | Housekeeper | ✅ | ✅ | | ✅ | | |
@@ -104,7 +104,7 @@ PIN/Passcode-based authentication to secure access to the app. Optional but reco
 - Receives monthly allowance from parents
 - Spends on food, transport, and hangouts
 - Often lends small amounts to friends and forgets
-- Needs: simple daily logging, debt reminders
+- Needs: simple daily logging, loan reminders
 
 ### 2. 🏠 The Housekeeper
 - **Siti, 38** — Stay-at-home mom in Kuala Lumpur
@@ -131,7 +131,7 @@ PIN/Passcode-based authentication to secure access to the app. Optional but reco
 - Irregular income from multiple clients
 - Needs to track what he's owed and what he owes
 - Worries about overspending in slow months
-- Needs: income logging, debt tracking, budget alerts
+- Needs: income logging, loan tracking, budget alerts
 
 ### 6. 🧳 The Expat
 - **Sophie, 34** — French teacher living in Dubai
@@ -184,7 +184,7 @@ Ship the leanest possible version that delivers real value to core users — no 
 | Auth Setup (PIN) | ✅ | |
 | Financial Journal | | 🔜 |
 | Event Budget | | 🔜 |
-| Debt & Lending Tracker | | 🔜 |
+| Loans | | 🔜 |
 | Localization | | 🔜 |
 
 ### MVP Core Requirements
@@ -263,7 +263,7 @@ Since the product targets a global audience, multi-currency support is a core re
 | Quick Manual Logging | Log in any currency, auto-converts to home currency |
 | Financial Journal | Entries show original + home currency |
 | Event Budget | Set budget in one currency, log expenses in mixed currencies |
-| Debt & Lending Tracker | Record debts in the currency they occurred |
+| Loans | Record loans in the currency they occurred |
 | Shared Costs | Each participant can log in their local currency |
 
 ---
@@ -479,7 +479,7 @@ What doesn't work: hiding features or closing the free code, patents, and lockin
 ### Phase 2 — Growth (Month 3–6)
 - Financial Journal
 - Event Budget
-- Debt & Lending Tracker
+- Loans
 - Localization (first 5 languages)
 - Biometric Auth (Face ID / Fingerprint)
 - Auto Exchange Rates (API integration)

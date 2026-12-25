@@ -106,7 +106,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         val uiState by viewModel.uiState.collectAsState()
 
         // A resumed draft is unauthenticated (US-LOG-7: shown before any PIN check), so it must
-        // never expose live event/debt names or amounts via the `@` tag sheet — restrict to
+        // never expose live event/loan names or amounts via the `@` tag sheet — restrict to
         // exactly what the user already typed until the app is unlocked.
         val restrictSensitiveData = initialDraftState != null
         val tagEvents =
@@ -115,11 +115,11 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
             } else {
                 uiState.tagOptions.toTagLinkOptions(TagOptionKind.EVENT, homeCurrencySymbol)
             }
-        val tagDebts =
+        val tagLoans =
             if (restrictSensitiveData) {
                 emptyList()
             } else {
-                uiState.tagOptions.toTagLinkOptions(TagOptionKind.DEBT, homeCurrencySymbol)
+                uiState.tagOptions.toTagLinkOptions(TagOptionKind.LOAN, homeCurrencySymbol)
             }
         val linkedEvent = initialLinkedEventId?.let { id -> tagEvents.firstOrNull { it.id == id } }
         var failedSaves by remember { mutableIntStateOf(0) }
@@ -158,7 +158,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                 }
             },
             tagEvents = tagEvents,
-            tagDebts = tagDebts,
+            tagLoans = tagLoans,
             defaultCategories = defaultCategories,
             customCategories = customCategories,
             categoryTypes = categoryTypes,
@@ -188,25 +188,25 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
         val uiState by viewModel.uiState.collectAsState()
 
         val tagEvents = uiState.tagOptions.toTagLinkOptions(TagOptionKind.EVENT, homeCurrencySymbol)
-        val tagDebts = uiState.tagOptions.toTagLinkOptions(TagOptionKind.DEBT, homeCurrencySymbol)
+        val tagLoans = uiState.tagOptions.toTagLinkOptions(TagOptionKind.LOAN, homeCurrencySymbol)
         val eventNames =
             uiState.tagOptions
                 .filter { it.kind == TagOptionKind.EVENT }
                 .associate { it.id to it.eventName.orEmpty() }
-        val debtNames =
+        val loanNames =
             uiState.tagOptions
-                .filter { it.kind == TagOptionKind.DEBT }
-                .associate { it.id to debtLabel(it) }
+                .filter { it.kind == TagOptionKind.LOAN }
+                .associate { it.id to loanLabel(it) }
 
         var startState by remember(recordId) { mutableStateOf<ExpenseEntryState?>(null) }
 
-        LaunchedEffect(recordId, eventNames, debtNames) {
+        LaunchedEffect(recordId, eventNames, loanNames) {
             viewModel.loadForEdit(recordId)
         }
 
         val record = uiState.existingRecord
         if (record != null && record.id.value == recordId && startState == null) {
-            startState = record.toEntryState(eventNames, debtNames)
+            startState = record.toEntryState(eventNames, loanNames)
         }
 
         var failedSaves by remember(recordId) { mutableIntStateOf(0) }
@@ -230,7 +230,7 @@ internal class LoggingFeatureEntryImpl : LoggingFeatureEntry {
                     }
                 },
                 tagEvents = tagEvents,
-                tagDebts = tagDebts,
+                tagLoans = tagLoans,
                 defaultCategories = defaultCategories,
                 customCategories = customCategories,
                 categoryTypes = categoryTypes,
@@ -277,7 +277,7 @@ private fun List<TagOption>.toTagLinkOptions(
     currencySymbol: String,
 ): List<TagLinkOption> =
     // Closed events can't take new links (US-PLN-1) — exclude them from what's selectable here.
-    // Debt/event *names* for an already-linked record are still resolved from the full,
+    // Loan/event *names* for an already-linked record are still resolved from the full,
     // unfiltered tagOptions list elsewhere, so this never breaks an existing closed-event link.
     filter { it.kind == kind && (kind != TagOptionKind.EVENT || !it.eventIsClosed) }.map { option ->
         when (kind) {
@@ -295,12 +295,12 @@ private fun List<TagOption>.toTagLinkOptions(
                     kind = TagLinkKind.Event,
                     glyph = option.planType.glyph(),
                 )
-            TagOptionKind.DEBT ->
+            TagOptionKind.LOAN ->
                 TagLinkOption(
                     id = option.id,
-                    title = debtLabel(option),
-                    subtitle = AmountInput.formatMoney(option.debtAmountCents ?: 0L, currencySymbol),
-                    kind = TagLinkKind.Debt,
+                    title = loanLabel(option),
+                    subtitle = AmountInput.formatMoney(option.loanAmountCents ?: 0L, currencySymbol),
+                    kind = TagLinkKind.Loan,
                 )
         }
     }
@@ -313,9 +313,9 @@ private fun PlanType?.glyph(): ProIconGlyph =
         else -> ProIconGlyph.Calendar
     }
 
-private fun debtLabel(option: TagOption): String {
-    val direction = if (option.debtIsOwedToMe == true) "Lent" else "Owe"
-    return "$direction · ${option.debtPersonName.orEmpty()}"
+private fun loanLabel(option: TagOption): String {
+    val direction = if (option.loanIsOwedToMe == true) "Lent" else "Owe"
+    return "$direction · ${option.loanPersonName.orEmpty()}"
 }
 
 private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
@@ -329,7 +329,7 @@ private fun ExpenseEntryState.toSaveInput(): SaveExpenseInput =
         linkTagKind =
             when (linkedTagKind) {
                 TagLinkKind.Event -> TagOptionKind.EVENT
-                TagLinkKind.Debt -> TagOptionKind.DEBT
+                TagLinkKind.Loan -> TagOptionKind.LOAN
                 null -> null
             },
         homeCurrencyCode = homeCurrencyCode,
@@ -353,12 +353,12 @@ private fun ExpenseEntryState.toHandoff(): LoggedExpenseHandoff =
 
 private fun FinanceRecord.toEntryState(
     eventNames: Map<String, String>,
-    debtNames: Map<String, String>,
+    loanNames: Map<String, String>,
 ): ExpenseEntryState {
     val (tagId, tagKind, tagLabel) =
         when (val current = link) {
             is RecordLink.ToPlan -> Triple(current.planId.value, TagLinkKind.Event, eventNames[current.planId.value])
-            is RecordLink.ToDebt -> Triple(current.debtId.value, TagLinkKind.Debt, debtNames[current.debtId.value])
+            is RecordLink.ToLoan -> Triple(current.loanId.value, TagLinkKind.Loan, loanNames[current.loanId.value])
             else -> Triple(null, null, null)
         }
     return entryStateOf(money, homeCurrencyMoney, categoryId.value, note, type, recordedAtEpochMillis).copy(

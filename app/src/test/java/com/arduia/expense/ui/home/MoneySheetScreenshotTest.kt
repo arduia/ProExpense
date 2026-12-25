@@ -27,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** REQ-HOME-4 C21–C23: the Debt sheet over Home (spec 27). */
+/** REQ-HOME-4 C21–C23: the Loan sheet over Home (spec 27). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -79,59 +79,59 @@ class MoneySheetScreenshotTest {
     }
 
     @Test
-    fun debt() {
-        capture { Sheet(previewDebtSheet) }
+    fun loan() {
+        capture { Sheet(previewLoanSheet) }
     }
 
     @Test
-    fun debt_dark() {
-        capture(dark = true) { Sheet(previewDebtSheet) }
+    fun loan_dark() {
+        capture(dark = true) { Sheet(previewLoanSheet) }
     }
 
     @Test
-    fun debt_both_ways() {
-        capture { Sheet(previewDebtSheetBothWays) }
+    fun loan_both_ways() {
+        capture { Sheet(previewLoanSheetBothWays) }
     }
 
     @Test
-    fun debt_both_ways_dark() {
-        capture(dark = true) { Sheet(previewDebtSheetBothWays) }
+    fun loan_both_ways_dark() {
+        capture(dark = true) { Sheet(previewLoanSheetBothWays) }
     }
 
     @Test
-    fun debt_empty() {
-        capture { Sheet(previewDebtSheetEmpty) }
+    fun loan_empty() {
+        capture { Sheet(previewLoanSheetEmpty) }
     }
 
     @Test
-    fun debt_empty_dark() {
-        capture(dark = true) { Sheet(previewDebtSheetEmpty) }
+    fun loan_empty_dark() {
+        capture(dark = true) { Sheet(previewLoanSheetEmpty) }
     }
 
     @Test
-    fun debt_loading() {
-        capture { Sheet(previewDebtSheet.copy(summary = null)) }
+    fun loan_loading() {
+        capture { Sheet(previewLoanSheet.copy(summary = null)) }
     }
 
     @Test
-    fun debt_font200() {
-        capture(fontScale = 2f) { Sheet(previewDebtSheet) }
+    fun loan_font200() {
+        capture(fontScale = 2f) { Sheet(previewLoanSheet) }
     }
 
     @Test
     @Config(qualifiers = "w${ProArtboard.COMPACT_PHONE_WIDTH_DP}dp-h${ProArtboard.COMPACT_PHONE_HEIGHT_DP}dp")
-    fun debt_both_ways_compact() {
-        capture { Sheet(previewDebtSheetBothWays) }
+    fun loan_both_ways_compact() {
+        capture { Sheet(previewLoanSheetBothWays) }
     }
 
     @Test
     @Config(qualifiers = "w844dp-h390dp")
-    fun debt_landscape() {
-        capture { Sheet(previewDebtSheet) }
+    fun loan_landscape() {
+        capture { Sheet(previewLoanSheet) }
     }
 
     @Test
-    fun debt_rtl() {
-        capture(direction = LayoutDirection.Rtl) { Sheet(previewDebtSheet) }
+    fun loan_rtl() {
+        capture(direction = LayoutDirection.Rtl) { Sheet(previewLoanSheet) }
     }
 }

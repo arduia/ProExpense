@@ -14,7 +14,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 
 **In scope**
 - The shared flat header's back control (`ProFlatHeader`) and the call sites that position it.
-- System back for every overlay and nested step opened from a main tab (Reports, Debt, Split,
+- System back for every overlay and nested step opened from a main tab (Reports, Loan, Split,
   Categories, Add expense, Home budget, PIN setup, More sub-screens, Journal/Budget detail).
 - Back from a non-Home main tab.
 
@@ -31,7 +31,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
   while all others use the rounded tile. Other back controls (`ProTopBar` chevron, `DetailFieldCard`,
   onboarding, catalog) are separate implementations.
 - `BackHandler` exists only in `NotificationsScreen`, `JournalFlow` (row selected), `JournalListScreen`
-  (search), `SharedCostsFlow`, `UiCatalogScreen`. No `BackHandler` was found for the Reports, Debt,
+  (search), `SharedCostsFlow`, `UiCatalogScreen`. No `BackHandler` was found for the Reports, Loan,
   Categories, Add-expense, Home-budget and PIN-setup overlays, the More sub-steps
   (`MoreFlow`, `step = Hub`), or a non-Home tab (`ExpenseApp` overlays are boolean flags). Device
   behaviour not yet observed — to confirm in stage 6.
@@ -43,7 +43,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 | R1 | The system shall draw the back control of every pushed screen at the same position: tile left edge 24dp from the screen edge (header inset, canvas `VBHeader flat`), same size (48dp target), same shape, vertically centred on the title block. |
 | R2 | The system shall provide the back control from one shared component; screens shall not draw their own back control. |
 | R3 | The system shall treat system back exactly as the on-screen back control on every screen that shows one. |
-| R4 | The system shall return from a nested step (e.g. More sub-screen, Debt/Split detail, Journal detail) to its parent step, not to Home or out of the app. |
+| R4 | The system shall return from a nested step (e.g. More sub-screen, Loan/Split detail, Journal detail) to its parent step, not to Home or out of the app. |
 | R5 | The system shall return from an overlay opened on a main tab to that tab with its prior state intact. |
 | R6 | The system shall return from Budget, Journal and More to Home on system back, and exit the app only from Home with no overlay open. |
 | R7 | The system shall keep the PIN-entry screen free of back navigation. |
@@ -57,7 +57,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 | C3 | Journal tab → row detail → back (control or system) | Returns to the Journal list, then to Home on the second back | R4, R6 |
 | C4 | Home → Reports → system back | Returns to Home, scroll/state intact | R3, R5 |
 | C5 | Budget tab → system back | Returns to Home; second system back exits | R6 |
-| C6 | Deep-linked Debt/Split detail → back | Returns to its origin (Journal or Home) — unchanged | R4, R5 |
+| C6 | Deep-linked Loan/Split detail → back | Returns to its origin (Journal or Home) — unchanged | R4, R5 |
 | C7 | Locked app (PIN entry) → system back | No navigation; app exits as today | R7 |
 
 ## Non-functional constraints
@@ -74,7 +74,7 @@ and system back is wired on only a few overlays, so it can skip a level or leave
 
 ## Impact
 
-- **Screens:** 03 Home, 13 More + sub-screens, 09 Debt, 10 Split, 16 Notifications, Reports, Categories, Journal detail, Event detail, PIN setup/recovery · **Modules:** `shared`, `app`, `feature:*` (header call sites)
+- **Screens:** 03 Home, 13 More + sub-screens, 09 Loan, 10 Split, 16 Notifications, Reports, Categories, Journal detail, Event detail, PIN setup/recovery · **Modules:** `shared`, `app`, `feature:*` (header call sites)
 - **Other requirements:** REQ-HOME-1 R2 (Notifications back) stays valid; US-AUTH-4 (no back from PIN entry).
 - **Design:** needed — see stage 1 sample · approved option: _filled on approval_
 - **Stage 3 (technical design):** needed — navigation model for overlays touches `ExpenseApp` and every feature flow (behaviour shared across screens).

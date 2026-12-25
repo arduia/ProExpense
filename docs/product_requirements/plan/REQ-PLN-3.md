@@ -19,7 +19,7 @@ the user mark pairs as **settled**, and friends can be added at any time.
 - Edit: name, dates, limit, add friends (with or without money in the fund), remove a friend not yet in any expense.
 
 **Out of scope**
-- Sending, requesting or collecting money · friends' devices or accounts · reminders · percentage splits · debt simplification across three or more friends (later).
+- Sending, requesting or collecting money · friends' devices or accounts · reminders · percentage splits · loan simplification across three or more friends (later).
 
 ### Current behaviour
 Shared Costs splits a bill with a payer and settled marks (REQ-SHC-1); People keeps the friend list and
@@ -101,7 +101,7 @@ Plan "Penang weekend", Jun 06–08, You (holds the fund), Min and Su; each puts 
 | The limit applies to the user's own share | stage 1 default; US-SHC-4; the fund already caps the group |
 | 2–10 people including You | REQ-SHC-1 R1 (newer than US-SHC-3's 2–20) |
 | Settle is a mark, not a payment | project: no payments, no bank integration |
-| Debts are shown per pair, not simplified across three or more friends | keeps every line traceable to real payments |
+| Loans are shown per pair, not simplified across three or more friends | keeps every line traceable to real payments |
 
 ### Open questions
 | Question | Decision (final approval accepted the default) |

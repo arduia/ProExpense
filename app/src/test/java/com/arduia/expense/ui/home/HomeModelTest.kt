@@ -1,9 +1,9 @@
 package com.arduia.expense.ui.home
 
-import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.HomeSection
+import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
 import com.arduia.expense.domain.SafeToSpend
@@ -153,24 +153,24 @@ class HomeModelTest {
         assertTrue(model(empty).isFirstDay)
         assertFalse(model(empty).noBudget().hasEntries)
         assertFalse(model(empty.copy(records = null)).isFirstDay)
-        assertFalse(model(empty.copy(debts = listOf(testDebt("a", "Dewi")))).isFirstDay)
+        assertFalse(model(empty.copy(loans = listOf(testLoan("a", "Dewi")))).isFirstDay)
     }
 
     @Test
     fun c19_loansAndSplitsAreListedWithoutANameOrTheirMoneyInTheTotal() {
         val inputs =
             loadedInputs().copy(
-                debts =
+                loans =
                     listOf(
-                        testDebt("lent", "Dewi", time = at(25, hour = 18)),
-                        testDebt("old", "Dewi", time = at(2)),
-                        testDebt("owed", "Sam", direction = DebtDirection.I_OWE, time = at(25, hour = 9)),
+                        testLoan("lent", "Dewi", time = at(25, hour = 18)),
+                        testLoan("old", "Dewi", time = at(2)),
+                        testLoan("owed", "Sam", direction = LoanDirection.I_OWE, time = at(25, hour = 9)),
                     ),
             )
         val today = model(inputs).today!!
         assertEquals("$14.20", today.totalLabel)
         assertEquals(
-            listOf(ProRowKind.DEBT_LENT, ProRowKind.EXPENSE, ProRowKind.DEBT_OWED),
+            listOf(ProRowKind.LOAN_LENT, ProRowKind.EXPENSE, ProRowKind.LOAN_OWED),
             today.rows.map { it.rowKind },
         )
         assertTrue(today.rows.none { "Dewi" in it.note + it.meta || "Sam" in it.note + it.meta })

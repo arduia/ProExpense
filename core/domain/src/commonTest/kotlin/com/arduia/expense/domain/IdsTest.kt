@@ -10,7 +10,7 @@ class IdsTest {
         assertEquals("r1", RecordId("r1").value)
         assertEquals("c1", CategoryId("c1").value)
         assertEquals("p1", ParticipantId("p1").value)
-        assertEquals("d1", DebtId("d1").value)
+        assertEquals("d1", LoanId("d1").value)
         assertEquals("e1", EventId("e1").value)
         assertEquals("s1", SharedCostId("s1").value)
     }
@@ -26,7 +26,7 @@ class IdsTest {
         assertFailsWith<IllegalArgumentException> { RecordId("") }
         assertFailsWith<IllegalArgumentException> { CategoryId(" ") }
         assertFailsWith<IllegalArgumentException> { ParticipantId("") }
-        assertFailsWith<IllegalArgumentException> { DebtId("") }
+        assertFailsWith<IllegalArgumentException> { LoanId("") }
         assertFailsWith<IllegalArgumentException> { EventId("") }
         assertFailsWith<IllegalArgumentException> { SharedCostId("") }
     }

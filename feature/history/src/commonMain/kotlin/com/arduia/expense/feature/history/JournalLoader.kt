@@ -1,13 +1,13 @@
 package com.arduia.expense.feature.history
 
-import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecordPageCursor
 import com.arduia.expense.data.RecordTotals
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
-import com.arduia.expense.domain.Debt
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
 import com.arduia.expense.domain.UNCATEGORIZED_CATEGORY_ID
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -17,7 +17,7 @@ import kotlinx.datetime.plus
 /** Reads one complete [JournalContent] or search result; any failed read fails the whole load. */
 class JournalLoader(
     private val history: HistoryRepository,
-    private val debts: DebtRepository,
+    private val loans: LoanRepository,
     private val zone: TimeZone,
 ) {
     suspend fun week(
@@ -126,7 +126,7 @@ class JournalLoader(
     private suspend fun previousWeek(
         weekStart: LocalDate,
         filter: JournalFilter,
-        loans: List<Debt>,
+        loans: List<Loan>,
     ): JournalWeekSummary {
         val start = JournalWeek.shiftWeeks(weekStart, -1)
         val totals = history.getTotals(filter.between(start, weekEnd(start))).orThrow()
@@ -136,7 +136,7 @@ class JournalLoader(
     private suspend fun latestBefore(
         weekStart: LocalDate,
         filter: JournalFilter,
-        loans: List<Debt>,
+        loans: List<Loan>,
     ): LocalDate? {
         val before = JournalDates.startMillis(weekStart, zone)
         val record = history.getLatestBefore(before, filter.toHistoryFilter()).orThrow()
@@ -164,7 +164,7 @@ class JournalLoader(
         return Page(first + restOfDay, endReached = false, reachedMillis = dayStart)
     }
 
-    private suspend fun loans(filter: JournalFilter): List<Debt> = debts.getAll().orThrow().filter(filter::includes)
+    private suspend fun loans(filter: JournalFilter): List<Loan> = loans.getAll().orThrow().filter(filter::includes)
 
     private fun JournalFilter.between(
         start: LocalDate,
@@ -175,14 +175,14 @@ class JournalLoader(
             toEpochMillis = JournalDates.endMillis(end, zone),
         )
 
-    private fun List<Debt>.within(
+    private fun List<Loan>.within(
         start: LocalDate,
         end: LocalDate,
-    ): List<Debt> = filter { JournalDates.dateOf(it.recordedAtEpochMillis, zone) in start..end }
+    ): List<Loan> = filter { JournalDates.dateOf(it.recordedAtEpochMillis, zone) in start..end }
 
-    private fun List<Debt>.reachedBy(page: Page): List<Debt> = filter { page.endReached || it.recordedAtEpochMillis >= page.reachedMillis }
+    private fun List<Loan>.reachedBy(page: Page): List<Loan> = filter { page.endReached || it.recordedAtEpochMillis >= page.reachedMillis }
 
-    private fun Debt.matches(
+    private fun Loan.matches(
         term: String,
         amount: String?,
     ): Boolean =
@@ -192,7 +192,7 @@ class JournalLoader(
 
     private fun Amount.toPlainDecimal(): String = "${valueInCents / CENTS}.${(valueInCents % CENTS).toString().padStart(2, '0')}"
 
-    private fun RecordTotals.plusLoans(loans: List<Debt>) = copy(count = count + loans.size)
+    private fun RecordTotals.plusLoans(loans: List<Loan>) = copy(count = count + loans.size)
 
     private class Page(
         val records: List<FinanceRecord>,

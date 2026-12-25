@@ -18,17 +18,17 @@ class LoanNudgeTest {
         at: Long,
         due: Long? = null,
         settled: Boolean = false,
-    ) = Debt(
-        DebtId("d-$name-$at"),
+    ) = Loan(
+        LoanId("d-$name-$at"),
         name,
         Money(Amount(1_000), usd),
-        DebtDirection.OWED_TO_ME,
+        LoanDirection.OWED_TO_ME,
         dueEpochMillis = due,
         isSettled = settled,
         recordedAtEpochMillis = at,
     )
 
-    private fun of(vararg debts: Debt) = LoanNudge.of(PersonLedger.build(emptyList(), debts.toList(), emptyList()), now, dayEnd)
+    private fun of(vararg loans: Loan) = LoanNudge.of(PersonLedger.build(emptyList(), loans.toList(), emptyList()), now, dayEnd)
 
     @Test
     fun `a loan without a due date is late from day 30`() {
@@ -53,7 +53,7 @@ class LoanNudgeTest {
 
     @Test
     fun `a loan you owe does not nudge`() {
-        val owed = loan("Sam", now - 90 * day).copy(direction = DebtDirection.I_OWE)
+        val owed = loan("Sam", now - 90 * day).copy(direction = LoanDirection.I_OWE)
         assertNull(of(owed))
     }
 

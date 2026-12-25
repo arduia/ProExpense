@@ -44,7 +44,7 @@ class HomeSheetLockTest {
 
     @Test
     fun c28_lockClosesTheSheet_andItStaysClosed() {
-        val host = host().apply { isDebtSheetOpen = true }
+        val host = host().apply { isLoanSheetOpen = true }
         var gate by mutableStateOf(ShellGate.Shell)
         rule.setContent {
             ProExpenseTheme {
@@ -63,7 +63,7 @@ class HomeSheetLockTest {
         gate = ShellGate.Shell
         rule.waitForIdle()
         rule.onNodeWithTag("money_sheet").assertDoesNotExist()
-        assertFalse(host.isDebtSheetOpen)
+        assertFalse(host.isLoanSheetOpen)
     }
 
     // REQ-HOME-5 C17: the week menu floats above the page, so locking closes it too.

@@ -40,17 +40,17 @@ class PersonLedgerTest {
     private fun loan(
         name: String,
         cents: Long,
-        direction: DebtDirection = DebtDirection.OWED_TO_ME,
+        direction: LoanDirection = LoanDirection.OWED_TO_ME,
         at: Long = 500,
         settled: Boolean = false,
-    ) = Debt(DebtId("d-$name-$cents"), name, usd(cents), direction, isSettled = settled, recordedAtEpochMillis = at)
+    ) = Loan(LoanId("d-$name-$cents"), name, usd(cents), direction, isSettled = settled, recordedAtEpochMillis = at)
 
     private fun ledger(
         splits: List<SharedCost> = emptyList(),
-        debts: List<Debt> = emptyList(),
+        loans: List<Loan> = emptyList(),
         settlements: List<Settlement> = emptyList(),
         aliases: Map<String, String> = emptyMap(),
-    ) = PersonLedger.build(splits, debts, settlements, aliases)
+    ) = PersonLedger.build(splits, loans, settlements, aliases)
 
     @Test
     fun `a split paid by the user puts each other share on that person`() {
@@ -79,7 +79,7 @@ class PersonLedgerTest {
         val l =
             ledger(
                 splits = listOf(split("dinner", 6_000, listOf(aiko))),
-                debts = listOf(loan("  aiko ", 1_500), loan("AIKO", 500, DebtDirection.I_OWE)),
+                loans = listOf(loan("  aiko ", 1_500), loan("AIKO", 500, LoanDirection.I_OWE)),
             )
         assertEquals(1, l.people().size)
         assertEquals(
@@ -100,7 +100,7 @@ class PersonLedgerTest {
                         split("b", 6_000, listOf(aiko), archived = true),
                         split("c", 4_000, listOf(aiko)),
                     ),
-                debts = listOf(loan("Aiko", 700, settled = true)),
+                loans = listOf(loan("Aiko", 700, settled = true)),
             )
         val bal = l.balance(PersonKey.of("Aiko"), usd)!!
         assertEquals(2_000, bal.net.amount.valueInCents)
@@ -137,10 +137,10 @@ class PersonLedgerTest {
     }
 
     @Test
-    fun `settling the users own debt uses the I paid them direction`() {
+    fun `settling the users own loan uses the I paid them direction`() {
         val l =
             ledger(
-                debts = listOf(loan("Sam", 1_250, DebtDirection.I_OWE)),
+                loans = listOf(loan("Sam", 1_250, LoanDirection.I_OWE)),
                 settlements = listOf(Settlement("s1", "sam", usd(1_250), SettlementDirection.I_PAID_THEM, 2_000)),
             )
         assertEquals(
@@ -155,7 +155,7 @@ class PersonLedgerTest {
     fun `a payment dated before an item does not close it`() {
         val l =
             ledger(
-                debts = listOf(loan("Aiko", 1_000, at = 5_000)),
+                loans = listOf(loan("Aiko", 1_000, at = 5_000)),
                 settlements = listOf(Settlement("s1", "aiko", usd(1_000), SettlementDirection.THEY_PAID_ME, 1_000)),
             )
         assertEquals(
@@ -171,10 +171,10 @@ class PersonLedgerTest {
         val eur = CurrencyCode("EUR")
         val l =
             ledger(
-                debts =
+                loans =
                     listOf(
                         loan("Aiko", 1_000),
-                        Debt(DebtId("e"), "Aiko", Money(Amount(700), eur), DebtDirection.OWED_TO_ME),
+                        Loan(LoanId("e"), "Aiko", Money(Amount(700), eur), LoanDirection.OWED_TO_ME),
                     ),
             )
         assertEquals(
@@ -195,7 +195,7 @@ class PersonLedgerTest {
     fun `an alias merges two spellings into one person`() {
         val l =
             ledger(
-                debts = listOf(loan("Dewi", 3_000), loan("Dewi A.", 1_500)),
+                loans = listOf(loan("Dewi", 3_000), loan("Dewi A.", 1_500)),
                 aliases = mapOf(PersonKey.of("Dewi A.") to PersonKey.of("Dewi")),
             )
         assertEquals(1, l.people().size)
@@ -211,7 +211,7 @@ class PersonLedgerTest {
     fun `totals split owed to you and you owe across people`() {
         val l =
             ledger(
-                debts = listOf(loan("Aiko", 4_500), loan("Sam", 1_250, DebtDirection.I_OWE)),
+                loans = listOf(loan("Aiko", 4_500), loan("Sam", 1_250, LoanDirection.I_OWE)),
             )
         val t = l.totals(usd)
         assertEquals(4_500, t.owedToYou.amount.valueInCents)
@@ -241,13 +241,13 @@ class PersonLedgerTest {
 
     @Test
     fun `an alias dropped for a missing key leaves the key as is`() {
-        val l = ledger(debts = listOf(loan("Aiko", 100)))
+        val l = ledger(loans = listOf(loan("Aiko", 100)))
         assertEquals("Aiko", l.balance(PersonKey.of("aiko"), usd)!!.displayName)
     }
 
     @Test
     fun `settle amount validation refuses zero and above the open total`() {
-        val l = ledger(debts = listOf(loan("Aiko", 4_500)))
+        val l = ledger(loans = listOf(loan("Aiko", 4_500)))
         val bal = l.balance(PersonKey.of("Aiko"), usd)!!
         assertEquals(SettleCheck.Ok, PersonLedger.checkSettle(bal, 4_500))
         assertEquals(SettleCheck.Ok, PersonLedger.checkSettle(bal, 1))

@@ -84,11 +84,11 @@ class HomeInTheWholeAppTest : WholeAppTest() {
     }
 
     @Test
-    fun debt_opensTheSheet_thenTheFriend_andBackIsHomeWithoutANameOnIt() {
+    fun loan_opensTheSheet_thenTheFriend_andBackIsHomeWithoutANameOnIt() {
         val lent = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -40) }
         openHome {
             financeRecordRepository.upsert(testRecord("groceries", 1_420, Calendar.getInstance()))
-            debtRepository.upsert(testDebt("loan", "Dewi", time = lent))
+            loanRepository.upsert(testLoan("loan", "Dewi", time = lent))
         }
         rule.waitUntilExactlyOneExists(hasTestTag(shortcutPillTag(HomeShortcut.Debt.name)), WAIT_MILLIS)
         rule.onAllNodesWithText("Dewi").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }

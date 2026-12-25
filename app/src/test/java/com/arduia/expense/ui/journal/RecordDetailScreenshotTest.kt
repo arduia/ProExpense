@@ -102,7 +102,7 @@ class RecordDetailScreenshotTest {
     private val catering =
         entry("$850", "Catering", "Thu · Jun 4 · 10:00 AM").copy(tag = "John's wedding", linkedEventId = "e")
     private val linked =
-        entry("$20", "Lunch for Sam").copy(tag = "Sam", tagSubtitle = "May 20", linkedDebtId = "d1")
+        entry("$20", "Lunch for Sam").copy(tag = "Sam", tagSubtitle = "May 20", linkedLoanId = "d1")
     private val long =
         entry("A$999,999,999.99", LONG_NOTE)
             .copy(homeAmountLabel = "$650,000,000", rateLabel = "1 AUD = 0.65 USD")

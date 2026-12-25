@@ -41,7 +41,7 @@
 |-----------|------|---------|
 | Section card | totals card | `ProSectionCard` (extracted) |
 | Person row | avatar · name · sub · signed amount | `ProTransactionRow` family |
-| Segmented control | Open / Settled | `SegmentedButton` (as Debt) |
+| Segmented control | Open / Settled | `SegmentedButton` (as Loan) |
 | Search field | name filter | Journal search field |
 | Settle sheet | amount + Save | `ProBottomSheetHost` + `AmountInput` |
 | Empty state | no people / no match | `ProEmptyState` |
@@ -116,7 +116,7 @@ Behaviour and edge cases the mockups cannot show (binding for the implementation
 
 | Component | Role | Compose |
 |-----------|------|---------|
-| Avatar | picture everywhere (Small 28 · List 36 · Row 44 · Hero 96) | `ProAvatar` (**extract** from `PersonRow`, `DebtAvatar`, Home card) |
+| Avatar | picture everywhere (Small 28 · List 36 · Row 44 · Hero 96) | `ProAvatar` (**extract** from `PersonRow`, `LoanAvatar`, Home card) |
 | Picture slot | camera badge, opens picker | `ProAvatarEditSlot` (new) |
 | Picture picker | sheet content | `ProPicturePicker` in `ProBottomSheetHost` (new) |
 | Friend field | input + suggestion list | `ProFriendField` (new) |

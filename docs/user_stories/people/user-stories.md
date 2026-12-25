@@ -1,6 +1,6 @@
 # People — User Stories
 
-> Service: `feature:debt` (People) · Screen: 18 People
+> Service: `feature:loan` (People) · Screen: 18 People
 > PRD use case: Money with people (REQ-PRD-1 R11–R20).
 > Legend & format: [`../README.md`](../README.md) · [`../TEMPLATE.md`](../TEMPLATE.md).
 

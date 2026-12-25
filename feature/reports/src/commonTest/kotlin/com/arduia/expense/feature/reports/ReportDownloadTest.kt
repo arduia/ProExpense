@@ -120,7 +120,7 @@ class ReportDownloadTest {
         assertEquals(MissingPart.NoBudget, content(from = sources.copy(budget = null)).missing[ReportFilePart.Budget])
         val empty = content(period = ReportPeriod.month(day("2025-08-10")))
         assertTrue(empty.parts(ReportOptions()).isEmpty())
-        val people = ReportPeopleSources(debts = listOf(loan("2026-05-04", "Mia", 50)))
+        val people = ReportPeopleSources(loans = listOf(loan("2026-05-04", "Mia", 50)))
         val withPeople = content(from = sources.copy(people = people)).missing
         assertEquals(null, withPeople[ReportFilePart.Debts])
         assertEquals(MissingPart.NoSharedBill, withPeople[ReportFilePart.SharedBills])

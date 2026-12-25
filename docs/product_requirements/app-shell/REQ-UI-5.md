@@ -103,7 +103,7 @@ word "Problem" that a screen reader says first; no native speaker has checked th
 
 ## Impact
 
-- **Screens:** listed above · **Modules:** `shared`, `app`, `feature:logging`, `history`, `debt`, `plan`, `sharedcost`, `sync`, `importexport` · **Other requirements:** REQ-HIS-2 R10 and REQ-SHC-2 R3 (5 s Undo) stay true; REQ-PRD-1 Q5 and US-HOME-7 say 4 s for a skipped bill while the app already uses 5 s, so they are corrected to 5 s; REQ-SHC-2 keeps its texts
+- **Screens:** listed above · **Modules:** `shared`, `app`, `feature:logging`, `history`, `loan`, `plan`, `sharedcost`, `sync`, `importexport` · **Other requirements:** REQ-HIS-2 R10 and REQ-SHC-2 R3 (5 s Undo) stay true; REQ-PRD-1 Q5 and US-HOME-7 say 4 s for a skipped bill while the app already uses 5 s, so they are corrected to 5 s; REQ-SHC-2 keeps its texts
 - **Design:** needed · approved option: **A · One bar** (canvas "Pro Expense — Toast messages (REQ-UI-5)")
 - **Stage 3 (technical design):** needed — a shared component with 14 callers in 8 modules
 

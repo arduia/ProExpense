@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongParameterList:LoanUseCases.kt$CreateLoanUseCase$( personName: String, rawAmount: String, direction: LoanDirection, currencyCode: String = "USD", dueEpochMillis: Long? = null, note: String? = null, recordAsTransaction: Boolean = false, )</ID>
+    <ID>LongParameterList:LoanUseCases.kt$UpdateLoanUseCase$( existing: Loan, personName: String, rawAmount: String, dueEpochMillis: Long?, note: String? = null, recordAsTransaction: Boolean = existing.recordAsTransaction, )</ID>
+    <ID>MaxLineLength:FriendFormController.kt$FriendFormController$fun photoReady(jpeg: ByteArray)</ID>
+    <ID>MaxLineLength:FriendFormController.kt$FriendFormController$fun removePicture()</ID>
+    <ID>MaxLineLength:FriendFormController.kt$FriendFormController$name.trim() != o.name || phone.trim() != o.phone || email.trim() != o.email || note.trim() != o.note || avatarIndex != o.avatarIndex</ID>
+    <ID>MaxLineLength:FriendFormController.kt$FriendFormController$val shown = all.filter { (field, error) -&gt; s.submitted || error != FriendError.NAME_EMPTY || field != FriendField.NAME }</ID>
+    <ID>MaxLineLength:PeopleUseCases.kt$PeopleModel$oldestLoan?.let { ((nowEpochMillis - it.atEpochMillis) / DAY_MILLIS).toInt().coerceAtLeast(0) }</ID>
+    <ID>ReturnCount:FriendFormController.kt$FriendFormController$suspend fun save(): FriendFormOutcome?</ID>
+    <ID>ReturnCount:PeopleUseCases.kt$RecordSettlementUseCase$suspend operator fun invoke( balance: PersonBalance, rawAmount: String, atEpochMillis: Long = nowEpochMillis(), note: String? = null, ): SettleOutcome</ID>
+    <ID>TooManyFunctions:FriendFormController.kt$FriendFormController</ID>
+  </CurrentIssues>
+</SmellBaseline>

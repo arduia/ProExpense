@@ -1,6 +1,6 @@
 package com.arduia.expense.feature.history
 
-import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.RecentSearchRepository
 import com.arduia.expense.data.RecordChangeSignal
 import com.arduia.expense.data.RecordPageCursor
@@ -8,10 +8,10 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.RecordId
 import com.arduia.expense.domain.RecordKindFilter
@@ -65,11 +65,11 @@ internal fun loan(
     millis: Long,
     person: String = "Aiko",
     recorded: Boolean = false,
-) = Debt(
-    id = DebtId(id),
+) = Loan(
+    id = LoanId(id),
     personName = person,
     money = Money(Amount(5_000), CurrencyCode("USD")),
-    direction = DebtDirection.OWED_TO_ME,
+    direction = LoanDirection.OWED_TO_ME,
     recordedAtEpochMillis = millis,
     recordAsTransaction = recorded,
 )
@@ -132,7 +132,7 @@ internal class FakeJournalHistory(
             when (filter.kind) {
                 RecordKindFilter.SPENT -> record.type == RecordType.EXPENSE
                 RecordKindFilter.INCOME -> record.type == RecordType.INCOME
-                RecordKindFilter.SPLIT, RecordKindFilter.DEBT -> false
+                RecordKindFilter.SPLIT, RecordKindFilter.LOAN -> false
                 null -> true
             }
         return found &&
@@ -151,20 +151,20 @@ internal class FakeJournalHistory(
     override fun observeChangeSignal(): Flow<RecordChangeSignal> = signal
 }
 
-internal class FakeDebts(
-    private vararg val debts: Debt,
-) : DebtRepository {
-    override suspend fun getAll(): Result<List<Debt>> = Result.Success(debts.toList())
+internal class FakeLoans(
+    private vararg val loans: Loan,
+) : LoanRepository {
+    override suspend fun getAll(): Result<List<Loan>> = Result.Success(loans.toList())
 
-    override suspend fun getById(id: DebtId): Result<Debt?> = Result.Success(debts.firstOrNull { it.id == id })
+    override suspend fun getById(id: LoanId): Result<Loan?> = Result.Success(loans.firstOrNull { it.id == id })
 
-    override suspend fun upsert(debt: Debt): Result<Unit> = Result.Success(Unit)
+    override suspend fun upsert(loan: Loan): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun delete(id: DebtId): Result<Unit> = Result.Success(Unit)
+    override suspend fun delete(id: LoanId): Result<Unit> = Result.Success(Unit)
 
-    override suspend fun findByPersonName(personName: String): Result<List<Debt>> = Result.Success(emptyList())
+    override suspend fun findByPersonName(personName: String): Result<List<Loan>> = Result.Success(emptyList())
 
-    override fun observeAll(): Flow<List<Debt>> = flowOf(debts.toList())
+    override fun observeAll(): Flow<List<Loan>> = flowOf(loans.toList())
 }
 
 internal class FakeRecents : RecentSearchRepository {

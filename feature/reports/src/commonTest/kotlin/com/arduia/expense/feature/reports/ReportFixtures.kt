@@ -3,10 +3,10 @@ package com.arduia.expense.feature.reports
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Participant
 import com.arduia.expense.domain.ParticipantId
@@ -87,9 +87,9 @@ internal fun loan(
     day: String,
     person: String,
     dollars: Long,
-    direction: DebtDirection = DebtDirection.OWED_TO_ME,
-) = Debt(
-    id = DebtId("d${nextId++}"),
+    direction: LoanDirection = LoanDirection.OWED_TO_ME,
+) = Loan(
+    id = LoanId("d${nextId++}"),
     personName = person,
     money = usd(dollars * 100),
     direction = direction,

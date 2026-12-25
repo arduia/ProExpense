@@ -73,9 +73,9 @@ class JournalFlowActions(
     val onDelete: (String, (Boolean) -> Unit) -> Unit = { _, onResult -> onResult(true) },
     val onSaveNote: (String, String, (Boolean) -> Unit) -> Unit = { _, _, onResult -> onResult(true) },
     val onOpenLinkedEvent: (String) -> Unit = {},
-    // Split/Debt-kind rows open their own feature's detail screen instead of the entry screen.
+    // Split/Loan-kind rows open their own feature's detail screen instead of the entry screen.
     val onOpenSplit: (String) -> Unit = {},
-    val onOpenDebt: (String) -> Unit = {},
+    val onOpenLoan: (String) -> Unit = {},
 )
 
 private sealed interface JournalStep {
@@ -334,7 +334,7 @@ private fun JournalEntryStep(
                 onDelete = { onResult -> actions.onDelete(rowId, onResult) },
                 onLinkedTag = {
                     detail.linkedTag?.eventId?.let(actions.onOpenLinkedEvent)
-                    detail.linkedTag?.debtId?.let(actions.onOpenDebt)
+                    detail.linkedTag?.loanId?.let(actions.onOpenLoan)
                 },
             ),
         noteEditable = noteEditable,
@@ -436,7 +436,7 @@ private fun openRow(
 ) {
     when (row.rowKind) {
         ProRowKind.SPLIT -> row.linkedId?.let(actions.onOpenSplit) ?: onSelectRow(row.id)
-        ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED -> row.linkedId?.let(actions.onOpenDebt) ?: onSelectRow(row.id)
+        ProRowKind.LOAN_LENT, ProRowKind.LOAN_OWED -> row.linkedId?.let(actions.onOpenLoan) ?: onSelectRow(row.id)
         ProRowKind.EXPENSE, ProRowKind.INCOME -> onSelectRow(row.id)
     }
 }
@@ -456,7 +456,7 @@ internal fun detailStateFor(
     note = row.rawNote.orEmpty(),
     linkedTag =
         row.tag?.let { title ->
-            JournalLinkedTagUi(title, row.tagSubtitle.orEmpty(), row.linkedEventId, row.linkedDebtId)
+            JournalLinkedTagUi(title, row.tagSubtitle.orEmpty(), row.linkedEventId, row.linkedLoanId)
         },
     isExpense = row.rowKind == ProRowKind.EXPENSE,
     isIncome = row.rowKind == ProRowKind.INCOME,

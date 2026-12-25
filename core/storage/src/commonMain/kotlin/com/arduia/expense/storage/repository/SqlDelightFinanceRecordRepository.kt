@@ -20,6 +20,7 @@ import com.arduia.expense.storage.db.FinanceRecordQueries
 import com.arduia.expense.storage.db.FinanceRecordTombstoneQueries
 import com.arduia.expense.storage.db.RepeatRuleQueries
 import com.arduia.expense.storage.mapping.parseParticipantsJson
+import com.arduia.expense.storage.mapping.storedKind
 import com.arduia.expense.storage.mapping.toDomain
 import com.arduia.expense.storage.sync.yearMonthOf
 import kotlinx.coroutines.CoroutineDispatcher
@@ -103,7 +104,7 @@ class SqlDelightFinanceRecordRepository(
                 val search = filter.searchArgs()
                 queries
                     .selectRecordsPage(
-                        kind = filter.kind?.name,
+                        kind = filter.kind?.storedKind(),
                         anyCategory = if (filter.categoryIds.isEmpty()) 1L else 0L,
                         categoryIds = filter.categoryIds.map { it.value },
                         currency = filter.currency?.code,
@@ -128,7 +129,7 @@ class SqlDelightFinanceRecordRepository(
                 val row =
                     queries
                         .selectTotals(
-                            kind = filter.kind?.name,
+                            kind = filter.kind?.storedKind(),
                             anyCategory = if (filter.categoryIds.isEmpty()) 1L else 0L,
                             categoryIds = filter.categoryIds.map { it.value },
                             currency = filter.currency?.code,

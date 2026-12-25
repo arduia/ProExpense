@@ -117,7 +117,7 @@ private fun kindLabel(kind: RecordKindFilter): String =
             RecordKindFilter.SPENT -> R.string.journal_kind_spent
             RecordKindFilter.INCOME -> R.string.journal_kind_income
             RecordKindFilter.SPLIT -> R.string.journal_kind_splits
-            RecordKindFilter.DEBT -> R.string.journal_kind_loans
+            RecordKindFilter.LOAN -> R.string.journal_kind_loans
         },
     )
 
@@ -148,7 +148,7 @@ private fun JournalFilterSheetPreview() = FilterPreviewHost(JournalFilter(catego
 
 @Preview(name = "Filter — loans", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
-private fun JournalFilterSheetLoansPreview() = FilterPreviewHost(JournalFilter(kind = RecordKindFilter.DEBT))
+private fun JournalFilterSheetLoansPreview() = FilterPreviewHost(JournalFilter(kind = RecordKindFilter.LOAN))
 
 @Composable
 private fun FilterPreviewHost(filter: JournalFilter) {

@@ -16,7 +16,10 @@ enum class ReportOrder { Date, Category, Amount }
 
 enum class ReportPartGroup { Spending, Money, People, PlansAndYear }
 
-/** The twelve things a report can hold (R19), in the order they are written. */
+/**
+ * The twelve things a report can hold (R19), in the order they are written. Names are stored, so Loans is
+ * still [Debts].
+ */
 enum class ReportFilePart(
     val group: ReportPartGroup,
     val holdsNames: Boolean = false,

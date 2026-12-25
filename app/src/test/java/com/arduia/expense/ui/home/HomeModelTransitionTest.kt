@@ -54,7 +54,7 @@ class HomeModelTransitionTest {
         val arrivals: List<(HomeInputs) -> HomeInputs> =
             listOf(
                 { it.copy(records = full.records) },
-                { it.copy(debts = full.debts) },
+                { it.copy(loans = full.loans) },
                 { it.copy(rules = full.rules) },
                 { it.copy(plans = full.plans) },
                 { it.copy(rates = full.rates) },

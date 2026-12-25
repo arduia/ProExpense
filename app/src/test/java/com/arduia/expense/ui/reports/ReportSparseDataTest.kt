@@ -49,7 +49,7 @@ class ReportSparseDataTest {
             "spending only" to ReportSources(records = spending),
             "one expense" to ReportSources(records = spending.takeLast(1)),
             "income only" to ReportSources(records = income),
-            "loans only" to ReportSources(people = ReportPeopleSources(debts = people.debts)),
+            "loans only" to ReportSources(people = ReportPeopleSources(loans = people.loans)),
             "shared bill only" to ReportSources(people = ReportPeopleSources(sharedCosts = people.sharedCosts)),
             "trips only" to ReportSources(plans = everything.plans),
             "bills only" to ReportSources(repeatRules = everything.repeatRules),

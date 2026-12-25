@@ -2,8 +2,8 @@ package com.arduia.expense.feature.reports
 
 import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CurrencySettingsRepository
-import com.arduia.expense.data.DebtRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.PersonAliasRepository
 import com.arduia.expense.data.PlanRepository
 import com.arduia.expense.data.RepeatRuleRepository
@@ -25,7 +25,7 @@ private const val FALLBACK_CURRENCY = "USD"
 
 data class ReportRepositories(
     val records: FinanceRecordRepository,
-    val debts: DebtRepository,
+    val loans: LoanRepository,
     val sharedCosts: SharedCostRepository,
     val settlements: SettlementRepository,
     val aliases: PersonAliasRepository,
@@ -58,7 +58,7 @@ class ObserveReportInputs(
     private fun sources(): Flow<ReportSources> {
         val people =
             combine(
-                repositories.debts.observeAll(),
+                repositories.loans.observeAll(),
                 repositories.sharedCosts.observeAllIncludingArchived(),
                 repositories.settlements.observeAll(),
                 repositories.aliases.observeAll(),

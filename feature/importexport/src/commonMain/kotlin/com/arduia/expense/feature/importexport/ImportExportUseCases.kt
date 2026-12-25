@@ -13,7 +13,7 @@ class ExportDataUseCase(
     suspend operator fun invoke(format: ExportFormat = ExportFormat.CSV): Result<String> = repository.exportAll(format)
 }
 
-/** Per-record-type CSVs (expenses/events/debts/shared costs), packaged into one zip by the caller. */
+/** Per-record-type CSVs (expenses/events/loans/shared costs), packaged into one zip by the caller. */
 class ExportGroupedDataUseCase(
     private val repository: ImportExportRepository,
 ) {
@@ -48,7 +48,7 @@ class ImportPeopleDataUseCase(
 object ClearDataOptionId {
     const val EXPENSES = "expenses"
     const val EVENTS = "events"
-    const val DEBTS = "debts"
+    const val LOANS = "loans"
     const val SHARED = "shared"
     const val EVERYTHING = "everything"
 }
@@ -68,8 +68,8 @@ class ClearSelectedDataUseCase(
             val result = repository.clearEvents()
             if (result is Result.Error) return result
         }
-        if (ClearDataOptionId.DEBTS in selectedIds) {
-            val result = repository.clearDebts()
+        if (ClearDataOptionId.LOANS in selectedIds) {
+            val result = repository.clearLoans()
             if (result is Result.Error) return result
         }
         if (ClearDataOptionId.SHARED in selectedIds) {

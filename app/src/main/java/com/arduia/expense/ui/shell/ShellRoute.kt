@@ -35,7 +35,8 @@ sealed class ShellRoute(
 
     data object SharedCosts : ShellRoute("shared-costs")
 
-    data object Debt : ShellRoute("debt")
+    /** The ID may be in a saved back stack, so it keeps its first name. */
+    data object Loan : ShellRoute("debt")
 
     data object People : ShellRoute("people")
 
@@ -74,7 +75,7 @@ sealed class ShellRoute(
                 QuickLog,
                 Categories,
                 SharedCosts,
-                Debt,
+                Loan,
                 People,
                 PinSetup,
                 Reports,

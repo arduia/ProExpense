@@ -27,15 +27,6 @@ import com.arduia.expense.feature.categories.ui.preview.previewCategoryList
 import com.arduia.expense.feature.categories.ui.preview.previewCategoryNewDuplicate
 import com.arduia.expense.feature.currency.ui.MoreCurrencyScreen
 import com.arduia.expense.feature.currency.ui.preview.previewMoreCurrencies
-import com.arduia.expense.feature.debt.ui.DebtAddSheetContent
-import com.arduia.expense.feature.debt.ui.DebtDetailScreen
-import com.arduia.expense.feature.debt.ui.DebtListScreen
-import com.arduia.expense.feature.debt.ui.preview.previewDebtAddLent
-import com.arduia.expense.feature.debt.ui.preview.previewDebtLent
-import com.arduia.expense.feature.debt.ui.preview.previewDebtLentDetail
-import com.arduia.expense.feature.debt.ui.preview.previewDebtOwe
-import com.arduia.expense.feature.debt.ui.preview.previewDebtOweDetail
-import com.arduia.expense.feature.debt.ui.preview.previewDebtSettled
 import com.arduia.expense.feature.history.ui.JournalActionsSheetContent
 import com.arduia.expense.feature.history.ui.JournalDetailActions
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
@@ -53,6 +44,15 @@ import com.arduia.expense.feature.importexport.ui.MoreClearScreen
 import com.arduia.expense.feature.importexport.ui.MoreExportScreen
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreClearOptions
 import com.arduia.expense.feature.importexport.ui.preview.previewMoreExportFiles
+import com.arduia.expense.feature.loan.ui.LoanAddSheetContent
+import com.arduia.expense.feature.loan.ui.LoanDetailScreen
+import com.arduia.expense.feature.loan.ui.LoanListScreen
+import com.arduia.expense.feature.loan.ui.preview.previewLoanAddLent
+import com.arduia.expense.feature.loan.ui.preview.previewLoanLent
+import com.arduia.expense.feature.loan.ui.preview.previewLoanLentDetail
+import com.arduia.expense.feature.loan.ui.preview.previewLoanOwe
+import com.arduia.expense.feature.loan.ui.preview.previewLoanOweDetail
+import com.arduia.expense.feature.loan.ui.preview.previewLoanSettled
 import com.arduia.expense.feature.logging.ui.AddExpenseAmountScreen
 import com.arduia.expense.feature.logging.ui.AddExpenseDetailsScreen
 import com.arduia.expense.feature.logging.ui.QuickLogFlow
@@ -101,7 +101,6 @@ import com.arduia.expense.ui.home.HomeShell
 import com.arduia.expense.ui.home.MoneySheet
 import com.arduia.expense.ui.home.MoneySheetActions
 import com.arduia.expense.ui.home.QuickAccessScreen
-import com.arduia.expense.ui.home.previewDebtSheet
 import com.arduia.expense.ui.home.previewHomeBudget
 import com.arduia.expense.ui.home.previewHomeError
 import com.arduia.expense.ui.home.previewHomeEvent
@@ -110,6 +109,7 @@ import com.arduia.expense.ui.home.previewHomeGroup
 import com.arduia.expense.ui.home.previewHomeLoading
 import com.arduia.expense.ui.home.previewHomeNoBudget
 import com.arduia.expense.ui.home.previewHomeTrip
+import com.arduia.expense.ui.home.previewLoanSheet
 import com.arduia.expense.ui.more.MoreHubScreen
 import com.arduia.expense.ui.more.MoreProfileScreen
 import com.arduia.expense.ui.more.ProfileActions
@@ -119,8 +119,8 @@ import com.arduia.expense.ui.splash.SplashScreen
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.feature.auth.R as AuthR
 import com.arduia.expense.feature.categories.R as CategoriesR
-import com.arduia.expense.feature.debt.R as DebtR
 import com.arduia.expense.feature.history.R as HistoryR
+import com.arduia.expense.feature.loan.R as LoanR
 
 /** One navigable screen state in the UI verification catalog. */
 data class UiCatalogEntry(
@@ -246,8 +246,8 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     UiCatalogEntry("home_quick_access", "Quick access") {
                         QuickAccessScreen(HomeLayout(), onChange = {}, onBack = {})
                     },
-                    UiCatalogEntry("home_debt_sheet", "Debt sheet") {
-                        MoneySheet(true, previewDebtSheet, object : MoneySheetActions {})
+                    UiCatalogEntry("home_loan_sheet", "Loans sheet") {
+                        MoneySheet(true, previewLoanSheet, object : MoneySheetActions {})
                     },
                 ),
         ),
@@ -465,27 +465,27 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                 ),
         ),
         UiCatalogSection(
-            id = "debt",
-            title = "Debt tracker",
+            id = "loan",
+            title = "Loans",
             specRef = "09",
             entries =
                 listOf(
-                    UiCatalogEntry("debt_lent", "I lent") {
-                        DebtListScreen(previewDebtLent, {}, {}, {}, {})
+                    UiCatalogEntry("loan_lent", "I lent") {
+                        LoanListScreen(previewLoanLent, {}, {}, {}, {})
                     },
-                    UiCatalogEntry("debt_owe", "I owe") {
-                        DebtListScreen(previewDebtOwe, {}, {}, {}, {})
+                    UiCatalogEntry("loan_owe", "I owe") {
+                        LoanListScreen(previewLoanOwe, {}, {}, {}, {})
                     },
-                    UiCatalogEntry("debt_add", "Add record sheet") {
+                    UiCatalogEntry("loan_add", "Add record sheet") {
                         Box(Modifier.fillMaxSize()) {
-                            DebtListScreen(previewDebtLent, {}, {}, {}, {})
+                            LoanListScreen(previewLoanLent, {}, {}, {}, {})
                             ProBottomSheetHost(
                                 visible = true,
-                                title = stringResource(DebtR.string.debt_new_record),
+                                title = stringResource(LoanR.string.loan_new_record),
                                 onClose = {},
                             ) {
-                                DebtAddSheetContent(
-                                    form = previewDebtAddLent,
+                                LoanAddSheetContent(
+                                    form = previewLoanAddLent,
                                     onSideSelected = {},
                                     onPersonChange = {},
                                     onAmountChange = {},
@@ -498,51 +498,51 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                             }
                         }
                     },
-                    UiCatalogEntry("debt_lent_detail", "Detail · lent") {
-                        DebtDetailScreen(previewDebtLentDetail, {}, {}, {}, {}, {})
+                    UiCatalogEntry("loan_lent_detail", "Detail · lent") {
+                        LoanDetailScreen(previewLoanLentDetail, {}, {}, {}, {}, {})
                     },
-                    UiCatalogEntry("debt_owe_detail", "Detail · owe") {
-                        DebtDetailScreen(previewDebtOweDetail, {}, {}, {}, {}, {})
+                    UiCatalogEntry("loan_owe_detail", "Detail · owe") {
+                        LoanDetailScreen(previewLoanOweDetail, {}, {}, {}, {}, {})
                     },
-                    UiCatalogEntry("debt_conflict", "Opposite-side warning", edge = true) {
+                    UiCatalogEntry("loan_conflict", "Opposite-side warning", edge = true) {
                         Box(Modifier.fillMaxSize()) {
-                            DebtListScreen(previewDebtLent, {}, {}, {}, {})
+                            LoanListScreen(previewLoanLent, {}, {}, {}, {})
                             ProAlertDialog(
                                 visible = true,
                                 icon = ProIconGlyph.User,
                                 iconTint = ProExpenseTheme.colors.warning,
                                 iconBackground = ProExpenseTheme.colors.warningTint,
-                                title = stringResource(DebtR.string.debt_conflict_title, "John"),
+                                title = stringResource(LoanR.string.loan_conflict_title, "John"),
                                 body =
                                     AnnotatedString(
                                         stringResource(
-                                            DebtR.string.debt_conflict_body,
+                                            LoanR.string.loan_conflict_body,
                                             "John",
-                                            "\"" + stringResource(DebtR.string.debt_tab_owe) + "\"",
-                                            "\"" + stringResource(DebtR.string.debt_tab_lent) + "\"",
+                                            "\"" + stringResource(LoanR.string.loan_tab_owe) + "\"",
+                                            "\"" + stringResource(LoanR.string.loan_tab_lent) + "\"",
                                         ),
                                     ),
-                                confirmLabel = stringResource(DebtR.string.debt_continue),
+                                confirmLabel = stringResource(LoanR.string.loan_continue),
                                 onConfirm = {},
-                                dismissLabel = stringResource(DebtR.string.debt_cancel),
+                                dismissLabel = stringResource(LoanR.string.loan_cancel),
                                 onDismiss = {},
                                 confirmVariant = ProButtonVariant.Warning,
                             )
                         }
                     },
-                    UiCatalogEntry("debt_settled", "Delete settled confirm", edge = true) {
+                    UiCatalogEntry("loan_settled", "Delete settled confirm", edge = true) {
                         Box(Modifier.fillMaxSize()) {
-                            DebtListScreen(previewDebtSettled, {}, {}, {}, {})
+                            LoanListScreen(previewLoanSettled, {}, {}, {}, {})
                             ProAlertDialog(
                                 visible = true,
                                 icon = ProIconGlyph.Close,
                                 iconTint = ProExpenseTheme.colors.danger,
                                 iconBackground = ProExpenseTheme.colors.dangerTint,
-                                title = stringResource(DebtR.string.debt_delete_title),
-                                body = AnnotatedString(stringResource(DebtR.string.debt_delete_body, "Aiko")),
-                                confirmLabel = stringResource(DebtR.string.debt_delete),
+                                title = stringResource(LoanR.string.loan_delete_title),
+                                body = AnnotatedString(stringResource(LoanR.string.loan_delete_body, "Aiko")),
+                                confirmLabel = stringResource(LoanR.string.loan_delete),
                                 onConfirm = {},
-                                dismissLabel = stringResource(DebtR.string.debt_cancel),
+                                dismissLabel = stringResource(LoanR.string.loan_cancel),
                                 onDismiss = {},
                                 confirmVariant = ProButtonVariant.Danger,
                             )

@@ -1,6 +1,6 @@
 # REQ-PRD-2 — Close the gaps left by REQ-PRD-1 (people, reminders, backup, tests)
 
-> **Service:** product-wide, across `feature:debt`, `feature:sharedcost`, `feature:notifications`, `feature:importexport`, `core:domain`, `core:storage`, `app` · **Screens:** Home People card, Record a loan, Settle up, New split, More (Reminders) · **Priority:** 🟠 Should
+> **Service:** product-wide, across `feature:loan`, `feature:sharedcost`, `feature:notifications`, `feature:importexport`, `core:domain`, `core:storage`, `app` · **Screens:** Home People card, Record a loan, Settle up, New split, More (Reminders) · **Priority:** 🟠 Should
 > **Status:** ✅ Implemented — R2 (Drive sync of people data) is delivered by [REQ-SYNC-1](../sync/REQ-SYNC-1.md), the sync engine · extends [REQ-PRD-1](REQ-PRD-1.md); the numbering below is new (`R1…`) and cross-references REQ-PRD-1 as `PRD-1 R<n>`.
 
 ## Summary
@@ -10,7 +10,7 @@ missing or only half done, and several of its screens and flows have no automate
 requirement closes them: the backup format says which version it is, the People card shows the loan
 nudge it promised, Reminders explains how to recover from blocked notifications, a new loan asks
 "Same person?" before it saves, a settlement can be dated, and a split can be logged to an event.
-It also names the tests, the lint debt and the release checks that must exist before the REQ-PRD-1
+It also names the tests, the lint loan and the release checks that must exist before the REQ-PRD-1
 features ship.
 
 ## Scope
@@ -38,7 +38,7 @@ itself (a maintainer action); any new product feature.
 | ID | Requirement |
 |----|-------------|
 | R1 | Every backup zip shall carry a `format.json` with `{"version": 2}`. A reader shall treat a zip without it as version 1 and import it unchanged; a version above 2 shall be refused with "This backup is from a newer version of Pro Expense." and nothing imported. (PRD-1 R23, version part) |
-| R2 | When people data (debts, splits, settlements, same-person answers) becomes part of Drive sync, it shall use the same file set and `format.json` version as export. Until the sync engine exists, sync carries no people data and the sync screen shall not claim it does. (PRD-1 R23, sync part: deferred, recorded) |
+| R2 | When people data (loans, splits, settlements, same-person answers) becomes part of Drive sync, it shall use the same file set and `format.json` version as export. Until the sync engine exists, sync carries no people data and the sync screen shall not claim it does. (PRD-1 R23, sync part: deferred, recorded) |
 | R3 | The People card shall show, on a loan with no due date unsettled for 30 days or a loan reaching its due date, a nudge line with a **Remind <name>** action that opens the share sheet with the editable balance summary (PRD-1 R19). The nudge appears with Reminders off; it is independent of notifications. (PRD-1 R18) |
 | R4 | When notifications are blocked at system level and the user turns Reminders on, the switch shall return to off and the row shall show "Notifications are off for Pro Expense" with **Open settings**, which opens the app's notification settings. The row returns to normal once notifications are allowed. (PRD-1 R22) |
 | R5 | Recording a loan shall check the typed name against existing people as the user leaves the Person field; a close name shall show "Same person as <name>?" with **Same person** and **Different people** before Save, and the answer shall be remembered. Nothing is asked when the name matches exactly or no name is close. (PRD-1 R17) |
@@ -85,7 +85,7 @@ the PIN lock (PRD-1 R24). Everything stays in export and import.
 
 ## Impact
 
-- **Screens:** Home People card (03), Record a loan, Settle up, New split, More (Reminders). **Modules:** `feature:debt`, `feature:sharedcost`, `feature:notifications`, `feature:importexport`, `core:domain`, `core:storage`, `app`.
+- **Screens:** Home People card (03), Record a loan, Settle up, New split, More (Reminders). **Modules:** `feature:loan`, `feature:sharedcost`, `feature:notifications`, `feature:importexport`, `core:domain`, `core:storage`, `app`.
 - **Data:** a new `format.json` in the backup zip; settlement and split rows already carry date and event.
 - **Stage 3:** needed — the backup format and a storage-visible change (R1), a shared-cost contract change (R7) and the PIN-lock path of the nudge action (R3).
 

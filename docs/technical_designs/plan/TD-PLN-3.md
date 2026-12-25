@@ -118,7 +118,7 @@ No new dependency — existing SQLDelight, Navigation 3, Koin and coroutines cov
 
 ## Chosen design
 
-- **Module impact** (dependency order): `core:domain` (`PlanRate`) → `core:data` (`PlanRepository.observeRates/setRate`, `observeTripCategoryPlans`; `clearRecordLink` leaves the contract) → `core:storage` → `feature:plan` → `feature:history`, `feature:debt` → `app`.
+- **Module impact** (dependency order): `core:domain` (`PlanRate`) → `core:data` (`PlanRepository.observeRates/setRate`, `observeTripCategoryPlans`; `clearRecordLink` leaves the contract) → `core:storage` → `feature:plan` → `feature:history`, `feature:loan` → `app`.
 - **Conversion.** `PlanConverter(plan, rates).toPlanCents(line): Long?`, first match wins:
   1. the expense is in the plan currency → its amount;
   2. its home amount is in the plan currency → the home amount;
@@ -321,7 +321,7 @@ Searched with `grep` over `app`, `core`, `feature`, `shared` (2026-12-22).
 | 4 | Converter, detail state, fund use cases | `feature:plan` commonMain | unit tests |
 | 5 | Shared components | `shared` | bounds tests, Reports baselines |
 | 6 | Detail, hub, setup, rate, fund history | `feature:plan` androidMain | previews, Roborazzi |
-| 7 | Part of, In plans | `feature:history`, `feature:debt` | Roborazzi |
+| 7 | Part of, In plans | `feature:history`, `feature:loan` | Roborazzi |
 | 8 | Routes and wiring | `app` | navigation tests |
 | 9 | Strings, specs, user stories | resources, docs | wording test, `design-compare.py` |
 | 10 | Full gate | — | `./gradlew verifyAll` |

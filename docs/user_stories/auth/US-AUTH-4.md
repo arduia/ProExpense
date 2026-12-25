@@ -139,7 +139,7 @@ makes the privacy promise credible.
 
 **Given**
 
-* PIN is on and I am inside a full-screen flow opened from a tab (Reports, Debt, Split a bill,
+* PIN is on and I am inside a full-screen flow opened from a tab (Reports, Loan, Split a bill,
   Categories, Add / Edit expense, Notifications, Monthly budget).
 
 **When**
@@ -156,7 +156,7 @@ makes the privacy promise credible.
 ## Functional Requirements
 
 * [ ] Lock screen has no back-navigation escape.
-* [ ] No full-screen flow (Reports, Debt, Split, Categories, Add/Edit expense, Notifications, Monthly
+* [ ] No full-screen flow (Reports, Loan, Split, Categories, Add/Edit expense, Notifications, Monthly
   budget) draws above the lock screen; the flow returns after a correct PIN.
 * [ ] Correct PIN entry routes directly to Home.
 * [ ] Incorrect PIN entry shows danger-outline dots, a shake animation, and the retry message.

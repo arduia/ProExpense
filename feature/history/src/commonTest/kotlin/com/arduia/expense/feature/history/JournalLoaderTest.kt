@@ -27,7 +27,7 @@ class JournalLoaderTest {
                         entry("late", at(today, 23, 55, zone)),
                         entry("after", at(LocalDate(2026, 5, 21), 0, 0, zone)),
                     )
-                val day = JournalLoader(history, FakeDebts(), zone).range(today, today, JournalFilter())
+                val day = JournalLoader(history, FakeLoans(), zone).range(today, today, JournalFilter())
                 assertEquals(listOf("late", "early"), day.days.ids(), zone.id)
             }
         }
@@ -37,7 +37,7 @@ class JournalLoaderTest {
     fun aRangeIncludesItsLastDay() =
         runTest {
             val history = FakeJournalHistory(entry("last", at(LocalDate(2026, 5, 17), 21)))
-            val range = JournalLoader(history, FakeDebts(), bangkok).range(lastWeek, LocalDate(2026, 5, 17), JournalFilter())
+            val range = JournalLoader(history, FakeLoans(), bangkok).range(lastWeek, LocalDate(2026, 5, 17), JournalFilter())
             assertEquals(listOf("last"), range.days.ids())
         }
 
@@ -50,7 +50,7 @@ class JournalLoaderTest {
                     entry("lunch", at(today), 1_800),
                     entry("salary", at(today, 9), 240_000, type = RecordType.INCOME),
                 )
-            val week = JournalLoader(history, FakeDebts(), bangkok).week(thisWeek, JournalFilter(), today)
+            val week = JournalLoader(history, FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today)
             assertEquals(1_800L to 240_000L, week.days.single().let { it.spentCents to it.incomeCents })
             assertEquals(1_800, week.totals.spentCents)
             assertEquals(1_800, week.monthSpentCents)
@@ -64,7 +64,7 @@ class JournalLoaderTest {
             val june = entry("june", at(LocalDate(2026, 6, 2)), 700)
             val history = FakeJournalHistory(*many.toTypedArray(), june)
             val week =
-                JournalLoader(history, FakeDebts(), bangkok)
+                JournalLoader(history, FakeLoans(), bangkok)
                     .week(LocalDate(2026, 5, 25), JournalFilter(), today = LocalDate(2026, 6, 20))
             assertEquals(60, week.totals.count)
             assertEquals(6_000, week.totals.spentCents)
@@ -77,7 +77,7 @@ class JournalLoaderTest {
     fun earlierEntries_giveAPreviousWeekAndADateToGoTo() =
         runTest {
             val old = LocalDate(2026, 4, 3)
-            val loader = JournalLoader(FakeJournalHistory(entry("old", at(old))), FakeDebts(), bangkok)
+            val loader = JournalLoader(FakeJournalHistory(entry("old", at(old))), FakeLoans(), bangkok)
 
             val empty = loader.week(thisWeek, JournalFilter(), today)
             assertEquals(old, empty.latestBefore)
@@ -88,22 +88,22 @@ class JournalLoaderTest {
             assertNull(beforeFirst.latestBefore)
             assertNull(beforeFirst.previousWeek)
             assertFalse(beforeFirst.isJournalEmpty)
-            assertTrue(JournalLoader(FakeJournalHistory(), FakeDebts(), bangkok).week(thisWeek, JournalFilter(), today).isJournalEmpty)
+            assertTrue(JournalLoader(FakeJournalHistory(), FakeLoans(), bangkok).week(thisWeek, JournalFilter(), today).isJournalEmpty)
         }
 
     // A loan kept out of the records is listed and counted, and never part of a total.
     @Test
     fun unrecordedLoan_isListedButNeverInATotal() =
         runTest {
-            val debts = FakeDebts(loan("open", at(today)), loan("recorded", at(today), recorded = true))
-            val loader = JournalLoader(FakeJournalHistory(), debts, bangkok)
+            val loans = FakeLoans(loan("open", at(today)), loan("recorded", at(today), recorded = true))
+            val loader = JournalLoader(FakeJournalHistory(), loans, bangkok)
 
             val week = loader.week(thisWeek, JournalFilter(), today)
             assertEquals(listOf("open"), week.days.ids())
             assertEquals(1, week.totals.count)
             assertEquals(0, week.totals.spentCents)
             assertFalse(week.isJournalEmpty)
-            assertEquals(1, loader.count(JournalFilter(kind = RecordKindFilter.DEBT)))
+            assertEquals(1, loader.count(JournalFilter(kind = RecordKindFilter.LOAN)))
             assertEquals(0, loader.count(JournalFilter(categoryIds = setOf("food"))))
             assertEquals(0, loader.count(JournalFilter(kind = RecordKindFilter.SPENT)))
         }
@@ -119,7 +119,7 @@ class JournalLoaderTest {
                     entry("usd", at(today)),
                     entry("rent", at(today), category = "bills", currency = "THB"),
                 )
-            val loader = JournalLoader(history, FakeDebts(), bangkok)
+            val loader = JournalLoader(history, FakeLoans(), bangkok)
             val filter = JournalFilter(RecordKindFilter.SPENT, setOf("food", "transport"), "THB")
             val week = loader.week(thisWeek, filter, today)
             assertEquals(setOf("food", "taxi"), week.days.ids().toSet())
@@ -137,7 +137,7 @@ class JournalLoaderTest {
                     entry("category", at(LocalDate(2025, 1, 5)), category = "cafe"),
                     entry("amount", at(lastWeek), 14_250),
                 )
-            val loader = JournalLoader(history, FakeDebts(loan("aiko", at(today)), loan("ben", at(today), "Ben")), bangkok)
+            val loader = JournalLoader(history, FakeLoans(loan("aiko", at(today)), loan("ben", at(today), "Ben")), bangkok)
             val labels = mapOf("cafe" to "Coffee & tea", "food" to "Food")
 
             assertEquals(listOf("note", "category"), loader.search(" coffee ", labels, null).days.ids())
@@ -156,7 +156,7 @@ class JournalLoaderTest {
                 (0 until 3).flatMap { d ->
                     (0 until 30).map { entry("d$d-$it", at(LocalDate(2026, 5, 10 - d), 8, it), 100, note = "tea") }
                 }
-            val results = JournalLoader(FakeJournalHistory(*days.toTypedArray()), FakeDebts(), bangkok).search("tea", emptyMap(), null)
+            val results = JournalLoader(FakeJournalHistory(*days.toTypedArray()), FakeLoans(), bangkok).search("tea", emptyMap(), null)
             assertEquals(listOf(30, 30), results.days.map { it.entries.size })
             assertFalse(results.endReached)
             assertEquals(90, results.totals.count)

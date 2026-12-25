@@ -18,7 +18,7 @@ list screen itself, including its empty state; it does not define what produces 
 
 **Out of scope**
 - Push / system notifications — out of MVP (PRD "Out of Scope for MVP"; philosophy non-goals).
-- Debt due-date reminders — US-DEBT-2 states due dates never trigger reminders in the MVP.
+- Loan due-date reminders — US-LOAN-2 states due dates never trigger reminders in the MVP.
 - Any producer of notification items (budget alerts, event alerts, sync status) — post-MVP, needs its own requirement.
 - Unread badge / dot on the bell — post-MVP, depends on a producer existing.
 
@@ -71,7 +71,7 @@ list screen itself, including its empty state; it does not define what produces 
 
 - **Screens:** 03 Home (wire the existing bell), new Notifications screen.
 - **Modules:** `app` (navigation, screen, ViewModel); possibly `feature:*` only if a repository contract is chosen (see open question 1).
-- **Other requirements:** US-HOME-1 (header), US-DEBT-2 (no reminders), PRD out-of-scope list.
+- **Other requirements:** US-HOME-1 (header), US-LOAN-2 (no reminders), PRD out-of-scope list.
 - **Stage 2 (screen design):** needed — new screen and navigation target.
 - **Stage 3 (technical design):** needed — introduces a navigation destination and decides whether a notification model/repository contract exists (public API, shared across features).
 
@@ -81,7 +81,7 @@ list screen itself, including its empty state; it does not define what produces 
 |------------|--------|
 | The bell is the intended entry point; its `onNotificationsClick` seam is the wiring point | `app/.../ui/home/HomeScreen.kt` |
 | "Notification" means an in-app list, not push/system notifications | PRD and philosophy list *push* notifications as out of scope, not an in-app list |
-| Nothing produces notifications in the MVP, so the shipped list is empty | US-DEBT-2 (no reminders); no producer exists in code |
+| Nothing produces notifications in the MVP, so the shipped list is empty | US-LOAN-2 (no reminders); no producer exists in code |
 | Sync status is not shown here | `docs/user_stories/sync/` defines its own surfaces |
 | Rows are newest-first with title, optional body, timestamp | Common list convention; no project source — flagged for review |
 

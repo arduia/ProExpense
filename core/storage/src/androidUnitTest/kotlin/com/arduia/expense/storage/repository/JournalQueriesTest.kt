@@ -8,8 +8,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -103,7 +103,7 @@ class JournalQueriesTest {
                 "INSERT INTO plan(id, name, name_key, plan_type, currency_code, created_at) " +
                     "VALUES ('p1','Bali Trip','bali trip',1,'USD',1)",
             )
-            repo.upsert(record("d1", link = RecordLink.ToDebt(DebtId("d1"))))
+            repo.upsert(record("d1", link = RecordLink.ToLoan(LoanId("d1"))))
             repo.upsert(record("split", link = RecordLink.ToSharedCost(SharedCostId("s1"))))
             repo.upsert(record("trip", link = RecordLink.ToPlan(PlanId("p1"))))
 
@@ -268,7 +268,7 @@ class JournalQueriesTest {
             val recents = SqlDelightRecentSearchRepository(database.recentSearchQueries, Dispatchers.Unconfined)
             val clear = SqlDelightClearDataRepository(database, Dispatchers.Unconfined)
             recents.remember("mina")
-            clear.clearDebts()
+            clear.clearLoans()
             assertEquals(listOf("mina"), current())
             clear.clearExpenses()
             assertEquals(emptyList(), current())

@@ -9,7 +9,7 @@ data class SharedCost(
     val recordedAtEpochMillis: Long,
     val isArchived: Boolean = false,
     // Off by default (US-SHC-4) — a split is reference data for the group, not automatically the
-    // user's own spending; opting in links it to a FinanceRecord the same way Debt's
+    // user's own spending; opting in links it to a FinanceRecord the same way Loan's
     // "record as transaction" toggle does.
     val recordAsTransaction: Boolean = false,
     // Null means the user (participant #1) paid; otherwise the participant who fronted the money (R12).

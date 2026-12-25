@@ -1,6 +1,6 @@
 package com.arduia.expense.ui.journal
 
-import com.arduia.expense.data.DebtRepository
+import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.Result
 import com.arduia.expense.domain.RecordType
 import com.arduia.expense.feature.history.JournalFilter
@@ -45,9 +45,9 @@ class SpendingTotalsAgreeTest {
     @Test
     fun monthWeekAndDayTotals_areTheSameInJournalHomeAndReports() =
         runTest {
-            val debts = mockk<DebtRepository>()
-            coEvery { debts.getAll() } returns Result.Success(emptyList())
-            val loader = JournalLoader(FakeJournalRecords(*records.toTypedArray()), debts, zone)
+            val loans = mockk<LoanRepository>()
+            coEvery { loans.getAll() } returns Result.Success(emptyList())
+            val loader = JournalLoader(FakeJournalRecords(*records.toTypedArray()), loans, zone)
             val journal = loader.week(monday, JournalFilter(), today = days.last())
             val inputs = ReportInputs(ReportSources(records = records), days.last(), zone)
 

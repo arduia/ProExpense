@@ -161,7 +161,7 @@ internal class JournalUiMapper(
                 entries.map { entry ->
                     when (entry) {
                         is JournalEntry.Record -> entry.record.toRowModel(labels)
-                        is JournalEntry.Loan -> entry.debt.toDebtRowModel()
+                        is JournalEntry.Loan -> entry.loan.toLoanRowModel()
                     }
                 },
         )

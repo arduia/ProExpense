@@ -5,8 +5,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordLink
@@ -48,7 +48,7 @@ sealed class SaveExpenseOutcome {
 private fun SaveExpenseInput.toLink(): RecordLink =
     when (linkTagKind) {
         TagOptionKind.EVENT -> RecordLink.ToPlan(PlanId(linkTagId.orEmpty()), personal = includeInExpenseList)
-        TagOptionKind.DEBT -> RecordLink.ToDebt(DebtId(linkTagId.orEmpty()))
+        TagOptionKind.LOAN -> RecordLink.ToLoan(LoanId(linkTagId.orEmpty()))
         null -> RecordLink.None
     }
 
@@ -123,7 +123,7 @@ class UpdateExpenseUseCase(
             input.toHomeCurrencyMoneyOrNull(money)
                 ?: return SaveExpenseOutcome.InvalidExchangeRate
         // Preserves a pre-existing shared-cost link when the user leaves the tag untouched, since
-        // the tag picker only surfaces events and debts.
+        // the tag picker only surfaces events and loans.
         val link =
             if (input.linkTagKind == null && existing.link is RecordLink.ToSharedCost) {
                 existing.link

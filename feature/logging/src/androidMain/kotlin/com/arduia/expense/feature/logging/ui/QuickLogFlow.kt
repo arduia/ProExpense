@@ -66,7 +66,7 @@ fun QuickLogFlow(
     draftAmountLabel: String? = null,
     onSaved: (ExpenseEntryState) -> Unit = { onDismiss() },
     tagEvents: List<TagLinkOption> = emptyList(),
-    tagDebts: List<TagLinkOption> = emptyList(),
+    tagLoans: List<TagLinkOption> = emptyList(),
     defaultCategories: List<Pair<String, String>> = defaultExpenseCategories,
     customCategories: List<Pair<String, String>> = customExpenseCategories,
     // Direction (expense vs income) is derived from the selected category's own type — looked
@@ -80,7 +80,7 @@ fun QuickLogFlow(
     // (unlike success, which dismisses immediately), so this is the one outcome this composable can
     // reliably surface itself; a count, so a second failure shows again.
     failedSaves: Int = 0,
-    // A pre-selected event/debt link (e.g. "Add expense" from an Event card) resolved from a
+    // A pre-selected event/loan link (e.g. "Add expense" from an Event card) resolved from a
     // live, asynchronously-loaded tag catalog. It is often still null on first composition —
     // baking it only into `startState` would silently drop it, since `state` below is captured
     // once via `remember` and never re-reads `startState` after that. Re-applied via effect
@@ -127,7 +127,7 @@ fun QuickLogFlow(
         }
     }
 
-    // Re-applies a pre-selected event/debt link once its async lookup resolves, since it is
+    // Re-applies a pre-selected event/loan link once its async lookup resolves, since it is
     // frequently still null when `state` above captures its initial snapshot (US-PLN-1 "Add
     // expense" pre-tagging). Only applies while the user hasn't already picked a different tag.
     LaunchedEffect(initialLinkedTag) {
@@ -298,8 +298,8 @@ fun QuickLogFlow(
                             onSaved(state)
                         },
                         tagEvents = tagEvents,
-                        tagDebts = tagDebts,
-                        showTagField = tagEvents.isNotEmpty() || tagDebts.isNotEmpty(),
+                        tagLoans = tagLoans,
+                        showTagField = tagEvents.isNotEmpty() || tagLoans.isNotEmpty(),
                         defaultCategories = visibleDefaultCategories,
                         customCategories = visibleCustomCategories,
                         onAddCategory = onAddCategory,

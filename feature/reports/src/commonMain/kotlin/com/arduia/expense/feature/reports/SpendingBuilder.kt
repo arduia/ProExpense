@@ -40,7 +40,7 @@ internal fun spendingPart(
 /** What an entry is grouped under: its category, or what it really is when that category is only bookkeeping (R8). */
 fun FinanceRecord.reportCategoryKey(): String =
     when (kind()) {
-        RecordKind.DEBT_LENT -> REPORT_LENT_KEY
+        RecordKind.LOAN_LENT -> REPORT_LENT_KEY
         RecordKind.SPLIT -> REPORT_SHARED_KEY
         else -> categoryId.value
     }

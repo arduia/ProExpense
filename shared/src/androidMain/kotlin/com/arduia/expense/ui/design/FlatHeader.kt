@@ -209,7 +209,7 @@ fun ProHeaderIconButton(
 private fun ProFlatHeaderPreview() {
     ProExpenseTheme {
         ProFlatHeader(
-            title = "Debt",
+            title = "Loans",
             eyebrow = "Loans & IOUs",
             onBack = {},
         )
@@ -225,7 +225,7 @@ private fun ProFlatHeaderPreview() {
 private fun ProFlatHeaderDarkPreview() {
     ProExpenseTheme(darkTheme = true) {
         ProFlatHeader(
-            title = "Debt",
+            title = "Loans",
             eyebrow = "Loans & IOUs",
             onBack = {},
         )
@@ -259,7 +259,7 @@ private fun ProFlatHeaderRtlPreview() {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         ProExpenseTheme {
             ProFlatHeader(
-                title = "Debt",
+                title = "Loans",
                 eyebrow = "Loans & IOUs",
                 onBack = {},
             )

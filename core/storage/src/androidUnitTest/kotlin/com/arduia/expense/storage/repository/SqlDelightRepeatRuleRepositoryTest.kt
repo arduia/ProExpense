@@ -106,7 +106,7 @@ class SqlDelightRepeatRuleRepositoryTest {
             val export =
                 SqlDelightImportExportRepository(
                     financeRecordRepository = records,
-                    debtRepository = SqlDelightDebtRepository(database.debtQueries, records, Dispatchers.Unconfined),
+                    loanRepository = SqlDelightLoanRepository(database.debtQueries, records, Dispatchers.Unconfined),
                     sharedCostRepository = SqlDelightSharedCostRepository(database.sharedCostQueries, records, Dispatchers.Unconfined),
                     repeatRuleRepository = repo,
                     dispatcher = Dispatchers.Unconfined,

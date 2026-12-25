@@ -18,7 +18,7 @@ selected."
 **In scope**
 - One shared date range picker for plan dates (event, trip, group costs) and the Journal's date filter.
 - The keyboard and system back rules, also for the full-screen single-date pickers (expense date and
-  time, debt due date), which share the frame that has the defect.
+  time, loan due date), which share the frame that has the defect.
 
 **Out of scope**
 - A new look for the single-date pickers.

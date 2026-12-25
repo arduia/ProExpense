@@ -20,7 +20,7 @@ class ArchitectureTest {
             "auth",
             "importexport",
             "sync",
-            "debt",
+            "loan",
             "plan",
             "reports",
             "categories",

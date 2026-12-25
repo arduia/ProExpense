@@ -29,7 +29,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 |---|---|
 | 🔴 Must | MVP-blocking — core value |
 | 🟡 Should | High value, ships if capacity allows |
-| 🔵 Phase 2 | Post-MVP per roadmap (Journal extras, Event Budget, Debt, Localization, Biometric) |
+| 🔵 Phase 2 | Post-MVP per roadmap (Journal extras, Event Budget, Loan, Localization, Biometric) |
 
 **Personas** (PRD): 🎓 Maya (Student) · 🏠 Siti (Housekeeper) · ✈️ Carlos (Traveler) ·
 👫 Aiko (Cost Sharer) · 💼 Raj (Freelancer) · 🧳 Sophie (Expat) · 🎉 James (Event Organizer) ·
@@ -46,7 +46,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | [history](history/user-stories.md) | HIS-1…8 | 05 Journal · 06 Journal Detail | Record History / Financial Journal |
 | [currency](currency/user-stories.md) | CUR-1…4 | 02P Currency picker · 13 More → Currency · 04 Add Expense | Multi-Currency |
 | [plan](plan/user-stories.md) | PLN-1…3 | 22 Plans hub · 23 Event · 24 Trip · 25 Group | Plans (Events, Trips, Group costs) |
-| [debt](debt/user-stories.md) | DEBT-1…4 | 09 Debt Tracker | Debt & Lending Tracker |
+| [loan](loan/user-stories.md) | LOAN-1…4 | 09 Loans | Loans |
 | [sharedcost](sharedcost/user-stories.md) | SHC-1…6 | 10 Shared Costs | Shared Costs |
 | [people](people/user-stories.md) | PPL-1…4 | 18 People | Money with people |
 | [reminders](reminders/user-stories.md) | REM-1…3 | 13 More · 03 Home | Reminders |
@@ -68,7 +68,7 @@ grounded in the screen behaviors and edge cases so they are testable.
 | history | HIS-1…8 | 7 | 1 |
 | currency | CUR-1…4 | 4 | — |
 | plan | PLN-1…3 | — | 3 |
-| debt | DEBT-1…4 | — | 4 |
+| loan | LOAN-1…4 | — | 4 |
 | sharedcost | SHC-1…6 | 6 | — |
 | people | PPL-1…4 | 4 | — |
 | reminders | REM-1…3 | 3 | — |
@@ -80,5 +80,5 @@ grounded in the screen behaviors and edge cases so they are testable.
 | app-shell / settings | HOME-1…10, MORE-1…4 | 7 | 1 |
 
 > Stories trace to PRD use cases and the screen-spec user journey. Phase tags follow the PRD roadmap:
-> Journal extras, Event Budget, Debt & Lending, Localization, and Biometric are Phase 2, but their
+> Journal extras, Event Budget, Loans, Localization, and Biometric are Phase 2, but their
 > screens exist in this build, so their stories are documented here for completeness.

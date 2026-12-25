@@ -1,6 +1,6 @@
 # REQ-PRD-3 — Friends: a saved friend you create and link, with a name, a picture and contact info
 
-> **Service:** product-wide, across `feature:debt`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `core:domain`, `core:data`, `core:storage`, `shared`, `app` · **Screens:** Friends list (was People), Friend detail (was Person detail), Add / Edit friend (new), Picture picker (new), Record a loan and New split (person field), Home card, More row · **Priority:** 🟠 Should
+> **Service:** product-wide, across `feature:loan`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `core:domain`, `core:data`, `core:storage`, `shared`, `app` · **Screens:** Friends list (was People), Friend detail (was Person detail), Add / Edit friend (new), Picture picker (new), Record a loan and New split (person field), Home card, More row · **Priority:** 🟠 Should
 > **Status:** ✅ Approved (stage 1, option B) · extends [REQ-PRD-1](REQ-PRD-1.md) R11–R20 and [REQ-PRD-2](REQ-PRD-2.md) R5; numbering below is new (`R1…`), cross-references are `PRD-1 R<n>`.
 
 ## Summary
@@ -32,9 +32,9 @@ an edit action and the friend's info are added to them.
 ## Current behaviour
 
 - No person is stored. `PersonLedger` (`core:domain`) builds one row per lower-cased trimmed name found on splits (`shared_cost.participants_json`) and loans (`debt_record`); `person_alias` stores "same person?" answers by name key; `settlement.person_key` is that name key (PRD-1 R11, R17).
-- The person field on Record a loan is free text (30 characters, `debt_person_counter`) with the "same person" prompt; New split takes participant names the same way.
+- The person field on Record a loan is free text (30 characters, `loan_person_counter`) with the "same person" prompt; New split takes participant names the same way.
 - List and detail (`PeopleScreen`, `PersonDetailScreen`) show a coloured initial and the name; there is no add, edit or info.
-- User-visible "People" strings live in `feature/debt` and `app` resources (en, th, my).
+- User-visible "People" strings live in `feature/loan` and `app` resources (en, th, my).
 
 ## Requirements
 
@@ -108,7 +108,7 @@ an edit action and the friend's info are added to them.
 
 ## Impact
 
-- **Screens:** Friends list, Friend detail, Add/Edit friend (new), picture picker (new), Record a loan, New split, Home card, More row, Export/Import. · **Modules:** `core:domain` (Friend, ledger by friend id), `core:data` (FriendRepository), `core:storage` (friend table, links, migration, photo files), `feature:debt`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `shared` (avatar component, picker seam), `app`. · **Other requirements:** PRD-1 R11–R20, R23, R24; PRD-2 R5; SYNC-1; IE-1.
+- **Screens:** Friends list, Friend detail, Add/Edit friend (new), picture picker (new), Record a loan, New split, Home card, More row, Export/Import. · **Modules:** `core:domain` (Friend, ledger by friend id), `core:data` (FriendRepository), `core:storage` (friend table, links, migration, photo files), `feature:loan`, `feature:sharedcost`, `feature:importexport`, `feature:sync`, `shared` (avatar component, picker seam), `app`. · **Other requirements:** PRD-1 R11–R20, R23, R24; PRD-2 R5; SYNC-1; IE-1.
 - **Design (stage 1 sample + stage 2 mockups + stage 4 detail):** needed — new form, picker, person-field suggestions; list and detail keep their design · approved option: **B** — quick-add sheet (name + picture, "+ Add phone, email or note" expands the rest); Edit uses the full form; list and detail keep the current design
 - **Stage 3 (technical design):** needed — new entity, data move, sync and export format changes, `expect`/`actual` seam.
 

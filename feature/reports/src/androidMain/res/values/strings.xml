@@ -198,7 +198,7 @@
     <string name="reports_part_biggest">Biggest expenses</string>
     <string name="reports_part_entries">Every entry</string>
     <string name="reports_part_income">Income and what is left</string>
-    <string name="reports_part_debts">Debts</string>
+    <string name="reports_part_loans">Loans</string>
     <string name="reports_part_plans">Trips and events</string>
     <string name="reports_part_year">Year so far</string>
     <string name="reports_holds_names_today">Holds names · today’s balances</string>
@@ -263,7 +263,7 @@
     <string name="reports_left_total">Left</string>
     <string name="reports_budget_of">Budget, of %1$s</string>
     <string name="reports_bills_due">Repeating bills, %1$s</string>
-    <string name="reports_debts_on">Debts on %1$s</string>
+    <string name="reports_loans_on">Loans on %1$s</string>
     <string name="reports_person_number">Person %1$s</string>
     <string name="reports_currencies_every_totals">all currencies, totals in %1$s</string>
     <string name="reports_currencies_some_totals">%1$s, totals in %2$s</string>

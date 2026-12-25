@@ -18,11 +18,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
-import com.arduia.expense.feature.debt.ui.people.previewPersonDetail
 import com.arduia.expense.feature.history.ui.JournalDetailActions
 import com.arduia.expense.feature.history.ui.JournalDetailScreen
 import com.arduia.expense.feature.history.ui.preview.previewJournalDetail
+import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
+import com.arduia.expense.feature.loan.ui.people.previewPersonDetail
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.testing.FAKE_KEYBOARD_DP
 import com.arduia.expense.testing.drawBehindSystemBars

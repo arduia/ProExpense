@@ -135,9 +135,9 @@ the rounded top — traced to the shared `ProAlertDialog` component (`shared/...
 AlertDialog.kt`) using the `sheet` shape token (`RoundedCornerShape(topStart=22dp, topEnd=22dp)`,
 meant for bottom sheets docked to the screen edge) instead of `card` (`RoundedCornerShape(16dp)`,
 all four corners) for its centered, floating card. Fixed at the component level, so every confirm
-dialog in the app (Debt, Journal, Categories, Clear Data, PIN) gets correctly rounded corners, not
-just this one. Covered by the existing `DebtScreenshotTest.edge_debt_conflict` /
-`edge_debt_settled` baselines (re-recorded).
+dialog in the app (Loan, Journal, Categories, Clear Data, PIN) gets correctly rounded corners, not
+just this one. Covered by the existing `LoanScreenshotTest.edge_loan_conflict` /
+`edge_loan_settled` baselines (re-recorded).
 
 Gap fix (2026-07): disabling PIN could land on the Category list screen instead of the More hub
 after successfully re-entering the current PIN in Scenario 2's verify step. Root cause:

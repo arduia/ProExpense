@@ -82,7 +82,7 @@ Month and week totals, a category ring and list, and a daily bar chart (US-REP-1
 | C19 | The two passwords differ | Message; "Set" does nothing | R17 | Builder · Password |
 | C20 | Only THB ticked | Totals may be in THB | R18 | Builder · Currencies |
 | C21 | Last part cleared | "Tick at least one part"; both buttons off | R19 | Builder · Nothing ticked |
-| C22 | Hide names on, debts ticked | "Person 1"; no notes on loans and shared bills | R20 | Builder · End |
+| C22 | Hide names on, loans ticked | "Person 1"; no notes on loans and shared bills | R20 | Builder · End |
 | C23 | Save, then a full or missing folder | "The report was not saved", Try again | R21 | After · Not saved |
 | C24 | Save, folder chosen, PIN on | Lock shows; after unlocking, Reports with "is saved" | R21 | After · Saved |
 | C25 | PDF of the shown month | Every figure equals the screen | R7, R21 | Files · PDF |

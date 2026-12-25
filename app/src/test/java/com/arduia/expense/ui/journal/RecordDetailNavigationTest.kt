@@ -14,9 +14,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.Debt
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.Loan
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.Plan
 import com.arduia.expense.domain.PlanId
@@ -157,21 +157,21 @@ class RecordDetailNavigationTest {
     // C18: a loan opens from the page, and the page is still below it.
     @Test
     fun linkedTo_opensTheLoan() {
-        val journal = harness(RecordLink.ToDebt(DebtId("d1")))
-        journal.debtList =
+        val journal = harness(RecordLink.ToLoan(LoanId("d1")))
+        journal.loanList =
             listOf(
-                Debt(
-                    DebtId("d1"),
+                Loan(
+                    LoanId("d1"),
                     "Sam",
                     Money(Amount(2000), dollars),
-                    DebtDirection.OWED_TO_ME,
+                    LoanDirection.OWED_TO_ME,
                     recordedAtEpochMillis = lunch.recordedAtEpochMillis,
                 ),
             )
         journal.open("r1")
         rule.onNodeWithText("Loan · ", substring = true).assertExists()
         rule.onNodeWithText("Sam").performClick()
-        assertEquals(listOf("d1"), journal.openedDebts)
+        assertEquals(listOf("d1"), journal.openedLoans)
         isShown("Close")
     }
 

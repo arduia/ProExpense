@@ -22,10 +22,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.arduia.expense.R
-import com.arduia.expense.domain.DebtDirection
 import com.arduia.expense.domain.LedgerPersonLine
 import com.arduia.expense.domain.LedgerSummary
 import com.arduia.expense.domain.LedgerTotal
+import com.arduia.expense.domain.LoanDirection
 import com.arduia.expense.ui.design.ProAvatar
 import com.arduia.expense.ui.design.ProBottomSheetHost
 import com.arduia.expense.ui.design.ProButton
@@ -41,7 +41,7 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 internal const val MONEY_SHEET_VISIBLE_PEOPLE = 3
 private const val NAME_LINES = 2
 
-/** What the Debt sheet shows; a null [summary] is still loading, never "None". */
+/** What the Loan sheet shows; a null [summary] is still loading, never "None". */
 data class MoneySheetState(
     val summary: LedgerSummary?,
     val nowMillis: Long,
@@ -57,7 +57,7 @@ interface MoneySheetActions {
     fun onClose() = Unit
 }
 
-/** The Debt sheet over Home: a short answer, with everything else one tap away. */
+/** The Loan sheet over Home: a short answer, with everything else one tap away. */
 @Composable
 internal fun MoneySheet(
     visible: Boolean,
@@ -67,7 +67,7 @@ internal fun MoneySheet(
 ) {
     ProBottomSheetHost(
         visible = visible,
-        title = stringResource(R.string.quick_access_debt),
+        title = stringResource(R.string.quick_access_loan),
         onClose = actions::onClose,
         modifier = modifier,
         headerAction = {
@@ -172,7 +172,7 @@ private fun MoneySheetPerson(
     val dimens = ProExpenseTheme.dimensions
     val typography = ProExpenseTheme.typography
     val amount = homeMoney(line.openCents, currencySymbol(line.currency.code))
-    val youOwe = line.direction == DebtDirection.I_OWE
+    val youOwe = line.direction == LoanDirection.I_OWE
     Row(
         modifier =
             Modifier
@@ -209,7 +209,7 @@ private fun personLine(
     state: MoneySheetState,
 ): String {
     val days = daysBetween(line.oldestAtEpochMillis, state.nowMillis)
-    val borrowed = line.direction == DebtDirection.I_OWE
+    val borrowed = line.direction == LoanDirection.I_OWE
     return when {
         days == 0 -> stringResource(if (borrowed) R.string.money_borrowed_today else R.string.money_lent_today)
         borrowed -> pluralStringResource(R.plurals.money_borrowed_days, days, days)
@@ -220,15 +220,15 @@ private fun personLine(
 private class MoneySheetPreviewStates : PreviewParameterProvider<MoneySheetState> {
     override val values =
         sequenceOf(
-            previewDebtSheet,
-            previewDebtSheetBothWays,
-            previewDebtSheetEmpty,
-            previewDebtSheet.copy(summary = null),
+            previewLoanSheet,
+            previewLoanSheetBothWays,
+            previewLoanSheetEmpty,
+            previewLoanSheet.copy(summary = null),
         )
 }
 
 @Preview(
-    name = "Debt sheet, every state",
+    name = "Loans sheet, every state",
     widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP,
     heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP,
     showBackground = true,

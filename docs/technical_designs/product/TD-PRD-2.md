@@ -42,7 +42,7 @@ None.
 
 | Decision | Option 1 | Option 2 | Choice |
 |----------|----------|----------|--------|
-| Where the 30-day rule lives | Keep in `feature:notifications`; duplicate in `feature:debt` | Move to `core:domain` `LoanNudge`, used by both | **2** — features cannot depend on each other, and one rule must drive the card and the notification |
+| Where the 30-day rule lives | Keep in `feature:notifications`; duplicate in `feature:loan` | Move to `core:domain` `LoanNudge`, used by both | **2** — features cannot depend on each other, and one rule must drive the card and the notification |
 | Backup version | `format.json` in the zip | Version column inside each CSV header | **1** — one place, readable by any tool, absent = old |
 | Event options into the split form | `feature:sharedcost` reads events | `app` passes `eventOptions` | **2** — no feature → feature dependency |
 | Reminders permission state | Boolean granted | Three states (Granted / Denied / Blocked) | **3 states** — "Blocked" needs to show a different row |
@@ -55,7 +55,7 @@ None.
 | Module | Change |
 |--------|--------|
 | `core:domain` | `LoanNudge`, `SimilarName.closeTo`, `SettleCheck.InFuture` |
-| `feature:debt` | `ObservePeopleUseCase` exposes `nudge: LoanNudge?`; `RecordSettlementUseCase` refuses a future date; UI: nudge banner, loan prompt, Paid on field |
+| `feature:loan` | `ObservePeopleUseCase` exposes `nudge: LoanNudge?`; `RecordSettlementUseCase` refuses a future date; UI: nudge banner, loan prompt, Paid on field |
 | `feature:sharedcost` | `EventOption`, `EventPickerSheet`, Event row; `SaveSharedCostInput.eventId` wired |
 | `feature:notifications` | `ReminderPolicy` uses `LoanNudge`; `RemindersController.permissionState` |
 | `feature:importexport` | `format.json` write and read; `ZipRead.NewerVersion` |
@@ -220,7 +220,7 @@ The picker and settle sheets are composed after their screens so they win back f
 | `RecordSettlementUseCase` refuses future | Person detail only | new test; the picker already caps the date |
 | `SaveSharedCostInput.eventId` | already optional | no change for existing callers |
 | `RunRemindersUseCase` | `ReminderWorker` only | worker becomes a thin wrapper |
-| Detekt baselines | `feature:debt`, `core:storage`, `feature:importexport` | regenerate only the removed lines, review the diff |
+| Detekt baselines | `feature:loan`, `core:storage`, `feature:importexport` | regenerate only the removed lines, review the diff |
 
 Behaviour that must not regress: the reminder notifications, the People screen prompt, Person detail settle, old backups importing, the PIN lock hiding every new surface.
 
@@ -228,7 +228,7 @@ Behaviour that must not regress: the reminder notifications, the People screen p
 
 1. `core:domain`: `LoanNudge`, `SimilarName.closeTo`, `SettleCheck.InFuture` + tests.
 2. `feature:importexport`: `format.json` write and read, `NewerVersion` + tests; app refusal dialog.
-3. `feature:debt`: `PeopleData.nudge`, settle date, prompt, People card banner, `SamePersonPrompt` extraction.
+3. `feature:loan`: `PeopleData.nudge`, settle date, prompt, People card banner, `SamePersonPrompt` extraction.
 4. `feature:notifications` + `app`: `ReminderPolicy` on `LoanNudge`, permission state, blocked row, `RunRemindersUseCase` + tests.
 5. `feature:sharedcost` + `app`: Event row, picker sheet, `eventOptions` wiring.
 6. Previews and Roborazzi baselines for every designed state; stress variants.

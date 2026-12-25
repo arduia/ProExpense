@@ -16,8 +16,8 @@ private fun merge(
     localDeletions: List<SyncDeletion> = emptyList(),
     remoteDeletions: List<SyncDeletion> = emptyList(),
 ) = SyncMerger.merge(
-    local = mapOf(SyncFiles.DEBTS to local),
-    remote = mapOf(SyncFiles.DEBTS to remote),
+    local = mapOf(SyncFiles.LOANS to local),
+    remote = mapOf(SyncFiles.LOANS to remote),
     localDeletions = localDeletions,
     remoteDeletions = remoteDeletions,
 )
@@ -27,7 +27,7 @@ class SyncMergerTest {
     @Test
     fun theNewerCopyWins() {
         val out = merge(table("a" to 10L), table("a" to 20L))
-        assertEquals(listOf("a"), out.applyRows.getValue(SyncFiles.DEBTS).map { it.id })
+        assertEquals(listOf("a"), out.applyRows.getValue(SyncFiles.LOANS).map { it.id })
         assertEquals(1, out.received)
         assertEquals(0, out.toSend)
     }
@@ -47,7 +47,7 @@ class SyncMergerTest {
         assertEquals(
             "\"a\",\"remote\",\"5\"",
             out.applyRows
-                .getValue(SyncFiles.DEBTS)
+                .getValue(SyncFiles.LOANS)
                 .single()
                 .line,
         )
@@ -56,32 +56,32 @@ class SyncMergerTest {
     @Test
     fun recordsOnOnlyOneSideAreCarriedToTheOther() {
         val out = merge(table("l" to 1L), table("r" to 1L))
-        assertEquals(listOf("r"), out.applyRows.getValue(SyncFiles.DEBTS).map { it.id })
+        assertEquals(listOf("r"), out.applyRows.getValue(SyncFiles.LOANS).map { it.id })
         assertEquals(1, out.toSend)
     }
 
     @Test
     fun aNewerRemoteDeletionRemovesTheLocalRecord() {
-        val out = merge(table("a" to 10L), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_DEBT, "a", 20L)))
+        val out = merge(table("a" to 10L), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_LOAN, "a", 20L)))
         assertEquals(listOf("a"), out.deleteLocal.map { it.id })
     }
 
     @Test
     fun aLocalEditNewerThanTheRemoteDeletionIsKept() {
-        val out = merge(table("a" to 30L), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_DEBT, "a", 20L)))
+        val out = merge(table("a" to 30L), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_LOAN, "a", 20L)))
         assertTrue(out.deleteLocal.isEmpty())
         assertEquals(1, out.toSend)
     }
 
     @Test
     fun aLocalDeletionKeepsAnOlderRemoteCopyOut() {
-        val out = merge(table(), table("a" to 10L), localDeletions = listOf(SyncDeletion(SyncFiles.KIND_DEBT, "a", 20L)))
+        val out = merge(table(), table("a" to 10L), localDeletions = listOf(SyncDeletion(SyncFiles.KIND_LOAN, "a", 20L)))
         assertTrue(out.applyRows.isEmpty())
     }
 
     @Test
     fun aRemoteDeletionForAnUnknownRecordIsRemembered() {
-        val out = merge(table(), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_DEBT, "x", 20L)))
+        val out = merge(table(), table(), remoteDeletions = listOf(SyncDeletion(SyncFiles.KIND_LOAN, "x", 20L)))
         assertEquals(listOf("x"), out.adoptDeletions.map { it.id })
     }
 

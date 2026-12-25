@@ -11,10 +11,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.arduia.expense.feature.debt.ui.people.ContactInfoContent
-import com.arduia.expense.feature.debt.ui.people.PersonDetailScreen
-import com.arduia.expense.feature.debt.ui.people.previewPersonDetail
-import com.arduia.expense.feature.debt.ui.people.previewPersonDetailInfo
+import com.arduia.expense.feature.loan.ui.people.ContactInfoContent
+import com.arduia.expense.feature.loan.ui.people.PersonDetailScreen
+import com.arduia.expense.feature.loan.ui.people.previewPersonDetail
+import com.arduia.expense.feature.loan.ui.people.previewPersonDetailInfo
 import com.arduia.expense.testing.ComposeUiTests
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Assert.assertEquals

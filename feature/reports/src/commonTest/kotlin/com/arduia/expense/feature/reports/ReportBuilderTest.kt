@@ -1,8 +1,8 @@
 package com.arduia.expense.feature.reports
 
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtDirection
-import com.arduia.expense.domain.DebtId
+import com.arduia.expense.domain.LoanDirection
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.PlanRate
 import com.arduia.expense.domain.PlanType
@@ -85,7 +85,7 @@ class ReportBuilderTest {
 
     @Test
     fun moneyLentAndSharedBillsAreNamedForWhatTheyAre() {
-        val lent = spent("2026-05-04", 50, "gift", RecordLink.ToDebt(DebtId("d1")), id = "d1")
+        val lent = spent("2026-05-04", 50, "gift", RecordLink.ToLoan(LoanId("d1")), id = "d1")
         val keys = reportOf(ReportSources(listOf(lent, spent("2026-05-05", 20, "gift"))), may).spending.categories
         assertEquals(listOf(REPORT_LENT_KEY to 5_000L, "gift" to 2_000L), keys.map { it.key to it.cents })
     }
@@ -153,11 +153,11 @@ class ReportBuilderTest {
     fun openLoansAreTodaysWhateverTheDates() {
         val people =
             ReportPeopleSources(
-                debts =
+                loans =
                     listOf(
                         loan("2026-05-04", "Mia", 50),
                         loan("2026-05-09", "Ken", 35),
-                        loan("2026-05-20", "Ana", 30, DebtDirection.I_OWE),
+                        loan("2026-05-20", "Ana", 30, LoanDirection.I_OWE),
                     ),
             )
         val part = reportOf(ReportSources(mayRecords, people), april).people
@@ -173,7 +173,7 @@ class ReportBuilderTest {
     @Test
     fun aRepaidLoanIsNoLongerOpen() {
         val paid = Settlement("s", "mia", usd(5_000), SettlementDirection.THEY_PAID_ME, millis("2026-05-10"))
-        val people = ReportPeopleSources(debts = listOf(loan("2026-05-04", "Mia", 50)), settlements = listOf(paid))
+        val people = ReportPeopleSources(loans = listOf(loan("2026-05-04", "Mia", 50)), settlements = listOf(paid))
         val part = reportOf(ReportSources(mayRecords, people), may).people
         assertTrue(part.open.isEmpty())
         assertTrue(part.everUsed)

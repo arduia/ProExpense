@@ -132,7 +132,7 @@ private fun matchesKindOrCategory(
     val recordKind = record.kind()
     return when (filter.kind) {
         RecordKindFilter.SPLIT -> recordKind == RecordKind.SPLIT
-        RecordKindFilter.DEBT -> recordKind == RecordKind.DEBT_LENT || recordKind == RecordKind.DEBT_OWED
+        RecordKindFilter.LOAN -> recordKind == RecordKind.LOAN_LENT || recordKind == RecordKind.LOAN_OWED
         RecordKindFilter.SPENT -> record.type == RecordType.EXPENSE && matchesCategory(record, filter)
         RecordKindFilter.INCOME -> record.type == RecordType.INCOME && matchesCategory(record, filter)
         null -> matchesCategory(record, filter)
@@ -146,7 +146,7 @@ private fun matchesCategory(
     filter.categoryIds.isEmpty() ||
         (
             record.categoryId in filter.categoryIds &&
-                record.kind() !in setOf(RecordKind.SPLIT, RecordKind.DEBT_LENT, RecordKind.DEBT_OWED)
+                record.kind() !in setOf(RecordKind.SPLIT, RecordKind.LOAN_LENT, RecordKind.LOAN_OWED)
         )
 
 private fun RecordHistoryFilter.toPageFilter() =

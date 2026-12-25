@@ -32,10 +32,10 @@ import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /**
  * What kind of row this is — drives badge icon/tint and tap destination, independent of
- * [ProTransactionRowModel.categoryId] (a Split/Debt row still carries a category for
+ * [ProTransactionRowModel.categoryId] (a Split/Loan row still carries a category for
  * filter/report bucketing, but never renders its badge from it).
  */
-enum class ProRowKind { EXPENSE, INCOME, SPLIT, DEBT_LENT, DEBT_OWED }
+enum class ProRowKind { EXPENSE, INCOME, SPLIT, LOAN_LENT, LOAN_OWED }
 
 data class ProTransactionRowModel(
     val id: String,
@@ -55,14 +55,14 @@ data class ProTransactionRowModel(
     /** Set when [tag] links to an event, so Journal Detail can navigate to that event's detail. */
     val linkedEventId: String? = null,
     /** Set when [tag] links to a loan, so Journal Detail can open it. */
-    val linkedDebtId: String? = null,
+    val linkedLoanId: String? = null,
     /** "$48.60" and "1 EUR = 1.08 USD" of a foreign entry, as recorded; Journal Detail only. */
     val homeAmountLabel: String? = null,
     val rateLabel: String? = null,
     val rowKind: ProRowKind = if (isIncome) ProRowKind.INCOME else ProRowKind.EXPENSE,
-    /** Split/debt id to navigate to when [rowKind] isn't a plain [ProRowKind.EXPENSE]/[ProRowKind.INCOME]. */
+    /** Split/loan id to navigate to when [rowKind] isn't a plain [ProRowKind.EXPENSE]/[ProRowKind.INCOME]. */
     val linkedId: String? = null,
-    /** Renders a [ProRowKind.DEBT_OWED] amount in success/green instead of the default color —
+    /** Renders a [ProRowKind.LOAN_OWED] amount in success/green instead of the default color —
      *  screen-specific (Home Recents wants this, Journal doesn't), so it's set by the caller
      *  rather than derived from [rowKind] alone. */
     val emphasizeOwedAsIncome: Boolean = false,
@@ -192,10 +192,10 @@ fun TransactionRow(
         val amountColor =
             when (rowKind) {
                 ProRowKind.INCOME -> colors.success
-                ProRowKind.DEBT_OWED -> if (emphasizeOwedAsIncome) colors.success else colors.onSurface
-                // Lent/Split use the default expense color here — the Debt Tracker tab is where
+                ProRowKind.LOAN_OWED -> if (emphasizeOwedAsIncome) colors.success else colors.onSurface
+                // Lent/Split use the default expense color here — the Loan Tracker tab is where
                 // Lent/Owe get their own color treatment, not this feed.
-                ProRowKind.SPLIT, ProRowKind.EXPENSE, ProRowKind.DEBT_LENT -> colors.onSurface
+                ProRowKind.SPLIT, ProRowKind.EXPENSE, ProRowKind.LOAN_LENT -> colors.onSurface
             }
         Text(
             text = (amountSignForRowKind(rowKind) + amount).marked(matchesIn, colors.warningTint),
@@ -226,13 +226,13 @@ private fun String.marked(
         matchesIn?.invoke(this@marked)?.forEach { addStyle(SpanStyle(background = color), it.first, it.last + 1) }
     }
 
-// Debt/Split rows stay unsigned — they're not a +/- expense/income distinction, and the
-// Debt Tracker tab (where Lent/Owe get their own color treatment) already shows them plain.
+// Loan/Split rows stay unsigned — they're not a +/- expense/income distinction, and the
+// Loan Tracker tab (where Lent/Owe get their own color treatment) already shows them plain.
 private fun amountSignForRowKind(rowKind: ProRowKind): String =
     when (rowKind) {
         ProRowKind.INCOME -> "+"
         ProRowKind.EXPENSE -> "-"
-        ProRowKind.SPLIT, ProRowKind.DEBT_LENT, ProRowKind.DEBT_OWED -> ""
+        ProRowKind.SPLIT, ProRowKind.LOAN_LENT, ProRowKind.LOAN_OWED -> ""
     }
 
 @Composable
@@ -455,7 +455,7 @@ private fun DayGroupMixedRowKindsPreview() {
                         note = "Lent to John",
                         meta = "Lent · 03:10 PM",
                         amount = "$50.00",
-                        rowKind = ProRowKind.DEBT_LENT,
+                        rowKind = ProRowKind.LOAN_LENT,
                         linkedId = "d1",
                     ),
                     ProTransactionRowModel(
@@ -464,7 +464,7 @@ private fun DayGroupMixedRowKindsPreview() {
                         note = "Owe Priya",
                         meta = "Owe · 09:00 AM",
                         amount = "$25.00",
-                        rowKind = ProRowKind.DEBT_OWED,
+                        rowKind = ProRowKind.LOAN_OWED,
                         linkedId = "d2",
                     ),
                 ),

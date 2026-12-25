@@ -29,7 +29,7 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 
 **In Scope**
 
-* Building a zip of per-type CSVs (expenses / events / debts / shared_costs).
+* Building a zip of per-type CSVs (expenses / events / loans / shared_costs).
 * A JSON format option — a single `expenses.json` file, per PRD's "export as CSV, JSON, or PDF."
 * Sharing the resulting file via the OS share sheet.
 
@@ -53,7 +53,7 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 
 **Then**
 
-* Separate CSVs (expenses, events, debts, shared_costs) are generated and zipped into a single file.
+* Separate CSVs (expenses, events, loans, shared_costs) are generated and zipped into a single file.
 
 ### Scenario 2 — Sharing, not uploading
 
@@ -74,7 +74,7 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 
 ## Functional Requirements
 
-* [ ] Export produces one CSV per record type (expenses, events, debts, shared_costs, repeat_rules — REQ-PRD-1 R23; import of repeat rules follows in phase C).
+* [ ] Export produces one CSV per record type (expenses, events, loans, shared_costs, repeat_rules — REQ-PRD-1 R23; import of repeat rules follows in phase C).
 * [ ] All per-type CSVs are packaged into a single zip file.
 * [ ] The zip is written to local device storage only.
 * [ ] Sharing the export uses the platform share sheet; no network call is made.
@@ -135,7 +135,7 @@ than one mixed file) keeps the export human-readable and easy to inspect or re-i
 * **Gap fix (2026-07):** despite the "✅ Implemented" status, `MoreExportScreen` was wired to a
   hardcoded file list and `onExport` was a no-op — no CSV was ever generated, zipped, or shared.
   `ImportExportRepository.exportGrouped()` (new) now builds one CSV per record type (expenses,
-  events, debts, shared_costs) from the real repositories; `ExportFileWriter` (androidMain) writes
+  events, loans, shared_costs) from the real repositories; `ExportFileWriter` (androidMain) writes
   them to `cacheDir/exports/` and zips them via the already-declared but previously unused `zip4j`
   dependency. `ExportSettingsFlow` invokes the use case, then launches an `ACTION_SEND` share-sheet
   intent through a new `FileProvider` (`app/src/main/res/xml/file_paths.xml`) — matching the

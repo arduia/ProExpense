@@ -6,8 +6,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.Amount
 import com.arduia.expense.domain.CategoryId
 import com.arduia.expense.domain.CurrencyCode
-import com.arduia.expense.domain.DebtId
 import com.arduia.expense.domain.FinanceRecord
+import com.arduia.expense.domain.LoanId
 import com.arduia.expense.domain.Money
 import com.arduia.expense.domain.PlanId
 import com.arduia.expense.domain.RecordId
@@ -331,37 +331,37 @@ class SqlDelightFinanceRecordRepositoryTest {
         }
 
     @Test
-    fun getRecordsPage_kindDebt_excludesRegularExpenseManuallyTaggedToADebt() =
+    fun getRecordsPage_kindLoan_excludesRegularExpenseManuallyTaggedToALoan() =
         runTest {
             val repo = repository()
-            // The debt's own bookkeeping record: tag_id equals the record's own id.
+            // The loan's own bookkeeping record: tag_id equals the record's own id.
             repo.upsert(
                 record(
-                    "debt-1",
-                    link = RecordLink.ToDebt(DebtId("debt-1")),
+                    "loan-1",
+                    link = RecordLink.ToLoan(LoanId("loan-1")),
                     categoryId = "shopping",
                     recordedAtEpochMillis = 1_000,
                 ),
             )
-            // An unrelated expense the user manually tagged to that debt via the @ picker — same
-            // tag_type/tag_id shape, but NOT the debt's own record (RecordKind.kind() rule).
+            // An unrelated expense the user manually tagged to that loan via the @ picker — same
+            // tag_type/tag_id shape, but NOT the loan's own record (RecordKind.kind() rule).
             repo.upsert(
                 record(
                     "rec-tagged",
-                    link = RecordLink.ToDebt(DebtId("debt-1")),
+                    link = RecordLink.ToLoan(LoanId("loan-1")),
                     categoryId = "food",
                     recordedAtEpochMillis = 2_000,
                 ),
             )
 
-            val page = repo.getRecordsPage(filter = RecordPageFilter(kind = RecordKindFilter.DEBT), limit = 10)
+            val page = repo.getRecordsPage(filter = RecordPageFilter(kind = RecordKindFilter.LOAN), limit = 10)
 
             assertTrue(page is Result.Success)
-            assertEquals(listOf("debt-1"), page.data.map { it.id.value })
+            assertEquals(listOf("loan-1"), page.data.map { it.id.value })
         }
 
     @Test
-    fun getRecordsPage_categoryFilter_excludesSplitAndDebtSentinelCategoryRecords() =
+    fun getRecordsPage_categoryFilter_excludesSplitAndLoanSentinelCategoryRecords() =
         runTest {
             val repo = repository()
             repo.upsert(record("rec-shopping", categoryId = "shopping", recordedAtEpochMillis = 1_000))

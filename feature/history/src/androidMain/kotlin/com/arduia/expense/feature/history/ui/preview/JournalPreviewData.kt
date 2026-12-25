@@ -30,7 +30,7 @@ data class JournalLinkedTagUi(
     val title: String,
     val meta: String,
     val eventId: String? = null,
-    val debtId: String? = null,
+    val loanId: String? = null,
 )
 
 data class JournalDetailUiState(
@@ -276,7 +276,7 @@ val previewJournalError =
 
 val previewJournalLoading = previewJournalError.copy(notice = null, isLoading = true)
 
-/** Expense + Split + Debt-lent + Debt-owed rows side by side — distinct icon/tint per kind. */
+/** Expense + Split + Loan-lent + Loan-owed rows side by side — distinct icon/tint per kind. */
 val previewJournalMixedDays =
     listOf(
         JournalDayUi(
@@ -301,7 +301,7 @@ val previewJournalMixedDays =
                         note = "Lent to John",
                         meta = "Lent · 03:10 PM",
                         amount = "$50.00",
-                        rowKind = ProRowKind.DEBT_LENT,
+                        rowKind = ProRowKind.LOAN_LENT,
                         linkedId = "d1",
                     ),
                     ProTransactionRowModel(
@@ -310,7 +310,7 @@ val previewJournalMixedDays =
                         note = "Owe Priya",
                         meta = "Owe · 09:00 AM",
                         amount = "$25.00",
-                        rowKind = ProRowKind.DEBT_OWED,
+                        rowKind = ProRowKind.LOAN_OWED,
                         linkedId = "d2",
                     ),
                 ),
@@ -387,7 +387,7 @@ val previewJournalDetailLinked =
     previewJournalDetail.copy(
         amountLabel = "$20",
         note = "Lunch for Sam",
-        linkedTag = JournalLinkedTagUi(title = "Sam", meta = "May 20", debtId = "d1"),
+        linkedTag = JournalLinkedTagUi(title = "Sam", meta = "May 20", loanId = "d1"),
     )
 
 val previewJournalQuickNote =

@@ -1,6 +1,6 @@
 # REQ-PRD-1 — Product direction: private, fast capture and money with people
 
-> **Service:** product-wide (PRD), across `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:plan`, `feature:reports`, `feature:notifications`, `feature:importexport`, `feature:sync` and `app` · **Screens:** Home (03), Add expense (04), Journal detail (06), Plan detail (23), Debt (09), Shared costs (10), More (13), new People and Person detail, new home-screen widget · **Priority:** 🔴 Must
+> **Service:** product-wide (PRD), across `feature:logging`, `feature:sharedcost`, `feature:loan`, `feature:plan`, `feature:reports`, `feature:notifications`, `feature:importexport`, `feature:sync` and `app` · **Screens:** Home (03), Add expense (04), Journal detail (06), Plan detail (23), Loan (09), Shared costs (10), More (13), new People and Person detail, new home-screen widget · **Priority:** 🔴 Must
 > **Status:** ✅ Approved  *(→ ✅ Implemented)* · approval: BRN-PRD-1 final approval (requester, 2026-12-12: "approved. /pipeline let's start build on a new branch created from \"v2-migration\" branch.")
 
 ## Problem statement
@@ -36,7 +36,7 @@ core persona (Maya, Siti, Carlos, Aiko) and all five later ones, and keeps the p
 | 5 | **Offline-first, safe and secure** | Every feature works with no internet. The user owns the data and chooses where it is stored; PIN and encrypted local storage protect it. |
 
 Product documents this changes when the requirement is committed: PRD §Core Principles,
-§Free for everyone (data control stays free; no ads), §MVP Scope (debts and events move earlier; "social or sharing features"
+§Free for everyone (data control stays free; no ads), §MVP Scope (loans and events move earlier; "social or sharing features"
 stays out, a plain text share is allowed), §Tech Stack (on-device AI); philosophy beliefs 4 and 7 and
 the Decision Framework (favour on-device AI, open-source and free-first).
 
@@ -48,7 +48,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Look back and find things | Journal by day and week, search, filter, edit, delete | Diary-like review; mistakes fixed safely | Strong; overlaps with Reports for "what did I spend" | Unchanged |
 | Understand my spending | Home glance, safe to spend, monthly budget, Reports | Know what I can spend without maths | Medium: the numbers exist but nothing speaks up when it matters | **One budget alert**; the full clarity card is later |
 | Plan for an occasion | Event budgets | Trips and weddings kept apart | Medium; marked Phase 2 but built | **Group balances** on the event |
-| Money between people | Debts, splits, settle | Remember who owes whom without awkwardness | **Weak today, most asked for**: debts and splits are separate lists with no balance per person and no reminder | **Enhanced**: People, settle up, nudges, share |
+| Money between people | Loans, splits, settle | Remember who owes whom without awkwardness | **Weak today, most asked for**: loans and splits are separate lists with no balance per person and no reminder | **Enhanced**: People, settle up, nudges, share |
 | My currency and language | Home currency, any currency, 5 languages | The app speaks my money | Strong; localization marked Phase 2 but shipped | Unchanged; voice starts with the supported languages |
 | Keep it private and safe | PIN, recovery, lockout, clear data | Safe if the phone is lost or shared | Strong | **Kept free** (product core 1) |
 | Own and move my data | Export, import, opt-in Drive sync | My data is mine and portable | Strong; storage is Drive-only and hidden | Kept; new data included; own storage choice is next |
@@ -84,7 +84,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 
 - Quick log has no repeat, no voice and no receipt reading (REQ-LOG-1, `feature:logging`).
 - Home shows safe pace, the week chart, quick access and Recent (REQ-HOME-2); there is no Due or People card.
-- Debts (`Debt`: person name, amount, direction, optional due date, settled) and splits (`SharedCost`:
+- Loans (`Loan`: person name, amount, direction, optional due date, settled) and splits (`SharedCost`:
   title, total, participants, split strategy) are separate; a split does not record who paid or who
   has settled (`core:domain`).
 - Notifications exist only as opt-in push through Firebase Messaging (REQ-NOTIF-1); there is no local reminder.
@@ -187,9 +187,9 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 
 ## Impact
 
-- **Screens:** Home, Add expense, Journal detail, Event detail, Debt, Shared costs, More; new People, Person detail, widget.
-- **Modules:** `feature:logging`, `feature:sharedcost`, `feature:debt`, `feature:plan`, `feature:notifications`, `feature:importexport`, `feature:sync`, `core:domain`, `core:storage`, `app`.
-- **Other requirements:** REQ-LOG-1, REQ-SHC-1, REQ-DEBT-1, REQ-PLN-1…3, REQ-HOME-2, REQ-MORE-1, REQ-NOTIF-1, REQ-IE-1; US-SYNC-1…7; the PRD and the philosophy.
+- **Screens:** Home, Add expense, Journal detail, Event detail, Loan, Shared costs, More; new People, Person detail, widget.
+- **Modules:** `feature:logging`, `feature:sharedcost`, `feature:loan`, `feature:plan`, `feature:notifications`, `feature:importexport`, `feature:sync`, `core:domain`, `core:storage`, `app`.
+- **Other requirements:** REQ-LOG-1, REQ-SHC-1, REQ-LOAN-1, REQ-PLN-1…3, REQ-HOME-2, REQ-MORE-1, REQ-NOTIF-1, REQ-IE-1; US-SYNC-1…7; the PRD and the philosophy.
 - **Design:** needed — this package is the approved design sample; pipeline stage 2 refines it in the Blue Banking canvas.
 - **Technical design:** needed — data-model changes and migrations (R12, R23), four new dependencies (widget, scheduler, on-device text recognition, on-device speech), the model source and download with checksum check (R25–R28), and the person-balance function in `core:domain`.
 
@@ -202,7 +202,7 @@ the Decision Framework (favour on-device AI, open-source and free-first).
 | Persona needs drive the direction | PRD §User Personas; stage 2 round 2 persona fit |
 | The code is GPL-3.0 and public | `LICENSE`; `AGENTS.md` |
 | Drive sync uses the hidden `appdata` folder | `feature:sync` `DriveAuthManager.kt`; philosophy belief 4 |
-| `Debt` already has an optional due date; `SharedCost` has no payer | `core:domain` models |
+| `Loan` already has an optional due date; `SharedCost` has no payer | `core:domain` models |
 | Market evidence (voice, receipt, widgets, AI paywalls) is directional only | Stage 1 market view; vendor and app-store sources |
 
 ## Open questions

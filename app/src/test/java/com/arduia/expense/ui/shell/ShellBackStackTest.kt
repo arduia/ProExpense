@@ -81,7 +81,7 @@ class ShellBackStackTest {
 
     @Test
     fun pop_removesTheTopAndReportsIt() {
-        val stack = ShellBackStack(listOf(ShellRoute.Tabs, ShellRoute.Debt))
+        val stack = ShellBackStack(listOf(ShellRoute.Tabs, ShellRoute.Loan))
 
         assertTrue(stack.pop())
         assertEquals(listOf(ShellRoute.Tabs), stack.entries)
@@ -119,7 +119,7 @@ class ShellBackStackTest {
                 ShellRoute.EditRecord("rec-1"),
                 ShellRoute.Categories,
                 ShellRoute.SharedCosts,
-                ShellRoute.Debt,
+                ShellRoute.Loan,
                 ShellRoute.PinSetup,
                 ShellRoute.Reports,
                 ShellRoute.HomeBudget,
@@ -129,6 +129,12 @@ class ShellBackStackTest {
             )
 
         all.forEach { route -> assertEquals(route, ShellRoute.fromId(route.id)) }
+    }
+
+    // REQ-LOAN-1 R11: a back stack saved before the rename still opens Loans.
+    @Test
+    fun fromId_loansKeepTheirSavedId() {
+        assertEquals(ShellRoute.Loan, ShellRoute.fromId("debt"))
     }
 
     @Test

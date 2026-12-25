@@ -33,7 +33,7 @@ Home's Recent rows (spec 03). Swipe right reveals **Log again**; swipe left reve
 
 **Out of Scope**
 
-* Linked rows (split, debt, event entries) — they keep tap-to-open only (decision D11)
+* Linked rows (split, loan, event entries) — they keep tap-to-open only (decision D11)
 * Swipe actions on the Journal list
 
 ---

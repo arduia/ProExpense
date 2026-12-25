@@ -43,7 +43,7 @@
     <string name="pin_recover_wrong">คำตอบไม่ตรงกัน ลองอีกครั้ง</string>
     <string name="pin_recover_reset_action">รีเซ็ตแอป (ล้างข้อมูลทั้งหมด)</string>
     <string name="pin_recover_reset_title">รีเซ็ตแอปหรือไม่?</string>
-    <string name="pin_recover_reset_body">นี่เป็นทางเลือกสุดท้าย — PIN คำถามความปลอดภัย และรายจ่าย กิจกรรม หนี้สิน และค่าใช้จ่ายที่หารกันทั้งหมดจะถูกลบอย่างถาวร ไม่สามารถย้อนกลับได้</string>
+    <string name="pin_recover_reset_body">นี่เป็นทางเลือกสุดท้าย — PIN คำถามความปลอดภัย และรายจ่าย กิจกรรม เงินยืม และค่าใช้จ่ายที่หารกันทั้งหมดจะถูกลบอย่างถาวร ไม่สามารถย้อนกลับได้</string>
     <string name="pin_recover_reset_confirm">รีเซ็ตทั้งหมด</string>
     <string name="pin_recover_reset_cancel">ยกเลิก</string>
     <string name="pin_biometric_prompt_title">ปลดล็อก Pro Expense</string>
