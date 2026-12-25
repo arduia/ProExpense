@@ -60,7 +60,7 @@ No new dependency — Ktor (Drive transport), kotlinx.serialization, SQLDelight 
 - **UI architecture:** `SyncViewModel` combines `SyncStatusRepository.status`, account state and the engine's `StateFlow<SyncPhase>` into `SyncUiState`; the route is stateless content plus `@Preview`s. States below.
 - **Platform seams and iOS:** all new `commonMain` code compiles for `iosArm64`/`iosSimulatorArm64`; `KtorDriveRemoteDataSource`, `AutoSyncScheduler` and the network check stay in `androidMain`; an iOS actual may be a stub.
 - **Errors and edge handling:** `SyncFailure` is a closed set mapped to copy; the merge applies in one transaction; uploads are idempotent; `format.json` is written last so a half push never advertises a new version.
-- **Security and privacy:** Drive scope stays `appDataFolder` only; tokens stay in `EncryptedSyncTokenStore`; nothing syncs while disconnected; no record content in logs; the worker reads the already-open encrypted database and shows no UI, so it never draws above the PIN lock; the Drive copy is plain CSV by design (R12 disclosure).
+- **Security and privacy:** Drive scope stays `appDataFolder` only; tokens stay in `EncryptedSyncTokenStore`; sign-in and permission run through the shared `GoogleAccess` (TD-ONB-3); nothing syncs while disconnected; no record content in logs; the worker reads the already-open encrypted database and shows no UI, so it never draws above the PIN lock; the Drive copy is plain CSV by design (R12 disclosure).
 
 ### Class relationships
 

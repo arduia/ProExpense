@@ -21,9 +21,10 @@
     <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — reconnect", widthDp = W, heightDp = H, showBackground = true) @Composable private fun ReconnectPreview()</ID>
     <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — syncing", widthDp = W, heightDp = H, showBackground = true) @Composable private fun SyncingPreview()</ID>
     <ID>FunctionNaming:MoreSyncScreen.kt$@Preview(name = "Sync — unreadable", widthDp = W, heightDp = H, showBackground = true) @Composable private fun UnreadablePreview()</ID>
-    <ID>FunctionNaming:SyncConnectFlow.kt$@Composable fun SyncConnectFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: SyncController = koinInject(), authManager: DriveAuthManager = koinInject(), )</ID>
+    <ID>FunctionNaming:SyncConnectFlow.kt$@Composable fun SyncConnectFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, controller: SyncController = koinInject(), )</ID>
     <ID>FunctionNaming:SyncConnectFlow.kt$@androidx.compose.ui.tooling.preview.Preview( name = "Sync connect flow", widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, heightDp = ProArtboard.PIXEL_9_PRO_HEIGHT_DP, showBackground = true, ) @Composable private fun SyncConnectFlowPreview()</ID>
     <ID>FunctionNaming:SyncFeatureEntry.kt$SyncFeatureEntry$@Composable fun ConnectFlow( onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>InjectDispatcher:SyncPlatformModule.kt$Default</ID>
     <ID>LongMethod:MoreSyncScreen.kt$@Composable private fun ColumnScope.ConnectedBody( state: SyncUiState.Connected, lastSyncedLabel: String?, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onReconnect: () -&gt; Unit, )</ID>
     <ID>LongParameterList:MoreSyncScreen.kt$( state: SyncUiState, lastSyncedLabel: String?, onConnect: () -&gt; Unit, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, isConnecting: Boolean = false, )</ID>
     <ID>LongParameterList:MoreSyncScreen.kt$( state: SyncUiState.Connected, lastSyncedLabel: String?, onSyncNow: () -&gt; Unit, onDisconnect: () -&gt; Unit, onAutoChange: (Boolean) -&gt; Unit, onWifiOnlyChange: (Boolean) -&gt; Unit, onReconnect: () -&gt; Unit, )</ID>
@@ -34,9 +35,16 @@
     <ID>MaxLineLength:MoreSyncScreen.kt$Text(stringResource(subtitle), style = ProExpenseTheme.typography.caption, color = ProExpenseTheme.colors.onSurfaceMuted)</ID>
     <ID>MaxLineLength:MoreSyncScreen.kt$Text(stringResource(title), style = ProExpenseTheme.typography.bodySemiBold, color = ProExpenseTheme.colors.onSurface)</ID>
     <ID>MaxLineLength:SyncConnectFlow.kt$private fun formatSyncTime(epochMillis: Long): String</ID>
-    <ID>RedundantSuspendModifier:DriveAuthManagerImpl.kt$DriveAuthManagerImpl$suspend</ID>
-    <ID>TooGenericExceptionCaught:DriveAuthManagerImpl.kt$DriveAuthManagerImpl$e: Exception</ID>
+    <ID>RedundantSuspendModifier:KtorGooglePhotoSource.kt$KtorGooglePhotoSource$suspend</ID>
+    <ID>RedundantSuspendModifier:PlayGoogleAccess.kt$PlayGoogleAccess$suspend</ID>
     <ID>TooManyFunctions:MoreSyncScreen.kt$com.arduia.expense.feature.sync.ui.MoreSyncScreen.kt</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$decode(payload)</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$decodeToString()</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$decoder</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$return json?.let { ACCOUNT_ID.find(it) }?.groupValues?.get(1)</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$val decoder = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$val json = runCatching { decoder.decode(payload).decodeToString() }.getOrNull()</ID>
+    <ID>UnreachableCode:GoogleAnswers.kt$val payload = idToken.split(".").getOrNull(1) ?: return null</ID>
     <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — auto on with result", widthDp = W, heightDp = H, showBackground = true) @Composable private fun AutoOnPreview()</ID>
     <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — first merge", widthDp = W, heightDp = H, showBackground = true) @Composable private fun FirstMergePreview()</ID>
     <ID>UnusedPrivateMember:MoreSyncScreen.kt$@Preview(name = "Sync — idle", widthDp = W, heightDp = H, showBackground = true) @Composable private fun IdlePreview()</ID>

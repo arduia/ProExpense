@@ -20,9 +20,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.ProfileChoices
+import com.arduia.expense.data.ProfileCopyStatus
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
 import com.arduia.expense.testing.ComposeUiTests
+import com.arduia.expense.testing.FakeGoogleProfile
 import com.arduia.expense.ui.FeatureUiRegistry
 import com.arduia.expense.ui.design.HomeNavTab
 import com.arduia.expense.ui.theme.ProArtboard
@@ -56,6 +60,7 @@ class MoreProfileFlowTest {
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private val repo = FakeProfileRepository()
+    private val google = FakeGoogleProfile()
     private var locked by mutableStateOf(false)
     private var homeName = "Maya"
     private lateinit var editor: ProfileEditor
@@ -65,7 +70,7 @@ class MoreProfileFlowTest {
         repo.name = name
         homeName = name
         rule.setContent {
-            KoinApplication(application = { modules(moreFlowTestModule(repo)) }) {
+            KoinApplication(application = { modules(moreFlowTestModule(repo, google)) }) {
                 ProExpenseTheme {
                     editor = rememberProfileEditor()
                     if (!locked) {
@@ -103,6 +108,63 @@ class MoreProfileFlowTest {
     private fun openProfile(name: String = "Maya") = tapLabel("Open your profile, $name")
 
     private fun type(name: String) = rule.onNode(hasSetTextAction()).performTextReplacement(name)
+
+    // REQ-ONB-2 C1, C5 (R2, R3): the sheet explains first; back closes it, then the page; a yes is passed on as chosen.
+    @Test
+    fun googleSheet_opensFromTheCard_backClosesIt_andSignInCarriesTheChoice() {
+        google.state.value = GoogleProfileState.SignedOut()
+        show()
+        openProfile()
+        rule.onNodeWithTag("google-card").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("google-sign-in").assertIsEnabled()
+        systemBack()
+        rule.onNodeWithTag("google-sign-in").assertDoesNotExist()
+        rule.onNodeWithTag("profile-save").assertIsDisplayed()
+
+        rule.onNodeWithTag("google-card").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("google-keep-copy").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithTag("google-sign-in").performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(listOf(false), google.signIns)
+        rule.waitForIdle()
+        rule.onNodeWithTag("google-sign-in").assertIsNotEnabled()
+
+        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.OFF)
+        rule.waitForIdle()
+        rule.onNodeWithTag("google-sign-in").assertDoesNotExist()
+        tapText("Turn on")
+        assertEquals(1, google.turnedOn)
+    }
+
+    // REQ-ONB-2 C14 (R14): removing asks first; back and Cancel change nothing.
+    @Test
+    fun removingTheAccount_asksFirst() {
+        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
+        show()
+        openProfile()
+        rule.onNodeWithTag("google-remove").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Remove Google account?").assertIsDisplayed()
+        systemBack()
+        rule.onNodeWithText("Remove Google account?").assertDoesNotExist()
+        assertTrue(google.state.value is GoogleProfileState.SignedIn)
+
+        rule.onNodeWithTag("google-remove").performSemanticsAction(SemanticsActions.OnClick)
+        tapText("Remove account")
+        rule.waitForIdle()
+        assertEquals(GoogleProfileState.SignedOut(), google.state.value)
+        assertEquals("Maya", repo.name)
+    }
+
+    // REQ-ONB-2 C10 (R8): a saved change reaches the copy, with what the user changed.
+    @Test
+    fun savingTheProfile_updatesTheCopy() {
+        google.state.value = GoogleProfileState.SignedIn("maya@example.com", ProfileCopyStatus.ON)
+        show()
+        openProfile()
+        type("Lin")
+        rule.onNodeWithTag("profile-save").performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitForIdle()
+        assertEquals(listOf(ProfileChoices(name = true, picture = false)), google.saves)
+    }
 
     // C1, C2 (R1, R4, R8)
     @Test

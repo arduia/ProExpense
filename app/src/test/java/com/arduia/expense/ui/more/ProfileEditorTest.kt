@@ -2,6 +2,8 @@ package com.arduia.expense.ui.more
 
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.graphics.ImageBitmap
+import com.arduia.expense.data.FoundProfile
+import com.arduia.expense.data.ProfileChoices
 import com.arduia.expense.domain.PhotoResult
 import com.arduia.expense.domain.ProfilePicture
 import io.mockk.mockk
@@ -250,6 +252,82 @@ class ProfileEditorTest {
             val afterPhoto = saver.restore(with(saver) { scope.save(editor) }!!)!!
             assertNull(afterPhoto.now.draftPicture)
             assertEquals("Lin", afterPhoto.now.name)
+        }
+
+    // REQ-ONB-2 R5: during setup Google fills the empty draft, and Drive's own copy may follow.
+    @Test
+    fun aSuggestion_fillsWhatIsNotChosen_andABetterOneReplacesIt() =
+        check { editor, _ ->
+            editor.open("")
+            editor.suggest(FoundProfile(name = "Maya"))
+            editor.suggest(FoundProfile(name = "Maya", picture = ProfilePicture.Photo(jpeg)))
+            assertEquals("Maya", editor.now.name)
+            assertTrue(editor.draftPicture() is ProfilePicture.Photo)
+            assertEquals(ProfileChoices(), editor.now.chosen)
+
+            editor.suggest(FoundProfile(name = "Lin", picture = ProfilePicture.Avatar(7)))
+            assertEquals("Lin", editor.now.name)
+            assertEquals(ProfilePicture.Avatar(7), editor.draftPicture())
+        }
+
+    // REQ-ONB-2 R6: a typed or cleared name and a chosen or removed picture are never replaced.
+    @Test
+    fun aSuggestion_neverReplacesAChoice() =
+        check { editor, seen ->
+            editor.open("")
+            editor.setName("Ana")
+            editor.pickAvatar(4)
+            editor.suggest(FoundProfile(name = "Maya", picture = ProfilePicture.Photo(jpeg)))
+            assertEquals("Ana", editor.now.name)
+            assertEquals(4, editor.now.picture.avatarIndex)
+
+            editor.setName("")
+            editor.removePicture()
+            editor.suggest(FoundProfile(name = "Maya", picture = ProfilePicture.Photo(jpeg)))
+            assertEquals("", editor.now.name)
+            assertNull(editor.draftPicture())
+            assertTrue(seen.none { it.name == "Maya" && it.chosen.name })
+            assertEquals(ProfileChoices(name = true, picture = true), editor.now.chosen)
+        }
+
+    // REQ-ONB-2 R6: a photo picked a moment ago counts as chosen while it is still being prepared.
+    @Test
+    fun aSuggestion_duringPhotoPreparation_doesNotFlashIn() =
+        check { editor, seen ->
+            editor.open("")
+            val read = CompletableDeferred<PhotoResult>()
+            editor.photoPicked { read.await() }
+            editor.suggest(FoundProfile(picture = ProfilePicture.Avatar(7)))
+            read.complete(PhotoResult.Ready(jpeg))
+            assertTrue(seen.none { it.picture.avatarIndex == 7 })
+            assertTrue((editor.draftPicture() as ProfilePicture.Photo).jpeg.contentEquals(jpeg))
+        }
+
+    @Test
+    fun choices_areRestored_butALostPhotoMayBeSuggestedAgain() =
+        check { editor, _ ->
+            editor.open("")
+            editor.setName("Ana")
+            editor.photoPicked { PhotoResult.Ready(jpeg) }
+            val saver = ProfileEditor.saver { ProfileEditor(this, repo, { image }, it) }
+            val scope = SaverScope { true }
+            val restored = saver.restore(with(saver) { scope.save(editor) }!!)!!
+            assertEquals(ProfileChoices(name = true, picture = false), restored.now.chosen)
+        }
+
+    // REQ-ONB-2 R5: signing in from Your profile fills an empty name, never a typed one.
+    @Test
+    fun aNameArrivingLate_showsOnTheOpenPage_onlyWhenItIsEmpty() =
+        check { editor, _ ->
+            editor.open("")
+            editor.nameFilled("Maya")
+            assertEquals("Maya", editor.now.name)
+            assertFalse(editor.now.canSave)
+
+            editor.open("")
+            editor.setName("Ana")
+            editor.nameFilled("Maya")
+            assertEquals("Ana", editor.now.name)
         }
 
     @Test

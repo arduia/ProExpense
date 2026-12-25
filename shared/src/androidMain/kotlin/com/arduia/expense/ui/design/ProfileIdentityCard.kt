@@ -6,30 +6,29 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
-import com.arduia.expense.ui.theme.centeredGlyph
 
-/**
- * Live preview of the user's profile during setup: the chosen currency symbol becomes the
- * emblem and the name becomes the greeting, so the profile assembles as the user types.
- */
+/** Live preview of the user's profile during setup: picture, greeting and currency assemble as they are chosen. */
 @Composable
 fun ProfileIdentityCard(
     eyebrow: String,
     greeting: String,
     trackingLabel: String,
-    currencySymbol: String,
     modifier: Modifier = Modifier,
+    picture: @Composable () -> Unit,
 ) {
     val colors = ProExpenseTheme.colors
     val dimens = ProExpenseTheme.dimensions
@@ -47,20 +46,7 @@ fun ProfileIdentityCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(dimens.space16),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(dimens.identityCardEmblem)
-                    .clip(ProExpenseTheme.shapes.tile)
-                    .background(onCard.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = currencySymbol,
-                style = typography.detailsAmount.centeredGlyph(),
-                color = onCard,
-            )
-        }
+        picture()
         Column(verticalArrangement = Arrangement.spacedBy(dimens.space4)) {
             Text(
                 text = eyebrow,
@@ -81,16 +67,59 @@ fun ProfileIdentityCard(
     }
 }
 
+/** The picture in the card, one control with its camera corner. Without a picture it is a white person icon. */
+@Composable
+fun ProfileCardPicture(
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    avatarIndex: Int? = null,
+    photo: ImageBitmap? = null,
+    busy: Boolean = false,
+) {
+    val dimens = ProExpenseTheme.dimensions
+    val onCard = ProExpenseTheme.colors.onPrimary
+    ProAvatarEditSlot(
+        contentDescription = contentDescription,
+        onClick = onClick,
+        modifier = modifier,
+        size = ProAvatarSize.Card,
+        busy = busy,
+        busyColor = onCard,
+    ) {
+        Box {
+            if (avatarIndex == null && photo == null) {
+                Box(
+                    modifier = Modifier.size(dimens.avatarCard).background(onCard.copy(alpha = 0.18f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ProIcon(ProIconGlyph.User, contentDescription = null, tint = onCard, size = dimens.avatarCard / 2)
+                }
+            } else {
+                ProAvatar(initial = "", size = ProAvatarSize.Card, avatarIndex = avatarIndex, photo = photo)
+            }
+            ProAvatarBadge(Modifier.align(Alignment.BottomEnd).offset(dimens.space4, dimens.space4), onColor = true)
+        }
+    }
+}
+
 @Preview(widthDp = ProArtboard.PIXEL_9_PRO_WIDTH_DP, showBackground = true)
 @Composable
 private fun ProfileIdentityCardPreview() {
     ProExpenseTheme {
-        ProfileIdentityCard(
-            eyebrow = "YOUR PROFILE",
-            greeting = "Hi, Maya",
-            trackingLabel = "Tracking in US Dollar · USD",
-            currencySymbol = "$",
-            modifier = Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
-        )
+        Column(
+            Modifier.padding(ProExpenseTheme.dimensions.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(ProExpenseTheme.dimensions.space16),
+        ) {
+            listOf(null, 1).forEach { avatar ->
+                ProfileIdentityCard(
+                    eyebrow = "YOUR PROFILE",
+                    greeting = if (avatar == null) "Hi there" else "Hi, Maya",
+                    trackingLabel = "Tracking in US Dollar · USD",
+                ) {
+                    ProfileCardPicture(contentDescription = "Your picture", onClick = {}, avatarIndex = avatar)
+                }
+            }
+        }
     }
 }

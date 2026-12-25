@@ -1,0 +1,38 @@
+# Google sign-in: setup and phone check
+
+The card "Set up with Google Drive" and the Google section of Your profile appear only when the build has an OAuth client ID. Without one the app works as before and shows neither.
+
+## Setup, once
+
+1. In Google Cloud Console create a project and enable the **Google Drive API**.
+2. Fill in the OAuth consent screen. Scopes: `openid`, `email`, `profile` and `.../auth/drive.appdata`. While it is in testing, add your test accounts.
+3. Create an **Android** client ID for each package you build, with its signing SHA-1 (`./gradlew :app:signingReport`): `com.arduia.expense.dev` for the development build, and the release package.
+4. Create a **Web application** client ID in the same project. This is the one the app needs.
+5. Put it in `local.properties` (not committed) or in the environment:
+
+```
+GOOGLE_WEB_CLIENT_ID=<number>-<text>.apps.googleusercontent.com
+```
+
+A client ID is not a password, but it belongs to one project, so it is not in this public repository.
+
+## Phone check
+
+Use a phone with Google Play services and a test account.
+
+| # | Do | Expect |
+|---|----|--------|
+| 1 | Fresh install, profile step, card, Continue, allow Drive | Name and photo; "Looking…" then "Profile copy in Drive is on" |
+| 2 | Same with the switch off | No Drive window; "no copy in Google Drive" |
+| 3 | Close Google's sign-in window | Back on the sheet, no error |
+| 4 | Decline Drive, or leave its box unticked | "Signed in, without a copy"; Turn on asks again |
+| 5 | Turn the phone while Google's window is open | No crash; the card settles |
+| 6 | Two Google accounts on the phone, sign in with the second | Drive's window names the second account |
+| 7 | Start tracking, then install on a second phone and sign in | "Your profile is back" with name, picture and currency |
+| 8 | Change the name after more than one hour | Saved without a window |
+| 9 | Remove the app's access at myaccount.google.com, then change the name | "Signed in, without a copy"; no window by itself |
+| 10 | Flight mode, change the name, flight mode off | "Couldn’t reach Google Drive", then on again |
+| 11 | More → Your profile → Remove Google account | Profile and expenses unchanged |
+| 12 | More → Google Drive Sync: connect and sync | Works as before (it uses the same sign-in code) |
+
+Before a release: Google's brand verification for the consent screen, and the privacy policy and Play data-safety form must mention the optional profile copy.

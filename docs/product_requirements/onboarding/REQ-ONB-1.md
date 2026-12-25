@@ -3,6 +3,7 @@
 > **Service:** `app` (first launch) · **Screens:** 01 Splash · 02 Onboarding (Welcome, Quick Log) · 02P Profile Setup · **Priority:** 🔴 Must
 > **Status:** 📝 Draft — derived from the stable canvas design (2026-12-05); awaiting review · **Amendment A1 (2026-12-13, ✅ Implemented — requester: "Approved", stage 1):** intro slides show the features added since the first intro (R10–R12)
 > **Amendment A2 (2026-12-13, ✅ Implemented — requester: "approved", stages 1 and 3):** language and theme can be chosen from the intro (R16–R22)
+> **Amendment A3 (✅ Implemented):** the profile step gets a picture and an optional Google sign-in, both owned by [REQ-ONB-2](REQ-ONB-2.md); R5 and R9 are now met as written (a name was still required before)
 > **Builds on:** US-ONB-1…5, REQ-MORE-1 (R9 Language, R10 Theme)
 
 ## Summary
@@ -21,7 +22,7 @@ and tagline "Your private money notebook") and non-interactive.
 - **(A2)** A language and theme choice reachable from the intro before the profile step; it reuses the Language and Theme preferences of More (REQ-MORE-1 R9, R10) — same options, same storage.
 
 **Out of scope**
-- Accounts or sign-in (none exist); permission prompts; PIN setup (REQ-AUTH-1).
+- A Pro Expense account (none exists; optional Google sign-in: REQ-ONB-2); permission prompts; PIN setup (REQ-AUTH-1).
 - **(A2)** New languages or themes beyond those More offers; following the phone's language automatically (the requester chose English as the language default; only the theme follows the phone); the choice on Profile Setup (open question A2-Q2).
 
 ## Current behaviour
@@ -38,7 +39,7 @@ US-ONB-1…5 describe the carousel, skip, profile and currency steps and routing
 | R3 | The splash shall follow the system theme (navy in light, deeper navy in dark) and respect reduce-motion (no animation when reduce-motion is on). |
 | R4 | The intro shall have a Skip action on every slide but the last (slide count: R10); Get started is shown on every slide; Skip and Get started both lead to Profile Setup (US-ONB-2). |
 | R5 | Profile Setup shall hold one name field (optional) and the home currency (default from device locale, else USD) on one screen; **Start tracking** is always enabled once a currency is selected. |
-| R6 | The identity card shall update live: "Hi, {name}" (or "Hi" when blank) and "Tracking in {currency name}" with the code. |
+| R6 | The identity card shall update live: "Hi, {name}" (or "Hi there" when blank) and "Tracking in {currency name}" with the code. |
 | R7 | The quick grid shall show four common currencies; "More currencies" opens the searchable list (US-CUR-3); the chosen currency persists across relaunch (US-ONB-4 S5). |
 | R8 | A name longer than 30 characters shall be rejected by the input (counter shown near the limit), never truncated silently. |
 | R9 | Finishing setup routes to Home empty state (US-HOME-3) and is never shown again. |

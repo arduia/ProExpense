@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.arduia.expense.data.GoogleProfileState
 import com.arduia.expense.domain.HomeLayout
 import com.arduia.expense.feature.auth.ui.PinEntryScreen
 import com.arduia.expense.feature.auth.ui.PinRecoveryScreen
@@ -60,7 +61,9 @@ import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountTyped
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseAmountZeroValidation
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetails
 import com.arduia.expense.feature.logging.ui.preview.previewExpenseDetailsNoteLimit
+import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
 import com.arduia.expense.feature.onboarding.ui.OnboardingScreenContent
+import com.arduia.expense.feature.onboarding.ui.ProfileSetupActions
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.feature.plan.ui.EventBudgetListScreen
@@ -176,12 +179,22 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                     UiCatalogEntry("profile_merged", "Profile · setup") {
                         ProfileSetupScreenContent(
                             state = ProfileSetupState(name = "Maya"),
-                            onNameChange = {},
-                            onStartTracking = {},
-                            onCurrencySelected = {},
-                            onOpenCurrencySheet = {},
-                            onCloseCurrencySheet = {},
-                            onCurrencySearchChange = {},
+                            actions = ProfileSetupActions(),
+                        )
+                    },
+                    UiCatalogEntry("profile_google", "Profile · Google Drive offered") {
+                        ProfileSetupScreenContent(
+                            state = ProfileSetupState(google = GoogleProfileUi(GoogleProfileState.SignedOut())),
+                            actions = ProfileSetupActions(),
+                        )
+                    },
+                    UiCatalogEntry("profile_google_sheet", "Profile · Google Drive sheet", edge = true) {
+                        ProfileSetupScreenContent(
+                            state =
+                                ProfileSetupState(
+                                    google = GoogleProfileUi(GoogleProfileState.SignedOut(), sheetOpen = true),
+                                ),
+                            actions = ProfileSetupActions(),
                         )
                     },
                     UiCatalogEntry("profile_currency_sheet", "Profile · currency sheet", edge = true) {
@@ -191,12 +204,7 @@ fun uiCatalogSections(): List<UiCatalogSection> =
                                     name = "Maya",
                                     showCurrencySheet = true,
                                 ),
-                            onNameChange = {},
-                            onStartTracking = {},
-                            onCurrencySelected = {},
-                            onOpenCurrencySheet = {},
-                            onCloseCurrencySheet = {},
-                            onCurrencySearchChange = {},
+                            actions = ProfileSetupActions(),
                         )
                     },
                 ),

@@ -1,7 +1,6 @@
 package com.arduia.expense.feature.sync.ui
 
 import android.util.Log
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -12,13 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import com.arduia.expense.data.Result
 import com.arduia.expense.data.SyncFailureKind
 import com.arduia.expense.feature.sync.DriveAuthManager
-import com.arduia.expense.feature.sync.DriveAuthManagerImpl
 import com.arduia.expense.feature.sync.R
 import com.arduia.expense.feature.sync.SyncController
 import com.arduia.expense.feature.sync.SyncUiState
@@ -43,9 +40,7 @@ fun SyncConnectFlow(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     controller: SyncController = koinInject(),
-    authManager: DriveAuthManager = koinInject(),
 ) {
-    val context = LocalContext.current
     val state by controller.state.collectAsState()
     var toast by remember { mutableStateOf<ProToastData?>(null) }
     var showDisconnectConfirm by remember { mutableStateOf(false) }
@@ -60,8 +55,6 @@ fun SyncConnectFlow(
             lastSyncedLabel = (state as? SyncUiState.Connected)?.lastLabel(),
             onConnect = {
                 if (!isConnecting) {
-                    // Credential Manager needs a foreground Activity, which only this screen can supply.
-                    (authManager as? DriveAuthManagerImpl)?.activity = context as? ComponentActivity
                     isConnecting = true
                     controller.connect { result ->
                         isConnecting = false

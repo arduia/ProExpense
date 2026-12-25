@@ -38,6 +38,17 @@ internal class FakeProfileRepository(
         return Result.Success(Unit)
     }
 
+    override suspend fun fillEmpty(
+        name: String,
+        picture: ProfilePicture,
+    ): Result<Boolean> {
+        val fillsName = this.name.isBlank() && name.isNotBlank()
+        val fillsPicture = this.picture.value == ProfilePicture.None && picture != ProfilePicture.None
+        if (fillsName) this.name = name
+        if (fillsPicture) this.picture.value = picture
+        return Result.Success(fillsName || fillsPicture)
+    }
+
     override suspend fun isOnboardingComplete(): Result<Boolean> = Result.Success(true)
 
     override suspend fun setOnboardingComplete(): Result<Unit> = Result.Success(Unit)

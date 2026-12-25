@@ -54,8 +54,11 @@ Read **`docs/project_philosophy.md`** for beliefs, decision framework, and non-n
 **Product constraints (never violate for MVP):**
 
 - No bank or third-party integrations
-- No server-side auth for the app itself (PIN is local only) — Google Sign-In is scoped narrowly
-  to Drive access for the opt-in sync feature below, not an app identity/login mechanism
+- No server-side auth for the app itself (PIN is local only) — Google Sign-In is optional, never an
+  app identity/login mechanism. It serves two opt-in things: Drive access for the sync feature below, and
+  filling in the profile at setup with an encrypted copy of **the profile only** (name, picture, home
+  currency) in the user's hidden Drive folder (REQ-ONB-2, `docs/google_sign_in.md`). The client ID is read
+  from `local.properties` or the environment and never committed; without it nothing about Google is shown
 - Cloud sync (Google Drive, opt-in) is in scope as a manually-connected, off-by-default feature —
   see `docs/user_stories/sync/`; nothing syncs until the user explicitly connects, so the app still
   ships fully offline-capable and MVP's "no cloud sync" default experience is unchanged for anyone

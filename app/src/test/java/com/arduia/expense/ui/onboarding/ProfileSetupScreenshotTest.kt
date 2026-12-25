@@ -4,13 +4,25 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import com.arduia.expense.data.GoogleProfileState
+import com.arduia.expense.data.GoogleSignInProblem
+import com.arduia.expense.data.ProfileCopyStatus
+import com.arduia.expense.feature.onboarding.ui.GoogleProfileUi
+import com.arduia.expense.feature.onboarding.ui.ProfileSetupActions
+import com.arduia.expense.feature.onboarding.ui.ProfileSetupPicture
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupScreenContent
 import com.arduia.expense.feature.onboarding.ui.ProfileSetupState
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
+import com.arduia.expense.testing.testPhoto
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import org.junit.Rule
@@ -20,6 +32,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+/** REQ-ONB-2: every state of the profile step, the Google sheet and the picture sheet. */
+private const val LONG_EMAIL = "maximiliana.montgomery-harrington@example.com"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -32,52 +47,283 @@ class ProfileSetupScreenshotTest {
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
-    private fun capture(content: @androidx.compose.runtime.Composable () -> Unit) {
+    private val offer = GoogleProfileUi(GoogleProfileState.SignedOut())
+    private val photo by lazy { ProfileSetupPicture(photo = testPhoto()) }
+
+    private fun signedIn(
+        copy: ProfileCopyStatus,
+        picture: ProfileSetupPicture = photo,
+    ) = ProfileSetupState(
+        name = "Maya",
+        picture = picture,
+        google = GoogleProfileUi(GoogleProfileState.SignedIn("maya@example.com", copy)),
+    )
+
+    private fun sheet(
+        state: GoogleProfileState.SignedOut = GoogleProfileState.SignedOut(),
+        keepCopy: Boolean = true,
+        online: Boolean = true,
+    ) = ProfileSetupState(google = GoogleProfileUi(state, online = online, sheetOpen = true, keepCopy = keepCopy))
+
+    private fun show(
+        state: ProfileSetupState,
+        darkTheme: Boolean = false,
+        fontScale: Float = 1f,
+        direction: LayoutDirection = LayoutDirection.Ltr,
+    ) {
+        // A spinner starts as an empty ring: stop on a frame a person would see.
+        val isBusy =
+            state.picture.processing ||
+                (state.google.state as? GoogleProfileState.SignedOut)?.signingIn == true ||
+                (state.google.state as? GoogleProfileState.SignedIn)?.copy == ProfileCopyStatus.CHECKING
+        composeTestRule.mainClock.autoAdvance = !isBusy
         composeTestRule.setContent {
-            ProExpenseTheme {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(ProExpenseTheme.colors.paper),
-                ) {
-                    content()
+            CompositionLocalProvider(
+                LocalDensity provides Density(LocalDensity.current.density, fontScale),
+                LocalLayoutDirection provides direction,
+            ) {
+                ProExpenseTheme(darkTheme = darkTheme) {
+                    Box(Modifier.fillMaxSize().background(ProExpenseTheme.colors.paper)) {
+                        ProfileSetupScreenContent(state = state, actions = ProfileSetupActions())
+                    }
                 }
             }
         }
+        if (isBusy) composeTestRule.mainClock.advanceTimeBy(BUSY_FRAME_MS)
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
 
     @Test
-    fun profile_merged() {
-        capture {
-            ProfileSetupScreenContent(
-                state = ProfileSetupState(name = "Maya"),
-                onNameChange = {},
-                onStartTracking = {},
-                onCurrencySelected = {},
-                onOpenCurrencySheet = {},
-                onCloseCurrencySheet = {},
-                onCurrencySearchChange = {},
-            )
-        }
+    fun profile_start() = show(ProfileSetupState(google = offer))
+
+    @Test
+    fun profile_start_dark() = show(ProfileSetupState(google = offer), darkTheme = true)
+
+    @Test
+    fun profile_checking() = show(signedIn(ProfileCopyStatus.CHECKING))
+
+    @Test
+    fun profile_checking_dark() = show(signedIn(ProfileCopyStatus.CHECKING), darkTheme = true)
+
+    @Test
+    fun profile_restored() = show(signedIn(ProfileCopyStatus.RESTORED))
+
+    @Test
+    fun profile_restored_dark() = show(signedIn(ProfileCopyStatus.RESTORED), darkTheme = true)
+
+    @Test
+    fun profile_copyon() = show(signedIn(ProfileCopyStatus.ON))
+
+    @Test
+    fun profile_copyon_dark() = show(signedIn(ProfileCopyStatus.ON), darkTheme = true)
+
+    @Test
+    fun profile_signedin() = show(signedIn(ProfileCopyStatus.OFF))
+
+    @Test
+    fun profile_signedin_dark() = show(signedIn(ProfileCopyStatus.OFF), darkTheme = true)
+
+    @Test
+    fun profile_nophoto() = show(signedIn(ProfileCopyStatus.RESTORED, ProfileSetupPicture()))
+
+    @Test
+    fun profile_nophoto_dark() = show(signedIn(ProfileCopyStatus.RESTORED, ProfileSetupPicture()), darkTheme = true)
+
+    @Test
+    fun profile_declined() = show(signedIn(ProfileCopyStatus.NEEDS_PERMISSION))
+
+    @Test
+    fun profile_declined_dark() = show(signedIn(ProfileCopyStatus.NEEDS_PERMISSION), darkTheme = true)
+
+    @Test
+    fun profile_failed() = show(signedIn(ProfileCopyStatus.FAILED))
+
+    @Test
+    fun profile_failed_dark() = show(signedIn(ProfileCopyStatus.FAILED), darkTheme = true)
+
+    @Test
+    fun profile_newer() = show(signedIn(ProfileCopyStatus.NEWER_VERSION))
+
+    @Test
+    fun profile_newer_dark() = show(signedIn(ProfileCopyStatus.NEWER_VERSION), darkTheme = true)
+
+    @Test
+    fun profile_avatar() {
+        show(ProfileSetupState(name = "Maya", google = offer, picture = ProfileSetupPicture(avatarIndex = 2)))
     }
 
     @Test
-    fun profile_currency_sheet() {
-        capture {
-            ProfileSetupScreenContent(
-                state =
-                    ProfileSetupState(
-                        name = "Maya",
-                        showCurrencySheet = true,
+    fun profile_avatar_dark() =
+        show(
+            ProfileSetupState(name = "Maya", google = offer, picture = ProfileSetupPicture(avatarIndex = 2)),
+            darkTheme = true,
+        )
+
+    @Test
+    fun profile_processing() {
+        show(ProfileSetupState(name = "Maya", google = offer, picture = ProfileSetupPicture(processing = true)))
+    }
+
+    @Test
+    fun profile_processing_dark() =
+        show(
+            ProfileSetupState(name = "Maya", google = offer, picture = ProfileSetupPicture(processing = true)),
+            darkTheme = true,
+        )
+
+    @Test
+    fun profile_hidden() = show(ProfileSetupState())
+
+    @Test
+    fun profile_hidden_dark() = show(ProfileSetupState(), darkTheme = true)
+
+    @Test
+    fun profile_currency_sheet() = show(ProfileSetupState(name = "Maya", showCurrencySheet = true))
+
+    @Test
+    fun profile_currency_sheet_dark() {
+        show(ProfileSetupState(name = "Maya", showCurrencySheet = true), darkTheme = true)
+    }
+
+    @Test
+    fun sheet_copy_on() = show(sheet())
+
+    @Test
+    fun sheet_copy_on_dark() = show(sheet(), darkTheme = true)
+
+    @Test
+    fun sheet_copy_off() = show(sheet(keepCopy = false))
+
+    @Test
+    fun sheet_copy_off_dark() = show(sheet(keepCopy = false), darkTheme = true)
+
+    @Test
+    fun sheet_opening() = show(sheet(GoogleProfileState.SignedOut(signingIn = true)))
+
+    @Test
+    fun sheet_opening_dark() = show(sheet(GoogleProfileState.SignedOut(signingIn = true)), darkTheme = true)
+
+    @Test
+    fun sheet_offline() = show(sheet(online = false))
+
+    @Test
+    fun sheet_offline_dark() = show(sheet(online = false), darkTheme = true)
+
+    @Test
+    fun sheet_failed() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.FAILED)))
+
+    @Test
+    fun sheet_failed_dark() {
+        show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.FAILED)), darkTheme = true)
+    }
+
+    @Test
+    fun picture_none() = show(ProfileSetupState(google = offer, picture = ProfileSetupPicture(pickerOpen = true)))
+
+    @Test
+    fun picture_none_dark() {
+        show(ProfileSetupState(google = offer, picture = ProfileSetupPicture(pickerOpen = true)), darkTheme = true)
+    }
+
+    @Test
+    fun picture_photo() {
+        show(ProfileSetupState(name = "Maya", google = offer, picture = photo.copy(pickerOpen = true)))
+    }
+
+    @Test
+    fun picture_photo_dark() =
+        show(
+            ProfileSetupState(name = "Maya", google = offer, picture = photo.copy(pickerOpen = true)),
+            darkTheme = true,
+        )
+
+    @Test
+    fun picture_refused() =
+        show(
+            ProfileSetupState(
+                name = "Maya",
+                google = offer,
+                picture = ProfileSetupPicture(avatarIndex = 2, pickerOpen = true, refused = true),
+            ),
+        )
+
+    @Test
+    fun picture_refused_dark() =
+        show(
+            ProfileSetupState(
+                name = "Maya",
+                google = offer,
+                picture = ProfileSetupPicture(avatarIndex = 2, pickerOpen = true, refused = true),
+            ),
+            darkTheme = true,
+        )
+
+    @Test
+    fun stress_font200() =
+        show(
+            ProfileSetupState(
+                name = "Maximiliana Montgomery-Harring",
+                google =
+                    GoogleProfileUi(
+                        GoogleProfileState.SignedIn(LONG_EMAIL, ProfileCopyStatus.NEEDS_PERMISSION),
                     ),
-                onNameChange = {},
-                onStartTracking = {},
-                onCurrencySelected = {},
-                onOpenCurrencySheet = {},
-                onCloseCurrencySheet = {},
-                onCurrencySearchChange = {},
-            )
-        }
+            ),
+            fontScale = 2f,
+        )
+
+    @Test
+    fun stress_font130() =
+        show(
+            ProfileSetupState(
+                name = "Maximiliana Montgomery-Harring",
+                google =
+                    GoogleProfileUi(
+                        GoogleProfileState.SignedIn(LONG_EMAIL, ProfileCopyStatus.FAILED),
+                    ),
+            ),
+            fontScale = 1.3f,
+        )
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun stress_small() =
+        show(
+            ProfileSetupState(
+                name = "Maximiliana Montgomery-Harring",
+                google =
+                    GoogleProfileUi(
+                        GoogleProfileState.SignedIn(LONG_EMAIL, ProfileCopyStatus.OFF),
+                    ),
+            ),
+        )
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp-land")
+    fun stress_landscape() = show(ProfileSetupState(google = offer))
+
+    @Test
+    fun stress_rtl() = show(signedIn(ProfileCopyStatus.NEEDS_PERMISSION), direction = LayoutDirection.Rtl)
+
+    @Test
+    fun stress_sheet_font200() = show(sheet(online = false), fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun stress_sheet_small() = show(sheet(GoogleProfileState.SignedOut(problem = GoogleSignInProblem.FAILED)))
+
+    @Test
+    @Config(qualifiers = "w844dp-h390dp-land")
+    fun stress_sheet_landscape() = show(sheet())
+
+    @Test
+    @Config(qualifiers = "my-w427dp-h952dp")
+    fun stress_sheet_burmese() = show(sheet())
+
+    @Test
+    @Config(qualifiers = "th-w427dp-h952dp")
+    fun stress_thai() = show(signedIn(ProfileCopyStatus.NEEDS_PERMISSION))
+
+    private companion object {
+        const val BUSY_FRAME_MS = 600L
     }
 }

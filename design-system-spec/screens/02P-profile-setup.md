@@ -1,40 +1,56 @@
 # 02·P · Profile Setup
 
 **Flow:** First launch · between Onboarding & Home  
-**Purpose:** Account-free personalization — name + home currency on **one merged screen**. No login; everything stays on-device.
-
-> **Optimization (Jun 2026):** the former two-step wizard (P1 Name → P2 Home currency) is consolidated into a single screen. A live **identity card** fuses both inputs — the chosen currency symbol becomes the avatar emblem and the name becomes the greeting — so the user sees their profile assemble in real time. Cuts first-run from 2 steps to 1.
+**Purpose:** Name, picture and home currency on **one screen**. There is no Pro Expense account; signing in with Google is optional and only fills in the profile.
 
 ---
 
 ## States
 
-### P1 · Profile + currency (merged)
-
-![P1 · Profile + currency](../screenshots/screens/prof-merged.png)
-
-### P1 · Currency picker
-
-![P1 · Currency picker](../screenshots/screens/prof-currency-sheet.png)
+| State | Shows when | Requirement | Light | Dark | Implementation |
+|---|---|---|---|---|---|
+| Start | nothing typed, not signed in; the picture is the person icon | R1, R19 | ![Start · light](../screenshots/screens/profile-setup-start-light.png) | ![Start · dark](../screenshots/screens/profile-setup-start-dark.png) | `ProfileSetupScreenshotTest.profile_start` `ProfileSetupScreenshotTest.profile_start_dark` |
+| Looking | signed in, the copy is on and Drive has not answered yet | R8 | ![Looking · light](../screenshots/screens/profile-setup-checking-light.png) | ![Looking · dark](../screenshots/screens/profile-setup-checking-dark.png) | `ProfileSetupScreenshotTest.profile_checking` `ProfileSetupScreenshotTest.profile_checking_dark` |
+| Profile found | Drive held an earlier copy; the fields are filled in | R7, R8 | ![Profile found · light](../screenshots/screens/profile-setup-restored-light.png) | ![Profile found · dark](../screenshots/screens/profile-setup-restored-dark.png) | `ProfileSetupScreenshotTest.profile_restored` `ProfileSetupScreenshotTest.profile_restored_dark` |
+| Copy on | the check finished and Drive held no copy | R7, R8 | ![Copy on · light](../screenshots/screens/profile-setup-copyon-light.png) | ![Copy on · dark](../screenshots/screens/profile-setup-copyon-dark.png) | `ProfileSetupScreenshotTest.profile_copyon` `ProfileSetupScreenshotTest.profile_copyon_dark` |
+| Signed in, copy off | the switch was turned off before continuing | R6 | ![Signed in, copy off · light](../screenshots/screens/profile-setup-signedin-light.png) | ![Signed in, copy off · dark](../screenshots/screens/profile-setup-signedin-dark.png) | `ProfileSetupScreenshotTest.profile_signedin` `ProfileSetupScreenshotTest.profile_signedin_dark` |
+| No Google photo | the account has no photo, or it could not be loaded | R19 | ![No Google photo · light](../screenshots/screens/profile-setup-nophoto-light.png) | ![No Google photo · dark](../screenshots/screens/profile-setup-nophoto-dark.png) | `ProfileSetupScreenshotTest.profile_nophoto` `ProfileSetupScreenshotTest.profile_nophoto_dark` |
+| Drive access not given | permission declined, unticked or interrupted | R10 | ![Drive access not given · light](../screenshots/screens/profile-setup-declined-light.png) | ![Drive access not given · dark](../screenshots/screens/profile-setup-declined-dark.png) | `ProfileSetupScreenshotTest.profile_declined` `ProfileSetupScreenshotTest.profile_declined_dark` |
+| Drive not reached | no connection, or Drive answered with an error | R11 | ![Drive not reached · light](../screenshots/screens/profile-setup-failed-light.png) | ![Drive not reached · dark](../screenshots/screens/profile-setup-failed-dark.png) | `ProfileSetupScreenshotTest.profile_failed` `ProfileSetupScreenshotTest.profile_failed_dark` |
+| Copy from a newer app | Drive holds a copy this version cannot read | R23 | ![Copy from a newer app · light](../screenshots/screens/profile-setup-newer-light.png) | ![Copy from a newer app · dark](../screenshots/screens/profile-setup-newer-dark.png) | `ProfileSetupScreenshotTest.profile_newer` `ProfileSetupScreenshotTest.profile_newer_dark` |
+| Avatar chosen | one of the 24 avatars is picked | R17 | ![Avatar chosen · light](../screenshots/screens/profile-setup-avatar-light.png) | ![Avatar chosen · dark](../screenshots/screens/profile-setup-avatar-dark.png) | `ProfileSetupScreenshotTest.profile_avatar` `ProfileSetupScreenshotTest.profile_avatar_dark` |
+| Without Google | Google services or the client ID are missing | R12 | ![Without Google · light](../screenshots/screens/profile-setup-hidden-light.png) | ![Without Google · dark](../screenshots/screens/profile-setup-hidden-dark.png) | `ProfileSetupScreenshotTest.profile_hidden` `ProfileSetupScreenshotTest.profile_hidden_dark` |
+| Google sheet · copy on | opened from the card | R2, R3, R16 | ![Google sheet · copy on · light](../screenshots/screens/profile-setup-sheet-copy-on-light.png) | ![Google sheet · copy on · dark](../screenshots/screens/profile-setup-sheet-copy-on-dark.png) | `ProfileSetupScreenshotTest.sheet_copy_on` `ProfileSetupScreenshotTest.sheet_copy_on_dark` |
+| Google sheet · copy off | the switch is turned off | R3 | ![Google sheet · copy off · light](../screenshots/screens/profile-setup-sheet-copy-off-light.png) | ![Google sheet · copy off · dark](../screenshots/screens/profile-setup-sheet-copy-off-dark.png) | `ProfileSetupScreenshotTest.sheet_copy_off` `ProfileSetupScreenshotTest.sheet_copy_off_dark` |
+| Google sheet · opening | "Continue with Google" was tapped | R4 | ![Google sheet · opening · light](../screenshots/screens/profile-setup-sheet-opening-light.png) | ![Google sheet · opening · dark](../screenshots/screens/profile-setup-sheet-opening-dark.png) | `ProfileSetupScreenshotTest.sheet_opening` `ProfileSetupScreenshotTest.sheet_opening_dark` |
+| Google sheet · no connection | the phone is offline | R11 | ![Google sheet · no connection · light](../screenshots/screens/profile-setup-sheet-offline-light.png) | ![Google sheet · no connection · dark](../screenshots/screens/profile-setup-sheet-offline-dark.png) | `ProfileSetupScreenshotTest.sheet_offline` `ProfileSetupScreenshotTest.sheet_offline_dark` |
+| Google sheet · failed | Google could not sign in | R11 | ![Google sheet · failed · light](../screenshots/screens/profile-setup-sheet-failed-light.png) | ![Google sheet · failed · dark](../screenshots/screens/profile-setup-sheet-failed-dark.png) | `ProfileSetupScreenshotTest.sheet_failed` `ProfileSetupScreenshotTest.sheet_failed_dark` |
+| Picture sheet · none | no picture is chosen | R17 | ![Picture sheet · none · light](../screenshots/screens/profile-setup-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/profile-setup-picture-none-dark.png) | `ProfileSetupScreenshotTest.picture_none` `ProfileSetupScreenshotTest.picture_none_dark` |
+| Picture sheet · photo | a photo is shown; "Remove picture" is offered | R17, R18 | ![Picture sheet · photo · light](../screenshots/screens/profile-setup-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/profile-setup-picture-photo-dark.png) | `ProfileSetupScreenshotTest.picture_photo` `ProfileSetupScreenshotTest.picture_photo_dark` |
+| Picture sheet · refused | the chosen file could not be read | R17 | ![Picture sheet · refused · light](../screenshots/screens/profile-setup-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/profile-setup-picture-refused-dark.png) | `ProfileSetupScreenshotTest.picture_refused` `ProfileSetupScreenshotTest.picture_refused_dark` |
+| Preparing photo | a chosen photo is being prepared: ring on the picture, Start tracking off | R17 | — | — | `ProfileSetupScreenshotTest.profile_processing` `ProfileSetupScreenshotTest.profile_processing_dark` |
+| Currency picker | "More currencies" was tapped | REQ-ONB-1 R7 | ![Currency picker · light](../screenshots/screens/v2/Profile-Currency-light.png) | ![Currency picker · dark](../screenshots/screens/v2/Profile-Currency-dark.png) | `ProfileSetupScreenshotTest.profile_currency_sheet` `ProfileSetupScreenshotTest.profile_currency_sheet_dark` |
 
 ## Behavior & interactions
 
-- **Identity card** (top) is a live preview: greeting updates from the name field, the emblem + “Tracking in … · CODE” line updates from the selected currency.
-- **Name** personalizes the Home greeting (“Hi, Maya”) and CSV exports. Required — the field is pre-focused and there is no skip affordance; “Start tracking” stays disabled until a non-blank name is entered.
-- **Home currency** applies to every entry (single-currency MVP). Shown as a 2×2 quick grid of the four most common currencies (USD default, selected).
-- **“More currencies”** opens the searchable picker bottom sheet; selecting a row applies and closes in one tap, updating the grid + identity card.
-- **“Start tracking”** completes setup and lands on Home.
+- **Identity card** (top) is a live preview: picture, "Hi, {name}" ("Hi there" when empty) and "Tracking in … · CODE". The picture opens the picture sheet.
+- **Google Drive card** opens the sheet. After sign-in the same card shows the result; its action is "Turn on" or "Try again".
+- **Name** is optional. **Start tracking** never waits for Google; it is off only while a chosen photo is being prepared.
+- **Home currency**: a 2×2 grid; **More currencies** opens the searchable list.
+- **Scroll:** everything scrolls together; Start tracking stays pinned. Both sheets scroll.
+- **Back:** system back closes an open sheet first; otherwise it leaves the app, as before.
 
-## Component composition · M3 mapping
+## Component composition
 
-| Component | Role | Compose / M3 |
-|---|---|---|
-| Stepper header | “PROFILE · ALL SET IN ONE STEP” | `Text · labelMedium (mono)` |
-| Identity card | Live name + currency preview, gradient surface | `custom Surface` (clay→clayDeep gradient) |
-| Text field | Name input with leading user icon | `OutlinedTextField / BasicTextField` |
-| Selectable tile | Currency quick-pick, check on selected | `custom Surface(onClick)` · 2-col grid |
-| Dashed action | “More currencies” → opens picker | `OutlinedButton` (dashed outline) |
-| Bottom sheet + Search field | Full currency picker | `ModalBottomSheet` |
+| Component | Role |
+|---|---|
+| `ProfileIdentityCard` + `ProfileCardPicture` | live preview with a 56 dp picture, camera badge and a 48 dp or larger target |
+| `GoogleProfileCard` | offer and result of the Google sign-in; the same card is used in Your profile |
+| `GoogleProfileSheet` + `GoogleSignInButton` | what is used, the copy switch, Google's button in Google's own colours |
+| `ProPicturePickerSheet` + `ProPicturePicker` | photo or avatar; shared with Friends and Your profile |
+| `ProBottomSheetHost`, `ProSwitch`, `ProButton`, `ProTextAction` | shared primitives |
+
+New tokens: `avatarCard` 56 dp, `cardIconTile` 40 dp, `iconFact` 18 dp, `iconBrand` 20 dp.
 
 ## Tokens applied
 
@@ -148,62 +164,61 @@ Applies to every screen. Full source: [`../tokens.md`](../tokens.md) · componen
 
 _Pro Expense · Android screen spec · light theme · 1 px = 1 dp · captured at 414 × 868 dp from the shipped Hi-Fi build._
 
-<!-- v2-redesign:start -->
+## Stress behaviour
 
-## v2 redesign (Blue Banking) — final design, stress behaviour and annotations
+| Variant | Result | Test |
+|---|---|---|
+| 360×640 | the page and both sheets scroll; Start tracking stays pinned | `stress_small`, `stress_sheet_small` |
+| Landscape 844×390 | same; the sheet reaches the top and scrolls | `stress_landscape`, `stress_sheet_landscape` |
+| Text 130 % and 200 % | texts wrap, nothing is cut, "Turn on" stays beside the text | `stress_font130`, `stress_font200`, `stress_sheet_font200` |
+| 30-character name, long email address | both wrap; the email address breaks inside the card | `stress_small`, `stress_font200` |
+| Thai, Burmese | card and sheet fit; wording is machine-drafted | `stress_thai`, `stress_sheet_burmese` |
+| Right to left | mirrored, badge included | `stress_rtl` |
 
-> Drafted from the stable canvas designs and the requirements in `docs/product_requirements/` (status: draft until approved). Where this section conflicts with the older per-state notes above, **this section wins**; the older images show the previous skin.
+## Annotations
 
-### States (light · dark · annotated)
-
-| State | Light | Dark | Annotated |
-|---|---|---|---|
-| Profile setup | ![](../screenshots/screens/v2/Profile-Setup-light.png) | ![](../screenshots/screens/v2/Profile-Setup-dark.png) | ![](../screenshots/screens/v2/Profile-Setup-annotated.png) |
-| Currency picker | ![](../screenshots/screens/v2/Profile-Currency-light.png) | ![](../screenshots/screens/v2/Profile-Currency-dark.png) | — |
-
-### Scrolling and stress behaviour
-
-Areas not listed as scrolling are fixed and must fit in every variant. Stress artboards are **not yet drawn** for this screen: the behaviour below is the contract, and each screen gets a stress screenshot test (compact 360×640, 130% and 200% font, landscape 844×390, long content) when implemented.
-
-| Variant | Behaviour |
+| Profile step | Google sheet |
 |---|---|
-| Scroll / pinned | Column scrolls; **Start tracking** is pinned to the bottom above the keyboard. |
-| Compact 360×640 | Identity card collapses to one line when the keyboard is open; currency grid scrolls. |
-| Font 200% | Currency rows grow in height; grid becomes a single column; Start tracking stays pinned. |
-| Long content / localisation | Name up to 30 chars ellipsised in the identity card; currency names wrap to 2 lines. |
-| Expanded / landscape | Two panes: identity + name left, currency list right. |
+| ![Profile step · annotated](../screenshots/screens/profile-setup-annotated.png) | ![Google sheet · annotated](../screenshots/screens/profile-setup-sheet-annotated.png) |
 
-### Annotations
+### ① Picture: whose choice counts
 
-Numbers match the markers on the annotated images. Only product concerns the design cannot show are listed; layout, tokens and sizes live in the sections above and in the images.
+- **Concern:** rule · edge case · **Requirement:** REQ-ONB-2 R18–R20 (C21, C22, C24, C28)
+- **What happens:** When nothing was chosen → Google's photo is used, or the one in the Drive copy if there is one. When the user picked an avatar, a photo, or removed the picture → that stays, even if Google's photo arrives later. When no photo can be loaded → the person icon, no message.
+- **Not shown in the design because:** depends on the order of events.
 
-#### ① Name is optional and capped
+### ② Drive card: never says more than is known
 
-- **State:** Profile setup
-- **Concern:** rule
-- **Requirement:** REQ-ONB-1 R5, R8
-- **What happens:**
-  - When the name is blank → greeting reads "Hi" (no comma, no placeholder name).
-  - When 30 characters are reached → input stops and the counter shows 30/30; nothing is truncated silently.
-- **Not shown in the design because:** Limits and fallbacks are data-dependent.
+- **Concern:** state · **Requirement:** REQ-ONB-2 R8 (C2, C3)
+- **What happens:** When the copy is on → "Looking for your saved profile…" until Drive has answered. "Profile copy in Drive is on" and "Your profile is back" appear only after that. TalkBack reads each change.
+- **Not shown in the design because:** timing.
 
-#### ② Currency search
+### ③ Google's permission is separate
 
-- **State:** Profile setup
-- **Concern:** behaviour
-- **Requirement:** REQ-ONB-1 R7
-- **What happens:**
-  - When More currencies is tapped → the searchable list opens; selecting returns here with the quick grid showing the choice.
-  - The home currency default comes from the device region, else USD.
-- **Not shown in the design because:** Defaults and the round trip are not drawn.
+- **Concern:** permission · **Requirement:** REQ-ONB-2 R4, R10, R13 (C7, C8, C15)
+- **What happens:** When the copy is off → Drive is never asked for. When permission is declined, unticked, or the app is closed during the question → signed in, without a copy; "Turn on" asks again. When permission is taken back in the Google account → noticed at the next save, without a surprise window. When a permission has expired → renewed once, silently.
+- **Not shown in the design because:** Google draws these windows.
 
-#### ③ Finishing setup
+### ④ Home currency from the copy
 
-- **State:** Profile setup
-- **Concern:** state
-- **Requirement:** REQ-ONB-1 R9
-- **What happens:**
-  - When Start tracking is tapped → name and currency are saved together and Home empty state opens; setup is never shown again, even after process death mid-way (nothing is saved until this tap).
-- **Not shown in the design because:** Persistence timing is invisible.
+- **Concern:** rule · **Requirement:** REQ-ONB-2 R7 (C5)
+- **What happens:** When a currency was tapped → it stays. When none was tapped → the one from the copy is selected. After Start tracking the copy never changes the currency.
+- **Not shown in the design because:** depends on earlier taps.
 
-<!-- v2-redesign:end -->
+### ⑤ What the copy holds
+
+- **Concern:** privacy · **Requirement:** REQ-ONB-2 R3, R23
+- **What happens:** One encrypted file in the app's own hidden Drive folder: name, picture, home currency. No expense, no email address. It has no password of its own, so the sheet says that Google could still open it. When the file was written by a newer app → it is left alone.
+- **Not shown in the design because:** storage.
+
+### ⑥ Start tracking during the check
+
+- **Concern:** behaviour · **Requirement:** REQ-ONB-1 R9, REQ-ONB-2 R9 (C12, C25)
+- **What happens:** When tapped → Home opens at once; name, picture and currency are saved together. When Drive or the photo answers later → only what is still empty is filled in.
+- **Not shown in the design because:** happens on the next screen.
+
+### ⑦ Name limit
+
+- **Concern:** rule · **Requirement:** REQ-ONB-1 R8, REQ-ONB-2 R5 (C6)
+- **What happens:** When a 31st character is typed → refused. When Google's name is longer → the field stays empty, nothing is cut.
+- **Not shown in the design because:** data-dependent.

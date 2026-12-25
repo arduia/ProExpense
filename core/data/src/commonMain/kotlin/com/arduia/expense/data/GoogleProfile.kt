@@ -1,0 +1,78 @@
+package com.arduia.expense.data
+
+import com.arduia.expense.domain.ProfilePicture
+import kotlinx.coroutines.flow.StateFlow
+
+/** Why the last sign-in did not go through; a cancelled one is not a problem. */
+enum class GoogleSignInProblem { OFFLINE, FAILED }
+
+/** Where the encrypted copy of the profile in the user's own Google Drive stands (REQ-ONB-2 R7–R11). */
+enum class ProfileCopyStatus {
+    /** Signed in, nothing is kept in Drive. */
+    OFF,
+
+    /** Drive is being read; the result is not known yet. */
+    CHECKING,
+
+    /** On, and an earlier profile was found. */
+    RESTORED,
+    ON,
+
+    /** Google's Drive permission was refused, only partly given, or taken back later. */
+    NEEDS_PERMISSION,
+    FAILED,
+
+    /** The file was written by a newer app: never read, never overwritten. */
+    NEWER_VERSION,
+}
+
+sealed interface GoogleProfileState {
+    /** No Google services on the phone, or a build without a client ID: nothing is offered. */
+    data object Unavailable : GoogleProfileState
+
+    data class SignedOut(
+        val signingIn: Boolean = false,
+        val problem: GoogleSignInProblem? = null,
+    ) : GoogleProfileState
+
+    data class SignedIn(
+        val email: String,
+        val copy: ProfileCopyStatus,
+    ) : GoogleProfileState
+}
+
+/** What Google or the Drive copy offers for the profile. Blank, none and null mean "nothing offered". */
+data class FoundProfile(
+    val name: String = "",
+    val picture: ProfilePicture = ProfilePicture.None,
+    val currencyCode: String? = null,
+)
+
+/** What the user decided themselves; an emptied name and a removed picture count too. */
+data class ProfileChoices(
+    val name: Boolean = false,
+    val picture: Boolean = false,
+)
+
+/**
+ * Optional Google sign-in for the profile, with one encrypted copy of name, picture and home currency in
+ * the user's own Drive (REQ-ONB-2). It never reads or writes an expense and never turns record sync on.
+ */
+interface GoogleProfile {
+    val state: StateFlow<GoogleProfileState>
+    val found: StateFlow<FoundProfile>
+
+    /** False without a connection, or with the app's offline switch on. */
+    val online: StateFlow<Boolean>
+
+    fun signIn(keepCopy: Boolean)
+
+    /** Turns the copy on or tries again; may show Google's Drive permission. */
+    fun turnOnCopy()
+
+    /** The profile was saved on the phone: fills what is still empty and updates the copy when it is on. */
+    fun profileSaved(choices: ProfileChoices = ProfileChoices())
+
+    /** Forgets the account on this phone. The profile and the copy in Drive stay. */
+    fun removeAccount()
+}

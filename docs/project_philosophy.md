@@ -63,7 +63,8 @@ These beliefs guide every product and engineering decision. When in doubt, retur
   it. This is distinct from a server-side identity: the Google Sign-In consent it uses only grants
   access to a private, app-only Drive folder (`drive.appdata` scope, invisible in the user's normal
   Drive UI) — it is not a login/account system for the app itself, and the app never gains a
-  server-side identity as a result.
+  server-side identity as a result. The same optional sign-in can fill in the profile at setup and keep
+  an encrypted copy of the profile only, no expenses (REQ-ONB-2).
 - PIN auth is **local only** (Keystore / Keychain); it protects the device, not a remote identity.
 - **No server, own storage** (product core 3, REQ-PRD-1): there is no Pro Expense server or account.
   Any AI or recognition runs on the phone — no cloud AI or cloud speech, ever (product core 4).

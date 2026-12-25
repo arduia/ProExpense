@@ -26,7 +26,7 @@ import java.io.IOException
  * flat, known fields, which does not justify a serialization dependency.
  */
 class KtorDriveRemoteDataSource(
-    private val tokenStore: EncryptedSyncTokenStore,
+    private val token: () -> String?,
     private val client: HttpClient = HttpClient(OkHttp),
 ) : DriveRemoteDataSource {
     override suspend fun listFiles(): Result<List<RemoteFile>> =
@@ -129,8 +129,8 @@ class KtorDriveRemoteDataSource(
     }
 
     private fun HttpRequestBuilder.bearerAuth() {
-        val token = tokenStore.readAccessToken() ?: throw DriveSignInExpiredException()
-        header(HttpHeaders.Authorization, "Bearer $token")
+        val bearer = token() ?: throw DriveSignInExpiredException()
+        header(HttpHeaders.Authorization, "Bearer $bearer")
     }
 
     private companion object {

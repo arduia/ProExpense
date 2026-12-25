@@ -27,6 +27,13 @@
 | Picture sheet · none | no picture: no "Remove picture" | R7 | ![Picture sheet · none · light](../screenshots/screens/more-profile-picture-none-light.png) | ![Picture sheet · none · dark](../screenshots/screens/more-profile-picture-none-dark.png) | `MoreProfileScreenshotTest.picture_none` |
 | Picture sheet · photo | the photo row is ringed and shows the photo | R7 | ![Picture sheet · photo · light](../screenshots/screens/more-profile-picture-photo-light.png) | ![Picture sheet · photo · dark](../screenshots/screens/more-profile-picture-photo-dark.png) | `MoreProfileScreenshotTest.picture_photo` |
 | Picture sheet · refused | the photo could not be read: message under "Choose a photo", picture unchanged | R7 | ![Picture sheet · refused · light](../screenshots/screens/more-profile-picture-refused-light.png) | ![Picture sheet · refused · dark](../screenshots/screens/more-profile-picture-refused-dark.png) | `MoreProfileScreenshotTest.picture_refused` |
+| Google · offer | no Google account on the phone | REQ-ONB-2 R14 | ![Google · offer · light](../screenshots/screens/more-profile-google-offer-light.png) | ![Google · offer · dark](../screenshots/screens/more-profile-google-offer-dark.png) | `MoreProfileScreenshotTest.google_offer` `MoreProfileScreenshotTest.google_offer_dark` |
+| Google · copy on | the profile copy is on | REQ-ONB-2 R14 | ![Google · copy on · light](../screenshots/screens/more-profile-google-on-light.png) | ![Google · copy on · dark](../screenshots/screens/more-profile-google-on-dark.png) | `MoreProfileScreenshotTest.google_on` `MoreProfileScreenshotTest.google_on_dark` |
+| Google · copy off | signed in, copy off; "Turn on" asks for Drive access only | REQ-ONB-2 R14 | ![Google · copy off · light](../screenshots/screens/more-profile-google-off-light.png) | ![Google · copy off · dark](../screenshots/screens/more-profile-google-off-dark.png) | `MoreProfileScreenshotTest.google_off` `MoreProfileScreenshotTest.google_off_dark` |
+| Google · no Drive access | permission declined or taken back | REQ-ONB-2 R10, R13 | ![Google · no Drive access · light](../screenshots/screens/more-profile-google-noaccess-light.png) | ![Google · no Drive access · dark](../screenshots/screens/more-profile-google-noaccess-dark.png) | `MoreProfileScreenshotTest.google_no_access` `MoreProfileScreenshotTest.google_no_access_dark` |
+| Google · Drive not reached | the last save could not be sent | REQ-ONB-2 R11 | ![Google · Drive not reached · light](../screenshots/screens/more-profile-google-failed-light.png) | ![Google · Drive not reached · dark](../screenshots/screens/more-profile-google-failed-dark.png) | `MoreProfileScreenshotTest.google_failed` `MoreProfileScreenshotTest.google_failed_dark` |
+| Google · copy from a newer app | this version cannot read the copy | REQ-ONB-2 R23 | ![Google · copy from a newer app · light](../screenshots/screens/more-profile-google-newer-light.png) | ![Google · copy from a newer app · dark](../screenshots/screens/more-profile-google-newer-dark.png) | `MoreProfileScreenshotTest.google_newer` `MoreProfileScreenshotTest.google_newer_dark` |
+| Google · remove | "Remove Google account" was tapped | REQ-ONB-2 R14 | ![Google · remove · light](../screenshots/screens/more-profile-google-remove-light.png) | ![Google · remove · dark](../screenshots/screens/more-profile-google-remove-dark.png) | `MoreProfileScreenshotTest.google_remove` `MoreProfileScreenshotTest.google_remove_dark` |
 
 ### More hub
 
@@ -493,6 +500,8 @@ States, mockups and their tests: the first table under [States](#states).
 - **Keyboard:** does not open by itself, because the page has two things to edit.
 - **Navigation:** on-screen back and system back → More at the same scroll position, edits dropped; an open sheet closes first. Not drawn while the app is locked; after unlocking, the page is still open with its edits.
 
+- **Google Drive section (REQ-ONB-2):** under the name, `GoogleProfileCard` as on the profile step, then the email address where the card does not show it, and "Remove Google account". Hidden without Google services. Removing asks first and keeps name, picture and the copy in Drive.
+
 ## Annotations — Your profile
 
 | Corner | Your profile | Picture sheet |
@@ -538,7 +547,7 @@ States, mockups and their tests: the first table under [States](#states).
 ### ⑦ Choose a photo — what is kept of it
 
 - **Concern:** privacy · rule · **Requirement:** R7, R9 (C14)
-- **What happens:** When a photo is chosen → a small square copy is kept in the encrypted database; the original is not touched and no photo permission is asked. The picture is not exported or synced. "Delete all data" removes it.
+- **What happens:** When a photo is chosen → a small square copy is kept in the encrypted database; the original is not touched and no photo permission is asked. The picture is not exported. It leaves the phone only in the encrypted profile copy, when the user turned that on (REQ-ONB-2). "Delete all data" removes it.
 - **Not shown in the design because:** storage.
 
 ### ⑧ Refused photo

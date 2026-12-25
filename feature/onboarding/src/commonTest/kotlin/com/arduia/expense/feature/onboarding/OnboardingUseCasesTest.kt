@@ -6,7 +6,8 @@ import com.arduia.expense.data.Result
 import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.domain.ProfilePicture
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,12 +27,22 @@ private class FakeProfileRepository(
 
     override suspend fun getDisplayName(): Result<String> = Result.Success(displayName)
 
-    override fun observePicture(): Flow<ProfilePicture> = flowOf(ProfilePicture.None)
+    private val picture = MutableStateFlow<ProfilePicture>(ProfilePicture.None)
+
+    override fun observePicture(): Flow<ProfilePicture> = picture
 
     override suspend fun saveProfile(
         name: String,
         picture: ProfilePicture?,
-    ): Result<Unit> = setDisplayName(name)
+    ): Result<Unit> {
+        if (picture != null) this.picture.value = picture
+        return setDisplayName(name)
+    }
+
+    override suspend fun fillEmpty(
+        name: String,
+        picture: ProfilePicture,
+    ): Result<Boolean> = Result.Success(false)
 
     override suspend fun isOnboardingComplete(): Result<Boolean> = Result.Success(onboardingComplete)
 
@@ -104,7 +115,7 @@ class CompleteOnboardingUseCaseTest {
             val currencyRepo = FakeCurrencySettingsRepository()
             val useCase = CompleteOnboardingUseCase(profileRepo, currencyRepo)
 
-            val result = useCase(displayName = "Ada", currencyCode = "JPY")
+            val result = useCase(displayName = "Ada", picture = null, currencyCode = "JPY")
 
             assertIs<Result.Success<Unit>>(result)
             assertEquals("Ada", profileRepo.displayName)
@@ -119,7 +130,7 @@ class CompleteOnboardingUseCaseTest {
             val currencyRepo = FakeCurrencySettingsRepository()
             val useCase = CompleteOnboardingUseCase(profileRepo, currencyRepo)
 
-            val result = useCase(displayName = "", currencyCode = "")
+            val result = useCase(displayName = "", picture = null, currencyCode = "")
 
             assertIs<Result.Success<Unit>>(result)
             assertEquals("", profileRepo.displayName)
@@ -134,7 +145,7 @@ class CompleteOnboardingUseCaseTest {
             val currencyRepo = FakeCurrencySettingsRepository()
             val useCase = CompleteOnboardingUseCase(profileRepo, currencyRepo)
 
-            val result = useCase(displayName = "Ada", currencyCode = "JPY")
+            val result = useCase(displayName = "Ada", picture = null, currencyCode = "JPY")
 
             // setOnboardingComplete is called first and succeeds; displayName error is best-effort.
             assertIs<Result.Success<Unit>>(result)
@@ -149,9 +160,22 @@ class CompleteOnboardingUseCaseTest {
             val currencyRepo = FakeCurrencySettingsRepository()
             val useCase = CompleteOnboardingUseCase(profileRepo, currencyRepo)
 
-            val result = useCase(displayName = "Ada", currencyCode = "JPY")
+            val result = useCase(displayName = "Ada", picture = null, currencyCode = "JPY")
 
             assertIs<Result.Error>(result)
             assertEquals(null, currencyRepo.current)
+        }
+
+    // REQ-ONB-2 C6: a picture is kept with or without a name, and in one save with it.
+    @Test
+    fun invoke_savesThePicture_evenWithoutAName() =
+        runTest {
+            val profileRepo = FakeProfileRepository()
+            val useCase = CompleteOnboardingUseCase(profileRepo, FakeCurrencySettingsRepository())
+
+            useCase(displayName = "", picture = ProfilePicture.Avatar(3), currencyCode = "USD")
+
+            assertEquals(ProfilePicture.Avatar(3), profileRepo.observePicture().first())
+            assertEquals("", profileRepo.displayName)
         }
 }

@@ -64,6 +64,7 @@ class FriendsInteractionTest {
                     ProAvatarSize.Small to 28,
                     ProAvatarSize.List to 36,
                     ProAvatarSize.Row to 44,
+                    ProAvatarSize.Card to 56,
                     ProAvatarSize.Slot to 72,
                     ProAvatarSize.Hero to 96,
                 ).getValue(size).dp

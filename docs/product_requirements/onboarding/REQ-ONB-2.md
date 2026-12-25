@@ -1,0 +1,100 @@
+# REQ-ONB-2 — Google sign-in and the profile picture at first launch
+
+> **Service:** `feature:onboarding`, `feature:sync`, `app` · **Screens:** 02P Profile Setup · 13 More → Your profile · **Priority:** 🟡 Should
+> **Status:** ✅ Implemented — real Google sign-in still to be checked on a phone
+
+## Problem statement
+
+First launch sets up the profile by hand and keeps it on one phone. Users need a quicker way to fill it in and to find it again on a new phone, without giving up the choice to stay fully offline.
+
+## Summary
+
+The profile step gains a picture and an optional Google sign-in. Google fills in the name and picture. When the user keeps a copy, one **encrypted file with the profile only** is stored in the app's hidden folder in the user's own Google Drive and read back on a new phone.
+
+## Scope
+
+**In:** picture on the profile step · Google card and sheet · name and picture from Google · Google Drive permission in all its outcomes · encrypted profile copy (name, picture, home currency) · the account in Your profile, with removal.
+
+**Out:** expenses, plans, people or any other record in this copy (record sync stays the separate feature of REQ-SYNC-1) · a Pro Expense account or server · other sign-in providers · a password for the copy · iOS sign-in.
+
+## Requirements
+
+| ID | Requirement |
+|----|-------------|
+| R1 | The profile step shall show the card "Set up with Google Drive" with the Google Drive icon, between the identity card and the name field. |
+| R2 | The card shall open a sheet that says, before any Google window, what is used: name and photo fill in the profile, the email address shows which account is in use. |
+| R3 | The sheet shall offer "Keep a copy in Google Drive", on by default. It shall say what the copy holds, that it is encrypted, that it has no extra password so Google could still open it, and that expenses are never included. Nothing is sent before "Continue with Google". |
+| R4 | "Continue with Google" shall only sign in. Drive permission shall be requested separately, afterwards, for the same account, and only when the copy is on. The only scope is the app's own hidden folder. |
+| R5 | An empty name shall be filled with Google's first name, else the full name. A typed name is never replaced; a name above 30 characters is left out, not cut. |
+| R6 | With the copy off, no request to Drive shall be made. |
+| R7 | With the copy on, an earlier copy shall be read before anything is written, and it wins over Google's name and photo. Its home currency is used only on the profile step and only when the user picked none. |
+| R8 | A result shall appear only after the check has finished; until then the card says "Looking for your saved profile…". |
+| R9 | Start tracking shall not depend on a name or on Google. It is unavailable only while a chosen photo is being prepared. A running check continues after Home opens and then fills in only what is still empty. |
+| R10 | Cancelling the sign-in shall change nothing and show no error. When Drive permission is declined, left unticked or interrupted, the sign-in stays and the card says "Signed in, without a copy" with "Turn on". |
+| R11 | Offline, the sheet shall say so and disable the Google button. A failed sign-in says nothing was changed. When Drive cannot be reached, "Try again" is offered, the profile on the phone is untouched and the copy is sent later without a window. A damaged file is replaced by the profile of this phone. |
+| R12 | Without Google services or a configured client ID, card and section shall not be shown. |
+| R13 | An expired permission shall be renewed without a window, once per attempt. Permission taken back in the Google account shall lead to "Signed in, without a copy", never to an unexpected window. |
+| R14 | Your profile shall show the account with the copy's state, "Turn on" or "Try again" where it helps, and "Remove Google account". Removing asks first and keeps the profile, the expenses and the file in Drive. |
+| R15 | Name, email address, picture address and token shall not be written to the device log. |
+| R16 | The Google button shall follow Google's branding rules in light and dark. |
+| R17 | The picture on the card shall open the picture sheet of Your profile (REQ-MORE-3 R7) with the same rules; its target is at least 48 dp. |
+| R18 | The Google photo shall be the default picture. A picture the user chose or removed is never replaced, also when Google's photo arrives later. |
+| R19 | Without a picture the person icon shall be shown, also when a name is typed. A photo that cannot be loaded shows no error. |
+| R20 | Name, picture and currency shall be saved together with Start tracking, in the encrypted database. |
+| R21 | The photo shall be loaded over HTTPS from Google's picture host only, without redirects, at most 5 MB, and only after sign-in. |
+| R22 | System back shall close an open sheet first. The draft shall survive a language change and the photo picker. |
+| R23 | A copy written by a newer version of the app shall be left untouched, and the user asked to update. |
+
+## Cases
+
+| ID | Condition | Expected outcome | Checks |
+|----|-----------|------------------|--------|
+| C1 | New user, copy off | Name and photo filled in; no Drive request | R4–R6, R18 |
+| C2 | Copy on, nothing in Drive | Looking → "Profile copy in Drive is on" | R7, R8 |
+| C3 | Copy on, earlier copy found | Looking → "Your profile is back"; name, picture and currency filled in | R7, R8 |
+| C4 | Card ignored, name empty | Home opens; no request to Google | R9 |
+| C5 | "Maya" typed, another name at Google or in Drive | "Maya" stays | R5, R7 |
+| C6 | Google name of 31 characters | The field stays empty | R5 |
+| C7 | Sign-in cancelled | Sheet unchanged, no error | R10 |
+| C8 | Drive permission declined or unticked | "Signed in, without a copy"; "Turn on" asks again | R10 |
+| C9 | Phone offline | Message, button off | R11 |
+| C10 | Sign-in fails | "Couldn’t sign in. Nothing was changed." | R11 |
+| C11 | Connection lost during the check | "Couldn’t reach Google Drive"; sent once back online, without a window | R11 |
+| C12 | Start tracking during the check | Home at once; only empty parts are filled in later | R9 |
+| C13 | No Google services, or no client ID | No card, no section | R12 |
+| C14 | Save after the permission expired | Renewed once, saved | R13 |
+| C15 | Permission taken back at Google, then a save | "Signed in, without a copy"; the profile is saved on the phone | R13 |
+| C16 | Copy off, then "Turn on" in Your profile | Drive permission is asked, no second sign-in | R14 |
+| C17 | "Remove Google account" confirmed | Account forgotten; profile, expenses and Drive file kept | R14 |
+| C18 | Avatar chosen, then sign in | The avatar stays | R18 |
+| C19 | Google photo removed by the user | It does not come back | R18 |
+| C20 | Photo cannot be loaded | Name filled in, person icon, no error | R19 |
+| C21 | Drive file damaged | Replaced by the profile on this phone | R11 |
+| C22 | Drive file from a newer app | "Update the app to use your copy"; the file is not touched | R23 |
+
+## Wording
+
+| English | What it should mean to the user |
+|---------|---------------------------------|
+| Set up with Google Drive · Fill in your profile | A quicker way, my choice |
+| Keep a copy in Google Drive | What I turn on, and that it is mine |
+| Only your name, picture and home currency, encrypted, in a private folder in your own Drive. | Exactly what leaves the phone |
+| It has no extra password, so Google could still open it. Your expenses are never included. | An honest limit, no promise the app cannot keep |
+| Signed in, without a copy | Nothing is broken; I can turn it on later |
+| Remove Google account | The account goes, my things stay |
+
+Thai and Burmese are machine-drafted and need a native reader.
+
+## Required verification
+
+- Unit tests with a fake Google and a fake Drive for every case; transition tests that record each state in between.
+- Screenshots of every state in light and dark, small screen, landscape, 200 % text, Thai, Burmese, right to left.
+- **On a phone with a real client ID** ([setup and checklist](../../google_sign_in.md)): sign-in, permission given, declined and taken back, second phone, a save after more than one hour.
+
+## Assumptions & sources
+
+| Assumption | Source |
+|------------|--------|
+| Drive access lasts about an hour and is renewed without a window while permission stands | Android Developers, *Authorize access to Google user data* |
+| The hidden app folder needs only the non-sensitive scope `drive.appdata` | Google Workspace, *Choose Google Drive API scopes* |
+| Name, photo address and email address come with the sign-in | `googleid` 1.1.1, inspected |

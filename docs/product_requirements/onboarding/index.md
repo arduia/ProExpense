@@ -5,3 +5,4 @@
 | ID | Title | Priority | Status |
 |----|-------|----------|--------|
 | [REQ-ONB-1](REQ-ONB-1.md) | Splash, intro and one-step profile setup | 🔴 Must | 📝 Draft |
+| [REQ-ONB-2](REQ-ONB-2.md) | Google sign-in and the profile picture at first launch | 🟡 Should | ✅ Implemented |

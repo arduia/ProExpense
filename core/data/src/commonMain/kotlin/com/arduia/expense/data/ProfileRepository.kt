@@ -8,7 +8,7 @@ interface ProfileRepository {
 
     suspend fun getDisplayName(): Result<String>
 
-    /** Stays on the device: never exported or synced (REQ-MORE-3 R9). */
+    /** Never in an export or in record sync (REQ-MORE-3 R9); only in the opt-in encrypted profile copy (REQ-ONB-2). */
     fun observePicture(): Flow<ProfilePicture>
 
     /** Saves both or neither; a null [picture] keeps the stored one (REQ-MORE-3 R4, R5). */
@@ -16,6 +16,12 @@ interface ProfileRepository {
         name: String,
         picture: ProfilePicture? = null,
     ): Result<Unit>
+
+    /** Writes only what is still empty; true when something was written (REQ-ONB-2 R6). */
+    suspend fun fillEmpty(
+        name: String,
+        picture: ProfilePicture,
+    ): Result<Boolean>
 
     suspend fun isOnboardingComplete(): Result<Boolean>
 

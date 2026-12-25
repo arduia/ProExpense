@@ -70,9 +70,12 @@ data class ProDimens(
     val avatarSmall: Dp,
     val avatarList: Dp,
     val avatarRow: Dp,
+    val avatarCard: Dp,
     val avatarSlot: Dp,
     val avatarHero: Dp,
     val iconInline: Dp,
+    val iconFact: Dp,
+    val iconBrand: Dp,
     val iconChipLeading: Dp,
     val iconTag: Dp,
     val iconClear: Dp,
@@ -134,13 +137,14 @@ data class ProDimens(
     val profileStepBarWidth: Dp,
     val profileStepBarHeight: Dp,
     val currencySymbolSize: Dp,
-    val identityCardEmblem: Dp,
     /** Width of one revealed swipe action when a side has two or more (REQ-PRD-1 R3a). */
     val swipeActionWidth: Dp,
     /** Width of a side's only revealed swipe action (Log again, Skip this time). */
     val swipeActionSingleWidth: Dp,
     /** Orange dot that marks a label or shortcut needing attention (REQ-HOME-4 R3, R26). */
     val attentionDot: Dp,
+    /** Icon tile that starts a one-line card, e.g. Google Drive on the profile step. */
+    val cardIconTile: Dp,
     /** A card label never grows past this, so the next one stays reachable. */
     val cardLabelMaxWidth: Dp,
 )
@@ -207,9 +211,12 @@ val ProDefaultDimens =
         avatarSmall = 28.dp,
         avatarList = 36.dp,
         avatarRow = 44.dp,
+        avatarCard = 56.dp,
         avatarSlot = 72.dp,
         avatarHero = 96.dp,
         iconInline = 16.dp,
+        iconFact = 18.dp,
+        iconBrand = 20.dp,
         iconChipLeading = 14.dp,
         iconTag = 10.dp,
         iconClear = 15.dp,
@@ -271,9 +278,9 @@ val ProDefaultDimens =
         profileStepBarWidth = 28.dp,
         profileStepBarHeight = 4.dp,
         currencySymbolSize = 36.dp,
-        identityCardEmblem = 52.dp,
         swipeActionWidth = 88.dp,
         swipeActionSingleWidth = 112.dp,
         attentionDot = 9.dp,
+        cardIconTile = 40.dp,
         cardLabelMaxWidth = 200.dp,
     )

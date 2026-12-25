@@ -75,7 +75,7 @@
     </plurals>
     <string name="more_budget_save">သိမ်းရန်</string>
     <string name="more_tools">ကိရိယာများ</string>
-    <string name="more_privacy_note">Sync ဖွင့်မထားသရွေ့ သင့်ဒေတာများသည် ဤဖုန်းပေါ်တွင်သာ ရှိနေပါသည်။</string>
+    <string name="more_privacy_note">Google Drive မသုံးသရွေ့ သင့်ဒေတာများသည် ဤဖုန်းပေါ်တွင်သာ ရှိနေပါသည်။</string>
     <string name="quick_access_on_home">ပင်မစာမျက်နှာတွင်</string>
     <string name="quick_access_available">ထည့်နိုင်သည်များ</string>
     <string name="quick_access_count">%2$d ခုအနက် %1$d</string>
@@ -280,7 +280,7 @@
     <string name="more_profile_title">သင့်ပရိုဖိုင်</string>
     <string name="more_profile_open">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်</string>
     <string name="more_profile_open_named">သင့်ပရိုဖိုင်ကို ဖွင့်ရန်၊ %1$s</string>
-    <string name="more_profile_name_helper">ပင်မစာမျက်နှာတွင် သင့်ကို နှုတ်ဆက်ရန် သုံးပါသည်။ ဤစက်ထဲတွင်သာ ရှိပါသည်။</string>
+    <string name="more_profile_name_helper">ပင်မစာမျက်နှာတွင် သင့်ကို နှုတ်ဆက်ရန် သုံးပါသည်။</string>
     <string name="more_profile_save">သိမ်းရန်</string>
     <string name="more_profile_saved">ပရိုဖိုင်ကို သိမ်းပြီးပါပြီ</string>
     <string name="more_profile_save_failed">ပရိုဖိုင်ကို မသိမ်းနိုင်ပါ။ ထပ်မံကြိုးစားပါ။</string>

@@ -1,0 +1,107 @@
+# User Story
+
+> **ID:** US-ONB-6 · **Service:** `feature:onboarding`, `feature:sync` · **Screen:** 02P Profile Setup · 13 More → Your profile
+> **Priority:** 🟡 Should · **Status:** ✅ Implemented · **Persona:** a new user, or one with a new phone
+
+## Title
+
+> Fill in my profile with Google and find it again on a new phone
+
+---
+
+## User Story
+
+**As** a new user
+**I want to** fill in my profile with my Google account and keep an encrypted copy of it in my own Drive
+**So that** setup is quick and my profile is there again on the next phone
+
+---
+
+## Description
+
+### Background
+
+Everything stays optional: the app has no account of its own, and setup works without Google. Rules: [REQ-ONB-2](../../product_requirements/onboarding/REQ-ONB-2.md).
+
+### Scope
+
+**In Scope**
+
+* Profile picture on the profile step; name and photo from Google.
+* Google Drive permission: given, declined, expired, taken back.
+* An encrypted copy of name, picture and home currency.
+
+**Out of Scope**
+
+* Expenses and any other record — covered by [US-SYNC-1](../sync/US-SYNC-1.md) and later sync stories.
+
+---
+
+## Acceptance Criteria
+
+### Scenario 1 — Sign in without a copy
+
+**Given** the copy switch is off, **When** I continue with Google, **Then** my name and photo are filled in and Drive is never contacted.
+
+### Scenario 2 — My first copy
+
+**Given** the switch is on and my Drive holds no copy, **When** I allow Drive access, **Then** I see that the app is looking, then that the copy is on, and Start tracking sends my profile encrypted.
+
+### Scenario 3 — A new phone
+
+**Given** my Drive holds a copy, **When** I sign in on a new phone, **Then** my name, picture and home currency are filled in and win over Google's.
+
+### Scenario 4 — My own choices stay
+
+**Given** I typed a name, chose or removed a picture, **When** Google or Drive answers later, **Then** my choices stay as they are.
+
+### Scenario 5 — I do not give Drive access
+
+**Given** I declined, left the box unticked or closed the window, **When** I am back, **Then** I am signed in without a copy and can turn it on later; no error is shown.
+
+### Scenario 6 — Access ends later
+
+**Given** the copy is on, **When** access expired, **Then** it is renewed without a window; **When** I took it back at Google, **Then** the next save tells me there is no copy, without a window.
+
+### Scenario 7 — No connection
+
+**Given** Google or Drive cannot be reached, **When** I continue or save, **Then** the app says so, my profile on the phone is safe, and the copy is sent when the connection is back.
+
+### Scenario 8 — Setup never waits
+
+**Given** the check is still running, **When** I tap Start tracking, **Then** Home opens at once and only what is still empty is filled in later.
+
+### Scenario 9 — Remove the account
+
+**Given** I am signed in, **When** I confirm "Remove Google account", **Then** the account is forgotten and my profile, expenses and Drive file stay.
+
+### Scenario 10 — A copy I cannot use
+
+**Given** the file is damaged, **Then** the profile on this phone replaces it. **Given** it was saved by a newer app, **Then** it is left alone and I am asked to update.
+
+### Scenario 11 — Without Google
+
+**Given** the phone has no Google services, **When** I set up the app, **Then** nothing about Google is shown and setup works as before.
+
+---
+
+## Functional Requirements
+
+* [x] Sign-in and Drive permission are separate; permission is requested only for the copy.
+* [x] Only the encrypted profile file is written; record files are not touched.
+* [x] The wording promises nothing the app cannot keep and says that Google could open the copy.
+* [x] No name, email address or token in the device log.
+* [ ] Checked on a phone with a real client ID ([list](../../google_sign_in.md)).
+
+---
+
+## Business Rules
+
+* The phone is always the source of truth after setup.
+* The home currency never changes because of the copy once setup is finished.
+
+---
+
+## UI / UX Notes
+
+* **Design:** [`02P-profile-setup.md`](../../../design-system-spec/screens/02P-profile-setup.md), [`13-more.md`](../../../design-system-spec/screens/13-more.md).

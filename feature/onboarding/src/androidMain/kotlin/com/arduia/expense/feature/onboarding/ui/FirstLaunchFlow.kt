@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.data.ThemeMode
 import com.arduia.expense.ui.design.AppLanguage
+import com.arduia.expense.ui.design.defaultCurrencyOptions
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -21,9 +22,22 @@ enum class FirstLaunchStep {
     ProfileSetup,
 }
 
+/** The name, picture and Google side of the profile step, which the app holds so nothing typed is lost. */
+class ProfileSetupDraft(
+    val name: String = "",
+    val picture: ProfileSetupPicture = ProfileSetupPicture(),
+    val google: GoogleProfileUi = GoogleProfileUi(),
+    /** The home currency Drive remembered; the user's own pick always wins. */
+    val suggestedCurrency: String? = null,
+    val actions: ProfileSetupActions = ProfileSetupActions(),
+)
+
+private const val DEFAULT_CURRENCY = "USD"
+
 @Composable
 fun FirstLaunchFlow(
-    onComplete: (name: String, currencyCode: String) -> Unit,
+    profile: ProfileSetupDraft,
+    onComplete: (currencyCode: String) -> Unit,
     modifier: Modifier = Modifier,
     language: AppLanguage = AppLanguage.DEFAULT,
     themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -31,16 +45,20 @@ fun FirstLaunchFlow(
     onLanguageChange: (AppLanguage) -> Unit = {},
 ) {
     var stepName by rememberSaveable { mutableStateOf(FirstLaunchStep.Onboarding.name) }
-    var name by rememberSaveable { mutableStateOf("") }
-    var selectedCurrencyCode by rememberSaveable { mutableStateOf("USD") }
+    var chosenCurrency by rememberSaveable { mutableStateOf<String?>(null) }
     var showCurrencySheet by rememberSaveable { mutableStateOf(false) }
     var currencySearchQuery by rememberSaveable { mutableStateOf("") }
 
     val step = FirstLaunchStep.valueOf(stepName)
 
+    val suggestedCurrency = profile.suggestedCurrency?.takeIf { code -> defaultCurrencyOptions.any { it.code == code } }
+    val selectedCurrencyCode = chosenCurrency ?: suggestedCurrency ?: DEFAULT_CURRENCY
+
     val profileState =
         ProfileSetupState(
-            name = name,
+            name = profile.name,
+            picture = profile.picture,
+            google = profile.google,
             selectedCurrencyCode = selectedCurrencyCode,
             showCurrencySheet = showCurrencySheet,
             currencySearchQuery = currencySearchQuery,
@@ -78,15 +96,23 @@ fun FirstLaunchFlow(
                 ProfileSetupScreenContent(
                     modifier = modifier,
                     state = profileState,
-                    onNameChange = { name = it },
-                    onStartTracking = { onComplete(name.trim(), selectedCurrencyCode) },
-                    onCurrencySelected = { selectedCurrencyCode = it },
-                    onOpenCurrencySheet = { showCurrencySheet = true },
-                    onCloseCurrencySheet = {
-                        showCurrencySheet = false
-                        currencySearchQuery = ""
-                    },
-                    onCurrencySearchChange = { currencySearchQuery = it },
+                    actions =
+                        ProfileSetupActions(
+                            onNameChange = profile.actions.onNameChange,
+                            onOpenPicker = profile.actions.onOpenPicker,
+                            onClosePicker = profile.actions.onClosePicker,
+                            onPickPhoto = profile.actions.onPickPhoto,
+                            onPickAvatar = profile.actions.onPickAvatar,
+                            onRemovePicture = profile.actions.onRemovePicture,
+                            onCurrencySelected = { chosenCurrency = it },
+                            onOpenCurrencySheet = { showCurrencySheet = true },
+                            onCloseCurrencySheet = {
+                                showCurrencySheet = false
+                                currencySearchQuery = ""
+                            },
+                            onCurrencySearchChange = { currencySearchQuery = it },
+                            onStartTracking = { onComplete(selectedCurrencyCode) },
+                        ),
                 )
             }
         }
@@ -102,7 +128,7 @@ fun FirstLaunchFlow(
 @Composable
 private fun FirstLaunchOnboardingPreview() {
     ProExpenseTheme {
-        FirstLaunchFlow(onComplete = { _, _ -> })
+        FirstLaunchFlow(profile = ProfileSetupDraft(), onComplete = {})
     }
 }
 
@@ -117,12 +143,7 @@ private fun FirstLaunchProfilePreview() {
     ProExpenseTheme {
         ProfileSetupScreenContent(
             state = ProfileSetupState(name = "Maya"),
-            onNameChange = {},
-            onStartTracking = {},
-            onCurrencySelected = {},
-            onOpenCurrencySheet = {},
-            onCloseCurrencySheet = {},
-            onCurrencySearchChange = {},
+            actions = ProfileSetupActions(),
         )
     }
 }

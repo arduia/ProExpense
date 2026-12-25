@@ -185,7 +185,7 @@
     </plurals>
     <string name="more_budget_save">Сохранить</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
-    <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не включите синхронизацию.</string>
+    <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не используете Google Drive.</string>
     <string name="quick_access_on_home">НА ГЛАВНОМ</string>
     <string name="quick_access_available">ДОСТУПНО</string>
     <string name="quick_access_count">%1$d из %2$d</string>
@@ -424,7 +424,7 @@
     <string name="more_profile_title">Ваш профиль</string>
     <string name="more_profile_open">Открыть ваш профиль</string>
     <string name="more_profile_open_named">Открыть ваш профиль, %1$s</string>
-    <string name="more_profile_name_helper">Так приложение приветствует вас на главном экране. Имя хранится только на этом устройстве.</string>
+    <string name="more_profile_name_helper">Так приложение приветствует вас на главном экране.</string>
     <string name="more_profile_save">Сохранить</string>
     <string name="more_profile_saved">Профиль сохранён</string>
     <string name="more_profile_save_failed">Не удалось сохранить профиль. Попробуйте ещё раз.</string>

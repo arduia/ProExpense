@@ -26,6 +26,7 @@ import com.arduia.expense.data.BudgetRepository
 import com.arduia.expense.data.CategoryRepository
 import com.arduia.expense.data.DefaultCategoryRepository
 import com.arduia.expense.data.FinanceRecordRepository
+import com.arduia.expense.data.GoogleProfile
 import com.arduia.expense.data.LoanRepository
 import com.arduia.expense.data.LocaleRepository
 import com.arduia.expense.data.PlanRepository
@@ -73,6 +74,7 @@ import com.arduia.expense.feature.logging.ui.preview.ExpenseEntryState
 import com.arduia.expense.feature.notifications.NotificationDestination
 import com.arduia.expense.feature.onboarding.CompleteOnboardingUseCase
 import com.arduia.expense.feature.onboarding.GetOnboardingStatusUseCase
+import com.arduia.expense.feature.onboarding.ui.rememberGoogleProfileUi
 import com.arduia.expense.feature.plan.ui.events.ItemCategories
 import com.arduia.expense.feature.plan.ui.preview.EventBalanceUi
 import com.arduia.expense.feature.reports.entry.ReportsLinks
@@ -122,6 +124,7 @@ import com.arduia.expense.ui.home.toToast
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.rememberProfileEditor
+import com.arduia.expense.ui.more.toSetupDraft
 import com.arduia.expense.ui.notifications.NotificationRouteHost
 import com.arduia.expense.ui.notifications.NotificationsScreen
 import com.arduia.expense.ui.notifications.applyNotificationRoute
@@ -179,6 +182,7 @@ fun ExpenseApp(
     repeatRules: RepeatRuleRepository = koinInject(),
     defaultCategoryRepository: DefaultCategoryRepository = koinInject(),
     logExpense: LogExpenseUseCase = koinInject(),
+    googleProfile: GoogleProfile = koinInject(),
     onThemeModeChanged: (com.arduia.expense.data.ThemeMode) -> Unit = {},
     onLanguageChanged: () -> Unit = {},
     pendingDestination: NotificationDestination? = null,
@@ -252,7 +256,9 @@ fun ExpenseApp(
     // Above the lock gate: choosing a photo backgrounds the app, which locks it (REQ-MORE-3 C13).
     val profileEditor = rememberProfileEditor()
     // Leaving More drops the edits, as back does — a tapped notification can switch tabs with the page open.
-    LaunchedEffect(selectedTab) { if (selectedTab != HomeNavTab.More) profileEditor.close() }
+    LaunchedEffect(selectedTab, onboardingComplete) {
+        if (onboardingComplete == true && selectedTab != HomeNavTab.More) profileEditor.close()
+    }
     val homeSettling by homeCapture.settling.collectAsState()
     val homeHost = rememberHomeHost()
     val homeNow = rememberHomeNow()
@@ -331,6 +337,20 @@ fun ExpenseApp(
         val status = getOnboardingStatus()
         onboardingComplete = status.isComplete
         if (userName.isBlank()) userName = status.displayName
+    }
+
+    // REQ-ONB-2: during setup Google fills the draft; later only a name that is still empty.
+    LaunchedEffect(onboardingComplete) {
+        val isSetUp = onboardingComplete ?: return@LaunchedEffect
+        if (!isSetUp && !profileEditor.state.value.isOpen) profileEditor.open("")
+        googleProfile.found.collect { found ->
+            if (!isSetUp) {
+                profileEditor.suggest(found)
+            } else if (userName.isBlank()) {
+                userName = getOnboardingStatus().displayName
+                profileEditor.nameFilled(userName)
+            }
+        }
     }
 
     LaunchedEffect(onboardingComplete) {
@@ -826,8 +846,11 @@ fun ExpenseApp(
     Box(modifier.fillMaxSize()) {
         when (gate) {
             ShellGate.Splash -> SplashScreen()
-            ShellGate.Onboarding ->
+            ShellGate.Onboarding -> {
+                val draft by profileEditor.state.collectAsState()
+                val found by googleProfile.found.collectAsState()
                 features.onboarding.FirstLaunchFlow(
+                    profile = profileEditor.toSetupDraft(draft, rememberGoogleProfileUi(googleProfile), found),
                     language = introLanguage,
                     themeMode = introThemeMode,
                     onThemeModeChange = { mode ->
@@ -840,12 +863,15 @@ fun ExpenseApp(
                         // Persist before recreate: attachBaseContext re-reads the saved tag.
                         coroutineScope.launch { saveIntroLanguage(localeRepository, language, onLanguageChanged) }
                     },
-                    onComplete = { handoff ->
-                        userName = handoff.profileName
-                        userCurrency = handoff.currencyCode
+                    onComplete = { currencyCode ->
+                        val name = draft.name.trim()
+                        val picture = profileEditor.draftPicture()
+                        userName = name
+                        userCurrency = currencyCode
                         coroutineScope.launch {
                             withContext(NonCancellable) {
-                                completeOnboarding(handoff.profileName, handoff.currencyCode)
+                                completeOnboarding(name, picture, currencyCode)
+                                googleProfile.profileSaved(draft.chosen)
                                 // Resolve pinConfigured before flipping onboardingComplete so both
                                 // land in the same recomposition — otherwise the Home branch below
                                 // briefly falls through to its Splash fallback while pinConfigured
@@ -860,6 +886,7 @@ fun ExpenseApp(
                         }
                     },
                 )
+            }
             ShellGate.DraftRestore -> {
                 // A restorable draft is never gated behind PIN (US-LOG-7) — resolve it first.
                 features.logging.QuickLogFlow(

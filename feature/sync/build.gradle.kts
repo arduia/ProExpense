@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -58,6 +59,17 @@ kotlin {
     }
 }
 
+// Not a secret, but this public repository only holds a placeholder: without a real ID the app hides Google sign-in.
+// Set GOOGLE_WEB_CLIENT_ID in local.properties or the environment (docs/google_sign_in.md).
+val googleWebClientId: String =
+    providers.environmentVariable("GOOGLE_WEB_CLIENT_ID").orNull
+        ?: providers
+            .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+            .asText
+            .orNull
+            ?.let { text -> Properties().apply { load(text.reader()) }.getProperty("GOOGLE_WEB_CLIENT_ID") }
+        ?: "REPLACE_WITH_GOOGLE_CLOUD_OAUTH_WEB_CLIENT_ID"
+
 android {
     namespace = "com.arduia.expense.feature.sync"
     compileSdk =
@@ -70,6 +82,7 @@ android {
             libs.versions.minSdk
                 .get()
                 .toInt()
+        resValue("string", "sync_google_oauth_client_id", googleWebClientId)
     }
 
     buildFeatures {

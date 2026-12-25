@@ -4,3 +4,4 @@
 |----|-------|--------------|--------|
 | [TD-ONB-1](TD-ONB-1.md) | Six intro slides with redrawn illustrations | REQ-ONB-1 A1 | ✅ Implemented |
 | [TD-ONB-2](TD-ONB-2.md) | Language and theme control in the first-launch intro | REQ-ONB-1 A2 | ✅ Implemented |
+| [TD-ONB-3](TD-ONB-3.md) | Google sign-in and the encrypted profile copy | REQ-ONB-2 | ✅ Implemented |

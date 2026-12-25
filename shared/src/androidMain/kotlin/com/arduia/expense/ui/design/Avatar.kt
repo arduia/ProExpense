@@ -18,6 +18,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.arduia.expense.ui.theme.ProExpenseTheme
 
 /** The size ladder every friend picture uses (design-system delta, REQ-PRD-3 R11). */
-enum class ProAvatarSize { Small, List, Row, Slot, Hero }
+enum class ProAvatarSize { Small, List, Row, Card, Slot, Hero }
 
 /** Loads a friend's photo; provided once at the app root so every avatar shows the same picture. */
 fun interface FriendPhotoLoader {
@@ -55,6 +56,7 @@ private fun avatarDiameter(size: ProAvatarSize): Dp {
         ProAvatarSize.Small -> d.avatarSmall
         ProAvatarSize.List -> d.avatarList
         ProAvatarSize.Row -> d.avatarRow
+        ProAvatarSize.Card -> d.avatarCard
         ProAvatarSize.Slot -> d.avatarSlot
         ProAvatarSize.Hero -> d.avatarHero
     }
@@ -116,9 +118,9 @@ fun ProAvatarEditSlot(
     modifier: Modifier = Modifier,
     size: ProAvatarSize = ProAvatarSize.Slot,
     busy: Boolean = false,
+    busyColor: Color = ProExpenseTheme.colors.primary,
     avatar: @Composable () -> Unit,
 ) {
-    val colors = ProExpenseTheme.colors
     val diameter = avatarDiameter(size)
     Box(modifier = modifier.size(diameter), contentAlignment = Alignment.Center) {
         // The label below speaks for the picture.
@@ -126,7 +128,7 @@ fun ProAvatarEditSlot(
         if (busy) {
             CircularProgressIndicator(
                 modifier = Modifier.size(diameter),
-                color = colors.primary,
+                color = busyColor,
                 strokeWidth = 3.dp,
             )
         }
@@ -143,18 +145,25 @@ fun ProAvatarEditSlot(
     }
 }
 
+/** The camera corner of an editable picture; [onColor] is its white form for a coloured card. */
 @Composable
-fun ProAvatarBadge(modifier: Modifier = Modifier) {
+fun ProAvatarBadge(
+    modifier: Modifier = Modifier,
+    onColor: Boolean = false,
+) {
     val colors = ProExpenseTheme.colors
+    val size = ProExpenseTheme.dimensions.iconNav
+    val fill = if (onColor) colors.onPrimary else colors.primary
+    val ink = if (onColor) colors.primaryDeep else colors.onPrimary
     Box(
         modifier =
             modifier
-                .size(ProExpenseTheme.dimensions.iconNav)
+                .size(size)
                 .clip(CircleShape)
-                .background(colors.primary)
-                .border(2.dp, colors.surface, CircleShape),
+                .background(fill)
+                .border(2.dp, if (onColor) colors.primary else colors.surface, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        ProIcon(ProIconGlyph.Camera, null, tint = colors.onPrimary, size = ProExpenseTheme.dimensions.iconNav * 0.56f)
+        ProIcon(ProIconGlyph.Camera, null, tint = ink, size = size * 0.56f)
     }
 }

@@ -179,7 +179,7 @@
     </plurals>
     <string name="more_budget_save">保存</string>
     <string name="more_tools">工具</string>
-    <string name="more_privacy_note">除非开启同步，你的数据只保存在这台设备上。</string>
+    <string name="more_privacy_note">除非使用 Google Drive，你的数据只保存在这台设备上。</string>
     <string name="quick_access_on_home">首页显示</string>
     <string name="quick_access_available">可添加</string>
     <string name="quick_access_count">%1$d / %2$d</string>
@@ -397,7 +397,7 @@
     <string name="more_profile_title">你的资料</string>
     <string name="more_profile_open">打开你的资料</string>
     <string name="more_profile_open_named">打开你的资料，%1$s</string>
-    <string name="more_profile_name_helper">用于在首页问候你，只保存在这台设备上。</string>
+    <string name="more_profile_name_helper">用于在首页问候你。</string>
     <string name="more_profile_save">保存</string>
     <string name="more_profile_saved">资料已保存</string>
     <string name="more_profile_save_failed">无法保存你的资料，请重试。</string>
