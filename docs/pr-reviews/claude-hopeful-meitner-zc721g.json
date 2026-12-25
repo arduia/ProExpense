@@ -105,6 +105,7 @@
     ]
   },
   "files": {
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
     ".cursor/context/project_codebase.md": {},
     "app/build.gradle.kts": {},
     "app/detekt-baseline-DevDebug.xml": {},
@@ -223,7 +224,11 @@
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordKindTest.kt": {},
     "core/domain/src/commonTest/kotlin/com/arduia/expense/domain/RecordLinkTest.kt": {},
     "core/storage/detekt-baseline-MetadataCommonMain.xml": {},
-    "core/storage/detekt-baseline-MetadataMain.xml": {},
+    "core/storage/detekt-baseline-MetadataMain.xml": {
+      "resolved": [
+        "The rename also changed entries for generated database code, which keeps its stored name; they were put back and the style check passes."
+      ]
+    },
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/mapping/LoanStoredNamesTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/FriendSyncAndExportTest.kt": {},
     "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/JournalQueriesTest.kt": {},

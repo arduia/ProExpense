@@ -41,7 +41,7 @@
     <ID>ConstructorParameterNaming:Category.kt$Category$public val icon_id: String</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val is_custom: Long</ID>
     <ID>ConstructorParameterNaming:Category.kt$Category$public val sort_order: Long</ID>
-    <ID>ConstructorParameterNaming:DebtQueries.kt$DebtQueries.SelectLoansByPersonQuery$public val person_name: String</ID>
+    <ID>ConstructorParameterNaming:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$public val person_name: String</ID>
     <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val amount_cents: Long</ID>
     <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val currency_code: String</ID>
     <ID>ConstructorParameterNaming:Debt_record.kt$Debt_record$public val due_epoch_millis: Long?</ID>
@@ -129,7 +129,7 @@
     <ID>ConstructorParameterNaming:SelectAliasStamps.kt$SelectAliasStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectAllPlanPersonKeys.kt$SelectAllPlanPersonKeys$public val person_key: String</ID>
     <ID>ConstructorParameterNaming:SelectAllPlanPersonKeys.kt$SelectAllPlanPersonKeys$public val plan_id: String</ID>
-    <ID>ConstructorParameterNaming:SelectLoanStamps.kt$SelectLoanStamps$public val updated_at: Long</ID>
+    <ID>ConstructorParameterNaming:SelectDebtStamps.kt$SelectDebtStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectExpenseStamps.kt$SelectExpenseStamps$public val updated_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectExpenseTombstones.kt$SelectExpenseTombstones$public val deleted_at: Long</ID>
     <ID>ConstructorParameterNaming:SelectFriendStamps.kt$SelectFriendStamps$public val updated_at: Long</ID>
@@ -346,8 +346,8 @@
     <ID>MagicNumber:DebtQueries.kt$DebtQueries$771_210_679</ID>
     <ID>MagicNumber:DebtQueries.kt$DebtQueries$8</ID>
     <ID>MagicNumber:DebtQueries.kt$DebtQueries$9</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectLoanByIdQuery$1_745_564_178</ID>
-    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectLoansByPersonQuery$2_035_525_725</ID>
+    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectDebtByIdQuery$1_745_564_178</ID>
+    <ID>MagicNumber:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$2_035_525_725</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$10</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$11</ID>
     <ID>MagicNumber:FinanceRecordQueries.kt$FinanceRecordQueries$12</ID>
@@ -619,8 +619,8 @@
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"""INSERT OR REPLACE INTO category(id, name, is_custom, sort_order, icon_id, type, color_id) VALUES (?, ?, ?, ?, ?, ?, ?)"""</ID>
     <ID>MaxLineLength:CategoryQueries.kt$CategoryQueries$"SELECT category.id, category.name, category.is_custom, category.sort_order, category.icon_id, category.type, category.color_id FROM category ORDER BY sort_order, name"</ID>
     <ID>MaxLineLength:DebtQueries.kt$DebtQueries$"SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record ORDER BY person_name"</ID>
-    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectLoanByIdQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE id = ?"""</ID>
-    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectLoansByPersonQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE person_name = ? ORDER BY person_name"""</ID>
+    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectDebtByIdQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE id = ?"""</ID>
+    <ID>MaxLineLength:DebtQueries.kt$DebtQueries.SelectDebtsByPersonQuery$"""SELECT debt_record.id, debt_record.person_name, debt_record.amount_cents, debt_record.currency_code, debt_record.direction, debt_record.due_epoch_millis, debt_record.is_settled, debt_record.note, debt_record.recorded_at, debt_record.record_as_transaction, debt_record.updated_at FROM debt_record WHERE person_name = ? ORDER BY person_name"""</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE finance_record SET tag_type = NULL, tag_id = NULL WHERE tag_type ${ if (tag_type == null) "IS" else "=" } ?"""</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ? AND plan_id != ?"""</ID>
     <ID>MaxLineLength:FinanceRecordQueries.kt$FinanceRecordQueries$"""UPDATE plan_item SET linked_record_id = NULL WHERE linked_record_id ${ if (linked_record_id == null) "IS" else "=" } ?"""</ID>
