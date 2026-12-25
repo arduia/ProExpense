@@ -1,0 +1,835 @@
+{
+  "title": "Google sign-in on the profile step, with an encrypted profile copy",
+  "summary": "The last step of first launch gets a profile picture and an optional \"Set up with Google Drive\". Google fills in the name and photo, and an encrypted copy of the profile can be kept in the user's own Drive, so it is there again on a new phone. Expenses are never part of it. The same account is shown, and can be removed, in Your profile.",
+  "overview": {
+    "not_included": "Backing up expenses with this sign-in; that is a separate piece of work. No password for the copy, and no iOS sign-in.",
+    "key_points": [
+      "Everything is optional: setup works without Google, without a name and without a connection.",
+      "Google sign-in and Google Drive permission are two separate questions. Drive is asked only when the user keeps a copy.",
+      "Declined, half-given, expired and taken-back permission each lead to a calm message, never to a surprise window.",
+      "What the user typed or chose always stays, also when Google answers late.",
+      "A name is no longer needed to start tracking, as the requirement always said.",
+      "Without a client ID in the build, nothing about Google is shown."
+    ],
+    "risks": [
+      "The copy has no password. Its key comes from the Google account id, so Google could in principle open it. The app says this before sign-in.",
+      "Thai and Burmese texts are machine-drafted."
+    ],
+    "checked": "All automated checks pass, with a stand-in for Google and Drive. Real sign-in has not been tried on a phone yet; the checklist is in docs/google_sign_in.md."
+  },
+  "impact": [
+    "Record sync now signs in through the same code as the profile, so its connect step needs one check on a phone.",
+    "AGENTS.md, the philosophy and the PRD now allow Google sign-in for the profile, always optional and never as an app account."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "ok",
+      "note": "The sheets belong to the profile step and to Your profile; both stay hidden while the app is locked. The PIN is not touched."
+    },
+    "data-export": {
+      "status": "risk",
+      "severity": "medium",
+      "note": "With the copy on, name, picture and home currency leave the phone, encrypted, into the user's own hidden Drive folder. The key comes from the Google account id, so it does not protect against Google. The sheet says so before sign-in."
+    },
+    "storage": {
+      "status": "ok",
+      "note": "The account is sealed with an Android Keystore key and kept out of backups. The picture stays in the encrypted database. No database change."
+    },
+    "network": {
+      "status": "ok",
+      "note": "No request before \"Continue with Google\", none to Drive with the copy off. The photo comes over HTTPS from Google's picture host only, without redirects, up to 5 MB."
+    },
+    "permissions": {
+      "status": "ok",
+      "note": "Drive scope is the app's own hidden folder only. The one new Android permission reads the connection state; it needs no question."
+    },
+    "secrets-config": {
+      "status": "ok",
+      "note": "The client ID is read from local.properties or the environment and is not committed."
+    },
+    "personal-data-logs": {
+      "status": "ok",
+      "note": "No name, email address, photo address or token is logged; an older line that logged the email address is gone."
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "US-ONB-6",
+        "title": "Fill in my profile with Google and find it again on a new phone",
+        "change": "added",
+        "source": "docs/user_stories/onboarding/US-ONB-6.md"
+      },
+      {
+        "id": "US-ONB-3",
+        "title": "Set my name for greetings",
+        "change": "updated",
+        "source": "docs/user_stories/onboarding/US-ONB-3.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "US-ONB-6 / Scenario 1",
+        "scenario": "Sign in without a copy",
+        "verifies": "Name and photo are filled in and no request reaches Drive",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.copyOff_signsIn_withoutAnyDriveRequest",
+          "GoogleProfileControllerTest.googlePhoto_isTheDefaultPicture_andLateOnesReachTheCopy"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 2",
+        "scenario": "My first copy",
+        "verifies": "\"Looking\" is always shown before \"on\", and what is sent is encrypted",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.firstCheck_showsChecking_thenOn_neverOnBeforeTheAnswer",
+          "GoogleProfileControllerTest.setupFinished_sendsTheProfile_onlyEncrypted",
+          "AesProfileCipherTest.sealedBytes_doNotShowTheProfile_andDifferEveryTime"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 3",
+        "scenario": "A new phone",
+        "verifies": "An earlier copy wins over Google's name; the same account opens it on another phone",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.foundCopy_isOffered_andWinsOverGooglesName",
+          "AesProfileCipherTest.sameAccount_opensItOnAnotherPhone",
+          "GoogleSetupInTheWholeAppTest.signingIn_fillsTheProfile_andStartSavesIt"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 4",
+        "scenario": "My own choices stay",
+        "verifies": "A late answer never replaces a typed name or a chosen or removed picture",
+        "status": "pass",
+        "tests": [
+          "GoogleSetupInTheWholeAppTest.aLateAnswer_neverReplacesTheUsersOwnChoices",
+          "GoogleProfileControllerTest.removedPicture_isAChoice_andIsNotFilledLater",
+          "ProfilePictureStorageTest.fillEmpty_neverReplacesWhatIsThere"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 5",
+        "scenario": "I do not give Drive access",
+        "verifies": "Declining keeps the sign-in without an error; the right account is asked",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.permissionDeclined_keepsTheSignIn_andSendsNothing",
+          "GoogleProfileControllerTest.permission_isAskedForTheSignedInAccount",
+          "GoogleProfileControllerTest.cancelledSignIn_goesBackWithoutAProblem",
+          "GoogleAnswersTest.granted_needsTheDriveScopeItself"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 6",
+        "scenario": "Access ends later",
+        "verifies": "Expired access is renewed once and silently; access taken back is noticed without a window",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.expiredToken_isRenewedOnce_andTheSaveGoesThrough",
+          "GoogleProfileControllerTest.tokenRejectedTwice_fails_insteadOfAskingForever",
+          "GoogleProfileControllerTest.permissionTakenBackLater_isNoticedOnTheNextSave_withoutAScreen"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 7",
+        "scenario": "No connection",
+        "verifies": "The reason is shown, nothing is lost, the copy is sent when back online",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.offline_neverOpensGoogle",
+          "GoogleProfileControllerTest.connectionLost_fails_andIsRetriedWhenBack_withoutAScreen",
+          "GoogleProfileControllerTest.failedUpload_staysDue"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 8",
+        "scenario": "Setup never waits",
+        "verifies": "Home opens at once; a late answer fills in only what is empty",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.startTracking_doesNotWait_andALateAnswerFillsOnlyWhatIsEmpty",
+          "GoogleSetupInTheWholeAppTest.aNameArrivingAfterStart_reachesHome"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 9",
+        "scenario": "Remove the account",
+        "verifies": "The account is forgotten; profile and Drive file stay; a late answer is dropped",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.removedAccount_isForgotten_butTheProfileAndTheCopyStay",
+          "GoogleProfileControllerTest.accountRemovedDuringTheCheck_theLateAnswerIsDropped"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 10",
+        "scenario": "A copy I cannot use",
+        "verifies": "A damaged file is replaced, a newer one is never touched",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.damagedCopy_isReplacedByTheProfileOnThisPhone",
+          "GoogleProfileControllerTest.copyFromANewerApp_isNeverReplaced"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario 11",
+        "scenario": "Without Google",
+        "verifies": "Nothing about Google is shown and setup finishes",
+        "status": "pass",
+        "tests": [
+          "GoogleProfileControllerTest.withoutGoogleServices_nothingIsOffered",
+          "GoogleSetupInTheWholeAppTest.withoutGoogleOrAName_setupStillFinishes"
+        ]
+      },
+      {
+        "id": "US-ONB-6 / Scenario phone",
+        "scenario": "Real Google sign-in, permission windows and Drive",
+        "verifies": "Needs a phone and a client ID; checklist in docs/google_sign_in.md",
+        "status": "not-run",
+        "tests": [
+          "Phone checklist, 12 steps"
+        ]
+      },
+      {
+        "id": "US-ONB-3 / Scenario 2",
+        "scenario": "Name is optional",
+        "verifies": "Start tracking works with an empty name",
+        "tests": [
+          "GoogleSetupInTheWholeAppTest.withoutGoogleOrAName_setupStillFinishes"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    ".agents/skills/kotlin-lint-style/lint-retrospective.md": {},
+    "AGENTS.md": {},
+    "app/detekt-baseline-DevDebug.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "app/detekt-baseline-DevRelease.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "app/detekt-baseline-ProductionDebug.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "app/detekt-baseline-ProductionRelease.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "app/detekt-baseline.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "app/src/main/java/com/arduia/expense/di/AppModule.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/ExpenseApp.kt": {
+      "critical": true,
+      "review": "First launch now waits for the photo to be prepared and saves name, picture and currency together."
+    },
+    "app/src/main/java/com/arduia/expense/ui/catalog/UiCatalogContent.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreFlow.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/MoreProfileScreen.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileEditor.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileGoogleSection.kt": {},
+    "app/src/main/java/com/arduia/expense/ui/more/ProfileSetupBinding.kt": {},
+    "app/src/main/res/values-cn/strings.xml": {},
+    "app/src/main/res/values-de/strings.xml": {},
+    "app/src/main/res/values-my/strings.xml": {},
+    "app/src/main/res/values-ru/strings.xml": {},
+    "app/src/main/res/values-th/strings.xml": {},
+    "app/src/main/res/values/strings.xml": {},
+    "app/src/test/java/com/arduia/expense/testing/FakeGoogleProfile.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/TestPhoto.kt": {},
+    "app/src/test/java/com/arduia/expense/testing/WholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/FakeProfileRepository.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreBiometricGatingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreDataSecurityFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreFlowTestModule.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileFlowTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/MoreProfileScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/more/ProfileEditorTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleSetupInTheWholeAppTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/GoogleWordingTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/IntroRecreationTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileCurrencyGridConsistencyTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/onboarding/ProfileSetupScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/people/FriendsInteractionTest.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/GoogleProfile.kt": {},
+    "core/data/src/commonMain/kotlin/com/arduia/expense/data/ProfileRepository.kt": {},
+    "core/storage/src/androidUnitTest/kotlin/com/arduia/expense/storage/repository/ProfilePictureStorageTest.kt": {},
+    "core/storage/src/commonMain/kotlin/com/arduia/expense/storage/repository/AppMetaProfileRepository.kt": {
+      "critical": true,
+      "review": "fillEmpty writes only what is empty, in one transaction."
+    },
+    "design-system-spec/screens/02P-profile-setup.md": {},
+    "design-system-spec/screens/13-more.md": {},
+    "design-system-spec/screens/README.md": {},
+    "docs/finance_tracker_product.md": {},
+    "docs/google_sign_in.md": {},
+    "docs/product_requirements/README.md": {},
+    "docs/product_requirements/app-shell/REQ-MORE-3.md": {},
+    "docs/product_requirements/onboarding/REQ-ONB-1.md": {},
+    "docs/product_requirements/onboarding/REQ-ONB-2.md": {},
+    "docs/product_requirements/onboarding/index.md": {},
+    "docs/project_philosophy.md": {},
+    "docs/technical_designs/onboarding/TD-ONB-3.md": {},
+    "docs/technical_designs/onboarding/index.md": {},
+    "docs/technical_designs/sync/TD-SYNC-1.md": {},
+    "docs/user_stories/README.md": {},
+    "docs/user_stories/onboarding/US-ONB-3.md": {},
+    "docs/user_stories/onboarding/US-ONB-6.md": {},
+    "docs/user_stories/onboarding/user-stories.md": {},
+    "feature/onboarding/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/onboarding/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/entry/OnboardingFeatureEntry.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/FirstLaunchFlow.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileCard.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileSheet.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleProfileUi.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/GoogleSignInButton.kt": {},
+    "feature/onboarding/src/androidMain/kotlin/com/arduia/expense/feature/onboarding/ui/ProfileSetupScreen.kt": {},
+    "feature/onboarding/src/androidMain/res/values-my/strings.xml": {
+      "concerns": [
+        "Machine-drafted Burmese; needs a native reader."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values-th/strings.xml": {
+      "concerns": [
+        "Machine-drafted Thai; needs a native reader."
+      ]
+    },
+    "feature/onboarding/src/androidMain/res/values/strings.xml": {},
+    "feature/onboarding/src/commonMain/kotlin/com/arduia/expense/feature/onboarding/OnboardingCompleteHandoff.kt": {
+      "critical": true,
+      "review": "Deleted: nothing used it any more."
+    },
+    "feature/onboarding/src/commonMain/kotlin/com/arduia/expense/feature/onboarding/OnboardingUseCases.kt": {},
+    "feature/onboarding/src/commonTest/kotlin/com/arduia/expense/feature/onboarding/OnboardingUseCasesTest.kt": {},
+    "feature/sync/build.gradle.kts": {
+      "critical": true,
+      "review": "Where the client ID comes from and the placeholder without one."
+    },
+    "feature/sync/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/sync/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/sync/detekt-baseline-MetadataCommonMain.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/sync/detekt-baseline-MetadataMain.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "feature/sync/src/androidMain/AndroidManifest.xml": {
+      "critical": true,
+      "review": "The added permission and nothing else."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/DriveAuthManagerImpl.kt": {
+      "critical": true,
+      "review": "Record sync's sign-in now uses the shared code; behaviour should be the same."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KeystoreBox.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/KtorDriveRemoteDataSource.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/di/SyncPlatformModule.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/AesProfileCipher.kt": {
+      "critical": true,
+      "review": "How the key is made and what the file does and does not protect."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/ForegroundActivity.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleAnswers.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/KeystoreGoogleAccountStore.kt": {
+      "critical": true,
+      "review": "What is stored about the account and that it is sealed."
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/KtorGooglePhotoSource.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/OnlineState.kt": {},
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/profile/PlayGoogleAccess.kt": {
+      "critical": true,
+      "review": "Sign-in and permission: every outcome, the account named in the request, and what happens when the screen closes. Not covered by automated tests.",
+      "concerns": [
+        "Google's windows cannot run in automated tests; do the phone checklist in docs/google_sign_in.md before release."
+      ]
+    },
+    "feature/sync/src/androidMain/kotlin/com/arduia/expense/feature/sync/ui/SyncConnectFlow.kt": {},
+    "feature/sync/src/androidMain/res/values/strings.xml": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/profile/AesProfileCipherTest.kt": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleAccountCodingTest.kt": {},
+    "feature/sync/src/androidUnitTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleAnswersTest.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleAccess.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileController.kt": {
+      "critical": true,
+      "review": "The order of states and that a late answer never replaces a choice."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileRules.kt": {},
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/ProfileCopyExchange.kt": {
+      "critical": true,
+      "review": "Read before write, one silent renewal, newer files left alone."
+    },
+    "feature/sync/src/commonMain/kotlin/com/arduia/expense/feature/sync/profile/ProfileFile.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileControllerTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileFakes.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/GoogleProfileRulesTest.kt": {},
+    "feature/sync/src/commonTest/kotlin/com/arduia/expense/feature/sync/profile/ProfileFileTest.kt": {},
+    "shared/detekt-baseline-AndroidDebug.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "shared/detekt-baseline-AndroidRelease.xml": {
+      "critical": true,
+      "review": "Only renamed or new @Composable names, Google's brand colours and two false reports should be in it."
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Avatar.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FriendPicker.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/Icons.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileCurrencyRow.kt": {
+      "resolved": [
+        "The check on the selected currency was hard to see in dark mode (1.6:1) and screen readers did not hear the selection; both fixed."
+      ]
+    },
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/ProfileIdentityCard.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/theme/Dimensions.kt": {},
+    "shared/src/androidMain/res/drawable/ic_alert.xml": {},
+    "shared/src/androidMain/res/drawable/ic_brand_google.xml": {},
+    "shared/src/androidMain/res/drawable/ic_brand_google_drive.xml": {},
+    "app/src/test/screenshots/*.png": {},
+    "design-system-spec/screenshots/screens/*.png": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.catalog.UiCatalogScreenshotTest.catalog_index.png": {
+      "description": "Component catalog shows the new profile parts."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_avatar.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_avatar_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_initial.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_initial_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_noname.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_noname_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_photo.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_photo_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_saved.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.corner_saved_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_failed.png": {
+      "description": "Drive not reached, with \"Try again\".",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_failed_dark.png": {
+      "description": "Drive not reached, with \"Try again\". Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_newer.png": {
+      "description": "The copy is from a newer app.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_newer_dark.png": {
+      "description": "The copy is from a newer app. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_no_access.png": {
+      "description": "Drive access is missing, with \"Turn on\".",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_no_access_dark.png": {
+      "description": "Drive access is missing, with \"Turn on\". Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_off.png": {
+      "description": "Signed in without a copy, with \"Turn on\".",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_off_dark.png": {
+      "description": "Signed in without a copy, with \"Turn on\". Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_offer.png": {
+      "description": "Your profile offers Google when no account is used.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_offer_dark.png": {
+      "description": "Your profile offers Google when no account is used. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_on.png": {
+      "description": "Your profile shows the account and that the copy is on.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_on_dark.png": {
+      "description": "Your profile shows the account and that the copy is on. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_remove.png": {
+      "description": "Asks before the Google account is removed.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.google_remove_dark.png": {
+      "description": "Asks before the Google account is removed. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_avatar.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_avatar_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_none.png": {
+      "description": "Choose a photo or an avatar; no picture yet.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_none_dark.png": {
+      "description": "Choose a photo or an avatar; no picture yet. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_photo.png": {
+      "description": "Picture sheet with a photo, which can be removed.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_photo_dark.png": {
+      "description": "Picture sheet with a photo, which can be removed. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_refused.png": {
+      "description": "The chosen photo could not be used.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.picture_refused_dark.png": {
+      "description": "The chosen photo could not be used. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_default.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_default_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_editing.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_editing_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_empty.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_empty_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_failed.png": {
+      "description": "Drive could not be reached, with \"Try again\".",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_failed_dark.png": {
+      "description": "Drive could not be reached, with \"Try again\". Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_long.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_long_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_processing.png": {
+      "description": "A chosen photo is being prepared; Start tracking waits.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_processing_dark.png": {
+      "description": "A chosen photo is being prepared; Start tracking waits. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_saving.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.profile_saving_dark.png": {
+      "description": "Privacy or helper text no longer promises that everything stays on this device. Dark theme.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.stress_google_font200.png": {
+      "description": "Holds up with: Google section, text size 200.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.stress_profile_compact.png": {
+      "description": "Holds up with: profile compact.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.stress_profile_font130.png": {
+      "description": "Holds up with: profile text size 130.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.more.MoreProfileScreenshotTest.stress_profile_font200.png": {
+      "description": "Holds up with: profile text size 200.",
+      "screen": "Your profile and More"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_none.png": {
+      "description": "Choose a photo or an avatar; no picture yet.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_none_dark.png": {
+      "description": "Choose a photo or an avatar; no picture yet. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_photo.png": {
+      "description": "Picture sheet with a photo, which can be removed.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_photo_dark.png": {
+      "description": "Picture sheet with a photo, which can be removed. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_refused.png": {
+      "description": "The chosen photo could not be used.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.picture_refused_dark.png": {
+      "description": "The chosen photo could not be used. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_avatar.png": {
+      "description": "An avatar chosen as the picture.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_avatar_dark.png": {
+      "description": "An avatar chosen as the picture. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_checking.png": {
+      "description": "\"Looking for your saved profile\" while Drive is asked.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_checking_dark.png": {
+      "description": "\"Looking for your saved profile\" while Drive is asked. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_copyon.png": {
+      "description": "The copy in Drive is on.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_copyon_dark.png": {
+      "description": "The copy in Drive is on. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_currency_sheet.png": {
+      "description": "All currencies, over the new profile step.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_currency_sheet_dark.png": {
+      "description": "All currencies, over the new profile step. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_declined.png": {
+      "description": "Drive access not given: signed in without a copy, with \"Turn on\".",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_declined_dark.png": {
+      "description": "Drive access not given: signed in without a copy, with \"Turn on\". Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_failed.png": {
+      "description": "Drive could not be reached, with \"Try again\".",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_failed_dark.png": {
+      "description": "Drive could not be reached, with \"Try again\". Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_hidden.png": {
+      "description": "Phone without Google: no Google card.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_hidden_dark.png": {
+      "description": "Phone without Google: no Google card. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_merged.png": {
+      "description": "Removed: replaced by the states of the new profile step.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_newer.png": {
+      "description": "The copy was saved by a newer app: update to use it.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_newer_dark.png": {
+      "description": "The copy was saved by a newer app: update to use it. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_nophoto.png": {
+      "description": "The Google account has no photo: the person icon stays.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_nophoto_dark.png": {
+      "description": "The Google account has no photo: the person icon stays. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_processing.png": {
+      "description": "A chosen photo is being prepared; Start tracking waits.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_processing_dark.png": {
+      "description": "A chosen photo is being prepared; Start tracking waits. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_restored.png": {
+      "description": "Name, picture and currency are back from the copy in Drive.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_restored_dark.png": {
+      "description": "Name, picture and currency are back from the copy in Drive. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_signedin.png": {
+      "description": "Signed in, with the copy switched off.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_signedin_dark.png": {
+      "description": "Signed in, with the copy switched off. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_start.png": {
+      "description": "New picture and Google Drive card on the profile step.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.profile_start_dark.png": {
+      "description": "New picture and Google Drive card on the profile step. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_copy_off.png": {
+      "description": "The same sheet with the copy switched off.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_copy_off_dark.png": {
+      "description": "The same sheet with the copy switched off. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_copy_on.png": {
+      "description": "What Google is used for; copy switch on.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_copy_on_dark.png": {
+      "description": "What Google is used for; copy switch on. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed.png": {
+      "description": "Sign-in failed; nothing was changed.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_failed_dark.png": {
+      "description": "Sign-in failed; nothing was changed. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_offline.png": {
+      "description": "No connection: the Google button is off.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_offline_dark.png": {
+      "description": "No connection: the Google button is off. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_opening.png": {
+      "description": "Waiting for Google to open.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.sheet_opening_dark.png": {
+      "description": "Waiting for Google to open. Dark theme.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_font130.png": {
+      "description": "Holds up with: text size 130.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_font200.png": {
+      "description": "Holds up with: text size 200.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_landscape.png": {
+      "description": "Holds up with: landscape.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_rtl.png": {
+      "description": "Holds up with: rtl.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_burmese.png": {
+      "description": "Holds up with: sheet burmese.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_font200.png": {
+      "description": "Holds up with: sheet text size 200.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_landscape.png": {
+      "description": "Holds up with: sheet landscape.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_sheet_small.png": {
+      "description": "Holds up with: sheet small.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_small.png": {
+      "description": "Holds up with: small.",
+      "screen": "Profile step (first launch)"
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.onboarding.ProfileSetupScreenshotTest.stress_thai.png": {
+      "description": "Holds up with: thai.",
+      "screen": "Profile step (first launch)"
+    }
+  }
+}
