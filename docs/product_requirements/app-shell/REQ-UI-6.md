@@ -1,7 +1,7 @@
 # REQ-UI-6 — Everyday refinements: Home order, split icon, Loans button, budget editing, report loading
 
 > **Service:** `app`, `feature:loan`, `feature:reports`, `shared` · **Screens:** 03 Home, 03a Customize Home, 09 Loans, 10 Shared costs, 12 Reports, 13 More · **Priority:** 🟡 Should
-> **Status:** ✅ Approved
+> **Status:** ✅ Implemented
 
 ## Summary
 

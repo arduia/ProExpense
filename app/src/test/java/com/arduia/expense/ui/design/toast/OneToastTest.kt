@@ -31,6 +31,7 @@ class OneToastTest {
                 "HomeToasts.kt",
                 "QuickAccessScreen.kt",
                 "MoreFlow.kt",
+                "MoreBudgetScreen.kt",
                 "PeopleFeatureEntry.kt",
                 "JournalFlow.kt",
                 "JournalDetailScreen.kt",

@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.arduia.expense.testing.ComposeUiTests
@@ -35,9 +36,9 @@ class MoreFlowBackTest {
 
     private fun systemBack() = rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
-    @Test
-    fun c2_languageStep_systemBack_returnsToHub() {
-        var tabChanges = 0
+    private var tabChanges = 0
+
+    private fun setMore() {
         rule.setContent {
             KoinApplication(application = { modules(moreFlowTestModule()) }) {
                 ProExpenseTheme {
@@ -53,8 +54,17 @@ class MoreFlowBackTest {
                 }
             }
         }
-        rule.onNodeWithText("Language").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+    }
+
+    private fun open(row: String) {
+        rule.onNodeWithText(row).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
+    }
+
+    @Test
+    fun c2_languageStep_systemBack_returnsToHub() {
+        setMore()
+        open("Language")
         rule.onNodeWithText("ไทย").assertIsDisplayed()
 
         systemBack()
@@ -63,5 +73,31 @@ class MoreFlowBackTest {
         rule.onNodeWithText("ไทย").assertDoesNotExist()
         rule.onNodeWithText("Language").assertIsDisplayed()
         assert(tabChanges == 0) { "back from a sub-step must not switch tabs" }
+    }
+
+    // REQ-UI-6 C13, C14: back leaves the keypad first, then the budget, then nothing of it is left behind.
+    @Test
+    fun budget_editStep_backReturnsToTheAmount_andThenToHub() {
+        setMore()
+        open("Monthly budget")
+        listOf("9", "0", "0", "Save").forEach {
+            rule.onNodeWithText(it).performClick()
+            rule.waitForIdle()
+        }
+        rule.onNodeWithText("$900.00").assertIsDisplayed()
+        rule.onNodeWithText("Edit budget").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("7").assertIsDisplayed()
+
+        systemBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("7").assertDoesNotExist()
+        rule.onNodeWithText("$900.00").assertIsDisplayed()
+
+        systemBack()
+        rule.waitForIdle()
+        rule.onNodeWithText("Edit budget").assertDoesNotExist()
+        rule.onNodeWithText("Language").assertIsDisplayed()
+        assert(tabChanges == 0) { "back from the budget must not switch tabs" }
     }
 }

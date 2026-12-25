@@ -74,6 +74,8 @@
         <item quantity="other">%1$d รายการ</item>
     </plurals>
     <string name="more_budget_save">บันทึก</string>
+    <string name="more_budget_edit">แก้ไขงบประมาณ</string>
+    <string name="more_budget_not_saved">บันทึกงบประมาณไม่สำเร็จ ลองอีกครั้ง</string>
     <string name="more_tools">เครื่องมือ</string>
     <string name="more_privacy_note">ข้อมูลของคุณอยู่บนอุปกรณ์นี้เท่านั้น เว้นแต่คุณจะเปิดการซิงค์</string>
     <string name="quick_access_on_home">บนหน้าหลัก</string>
@@ -224,9 +226,7 @@
     <string name="home_customize">ปรับแต่งหน้าหลัก</string>
     <string name="home_loan_attention">เงินยืม มีรายการเลยกำหนด</string>
     <string name="customize_card_title">การ์ดหลักเปิดที่</string>
-    <string name="customize_card_automatic">อัตโนมัติ</string>
     <string name="customize_card_plan">แผนปัจจุบัน</string>
-    <string name="customize_card_automatic_line">อัตโนมัติ: ทริปหรือแผนในช่วงที่ดำเนินอยู่ แล้วจึงเป็นเดือนของคุณ</string>
     <string name="customize_card_month_line">เดือนของฉัน: งบประมาณ หรือยอดที่ใช้วันนี้</string>
     <string name="customize_card_plan_line">แผนปัจจุบัน: ทริปหรือแผนของคุณ หรือเดือนของคุณเมื่อไม่มีแผน</string>
     <string name="customize_hidden">ซ่อนอยู่</string>

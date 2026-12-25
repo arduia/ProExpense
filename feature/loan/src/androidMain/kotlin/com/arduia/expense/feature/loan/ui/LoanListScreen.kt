@@ -38,11 +38,9 @@ import com.arduia.expense.feature.loan.ui.preview.previewLoanLoading
 import com.arduia.expense.feature.loan.ui.preview.previewLoanOwe
 import com.arduia.expense.feature.loan.ui.preview.previewLoanSettled
 import com.arduia.expense.ui.design.ProFlatHeader
-import com.arduia.expense.ui.design.ProIcon
-import com.arduia.expense.ui.design.ProIconGlyph
+import com.arduia.expense.ui.design.ProHeaderAddButton
 import com.arduia.expense.ui.design.SegmentedToggle
 import com.arduia.expense.ui.design.proClickable
-import com.arduia.expense.ui.design.proIconClickable
 import com.arduia.expense.ui.design.proListRowPadding
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
@@ -72,24 +70,7 @@ fun LoanListScreen(
             title = stringResource(R.string.loan_title),
             eyebrow = stringResource(R.string.loan_eyebrow),
             onBack = onBack,
-            trailing = {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(dimens.buttonSmallHeight)
-                            .clip(CircleShape)
-                            .background(colors.primary)
-                            .proIconClickable(onClick = onAddRecord),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ProIcon(
-                        glyph = ProIconGlyph.Plus,
-                        contentDescription = stringResource(R.string.loan_new_record),
-                        tint = colors.onPrimaryWarm,
-                        size = dimens.iconInline,
-                    )
-                }
-            },
+            trailing = { ProHeaderAddButton(text = stringResource(R.string.loan_add_title), onClick = onAddRecord) },
             content = {
                 SegmentedToggle(
                     options =

@@ -30,6 +30,8 @@ class HomeModelTest {
 
     private fun HomeModel.plan() = card as HomeCard.RunningPlan
 
+    private val onPlan = HomeView(now, HomeLayout(mainCard = HomeMainCardChoice.CurrentPlan))
+
     private val noBudget = loadedInputs().copy(budget = HomeBudget(null))
 
     @Test
@@ -106,9 +108,9 @@ class HomeModelTest {
     }
 
     @Test
-    fun c11_c15_aRunningTripOpensTheCard_andLeavesWhenItEnds() {
+    fun c11_c15_theRunningTripChosenForTheCard_opensIt_andLeavesWhenItEnds() {
         val inputs = loadedInputs().copy(plans = listOf(testTrip()))
-        val trip = model(inputs)
+        val trip = model(inputs, onPlan)
         assertEquals(
             "bali",
             trip
@@ -141,8 +143,8 @@ class HomeModelTest {
                 rules = emptyList(),
                 plans = listOf(testTrip()),
             )
-        assertTrue(model(inputs).labels.last().attention)
-        val month = model(inputs, HomeView(now, cardLabel = HOME_MONTH_LABEL))
+        assertTrue(model(inputs, onPlan).labels.last().attention)
+        val month = model(inputs, onPlan.copy(cardLabel = HOME_MONTH_LABEL))
         assertFalse(month.labels.last().attention)
         assertEquals(85, month.budget().warningPercent)
     }
@@ -181,7 +183,7 @@ class HomeModelTest {
         val spent =
             testRecord("ticket", 3_000, link = RecordLink.ToPlan(PlanId("bali")), paid = money(52_500_000, "IDR"))
         val inputs = loadedInputs().let { it.copy(records = it.records!! + spent, plans = listOf(testTrip())) }
-        assertEquals("IDR", model(inputs).plan().addCurrency.code)
+        assertEquals("IDR", model(inputs, onPlan).plan().addCurrency.code)
     }
 
     @Test
@@ -192,8 +194,15 @@ class HomeModelTest {
         assertEquals("bali", model(withTrip, month).labels.first().id)
         assertTrue(model(withTrip, month.copy(cardLabel = "bali")).card is HomeCard.RunningPlan)
 
-        val plan = HomeView(now, HomeLayout(mainCard = HomeMainCardChoice.CurrentPlan))
-        assertTrue(model(loadedInputs(), plan).card is HomeCard.Budget)
-        assertTrue(model(withTrip, plan).card is HomeCard.RunningPlan)
+        assertTrue(model(loadedInputs(), onPlan).card is HomeCard.Budget)
+        assertTrue(model(withTrip, onPlan).card is HomeCard.RunningPlan)
+    }
+
+    // REQ-UI-6 R3, C3
+    @Test
+    fun withATripRunning_theCardOpensOnMyMonth_untilThePlanIsChosen() {
+        val withTrip = loadedInputs().copy(plans = listOf(testTrip()))
+        assertTrue(model(withTrip).card is HomeCard.Budget)
+        assertTrue(model(withTrip, HomeView(now, cardLabel = "bali")).card is HomeCard.RunningPlan)
     }
 }

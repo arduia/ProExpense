@@ -106,7 +106,6 @@ private fun MainCardChoice(
     val typography = ProExpenseTheme.typography
     val line =
         when (choice) {
-            HomeMainCardChoice.Automatic -> R.string.customize_card_automatic_line
             HomeMainCardChoice.MyMonth -> R.string.customize_card_month_line
             HomeMainCardChoice.CurrentPlan -> R.string.customize_card_plan_line
         }
@@ -136,7 +135,6 @@ private fun MainCardChoice(
 
 private fun HomeMainCardChoice.label(): Int =
     when (this) {
-        HomeMainCardChoice.Automatic -> R.string.customize_card_automatic
         HomeMainCardChoice.MyMonth -> R.string.home_card_my_month
         HomeMainCardChoice.CurrentPlan -> R.string.customize_card_plan
     }

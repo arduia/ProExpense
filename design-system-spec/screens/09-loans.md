@@ -7,10 +7,17 @@
 
 ## States
 
-The images were drawn when the screen was called Debt; the built screen says Loans.
+The images were drawn when the screen was called Debt; the built screen says Loans. Those older images
+still show the round plus; the header now has **New loan** (REQ-UI-6 R7).
 
 | State | Image | Implementation |
 |---|---|---|
+| I Lent, with New loan (REQ-UI-6) · light | ![](../screenshots/screens/09-loans-light.png) | `LoanScreenshotTest.loan_lent` |
+| I Lent, with New loan (REQ-UI-6) · dark | ![](../screenshots/screens/09-loans-dark.png) | `LoanScreenshotTest.loan_lent_dark` |
+| Stress · 360×640, 130% text | ![](../screenshots/screens/09-loans-compact-font130.png) | `LoanScreenshotTest.loan_lent_compact_font130` |
+| Stress · 360×640, 200% text: only the plus shows | ![](../screenshots/screens/09-loans-font200.png) | `LoanScreenshotTest.loan_lent_font200` |
+| Stress · Burmese, 360×640 | ![](../screenshots/screens/09-loans-burmese.png) | `LoanScreenshotTest.loan_lent_burmese` |
+| Stress · Thai, 360×640 | ![](../screenshots/screens/09-loans-thai.png) | `LoanScreenshotTest.loan_lent_thai` |
 | I Lent | ![](../screenshots/screens/debt-lent.png) | `LoanScreenshotTest.loan_lent` |
 | I Owe | ![](../screenshots/screens/debt-owe.png) | `LoanScreenshotTest.loan_owe` |
 | Add record | ![](../screenshots/screens/debt-add.png) | `LoanScreenshotTest.loan_add` |
@@ -22,7 +29,7 @@ The images were drawn when the screen was called Debt; the built screen says Loa
 
 ## Behavior & interactions
 
-- I Lent / I Owe toggle switches the list view; the “+” in the header opens Add Record pre-set to the current side.
+- I Lent / I Owe toggle switches the list view; **New loan** in the header (`ProHeaderAddButton`, the same button as New split) opens Add Record pre-set to the current side.
 - Add Record: person (req, ≤ 30), amount (req, > $0), date (today default), optional due date (reference only — no reminders in MVP), optional note (≤ 200), optional @-linked expense.
 - List: Active records on top (colored by type), Settled below (greyed).
 - Record actions sheet: Edit & Mark-as-settled for Active; Delete for Settled (with confirm); Cancel always.
@@ -32,6 +39,19 @@ The images were drawn when the screen was called Debt; the built screen says Loa
   Recents list → Detail's back button returns in one tap straight to that origin ("Journals" /
   "Home" label), skipping the Loans list. Opened via Loans (More, or Home's own Loan
   quick-access tile) → unchanged, back label reads "Loans" and returns to the list first.
+
+## Annotations
+
+![](../screenshots/screens/09-loans-annotated.png)
+
+### ① New loan — the side it opens on
+
+- **Concern:** behaviour · edge case
+- **Requirement:** REQ-UI-6 R7, C11
+- **What happens:**
+  - When tapped on I Lent → the sheet opens for money lent; on I Owe → for money owed.
+  - When the text size is 150% or more → only the plus shows, and the words are read aloud.
+- **Not shown in the design because:** it depends on the chosen side and the phone's text size
 
 ## Component composition · M3 mapping
 

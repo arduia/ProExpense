@@ -4,7 +4,7 @@
 > **Status:** ✅ Implemented (approved 2026-12-23) · Amendments A1 (R6, R7, C13) approved 2026-12-23, A2 (R25) approved 2026-12-25
 
 > **Amended by REQ-HOME-5:** the week section follows the new week chart rules (R19).
-> **Amended by REQ-UI-6 (approved, not built yet):** This week stands before Today (R16); the main card opens on My month and Automatic is removed (R20); Reset restores these (R24).
+> **Amended by REQ-UI-6:** This week stands before Today (R16); the main card opens on My month and Automatic is removed (R20); Reset restores these (R24).
 
 ## Problem statement
 

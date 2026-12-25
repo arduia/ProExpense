@@ -24,6 +24,7 @@
 <string name="loan_edit">ပြင်ဆင်ရန်</string>
 <string name="loan_mark_as_settled">ရှင်းလင်းပြီးဟု သတ်မှတ်ရန်</string>
 <string name="loan_close">ပိတ်ရန်</string>
+<string name="loan_add_title">ချေးငွေအသစ်</string>
 <string name="loan_new_record">မှတ်တမ်းအသစ်</string>
 <string name="loan_edit_record">မှတ်တမ်း ပြင်ဆင်ရန်</string>
 <string name="loan_person_label">သူငယ်ချင်း</string>

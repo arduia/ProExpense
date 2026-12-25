@@ -1,7 +1,7 @@
 package com.arduia.expense.domain
 
-/** Home's movable sections, in the standard order (REQ-HOME-4 R16). Names are stored; never rename them. */
-enum class HomeSection { QuickAccess, Bills, Capture, Today, Week }
+/** Home's movable sections, in the standard order (REQ-UI-6 R2). Names are stored; never rename them. */
+enum class HomeSection { QuickAccess, Bills, Capture, Week, Today }
 
 /** Quick access shortcuts, in the standard order. Names are stored, so Loans is still [Debt]. */
 enum class HomeShortcut {
@@ -22,14 +22,14 @@ enum class HomeShortcut {
     }
 }
 
-/** What the main card opens on (REQ-HOME-4 R20). */
-enum class HomeMainCardChoice { Automatic, MyMonth, CurrentPlan }
+/** What the main card opens on (REQ-UI-6 R3, R4). A saved "Automatic" from earlier versions reads as [MyMonth]. */
+enum class HomeMainCardChoice { MyMonth, CurrentPlan }
 
 /** How the user arranged Home (REQ-HOME-4 R20–R24). Pure; the platform only stores the names. */
 data class HomeLayout(
     val sections: List<HomeSection> = HomeSection.entries,
     val shortcuts: List<HomeShortcut> = standardShortcuts,
-    val mainCard: HomeMainCardChoice = HomeMainCardChoice.Automatic,
+    val mainCard: HomeMainCardChoice = HomeMainCardChoice.MyMonth,
 ) {
     val hiddenSections: List<HomeSection> get() = HomeSection.entries.filter { it !in sections }
     val availableShortcuts: List<HomeShortcut> get() = HomeShortcut.entries.filter { it !in shortcuts }
@@ -60,15 +60,28 @@ data class HomeLayout(
         val standardShortcuts =
             listOf(HomeShortcut.Reports, HomeShortcut.Debt, HomeShortcut.Split, HomeShortcut.Friends)
 
+        private val oldStandardOrder =
+            listOf(
+                HomeSection.QuickAccess,
+                HomeSection.Bills,
+                HomeSection.Capture,
+                HomeSection.Today,
+                HomeSection.Week,
+            )
+
         /**
          * Reads stored names. Unknown and repeated names are dropped, a section in neither list goes to its
          * standard place, and no usable shortcut means the standard four. Null means never saved.
+         *
+         * [isOldOrder] marks an order saved while Today stood above Week. Every change used to save the whole
+         * order, so one that is still the old standard was not chosen and moves to the new one (REQ-UI-6 R5).
          */
         fun fromNames(
             order: List<String>?,
             hidden: List<String>?,
             shortcuts: List<String>?,
             mainCard: String?,
+            isOldOrder: Boolean = false,
         ): HomeLayout {
             val off = hidden.orEmpty().toSet()
             val shown =
@@ -76,6 +89,7 @@ data class HomeLayout(
                     .orEmpty()
                     .toKnown(HomeSection.entries)
                     .filter { it.name !in off }
+                    .let { if (isOldOrder && it == oldStandardOrder.filter(it::contains)) it.sorted() else it }
                     .toMutableList()
             HomeSection.entries.filter { it !in shown && it.name !in off }.forEach { missing ->
                 shown.add(standardPlace(missing, shown), missing)
@@ -90,7 +104,7 @@ data class HomeLayout(
                         .take(MAX_SHORTCUTS)
                         .ifEmpty { standardShortcuts },
                 mainCard =
-                    HomeMainCardChoice.entries.firstOrNull { it.name == mainCard } ?: HomeMainCardChoice.Automatic,
+                    HomeMainCardChoice.entries.firstOrNull { it.name == mainCard } ?: HomeMainCardChoice.MyMonth,
             )
         }
 

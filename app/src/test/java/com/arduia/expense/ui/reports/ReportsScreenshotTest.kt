@@ -159,17 +159,21 @@ class ReportsScreenshotTest {
 
     @Test fun plans_year() = capture(ReportSample.state(ReportSample.Year, ReportTab.Plans))
 
-    @Test fun loading() = capture(ReportsUiState(isLoading = true))
+    private val loading = ReportsUiState(isLoading = true, opening = PreparingDates(ReportChip.ThisMonth))
 
-    @Test fun loading_dark() = capture(ReportsUiState(isLoading = true), dark = true)
+    @Test fun loading() = capture(loading)
 
-    private val opening = ReportsUiState(isLoading = true, preparing = PreparingDates(ReportChip.ThisMonth))
+    @Test fun loading_dark() = capture(loading, dark = true)
+
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun loading_landscape_font200() = capture(loading, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = COMPACT)
+    fun loading_custom_dates() = capture(loading.copy(opening = PreparingDates(period = ReportSample.Custom)))
 
     private val changing = ReportSample.state().copy(preparing = PreparingDates(ReportChip.LastMonth))
-
-    @Test fun opening() = capture(opening)
-
-    @Test fun opening_dark() = capture(opening, dark = true)
 
     @Test fun preparing() = capture(changing)
 

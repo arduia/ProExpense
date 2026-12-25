@@ -106,28 +106,28 @@
     <ID>FunctionNaming:ReportFigureHeader.kt$@Composable private fun FigureLayout( gap: Dp, modifier: Modifier, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportFigureHeader.kt$@Preview(name = "Figure — beside", widthDp = 300, showBackground = true) @Composable private fun ReportFigureHeaderPreview()</ID>
     <ID>FunctionNaming:ReportFigureHeader.kt$@Preview(name = "Figure — too long, below", widthDp = 300, showBackground = true) @Composable private fun ReportFigureHeaderLongPreview()</ID>
-    <ID>FunctionNaming:ReportStates.kt$@Composable internal fun ReportLoading( tab: ReportTab, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportStates.kt$@Composable internal fun ReportMessageBlock( message: ReportMessage, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ReportStates.kt$@Composable private fun Shape( height: Dp, width: Dp?, modifier: Modifier = Modifier, )</ID>
-    <ID>FunctionNaming:ReportStates.kt$@Preview(name = "Report loading", widthDp = 328, showBackground = true) @Composable private fun ReportLoadingPreview()</ID>
     <ID>FunctionNaming:ReportStates.kt$@Preview(name = "Report message", widthDp = 360, showBackground = true) @Composable private fun ReportMessagePreview()</ID>
-    <ID>FunctionNaming:ReportsFeatureEntry.kt$ReportsFeatureEntry$@Composable fun ReportsFlow( session: ReportsSession, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:ReportsFeatureEntry.kt$ReportsFeatureEntry$@Composable fun ReportsFlow( session: ReportsSession, links: ReportsLinks, /** True once the screen rests in place; the report is read from then on. */ isArrived: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlow( state: ReportsUiState, setup: ReportsPageSetup, holder: ReportsStateHolder, download: ReportDownloadHolder, links: ReportsLinks, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable fun ReportsFlowContent( state: ReportsUiState, setup: ReportsPageSetup, isChoosing: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun ChooseDatesHost( page: ReportsPage, setup: ReportsPageSetup, isOpen: Boolean, onChosen: (ReportPeriod?) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun FlowPreview( state: ReportsUiState, isChoosing: Boolean = false, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun PreparingOverlay( state: ReportsUiState, setup: ReportsPageSetup, onCancel: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ReportsFlow.kt$@Composable private fun ReportsSteps( state: ReportsUiState, setup: ReportsPageSetup, onEvent: (ReportEvent) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowDatesPreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — list behind a figure", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowFigurePreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowOpeningPreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPreparingPreview()</ID>
     <ID>FunctionNaming:ReportsFlow.kt$@Preview(name = "Reports flow — page", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPagePreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable fun ReportsPageContent( state: ReportsUiState, setup: ReportsPageSetup, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, scroll: ScrollState = rememberScrollState(), )</ID>
+    <ID>FunctionNaming:ReportsPageContent.kt$@Composable internal fun ReportsLoading( dates: PreparingDates?, onEvent: (ReportEvent) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun CenteredMessage( message: ReportMessage, viewport: Dp, onEvent: (ReportEvent) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun MonthReadyCard( isOn: Boolean, onEvent: (ReportEvent) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun PagePreview(state: ReportsUiState)</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun ReportsHeader( canDownload: Boolean, isOffered: Boolean, onEvent: (ReportEvent) -&gt; Unit, )</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Composable private fun SettledPage( state: ReportsUiState, page: ReportsPage, setup: ReportsPageSetup, onEvent: (ReportEvent) -&gt; Unit, )</ID>
+    <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — loading", widthDp = 360, heightDp = 800) @Composable private fun ReportsLoadingPreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — loading, error, first use", widthDp = 360, heightDp = 2700) @Composable private fun ReportsOtherStatesPreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — money", widthDp = 360, heightDp = 1040) @Composable private fun ReportsMoneyPreview()</ID>
     <ID>FunctionNaming:ReportsPageContent.kt$@Preview(name = "Reports — people", widthDp = 360, heightDp = 1040) @Composable private fun ReportsPeoplePreview()</ID>
@@ -147,6 +147,7 @@
     <ID>MagicNumber:ReportEntryRows.kt$5</ID>
     <ID>MatchingDeclarationName:DownloadSheet.kt$DownloadSetup</ID>
     <ID>MatchingDeclarationName:ReportFigureWords.kt$FigureWords</ID>
+    <ID>MatchingDeclarationName:ReportStates.kt$ReportMessage</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$ChooseDatesContent(shown, ReportSample.page(shown).dates, rememberReportWords(ReportSample.Today), ReportSample.SUNDAY, {})</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$total = if (index == 0) stringResource(R.string.reports_chip_this_week) else words.money(week.spentCents)</ID>
     <ID>MaxLineLength:ChooseDatesSheet.kt$var week by rememberSaveable(stateSaver = ReportPeriodSaver) { mutableStateOf(ReportPeriod.week(near, firstDayOfWeek)) }</ID>
@@ -193,7 +194,6 @@
     <ID>MaxLineLength:ReportTiles.kt$ReportTiles$listOfNotNull(words.dates.monthYear(first), mark?.let { if (here.isEmpty()) it else here.joinToString { m -&gt; m.spoken } })</ID>
     <ID>MaxLineLength:ReportTiles.kt$ReportTiles$private fun named(items: List&lt;Pair&lt;ProTileTone, Int&gt;&gt;)</ID>
     <ID>MaxLineLength:ReportTiles.kt$ReportTiles$words.money(money ?: with(bill.rule.money) { CurrencyTotal(currency.code, amount.valueInCents) })</ID>
-    <ID>MaxLineLength:ReportsPageContent.kt$listOf(ReportsUiState(isLoading = true), ReportsUiState(hasFailed = true), ReportSample.firstUse())</ID>
     <ID>MaxLineLength:ReportsPlatformModule.kt$PrefsReportChoicesStore(AndroidPlatformKeyValueStore(get&lt;Context&gt;().getSharedPreferences(PREFS, Context.MODE_PRIVATE)))</ID>
     <ID>MaxLineLength:ReportsSession.kt$ReportsPlaceWords$ArrayList(period + listOf(tab.name, day?.toString().orEmpty(), chip?.name.orEmpty(), nameOf(figure) + key))</ID>
     <ID>MaxLineLength:ReportsSession.kt$ReportsPlaceWords$period = ReportPeriod(ReportPeriodKind.valueOf(kind), DateSpan(LocalDate.parse(start), LocalDate.parse(end)))</ID>
@@ -243,13 +243,13 @@
     <ID>UnusedPrivateMember:ReportEntryRows.kt$@Preview(name = "Day — three entries", widthDp = 328, showBackground = true) @Composable private fun ReportDayViewPreview()</ID>
     <ID>UnusedPrivateMember:ReportFigureHeader.kt$@Preview(name = "Figure — beside", widthDp = 300, showBackground = true) @Composable private fun ReportFigureHeaderPreview()</ID>
     <ID>UnusedPrivateMember:ReportFigureHeader.kt$@Preview(name = "Figure — too long, below", widthDp = 300, showBackground = true) @Composable private fun ReportFigureHeaderLongPreview()</ID>
-    <ID>UnusedPrivateMember:ReportStates.kt$@Preview(name = "Report loading", widthDp = 328, showBackground = true) @Composable private fun ReportLoadingPreview()</ID>
     <ID>UnusedPrivateMember:ReportStates.kt$@Preview(name = "Report message", widthDp = 360, showBackground = true) @Composable private fun ReportMessagePreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — choosing dates", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowDatesPreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — list behind a figure", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowFigurePreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — opening", widthDp = 360, heightDp = 800) @Composable private fun ReportsFlowOpeningPreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — other dates being prepared", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPreparingPreview()</ID>
     <ID>UnusedPrivateMember:ReportsFlow.kt$@Preview(name = "Reports flow — page", widthDp = 360, heightDp = 1040) @Composable private fun ReportsFlowPagePreview()</ID>
+    <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — loading", widthDp = 360, heightDp = 800) @Composable private fun ReportsLoadingPreview()</ID>
     <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — loading, error, first use", widthDp = 360, heightDp = 2700) @Composable private fun ReportsOtherStatesPreview()</ID>
     <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — money", widthDp = 360, heightDp = 1040) @Composable private fun ReportsMoneyPreview()</ID>
     <ID>UnusedPrivateMember:ReportsPageContent.kt$@Preview(name = "Reports — people", widthDp = 360, heightDp = 1040) @Composable private fun ReportsPeoplePreview()</ID>

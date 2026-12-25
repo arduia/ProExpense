@@ -119,6 +119,7 @@ import com.arduia.expense.ui.home.rememberJournalRepeatBridge
 import com.arduia.expense.ui.home.rememberRead
 import com.arduia.expense.ui.home.savedToast
 import com.arduia.expense.ui.home.toToast
+import com.arduia.expense.ui.more.BudgetOnScreen
 import com.arduia.expense.ui.more.MoreBudgetScreen
 import com.arduia.expense.ui.more.MoreFlow
 import com.arduia.expense.ui.more.rememberProfileEditor
@@ -138,6 +139,7 @@ import com.arduia.expense.ui.shell.ShellNavDisplay
 import com.arduia.expense.ui.shell.ShellRoute
 import com.arduia.expense.ui.shell.allowsHomeOverlays
 import com.arduia.expense.ui.shell.recordRouteView
+import com.arduia.expense.ui.shell.rememberRouteArrived
 import com.arduia.expense.ui.shell.rememberShellBackStack
 import com.arduia.expense.ui.shell.shellGate
 import com.arduia.expense.ui.splash.SplashScreen
@@ -147,6 +149,7 @@ import com.arduia.expense.widget.CaptureWidget
 import com.arduia.expense.widget.WidgetLaunchTarget
 import com.arduia.expense.widget.widgetLaunchTarget
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -1223,6 +1226,7 @@ fun ExpenseApp(
                         ShellRoute.Reports ->
                             features.reports.ReportsFlow(
                                 session = reportsSession,
+                                isArrived = rememberRouteArrived(),
                                 links =
                                     ReportsLinks(
                                         onBack = { shellStack.close(ShellRoute.Reports) },
@@ -1249,14 +1253,21 @@ fun ExpenseApp(
                             )
                         ShellRoute.HomeBudget ->
                             MoreBudgetScreen(
-                                currentAmount = monthlyBudget?.let { AmountInput.formatMoney(it.amount.valueInCents) },
+                                budget =
+                                    if (budgetRead.value == null) {
+                                        BudgetOnScreen.Reading
+                                    } else {
+                                        BudgetOnScreen.Known(monthlyBudget)
+                                    },
                                 homeCurrency = CurrencyCode(homeCurrencyCode),
                                 onSave = { money ->
-                                    coroutineScope.launch {
-                                        budgetRepository.setMonthlyBudget(money)
-                                        monthlyBudget = money
-                                        if (money != null) shellStack.close(ShellRoute.HomeBudget)
-                                    }
+                                    // On the shell's scope: leaving the screen must not stop a save half-way.
+                                    coroutineScope
+                                        .async {
+                                            val isSaved = budgetRepository.setMonthlyBudget(money) is Result.Success
+                                            if (isSaved) monthlyBudget = money
+                                            isSaved
+                                        }.await()
                                 },
                                 onBack = { shellStack.close(ShellRoute.HomeBudget) },
                             )

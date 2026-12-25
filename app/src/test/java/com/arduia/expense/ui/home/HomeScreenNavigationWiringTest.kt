@@ -188,6 +188,6 @@ class HomeScreenNavigationWiringTest {
     @Test
     fun c18_hiddenSections_leaveNoGap() {
         val sections = previewHomeQuiet.visibleSections()
-        assertEquals(listOf(HomeSection.QuickAccess, HomeSection.Today, HomeSection.Week), sections)
+        assertEquals(listOf(HomeSection.QuickAccess, HomeSection.Week, HomeSection.Today), sections)
     }
 }

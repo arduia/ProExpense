@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.arduia.expense.domain.HomeLayout
+import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.testing.ScreenshotTests
 import com.arduia.expense.testing.captureRoboImageWithTolerance
@@ -99,6 +100,18 @@ class CustomizeHomeScreenshotTest {
     @Test
     fun customize_dark() {
         capture(dark = true) { Customize() }
+    }
+
+    private val onPlan = HomeLayout(mainCard = HomeMainCardChoice.CurrentPlan)
+
+    @Test
+    fun customize_plan() {
+        capture { Customize(onPlan) }
+    }
+
+    @Test
+    fun customize_plan_dark() {
+        capture(dark = true) { Customize(onPlan) }
     }
 
     @Test

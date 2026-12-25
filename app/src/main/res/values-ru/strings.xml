@@ -184,6 +184,8 @@
         <item quantity="other">%1$d записи</item>
     </plurals>
     <string name="more_budget_save">Сохранить</string>
+    <string name="more_budget_edit">Изменить бюджет</string>
+    <string name="more_budget_not_saved">Не удалось сохранить бюджет. Попробуйте ещё раз.</string>
     <string name="more_tools">ИНСТРУМЕНТЫ</string>
     <string name="more_privacy_note">Данные хранятся только на этом устройстве, пока вы не включите синхронизацию.</string>
     <string name="quick_access_on_home">НА ГЛАВНОМ</string>
@@ -346,9 +348,7 @@
     <string name="home_customize">Настроить главную</string>
     <string name="home_loan_attention">Займы, один просрочен</string>
     <string name="customize_card_title">Главная карточка показывает</string>
-    <string name="customize_card_automatic">Автоматически</string>
     <string name="customize_card_plan">Текущий план</string>
-    <string name="customize_card_automatic_line">Автоматически: поездка или план, пока идёт, затем ваш месяц</string>
     <string name="customize_card_month_line">Мой месяц: бюджет или расходы за сегодня</string>
     <string name="customize_card_plan_line">Текущий план: поездка или план, а если их нет, ваш месяц</string>
     <string name="customize_hidden">Скрыто</string>

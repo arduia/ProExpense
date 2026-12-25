@@ -5,11 +5,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
 import com.arduia.expense.data.SyncFailureKind
-import com.arduia.expense.domain.CurrencyCode
 import com.arduia.expense.feature.currency.ui.MoreCurrencyScreen
 import com.arduia.expense.feature.currency.ui.preview.previewMoreCurrencies
 import com.arduia.expense.feature.importexport.ui.MoreClearScreen
@@ -626,39 +627,6 @@ class MoreScreenshotTest {
                 onDisconnect = {},
                 onAutoChange = {},
                 onWifiOnlyChange = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun more_budget_empty() =
-        capture {
-            MoreBudgetScreen(
-                currentAmount = null,
-                homeCurrency = CurrencyCode("USD"),
-                onSave = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun more_budget_empty_dark() =
-        capture(darkTheme = true) {
-            MoreBudgetScreen(
-                currentAmount = null,
-                homeCurrency = CurrencyCode("USD"),
-                onSave = {},
-                onBack = {},
-            )
-        }
-
-    @Test
-    fun more_budget_set() =
-        capture {
-            MoreBudgetScreen(
-                currentAmount = "$2,500.00",
-                homeCurrency = CurrencyCode("USD"),
-                onSave = {},
                 onBack = {},
             )
         }

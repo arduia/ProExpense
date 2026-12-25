@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.arduia.expense.domain.HomeLayout
+import com.arduia.expense.domain.HomeMainCardChoice
 import com.arduia.expense.domain.HomeSection
 import com.arduia.expense.domain.HomeShortcut
 import com.arduia.expense.testing.ComposeUiTests
@@ -73,9 +74,36 @@ class HomeLayoutStoreTest {
         assertEquals(listOf(HomeShortcut.Debt, HomeShortcut.Friends), HomeLayoutStore(context).load().shortcuts)
     }
 
+    // REQ-UI-6 R5: the old standard order moves once, and nothing is written by reading it.
+    @Test
+    fun oldStandardOrder_isReadInTheNewOrder_withoutBeingWritten() {
+        prefs.edit().putString("section_order", OLD_ORDER).commit()
+        assertEquals(HomeLayout().sections, HomeLayoutStore(context).load().sections)
+        assertEquals(HomeLayout().sections, HomeLayoutStore(context).load().sections)
+        assertEquals(OLD_ORDER, prefs.getString("section_order", null))
+    }
+
+    @Test
+    fun oldOrderChosenAgainAfterTheUpdate_isKept() {
+        val chosen = HomeLayout().run { moveSection(sections.indexOf(HomeSection.Today), sections.size - 2) }
+        HomeLayoutStore(context).save(chosen)
+        assertEquals(OLD_ORDER, prefs.getString("section_order", null))
+        assertEquals(chosen, HomeLayoutStore(context).load())
+    }
+
+    @Test
+    fun savedAutomaticCard_opensOnMyMonth() {
+        prefs.edit().putString("main_card", "Automatic").commit()
+        assertEquals(HomeMainCardChoice.MyMonth, HomeLayoutStore(context).load().mainCard)
+    }
+
     @Test
     fun seenLateLoans_areReadBack() {
         HomeLayoutStore(context).saveSeenLateLoans(setOf("a", "b"))
         assertEquals(setOf("a", "b"), HomeLayoutStore(context).loadSeenLateLoans())
+    }
+
+    private companion object {
+        const val OLD_ORDER = "QuickAccess,Bills,Capture,Today,Week"
     }
 }

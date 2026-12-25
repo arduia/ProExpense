@@ -1,7 +1,7 @@
 # TD-UI-6 — Everyday refinements: Home order, split icon, Loans button, budget editing, report loading
 
 > **Service:** `app`, `core:domain`, `shared`, `feature:loan`, `feature:sharedcost`, `feature:reports` · **Requirements:** REQ-UI-6 · **Screens:** 03, 03a, 09, 10, 12, 13, 27
-> **Status:** 📝 Proposed · **Review:** full
+> **Status:** ✅ Implemented · **Review:** full
 
 ## Scope
 
@@ -211,7 +211,7 @@ Root rule: tab → Home → exit, unchanged. PIN lock covers all of them, unchan
 |---------|-----------------------|-----------|---------|
 | Header add button with words | extract | `ProHeaderAddButton` | Loans, Shared costs |
 | Loading ring and words | extract | `ProLoadingRing`, `ProLoadingMessage` | Reports, `ProLoadingOverlay` (Reports, download) |
-| Header, switch row, amount, keypad, card, button | reuse | `ProFlatHeader`, `proSwitchRow`, `AmountDisplay`, `NumericKeypad`, `ProCard`, `ProButton` Secondary | Budget |
+| Header, switch row, amount, keypad, card, button | reuse | `ProFlatHeader`, `proSwitchRow`, `AmountDisplay`, `NumericKeypad`, `ProCard`, `ProButton` SecondaryAccent | Budget |
 
 Friends keeps its framed plus tile: it stands beside no words there and is outside the request.
 
@@ -262,13 +262,23 @@ Friends keeps its framed plus tile: it stands beside no words there and is outsi
 | R3 / C3, C5 | unit | `HomeModelTest` |
 | R1 / C1 | screenshot | Home, Shared costs, icon captures |
 | R7 / C11 | bounds, 200% screenshot | new `HeaderAddButtonTest`, `LoanScreenshotTest` |
-| R8–R10 / C12–C16, C22–C24 | Compose, state sequence, back from each entry | new `BudgetScreenTest`, `MoreScreenshotTest` |
+| R8–R10 / C12–C16, C22–C24 | Compose, state sequence, back from each entry | new `BudgetScreenTest`, `BudgetScreenshotTest`; `MoreFlowBackTest`, `ShellNavDisplayTest` for the openers |
 | R11–R12 / C17–C20 | state sequence with a controlled source and clock | `ReportsTransitionsTest`, new `ReportsOpeningTest` |
 | R13 / C21 | Compose | `ReportsOpeningTest` |
-| Wording | unit | wording test for the new keys |
+| Wording | unit | `EverydayWordingTest` |
 | iOS | compile | `verifyIosCompat` |
 
 **Cannot test in-session:** smoothness of opening Reports with 10,000 entries — needs a phone; manual check with a large history.
+
+## As built
+
+Option A was built for all three questions. Differences from the text above, none of them visible against the mockups:
+
+- The holder takes `firstPageNeeds`, a suspend step the first page waits for; the session passes "the categories are known". The 300 ms and the look are joined there instead of in the entry.
+- `ProButton` got one variant, `SecondaryAccent`: outlined with a blue label, as Edit budget is drawn.
+- `AmountDisplay` lets the digits shrink further when text is enlarged, and its currency sign shrinks with them. The largest budget was cut off at 200% text. Add expense and Split use the same component and gain the same fix.
+- The budget's switch row is 48dp high; it was 40dp and listed as too small.
+- Saves run on the opener's scope and are awaited, so leaving the screen never stops one half-way.
 
 ## Risks and mitigations
 

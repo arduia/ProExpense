@@ -326,6 +326,8 @@
         <item quantity="other">%1$d entries</item>
     </plurals>
     <string name="more_budget_save">Save</string>
+    <string name="more_budget_edit">Edit budget</string>
+    <string name="more_budget_not_saved">Couldn’t save your budget. Try again.</string>
     <string name="more_tools">TOOLS</string>
     <string name="more_privacy_note">Your data stays on this device unless you turn sync on.</string>
     <string name="home_due_log">Log</string>
@@ -472,9 +474,7 @@
     <string name="home_customize">Customize Home</string>
     <string name="home_loan_attention">Loans, one is late</string>
     <string name="customize_card_title">Main card opens on</string>
-    <string name="customize_card_automatic">Automatic</string>
     <string name="customize_card_plan">Current plan</string>
-    <string name="customize_card_automatic_line">Automatic: a trip or plan while it runs, then your month</string>
     <string name="customize_card_month_line">My month: your budget, or what you spent today</string>
     <string name="customize_card_plan_line">Current plan: your trip or plan, or your month when none is running</string>
     <string name="customize_hidden">Hidden</string>

@@ -34,6 +34,7 @@ import org.junit.Test
 import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -65,6 +66,33 @@ class LoanScreenshotTest {
         }
         composeTestRule.onRoot().captureRoboImageWithTolerance()
     }
+
+    private fun captureLent() =
+        capture {
+            LoanListScreen(previewLoanLent, onSideSelected = {}, onAddRecord = {}, onRecordClick = {}, onBack = {})
+        }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun loan_lent_compact_font130() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        captureLent()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp")
+    fun loan_lent_font200() {
+        RuntimeEnvironment.setFontScale(2f)
+        captureLent()
+    }
+
+    @Test
+    @Config(qualifiers = "my-w360dp-h640dp")
+    fun loan_lent_burmese() = captureLent()
+
+    @Test
+    @Config(qualifiers = "th-w360dp-h640dp")
+    fun loan_lent_thai() = captureLent()
 
     @Test
     fun loan_lent() =

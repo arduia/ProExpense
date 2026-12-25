@@ -271,6 +271,19 @@ private val tripToday =
     )
 
 val previewHomeTrip = home("Carlos", planModel(tripCard(), tripToday, weekOf(6_400, 3, "€294", 11_800, 10_200, "€")))
+
+/** REQ-UI-6 R3: a trip runs, and the card opens on My month. */
+val previewHomeMonthWithTrip =
+    home(
+        "Carlos",
+        HomeModel(
+            card = familyCard,
+            bills = emptyList(),
+            today = familyToday,
+            week = previewHomeWeek,
+            labels = listOf(HomeCardLabel(trip.id.value, trip.name), monthLabel),
+        ),
+    )
 val previewHomeTripLimit =
     home("Carlos", planModel(tripCard(120_000), tripToday, weekOf(6_400, 3, "€294", 11_800, 10_200, "€")))
 

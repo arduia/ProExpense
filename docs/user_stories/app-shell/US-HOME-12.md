@@ -62,13 +62,25 @@ Home works with no setup. The link at its end, or holding a shortcut, opens Cust
 
 **Given** a changed Home
 **When** I tap **Reset to the standard Home** and confirm
-**Then** the standard order, sections, shortcuts and Automatic are back; entries are untouched
+**Then** the standard order, sections, shortcuts and My month are back, with This week above Today; entries are untouched
 
 ### Scenario 6 — Without dragging
 
 **Given** TalkBack is on
 **When** I open a row's actions
 **Then** I can move it up, down or to the top
+
+### Scenario 7 — The new standard order after an update (REQ-UI-6 C6–C9)
+
+**Given** I used Home before This week moved above Today
+**When** I update the app
+**Then** Home takes the new order when mine was still the standard one, with hidden sections still hidden; an order I arranged stays, and Today put back above This week later stays there
+
+### Scenario 8 — What the main card opens on (REQ-UI-6 C3–C5)
+
+**Given** a trip is running
+**When** I open Home
+**Then** the card shows My month, unless I chose Current plan in Customize Home; a saved Automatic counts as My month
 
 ---
 

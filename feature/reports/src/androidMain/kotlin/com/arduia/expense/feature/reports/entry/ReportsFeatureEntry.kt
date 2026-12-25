@@ -1,9 +1,9 @@
 package com.arduia.expense.feature.reports.entry
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
@@ -21,7 +21,7 @@ import com.arduia.expense.feature.reports.ui.ReportsPageSetup
 import com.arduia.expense.feature.reports.words.ReportCategoryLook
 import com.arduia.expense.feature.reports.words.look
 import com.arduia.expense.ui.design.regionFirstDayOfWeek
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.core.Koin
@@ -52,6 +52,8 @@ interface ReportsFeatureEntry {
     fun ReportsFlow(
         session: ReportsSession,
         links: ReportsLinks,
+        /** True once the screen rests in place; the report is read from then on. */
+        isArrived: Boolean,
         modifier: Modifier = Modifier,
     )
 }
@@ -63,7 +65,14 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
         val koin = getKoin()
         val choices: ReportChoicesStore = koinInject()
         val begin = { place: List<String> ->
-            ReportsSession(scope, { koin.reportsSource() }, choices, { koin.get() }, ReportsPlaceWords.restore(place))
+            ReportsSession(
+                scope = scope,
+                source = { koin.reportsSource() },
+                categories = { koin.get<CategoryRepository>().observeAll().map { it.look() } },
+                choices = choices,
+                maker = { koin.get() },
+                place = ReportsPlaceWords.restore(place),
+            )
         }
         return rememberSaveable(
             saver = listSaver(save = { ReportsPlaceWords.save(it.place()) }, restore = { begin(it) }),
@@ -79,23 +88,19 @@ internal class ReportsFeatureEntryImpl : ReportsFeatureEntry {
     override fun ReportsFlow(
         session: ReportsSession,
         links: ReportsLinks,
+        isArrived: Boolean,
         modifier: Modifier,
     ) {
         val firstDayOfWeek = remember<Int> { regionFirstDayOfWeek() }
         val visit = remember(session, session.visits) { session.visit(firstDayOfWeek) }
         val holder = visit.holder
         val state by holder.state.collectAsState()
-        val categories: CategoryRepository = koinInject()
-        val look by produceState<ReportCategoryLook?>(null) {
-            categories.observeAll().collect { all ->
-                value = all.look()
-            }
-        }
+        val categories by visit.categories.collectAsState()
+        LaunchedEffect(holder, isArrived) { if (isArrived) holder.start() }
         LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { holder.resume() }
         ReportsFlow(
-            // Names and figures appear together, never a category's id first.
-            state = if (look == null) state.copy(page = null) else state,
-            setup = ReportsPageSetup(look ?: ReportCategoryLook(), firstDayOfWeek, links.isMonthReadyOn),
+            state = state,
+            setup = ReportsPageSetup(categories ?: ReportCategoryLook(), firstDayOfWeek, links.isMonthReadyOn),
             holder = holder,
             download = visit.download,
             links = links,

@@ -24,6 +24,7 @@
 <string name="loan_edit">แก้ไข</string>
 <string name="loan_mark_as_settled">ทำเครื่องหมายว่าชำระแล้ว</string>
 <string name="loan_close">ปิด</string>
+<string name="loan_add_title">การยืมใหม่</string>
 <string name="loan_new_record">รายการใหม่</string>
 <string name="loan_edit_record">แก้ไขรายการ</string>
 <string name="loan_person_label">เพื่อน</string>
