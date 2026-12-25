@@ -231,10 +231,12 @@ class ReportsOpeningTest {
         setShell()
         assertLoadingThen(Seen.Error, framesUntil(Seen.Error) { stack.open(ShellRoute.Reports) })
 
-        data.value = answer(ReportSample.sources)
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText(AGAIN).performClick()
-        val frames = framesUntil(Seen.Page) {}.dropWhile { it == setOf(Seen.Error) }
+        // Only after the tap: Reports still listens after a failure, and would show the page by itself.
+        val frames =
+            framesUntil(Seen.Page) { data.value = answer(ReportSample.sources) }
+                .dropWhile { it == setOf(Seen.Error) }
         assertEquals(listOf(setOf(Seen.Loading, Seen.Error)) + loadingThenPage, frames)
     }
 

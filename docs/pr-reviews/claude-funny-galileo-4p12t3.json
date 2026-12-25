@@ -248,7 +248,11 @@
     "app/src/test/java/com/arduia/expense/ui/more/MoreScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportDownloadFlowTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsFlowTest.kt": {},
-    "app/src/test/java/com/arduia/expense/ui/reports/ReportsOpeningTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/reports/ReportsOpeningTest.kt": {
+      "resolved": [
+        "The Try again test could fail on a slow machine, because the good data arrived before the tap and Reports healed by itself. The data now comes after the tap."
+      ]
+    },
     "app/src/test/java/com/arduia/expense/ui/reports/ReportsScreenshotTest.kt": {},
     "app/src/test/java/com/arduia/expense/ui/shell/ShellNavDisplayTest.kt": {
       "resolved": [
