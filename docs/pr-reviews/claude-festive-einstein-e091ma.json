@@ -17,7 +17,8 @@
   },
   "impact": [
     "The Journal no longer uses the shared week swipe; Reports still does.",
-    "The rule about swiping the Journal's week in REQ-UI-3 is marked as replaced."
+    "The rule about swiping the Journal's week in REQ-UI-3 is marked as replaced.",
+    "Home's week chart gets the same clearer tick on Android 13 and older."
   ],
   "security": {
     "pin-lock": {
@@ -84,10 +85,12 @@
         "id": "REQ-HIS-2 R14 / C16",
         "requirement": "REQ-HIS-2 R14",
         "scenario": "Drag a few days",
-        "verifies": "Two days under the finger give two ticks and that day is listed.",
+        "verifies": "Two days under the finger give two ticks, of the kind made for pickers, and that day is listed.",
         "tests": [
           "JournalWeekStripGestureTest.draggingTwoDays_stopsOnThatDay_withATickEach",
-          "JournalWeekStripGestureTest.aDragThatEndsBetweenDays_stillStopsOnOne"
+          "JournalWeekStripGestureTest.aDragThatEndsBetweenDays_stillStopsOnOne",
+          "JournalWeekStripGestureTest.theTick_isOneOlderPhonesPlay",
+          "JournalWeekStripGestureTest.theTick_isThePickersOwn_onNewPhones"
         ],
         "status": "pass"
       },
@@ -237,6 +240,9 @@
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDaySpinner.kt": {
       "concerns": [
         "The feel of the roll and the ticks can only be judged on a phone."
+      ],
+      "resolved": [
+        "The tick used the text cursor's vibration, which many phones play too softly to feel; it now uses the one Android has for pickers."
       ]
     },
     "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
@@ -279,7 +285,12 @@
       "review": "Check who moves the days: a finger, a roll after a flick, or a button. A button must win over a roll, and a stop is reported once."
     },
     "feature/history/detekt-baseline-*.xml": {},
-    "shared/detekt-baseline-*.xml": {}
+    "shared/detekt-baseline-*.xml": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekChart.kt": {
+      "impact": [
+        "The shared tick is also used by Home's week chart and week menu; on Android 13 and older it is now easier to feel there too."
+      ]
+    }
   },
   "screens": {
     "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_compact.png": {

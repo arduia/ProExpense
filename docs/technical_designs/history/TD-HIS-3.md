@@ -56,7 +56,7 @@ The day row of the Journal's week card becomes a sideways spinner whose centre i
 - Items are the days from 1900-01-01 to three days after today, each a seventh of the width. The last reachable centre is therefore today, with no extra rule.
 - Stops are reported only after the user moved it, once, when it comes to rest. Moves caused by `centre` are not reported back, nor is a stop on the day it already asked for.
 - The date label, year and **–** come from the day nearest the centre (`derivedStateOf`), so only the header redraws while spinning. The centre day grows and the others shrink in the draw phase.
-- One `TextHandleMove` tick per day passed, only while the user's own spin runs.
+- One `proSelectionTick()` per day passed (the tick Android has for pickers, shared with Home; `TextHandleMove` is too soft on many phones), only while the user's own spin runs.
 - When `centre` changes from outside: up to 14 days away it rolls, further it jumps to 7 days away and rolls the rest. Reduce-motion: jumps.
 - An arrow or **This week** takes over a running spin; an arrow counts from the days in view.
 - **Constant height:** the header measures its longest dates once. It keeps one line (on 360 dp by letting the dates reach into the arrows' empty edges) or reserves the second line on every week; while a week is read it keeps the height it had.

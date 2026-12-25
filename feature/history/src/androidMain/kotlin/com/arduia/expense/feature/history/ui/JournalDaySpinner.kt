@@ -17,12 +17,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import com.arduia.expense.feature.history.JournalWeek
 import com.arduia.expense.ui.design.horizontalFadingEdge
+import com.arduia.expense.ui.design.proSelectionTick
 import com.arduia.expense.ui.theme.ProArtboard
 import com.arduia.expense.ui.theme.ProExpenseTheme
 import com.arduia.expense.ui.theme.rememberProReduceMotion
@@ -60,7 +60,7 @@ internal fun JournalDaySpinner(
     }
     LaunchedEffect(state, haptics) {
         snapshotFlow { state.centre }.drop(1).collect {
-            if (state.isSpinning) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (state.isSpinning) haptics.proSelectionTick()
         }
     }
     LaunchedEffect(state) {

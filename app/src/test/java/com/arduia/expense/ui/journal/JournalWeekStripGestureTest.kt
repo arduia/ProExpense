@@ -66,7 +66,7 @@ class JournalWeekStripGestureTest {
     private val today = LocalDate(2026, 5, 21)
     private var week by mutableStateOf(wholeWeek(today))
     private val calls = mutableListOf<String>()
-    private var ticks = 0
+    private val ticks = mutableListOf<HapticFeedbackType>()
 
     /** False leaves the card waiting, as while another week is read. */
     private var answers = true
@@ -105,7 +105,7 @@ class JournalWeekStripGestureTest {
         val haptics =
             object : HapticFeedback {
                 override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                    ticks++
+                    ticks += hapticFeedbackType
                 }
             }
         rule.setContent {
@@ -147,9 +147,26 @@ class JournalWeekStripGestureTest {
         dragDays(2f)
 
         assertEquals(listOf("day 2026-05-19"), calls)
-        assertEquals(2, ticks)
+        assertEquals(2, ticks.size)
         assertCentred("May 19")
         day("May 19").assertIsSelected()
+    }
+
+    // R14: phones may leave out the text cursor's tick, so the days use the ones meant for stepping.
+    @Test
+    @Config(sdk = [30])
+    fun theTick_isOneOlderPhonesPlay() {
+        render()
+        dragDays(2f)
+        assertEquals(List(2) { HapticFeedbackType.ContextClick }, ticks)
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun theTick_isThePickersOwn_onNewPhones() {
+        render()
+        dragDays(2f)
+        assertEquals(List(2) { HapticFeedbackType.SegmentTick }, ticks)
     }
 
     // R14: never between two days, and a drag that goes nowhere chooses nothing.
