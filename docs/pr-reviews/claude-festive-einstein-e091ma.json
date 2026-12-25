@@ -1,0 +1,424 @@
+{
+  "title": "Spin the Journal's days to reach any date",
+  "summary": "The week card in the Journal is now a row of days you spin sideways, like a date picker. The day in the centre is the selected date, and its entries are listed when the days stop. This week brings you back to today.",
+  "overview": {
+    "not_included": "Home and Reports keep their week cards as they are.",
+    "key_points": [
+      "Drag for one day at a time, or flick to roll through months and years.",
+      "The days always stop with one in the centre; tap it to see its whole week.",
+      "The old list stays until the new day is read, so nothing looks empty by mistake.",
+      "This week returns to today, also in the middle of a spin."
+    ],
+    "risks": [
+      "The feel of the roll and the ticks has not been tried on a phone.",
+      "A sideways swipe used to move a whole week. It now moves days; the arrows still move a week."
+    ],
+    "checked": "All screens were compared with the approved designs, light and dark, on a small phone, in landscape, with large text and right-to-left."
+  },
+  "impact": [
+    "The Journal no longer uses the shared week swipe; Reports still does.",
+    "The rule about swiping the Journal's week in REQ-UI-3 is marked as replaced."
+  ],
+  "security": {
+    "pin-lock": {
+      "status": "untouched"
+    },
+    "data-export": {
+      "status": "untouched"
+    },
+    "storage": {
+      "status": "ok",
+      "note": "Reads three more days on each side of the week through the existing query; nothing is written and no table changed."
+    },
+    "network": {
+      "status": "untouched"
+    },
+    "permissions": {
+      "status": "untouched"
+    },
+    "secrets-config": {
+      "status": "untouched"
+    },
+    "personal-data-logs": {
+      "status": "untouched"
+    },
+    "dependencies": {
+      "status": "untouched"
+    }
+  },
+  "tests": {
+    "requirements": [
+      {
+        "id": "REQ-HIS-2 R14",
+        "title": "Days move one step at a time, roll on after a flick and always stop on a day",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "REQ-HIS-2 R15",
+        "title": "The day in the centre is the selected date",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "REQ-HIS-2 R16",
+        "title": "Days after today cannot be chosen",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "REQ-HIS-2 R17",
+        "title": "The card stays truthful while the days run ahead",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      },
+      {
+        "id": "REQ-HIS-2 R18",
+        "title": "This week always brings you back",
+        "change": "added",
+        "source": "docs/product_requirements/history/REQ-HIS-2.md"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "REQ-HIS-2 R14 / C16",
+        "requirement": "REQ-HIS-2 R14",
+        "scenario": "Drag a few days",
+        "verifies": "Two days under the finger give two ticks and that day is listed.",
+        "tests": [
+          "JournalWeekStripGestureTest.draggingTwoDays_stopsOnThatDay_withATickEach",
+          "JournalWeekStripGestureTest.aDragThatEndsBetweenDays_stillStopsOnOne"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R14 / C17",
+        "requirement": "REQ-HIS-2 R14",
+        "scenario": "Flick far back",
+        "verifies": "The days roll through earlier months and years and only the last stop is read.",
+        "tests": [
+          "JournalWeekStripGestureTest.flicking_rollsBackThroughMonthsAndYears_andReadsOnlyWhereItStops"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R16 / C18",
+        "requirement": "REQ-HIS-2 R16",
+        "scenario": "Spin past today",
+        "verifies": "A day after today never stays in the centre and cannot be tapped or held.",
+        "tests": [
+          "JournalWeekStripGestureTest.daysAfterToday_neverReachTheMiddle",
+          "JournalSpinnerTransitionTest.aDayAfterToday_isNeverCentred",
+          "JournalWeekStripGestureTest.holdingADay_reportsIt_butNotADayAfterToday"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R14 / RTL",
+        "requirement": "REQ-HIS-2 R14",
+        "scenario": "Right-to-left",
+        "verifies": "The days move the other way.",
+        "tests": [
+          "JournalWeekStripGestureTest.rightToLeft_theDaysMoveTheOtherWay"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R17 / C19",
+        "requirement": "REQ-HIS-2 R17",
+        "scenario": "Stop in another week",
+        "verifies": "The old list stays, the total reads \"–\", and no empty message shows before the day is read.",
+        "tests": [
+          "JournalSpinnerTransitionTest.stoppingInAnotherWeek_keepsTheOldList_untilTheDayIsRead",
+          "JournalTransitionTest.spinningToAnotherWeek_keepsTheOldEntriesUntilThatDayIsRead",
+          "JournalWeekStripGestureTest.whileADayIsRead_theTotalIsUnread_andTheSpinnerIsNotPulledBack"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R17 / C20",
+        "requirement": "REQ-HIS-2 R17",
+        "scenario": "Spin again before it is read",
+        "verifies": "Only the last stop is listed; an older answer never appears.",
+        "tests": [
+          "JournalSpinnerTransitionTest.onlyTheLastStopIsShown",
+          "JournalSpinnerTransitionTest.spinningBackBeforeTheReadEnds_listsTheDay_andTheOldAnswerNeverArrives"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R17 / C21",
+        "requirement": "REQ-HIS-2 R17",
+        "scenario": "The day cannot be read",
+        "verifies": "The days roll back to the listed day, with a message.",
+        "tests": [
+          "JournalSpinnerTransitionTest.aFailedRead_returnsTheSpinnerToTheListedDay",
+          "JournalWeekStripGestureTest.afterAFailedRead_theSpinnerReturnsToTheListedDay",
+          "JournalTransitionTest.whenTheDayCannotBeRead_theOldEntriesStay_withAMessage"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R18 / C22",
+        "requirement": "REQ-HIS-2 R18",
+        "scenario": "This week in the middle of a spin",
+        "verifies": "Today is in the centre and the whole current week is listed.",
+        "tests": [
+          "JournalWeekStripGestureTest.thisWeek_inTheMiddleOfASpin_returnsToToday",
+          "JournalWeekStripGestureTest.thisWeek_isOffered_wheneverTheWholeCurrentWeekIsNotListed",
+          "JournalWeekStripGestureTest.withReduceMotion_thisWeekAppliesAtOnce",
+          "JournalSpinnerTransitionTest.thisWeek_centresToday_andListsTheWholeWeek_fromAnywhere"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R15 / C23",
+        "requirement": "REQ-HIS-2 R15",
+        "scenario": "Tap a day, tap the centre",
+        "verifies": "A tapped day moves to the centre; tapping the centre switches between the day and its week.",
+        "tests": [
+          "JournalWeekStripGestureTest.tappingADayBesideTheMiddle_centresIt_andTappingTheMiddle_switchesWithItsWeek",
+          "JournalSpinnerTransitionTest.tappingTheCentreWhileItsWeekIsRead_showsTheWholeWeekNext",
+          "JournalSpinnerTransitionTest.stoppingInTheShownWeek_listsThatDayAtOnce"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R17 / C24",
+        "requirement": "REQ-HIS-2 R17",
+        "scenario": "Pass a new year on a small phone",
+        "verifies": "The card keeps its height, also at 200% text.",
+        "tests": [
+          "JournalWeekStripGestureTest.theCardKeepsItsHeight_whateverTheDates",
+          "JournalWeekStripGestureTest.theCardKeepsItsHeight_withVeryLargeText"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R18 / C25",
+        "requirement": "REQ-HIS-2 R18",
+        "scenario": "Use an arrow",
+        "verifies": "The same weekday a week away is centred, never past today, and its whole week is listed.",
+        "tests": [
+          "JournalWeekStripGestureTest.anArrow_rollsToTheSameWeekdayInTheWeekBefore",
+          "JournalWeekStripGestureTest.anArrow_inTheMiddleOfASpin_countsFromTheDaysInView",
+          "JournalSpinnerTransitionTest.anArrow_keepsTheWeekday_andListsTheWholeWeek",
+          "JournalWeekTest.stepWeek_keepsTheWeekday_andStopsAtToday"
+        ],
+        "status": "pass"
+      },
+      {
+        "id": "REQ-HIS-2 R14 / dots",
+        "requirement": "REQ-HIS-2 R14",
+        "scenario": "Dots beside the week",
+        "verifies": "Days just outside the week have their dots but are not in its total.",
+        "tests": [
+          "JournalLoaderTest.daysBesideTheWeek_haveTheirDots_butCountInNoTotal"
+        ],
+        "status": "pass"
+      }
+    ]
+  },
+  "files": {
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalListScreenTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalScreenshotTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTabHarness.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalTransitionTest.kt": {},
+    "app/src/test/java/com/arduia/expense/ui/journal/JournalWeekStripGestureTest.kt": {},
+    "design-system-spec/screens/05-journal.md": {},
+    "docs/product_requirements/app-shell/REQ-UI-3.md": {},
+    "docs/product_requirements/history/REQ-HIS-2.md": {},
+    "docs/product_requirements/history/index.md": {},
+    "docs/technical_designs/history/TD-HIS-3.md": {},
+    "docs/technical_designs/history/index.md": {},
+    "docs/user_stories/history/US-HIS-8.md": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/HistoryFeatureEntry.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/entry/JournalUiMapper.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDaySpinner.kt": {
+      "concerns": [
+        "The feel of the roll and the ticks can only be judged on a phone."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalFlow.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalLabels.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalListScreen.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalUi.kt": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekStrip.kt": {
+      "resolved": [
+        "The number in the centre made the card 5 dp taller than the approved design; it is now drawn larger in the same room."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/preview/JournalPreviewData.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalLoader.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalModels.kt": {},
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalStateHolder.kt": {
+      "critical": true,
+      "review": "Check that a stop on a new day is never overtaken by an older read, and that a failed read brings the spinner back to the listed day."
+    },
+    "feature/history/src/commonMain/kotlin/com/arduia/expense/feature/history/JournalWeek.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalLoaderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalStateHolderTest.kt": {},
+    "feature/history/src/commonTest/kotlin/com/arduia/expense/feature/history/JournalWeekTest.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/FadingEdge.kt": {},
+    "shared/src/androidMain/kotlin/com/arduia/expense/ui/design/WeekStepperHeader.kt": {
+      "impact": [
+        "Only the Journal passes the new option; Reports and Home do not use this header."
+      ]
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.*.png": {},
+    "design-system-spec/screenshots/screens/journal-spinner-*.png": {},
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalWeekHeader.kt": {
+      "review": "Check that the card keeps its height on small phones and with large text.",
+      "critical": true,
+      "resolved": [
+        "On a 360 dp phone This week moved to a second line in the middle of a spin and the card grew. The dates now use the empty edge of the arrows, and where that is not enough the second line is always kept free."
+      ]
+    },
+    "feature/history/src/androidMain/kotlin/com/arduia/expense/feature/history/ui/JournalDaySpinnerState.kt": {
+      "critical": true,
+      "review": "Check who moves the days: a finger, a roll after a flick, or a button. A button must win over a roll, and a stop is reported once."
+    },
+    "feature/history/detekt-baseline-*.xml": {},
+    "shared/detekt-baseline-*.xml": {}
+  },
+  "screens": {
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_compact.png": {
+      "description": "New: small phone with the longest dates; dates and This week share one line."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_font130.png": {
+      "description": "New: 130% text; nothing is cut."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_font200.png": {
+      "description": "New: 200% text; This week has its own line."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_landscape.png": {
+      "description": "New: landscape; seven days share the wider card."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_rtl.png": {
+      "description": "New: right-to-left; days run the other way."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.edge_journal_week_strip_font200.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_ask.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_ask_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day.png": {
+      "description": "The empty day is in the centre, solid blue."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_day_dark.png": {
+      "description": "The empty day is in the centre, solid blue."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_week.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_empty_week_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_error.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_error_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_empty.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_empty_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_sheet.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filter_sheet_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filtered.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_filtered_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_first_use.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_first_use_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_loading_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_mixed_kinds.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_one_day.png": {
+      "description": "The chosen day is in the centre, solid blue."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_one_day_dark.png": {
+      "description": "The chosen day is in the centre, solid blue."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_past_week.png": {
+      "description": "A past week with one of its days in the pale centre."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_past_week_dark.png": {
+      "description": "A past week with one of its days in the pale centre."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_scrolled.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_scrolled_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_spinning.png": {
+      "description": "New: days moving under the fixed centre, dates of the new week shown, total not read yet."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_spinning_dark.png": {
+      "description": "New: days moving under the fixed centre, dark."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_left.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_left_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_right.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_swipe_right_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_undo_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_waiting.png": {
+      "description": "New: the days have stopped in a week that is still being read; the old list stays."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_dark.png": {
+      "description": "The week card shows today in a pale centre instead of a fixed Monday to Sunday."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held.png": {
+      "description": "The held day's hint sits over that day in the new row."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_held_dark.png": {
+      "description": "The held day's hint sits over that day in the new row."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past.png": {
+      "description": "A past week with one of its days in the pale centre."
+    },
+    "app/src/test/screenshots/com.arduia.expense.ui.journal.JournalScreenshotTest.journal_week_strip_past_dark.png": {
+      "description": "A past week with one of its days in the pale centre."
+    }
+  }
+}

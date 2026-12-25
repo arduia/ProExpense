@@ -81,7 +81,9 @@ private fun Modifier.tuck(by: Dp): Modifier =
     layout { measurable, constraints ->
         val tuck = by.roundToPx()
         val placeable = measurable.measure(constraints.offset(horizontal = 2 * tuck))
-        layout(constraints.constrainWidth(placeable.width - 2 * tuck), placeable.height) { placeable.placeRelative(-tuck, 0) }
+        layout(constraints.constrainWidth(placeable.width - 2 * tuck), placeable.height) {
+            placeable.placeRelative(-tuck, 0)
+        }
     }
 
 /** A week's [total] and the word that says what it is, e.g. "spent". */

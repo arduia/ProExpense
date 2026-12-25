@@ -39,7 +39,10 @@ object JournalWeek {
         day: LocalDate,
         direction: Int,
         today: LocalDate,
-    ): LocalDate = if (direction > 0 && !canGoForward(weekStart(day), today)) day else minOf(shiftWeeks(day, direction), today)
+    ): LocalDate {
+        val isLastWeek = direction > 0 && !canGoForward(weekStart(day), today)
+        return if (isLastWeek) day else minOf(shiftWeeks(day, direction), today)
+    }
 
     /** [date] as the UTC midnight [com.arduia.expense.ui.design.DateFormatter] labels are read from. */
     fun utcMidnightMillis(date: LocalDate): Long = date.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()

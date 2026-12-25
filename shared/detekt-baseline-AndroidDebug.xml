@@ -369,7 +369,7 @@
     <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProHoldReporter( interactionSource: MutableInteractionSource, onHeld: (Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:WeekGestures.kt$@Composable fun ProThisWeekPill( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:WeekGestures.kt$@Preview(name = "Week gestures — pill, bubble, caption row", showBackground = true) @Composable private fun WeekGesturesPreview()</ID>
-    <ID>FunctionNaming:WeekStepperHeader.kt$@Composable fun ProWeekStepperHeader( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, summary: ProWeekSummary? = null, )</ID>
+    <ID>FunctionNaming:WeekStepperHeader.kt$@Composable fun ProWeekStepperHeader( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, summary: ProWeekSummary? = null, summaryTuck: Dp = 0.dp, )</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@Composable internal fun ProStepperControl( glyph: ProIconGlyph, contentDescription: String, enabled: Boolean, onClick: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@Composable private fun RowScope.WeekLabel( label: String, fill: Boolean, )</ID>
     <ID>FunctionNaming:WeekStepperHeader.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun WeekSummaryLabel( label: String, summary: ProWeekSummary, modifier: Modifier = Modifier, )</ID>
@@ -463,7 +463,7 @@
     <ID>LongParameterList:TopBar.kt$( title: String, onBack: (() -&gt; Unit)?, modifier: Modifier = Modifier, backLabel: String? = null, action: ProTopBarAction = ProTopBarAction.None, onAction: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:Type.kt$( fontFamily: FontFamily, fontSizeSp: Float, lineHeightSp: Float, letterSpacingEm: Float = 0f, fontWeight: FontWeight = FontWeight.Normal, fontStyle: FontStyle = FontStyle.Normal, )</ID>
     <ID>LongParameterList:WeekChart.kt$( bars: List&lt;ProWeekBar&gt;, selectedIndex: Int, activeIndex: Int?, onActive: (index: Int?) -&gt; Unit, onSelect: (Int) -&gt; Unit, modifier: Modifier = Modifier, growthKey: Any? = null, stepActions: List&lt;CustomAccessibilityAction&gt; = emptyList(), /** The card padding the chart may use on each side, only as far as 44dp days need. */ maxBleed: Dp = 0.dp, )</ID>
-    <ID>LongParameterList:WeekStepperHeader.kt$( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, summary: ProWeekSummary? = null, )</ID>
+    <ID>LongParameterList:WeekStepperHeader.kt$( label: String, previousContentDescription: String, nextContentDescription: String, onPrevious: () -&gt; Unit, onNext: () -&gt; Unit, modifier: Modifier = Modifier, canGoPrevious: Boolean = true, canGoNext: Boolean = true, fillLabel: Boolean = true, summary: ProWeekSummary? = null, summaryTuck: Dp = 0.dp, )</ID>
     <ID>MagicNumber:AmountDisplay.kt$0.2f</ID>
     <ID>MagicNumber:AmountDisplay.kt$0.4f</ID>
     <ID>MagicNumber:AmountDisplay.kt$0.6f</ID>

@@ -7,7 +7,7 @@ import com.arduia.expense.ui.design.DateSpan
 import com.arduia.expense.ui.design.ProTransactionRowModel
 import kotlinx.datetime.LocalDate
 
-/** The shown week and its card. [centre] is ahead of [weekStart] while its week is read; so [total] is of [weekStart]. */
+/** The shown week and its card. While its week is read, [centre] is ahead of [weekStart], which [total] is of. */
 data class JournalWeekUi(
     val weekStart: LocalDate,
     val centre: LocalDate,
